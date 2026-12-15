@@ -14,7 +14,7 @@ open AuxiliaryTheory AuxiliaryTheory.ArithmeticModel MetricCone
 
 theorem centered_add_centered3 {L : Type*} [CompleteValuedLattice L] (u v : Filtration2 L) : u.center2 ⊞₂ v.center2 = (u ⊞₂ v).center2 := by
   rw [Filtration2.center2, Filtration2.center2, Filtration2.center2, Filtration2.box_translate_left, MetricCone.box_comm, Filtration2.box_translate_left, MetricCone.box_comm,
-    Filtration2.translate_translate, Filtration2.degree_box, neg_add_rev]
+    Filtration2.translate2_translate2, Filtration2.degree_box, neg_add_rev]
 
 theorem mul_le_of_sq_eq_add {W B I T N : ℝ} (hN : 0 < N)
     (h : B ^ 2 = (N * W) ^ 2 + T ^ 2 + 2 * (N * I)) :

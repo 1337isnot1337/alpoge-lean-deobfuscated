@@ -25,7 +25,7 @@ open AuxiliaryTheory MetricCone
 
 private theorem centered_sum_eq_sum_centered {L : Type*} [CompleteValuedLattice L] (u v : Filtration2 L) : u.center2 ⊞₂ v.center2 = (u ⊞₂ v).center2 := by
   rw [Filtration2.center2, Filtration2.center2, Filtration2.center2, Filtration2.box_translate_left, MetricCone.box_comm, Filtration2.box_translate_left, MetricCone.box_comm,
-    Filtration2.translate_translate, Filtration2.degree_box, neg_add_rev]
+    Filtration2.translate2_translate2, Filtration2.degree_box, neg_add_rev]
 
 private theorem quadratic_cross_term_bound {a v e s k δ : ℝ} (a0 : 0 ≤ a) (v0 : 0 ≤ v) (e0 : 0 ≤ e) (e1 : e ≤ 1) (hK6 : 0 ≤ k)
     (δ0 : 0 ≤ δ) (hNormSq13 : v ^ 2 = a ^ 2 + k ^ 2 * e ^ 2 + 2 * (k * s)) (hcs : s ≤ e * a) :

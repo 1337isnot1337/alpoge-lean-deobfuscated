@@ -16,7 +16,7 @@ open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone A
 
 theorem centered_box_centered3 {L : Type*} [CompleteValuedLattice L] (u v : Filtration2 L) : u.center2 ⊞₂ v.center2 = (u ⊞₂ v).center2 := by
   rw [Filtration2.center2, Filtration2.center2, Filtration2.center2, Filtration2.box_translate_left, MetricCone.box_comm, Filtration2.box_translate_left, MetricCone.box_comm,
-    Filtration2.translate_translate, Filtration2.degree_box, neg_add_rev]
+    Filtration2.translate2_translate2, Filtration2.degree_box, neg_add_rev]
 
 theorem dependsOn_finset_mono {Γ : Type} {E : SampleDomain → Γ} {J J' : Finset CoordSlot} (h : DependsOn E (J : Set CoordSlot))
     (hIndexJ : J ⊆ J') :

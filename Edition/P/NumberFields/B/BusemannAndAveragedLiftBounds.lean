@@ -24,7 +24,7 @@ namespace BusemannDistance
 theorem centered_box_add {L : Type*} [CompleteValuedLattice L] (u w : Filtration2 L) : (u ⊞₂ w).center2 = u.center2 ⊞₂ w.center2 := by
   symm
   rw [Filtration2.center2, Filtration2.center2, Filtration2.center2, Filtration2.box_translate_left, MetricCone.box_comm, Filtration2.box_translate_left, MetricCone.box_comm,
-    Filtration2.translate_translate, Filtration2.degree_box, neg_add_rev]
+    Filtration2.translate2_translate2, Filtration2.degree_box, neg_add_rev]
 
 theorem sq_sub_le_of_mul_bound {s D e : ℝ} (h : s ^ 2 - e ≤ s * D) : s ^ 2 - 2 * e ≤ D ^ 2 := by
   nlinarith [sq_nonneg (D - s)]

@@ -49,7 +49,7 @@ theorem bounded_of_const_bounds {x : Filtration2 L} {R : ℝ} (h₁ : const (-R)
 
 theorem bounded_box {x y : Filtration2 L} {R R' : ℝ} (hx : SupportedIn x R) (hy : SupportedIn y R') : SupportedIn (x ⊞₂ y) (R + R') := by
   have sum : ∀ c d : ℝ, (const c : Filtration2 L) ⊞₂ const d = const (c + d) := fun c d => by
-    rw [box_const, ← zero_translate, translate_translate, zero_translate]
+    rw [box_const, ← zero_translate, translate2_translate2, zero_translate]
   refine bounded_of_const_bounds ?_ ?_
   · rw [neg_add, ← sum]; exact box_mono (bounded_iff_const_le.1 hx).1 (bounded_iff_const_le.1 hy).1
   · rw [← sum]; exact box_mono (bounded_iff_const_le.1 hx).2 (bounded_iff_const_le.1 hy).2

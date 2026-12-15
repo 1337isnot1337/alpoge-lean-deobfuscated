@@ -172,7 +172,7 @@ theorem boxDegreeDefect_scaled_indicator {U U' : A.M.Sub Unit} (h : A.Generated 
       d.deg U - d.deg U' - ∑' ℓ : Nat.Primes, Real.log ℓ * A.localJoinDefect ℓ U U') := by
   have box : (t • Filtration2.indicator2 U).translate2 c ⊞₂ (t • Filtration2.indicator2 U').translate2 c' =
       (t • (Filtration2.indicator2 (U ⊔ U') ⊞₂ Filtration2.indicator2 (U ⊓ U'))).translate2 (c' + c) := by
-    rw [Filtration2.box_translate_left, box_comm, Filtration2.box_translate_left, box_comm, Filtration2.translate_translate, ← smul_box, Filtration2.indicator_add_eq_sup_add_inf]
+    rw [Filtration2.box_translate_left, box_comm, Filtration2.box_translate_left, box_comm, Filtration2.translate2_translate2, ← smul_box, Filtration2.indicator_add_eq_sup_add_inf]
   have chain := height_box_le_add d (ArithmeticModel.isFiniteBasic.indicator2 (h.sup h')) (ArithmeticModel.isFiniteBasic.indicator2 (h.inf h')) (isIntegerStep_indicator _) (isIntegerStep_indicator _)
     (indicator_comparable_of_le inf_le_sup)
   simp only [DegreeTheory.boxDegreeDefect, box, d.D_smul_translate, chain, d.D_boolIndicator, ArithmeticModel.map_vector_translate, ArithmeticModel.map_vector_smul, mapVector_indicator,
@@ -192,7 +192,7 @@ theorem exists_truncation_approx (compatibility_of_successive_data : A.isFiniteB
     ?_, ((FiltrationApproximation.integer_step_truncate_nat hy n).translate2 _).mono (by omega), (stepsIn_truncate y n).translate2 _⟩
   have shift : dist ((y.truncate2 n).translate2 (⌈-m⌉ : ℤ)) (y.truncate2 n).center2 ≤ 1 := by
     have e : (y.truncate2 n).translate2 (⌈-m⌉ : ℤ) = (y.truncate2 n).center2.translate2 (⌈-m⌉ + m) := by
-      rw [Filtration2.center2, Filtration2.translate_translate]
+      rw [Filtration2.center2, Filtration2.translate2_translate2]
       congr 1
       ring
     rw [e, Filtration2.dist_translate_self hm, abs_le]
