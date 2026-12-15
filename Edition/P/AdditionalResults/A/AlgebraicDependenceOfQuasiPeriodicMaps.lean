@@ -1,7 +1,41 @@
 /- Reading edition
-Shows that holomorphic maps τ and y, quasi-periodic under a lattice with compact
-fundamental domain and locally meromorphically represented, satisfy a nonzero polynomial
-relation, via bounded homogeneous monomial sums and vanishing-order estimates.
+P.M76826 · Why are a quasi-periodic ratio and r periodic functions in r variables dependent?
+
+Data (`QuasiPeriodicData`, source lines 41–51), on a finite-dimensional complex space E:
+· τ = (τ_1, …, τ_r) is holomorphic on an open set A, and y = (y₀, y₁) is holomorphic on E.
+· Each point of E can be moved into the compact set D by subtracting an element of Λ. For l ∈ Λ the
+  set A and the map τ are invariant under z ↦ z + l, and y(z + l) = c(z) y(z) with a continuous
+  scalar function c that depends on l.
+· Each point has an open neighbourhood V with holomorphic b and p on V such that b is not
+  identically zero near any point of V, and where b ≠ 0 the point lies in A and p = b τ.
+
+If dim E = r, there is a polynomial Q ≠ 0 in r + 1 variables with Q(τ(z), y₁(z)/y₀(z)) = 0 for all
+z ∈ A with y₀(z) ≠ 0 (176–213).
+
+1. The functions (9–23, 53–54). For coefficients c_β put
+     H(z) = Σ c_β τ^(β_1, …, β_r) y₁^(β_0) y₀^(d − β_0),  all exponents β at most d.
+   `weightedMonomial` adds a power of a further variable b, so that replacing τ by bτ and y by cy
+   multiplies each term by b^(rd) c^d.
+2. A compact set that controls H (56–109). There is a compact K ⊆ A such that every point of A has
+   a neighbourhood and a constant C with: for all d, all coefficients and all z in the
+   neighbourhood, |H(z)| ≤ C^d |H(w)| for some w ∈ K. Here C does not depend on d.
+   · Cover D by finitely many of the neighbourhoods that P.M73602 gives for the functions b, and
+     let K be the union of the corresponding compact sets.
+   · Translate z into D. This multiplies H by the d-th power of a scalar (93–99).
+   · Apply P.M73602 near the translated point, on an open set contained in A. This bounds |H| there
+     by its value at a point w of a compact set on which b ≠ 0, so |b(w)| has a positive lower
+     bound (67–72, 80–82).
+   · Replace τ by p = bτ and add the powers of b. The resulting sum is holomorphic on all of V and
+     equals b^(rd) H where b ≠ 0. P.M73602 bounds it at w by its value at a point of K. Dividing
+     by b(w)^(rd) costs at most a constant to the power rd (83–109).
+3. Vanishing (111–174). As in P.M96908 there are a finite S ⊆ A and a number L such that H = 0 on A
+   if H vanishes to order L d + 1 at each point of S. The bound |H| ≤ 2^(Ld) max_K |H| holds on a
+   neighbourhood of K by step 2, and the Schwarz lemma gives the factor (1/2)^(Ld+1).
+4. Counting (180–213). Take d = k = |S| (L + 1)^r. There are (k + 1)^(r+1) coefficients and at most
+   |S| (L k + 1)^r ≤ k (k + 1)^r conditions, so some H with coefficients not all 0 vanishes on A.
+   Dividing by y₀^k gives Q.
+
+P.M15890 supplies the data for an abelian variety.
 -/
 
 import P.AdditionalResults.C.CompactControlAwayFromHolomorphicZeros
@@ -12,17 +46,17 @@ namespace ThetaArithmetic.T.AlgebraicDependence
 open Filter Topology Asymptotics Metric MvPolynomial Transcendence.K.CellAssignment CompactHolomorphicControl
 variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E] {r : ℕ}
 
-noncomputable def normExponent (d : ℕ) (β : Option (Fin r) → Fin (d + 1)) (τ : Fin r → ℂ) (y : Fin 2 → ℂ)
+noncomputable def weightedMonomial (d : ℕ) (β : Option (Fin r) → Fin (d + 1)) (τ : Fin r → ℂ) (y : Fin 2 → ℂ)
     (b : ℂ) : ℂ :=
   (∏ i, τ i ^ (β (some i)).1) * b ^ (r * d - ∑ i, (β (some i)).1) *
     (y 1 ^ (β none).1 * y 0 ^ (d - β none))
 
 theorem weightedMonomial_smul (d : ℕ) (β : Option (Fin r) → Fin (d + 1)) (τ : Fin r → ℂ) (y : Fin 2 → ℂ)
-    (b c : ℂ) : normExponent d β (b • τ) (c • y) b = b ^ (r * d) * c ^ d * normExponent d β τ y 1 := by
+    (b c : ℂ) : weightedMonomial d β (b • τ) (c • y) b = b ^ (r * d) * c ^ d * weightedMonomial d β τ y 1 := by
   obtain ⟨k, hk⟩ : ∃ k, r * d = ∑ i, (β (some i)).1 + k := Nat.exists_eq_add_of_le (by
     simpa using Finset.sum_le_card_nsmul Finset.univ _ d fun i _ => Nat.lt_succ_iff.1 (β (some i)).2)
   obtain ⟨l, hl⟩ : ∃ l, d = β none + l := Nat.exists_eq_add_of_le (by omega)
-  simp only [normExponent, Pi.smul_apply, smul_eq_mul, hk, Nat.add_sub_cancel_left,
+  simp only [weightedMonomial, Pi.smul_apply, smul_eq_mul, hk, Nat.add_sub_cancel_left,
     Nat.sub_eq_of_eq_add' hl, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum]
   rw [show c ^ d = c ^ (β none + l) from congrArg _ hl]
   ring
@@ -38,7 +72,7 @@ omit [FiniteDimensional ℂ E] in
 @[fun_prop]
 theorem differentiableOn_weightedMonomial {V : Set E} {τ : E → Fin r → ℂ} {y : E → Fin 2 → ℂ} {b : E → ℂ} (d : ℕ)
     (β : Option (Fin r) → Fin (d + 1)) (hτ : DifferentiableOn ℂ τ V) (hy : DifferentiableOn ℂ y V)
-    (hb : DifferentiableOn ℂ b V) : DifferentiableOn ℂ (fun z => normExponent d β (τ z) (y z) (b z)) V :=
+    (hb : DifferentiableOn ℂ b V) : DifferentiableOn ℂ (fun z => weightedMonomial d β (τ z) (y z) (b z)) V :=
   ((differentiableOn_finset_prod _ fun i => (differentiableOn_pi.1 hτ i).pow _).mul
     (hb.pow _)).mul (((differentiableOn_pi.1 hy 1).pow _).mul ((differentiableOn_pi.1 hy 0).pow _))
 
@@ -49,7 +83,7 @@ structure QuasiPeriodicData (A D Λ : Set E) (τ : E → Fin r → ℂ) (y : E �
   hCompact2 : IsCompact D
   hRegular45 : DifferentiableOn ℂ τ A
   hBounded30 : Differentiable ℂ y
-  cast_val_of_dvd : ∀ z, ∃ l ∈ Λ, z - l ∈ D
+  exists_translate_mem : ∀ z, ∃ l ∈ Λ, z - l ∈ D
   remaining_condition : ∀ l ∈ Λ, ∃ c : E → ℂ, Continuous c ∧ ∀ z, (z + l ∈ A ↔ z ∈ A) ∧ τ (z + l) = τ z ∧
     y (z + l) = c z • y z
   loc : ∀ x, ∃ (V : Set E) (b : E → ℂ) (p : E → Fin r → ℂ), IsOpen V ∧ x ∈ V ∧
@@ -57,17 +91,17 @@ structure QuasiPeriodicData (A D Λ : Set E) (τ : E → Fin r → ℂ) (y : E �
     ∀ z ∈ V, b z ≠ 0 → z ∈ A ∧ p z = b z • τ z
 
 noncomputable def H (τ : E → Fin r → ℂ) (y : E → Fin 2 → ℂ) (d : ℕ) (c : (Option (Fin r) → Fin (d + 1)) → ℂ) (z : E) : ℂ :=
-  ∑ β, c β * normExponent d β (τ z) (y z) 1
+  ∑ β, c β * weightedMonomial d β (τ z) (y z) 1
 
 theorem QuasiPeriodicData.bound (h : QuasiPeriodicData A D Λ τ y) : ∃ K, IsCompact K ∧ K ⊆ A ∧ ∀ z ∈ A, ∃ N ∈ 𝓝 z, ∃ C : ℝ,
     ∀ d c, ∀ z ∈ N, ∃ w ∈ K, ‖H τ y d c z‖ ≤ C ^ d * ‖H τ y d c w‖ := by
-  choose V b p hOpenAt PlaneVector hStep63 p1 hNormSub3 first_index_card_le_two_pow_T using h.loc
+  choose V b p hOpenAt PlaneVector hStep63 p1 hNormSub3 hLocalFraction using h.loc
   choose K N K1 hNPos4 K2 hApprox61 using fun x => exists_compact_max_modulus (hOpenAt x) (PlaneVector x) (hStep63 x) (hNormSub3 x x (PlaneVector x))
   obtain ⟨T, -, hT⟩ := h.hCompact2.elim_nhds_subcover (fun x => interior (N x) ∩ V x) fun x _ =>
     inter_mem (interior_mem_nhds.2 (hNPos4 x)) ((hOpenAt x).mem_nhds (PlaneVector x))
   refine ⟨⋃ x ∈ T, K x, T.isCompact_biUnion fun x _ => K1 x, Set.iUnion₂_subset fun x _ w hw =>
-    (first_index_card_le_two_pow_T x w (K2 x w hw).1 (K2 x w hw).2).1, fun z hz => ?_⟩
-  obtain ⟨l, l1, hlSpec⟩ := h.cast_val_of_dvd z
+    (hLocalFraction x w (K2 x w hw).1 (K2 x w hw).2).1, fun z hz => ?_⟩
+  obtain ⟨l, l1, hlSpec⟩ := h.exists_translate_mem z
   obtain ⟨γ, hGammaAux, invGamma⟩ := h.remaining_condition l l1
   obtain ⟨x, x1, hxMem16⟩ := Set.mem_iUnion₂.1 (hT hlSpec)
   obtain ⟨K', N', hCoordEq26, n1, hRemaining2, hControl12⟩ := exists_compact_max_modulus ((isOpen_interior.inter (hOpenAt x)).inter h.hOpenA)
@@ -86,11 +120,11 @@ theorem QuasiPeriodicData.bound (h : QuasiPeriodicData A D Λ τ y) : ∃ K, IsC
   obtain ⟨w, hwMem, hwBound⟩ := hControl12 (H τ y d c) (DifferentiableOn.mono (by
     unfold H
     fun_prop) Set.inter_subset_right) _ hz'.1
-  obtain ⟨w', hwPrimeMem, hwPrimeBound⟩ := hApprox61 x (fun z => ∑ β, c β * normExponent d β (p x z) (y z) (b x z)) (by
+  obtain ⟨w', hwPrimeMem, hwPrimeBound⟩ := hApprox61 x (fun z => ∑ β, c β * weightedMonomial d β (p x z) (y z) (b x z)) (by
     fun_prop) w (interior_subset (hRemaining2 w hwMem).1.1.1)
-  have e : ∀ w ∈ V x, b x w ≠ 0 → ∑ β, c β * normExponent d β (p x w) (y w) (b x w) =
+  have e : ∀ w ∈ V x, b x w ≠ 0 → ∑ β, c β * weightedMonomial d β (p x w) (y w) (b x w) =
       b x w ^ (r * d) * H τ y d c w := fun w a a' => by
-    rw [(first_index_card_le_two_pow_T x w a a').2, H, Finset.mul_sum]
+    rw [(hLocalFraction x w a a').2, H, Finset.mul_sum]
     refine Finset.sum_congr rfl fun β _ => ?_
     have := weightedMonomial_smul d β (τ w) (y w) (b x w) 1
     rw [one_smul] at this
@@ -185,7 +219,7 @@ theorem QuasiPeriodicData.exists_algebraic_relation2 (h : QuasiPeriodicData A D 
   classical
   obtain ⟨S, L, hS, hH⟩ := h.eq_zero_of_vanishing_at_finite_set
   obtain ⟨k, hk⟩ : ∃ k, S.card * (L + 1) ^ r = k := ⟨_, rfl⟩
-  choose B hB using fun a : S => exists_vanishing_order_conditions (fun β x => normExponent k β (τ x) (y x) 1) (a := a)
+  choose B hB using fun a : S => exists_vanishing_order_conditions (fun β x => weightedMonomial k β (τ x) (y x) 1) (a := a)
     (fun β => analyticOnNhd_of_differentiableOn h.hOpenA (by
       have hRegular45 := h.hRegular45
       have hBounded30 := h.hBounded30
@@ -213,7 +247,7 @@ theorem QuasiPeriodicData.exists_algebraic_relation2 (h : QuasiPeriodicData A D 
   refine mul_left_cancel₀ (pow_ne_zero k hVanish) ?_
   rw [mul_zero, ← this, H, map_sum, Finset.mul_sum]
   refine Finset.sum_congr rfl fun β _ => ?_
-  simp only [eval_monomial, Finsupp.prod_fintype, e, normExponent, pow_zero, implies_true, Fintype.prod_option,
+  simp only [eval_monomial, Finsupp.prod_fintype, e, weightedMonomial, pow_zero, implies_true, Fintype.prod_option,
     Finsupp.equivFunOnFinite_symm_apply_apply, Option.elim, one_pow,
     div_pow, pow_sub₀ _ hVanish (Nat.lt_succ_iff.1 (β none).2)]
   field_simp

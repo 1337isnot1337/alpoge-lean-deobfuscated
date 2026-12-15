@@ -1,6 +1,29 @@
 /- Reading edition
-Constructs a common local holomorphic denominator and vector of numerators for finitely
-many section evaluations pulled back along a parametrization.
+P.M15890 · Which algebraic relation holds between a theta ratio and coordinates on a torus?
+
+Let B be an abelian variety with a normalized exponential u : ℂ^g → B(ℂ), a surjective homomorphism,
+attached to functions t_1, …, t_g on an open subset U of B. Let the full lattice Λ be contained in
+the kernel of u. Let y = (y₀, y₁) be entire, with y(z + l) = c(z) y(z) for each l ∈ Λ and some
+continuous c depending on l. Then there is a polynomial Q ≠ 0 in g + 1 variables with
+  Q(t_1(u(z)), …, t_g(u(z)), y₁(z)/y₀(z)) = 0  whenever u(z) ∈ U and y₀(z) ≠ 0
+(`normalized_exponential_section_data`, source lines 72–92). The proof applies P.M76826 to
+A = u⁻¹(U) and τ = (t_k ∘ u).
+
+· D is the closure of the fundamental parallelotope for a ℤ-basis of Λ. It is compact, and
+  subtracting the integer parts of the coordinates moves every point into it (80–88).
+· A and τ are invariant under Λ because u(z + l) = u(z) (89–92).
+· Local fractions (42–68). Near x take an affine open W that contains u(x), and a basic open subset
+  D(s) ⊆ W ∩ U that is not empty. On D(s) each t_k is p_k/s^(n_k) with a section p_k on W. With
+  n = Σ n_k the functions
+    b = s(u(z))^(n+1)  and  p_k(u(z)) s(u(z))^(n+1−n_k)
+  are holomorphic on u⁻¹(W), and the second is b t_k(u(z)) where b ≠ 0. The extra 1 in the exponent
+  makes sure that b ≠ 0 implies s(u(z)) ≠ 0, also when all n_k are 0.
+· b is not identically zero near any point (18–40). More generally, if O is a nonempty Zariski
+  open subset of B, then u⁻¹(O) meets every nonempty open subset of ℂ^g. The set of points near
+  which u avoids O is open, and by the identity theorem on balls it is closed. If it were not empty,
+  it would be all of ℂ^g. But u is surjective and O contains a complex point.
+
+P.M80050 applies the result to ratios of theta coordinates.
 -/
 
 import P.AdditionalResults.R.ReducedSchemeMorphismGluing

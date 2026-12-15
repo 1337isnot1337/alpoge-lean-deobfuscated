@@ -1,7 +1,36 @@
 /- Reading edition
-Studies analytic cone families, proving that homogeneous polynomials vanishing to high
-order at finitely many points vanish identically, and deduces nontrivial polynomial
-relations among sufficiently many polynomial functions.
+P.M96908 · Why are n + 2 polynomial functions on an n-dimensional cone family dependent?
+
+Data (from `Cone U f`): U is open in a complex space E of finite dimension n, and f : U → ℂ^ι is
+analytic without zeros. There is a compact K ⊆ U such that each f(u) is a scalar multiple of f(k)
+for some k ∈ K. `Cone` also asks that U is preconnected and that the derivative is injective modulo
+f. These two conditions are not needed for the steps below. The last theorem (source lines 138–189)
+says: for finitely many polynomials y_j, more than n + 1 of them, there is a polynomial P ≠ 0 with
+  P(y_j(c f(u)) : j) = 0  for all u ∈ U and all c ∈ ℂ.
+
+1. Vanishing costs few conditions (21–64). Let finitely many functions G_β be analytic at a point.
+   There are Nⁿ linear conditions on the coefficients c_β which force Σ c_β G_β to be O(‖y‖^N) at
+   that point. A derivative of order below N along basis vectors depends only on how often each of
+   the n basis vectors occurs, and these counts are numbers below N.
+2. High order at finitely many points means zero (71–133). There are a finite A ⊆ U and a number L
+   with the following property. If Q is homogeneous of degree l, L l ≤ N, and Q ∘ f vanishes to
+   order N + 1 at each point of A, then Q ∘ f = 0 on U.
+   · Let the closed δ-neighbourhood of K lie in U, and let A ⊆ K be the centres of finitely many
+     balls of radius δ/2 that cover K. If ‖f‖ ≤ M on that neighbourhood and m₀ is the minimum of
+     ‖f‖ on K, choose L with M/m₀ < 2^L (79–85).
+   · For w in the neighbourhood write f(w) = c f(k). Then |c| ≤ 2^L, so homogeneity gives
+     |Q(f(w))| ≤ 2^(L l) max_K |Q ∘ f| ≤ 2^N max_K |Q ∘ f|.
+   · Let z be a point of K where |Q ∘ f| is maximal. It lies within δ/2 of some a ∈ A. The Schwarz
+     lemma for a zero of order N + 1 gives |Q(f(z))| ≤ (1/2)^(N+1) 2^N |Q(f(z))|. The right side is
+     half of the left side, so the maximum is 0 (100–129).
+3. Counting (143–189). Let d be the sum of the degrees of the y_j, and take all monomials in the y_j
+   with exponents at most k. Require that each homogeneous part, of degree l ≤ k d, vanishes to
+   order L k d + 1 at the points of A. With k = |A| (d + 1)(L d + 1)ⁿ the number of conditions is
+   at most k (k + 1)^(n+1), and there are at least (k + 1)^(n+2) monomials. So some combination
+   with coefficients not all 0 meets all conditions, and by step 2 it vanishes.
+
+The number n + 1 is natural here: the scalar c adds one dimension to the n dimensions of U.
+P.M76826 uses step 1 and repeats steps 2 and 3 for functions that are only quasi-periodic.
 -/
 
 import P.AdditionalResults.C.ConesAndScalingVanishing

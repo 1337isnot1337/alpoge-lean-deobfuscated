@@ -1,6 +1,29 @@
 /- Reading edition
-Uses complex lines, parameter-dependent contour integrals, and gluing of local quotients
-to prove holomorphic divisibility from a uniform norm bound.
+P.M63862 · When does a bound |f| ≤ C |ρ| make f a holomorphic multiple of ρ?
+
+Let V be open in a finite-dimensional complex normed space. Let f and ρ be holomorphic on V, let ρ
+be not identically zero near any point of V, and let |f(z)| ≤ C |ρ(z)| wherever ρ(z) ≠ 0. Then
+f = c ρ on V with c holomorphic on V (`holomorphic_dvd_of_norm_bound`, source lines 159–170).
+
+· It is enough to divide locally (12–23). Two local factors agree where ρ ≠ 0. Such points exist
+  near every point of V, so by continuity the factors agree wherever both are defined, and they
+  glue to one function.
+· One variable (136–157). On a disc with ρ(0) ≠ 0 the zeros of ρ are isolated, and f/ρ is bounded
+  by C away from them. Riemann's theorem on removable singularities extends f/ρ over each zero.
+· A direction (31–40, 163–164). At a point w of V there is a vector v such that ζ ↦ ρ(w + ζv) is not
+  identically zero near 0. Write F(z, ζ) = f(z + ζv) and G(z, ζ) = ρ(z + ζv).
+· A common circle (77–96). For some s > 0, as small as one likes, and all z near w, the points
+  z + ζv with |ζ| ≤ s lie in V and G(z, ζ) ≠ 0 for |ζ| = s.
+· The factor (111–134). Define
+    c(z) = (1/2πi) ∮ ζ⁻¹ F(z, ζ)/G(z, ζ) dζ  over |ζ| = s.
+  It is holomorphic in z, by differentiation under the integral sign (42–75, 98–109). If ρ(z) ≠ 0,
+  the one-variable case gives a holomorphic quotient of F(z, ·) by G(z, ·) on a larger disc, and
+  Cauchy's formula says that c(z) is its value at ζ = 0. So f(z) = c(z) ρ(z) for such z. They occur
+  near every point, so continuity gives the identity for all z near w.
+
+The condition on ρ cannot be dropped: if ρ = 0 on V, the bound says nothing about f.
+
+P.M84988 uses this theorem to compare holomorphic denominators.
 -/
 
 import P.AdditionalResults.C.CompactControlAwayFromHolomorphicZeros
