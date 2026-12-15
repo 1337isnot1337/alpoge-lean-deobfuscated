@@ -24,6 +24,16 @@ python3 scripts/edition.py --verify
 
 The first command gives the path to the reading draft. The second reconstructs the original Lean file and checks its SHA-256 against the [inventory](../data/source-files.tsv.gz) before printing it. The third checks every draft, including the version of each import. None of these commands downloads a source archive.
 
+## Follow a source citation
+
+To read project 11, `P.M51623`, line 29 in the [new notation](P/Arithmetic/E/ExplicitAbcAndPrimeSelection.lean), run
+
+```sh
+python3 scripts/edition.py --line project-11 P.M51623 29
+```
+
+The command checks the recovered SHA-256, prints the path and starting line, and shows the full passage. This one source line expands into several lines. Read the innermost application first. The coordinate substitution and its weight bound give factor membership. That supplies first-stage membership, then second-stage membership.
+
 ## Check one module in Lean
 
 The optional Lake library uses the source directory `Edition`. The default target stays on the standalone teaching draft. After installing the pinned Lean and Mathlib dependencies, start with a small module that imports only Mathlib.

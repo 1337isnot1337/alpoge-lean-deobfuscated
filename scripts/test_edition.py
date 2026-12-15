@@ -53,6 +53,15 @@ class RecoveryTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "continuation"):
             edition.undo_spacing(body, (("b", 1, 7),))
 
+    def test_source_lines_with_header_and_wraps(self):
+        module = edition.Module(self.module.projects, self.module.original, self.module.reading,
+                                self.module.changes, self.module.aliases, (("b", 2, 2), ("b", 2, 4)))
+        module.path.write_bytes(self.draft.replace(b"example := by", b"example\n  :=\n    by"))
+        self.assertEqual(self.lib.reading_lines(module, 2), (6, [b"example", b"  :=", b"    by"]))
+        self.assertEqual(self.lib.reading_lines(module, 3), (9, [b"    exact hLocal"]))
+        with self.assertRaisesRegex(ValueError, "between 1 and 3"):
+            self.lib.reading_lines(module, 4)
+
     def test_changed_proof(self):
         self.module.path.write_bytes(self.draft.replace(b"exact", b"apply"))
         with self.assertRaisesRegex(ValueError, "hash mismatch"):

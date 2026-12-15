@@ -197,6 +197,27 @@ class Library:
         require(hashlib.sha256(body).hexdigest() == expected, f"Original hash mismatch in {module.reading}")
         return body
 
+    def reading_lines(self, module, number):
+        """Locate a one-based archive line after the summary and any line wraps."""
+        original = self.recover(module)
+        count = original.count(b"\n") + int(bool(original) and not original.endswith(b"\n"))
+        require(1 <= number <= count, f"Source line must be between 1 and {count}")
+        draft = module.path.read_bytes()
+        start = number
+        if draft.startswith(HEADER):
+            header, end, _ = draft.partition(END)
+            start += (header + end).count(b"\n")
+        length = 1
+        for kind, line, _ in module.spacing:
+            if kind == "b":
+                if line < number:
+                    start += 1
+                elif line == number:
+                    length += 1
+        rows = draft.removesuffix(b"\n").split(b"\n")
+        require(start <= len(rows), "The original trailing blank line was omitted in the draft")
+        return start, rows[start - 1:start - 1 + length]
+
     def verify(self, graph=None):
         expected = {m.path for m in self.by_name.values()}
         require(len(expected) == len(self.by_name), "Overlapping reading paths")
@@ -214,6 +235,8 @@ def main():
     options.add_argument("--verify", action="store_true", help="verify every indexed source digest")
     options.add_argument("--find", nargs=2, metavar=("PROJECT", "MODULE"), help="locate a reading")
     options.add_argument("--restore", nargs=2, metavar=("PROJECT", "MODULE"), help="print the original Lean")
+    options.add_argument("--line", nargs=3, metavar=("PROJECT", "MODULE", "LINE"),
+                         help="show the reading corresponding to a line in the original source")
     args = parser.parse_args()
     try:
         library = Library()
@@ -221,6 +244,13 @@ def main():
             library.verify()
         elif args.find:
             print(library.lookup(*args.find).path)
+        elif args.line:
+            project, name, number = args.line
+            module = library.lookup(project, name)
+            start, rows = library.reading_lines(module, int(number))
+            print(f"{module.path}:{start}")
+            for row in rows:
+                print(row.decode("utf-8"))
         else:
             sys.stdout.buffer.write(library.recover(library.lookup(*args.restore)))
     except (ValueError, OSError) as exc:
