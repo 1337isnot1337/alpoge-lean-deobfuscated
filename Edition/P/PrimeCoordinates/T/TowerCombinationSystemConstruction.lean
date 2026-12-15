@@ -81,7 +81,7 @@ theorem exists_system_recovering_tower [NeZero p] (hp : 7 ≤ p) (hη : 0 < η �
   have hp3 : 3 ≤ p := by omega
   refine ⟨towerCombinationSystem T hw hp3, fun l j E₁ E₂ N s hE hN => ?_, fun l j E hE => ?_⟩
   · have hThreeLeCardN : (3 : ℝ) ≤ N.card := by exact_mod_cast hN
-    obtain ⟨h1, h2, -⟩ := (T l).bounds6    j j.2 1 le_rfl N E₁ E₂ s hE (by
+    obtain ⟨h1, h2, -⟩ := (T l).mix_rows_large_set_estimate    j j.2 1 le_rfl N E₁ E₂ s hE (by
       have := (Orthogonal2.variance_le_two (h l l.2)).2.2
       push_cast; linarith [hη.2])
     have key : ∀ v,

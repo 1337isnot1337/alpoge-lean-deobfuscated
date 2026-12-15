@@ -26,9 +26,9 @@ private def ofSharedIntervalData2 {p : ℕ} [Fact p.Prime] [NeZero p] {W : Resid
   generator_mono := T.generator_le_smul_partition
   G_norm_sq_and_gaussian_moments j hj E hE := ⟨(T.gram_partition_generator j hj E hE).2, WeightedStepFiberCompatibility.hasGaussianMoments_growth_level T (by linarith [h.hScaledBound8]) hj hE⟩
   equivariant_polar_family_of_weights j hj α hα := by
-    simpa only [WeightedStepFiberCompatibility.geodesicPoint_eq_mixRows _ _ hα.1] using (T.equivariant_polar_family_of_weights j hj _ (Real.toNNReal_le_one.2 hα.2)).1
+    simpa only [WeightedStepFiberCompatibility.geodesicPoint_eq_mixRows _ _ hα.1] using (T.mix_rows_admissible_and_bounds j hj _ (Real.toNNReal_le_one.2 hα.2)).1
   weighted_family_le_of_le j hj α hα := by
-    simpa only [WeightedStepFiberCompatibility.geodesicPoint_eq_mixRows _ _ hα.1] using (T.equivariant_polar_family_of_weights j hj _ (Real.toNNReal_le_one.2 hα.2)).2.1
+    simpa only [WeightedStepFiberCompatibility.geodesicPoint_eq_mixRows _ _ hα.1] using (T.mix_rows_admissible_and_bounds j hj _ (Real.toNNReal_le_one.2 hα.2)).2.1
   growth_geodesic_moments_and_bounds _ hj _ hα _ hE := WeightedStepFiberCompatibility.growth_geodesic_moments_and_bounds T hj h hα hE
   q_equivariant := T.q_equivariant
   q_le_integrated_column_dimension := T.q_le_integrated_column_dimension
@@ -39,7 +39,7 @@ private def ofSharedIntervalData2 {p : ℕ} [Fact p.Prime] [NeZero p] {W : Resid
   q_join_G_gaussian_moments j hj E₁ E₂ hE := (T.gaussian_moments_and_box j hj 1 le_rfl E₁ E₂ hE).2.2.2
   box_line_eq_of_sub_dvd_by_prime2 j hj _ _ _ _ hE hs := WeightedStepFiberCompatibility.PrimeShiftInvariant.box_line_eq_of_sub_dvd_by_prime (y := LevelFunction.mul (upperThreshold η l) (T.G j)) (T.prime_shift_invariant j hj) hE hs
   three_sample_row_interpolation _ hj _ hr _ _ hE := WeightedStepFiberCompatibility.three_sample_row_interpolation T hj hE h.hScaledBound8 hr
-  scaled_q_bounds j hj ρ hρ E hE := ⟨(T.scaled_q_approximation j hj ρ hρ).1.outputNode E hE, (T.scaled_q_approximation j hj ρ hρ).2 E hE⟩
+  scaled_q_bounds j hj ρ hρ E hE := ⟨(T.lift_projected_row_approximation j hj ρ hρ).1.outputNode E hE, (T.lift_projected_row_approximation j hj ρ hρ).2 E hE⟩
   stabilizerProj_eq_smul_f j hj ϱ hGammaLe10 E E' hE := by
     have line : PrimeCoordinates.linearCombo E E' p = fun ω => E ω + p * E' ω := funext fun ω => by rw [PrimeCoordinates.linearCombo, Int.cast_natCast]
     exact line ▸ T.stabilizerProj_eq_smul_prepend_up2 j hj _ ϱ (Real.toNNReal_le_iff_le_coe.2 hGammaLe10) E E' hE

@@ -31,9 +31,9 @@ private def toFiniteFieldModel {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueC
   generator_mono := T.generator_le_smul_partition
   G_norm_sq_and_gaussian_moments j hj E hE := ⟨(T.gram_partition_generator j hj E hE).2, WeightedStepFiberCompatibility.hasGaussianMoments_growth_level T (le_trans (by norm_num) h.hScaledBound8) hj hE⟩
   equivariant_polar_family_of_weights j hj α hα := funext (WeightedStepFiberCompatibility.geodesicPoint_eq_mixRows (T.G j) (T.G (j + 1)) hα.1) ▸
-    (T.equivariant_polar_family_of_weights j hj _ (Real.toNNReal_le_one.2 hα.2)).1
+    (T.mix_rows_admissible_and_bounds j hj _ (Real.toNNReal_le_one.2 hα.2)).1
   weighted_family_le_of_le j hj α hα := funext (WeightedStepFiberCompatibility.geodesicPoint_eq_mixRows (T.G j) (T.G (j + 1)) hα.1) ▸
-    (T.equivariant_polar_family_of_weights j hj _ (Real.toNNReal_le_one.2 hα.2)).2.1
+    (T.mix_rows_admissible_and_bounds j hj _ (Real.toNNReal_le_one.2 hα.2)).2.1
   growth_geodesic_moments_and_bounds _ hj _ hα _ hE := WeightedStepFiberCompatibility.growth_geodesic_moments_and_bounds T hj h hα hE
   q_equivariant := T.q_equivariant
   q_le_integrated_column_dimension := T.q_le_integrated_column_dimension
@@ -44,7 +44,7 @@ private def toFiniteFieldModel {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueC
   q_join_G_gaussian_moments j hj E₁ E₂ hE := (T.gaussian_moments_and_box j hj 1 le_rfl E₁ E₂ hE).2.2.2
   box_line_eq_of_sub_dvd_by_prime2 j hj _ _ _ _ hE hs := WeightedStepFiberCompatibility.PrimeShiftInvariant.box_line_eq_of_sub_dvd_by_prime (T.prime_shift_invariant j hj) hE hs
   three_sample_row_interpolation _ hj _ hr _ _ hE := WeightedStepFiberCompatibility.three_sample_row_interpolation T hj hE h.hScaledBound8 hr
-  scaled_q_bounds j hj ρ hρ E hE := (T.scaled_q_approximation j hj ρ hρ).imp (·.outputNode E hE) (· E hE)
+  scaled_q_bounds j hj ρ hρ E hE := (T.lift_projected_row_approximation j hj ρ hρ).imp (·.outputNode E hE) (· E hE)
   stabilizerProj_eq_smul_f j hj ϱ hGammaLe10 E E' hE := by
     have hl : linearCombo E E' p = fun ω => E ω + p * E' ω := by ext; simp [linearCombo]
     exact hl ▸ T.stabilizerProj_eq_smul_prepend_up2 j hj _ ϱ (Real.toNNReal_le_iff_le_coe.2 hGammaLe10) E E' hE

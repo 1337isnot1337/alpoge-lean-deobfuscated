@@ -65,9 +65,9 @@ theorem growth_geodesic_moments_and_bounds (h : Orthogonal2 p η l) {α : ℝ} (
       norm2 (geodesicPoint α (T.G j E) (T.G (j + 1) E)) ^ 2 ≤ (j + 1) * dyadicScale η ∧
       dist (geodesicPoint α (T.G j E) (T.G (j + 1) E)) (T.G (j + 1) E) ^ 2 = (1 - α) ^ 2 * dyadicScale η := by
   have ha := Real.toNNReal_le_one.2 hα.2
-  have m := T.mul_bound j hj _ ha _ ha E hE
-  have m1 := T.mul_bound j hj _ ha 1 le_rfl E hE
-  have o := T.mul_bound j hj 1 le_rfl 1 le_rfl E hE
+  have m := T.gram_mix_rows j hj _ ha _ ha E hE
+  have m1 := T.gram_mix_rows j hj _ ha 1 le_rfl E hE
+  have o := T.gram_mix_rows j hj 1 le_rfl 1 le_rfl E hE
   rw [mixRows_one] at m1 o
   rw [geodesicPoint_eq_mixRows _ _ hα.1, dist_sq_eq_norm_sq_sub_inner, ← inner_self, ← inner_self, m, m1, o, Real.coe_toNNReal _ hα.1]
   refine ⟨(T.gaussian_moments_and_box j hj _ ha E _ (exists_jointly_surjective_system hE).choose_spec).1, ?_, by push_cast; ring⟩
@@ -91,7 +91,7 @@ theorem three_sample_row_interpolation (hp : 7 ≤ p) {r : LevelFunction W n} (h
   have hShiftedNode := (hShiftInv.smul l.toNNReal).shiftedStep_at_integer_node hE
   have hu : u = fibreInterp p (zeroTwoThreePoints p) (component2 (LevelFunction.mul l.toNNReal r) (LevelFunction.mul l.toNNReal (T.G j)) E₁ E₂)
       (6 : ZMod p) := by rw [← hBranchSix, ← sample_nodes_eq_zero_two_three]; exact integer_interp_eq_fibre_interp (fun i => hShiftedNode _) 6
-  obtain ⟨split, outputNode, hSplitProp⟩ := T.exists_splitting j hj r hr E₁ E₂ hE
+  obtain ⟨split, outputNode, hSplitProp⟩ := T.endpoint_row_pair_estimate j hj r hr E₁ E₂ hE
   have hShiftedSix := (show PrimeShiftInvariant (T.q j) (LevelFunction.mul (upperThreshold η l) (T.G j)) from T.prime_shift_invariant j hj).shiftedStep_at_integer_node hE 6
   rw [hBranchSix] at hShiftedSix
   refine ⟨hu ▸ outputNode, by rw [hu]; exact hSplitProp.trans hShiftedSix, fun {Δ} Z y hDataZ hy => ?_⟩
@@ -125,12 +125,12 @@ theorem row_interpolation_of_alpha_lower (h : Orthogonal2 p η l) {α : ℝ} (h�
   have hCoeToNNReal := Real.coe_toNNReal _ α0
   have ha := Real.toNNReal_le_one.2 hα₁
   have card := card_prime_projective_line hc
-  obtain ⟨n1, -, d1⟩ := T.exists_split2 j hj _ ha (threeBranchMatrices p c) E₁ E₂ (branchSpace p s) hE
+  obtain ⟨n1, -, d1⟩ := T.mix_rows_large_set_estimate j hj _ ha (threeBranchMatrices p c) E₁ E₂ (branchSpace p s) hE
     (by rw [card, hCoeToNNReal]; exact (div_le_iff₀' kpos).1 hα)
-  have sh : PrimeShiftInvariant (mixRows (T.G j) (T.G (j + 1)) α.toNNReal) (T.G j) := T.shift_invariant j hj _ ha
+  have sh : PrimeShiftInvariant (mixRows (T.G j) (T.G (j + 1)) α.toNNReal) (T.G j) := T.mix_rows_shift_add j hj _ ha
   have hSmulEq : ∀ i, lowerScaleNN η l • component2 (mixRows (T.G j) (T.G (j + 1)) α.toNNReal) (T.G j) E₁ E₂ (branchSpace p (c i)) =
       x i := fun i => by rw [sh.shiftedStep_at_integer_node hE, ← geodesicPoint_eq_mixRows _ _ α0]
-  have m1 := (T.equivariant_polar_family_of_weights j hj _ ha).1
+  have m1 := (T.mix_rows_admissible_and_bounds j hj _ ha).1
   have hMono := T.up_symmetric j hj.le
   rw [integer_interp_eq_fibre_interp
     (w := fun t => lowerScaleNN η l • component2 (mixRows (T.G j) (T.G (j + 1)) α.toNNReal) (T.G j) E₁ E₂ t) hSmulEq]
@@ -148,10 +148,10 @@ theorem row_interpolation_of_alpha_lower (h : Orthogonal2 p η l) {α : ℝ} (h�
     have inv : (k : ℝ≥0)⁻¹ = (1 / (k : ℝ)).toNNReal := by
       rw [one_div, ← NNReal.coe_natCast, ← NNReal.coe_inv, Real.toNNReal_coe]
     have hsub : α.toNNReal - (k : ℝ≥0)⁻¹ ≤ 1 := tsub_le_self.trans ha
-    have hInvKProp := T.equivariant_polar_family_of_weights j hj (k : ℝ≥0)⁻¹
+    have hInvKProp := T.mix_rows_admissible_and_bounds j hj (k : ℝ≥0)⁻¹
       (inv_le_one_of_one_le₀ (by exact_mod_cast (show 1 ≤ k by omega)))
-    have hTrans := PrimeShiftInvariant.trans (fun L L' => T.shift_invariant j hj _ hsub L L')
-      (T.equivariant_polar_family_of_weights j hj _ hsub).1.eqv hMono hInvKProp.1.eqv hInvKProp.2.2
+    have hTrans := PrimeShiftInvariant.trans (fun L L' => T.mix_rows_shift_add j hj _ hsub L L')
+      (T.mix_rows_admissible_and_bounds j hj _ hsub).1.eqv hMono hInvKProp.1.eqv hInvKProp.2.2
     rwa [hTrans.shiftedStep_at_integer_node hE, sub, inv, ← geodesicPoint_eq_mixRows _ _ (sub_nonneg.2 hInvKLeAlpha),
       ← geodesicPoint_eq_mixRows _ _ (by positivity)] at d1
 
@@ -161,7 +161,7 @@ theorem q_row_interpolation_dist_le (s : ℤ) :
       ((k : ℝ≥0) • (T.q j (linearCombo E₁ E₂ s) ⊞₂ upperScaleNN η l • T.G j E₂)) ≤ 7 * l * √(dyadicScale η) := by
   have sh : PrimeShiftInvariant (T.q j) (LevelFunction.mul (upperThreshold η l) (T.G j)) := T.prime_shift_invariant j hj
   have card := card_prime_projective_line hc
-  have key := T.split_bound j hj (threeBranchMatrices p c) E₁ E₂ (branchSpace p s) hE (by rw [card]; exact hk)
+  have key := T.three_point_set_estimate j hj (threeBranchMatrices p c) E₁ E₂ (branchSpace p s) hE (by rw [card]; exact hk)
   dsimp only at key
   rw [card, sh.shiftedStep_at_integer_node hE] at key
   rwa [integer_interp_eq_fibre_interp (w := component2 (T.q j) (LevelFunction.mul (upperThreshold η l) (T.G j)) E₁ E₂)
