@@ -1071,6 +1071,41 @@ case used by the archived proofs.
 | P.M67763 | [A box translation](RationalAbc/Lifts/BoxTranslation.lean#L40). Polarization expresses the midpoint pairing and norm in terms of the box sum. Additivity with the translating vector makes the midpoint inequality sharp. The two translated points are twice the midpoints in that flat triangle. |
 | P.M39748 | [Orthogonal products](RationalAbc/Lifts/OrthogonalCones.lean#L124). Orthogonality gives an upper bound for both squared diagonals. Translations preserve side lengths and carry the midpoint to the midpoint. The resulting common diagonal midpoint gives a matching lower bound for their sum, forcing the product identities for distance, pairing and box addition. |
 
+## Concrete lift estimates
+
+The [five comparisons](data/abc-geometry-lifts.tsv) include the three private distance lemmas. The checker reconstructs the support blocks from project 11, checks their [name substitutions](data/local-geometry-names.tsv) and replays the two complete archived arguments at the common concrete types. The [Gaussian cells, projections, polynomial actions and lifts](RationalAbc/LocalEstimate/GeometryModel.lean#L173) retain their original laws. The claims concern any setup satisfying those laws. Existence of a suitable setup is a separate step.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M45432 | [Length comparison](RationalAbc/LocalEstimate/GeometryLifts.lean#L32) — Apply the [lattice argument](RationalAbc/LocalEstimate/LiftLength.lean#L20) to the [concrete lift](RationalAbc/LocalEstimate/GeometryModel.lean#L508). Two one-sided errors in [0, η] differ by at most η. Modularity bounds the join defect by 2η. |
+| P.M83716 | [Propagation through a word](RationalAbc/LocalEstimate/GeometryLifts.lean#L60) — Each node reserves 2η. At a join the two child reserves pay for the defect and the parent reserve. Meets lift exactly on the interval. With η = 1/(4σ) the error is at most 5b/σ per leaf. [The statement](RationalAbc/LocalEstimate/GeometryModel.lean#L529) retains the scale, length, weight and threshold inputs even though the induction does not use the scale estimate. |
+
+## Subspaces and lattice valuations
+
+The [lattice ledger](data/abc-lattice-model.tsv) maps 469 declarations across 17 complete modules. The [support replay](scripts/check_geometry_support.py) elaborates the renamed archive blocks in a second namespace. It aligns the namespace of each local reference and structure projection before asking Lean's kernel to compare declaration types and all 65 definition values. It checks the 20 constructors of 15 inductive types, structures and classes separately. The three anonymous instances are identified by source line and generated Lean name. Both modularity instances are proofs, so neither is counted as a definition value.
+
+The [source adapter](scripts/check_local_geometry.py) retains the finite-index hypotheses explicitly in seven statements, labels an unused idempotence assumption and simplifies three tactic lines. The descent of a morphism to a subquotient has a local 600,000 heartbeat budget. These edits leave the mathematical requirements unchanged.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M64373 | [Matrix actions](RationalAbc/LocalEstimate/GeometryLattices.lean#L37) — Rows index the output coordinates. A row of the selection matrix has a single 1, so the induced linear map simply reindexes the tuple. |
+| P.M52415 | [Admissible subspaces](RationalAbc/LocalEstimate/GeometryLattices.lean#L132) — A model selects submodules of each finite power. Closure under finite meets, joins, matrix images and inverse images makes it possible to express a simultaneous system of linear constraints. |
+| P.M80787 | [Morphisms on generators](RationalAbc/LocalEstimate/GeometryLattices.lean#L409) — A morphism preserves the two lattice operations and commutes with matrix images and inverse images. Induction on generated subspaces extends agreement on the generators. |
+| P.M03434 | [Relative length](RationalAbc/LocalEstimate/GeometryLattices.lean#L468) — The relative size takes values in the extended nonnegative reals. Additivity is imposed on nested subspaces. Strictness detects inclusion from zero relative size, while finiteness bounds the length of the one-coordinate space. |
+| P.M63154 | [Submodule transport](RationalAbc/LocalEstimate/GeometryLattices.lean#L528) — Pull a submodule back through a quotient and then push it forward along an inclusion. Surjectivity and injectivity make this operation reflect the order. |
+| P.M31575 | [Subquotients and morphisms](RationalAbc/LocalEstimate/GeometryLattices.lean#L854) — Subspaces of a subquotient correspond to subspaces between the row products of the lower and upper bounds. A model morphism carrying those bounds to the target bounds therefore induces a morphism on the quotients. The same construction descends a group action preserving both endpoints. |
+| P.M06216 | [Linear maps via their graphs](RationalAbc/LocalEstimate/GeometryLattices.lean#L900) — The first coordinate of the graph takes every value, and only the zero pair has first coordinate zero there. These properties let one transport linear maps along a morphism of subspace models. |
+| P.M19394 | [Endomorphism algebra](RationalAbc/LocalEstimate/GeometryLattices.lean#L1097) — Addition and composition preserve admissibility of graphs. The resulting algebra acts on admissible subspaces by image and inverse image. |
+| P.M56427 | [Finite systems of equations](RationalAbc/LocalEstimate/GeometryLattices.lean#L1249) — Express membership in a generated subspace by introducing a finite tuple x satisfying coordinate conditions and kx = 0, then projecting it via p. Additional coordinates encode the witnesses for sums. |
+| P.M84607 | [Matrix presentation and descent](RationalAbc/LocalEstimate/GeometryLattices.lean#L1350) — Index the auxiliary variables and equations by finite ordinals. A second argument factors a morphism through a surjective one when it is constant on each fiber. |
+| P.M47759 | [Coordinate selection](RationalAbc/LocalEstimate/GeometryLattices.lean#L1388) — A matrix whose chosen entry in each row is 1 and whose other entries vanish acts by extracting the chosen coordinates. The membership descriptions of images and preimages give their order adjunction. |
+| P.M60539 | [Splitting a projection](RationalAbc/LocalEstimate/GeometryLattices.lean#L1453) — For an injective choice of coordinates, the selection matrix times its transpose is the identity. The transpose supplies a right inverse for the action. |
+| P.M51352 | [Relative lengths of stacks](RationalAbc/LocalEstimate/GeometryLattices.lean#L1690) — Intersect one coordinate at a time and use additivity along the intermediate subspaces. The relative length of a stack becomes a sum over its coordinates. |
+| P.M01175 | [Distance on a valued lattice](RationalAbc/LocalEstimate/GeometryLattices.lean#L1777) — Relative length subtracts the value of the meet from the value of the first element. The symmetric distance subtracts the value of the meet from the value of the join. |
+| P.M54777 | [Meets of two decreasing families](RationalAbc/LocalEstimate/GeometryLattices.lean#L1836) — Induct on the combined number of pairs in two finite sets. A common upper bound on the cross-meets also bounds the meet of the two finite joins. |
+| P.M49428 | [Contraction under a common join or meet](RationalAbc/LocalEstimate/GeometryLattices.lean#L1972) — The two relative lengths sum to the lattice distance. Applying the same join or meet on both sides contracts that distance, and the relative triangle inequality gives the symmetric one. |
+| P.M96151 | [Real-valued length](RationalAbc/LocalEstimate/GeometryLattices.lean#L2282) — Bound the length of the full space using its finite coordinate count. After ruling out infinity one can pass to real values, prove strict monotonicity and obtain the valuation needed for a lifted space. |
+
 ## Reproduce the checks
 
 Use the pinned Lean toolchain and Mathlib dependency. With parts 10 and 11
@@ -1148,6 +1183,8 @@ python3 scripts/verification.py abc-congruence ARCHIVE_DIR
 python3 scripts/verification.py abc-stage-predicates ARCHIVE_DIR
 python3 scripts/verification.py abc-orthogonal ARCHIVE_DIR
 python3 scripts/verification.py abc-constraints ARCHIVE_DIR
+python3 scripts/verification.py abc-lattice-model ARCHIVE_DIR
+python3 scripts/verification.py abc-geometry-lifts ARCHIVE_DIR
 ```
 
 Each command builds the translated Lean modules and replays the source

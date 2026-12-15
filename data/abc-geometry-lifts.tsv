@@ -1,0 +1,6 @@
+project	source_module	source_line	source_name	kind	reading_name	reading_file	reading_line
+project-11	P.M45432	6	w439130.w873140.w923424	theorem	RationalAbcReading.LocalGeometry.PrimeGeometry.Estimates.liftLengthBounds	RationalAbc/LocalEstimate/GeometryLifts.lean	32
+project-11	P.M83716	14	w439130.w873140.w725146	theorem	RationalAbcReading.LocalGeometry.PrimeGeometry.Estimates.distance_sup_le	RationalAbc/LocalEstimate/GeometryLifts.lean	42
+project-11	P.M83716	20	w439130.w873140.w191230	theorem	RationalAbcReading.LocalGeometry.PrimeGeometry.Estimates.distance_inf_le	RationalAbc/LocalEstimate/GeometryLifts.lean	48
+project-11	P.M83716	26	w439130.w873140.w385863	theorem	RationalAbcReading.LocalGeometry.PrimeGeometry.Estimates.distance_eq_relative_of_le	RationalAbc/LocalEstimate/GeometryLifts.lean	54
+project-11	P.M83716	31	w439130.w873140.w203591	theorem	RationalAbcReading.LocalGeometry.PrimeGeometry.Estimates.liftWordBounds	RationalAbc/LocalEstimate/GeometryLifts.lean	60
