@@ -50,6 +50,23 @@ $$
 \prod_v P_v((Nv)^{-s})^{-1}=\exp\mathcal L(\chi_\rho,s).
 $$
 
+### Regrouping the logarithmic weights
+
+A prime $w$ above a rational prime $v$ determines $v$ by contraction.
+[The norm formula](../Edition/P/Zeta/I/InducedFrobeniusSeriesOverRationals.lean#L21-L37) gives $N(w)=N(v)^f$ for some $f\ge1$.
+To regroup terms, put $a=N(w)$ and $b=N(v)$. Suppose
+$a^{j+1}=b^{n+1}$ with $j,n\ge0$. [The change of base](../Edition/P/Zeta/I/InducedFrobeniusSeriesOverRationals.lean#L39-L68)
+uses this equality twice.
+
+* The bases are positive integers. For complex $s$ the two powers therefore agree,
+  since $a^{-(j+1)s}=(a^{j+1})^{-s}=(b^{n+1})^{-s}=b^{-(n+1)s}$.
+* Real logarithms give $(j+1)\log a=(n+1)\log b$. Multiplying $\log b$
+  by $(n+1)/(j+1)$ recovers the original weight $\log a$.
+
+For instance, $4^1=2^2$ gives $2\log 2=\log 4$.
+This accounts for [the factor multiplying the Frobenius average](../Edition/P/Zeta/I/InducedFrobeniusSeriesOverRationals.lean#L194-L206)
+when the sum is written over rational primes.
+
 ## From a representation to an integer product
 
 `P.M20676 26–52` passes to a Galois overfield $M/\mathbb Q$ (`P.M19830 11–29`).

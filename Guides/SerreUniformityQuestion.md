@@ -90,6 +90,22 @@ $$
 
 The proof combines these with the discriminant estimates to contradict the assumed prime size. `P.M08271 16–19` and `P.M71246 34–49` assemble SL and the unramified upgrade. `P.M20755 23–42` bounds $Q(d)+20$ by $T(2^{360d^2+13})$ and splits on $p\mid D$. Follow `P.M83833 31–33` to `Statements.SerreUniformityQuestionProvedWB 8–13`.
 
+### Why a finite orbit forces algebraicity
+
+Fix an embedding $\iota:\overline F\to\mathbb C$ and write $E$ for its image.
+The [finite-orbit lemma](../Edition/P/Consequences/C/ComplexAutomorphismsAndFiniteOrbits.lean#L63-L92) assumes a finite set $S$ contains
+$\sigma(z)$ for every field automorphism of $\mathbb C$ fixing $E$ pointwise.
+It concludes $z\in E$.
+
+If $z$ were outside $E$, it would be [transcendental over $E$](../Edition/P/Consequences/C/ComplexAutomorphismsAndFiniteOrbits.lean#L50-L61)
+because $E$ is algebraically closed. For every natural number $n$, the substitution
+$X\mapsto X+n$ would then give an automorphism of $E(z)$ fixing $E$.
+[Extend it to $\mathbb C$](../Edition/P/Consequences/C/ComplexAutomorphismsAndFiniteOrbits.lean#L29-L39) by first choosing a transcendence basis
+over $E(z)$ and then extending across the algebraic extension.
+This puts all the distinct numbers $z+n$ in $S$, contradicting finiteness.
+The [theta realization argument](../Edition/P/Consequences/T/ThetaRealizationFromModularTransformations.lean#L248-L263) applies this lemma twice,
+using finite sets indexed by $\mathrm{SL}_2(\mathbb F_p)$ and by $\mathbb F_p$.
+
 ### Where a trace-zero matrix or the orders 12, 24 and 60 come from
 
 Let $G$ be a subgroup of $\mathrm{GL}_2(\mathbb F_p)$ whose order is prime to $p$.

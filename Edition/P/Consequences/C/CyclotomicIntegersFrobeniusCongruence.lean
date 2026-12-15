@@ -1,6 +1,12 @@
 /- Reading edition
-Shows that a map raising the generating root of unity to its ℓth power agrees with ℓth
-powering modulo ℓ on cyclotomic integers for prime ℓ.
+Let p and ℓ be primes. Suppose a ring automorphism σ of ℂ sends the chosen pth root of unity
+ζ to ζ^ℓ. For every c in R = ℤ[ζ], cyclotomic_frobenius_congruence constructs a witness r ∈
+R for σ(c) = c^ℓ + ℓr.
+
+The generator, zero and one have witness zero. In the addition step the mixed binomial terms
+contribute ℓt with t ∈ R. Two witnesses r and s therefore give r + s − t. Applying the same
+identity to x + (−x) gives the witness for negation. Expanding the product of two witness
+equations handles multiplication, completing induction on the generated subring.
 -/
 
 module
