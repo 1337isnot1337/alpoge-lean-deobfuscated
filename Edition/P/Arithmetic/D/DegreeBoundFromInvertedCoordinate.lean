@@ -1,6 +1,16 @@
 /- Reading edition
-Bounds a polynomial’s degree in one coordinate when its evaluation divided by a coordinate
-power belongs to the algebra generated after inverting that coordinate.
+P.M65572 · Bounding the degree in one variable by replacing a generator
+
+For algebraically independent τ, Function.update replaces τ i by (τ i)⁻¹ in the
+generators of the k-algebra (source lines 20–23). Keeping both would break the
+bound. For P = Xᵢ^(e+1), dividing P(τ) by (τ i)^e gives τ i, which would pass
+the membership test despite degree e+1 in Xᵢ.
+
+Write Φ for a polynomial representing the quotient in the updated generators.
+With M = degᵢ Φ, reversing each exponent mᵢ to M − mᵢ gives a polynomial Ψ
+of degree at most M in Xᵢ (lines 27–49). Algebraic independence then turns the
+equality after evaluation into Xᵢ^e Ψ = Xᵢ^M P. For P ≠ 0, comparing degrees
+gives M + degᵢ P ≤ e + M (lines 50–58).
 -/
 
 module
@@ -30,18 +40,18 @@ theorem degreeOf_le_of_mem_adjoin_update_inv {k K σ : Type*} [Field k] [Field K
   · simp [hP]
   have hτi : τ i ≠ 0 := hτ.ne_zero i
   rw [Algebra.adjoin_range_eq_range_aeval] at h
-  obtain ⟨Φ, hPhiEval⟩ := h
-  have hΦ : aeval (Function.update τ i (τ i)⁻¹) Φ = aeval τ P * (τ i)⁻¹ ^ e := hPhiEval
+  obtain ⟨Φ, hInverseCoordinateEval⟩ := h
+  have hΦ : aeval (Function.update τ i (τ i)⁻¹) Φ = aeval τ P * (τ i)⁻¹ ^ e := hInverseCoordinateEval
   set M := Φ.degreeOf i
   set Ψ : MvPolynomial σ k :=
     ∑ m ∈ Φ.support, monomial (m.erase i) (Φ.coeff m) * X i ^ (M - m i) with hΨ
-  have hDegOfLe : Ψ.degreeOf i ≤ M := by
+  have hReversedDegreeLe : Ψ.degreeOf i ≤ M := by
     refine (degreeOf_sum_le _ _ _).trans (Finset.sup_le fun m hm => ?_)
     refine (degreeOf_mul_le _ _ _).trans ?_
     rw [degreeOf_monomial_eq _ _ (mem_support_iff.mp hm), degreeOf_X_self_pow, Finsupp.erase_same,
       zero_add]
     exact Nat.sub_le _ _
-  have hPsiEval : aeval τ Ψ = τ i ^ M * aeval (Function.update τ i (τ i)⁻¹) Φ := by
+  have hReversedEval : aeval τ Ψ = τ i ^ M * aeval (Function.update τ i (τ i)⁻¹) Φ := by
     conv_rhs => rw [Φ.as_sum]
     rw [hΨ, map_sum, map_sum, Finset.mul_sum]
     refine Finset.sum_congr rfl fun m hm => ?_
@@ -54,12 +64,12 @@ theorem degreeOf_le_of_mem_adjoin_update_inv {k K σ : Type*} [Field k] [Field K
     ring
   have key : X i ^ e * Ψ = X i ^ M * P := by
     refine hτ ?_
-    simp only [map_mul, map_pow, aeval_X, hPsiEval, hΦ, inv_pow]
+    simp only [map_mul, map_pow, aeval_X, hReversedEval, hΦ, inv_pow]
     rw [mul_left_comm, mul_left_comm (τ i ^ e), mul_inv_cancel₀ (pow_ne_zero e hτi), mul_one]
-  have hDegCongr := congrArg (degreeOf i) key
-  rw [mul_comm (X i ^ M), degreeOf_mul_X_self_pow_eq_add_of_ne_zero _ _ hP] at hDegCongr
+  have hClearedDegreeEq := congrArg (degreeOf i) key
+  rw [mul_comm (X i ^ M), degreeOf_mul_X_self_pow_eq_add_of_ne_zero _ _ hP] at hClearedDegreeEq
   have h2 := degreeOf_mul_le i (X i ^ e) Ψ
-  rw [hDegCongr, degreeOf_X_self_pow] at h2
+  rw [hClearedDegreeEq, degreeOf_X_self_pow] at h2
   omega
 
 end ArithmeticCore.Complete2.TraceIsBoundedPolynomial
