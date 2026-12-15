@@ -103,8 +103,6 @@ class Module:
 
     @property
     def path(self):
-        if self.original in ("Main", "Main2"):
-            return EDITION / "Roots" / self.projects[0] / (self.original + ".lean")
         return EDITION / (self.reading.replace(".", "/") + ".lean")
 
 

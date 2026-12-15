@@ -24,6 +24,16 @@ python3 scripts/edition.py --verify
 
 The first command gives the path to the reading draft. The second reconstructs the original Lean file and checks its SHA-256 against the [inventory](../data/source-files.tsv.gz) before printing it. The third checks every draft, including the version of each import. None of these commands downloads a source archive.
 
+## Check one module in Lean
+
+The optional Lake library uses the source directory `Edition`. The default target stays on the standalone teaching draft. After installing the pinned Lean and Mathlib dependencies, start with a small module that imports only Mathlib.
+
+```sh
+lake build +P.Auxiliary.A.AntitoneIntegrableTail
+```
+
+The plus sign selects a module. To check the published rational abc theorem, the target is `+Statements.AbcInequalityRationalsProved`. That selects its full 2,511-module dependency tree. The [project roots](Roots/) have separate names. Results of builds are welcome in pull requests, including the first diagnostic on failure.
+
 ## How to read the counts
 
 The 15 projects contain 100,481 paths and 39,600 distinct file contents. A file can have identical text in two projects and import different versions of a lemma. We share one draft only when the original module name, file digest and all transitive imports agree. This gives 44,128 modules across the release. The 41 published statements are retained verbatim as comparison points.
