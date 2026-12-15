@@ -87,6 +87,42 @@ when $F(1,t_0,s_0)=0$ (`P.M92723 8–9` and `P.M10611 167–192`). Its proof is 
 
 Finally, specialization at $\Delta(t_0)=0$ requires a separate estimate because of the denominator in $s$. `P.M70076 247–255` and `P.M96308 182–187` retain a direct small-height alternative. Otherwise each original coordinate has height at most $(\delta+2)^6(1+\eta+h(t_0))$. The full change-of-model estimate in `P.M39105 144–152` gives $\Sigma\le(\delta d+2)^{200}(1+\eta)$. Since $N\le\delta$, one has $Y_\ast\le X_\ast^{10}$. `P.M00823 37–51` and `P.M00823 63–69` absorb these factors into the two final exponents.
 
+### Specialization at the discriminant locus and final exponent assembly
+
+The branch is created in `exists_bounded_quotient_relation`, before any division is specialized. For $t_0,y_0$ with $g(t_0,y_0)=0$, the proof splits on $\Delta(t_0)=0$, written `evalBivariate (RingHom.id K) t₀ y₀ (.C M.Δ) = 0`. The nonvanishing hypothesis of `eval_homogenized_charpoly_eq_zero` is exactly this second alternative, so the quotient $A(t_0,y_0)/\Delta(t_0)^n$ is only formed there (`P.M70076 247–255`).
+
+* If $\Delta(t_0)=0$, the first alternative is `ht_root_le_coeff_log_house_add_one M.ne_zero hCoeffZero16.2`, after `simpa [evalBivariate, eval_map] using hz`. It bounds $h(t_0)$ directly from a coefficient bound for $\Delta$. No value $s_0$ and no equation for a quotient are produced, and $\Delta(t_0)$ is never inverted.
+* If $\Delta(t_0)\ne0$, the second alternative supplies $s_0=A(t_0,y_0)/\Delta(t_0)^n$ with `homogenizedQuotientCharpoly M A m n` vanishing at $(1,t_0,s_0)$, by `eval_homogenized_charpoly_eq_zero M A (RingHom.id K) t₀ y₀ h0 hz hdvd`. Here `hdvd` is `delta_pow_dvd_charpoly_coeff`, so the polynomial divisibility needed for that evaluation is already available.
+
+`weighted_model_of_auxiliary_results` receives this dichotomy as `hSpecializationAlternatives`, from `hCF` at $m=14\delta^8$ and $n=2\delta^5+1$. It first splits `hInitialPointAlternatives P hP j` into a direct small-height case `h1`, absorbed by `sixth_power_height_le_two_hundredth_power`, and data $(t_0,y_0,hg_0,h_2)$. Only in the second case does it call `hSpecializationAlternatives t₀ y₀ hg₀` (`P.M96308 182–187`).
+
+* On the $\Delta(t_0)=0$ outcome `h3`, the return is `Or.inl (h2.trans (height_with_parameter_le ... (ht_nonneg t₀) h3))`. Thus $h_2$, the bound $(\delta+2)^6(1+\eta+h(t_0))$ for the chosen original coordinate, is composed with `height_with_parameter_le`, which absorbs $h(t_0)$ using `h3` and returns a bound with no $t_0$ term.
+* On the outcome $\langle s_0,hs_0\rangle$, the return is `Or.inr ⟨s₀, t₀, hs₀, h2⟩`. Nothing is composed here: $s_0$ specializes the transformed equation, $hs_0$ is its vanishing at $(1,t_0,s_0)$, and $h_2$ is retained in the form $(\delta+2)^6(1+\eta+h(t_0))$.
+
+`plane_curve_coordinate_height_bound` then obtains the data $N,G',\alpha,\beta,\lambda$ and the pointwise alternatives from `bounded_plane_models`, and sets `hT` to `weighted_parameter_height_bound (28 * δ ^ 9) N d K hd G' α β lam hD` (`P.M00823 20–29`). In the notation above, `hT s t hst`, for $F(1,t,s)=0$, is the bound $h(t)\le Y_\ast^{16\cdot10^7d}(1+\Sigma+\log|\operatorname{disc}K|)+Y_\ast^{31\cdot10^{14}d}$, and `hS` is $\Sigma\le(\delta d+2)^{200}(1+\eta)$.
+
+$$
+(\delta d+2)^{200}\le X_\ast^{200},\qquad (\delta+2)^6\le X_\ast^{200},\qquad X_\ast=15\delta d.
+$$
+
+The first two bounds are `hc` and `hc'`, by `pow_le_pow_left₀` and, for `hc'`, `pow_le_pow_right₀`. The comparison of bases uses $1\le d$, $2\le\delta$ and $2\le X_\ast$.
+
+$$
+Y_\ast=15(28\delta^9)Nd\le15(28\delta^9)\delta d=420\delta^{10}d\le15^{10}\delta^{10}d^{10}=X_\ast^{10}.
+$$
+
+This is `hsize`: $N\le\delta$ gives the first step by `gcongr`, and $d\le d^{10}$ is `Nat.le_self_pow` (`P.M00823 37–51`).
+
+$$
+10(16\cdot10^7d)+2\cdot200+2\le2\cdot10^9d,\qquad 10(31\cdot10^{14}d)+200\le4\cdot10^{16}d.
+$$
+
+These are `he` and `hf`, proved by `omega`. By `pow_le_pow_left₀` and `pow_mul`, `hsize` gives $Y_\ast^e\le X_\ast^{10e}$ and $Y_\ast^f\le X_\ast^{10f}$ for $e=16\cdot10^7d$ and $f=31\cdot10^{14}d$; these are `hY` and `hB`. The terms $2\cdot200+2$ and $200$ in `he` and `hf` are the slack left above $10e$ and $10f$ for the $X_\ast^{200}$ comparisons `hc` and `hc'`, and `hL` is `log_abs_discr_nonneg5`.
+
+The last split is on `hPointHeightAlternatives P hP j`, the pointwise form of the alternatives above (`P.M00823 63–69`). In the direct case, `h` is moved by `mul_le_mul` with `hc`, raised by `pow_le_pow_right₀` using `omega`, and then placed in the first summand by `le_add_of_nonneg_right`.
+
+In the regular case $\langle s,t,hst,h\rangle$, the call to `transfer` receives `hY`, `hB`, `he` and `hf`, the bound `hS` composed with `hc`, the value `(hT s t hst).trans_eq (by ring)`, and `h` composed with `hc'`. It returns $h(P_j)\le X_\ast^{2\cdot10^9d}(1+\eta+\log|\operatorname{disc}K|)+X_\ast^{4\cdot10^{16}d}$ at each index $j$, and applying this at $j=0,1$ yields the stated bound with $X_\ast=15\delta d$.
+
 For the genus calculation, use the [source inventory](../CONTRIBUTING.md#trace-the-mathematics) with [MIT archive part 10](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html).
 
 ```sh
