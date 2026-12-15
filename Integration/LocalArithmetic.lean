@@ -1,3 +1,4 @@
+import Integration.LocalWords
 import RationalAbc.LocalEstimate.Division
 import RationalAbc.LocalEstimate.Transfer
 import Integration.LocalEstimateInputs
@@ -25,22 +26,8 @@ theorem localDivision : LocalDivisionInput :=
 section
 variable {ι V : Type}
 
-def readConstraints :
-    w689164 (w667447 ι V) → LatticeExpression (Constraint ι V)
-  | .atom (.t z T θ) => .atom (.atPoint z T θ)
-  | .atom (.c ω γ) => .atom (.weightCut ω γ)
-  | .sup x y => .sup (readConstraints x) (readConstraints y)
-  | .inf x y => .inf (readConstraints x) (readConstraints y)
-
 variable [DecidableEq ι] (p : ℕ) [Fact p.Prime]
   (dep : ι → ℕ) (N e : ℝ) (y : V → ι → ℤ) (K : w689164 (w667447 ι V))
-
-private theorem read_truncated :
-    w949381.w465421 p dep N y K = truncatedConstraints p dep N y (readConstraints K) := by
-  induction K with
-  | atom a => cases a <;> rfl
-  | sup x y hx hy => exact congrArg₂ (· ⊓ ·) hx hy
-  | inf x y hx hy => exact congrArg₂ (· ⊔ ·) hx hy
 
 private theorem read_cutoff :
     w451021 p dep N ((1 - e) * N)

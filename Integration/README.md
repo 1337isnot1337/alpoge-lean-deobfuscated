@@ -45,6 +45,8 @@ The third replay checks the [cell representation](CellRepresentation.lean), P.M7
 
 [LocalEstimateInputs](LocalEstimateInputs.lean) gives the 34 predicates and constructor of P.M57609. See [how the 24 arguments fit together](LocalBounds.md#assembling-the-local-estimate). The same assembly command checks the argument order in P.M02305 and replays the constructor with its base predicates as variables. The weighted-count and local lift replays compare 32 of the concrete predicates. The two remaining predicates depend on the original geometric data and the full local statement.
 
+[LocalWords](LocalWords.lean) converts between the two versions of a constraint word. [LengthBounds](LengthBounds.lean) transports the five length inequalities and the rescaling to the [standalone length model](../RationalAbc/RuleRescaling.lean). The local assembly command replays these conversions. [GeometricLengths](GeometricLengths.lean) specializes them to the actual geometric family and applies the [uniform selection theorem](../RationalAbc/LocalAssembly.lean). This specialization requires the full build. See [the witness and its quantifiers](LocalBounds.md#one-witness-for-all-representatives).
+
 Build the original project 11 with the pinned dependencies in a separate environment. Keep its source unchanged. Set `PROJECT11_LEAN_PATH` to the absolute search path from that build, including the original project libraries. From the root of this repository, run
 
 ```sh
@@ -55,12 +57,12 @@ mkdir -p "$out/Integration"
 export LEAN_PATH="$out:$PWD/.lake/build/lib/lean:${PROJECT11_LEAN_PATH:?set the original project search path}"
 for unit in AuxiliaryPolynomial Elimination WittCoordinates Vanishing Predicates CoordinateSubstitution FactorMembership \
             Construction Contradiction FirstStage SecondStage PointWeights PolynomialBounds \
-            LocalEstimateInputs LocalParameters LocalGeometry LocalArithmetic TranslatedSpan LowWeightProjection GridShifts \
+            LocalEstimateInputs LocalParameters LocalGeometry LocalWords LocalArithmetic TranslatedSpan LowWeightProjection GridShifts \
             GridBlocks ProjectionFactors CoefficientProjections LiftWeightBounds LiftThresholdBounds \
             LiftWordBounds CoordinateKernel BoxKernel \
             RelativeUpperBound RelativeLowerBound CellTrace UniformLiftScale ApproximateLifts \
             CellRepresentation ThresholdExtension CombineLocalBounds \
-            LocalEstimate Lifts UniformSelection WeightTransfer SubstitutionWeights RationalAbc; do
+            LocalEstimate LengthBounds GeometricLengths Lifts UniformSelection WeightTransfer SubstitutionWeights RationalAbc; do
   lean -o "$out/Integration/$unit.olean" "Integration/$unit.lean"
 done
 ```

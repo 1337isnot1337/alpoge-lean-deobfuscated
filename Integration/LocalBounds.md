@@ -525,3 +525,37 @@ of 32 distinct concrete predicates in Lean. Some occur in both replays.
 `FinalComparisonInput` refers to this extension and the full local
 statement. Their text is compared against the source. Elaborating these
 two definitions and the complete application still requires project 11.
+
+## One witness for all representatives
+
+In P.M67108, lines 54–61, the space W, realization ζ, coordinate
+family X and the scale σ precede the representatives y. The same
+data must work for every y. [GeometricWitness](GeometricLengths.lean)
+groups W, ζ and X with the realization and independence hypotheses.
+The [length model](../RationalAbc/RuleRescaling.lean) keeps σ in the
+index of the witness. Its length function takes y later.
+
+The two versions of the word type have different constructors.
+[LocalWords](LocalWords.lean) converts each point test and each
+weight cutoff, preserving joins and meets. The maps are inverse.
+The truncated polynomial interpretation reverses the order of
+constraints, so the induction uses intersections for joins and sums
+for meets.
+
+[LengthBounds](LengthBounds.lean) checks the two tests where the
+conversion matters. A finite join of point tests stays a finite
+join for the upper bound. For the lower bound, every atom is still
+bounded, the word has the same number of leaves, and membership
+in the truncated subspace transfers. Changing the cutoffs commutes
+with conversion. Thus the factor F and tolerance 1/E are the same
+on both sides.
+
+The Lean replay checks this argument for an arbitrary family of
+lengths on the original words satisfying the estimate. The concrete
+specialization in [GeometricLengths](GeometricLengths.lean) takes the
+estimate from [P.M02305](LocalEstimate.lean). It uses the recursive
+extension in P.M81580 and the [factorial extension](Elimination.lean)
+to obtain uniform selection. For the explicit growth function, this
+leaves a single input to the conditional abc and log gap statement,
+the raw rule estimate for these same lengths. The concrete application
+needs the original geometric imports and is outside the replay.

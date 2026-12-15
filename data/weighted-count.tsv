@@ -24,7 +24,7 @@ project-11	P.M12917	18	w403962.w233010.w854193.w980101.w730377	def	RationalAbcRe
 project-11	P.M12917	22	w403962.w233010.w854193.w980101.w567384	theorem	RationalAbcReading.Membership.SingleCoordinate.evalWitt_single	RationalAbc/Membership/FactorMembership.lean	72
 project-11	P.M12917	37	w403962.w233010.w854193.w980101.w022579	theorem	RationalAbcReading.Membership.SingleCoordinate.retarget_monomial_exactWeight	RationalAbc/Membership/FactorMembership.lean	89
 project-11	P.M12917	62	w403962.w233010.w854193.w591879	theorem	RationalAbcReading.Membership.factor_membership	RationalAbc/Membership/FactorMembership.lean	119
-project-11	P.M13441	8	w439130.w873140.w119621	theorem	RationalAbcReading.Original.transferCongruentPoints	Integration/LocalArithmetic.lean	59
+project-11	P.M13441	8	w439130.w873140.w119621	theorem	RationalAbcReading.Original.transferCongruentPoints	Integration/LocalArithmetic.lean	46
 project-11	P.M13835	14	w439130.w873140.w008679	theorem	RationalAbcReading.LocalEstimate.law_first_coordinate	RationalAbc/LocalEstimate/Slab.lean	22
 project-11	P.M13835	28	w439130.w873140.w198018	theorem	RationalAbcReading.LocalEstimate.law_sum_first_coordinates	RationalAbc/LocalEstimate/Slab.lean	38
 project-11	P.M13835	58	w439130.w873140.w527434	theorem	RationalAbcReading.LocalEstimate.gaussian_interval_le	RationalAbc/LocalEstimate/Slab.lean	69
