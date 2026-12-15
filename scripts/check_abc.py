@@ -999,6 +999,57 @@ def saturation_comparisons(directory):
     ])
 
 
+def conjugate_coordinate_comparisons(directory):
+    """Check original P.M53441 statements with shared reading definitions."""
+    module = "P.M53441"
+    prefix = "RationalAbcReading.Elimination."
+    names = {
+        "v973332": "WittCoordIdx", "v129527": "WittCoordinatePolynomial",
+        "v174850": "WittMultiIndex", "D": "wittDerivative",
+        "w932892": "coordinateComplement", "θ": "isolateCoordinate",
+        "ε": "restoreCoordinate", "w279396": "PolynomialDerivationPreservesDegree",
+        "w548977": "exactWeight", "w957260": "indexWeight",
+        "w269440": "coordWeight", "w731930": "slotDegree",
+    }
+    def rename(text):
+        return re.sub(r"\b[\w']+\b", lambda m: names.get(m[0], m[0]), text)
+    def header(start, end, name, proof):
+        text = original(directory, module, (start, end)).strip()
+        begin = "theorem " + name + " "
+        if not text.startswith(begin):
+            raise ValueError("Unexpected P.M53441 header: " + name)
+        statement = re.split(r" := | where$", text[len(begin):], maxsplit=1)[0]
+        if statement == text[len(begin):]:
+            raise ValueError("Missing P.M53441 theorem body delimiter: " + name)
+        return "example " + rename(statement) + " := " + prefix + proof
+    return "\n".join([
+        "namespace OriginalConjugatedCoordinate",
+        "open MvPolynomial RationalAbcReading.WeightedCount RationalAbcReading.WeightedCount.Support",
+        "open RationalAbcReading.Auxiliary RationalAbcReading.Certificates RationalAbcReading.Elimination",
+        rename(original(directory, module, (10, 13))),
+        header(15, 16, "w240751", "first_derivative_mul_commuted x Q R"),
+        "omit [Fintype ι] in",
+        header(24, 25, "w063160", "first_derivative_variable_mem_complement hy x u"),
+        header(32, 33, "w931861", "first_derivative_mem_complement hy x ha"),
+        header(42, 42, "w140227", "first_derivative_top_eq_partial hy Q"),
+        rename(original(directory, module, (54, 56))),
+        "example : @conj = @" + prefix + "conjugateCoordinateOperator := rfl",
+        "omit [Fintype ι] in",
+        header(59, 60, "v722547", "conjugateCoordinateOperator_apply E f"),
+        "omit [Fintype ι] in",
+        header(63, 64, "w656520", "conjugateCoordinateOperator_iterate E i Q"),
+        header(69, 69, "w156745", "conjugate_first_derivative hy x"),
+        header(75, 76, "w627884", "derivative_pow_exactWeight_general h I i"),
+        "omit [Fintype ι] [DecidableEq ι] in",
+        header(84, 84, "w857396", "top_coordWeight_eq_one hy"),
+        header(87, 88, "w148246", "indexWeight_eq_nsmul_slotDegree h"),
+        "end ring",
+        rename(original(directory, module, (95, 95))),
+        header(97, 98, "w796004", "derivative_pow_mem_ideal_of_slot_span I i h Q"),
+        "end OriginalConjugatedCoordinate",
+    ])
+
+
 def comparisons(directory):
     # Recreate just the original definitions in their own namespaces. Omit the
     # imports and unused sections, leaving the mathematical statements unchanged.
@@ -1010,6 +1061,7 @@ def comparisons(directory):
     )
     return "\n".join([original(directory, "P.M82031").removeprefix("import Mathlib\n"),
                       saturation_comparisons(directory),
+                      conjugate_coordinate_comparisons(directory),
                       coordinate_definitions(directory), frame, certificate_definitions(directory), support,
                       abc_certificate(directory), COMPARE_WEIGHTS, target, COMPARE_ABC,
                       elimination_comparisons(directory), uniform_comparisons(directory),
