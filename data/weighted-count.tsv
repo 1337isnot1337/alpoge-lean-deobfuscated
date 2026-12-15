@@ -407,3 +407,11 @@ project-11	Q.M54411	139	w548559.w790130.mul	theorem	RationalAbcReading.WeightedC
 project-11	Q.M54411	154	w548559.w790130.pow	theorem	RationalAbcReading.WeightedCount.Support.LevelBound.pow	RationalAbc/Weights/LevelBound.lean	188
 project-11	Q.M54411	158	w548559.w790130.v089970	theorem	RationalAbcReading.WeightedCount.Support.LevelBound.applyFrame	RationalAbc/Weights/LevelBound.lean	193
 project-11	Q.M54411	164	w548559.w189424	theorem	RationalAbcReading.WeightedCount.Support.truncate_unit_pow	RationalAbc/Weights/LevelBound.lean	201
+project-11	P.M04207	12	w357961.w560388.w779380.w049257.w762698	theorem	RationalAbcReading.LocalEstimate.gaussian_upper_tail	RationalAbc/LocalEstimate/GaussianRegression.lean	27
+project-11	P.M04207	24	w357961.w560388.w779380.w049257.w261796	theorem	RationalAbcReading.LocalEstimate.dual_eq_coordinate_sum	RationalAbc/LocalEstimate/GaussianRegression.lean	42
+project-11	P.M04207	33	w357961.w560388.w779380.w049257.w436136	theorem	RationalAbcReading.LocalEstimate.residual_product_law	RationalAbc/LocalEstimate/GaussianRegression.lean	55
+project-11	P.M04207	65	w357961.w560388.w779380.w049257.w962781	theorem	RationalAbcReading.LocalEstimate.joint_gaussian_tail	RationalAbc/LocalEstimate/GaussianRegression.lean	91
+project-11	P.M04207	79	w357961.w560388.w779380.w049257.flat	def	RationalAbcReading.LocalEstimate.flattenPairs	RationalAbc/LocalEstimate/GaussianRegression.lean	108
+project-11	P.M04207	87	w357961.w560388.w779380.w049257.w521408	theorem	RationalAbcReading.LocalEstimate.flattenPairs_first	RationalAbc/LocalEstimate/GaussianRegression.lean	116
+project-11	P.M04207	88	w357961.w560388.w779380.w049257.w455928	theorem	RationalAbcReading.LocalEstimate.flattenPairs_second	RationalAbc/LocalEstimate/GaussianRegression.lean	117
+project-11	P.M04207	90	w357961.w560388.w779380.w049257.w975475	theorem	RationalAbcReading.LocalEstimate.map_flattenPairs	RationalAbc/LocalEstimate/GaussianRegression.lean	122

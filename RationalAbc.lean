@@ -4,6 +4,7 @@ import RationalAbc.LogGap
 import RationalAbc.PrimeSelection
 import RationalAbc.LocalEstimate.Choice
 import RationalAbc.LocalEstimate.ShiftCost
+import RationalAbc.LocalEstimate.GaussianRegression
 import RationalAbc.LocalEstimate.Division
 import RationalAbc.LocalEstimate.Transfer
 import RationalAbc.LocalEstimate.TranslatedSpan
