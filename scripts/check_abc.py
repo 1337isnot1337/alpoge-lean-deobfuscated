@@ -136,6 +136,12 @@ run_cmd do
       ``Elimination.indexWeight_eq_nsmul_slotDegree,
       ``Elimination.derivative_pow_mem_ideal_of_slot_span,
       ``Elimination.multislot_zero_criterion_of_one_slot, ``Elimination.multislot_zero_criterion,
+      ``Elimination.supported_omit_iff_exponent_zero,
+      ``Elimination.pderiv_preserves_omitted_coordinate,
+      ``Elimination.pderiv_omitted_coordinate_zero,
+      ``Elimination.first_derivative_preserves_omitted_top_coordinate,
+      ``Elimination.first_derivative_omitted_top_coordinate_zero,
+      ``Elimination.exists_last_nonzero_iterate,
       ``Elimination.product_weight_extremes, ``Elimination.ideal_power_derivative_bound,
       ``LocalEstimate.explicit_height_bounds, ``LocalEstimate.scale_inequalities,
       ``LocalEstimate.choose_local_parameters, ``LocalEstimate.gaussianPairs_eq_withDensity,
@@ -1263,6 +1269,31 @@ def multislot_comparisons(directory):
     ])
 
 
+def omitted_coordinate_comparisons(directory):
+    """Check the seven available P.M82888 readings after coordinate_definitions."""
+    def at(first, last, proof):
+        text = original(directory, "P.M82888", (first, last)).strip()
+        head, sep, body = text.partition(" :=")
+        if not sep or not head.startswith("theorem ") or body.strip() not in {"by", ""}:
+            raise ValueError(f"Unexpected P.M82888 header at line {first}")
+        return "example " + head.split(" ", 2)[2] + " :=\n  " + proof
+
+    return "\n".join([
+        "section\nopen RationalAbcReading.Elimination",
+        original(directory, "P.M82888", (7, 13)),
+        at(15, 15, "supported_omit_iff_exponent_zero (Q := Q) (y := y)"),
+        at(26, 27, "pderiv_preserves_omitted_coordinate h u"),
+        at(35, 35, "pderiv_omitted_coordinate_zero h"),
+        original(directory, "P.M82888", (38, 38)),
+        at(39, 39, "dvd_exponent_of_pderiv_zero (p := p) h ha"),
+        original(directory, "P.M82888", (47, 49)),
+        at(51, 52, "first_derivative_preserves_omitted_top_coordinate (p := p) (y := y) hy v h"),
+        at(61, 62, "first_derivative_omitted_top_coordinate_zero (p := p) (y := y) hy h"),
+        at(80, 81, "exists_last_nonzero_iterate (K := K) (T := T) hx hn"),
+        "end w357961.w560388.w846893.w846084\nend",
+    ])
+
+
 def comparisons(directory):
     # Recreate just the original definitions in their own namespaces. Omit the
     # imports and unused sections, leaving the mathematical statements unchanged.
@@ -1282,6 +1313,7 @@ def comparisons(directory):
                       conjugated_coordinate_comparisons(directory),
                       elimination_comparisons(directory), uniform_comparisons(directory),
                       multislot_comparisons(directory),
+                      omitted_coordinate_comparisons(directory),
                       preliminary_comparisons(directory), fixed_comparisons(directory),
                       terminal_comparisons(directory), product_weight_comparisons(directory),
                       product_comparisons(directory), full_transfer_comparisons(),
