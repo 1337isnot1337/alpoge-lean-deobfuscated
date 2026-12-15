@@ -4211,6 +4211,313 @@ These are separate previously proved framework statements; the theorem does not 
 In P.M69090 42 the source supplies the five preceding inputs and obtains w511577.
 See [reading coordinate_size_and_ideal_bounds2](../Edition/P/AdditionalResults/C/CoordinateSizeAndIdealGeneration.lean#L52-L90).
 
+#### Specializing valuation domination to algebraic tuples
+
+The coordinate-size theorem also enters the proof of the valuation-specialization input w563564 in [P.M89610 62–65](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M89610.lean#L62-L65).
+Its proof is [P.M51661 13–53](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M51661.lean#L13-L53), original w347055.
+Put $F=\overline{\mathbb Q}$.
+Take tuples $a:\sigma\to K$ and $b:\kappa\to K$ in an $F$-field with bounded defect of $(a,b)$ at $g$.
+The dimension assumption is $|\sigma|+|\kappa|\le g$.
+The valuation hypothesis is domination of the maximum valuation of the coordinates of $a$ by that of $b$, for every valuation subring containing $F$.
+In this statement the maximum is over the coordinates alone, without adjoining the value one.
+The theorem transfers this hypothesis to algebraic tuples $(\alpha,\beta)$ satisfying inclusion of the full evaluation kernels over $F$.
+It produces one positive integer $N\le U(90,g)$ for all such specializations.
+The archimedean conclusion has the multiplier $N$, the finite valuation conclusion has the factor $v(N)$ on the left, and the bound on the normalized projective logarithmic height of the tuple has additive error $U(91,g)$ when $\alpha\ne0$.
+The proof obtains a polynomial relation with nonzero constant coefficient for every tuple of ratios $b_l/a_i$ with $a_i\ne0$.
+A general nonzero relation would not suffice for the local estimates below.
+
+**Why the nonzero constant term exists.**
+
+For a field of characteristic zero, write $\mathcal V(u)$ for w518530 in [P.M47174 89–99](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M47174.lean#L89-L99).
+This asserts that for every valuation subring containing the image of $\mathbb Q$, some coordinate of $u$ has valuation at least one.
+The trivial valuation ring is included, so this assertion excludes the empty tuple.
+Let $f:\mathbb Q[X_\sigma]\to L$ be evaluation at $u$.
+Consider the image in the range ring of $f$ of the ideal of polynomials with zero constant term.
+If that ideal image is the whole range ring, its element one has a preimage $P$ with constant term zero.
+Then $1-P$ vanishes at $u$ and has constant term one.
+Clear rational denominators with the nonzero integer multiplier supplied by the source.
+The resulting integer polynomial still vanishes and has nonzero constant term.
+If the ideal image were proper, the valuation-subring existence theorem would put its image in the nonunits of a valuation subring of $L$ containing the range ring.
+That ring contains the images of every rational number, since they are evaluations of constant polynomials.
+All coordinate images belong to the image ideal, as they are evaluations of variables with zero constant term.
+Their valuations would all be strictly less than one.
+This contradicts $\mathcal V(u)$.
+Thus the source obtains an integer relation with nonzero constant term without a quantitative bound at this step.
+
+The projection lemma [P.M47174 100–125](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M47174.lean#L100-L125) preserves $\mathcal V$ while eliminating one coordinate.
+Fix $j$ and a polynomial $\mu$ vanishing at the tuple $(u_k/u_j)_{k\ne j}$.
+Take an integer tuple $v$ on the remaining indices with $\mu(v)\ne0$.
+Then the shorter tuple $(u_k-v_k u_j)_{k\ne j}$ satisfies $\mathcal V$.
+For the proof, fix a valuation ring containing the rationals and suppose all the shorter coordinates have valuation strictly below one.
+If $v_O(u_j)<1$, every original coordinate also has valuation below one.
+For $k\ne j$, use $u_k=(u_k-v_k u_j)+v_k u_j$ and the fact that every integer belongs to the valuation ring.
+The ultrametric inequality contradicts the original domination property.
+In the other case $v_O(u_j)\ge1$, so $u_j\ne0$.
+Division gives $v_O(u_k/u_j-v_k)<1$ for each remaining index.
+Polynomial induction proves that evaluation of every integer polynomial at the ratio tuple differs from its integer evaluation at $v$ by an element of valuation below one.
+Constants give difference zero.
+For addition apply the strict ultrametric bound.
+For multiplication by a variable, expand the difference as a sum involving the preceding polynomial difference and the coordinate difference.
+The integer evaluations and the coordinates of $v$ have valuation at most one.
+This gives the strict bound for each term and hence their sum.
+Apply the conclusion to $\mu$.
+Its ratio evaluation is zero, so the nonzero integer $\mu(v)$ would have valuation strictly below one.
+Its inverse is rational and belongs to the valuation ring.
+Multiplying the strict inequality by the valuation of that inverse would give $v_O(1)<1$, a contradiction.
+This proves the shorter tuple assertion without assuming in advance that $u_j$ is a unit in every valuation ring.
+
+The bounded integer tuple used in this step comes from [P.M47174 126–130](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M47174.lean#L126-L130).
+A nonzero integer polynomial $\mu$ cannot vanish at every point of the product of the grids $\{0,\ldots,\deg\mu\}$.
+Each grid contains strictly more points than the degree in its individual variable.
+The polynomial grid uniqueness theorem therefore gives a point of nonvanishing.
+Every entry at that point has absolute value at most $\deg\mu$.
+This is the exact size control used for the integer coefficients of the shorter tuple.
+
+**Extracting a suitable prime factor.**
+
+In [P.M47174 131–151](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M47174.lean#L131-L151), a nonzero integer polynomial $P$ vanishing at a field tuple has a prime factor $W$ vanishing there.
+The proof uses unique factorization: a unit cannot evaluate to zero, and a product evaluates to zero only if one factor does.
+Suppose now the tuple is written $(x,y)$ and $y$ is algebraically independent over the integers.
+For a prime polynomial $W$ vanishing at $(x,y)$, the source proves that $W$ divides every integer polynomial $R$ vanishing there.
+Separate the distinguished variable $x$ using the option-variable polynomial equivalence.
+The prime polynomial gives a domain quotient of the univariate polynomial ring over $\mathbb Z[Y]$ by its principal ideal.
+If the residue class of $R$ in this quotient were nonzero, it would be a non-zero-divisor.
+It is algebraic over the parameter polynomial ring, since the quotient is generated by the root of the nonzero polynomial defining it.
+The algebraic-element divisibility lemma supplies a nonzero parameter polynomial divisible by that residue class.
+Map the quotient to the field by sending its root to $x$ and its parameters to $y$.
+The residue class of $R$ maps to zero, and therefore the parameter polynomial maps to zero.
+Independence of $y$ makes that impossible.
+Thus $R$ belongs to the principal ideal and the required divisibility follows.
+
+Apply this argument in [P.M47174 215–225](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M47174.lean#L215-L225) to a tuple $u:\operatorname{Option}(\sigma)\to L$ satisfying $\mathcal V(u)$ whose some-coordinate subtuple is independent.
+The relation with nonzero constant term obtained above proves that the full tuple is dependent.
+For any nonzero vanishing polynomial $P$, choose its vanishing prime factor $W$.
+This factor divides the relation with nonzero constant term.
+Consequently its own constant coefficient cannot be zero.
+Furthermore, if every polynomial $p_i$ has zero constant coefficient, then
+$$
+\operatorname{constantCoeff}(W(p_i))=\operatorname{constantCoeff}(W)\ne0.
+$$
+Indeed the constant-coefficient homomorphism commutes with substitution, and each substituted constant coefficient is zero.
+The factor need not be the whole original polynomial $P$; extracting it is essential to preserve the nonzero constant term.
+
+The estimate [P.M47174 251–305](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M47174.lean#L251-L305) controls the coefficient sum of a factor.
+If $P\ne0$, $W\mid P$, and $\deg P\le e$, put $D=(e+1)^{|\sigma|}$.
+The bound proved is
+$$
+\|W\|_1\le 2^{3D}\|P\|_1,
+\qquad \|Q\|_1=\sum_m|Q_m|.
+$$
+Choose an enumeration of the variable type and substitute $X^{(e+1)^i}$ for the variable indexed by $i$.
+On the supports of degree-at-most-$e$ polynomials the resulting exponents are distinct, by uniqueness of base-$(e+1)$ digit representations.
+They all belong to the range of length $D$.
+The coefficient formula for the substituted polynomial is the sum over original exponents mapping to the given exponent.
+On the bounded support this sum consists of the original coefficient alone.
+The support of the substituted polynomial has size at most $D$.
+The same digit injection bounds the original support by $D$.
+Since total degree of a divisor of a nonzero polynomial cannot exceed the original degree, these facts apply to $W$ as well as $P$.
+The substituted $P$ is nonzero because its nonzero coefficients survive.
+Write $P=WQ$.
+The substituted $Q$ is nonzero by multiplicativity and the nonvanishing of the substituted $P$.
+The Mahler measure of a nonzero integer polynomial is at least one.
+By multiplicativity, the Mahler measure of the substituted $W$ is at most that of the substituted $P$.
+The latter is at most $D\|P\|_1$, using its support count and the triangle bound on each coefficient.
+The coefficient bound in terms of Mahler measure and a binomial coefficient bounds each substituted coefficient of $W$ by $2^D D\|P\|_1$.
+Transfer this bound to each original coefficient by the digit identity.
+Summing at most $D$ of these bounds and using $D\le2^D$ gives the stated $2^{3D}$ factor.
+This is why the degree bound on the factor alone is not the only quantitative information used in the next lemma.
+
+**The quantitative induction for a constant-term certificate.**
+
+The structural data w889322 in [P.M19391 37–38](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M19391.lean#L37-L38) are given in a field of characteristic zero.
+The parameter tuple $y$ is algebraically independent over $\mathbb Q$, $|\tau|+|\kappa|\le g$, and each entry of $w$ has an integer algebraic presentation of size at most $g$ over $y$.
+The dependence theorem [P.M70710 59–70](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M70710.lean#L59-L70) supplies a nonzero integer relation for a tuple $u$ of bounded rational expressions in $w$ with $|\sigma|\le g$ that is algebraically dependent over $\mathbb Z$.
+If the structural budget is $g$ and the rational-expression budget is $k>g$, its size is bounded by the certificate bound w429958 at $(3g,k+2)$.
+The proof of that input uses the dimension bound for a tuple of rational expressions in the algebraic extension of the independent parameter field.
+It first adjoins an independent subfamily of parameters to the dependent tuple until the larger tuple exceeds the parameter transcendence degree.
+The bounded elimination result then gives a relation in the combined variables.
+The selected parameters are algebraically independent over $\mathbb Z[u]$ by [P.M47174 71–72](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M47174.lean#L71-L72).
+Consequently, when we separate their variables, each coefficient vanishes at $u$. A nonzero coefficient polynomial gives the required relation.
+In the following induction this dependence theorem is used with its original size bound, not an unrestricted dependence assertion.
+
+In [P.M43937 10–34](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M43937.lean#L10-L34), put
+$$
+H=8(3g+2)^3+1.
+$$
+The numerical estimate w609506 shows that the certificate bound w429958 at $(3g,k+2)$, plus $k+1$, is at most $k^H$ when $3g+5\le k$.
+The base in the definition of the certificate bound is $(k+2)+3g+3=k+3g+5$. Since $3g+5\le k$, it is at most $2k\le k^2$.
+The remaining sum is absorbed by multiplying the larger power by $k$.
+Let $p_i$ be integer polynomials in the $w$ variables of size at most $k$ and zero constant coefficient.
+Assume the evaluations $u_i=p_i(w)$ satisfy $\mathcal V(u)$.
+In the case of an option-indexed tuple with independent some-coordinate evaluations, the previous prime-factor theorem gives full dependence.
+Apply the quantitative dependence theorem to the evaluations, viewed as rational expressions with denominator one.
+This supplies a nonzero vanishing polynomial $P$ of the stated certificate size.
+The preceding factor theorem produces $W\mid P$ vanishing on $u$ such that substitution of the $p_i$ into $W$ has nonzero constant term.
+The factor coefficient estimate and $\deg W\le\deg P$ bound the size of $W$ at
+$$
+3(K+1)^{|\operatorname{Option}(\sigma)|}+K,\qquad K=k^H.
+$$
+For size $s$, the total degree is at most $s$ and the sum of the absolute values of the coefficients is at most $2^s$.
+The integer-polynomial substitution estimate applies to $W$ and the $p_i$.
+The source's tower inequalities place the resulting size within $T(8,K)$.
+The composite polynomial vanishes at $w$ by composition of evaluation.
+Its constant coefficient is nonzero by the prime-factor conclusion.
+This is the independent-subtuple branch of the induction.
+
+The complete induction in [P.M43937 35–61](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M43937.lean#L35-L61) uses the number $n$ of polynomials $p_i$.
+Its conclusion is a relation in the $w$ variables at budget $T(8,k^{H^n})$, vanishing at $w$ and with nonzero constant coefficient.
+The initial conditions include $n\le g$, $3g+5\le k$, and the zero constant coefficient of every $p_i$.
+At $n=0$, applying $\mathcal V$ to the top valuation subring would produce an index in the empty type.
+For $n+1$, use the same valuation ring to choose an index $j$.
+The complement of this index has cardinality $n$, by the option/complement equivalence.
+Test whether the ratios $p_i(w)/p_j(w)$ for $i\ne j$ are algebraically independent over $\mathbb Z$.
+If they are, the transcendence-degree argument in P.M47174 226–231 gives an index $j'$ such that the evaluations with that coordinate omitted are independent.
+Reindex the tuple by the option/complement equivalence for $j'$.
+Apply the independent-subtuple result at the current budget.
+Monotonicity increases its bound $T(8,k^H)$ to $T(8,k^{H^{n+1}})$.
+
+If the ratio tuple is dependent, use the quantitative dependence result to obtain a nonzero integer polynomial $\mu$ vanishing on it.
+For nonzero denominator, the rational-expression certificates are provided by the numerator $p_i$ and denominator $p_j$.
+The source also treats a zero denominator explicitly, using the zero numerator and denominator one for the value zero under the field division convention.
+The bounded grid lemma chooses integers $v_i$ with $|v_i|\le\deg\mu$ and $\mu(v)\ne0$.
+Replace the polynomial family by
+$$
+p'_i=p_i-C(v_i)p_j,\qquad i\ne j.
+$$
+Every new polynomial has zero constant coefficient, since both original polynomials did.
+The product and subtraction bounds, followed by w609506, give size at most $k^H$.
+The valuation projection lemma proves $\mathcal V$ for the evaluations of this shorter family.
+Invoke the induction hypothesis at the new budget $k^H$.
+The identity $(k^H)^{H^n}=k^{H^{n+1}}$ gives exactly the asserted bound for this step.
+Thus no extra iteration is inserted in the dependent branch.
+
+In [P.M43937 63–69](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M43937.lean#L63-L69), specialize to the family of coordinate variables $p_i=X_i$, with $k=3g+5$.
+The structural-data hypothesis gives $|\kappa|\le g$.
+Each variable has zero constant coefficient and the initial integer size bound.
+The original valuation property is precisely that for their evaluations.
+Apply the induction and use the tower and power comparison in lines 67–69 to obtain a polynomial at size $T(20,g)$.
+This proves w095070, the bounded valuation-integral-relation input used in P.M51661.
+It retains the nonzero constant coefficient in addition to the vanishing identity.
+
+**Transporting integer ratio relations through the full evaluation kernel.**
+
+For [P.M84046 8–31](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M84046.lean#L8-L31), take a distinguished index $i$ and an index map $e$ selecting the numerator coordinates.
+For any integer polynomial $R$, induction constructs an exponent $n$ and a polynomial $P$ over the base field such that, on every tuple $z$ with $z_i\ne0$,
+$$
+P(z)=z_i^n R((z_{e(l)}/z_i)_l).
+$$
+For a constant use exponent zero.
+For addition of two relations with exponents $n,m$, use exponent $n+m$ and multiply their numerators by the missing powers of $X_i$.
+For multiplication by a variable increase the exponent by one and multiply the cleared polynomial by the selected numerator variable.
+The identity follows by cancellation of the nonzero denominator.
+The specialization lemma spec assumes inclusion of the evaluation kernels of $z$ and $z'$.
+If $z'_i\ne0$ then $z_i\ne0$, since otherwise $X_i$ would vanish at both.
+Given a ratio relation at $z$, its cleared polynomial vanishes at $z$.
+Kernel inclusion transfers that vanishing to $z'$.
+Cancel the nonzero factor $(z'_i)^n$ to recover the same integer relation on the specialized ratio tuple.
+The constant coefficient of $R$ is unchanged.
+The proof uses inclusion of the full evaluation kernels, not merely agreement of bounded tests.
+
+**From a nonzero constant coefficient to local inequalities.**
+
+In [P.M84046 33–57](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M84046.lean#L33-L57), fix a valuation ring $O$ of a field and a positive integer $N$ whose image is nonzero.
+Suppose the constant coefficient of $P$ divides $N$ and $P(t)=0$.
+Assume for contradiction that all coordinate valuations are strictly below $v_O(N)$.
+Every integer has valuation at most one, and $v_O(N)\le1$.
+Polynomial induction proves simultaneously that $v_O(Q(t))\le1$ and
+$$
+v_O(Q(t)-Q(0))<v_O(N)
+$$
+for every integer polynomial $Q$.
+For constants the difference is zero, strictly below the positive value of $N$.
+For addition use the weak and strict ultrametric inequalities respectively.
+For multiplication by a variable the evaluated product is strictly below $v_O(N)$, using the weak bound for the preceding factor and the hypothesis on the coordinate.
+Its constant coefficient is zero.
+Apply the strict bound to $P$.
+Since $P(t)=0$, the result is $v_O(P(0))<v_O(N)$.
+Divisibility expresses $N=P(0)m$ with integer $m$.
+The valuation of $m$ is at most one, contradicting the strict inequality.
+Hence some coordinate satisfies $v_O(t_l)\ge v_O(N)$.
+
+For an archimedean absolute value $|\cdot|$ agreeing with ordinary absolute value on the integers, [P.M84046 59–85](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M84046.lean#L59-L85) gives a different estimate.
+Suppose $\|P\|_1\le N$, $P(0)\ne0$, and $P(t)=0$.
+If $N|t_l|<1$ for every coordinate, then $|t_l|\le1$ since $N\ge1$.
+Every nonconstant monomial has a variable with positive exponent.
+The product of the other factors has absolute value at most one, and the selected power is at most the selected coordinate's absolute value.
+Thus $N$ times the absolute value of each nonconstant monomial is at most one.
+Separate the constant term from the vanishing evaluation and apply the triangle inequality.
+This gives $N|P(0)|\le\sum_{m\ne0}|P_m|$.
+But the right side is at most $N-|P(0)|$, while $|P(0)|\ge1$.
+This is impossible.
+Some coordinate therefore satisfies $1\le N|t_l|$.
+
+The combined lemma both in [P.M84046 87–111](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M84046.lean#L87-L111) applies these estimates to a tuple of ratios for each nonzero $\alpha_i$.
+Assume the integer relations have coefficient sums at most $G$ and nonzero constant coefficients.
+Use the common integer $N=G!$.
+The absolute constant coefficient of each relation is positive and at most $G$, so it divides $G!$.
+Also $G\le G!$, which permits the same integer in the archimedean estimate.
+The integer is nonzero in characteristic zero.
+At an infinite place the absolute value on integer scalars is the ordinary absolute value, by the embedding formula for that place.
+For each nonzero $\alpha_i$, the archimedean estimate gives an index $l$ with $|\alpha_i|\le N|\beta_l|$ after multiplying by the denominator.
+For a zero $\alpha_i$ the inequality with the maximum is immediate.
+Taking the supremum over $i$ gives the archimedean conclusion.
+For an arbitrary valuation subring the divisibility estimate instead yields $v_O(N)v_O(\alpha_i)\le v_O(\beta_l)$.
+The finite supremum over $i$ gives the valuation conclusion, using a separate zero-coordinate case and the fact that multiplication preserves order.
+The argument does not assume that the valuations of the integers are all one for these specialized finite places.
+
+**Assembly with the exact uniform budgets.**
+
+The final proof in [P.M51661 13–53](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M51661.lean#L13-L53) starts by choosing a transcendence basis $y$ from the coordinates of $(a,b)$.
+The auxiliary matroid-basis construction in P.M84046 133–142 ensures the index cardinality is at most $|\sigma|+|\kappa|$.
+It gives independence over $F$, containment of the range in the full coordinate range and algebraicity of each coordinate over $F(y)$.
+The third coordinate-size implication applies at $U(1,g)$, which admits both the combined tuple and the basis index type.
+It yields bounded algebraic presentations of all the coordinates at $U(40,U(1,g))=U(41,g)$.
+Characteristic zero follows from the embedding of $F$ into $K$.
+For a fixed $i$ with $a_i\ne0$, the ratios $b_l/a_i$ are bounded rational expressions in the original tuple: use the corresponding two coordinate-variable polynomials as numerator and denominator.
+The integer relation-elimination input P.M69567 62–83 converts these into bounded algebraic presentations over the same independent parameters at $T(20,U(41,g))$.
+
+The valuation assumption in the framework ranges over valuation subrings containing $F$.
+To use the certificate theorem, fix any valuation subring containing $\mathbb Q$.
+By P.M84046 121–128, the image of $F$ lies in that subring: each element is integral over the rational field, hence over the subring, which is integrally closed.
+The original domination assumption applies.
+Since $a_i\ne0$, its valuation is positive.
+The finite maximum of the valuations of $b$ is at least that positive value.
+A coordinate realizes the required inequality, as in P.M84046 113–119.
+Dividing by $v_O(a_i)$ gives $1\le v_O(b_l/a_i)$.
+Thus the ratio tuple satisfies $\mathcal V$.
+Independence of the parameter tuple over $\mathbb Q$ follows by restricting scalars from $F$ (P.M84046 130–131).
+Apply w095070 with the structural budget $T(20,U(41,g))$.
+For each nonzero $a_i$ the resulting relation has size
+$$
+T(20,T(20,U(41,g)))\le U(43,g).
+$$
+It vanishes on the ratio tuple and has nonzero constant coefficient.
+The inequality is obtained by two applications of the tower-to-uniform-bound comparison, at indices 41 and 42.
+
+Put $G=2^{U(43,g)}$ and $N=G!$.
+The integer-polynomial size predicate bounds the coefficient sum by $G$.
+The factorial estimate at line 34 gives $2N\le U(44,g)$.
+Monotonicity then gives $N\le U(90,g)$, and factorial positivity gives $N>0$.
+For any algebraic specialization with the required kernel inclusion and $\alpha_i\ne0$, the specialization lemma ensures $a_i\ne0$ and transfers its integer relation to the specialized ratios.
+The coefficient sum bound and nonzero constant term survive unchanged.
+Apply both to all the specialized ratios.
+This proves the two local conclusions with the single chosen $N$, independently of the specialization.
+
+For the final bound on normalized projective logarithmic height, defined in [P.M80446 21–22](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M80446.lean#L21-L22), assume $\alpha\ne0$.
+The source applies the local-to-global theorem w200416 in [P.M04073 134–141](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M04073.lean#L134-L141) with the unit family and the auxiliary exponents both zero.
+The archimedean and finite-place hypotheses reduce exactly to the two inequalities just proved.
+The extra terms multiplied by the zero exponents vanish, leaving the inequality between the images of the heights in the extended nonnegative reals with additive error $2\log N$.
+The height on the right is nonnegative, as is $\log N$.
+This permits conversion back to the real inequality.
+Using $\log N\le N$ and $2N\le U(44,g)\le U(91,g)$ gives the stated additive error.
+The source does not claim that the original function-field valuations themselves equal the arithmetic valuations of the specialization.
+It transfers their domination through integer polynomial certificates.
+This is the input assembled at P.M69090 44, with the coordinate-size theorem as its only explicit argument.
+
+See the [reading denominator clearing and local estimates](../Edition/P/AdditionalResults/L/LocalBoundsFromPolynomialRelations.lean#L14-L152),
+[quantitative relation induction](../Edition/P/AdditionalResults/B/BoundedValuationRelations.lean#L16-L75),
+and [specialization assembly](../Edition/P/AdditionalResults/V/ValuationBoundsUnderSpecialization.lean#L19-L59).
+
 ### Choosing bounded primitive elements in the two field models
 
 The primitive-sum step above uses [P.M19827 72–118](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M19827.lean#L72-L118), original `v418731`. For a finite family $(c_l)_{l\in I}$ integral over a characteristic-zero field $k$, suppose each minimal polynomial has degree at most $g$. The proof constructs nonnegative integer coefficients $n_l\le g^{|I|}$ such that every $c_l$ lies in the field generated over $k$ by $\sum_l n_lc_l$.
