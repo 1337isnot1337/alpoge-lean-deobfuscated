@@ -18,7 +18,7 @@ The separate teaching drafts below reorganize selected proofs around the mathema
 
 ## Drafts covering entire source passages
 
-There are **116 whole-file drafts**. The [56 entry files](EntryPoints/) show how published targets connect to their imported results. The following **60** project 11 files have reading drafts for every declaration. This conservative count excludes partial translations, generalized arguments and duplicates in other projects. **No file has been marked checked.** For that status we require a build, a comparison against the original declarations and a review of the explanation.
+There are **117 whole-file drafts**. The [56 entry files](EntryPoints/) show how published targets connect to their imported results. The following **61** project 11 files have reading drafts for every declaration. This conservative count excludes partial translations, generalized arguments and duplicates in other projects. **No file has been marked checked.** For that status we require a build, a comparison against the original declarations and a review of the explanation.
 
 | Original module | Reading edition |
 | --- | --- |
@@ -64,6 +64,7 @@ There are **116 whole-file drafts**. The [56 entry files](EntryPoints/) show how
 | P.M66244 | [A nonzero polynomial with prescribed support](RationalAbc/Weights/Support.lean) |
 | P.M68349 | [Divisibility after differentiation](RationalAbc/Auxiliary/Derivative.lean) |
 | P.M70114 | [Exponential tail for the degree](RationalAbc/Weights/Tail.lean) |
+| P.M72643 | [Weighted filtration and a monic relation](RationalAbc/Elimination/WeightedFiltration.lean) |
 | P.M74499 | [Growth](RationalAbc/Growth.lean) and [explicit cutoff](RationalAbc/Cutoff.lean) |
 | P.M74503 | [Strict weighted dimension inequality](RationalAbc/Weights/Dimension.lean) |
 | P.M76242 | [Sum over excess constraints](RationalAbc/Weights/Excess.lean) |

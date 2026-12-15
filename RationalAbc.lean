@@ -10,6 +10,7 @@ import RationalAbc.Elimination.PolynomialDependence
 import RationalAbc.Elimination.SubspaceReduction
 import RationalAbc.Elimination.BoxRemainder
 import RationalAbc.Elimination.WeightedRemainder
+import RationalAbc.Elimination.WeightedFiltration
 import RationalAbc.Elimination.ProductWeights
 import RationalAbc.Elimination.EliminateVariable
 import RationalAbc.Elimination.IdealPowerReduction
