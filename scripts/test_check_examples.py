@@ -1,0 +1,36 @@
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+
+from check_examples import plan
+
+
+class ExamplePlanTests(unittest.TestCase):
+    def test_shared_helper_and_all_import(self):
+        with TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "Windows"
+            folder.mkdir()
+            (folder / "CheckA.lean").write_text("import all Windows.A\nimport all P.X.Y\n")
+            (folder / "CheckB.lean").write_text("import Windows.Helper\nimport Lean\n")
+            (folder / "A.lean").write_text("module\npublic import Windows.Helper\n")
+            (folder / "Helper.lean").write_text("import Mathlib.Data.Nat.Basic\n")
+            (folder / "Unused.lean").write_text("import P.Huge\n")
+            targets, files = plan(folder)
+            self.assertEqual(targets, ["Mathlib.Data.Nat.Basic", "P.X.Y"])
+            order = [file.stem for file, _ in files]
+            self.assertCountEqual(order, ["CheckA", "CheckB", "A", "Helper"])
+            self.assertLess(order.index("Helper"), order.index("A"))
+            self.assertLess(order.index("A"), order.index("CheckA"))
+            self.assertLess(order.index("Helper"), order.index("CheckB"))
+
+    def test_sibling_import_and_missing_source(self):
+        with TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "Example"
+            folder.mkdir()
+            (folder / "Check.lean").write_text("import Bound\n")
+            with self.assertRaisesRegex(ValueError, "Missing import Bound"):
+                plan(folder)
+            helper = folder / "Bound.lean"
+            helper.write_text("import Mathlib\n")
+            _, files = plan(folder)
+            self.assertEqual(files[0], (helper, folder))

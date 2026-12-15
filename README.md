@@ -24,7 +24,7 @@ Coverage measures byte-for-byte source recovery. It includes the 41 unchanged st
 
 **Entry checks** · [3 of 56 entries](EntryPoints/README.md#results) checked against the published claims in Lean. All parts checked for 3 of 41 statements.
 
-[Walk through rational abc](RATIONAL_ABC.md) · [Read the guides to all 41 statements](Guides/) · [Browse all 56 proof entry points](EntryPoints/) · [Read the final argument](RationalAbc.lean) · [Start with the cutoff](RationalAbc/Reduction.lean) · [Contribute](CONTRIBUTING.md) · [Open tasks](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/issues)
+[Run a short proof](EXAMPLES.md) · [Walk through rational abc](RATIONAL_ABC.md) · [Read the guides to all 41 statements](Guides/) · [Browse all 56 proof entry points](EntryPoints/) · [Read the final argument](RationalAbc.lean) · [Start with the cutoff](RationalAbc/Reduction.lean) · [Contribute](CONTRIBUTING.md) · [Open tasks](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/issues)
 
 **[Effective Roth](EffectiveRoth.lean#L180-L185)** · The teaching proof uses the [same elimination theorem](RationalAbc/Elimination/Assembly.lean#L83) as rational abc. Uniform prime selection remains open. It [constructs the witnesses](EffectiveRoth.lean#L129-L147) using elimination, applies prime selection at [specific levels](EffectiveRoth.lean#L152-L163) and [bounds the cutoff](EffectiveRoth/ExplicitCutoff.lean#L283). [See the assumptions and source comparisons](EffectiveRoth/README.md) or [replay the checks](CONTRIBUTING.md#report-what-you-checked).
 

@@ -6,6 +6,13 @@ Pick one [open issue](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/
 
 For a larger translation, look for an existing claim and comment on the issue before starting. Otherwise open a passage claim with the project, module, lines and intended result. If you stop, leave a short handoff.
 
+[Run a teaching example](EXAMPLES.md) before starting your own. For instance,
+`lake env python3 scripts/check_examples.py Doubling` builds the dependencies
+and checks the local proof. Use `--plan` to see which modules it needs.
+To contribute a similar example, add a short guide, a proof, and a separate
+`Check*.lean` file that compares it with the source. List the question your
+example answers in [the index](EXAMPLES.md#pick-a-question).
+
 ## Trace the mathematics
 
 The [MIT source page](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) hosts 14 archives split across project boundaries. Project 11 spans parts 10 and 11. To find the archive for a module and check whether another project has the same file, run
