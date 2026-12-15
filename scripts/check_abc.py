@@ -183,7 +183,7 @@ run_cmd do
       ``Preliminary.stage_separated, ``Preliminary.fixed_reduction,
       ``Preliminary.localBounds_of_exponent, ``Preliminary.minimum_grid_extension,
       ``Preliminary.uniform_preliminary_selection, ``Preliminary.uniform_prime_selection_of_local,
-      ``UniformTransfer.uniform_prime_selection,
+      ``UniformTransfer.uniform_prime_selection, ``UniformTransfer.pointwise_transfer,
       ``Membership.factors, ``Membership.first_stage, ``Membership.second_stage,
       ``Membership.radical_bound_from_certificate, ``abc_and_logGap_of_elimination_and_selection,
       ``abc_and_logGap_of_first_stage] do
@@ -493,12 +493,13 @@ def uniform_comparisons(directory):
     pointwise = header.removeprefix("theorem w126023 ").removesuffix(" := by").replace(") :\n", "),\n")
     return "\n".join([
         "section",
-        original(directory, "P.M35199", (5, 6), (15, 16), (26, 31), (46, 46)),
+        original(directory, "P.M35199", (5, 6), (15, 31), (46, 46)),
         original(directory, "P.M44363", (10, 10)),
         "open MvPolynomial",
         original(directory, "P.M44363", (22, 36), (38, 38)),
         original(directory, "P.M09223", (18, 19), (21, 22), (32, 32), (35, 43), (60, 60)),
-        original(directory, "P.M44798", (5, 5), (8, 10), (24, 24)),
+        # The full extended system, lines 8–85, for the proof of the pointwise transfer.
+        original(directory, "P.M44798", (5, 5), (8, 87)),
         "open w439130 w439130.E",
         "def originalPointwiseTransfer : Prop := ∀ " + pointwise,
         "section",
@@ -520,6 +521,15 @@ example : w439130.w564828.w935577 = squareEnvelope := rfl
 example : w439130.w564828.w877623 = UniformFiniteBound := rfl
 example : originalPointwiseTransfer = PointwiseTransfer := rfl
 example (h : originalPointwiseTransfer) : w439130.w564828.w192611 := uniform_transfer h
+
+example : @w439130.w949381.w776062 = @SelectionInput := rfl
+example : @w330807 = @heightScale ∧ @w495231 = @factorSlot ∧ @w468229 = @extendedWeights ∧
+    @w172225 = @extendedThreshold ∧ @w964840 = @extendedModulus ∧ @w797591 = @extendedPoint ∧
+    @w706992 = @extendedExponents ∧ @w290052 = @extendedRelations :=
+  ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+example (bounds : ExtendedInputBounds) (admissible : ExtendedPointAdmissible)
+    (relations : ExtendedRelationsVanish) (transfer : VanishingTransfer) : originalPointwiseTransfer :=
+  pointwise_transfer bounds admissible relations transfer
 
 end
 """,
@@ -1637,7 +1647,7 @@ def main():
               "local scale, height, Gaussian bounds, division, congruence and translated span, "
               "elimination inputs, certificates, preliminary and fixed-system reductions, "
               "product and terminal transfers, rule rescaling and size estimates, "
-              "weighted point, both membership stages, radical bound and public abc conclusion.")
+              "weighted point, both membership stages, radical bound, pointwise transfer and public abc conclusion.")
     else:
         print("Source comparisons skipped. Pass the directory containing archives 10 and 11.")
 
