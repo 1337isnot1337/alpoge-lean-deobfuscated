@@ -19,12 +19,12 @@ universe u
 
 structure RankPresentation (R A ι : Type) : Type 1 where
   {ν μ : Type}
-  [instAddCommGroup : Fintype ν]
-  [instModule2 : Fintype μ]
+  [fintypeNu : Fintype ν]
+  [fintypeMu : Fintype μ]
   a : ν → A
   k : Matrix μ ν R
   p : Matrix ι ν R
-attribute [instance] RankPresentation.instAddCommGroup RankPresentation.instModule2
+attribute [instance] RankPresentation.fintypeNu RankPresentation.fintypeMu
 
 namespace RankPresentation
 variable {R : Type} [CommRing R] {A ι κ : Type} [Fintype ι] [Fintype κ] {M : SubmoduleModel.{u} R}

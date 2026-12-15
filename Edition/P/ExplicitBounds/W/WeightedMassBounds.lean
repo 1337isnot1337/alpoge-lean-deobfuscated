@@ -29,7 +29,7 @@ variable {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (K : ScaleParamete
 private theorem weightedMass_bounds {σ : Type} [Fintype σ] (z : σ → ℝ) (a : σ × Fin n → ℝ≥0)
     {B : ℝ} (hz : ∀ α, 0 ≤ z α ∧ z α ≤ B) :
     0 ≤ K.weightedMass z a ∧ K.weightedMass z a ≤ B * (n * K.level.κ) * ∑ x, (a x : ℝ) := by
-  have hκ := K.level.hKappaNonneg
+  have hκ := K.level.hKNonneg7
   refine ⟨Finset.sum_nonneg fun α _ => mul_nonneg (mass_nonneg hκ _) (hz α).1, ?_⟩
   rw [Fintype.sum_prod_type, Finset.mul_sum]
   refine Finset.sum_le_sum fun α _ => ?_
@@ -59,7 +59,7 @@ theorem weightedMass_scale_spec (h : CanonicalScaleConditions S b C J t Q) :
   have hQPowMulDivEq : ∀ (x : ℝ) {a i j : ℕ}, j = i + a →
       (Q : ℝ) ^ a * (x / (Q : ℝ) ^ j) = x / (Q : ℝ) ^ i :=
     fun x _ _ _ e => hU.q_pow_mul_div_q_pow x e
-  have hQPowLeT : ∀ i ≤ 200, (Q : ℝ) ^ i ≤ t := fun i hi => (hU.q_pow_mono hi).trans h.lowerBound2
+  have hQPowLeT : ∀ i ≤ 200, (Q : ℝ) ^ i ≤ t := fun i hi => (hU.q_pow_mono hi).trans h.t_lower_bound
   have hOneLeT : 1 ≤ t := (hOneLePow 0).trans (hQPowLeT 0 (by norm_num))
   have hTPos : 0 < t := by linarith
   have hJ1 : 1 ≤ J := hU.eventually_one_le_J
@@ -104,7 +104,7 @@ theorem weightedMass_scale_spec (h : CanonicalScaleConditions S b C J t Q) :
     exact mul_le_mul_of_nonneg_right h1 (Real.rpow_nonneg hJPos.le _)
   set K := canonicalParameters S b J t Q
   have hZBounds : ∀ α, 0 ≤ z α ∧ z α ≤ 2 * J := fun α =>
-    ⟨S.sqLe _ (hz α).1, (h.num.sizes _ (hz α).1).2⟩
+    ⟨S.hSqLe15 _ (hz α).1, (h.num.sizes _ (hz α).1).2⟩
   obtain ⟨hg0, hg⟩ := K.weightedMass_bounds z a hZBounds
   set X : ℝ := L ^ 2 * J with hX
   have hXNonneg : 0 ≤ X := by positivity
@@ -116,7 +116,7 @@ theorem weightedMass_scale_spec (h : CanonicalScaleConditions S b C J t Q) :
       _ = 4 / 5 * ((Q : ℝ) ^ 29 * X) := by ring
       _ ≤ (Q : ℝ) ^ 29 * X := by nlinarith [hQPowPos 29]
   have hDYComparison : d.D y ≤ K.weightedMass z a + X / (Q : ℝ) ^ 60 := by
-    have hQPowLeSqrtT : (Q : ℝ) ^ 100 ≤ √t := Real.le_sqrt_of_sq_le (by rw [← pow_mul]; exact h.lowerBound2)
+    have hQPowLeSqrtT : (Q : ℝ) ^ 100 ≤ √t := Real.le_sqrt_of_sq_le (by rw [← pow_mul]; exact h.t_lower_bound)
     have e1 : 3 / √t * K.weightedMass z a ≤ 3 * (X / (Q : ℝ) ^ 71) := calc
       3 / √t * K.weightedMass z a ≤ 3 / (Q : ℝ) ^ 100 * ((Q : ℝ) ^ 29 * X) :=
           mul_le_mul (div_le_div_of_nonneg_left (by norm_num) (hQPowPos 100) hQPowLeSqrtT) hKLeQPowMulX hg0

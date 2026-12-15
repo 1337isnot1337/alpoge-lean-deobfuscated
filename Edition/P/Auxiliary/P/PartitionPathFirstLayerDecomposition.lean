@@ -107,37 +107,37 @@ theorem quantile_scale (x : PartitionPath N) {ξ : ℝ} (hξ : 0 < ξ) (r : ℝ)
   rfl
 
 theorem map_add_of_quantile_add (m : PointModel N) (hw : w.ImportedChain) (hx : x.ImportedChain) (hy : y.ImportedChain) (hIncl : Comparable3 I w x)
-    (copyTailWeight : Comparable3 I w y) (hxSpec2 : Comparable3 I x y)
+    (copyTailWeight : Comparable3 I w y) (hComparableXY : Comparable3 I x y)
     (h : ∀ r, 0 < r → w.importedProjectiveLevelBound I r = x.importedProjectiveLevelBound I r + y.importedProjectiveLevelBound I r) : m.F w = m.F x ⊞₂ m.F y := by
   obtain ⟨-, one, two⟩ := GaussianStepIntersections.normalized_model_identities m.mass admissible_chain_closure m.normal
   have key : ∀ {x y : PartitionPath N}, x.ImportedChain → y.ImportedChain → Comparable3 I w x → Comparable3 I x y →
       (∀ r, 0 < r → w.importedProjectiveLevelBound I r = x.importedProjectiveLevelBound I r + y.importedProjectiveLevelBound I r) →
       dist (m.F w) ((2 : ℝ≥0) • m.F x) = dist (m.F x) (m.F y) := by
-    intro x y hx hy hIncl hxSpec2 h
+    intro x y hx hy hIncl hComparableXY h
     have two_pos : (0 : ℝ) < (2 : ℝ≥0) := by norm_num
     have hPathSpec := (hIncl.scale_transfer_props one_pos two_pos).1
     rw [PartitionPath.scale_one] at hPathSpec
     rw [← (one x hx).2.2.2 2 two_ne_zero, (two I _ _ hw (admissible_chain_closure.scale hx two_pos) hPathSpec).2.1,
-      (two I _ _ hx hy hxSpec2).2.1, quantileDist, quantileDist]
+      (two I _ _ hx hy hComparableXY).2.1, quantileDist, quantileDist]
     congr 1
     refine intervalIntegral.integral_congr_ae (.of_forall fun r hr => ?_)
     rw [Set.uIoc_of_le (entropy_nonneg2 _ _)] at hr
     rw [quantile_scale x two_pos, h r hr.1]
     push_cast
     ring
-  refine MetricCone.eq_box_of_dist_double (key hx hy hIncl hxSpec2 h) ?_
-  rw [key hy hx copyTailWeight hxSpec2.symm fun r hr => by rw [h r hr, add_comm], dist_comm]
+  refine MetricCone.eq_box_of_dist_double (key hx hy hIncl hComparableXY h) ?_
+  rw [key hy hx copyTailWeight hComparableXY.symm fun r hr => by rw [h r hr, add_comm], dist_comm]
 
 omit [DecidableEq N] in
 theorem comparable_of_common_monotone_range (hw : Monotone w) (hx : x.ImportedChain) (hy : y.ImportedChain) (hxAdapted : x.Adapted2 I) (hyAdapted : y.Adapted2 I)
-    (firstLayerVolume : ∀ t, 0 < t → ∃ s, x t = w s) (hy3 : ∀ t, 0 < t → ∃ s, y t = w s) : Comparable3 I x y := by
+    (hxInRange : ∀ t, 0 < t → ∃ s, x t = w s) (hyInRange : ∀ t, 0 < t → ∃ s, y t = w s) : Comparable3 I x y := by
   refine ⟨hxAdapted, hyAdapted, fun s t => ?_⟩
   rcases le_or_gt s 0 with hs | hs
   · rw [join_at_of_nonpos hx hs]; exact Or.inl le_sup_right
   rcases le_or_gt t 0 with ht | ht
   · rw [join_at_of_nonpos hy ht]; exact Or.inr le_sup_right
-  obtain ⟨s', hs'⟩ := firstLayerVolume s hs
-  obtain ⟨t', ht'⟩ := hy3 t ht
+  obtain ⟨s', hs'⟩ := hxInRange s hs
+  obtain ⟨t', ht'⟩ := hyInRange t ht
   rw [join_at_of_pos hxAdapted hs, join_at_of_pos hyAdapted ht, hs', ht']
   exact (le_total s' t').imp (fun h => hw h) fun h => hw h
 

@@ -40,9 +40,9 @@ class ShiftValuedLattice (L : Type*) [Lattice L] extends ValuedLattice L where
   rank : ℝ
   shift : ℝ → L ≃o L
   shift_add : ∀ s t a, shift (s + t) a = shift s (shift t a)
-  valShift : ∀ s a, val (shift s a) = val a + s * rank
+  volumeShift : ∀ s a, val (shift s a) = val a + s * rank
   base : L
-  val_initial_tensor_le : val base = 0
+  heightOrigin : val base = 0
   baseLeShift : ∀ s, 0 ≤ s → base ≤ shift s base
 
 end AuxiliaryTheory

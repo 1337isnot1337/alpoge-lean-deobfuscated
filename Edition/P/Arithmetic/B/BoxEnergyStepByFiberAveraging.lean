@@ -60,10 +60,10 @@ private theorem translation_data_adapted {K : Type} [Field K] {M : FiniteRankMod
     push_cast at this
     simpa [translationData, LocalModels.Data2.ratio_scalar_descends, intMatrixCast, sub_eq_add_neg] using this⟩
 
-variable {p : ℕ} [Fact p.Prime] [NeZero p] {ambient : ResidueClosureModel p} {n k : ℕ} {lam η : ℝ}
+variable {p : ℕ} [Fact p.Prime] [NeZero p] {target3 : ResidueClosureModel p} {n k : ℕ} {lam η : ℝ}
 
-private theorem fiber_zero_dist_le_sum (S : ImportedHeightTransferSite ambient n lam η) {v : Fin k → ℕ}
-    (hWitness : Function.Injective fun a => ((v a : ℤ) : AlgebraicClosure (ZMod p))) (z : Fin k → ambient.M.F) (R : Fin k → ℕ)
+private theorem fiber_zero_dist_le_sum (S : ImportedHeightTransferSite target3 n lam η) {v : Fin k → ℕ}
+    (hWitness : Function.Injective fun a => ((v a : ℤ) : AlgebraicClosure (ZMod p))) (z : Fin k → target3.M.F) (R : Fin k → ℕ)
     (hz : ∀ a, LocalModels.IsIntegerStep (z a) (R a)) (h0 : ∀ a, ((v a : ℤ) : AlgebraicClosure (ZMod p)) ≠ 0) (y : Fin k → S.W.M.F) :
     dist ((translationData v hWitness z R hz).eval2 (((0 : ℤ) : AlgebraicClosure (ZMod p)), ((1 : ℤ) : AlgebraicClosure (ZMod p))))
       (S.shiftIncrement (hDataZ p (fun a => (v a : ℤ)) y 0)) ≤ ∑ a, dist (z a) (S.shiftIncrement (y a)) := by
@@ -75,7 +75,7 @@ private theorem fiber_zero_dist_le_sum (S : ImportedHeightTransferSite ambient n
     fin_cases i <;> fin_cases j <;> simp [D, translationData, LocalModels.chartMatrix, intMatrixCast]
   have e : D.eval2 (((0 : ℤ) : AlgebraicClosure (ZMod p)), ((1 : ℤ) : AlgebraicClosure (ZMod p))) =
       hDataZ p (fun a => (v a : ℤ)) D.z 0 := by
-    rw [eval_int_eq_generic_fiber p hWitness ambient.mass D hg, ← D.supportFiltration_eval_of_adapted hQ, Int.cast_one]
+    rw [eval_int_eq_generic_fiber p hWitness target3.mass D hg, ← D.supportFiltration_eval_of_adapted hQ, Int.cast_one]
   rw [e, ImportedHeightTransferSite.shiftIncrement, ← eval_int_map p hWitness]
   exact dist_eval_int_le_sum p hWitness _ _ 0
 
@@ -94,7 +94,7 @@ private def translationIntegralSupportData {A : ArithmeticModel} {k : ℕ} (E : 
 
 private theorem centered_fiber_rat_and_first_moment {A : ArithmeticModel} {d : DegreeTheory A} {C : ℝ} (hA : d.DegreeEstimates C) {k R₀ : ℕ} (hk : 0 < k)
     (E : ArithmeticModel.IntegralSupportData A k) (incidentLineFiber : E.IsAdapted (intPairToRat (0, 1))) (hR : ∀ a, E.R a = R₀) {B L μ : ℝ}
-    (hD : ∀ a, d.D (E.z a) ≤ B) (hμ : ∀ a, (E.z a).mean2 = μ) (hMuUpper : |μ| ≤ 2)
+    (hD : ∀ a, d.D (E.z a) ≤ B) (hμ : ∀ a, (E.z a).mean2 = μ) (hAbsMuLeTwo : |μ| ≤ 2)
     (hL : C * ((k : ℝ) * R₀) ^ 2 * Real.log (2 * E.H * (k * R₀)) ≤ k * L) :
     IsRat d ((k : ℝ≥0)⁻¹ • E.eval2 (intPairToRat (0, 1))).center2 (R₀ + 2) (B + L) ∧
       ((k : ℝ≥0)⁻¹ • E.eval2 (intPairToRat (0, 1))).mean2 = μ := by
@@ -109,7 +109,7 @@ private theorem centered_fiber_rat_and_first_moment {A : ArithmeticModel} {d : D
     push_cast
     field_simp
   have range : IsBoundedBy ((k : ℝ≥0)⁻¹ • E.eval2 (intPairToRat (0, 1))) R₀ := by
-    have := (IteratedContraction.bounded_of_integerStep2 (E.supportFiltration_eval_boundedBy ne)).smul (k : ℝ≥0)⁻¹
+    have := (EventMeasure.bounded_of_integerStep2 (E.supportFiltration_eval_boundedBy ne)).smul (k : ℝ≥0)⁻¹
     rw [fib] at this
     convert this using 1
     rw [degree2]
@@ -128,11 +128,11 @@ private theorem centered_fiber_rat_and_first_moment {A : ArithmeticModel} {d : D
   nlinarith
 
 private theorem most_primes_separate_nodes {C₀ : ℕ} {J ε V : ℝ} {k : ℕ} {v : Fin k → ℕ} (hWitness : Function.Injective v)
-    (hNz2 : ∀ a, 1 ≤ v a) (hV : ∀ a, (v a : ℝ) ≤ V) (hlog : 2 * Real.log V ≤ ε * goodPrimeCount C₀ J) (hε : 0 ≤ ε) :
+    (hOneLeV : ∀ a, 1 ≤ v a) (hV : ∀ a, (v a : ℝ) ≤ V) (hLogBound28 : 2 * Real.log V ≤ ε * goodPrimeCount C₀ J) (hε : 0 ≤ ε) :
     ForMostGoodPrimes ((k * k + k) * ε) fun p : PowerOfTwoConstraints C₀ J =>
       (∀ a b, a ≠ b → ¬ ((p.1 : ℕ) : ℤ) ∣ (v a : ℤ) - v b) ∧ ∀ a, ¬ ((p.1 : ℕ) : ℤ) ∣ (v a : ℤ) := by
   have hLogAbsBound : ∀ m : ℤ, m ≠ 0 → |(m : ℝ)| ≤ V → 2 * Real.log |(m : ℝ)| ≤ ε * goodPrimeCount C₀ J := fun m hm h =>
-    le_trans (by gcongr) hlog
+    le_trans (by gcongr) hLogBound28
   have pair : ∀ a b : Fin k, ForMostGoodPrimes ε fun p : PowerOfTwoConstraints C₀ J => a ≠ b → ¬ ((p.1 : ℕ) : ℤ) ∣ (v a : ℤ) - v b := fun a b => by
     by_cases hab : a = b
     · exact ForMostGoodPrimes.of_forall2 hε fun _ h => absurd hab h
@@ -140,13 +140,13 @@ private theorem most_primes_separate_nodes {C₀ : ℕ} {J ε V : ℝ} {k : ℕ}
     refine (ForMostGoodPrimes.not_dvd_of_log_bound hm (hLogAbsBound _ hm ?_)).mono le_rfl fun _ h _ => h
     have h₁ := hV a
     have h₂ := hV b
-    have h₃ : (1 : ℝ) ≤ v a := by exact_mod_cast hNz2 a
-    have h₄ : (1 : ℝ) ≤ v b := by exact_mod_cast hNz2 b
+    have h₃ : (1 : ℝ) ≤ v a := by exact_mod_cast hOneLeV a
+    have h₄ : (1 : ℝ) ≤ v b := by exact_mod_cast hOneLeV b
     push_cast
     rw [abs_le]
     constructor <;> linarith
   have one : ∀ a : Fin k, ForMostGoodPrimes ε fun p : PowerOfTwoConstraints C₀ J => ¬ ((p.1 : ℕ) : ℤ) ∣ (v a : ℤ) := fun a => by
-    have hm : (v a : ℤ) ≠ 0 := by have := hNz2 a; omega
+    have hm : (v a : ℤ) ≠ 0 := by have := hOneLeV a; omega
     refine ForMostGoodPrimes.not_dvd_of_log_bound hm (hLogAbsBound _ hm ?_)
     push_cast
     rw [abs_of_nonneg (Nat.cast_nonneg _)]
@@ -171,7 +171,7 @@ private theorem degree_cost_le_mul_fourth_pow {C t l k R₀ X : ℝ} (C0 : 0 ≤
     (hK6 : 0 ≤ k) (hk : k ≤ 2 * l) (hRNonneg3 : 0 ≤ R₀) (hR : R₀ ≤ 3 * l * t ^ 2) (hX : Real.log X ≤ 11 * t) :
     C * (k * R₀) ^ 2 * Real.log X ≤ k * l ^ 4 := by
   have t0 : 0 ≤ t := by linarith
-  have relativeMass : 0 ≤ l := le_trans (by positivity) hTLeL
+  have hLNonneg6 : 0 ≤ l := le_trans (by positivity) hTLeL
   calc C * (k * R₀) ^ 2 * Real.log X ≤ C * (k * R₀) ^ 2 * (11 * t) :=
         mul_le_mul_of_nonneg_left hX (by positivity)
     _ = k * (11 * C * (k * R₀ ^ 2 * t)) := by ring
@@ -184,11 +184,11 @@ private theorem degree_cost_le_mul_fourth_pow {C t l k R₀ X : ℝ} (C0 : 0 ≤
     _ ≤ k * (l ^ 3 * l) := by gcongr
     _ = k * l ^ 4 := by ring
 
-private theorem height_product_le_pow_eleven {t l J H k R₀ : ℝ} (t1 : 1 ≤ t) (hTLeL : t ^ 6 ≤ l) (H_succ_le_two_pow_b : 10 ^ 6 ≤ l) (hJLe2 : l ^ 20 ≤ J)
+private theorem height_product_le_pow_eleven {t l J H k R₀ : ℝ} (t1 : 1 ≤ t) (hTLeL : t ^ 6 ≤ l) (hMillionLeLam : 10 ^ 6 ≤ l) (hLamPowLeJ2 : l ^ 20 ≤ J)
     (hH : H ≤ 9 * J ^ 10) (hK6 : 0 ≤ k) (hk : k ≤ 2 * l) (hRNonneg3 : 0 ≤ R₀) (hR : R₀ ≤ 3 * l * t ^ 2) :
     2 * H * (k * R₀) ≤ J ^ 11 := by
   have t0 : 0 ≤ t := by linarith
-  have relativeMass : 0 ≤ l := by linarith
+  have hLNonneg6 : 0 ≤ l := by linarith
   have t2 : t ^ 2 ≤ l := le_trans (pow_le_pow_right₀ t1 (by norm_num)) hTLeL
   have hkRadiusLe : k * R₀ ≤ 6 * l ^ 3 := by
     calc k * R₀ ≤ (2 * l) * (3 * l * t ^ 2) := mul_le_mul hk hR hRNonneg3 (by positivity)
@@ -199,35 +199,35 @@ private theorem height_product_le_pow_eleven {t l J H k R₀ : ℝ} (t1 : 1 ≤ 
     calc 108 * l ^ 3 ≤ l * l ^ 3 := by gcongr; linarith
       _ = l ^ 4 := by ring
       _ ≤ l ^ 20 := pow_le_pow_right₀ (by linarith) (by norm_num)
-      _ ≤ J := hJLe2
+      _ ≤ J := hLamPowLeJ2
   calc 2 * H * (k * R₀) ≤ 2 * (9 * J ^ 10) * (6 * l ^ 3) := by gcongr
     _ = J ^ 10 * (108 * l ^ 3) := by ring
     _ ≤ J ^ 10 * J := by gcongr
     _ = J ^ 11 := by ring
 
-private theorem log_height_le_exception_budget {t l J N : ℝ} (hTLeL : t ≤ l) (H_succ_le_two_pow_b : 10 ^ 6 ≤ l) (hJLe2 : l ^ 20 ≤ J) (hLogJ : Real.log J ≤ t)
+private theorem log_height_le_exception_budget {t l J N : ℝ} (hTLeL : t ≤ l) (hMillionLeLam : 10 ^ 6 ≤ l) (hLamPowLeJ2 : l ^ 20 ≤ J) (hLogJLe3 : Real.log J ≤ t)
     (hN : J ^ 9 ≤ N) : 2 * Real.log (J ^ 11) ≤ l⁻¹ ^ 7 * N := by
-  have relativeMass : 0 < l := by linarith
-  have hOneLeJ : 1 ≤ J := (one_le_pow₀ (by linarith)).trans hJLe2
+  have hLNonneg6 : 0 < l := by linarith
+  have hOneLeJ : 1 ≤ J := (one_le_pow₀ (by linarith)).trans hLamPowLeJ2
   rw [Real.log_pow, inv_pow, ← div_eq_inv_mul, le_div_iff₀ (by positivity)]
-  have hlog : Real.log J ≤ l := hLogJ.trans hTLeL
+  have hLogBound28 : Real.log J ≤ l := hLogJLe3.trans hTLeL
   calc 2 * ((11 : ℕ) * Real.log J) * l ^ 7 ≤ 22 * l * l ^ 7 := by
         push_cast
-        have := mul_le_mul_of_nonneg_right hlog (pow_nonneg relativeMass.le 7)
+        have := mul_le_mul_of_nonneg_right hLogBound28 (pow_nonneg hLNonneg6.le 7)
         linarith
     _ ≤ l * l * l ^ 7 := by gcongr; linarith
     _ = l ^ 9 := by ring
     _ ≤ l ^ 20 := pow_le_pow_right₀ (by linarith) (by norm_num)
-    _ ≤ J := hJLe2
+    _ ≤ J := hLamPowLeJ2
     _ ≤ J ^ 9 := le_self_pow₀ hOneLeJ (by norm_num)
     _ ≤ N := hN
 
-private theorem combined_exception_rate_le {l k : ℝ} (H_succ_le_two_pow_b : 10 ^ 6 ≤ l) (hK6 : 0 ≤ k) (hk : k ≤ 2 * l) :
+private theorem combined_exception_rate_le {l k : ℝ} (hMillionLeLam : 10 ^ 6 ≤ l) (hK6 : 0 ≤ k) (hk : k ≤ 2 * l) :
     l⁻¹ ^ 5 + (k * k + k) * l⁻¹ ^ 7 ≤ 2 * l⁻¹ ^ 3 := by
-  have relativeMass : 0 < l := by linarith
-  have x0 : 0 < l⁻¹ := inv_pos.2 relativeMass
-  have x1 : l⁻¹ ≤ 1 / 10 := by rw [inv_le_comm₀ relativeMass (by norm_num)]; linarith
-  have hkInvLeTwo : k * l⁻¹ ≤ 2 := by rw [← div_eq_mul_inv, div_le_iff₀ relativeMass]; linarith
+  have hLNonneg6 : 0 < l := by linarith
+  have x0 : 0 < l⁻¹ := inv_pos.2 hLNonneg6
+  have x1 : l⁻¹ ≤ 1 / 10 := by rw [inv_le_comm₀ hLNonneg6 (by norm_num)]; linarith
+  have hkInvLeTwo : k * l⁻¹ ≤ 2 := by rw [← div_eq_mul_inv, div_le_iff₀ hLNonneg6]; linarith
   have hkInvNonneg : 0 ≤ k * l⁻¹ := by positivity
   have hx2 : l⁻¹ ^ 2 ≤ 1 / 100 := by nlinarith
   have a1 : l⁻¹ ^ 5 ≤ l⁻¹ ^ 3 / 100 := by
@@ -239,23 +239,23 @@ private theorem combined_exception_rate_le {l k : ℝ} (H_succ_le_two_pow_b : 10
     _ ≤ l⁻¹ ^ 5 + 2 ^ 2 * l⁻¹ ^ 5 + 2 * l⁻¹ ^ 6 := by gcongr
     _ ≤ 2 * l⁻¹ ^ 3 := by linarith [pow_pos x0 3]
 
-private theorem norm_sq_le_sub_energy_add_error {nu r Y yLow Ψ l t k : ℝ} (hNuNonneg : 0 ≤ nu) (hrZeroCond : 0 ≤ r) (hr : r ≤ nu + 2)
-    (hu : nu ≤ 3 / 2 * l * t) (hk : l ≤ k) (H_succ_le_two_pow_b : 10 ^ 6 ≤ l) (zilber_pink_of_orthogonal_to_both : 4 ≤ t) (hExp : Ψ ≤ r ^ 2 - Y + 4 * r ^ 2 / k)
-    (hY : yLow ≤ Y) : yLow ≤ nu ^ 2 - Ψ + 23 * l * t ^ 2 := by
-  have relativeMass : 0 < l := by linarith
+private theorem norm_sq_le_sub_energy_add_error {nu r Y normSq3 Ψ l t k : ℝ} (hNuNonneg : 0 ≤ nu) (hLowerPos : 0 ≤ r) (hr : r ≤ nu + 2)
+    (hu : nu ≤ 3 / 2 * l * t) (hk : l ≤ k) (hMillionLeLam : 10 ^ 6 ≤ l) (hFourLeT : 4 ≤ t) (hPsiBound7 : Ψ ≤ r ^ 2 - Y + 4 * r ^ 2 / k)
+    (hY : normSq3 ≤ Y) : normSq3 ≤ nu ^ 2 - Ψ + 23 * l * t ^ 2 := by
+  have hLNonneg6 : 0 < l := by linarith
   have r2 : r ≤ 2 * l * t := by nlinarith
-  have h1 : 4 * r ^ 2 / k ≤ 4 * r ^ 2 / l := div_le_div_of_nonneg_left (by positivity) relativeMass hk
+  have h1 : 4 * r ^ 2 / k ≤ 4 * r ^ 2 / l := div_le_div_of_nonneg_left (by positivity) hLNonneg6 hk
   have h2 : 4 * r ^ 2 / l ≤ 16 * l * t ^ 2 := by
-    rw [div_le_iff₀ relativeMass]
-    nlinarith [pow_le_pow_left₀ hrZeroCond r2 2]
+    rw [div_le_iff₀ hLNonneg6]
+    nlinarith [pow_le_pow_left₀ hLowerPos r2 2]
   have h3 : r ^ 2 ≤ nu ^ 2 + 4 * nu + 4 := by nlinarith
   have h4 : 4 * nu + 4 ≤ 7 * l * t ^ 2 := by nlinarith
   linarith
 
 end EnergyStep
 
-theorem energy_step (energyStep : sampledFiberAverageEstimate) (hPrimeBounds : PrimeParameterBounds) (hScaleBounds : ScaleBounds)
-    (hBoxAvg : BoxAverageEstimate) : EnergyStep := by
+theorem energy_step (hSampledFiberAverage : sampledFiberAverageEstimate) (hPrimeBounds : PrimeParameterBounds) (hScaleBounds : ScaleBounds)
+    (hBoxAverage : BoxAverageEstimate) : EnergyStep := by
   intro _ A d C n a s _ _ _ 𝒮 T c I u uo R B ς e δ hA hs st hR hB hu hn i
   classical
   have ok := hs.ok
@@ -267,8 +267,8 @@ theorem energy_step (energyStep : sampledFiberAverageEstimate) (hPrimeBounds : P
     have := hs.accuracy
     nlinarith
   have hTLeL : encoding_of_combined_input s ^ 57 ≤ s.lam := ok.pow_le_lam hExponentLower
-  have hJLe2 : s.lam ^ 530 ≤ s.J := ok.lam_pow_le_J ArithmeticCore.Scales.logT.hBeGe
-  have hLogJ : Real.log s.J ≤ encoding_of_combined_input s := ok.2.2.2
+  have hLamPowLeJ2 : s.lam ^ 530 ≤ s.J := ok.lam_pow_le_J ArithmeticCore.Scales.logT.be_lower_bound
+  have hLogJLe3 : Real.log s.J ≤ encoding_of_combined_input s := ok.2.2.2
   have hC : 198 * C ≤ encoding_of_combined_input s :=
     (ArithmeticCore.Scales.le_T_of_le_mul (by linarith only [(inferInstance : ArithmeticCore.Scales.Control C).le, (ArithmeticCore.Scales.logT.m).cast_nonneg (α := ℝ)])).trans ok.1
   have C0 : 0 ≤ C := hA.nonneg
@@ -277,15 +277,15 @@ theorem energy_step (energyStep : sampledFiberAverageEstimate) (hPrimeBounds : P
   have hEncodingLeLam : encoding_of_combined_input s ≤ s.lam := (le_self_pow₀ t1 (by norm_num)).trans hTLeL
   have hEncodingSqLeLam : encoding_of_combined_input s ^ 2 ≤ s.lam := (pow_le_pow_right₀ t1 (by norm_num)).trans hEncodingSixLeLam
   have t11 : 11 * encoding_of_combined_input s ≤ s.lam := by nlinarith only [hEncodingSqLeLam, hEncodingLower, t1]
-  have H_succ_le_two_pow_b : (10 : ℝ) ^ 6 ≤ s.lam := hEncodingLower.trans hEncodingLeLam
-  have relativeMass : 0 < s.lam := by linarith only [H_succ_le_two_pow_b]
-  have l1 : (1 : ℝ) ≤ s.lam := by linarith only [H_succ_le_two_pow_b]
-  have hLamTwentyLeJ : s.lam ^ 20 ≤ s.J := (pow_le_pow_right₀ l1 (by norm_num)).trans hJLe2
+  have hMillionLeLam : (10 : ℝ) ^ 6 ≤ s.lam := hEncodingLower.trans hEncodingLeLam
+  have hLNonneg6 : 0 < s.lam := by linarith only [hMillionLeLam]
+  have l1 : (1 : ℝ) ≤ s.lam := by linarith only [hMillionLeLam]
+  have hLamTwentyLeJ : s.lam ^ 20 ≤ s.J := (pow_le_pow_right₀ l1 (by norm_num)).trans hLamPowLeJ2
   have hOneLeJ : (1 : ℝ) ≤ s.J := (one_le_pow₀ l1).trans hLamTwentyLeJ
   have hLamLeJ : s.lam ≤ s.J := (le_self_pow₀ l1 (by norm_num)).trans hLamTwentyLeJ
   have hJ2 : 2 * s.lam ≤ s.J := by
     have : 2 * s.lam ≤ s.lam ^ 20 := by
-      calc 2 * s.lam ≤ s.lam * s.lam := by gcongr; linarith only [H_succ_le_two_pow_b]
+      calc 2 * s.lam ≤ s.lam * s.lam := by gcongr; linarith only [hMillionLeLam]
         _ = s.lam ^ 2 := by ring
         _ ≤ s.lam ^ 20 := pow_le_pow_right₀ l1 (by norm_num)
     exact this.trans hLamTwentyLeJ
@@ -301,8 +301,8 @@ theorem energy_step (energyStep : sampledFiberAverageEstimate) (hPrimeBounds : P
   set k := ⌈s.lam⌉₊ with hk
   set m' := ⌈8 * s.J ^ 10 / k⌉₊ with hm'
   have hLamLeK : s.lam ≤ k := Nat.le_ceil _
-  have hku : (k : ℝ) ≤ 2 * s.lam := (Nat.ceil_lt_add_one relativeMass.le).le.trans (by linarith only [l1])
-  have hK6 : 0 < k := by exact_mod_cast relativeMass.trans_le hLamLeK
+  have hku : (k : ℝ) ≤ 2 * s.lam := (Nat.ceil_lt_add_one hLNonneg6.le).le.trans (by linarith only [l1])
+  have hK6 : 0 < k := by exact_mod_cast hLNonneg6.trans_le hLamLeK
   have hKmLower : 8 * s.J ^ 10 ≤ (k : ℝ) * m' := by
     have := Nat.le_ceil (8 * s.J ^ 10 / k)
     rw [div_le_iff₀ (by positivity)] at this
@@ -320,7 +320,7 @@ theorem energy_step (energyStep : sampledFiberAverageEstimate) (hPrimeBounds : P
       push_cast at hKmLower
       linarith only [hKmLower, pow_pos (by linarith only [hOneLeJ] : (0 : ℝ) < s.J) 10]
     · exact h
-  obtain ⟨v, E, hWitness, hTowerLe, hEAux, hBounds, hExp⟩ := energyStep (K := ℚ) (M := A.M) (k := k) (m' := m') (R := R₀)
+  obtain ⟨v, E, hWitness, hTowerLe, hEAux, hBounds, hPsiBound7⟩ := hSampledFiberAverage (K := ℚ) (M := A.M) (k := k) (m' := m') (R := R₀)
     (fun t => g t • w) (r := norm2 w) hK6 m0 hSmulIntegerStep (fun t => EnergyStep.norm_from_zero_renaming_smul _ _)
   have hvInjective : Function.Injective v := fun a b h => by
     by_contra hab
@@ -332,14 +332,14 @@ theorem energy_step (energyStep : sampledFiberAverageEstimate) (hPrimeBounds : P
     simp [Z, EnergyStep.translationIntegralSupportData, LocalModels.Data2.ratio_scalar_descends, hTowerLe, intMatrixCast, intPairToRat]
     omega⟩
   have hLamEncodingSqLower : 2 ≤ s.lam * encoding_of_combined_input s ^ 2 :=
-    le_trans (by linarith only [H_succ_le_two_pow_b]) (le_mul_of_one_le_right relativeMass.le (one_le_pow₀ t1))
+    le_trans (by linarith only [hMillionLeLam]) (le_mul_of_one_le_right hLNonneg6.le (one_le_pow₀ t1))
   have hRadiusUpper : (R₀ : ℝ) ≤ 3 * s.lam * encoding_of_combined_input s ^ 2 := by linarith only [hFloorRadiusLe, hR, hLamEncodingSqLower]
   have hH : (Z.H : ℝ) ≤ 9 * s.J ^ 10 := by
     show (((k * m' : ℕ)) : ℝ) ≤ _
     push_cast
     exact hKmUpper
-  have hX := EnergyStep.height_product_le_pow_eleven t1 hEncodingSixLeLam H_succ_le_two_pow_b hLamTwentyLeJ hH (Nat.cast_nonneg _) hku (Nat.cast_nonneg _) hRadiusUpper
-  have hEnergyAux := EnergyStep.log_le_eleven_mul (by positivity) hX hOneLeJ hLogJ
+  have hX := EnergyStep.height_product_le_pow_eleven t1 hEncodingSixLeLam hMillionLeLam hLamTwentyLeJ hH (Nat.cast_nonneg _) hku (Nat.cast_nonneg _) hRadiusUpper
+  have hEnergyAux := EnergyStep.log_le_eleven_mul (by positivity) hX hOneLeJ hLogJLe3
   have hL : C * ((k : ℝ) * R₀) ^ 2 * Real.log (2 * Z.H * (k * R₀)) ≤ k * s.lam ^ 4 :=
     EnergyStep.degree_cost_le_mul_fourth_pow C0 hC t1 hEncodingSixLeLam (Nat.cast_nonneg _) hku (Nat.cast_nonneg _) hRadiusUpper hEnergyAux
   have hTotalRadiusEq : (Z.degree2 : ℝ) = k * R₀ := by simp [LocalModels.Data2.degree2, Z, EnergyStep.translationIntegralSupportData, hBounds]
@@ -355,7 +355,7 @@ theorem energy_step (energyStep : sampledFiberAverageEstimate) (hPrimeBounds : P
       _ = 6 * s.lam ^ 2 * encoding_of_combined_input s ^ 2 := by ring
       _ ≤ s.lam * s.lam ^ 2 * s.lam := by
           gcongr
-          linarith only [H_succ_le_two_pow_b]
+          linarith only [hMillionLeLam]
       _ = s.lam ^ 4 := by ring
       _ ≤ s.lam ^ 5 := pow_le_pow_right₀ l1 (by norm_num)
   have hLogRadiusLe : Real.log (2 * Z.H * Z.degree2) ≤ s.lam ^ 5 := by
@@ -382,15 +382,15 @@ theorem energy_step (energyStep : sampledFiberAverageEstimate) (hPrimeBounds : P
   have hvUpper : ∀ a, (v a : ℝ) ≤ s.J ^ 11 := fun a => by
     have : (v a : ℝ) ≤ k * m' := by exact_mod_cast (hWitness a).2
     calc (v a : ℝ) ≤ 9 * s.J ^ 10 := this.trans hKmUpper
-      _ ≤ s.J * s.J ^ 10 := by gcongr; linarith only [hJ2, H_succ_le_two_pow_b]
+      _ ≤ s.J * s.J ^ 10 := by gcongr; linarith only [hJ2, hMillionLeLam]
       _ = s.J ^ 11 := by ring
   have hLogPowLe : 2 * Real.log (s.J ^ 11) ≤ s.invLambdaPow 7 * goodPrimeCount 10 s.J :=
-    EnergyStep.log_height_le_exception_budget hEncodingLeLam H_succ_le_two_pow_b hLamTwentyLeJ hLogJ hScaleAux
+    EnergyStep.log_height_le_exception_budget hEncodingLeLam hMillionLeLam hLamTwentyLeJ hLogJLe3 hScaleAux
   have hPrimeCountAux := EnergyStep.most_primes_separate_nodes (C₀ := 10) (J := s.J) hvInjective (fun a => (hWitness a).1) hvUpper hLogPowLe
-    (by unfold Sc.invLambdaPow; exact pow_nonneg (inv_nonneg.2 relativeMass.le) _)
+    (by unfold Sc.invLambdaPow; exact pow_nonneg (inv_nonneg.2 hLNonneg6.le) _)
   have good := (st.good.conj2 hScaleApprox).conj2 hPrimeCountAux
   have hε : ς + s.invLambdaPow 5 + (k * k + k) * s.invLambdaPow 7 ≤ ς + 2 * s.invLambdaPow 3 := by
-    have := EnergyStep.combined_exception_rate_le H_succ_le_two_pow_b (Nat.cast_nonneg k) hku
+    have := EnergyStep.combined_exception_rate_le hMillionLeLam (Nat.cast_nonneg k) hku
     unfold Sc.invLambdaPow
     linarith only [this]
   set Q : PowerOfTwoConstraints 10 s.J → Prop := fun p => ((∀ a b, a ≠ b → ¬ ((p.1 : ℕ) : ℤ) ∣ (v a : ℤ) - v b) ∧
@@ -401,14 +401,14 @@ theorem energy_step (energyStep : sampledFiberAverageEstimate) (hPrimeBounds : P
   obtain ⟨Ψ, hΨ⟩ : ∃ Ψ : ℝ, Ψ = 𝔼 t : Fin (k * m'),
       dist (g ((t : ℕ) + 1) • w) ((k : ℝ≥0)⁻¹ • E.supportFiltration.eval2 ((((t : ℕ) + 1 : ℕ) : ℚ), 1)) ^ 2 := ⟨_, rfl⟩
   have hPsiUpper : Ψ ≤ norm2 w ^ 2 - norm2 ((k : ℝ≥0)⁻¹ • E.supportFiltration.eval2 (0, 1)) ^ 2 + 4 * norm2 w ^ 2 / k := by
-    rw [hΨ]; exact hExp
+    rw [hΨ]; exact hPsiBound7
   have hm1 : k * m' = (k * m' - 1) + 1 := by omega
   have hInvLamPowLeHalf : s.invLambdaPow 5 ≤ 1 / 2 := by
     unfold Sc.invLambdaPow
     rw [inv_pow, inv_le_comm₀ (by positivity) (by norm_num)]
     norm_num
-    linarith only [le_self_pow₀ l1 (show 5 ≠ 0 by norm_num), H_succ_le_two_pow_b]
-  have hInvLamPowNonneg : 0 ≤ s.invLambdaPow 5 := by unfold Sc.invLambdaPow; exact pow_nonneg (inv_nonneg.2 relativeMass.le) _
+    linarith only [le_self_pow₀ l1 (show 5 ≠ 0 by norm_num), hMillionLeLam]
+  have hInvLamPowNonneg : 0 ≤ s.invLambdaPow 5 := by unfold Sc.invLambdaPow; exact pow_nonneg (inv_nonneg.2 hLNonneg6.le) _
   have hInvKLeOne : ((k : ℝ≥0)⁻¹ : ℝ) ≤ 1 := by
     push_cast
     exact inv_le_one_of_one_le₀ (by exact_mod_cast hK6)
@@ -427,7 +427,7 @@ theorem energy_step (energyStep : sampledFiberAverageEstimate) (hPrimeBounds : P
     have h0 : ∀ a, ((v a : ℤ) : AlgebraicClosure (ZMod P)) ≠ 0 := fun a h =>
       hnd.2 a ((CharP.intCast_eq_zero_iff _ (P : ℕ) _).1 h)
     set E' := EnergyStep.translationData (M := (A.res P).M) v hc (fun a => A.restrictValue P (E.z a)) E.R
-      (fun a => ArithmeticModel.bounded_by_reduce _ (E.int a)) with hEPrime
+      (fun a => ArithmeticModel.bounded_by_reduce _ (E.int a)) with hRenamed
     have hCompatible : Z.IsReduction P E' := ⟨fun _ => rfl, fun _ => rfl, rfl⟩
     have hDistLeTwoAddE : dist (A.restrictValue P w) ((𝒮 p).shiftIncrement (uo p)) ≤ 2 + e :=
       (dist_triangle _ (A.restrictValue P u) _).trans (add_le_add ((lipschitz_reduce P w u).trans (by linarith only [hwBound])) hd)
@@ -458,7 +458,7 @@ theorem energy_step (energyStep : sampledFiberAverageEstimate) (hPrimeBounds : P
     · have hEightKLeP : 8 * k ≤ (P : ℕ) := by
         have : (8 * k : ℝ) ≤ (P : ℕ) := by
           calc (8 * k : ℝ) ≤ 8 * s.J := by linarith only [hku, hJ2]
-            _ ≤ s.J * s.J := by gcongr; linarith only [hJ2, H_succ_le_two_pow_b]
+            _ ≤ s.J * s.J := by gcongr; linarith only [hJ2, hMillionLeLam]
             _ = s.J ^ 2 := by ring
             _ ≤ s.J ^ 10 := pow_le_pow_right₀ hOneLeJ (by norm_num)
             _ ≤ _ := p.2.1
@@ -514,15 +514,15 @@ theorem energy_step (energyStep : sampledFiberAverageEstimate) (hPrimeBounds : P
     rcases hj.lt_or_eq with hj | rfl
     · exact Finset.mem_insert_of_mem (st.mem j hj)
     · exact Finset.mem_insert_self _ _
-  have h3 : 3 ≤ k := by exact_mod_cast (show (3 : ℝ) ≤ k by linarith only [hLamLeK, H_succ_le_two_pow_b])
-  have hlk : (s.lambdaNNReal : ℝ) ≤ k := by rw [Sc.lambdaNNReal, Real.coe_toNNReal _ relativeMass.le]; exact hLamLeK
+  have h3 : 3 ≤ k := by exact_mod_cast (show (3 : ℝ) ≤ k by linarith only [hLamLeK, hMillionLeLam])
+  have hlk : (s.lambdaNNReal : ℝ) ≤ k := by rw [Sc.lambdaNNReal, Real.coe_toNNReal _ hLNonneg6.le]; exact hLamLeK
   have hVLePow : ∀ a, (v a : ℝ) ≤ s.J ^ 40 := fun a => (hvUpper a).trans (pow_le_pow_right₀ hOneLeJ (by norm_num))
   have hWitnessSpec : ∀ p, Q p → Invariant2 (restrictTo I') (fibreAverage p) ∧ RationalPairAbove (T.low p) c I' (δ + 2) (fibreAverage p) := fun p hq => by
     simp only [hQCase, hq, ↓reduceIte]
     have num := hPrimeBounds hs p
     have hinj : Function.Injective fun a => ((v a : ℕ) : ZMod (p.1 : ℕ)) := fun a b h =>
       EnergyStep.cast_injective_of_not_dvd_sub (K := ZMod (p.1 : ℕ)) (p.1 : ℕ) hq.1.1 (by simpa using h)
-    exact hBoxAvg (T.low p) c i v num.1 num.2.1 hSizeDecay hSizeGeTwo le_rfl hmem
+    exact hBoxAverage (T.low p) c i v num.1 num.2.1 hSizeDecay hSizeGeTwo le_rfl hmem
       ((st.fix p).mono (SupportedStabilizerProjections.pair_index_mutual_dependence sub))
       (fun E hE hind => hq.2 E hE (hind.mono (fun _ _ h => h) (SupportedStabilizerProjections.pair_index_mutual_dependence sub))) h3 hlk hVLePow hinj
   have hnorm : norm2 y.center2 ^ 2 ≤ norm2 u ^ 2 - Ψ + 23 * s.lam * encoding_of_combined_input s ^ 2 := by
@@ -537,7 +537,7 @@ theorem energy_step (energyStep : sampledFiberAverageEstimate) (hPrimeBounds : P
       unfold norm2
       linarith only [dist_triangle w u 0, hwBound]
     rw [← hYEq] at hPsiUpper
-    exact EnergyStep.norm_sq_le_sub_energy_add_error (normOf_nonneg u) (normOf_nonneg w) hr hu hLamLeK H_succ_le_two_pow_b (by linarith only [hEncodingLower]) hPsiUpper hy0
+    exact EnergyStep.norm_sq_le_sub_energy_add_error (normOf_nonneg u) (normOf_nonneg w) hr hu hLamLeK hMillionLeLam (by linarith only [hEncodingLower]) hPsiUpper hy0
   refine ⟨Ψ, y.center2, fibreAverage, ⟨hMean.mono (by linarith only [hFloorRadiusLe]) le_rfl, fun j hj => Finset.mem_insert_of_mem (st.mem j hj),
     fun p => ?_, good.mono hε fun p hp => ⟨(hLowApprox p hp).2.1, (hWitnessSpec p (hLowApprox p hp).1).2⟩⟩, hnorm,
     good.mono hε fun p hp => (hLowApprox p hp).2.2⟩

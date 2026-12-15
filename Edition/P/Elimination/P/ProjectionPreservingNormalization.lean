@@ -81,7 +81,7 @@ private lemma compose_power_reductions {E E₁ E₂ : Submodule L A} (h₁ : E�
 
 end BasicProperties
 
-section BasicProperties2
+section Auxiliary21
 
 variable {σ L A : Type*} [Field L] [CommRing A] [Algebra L A]
 
@@ -155,14 +155,14 @@ private lemma aeval_sub_top_component_mem {W W₁ : Submodule L A} {v : σ → A
     refine mul_le_mul' (le_sup_left : (1 : Submodule L A) ≤ 1 ⊔ W₁) le_rfl ?_
     rwa [one_mul]
 
-end BasicProperties2
+end Auxiliary21
 
 section Step
 
 variable {K L A Y : Type} [Field K] [Infinite K] [Field L] [Algebra K L] [CommRing A] [Nontrivial A]
   [Algebra L A] [Algebra K A] [IsScalarTower K L A] [AddCommGroup Y] [Module K Y]
 
-private lemma exists_smaller_submodule_map_eq_pow_le (t : ℕ) (V : Submodule K A) (π : A →ₗ[K] Y) (hOneLe : HasTranscendenceBound L A t)
+private lemma exists_smaller_submodule_map_eq_pow_le (t : ℕ) (V : Submodule K A) (π : A →ₗ[K] Y) (hTransBound2 : HasTranscendenceBound L A t)
     [FiniteDimensional K V] (hV : t < finrank K V) (hπ : finrank K (V.map π) ≤ t) :
     ∃ V₁ : Submodule K A, V₁ ≤ V ∧ finrank K V₁ < finrank K V ∧ V₁.map π = V.map π ∧ ∃ n : ℕ,
       (1 ⊔ span L (V : Set A)) ^ (n + 1) ≤ (1 ⊔ span L (V₁ : Set A)) * (1 ⊔ span L (V : Set A)) ^ n := by
@@ -171,7 +171,7 @@ private lemma exists_smaller_submodule_map_eq_pow_le (t : ℕ) (V : Submodule K 
   let v : Fin N → A := fun i => (b i : A)
   obtain ⟨G, hAevalGZero, hGNeZero⟩ : ∃ G : MvPolynomial (Fin N) L, aeval v G = 0 ∧ G ≠ 0 := by
     have hnot : ¬ AlgebraicIndependent L v := fun h =>
-      hOneLe (v ∘ Fin.castLE hV) (h.comp _ (Fin.castLE_injective hV))
+      hTransBound2 (v ∘ Fin.castLE hV) (h.comp _ (Fin.castLE_injective hV))
     rw [algebraicIndependent_iff] at hnot
     obtain ⟨G, hG⟩ := not_forall.1 hnot
     exact ⟨G, not_imp.1 hG⟩
@@ -272,7 +272,7 @@ private lemma exists_smaller_submodule_map_eq_pow_le (t : ℕ) (V : Submodule K 
         · rw [span_pow, Set.singleton_pow, span_le, Set.singleton_subset_iff]
           exact hrel
 
-private lemma exists_normalization_by_finrank (t : ℕ) (π : A →ₗ[K] Y) (hOneLe : HasTranscendenceBound L A t) (m : ℕ) :
+private lemma exists_normalization_by_finrank (t : ℕ) (π : A →ₗ[K] Y) (hTransBound2 : HasTranscendenceBound L A t) (m : ℕ) :
     ∀ (V : Submodule K A) [FiniteDimensional K V], finrank K V ≤ m → finrank K (V.map π) ≤ t →
       ∃ V' : Submodule K A, V' ≤ V ∧ finrank K V' ≤ t ∧ V'.map π = V.map π ∧ ∃ s : ℕ,
         (1 ⊔ span L (V : Set A)) ^ (s + 1) ≤ (1 ⊔ span L (V' : Set A)) * (1 ⊔ span L (V : Set A)) ^ s := by
@@ -282,7 +282,7 @@ private lemma exists_normalization_by_finrank (t : ℕ) (π : A →ₗ[K] Y) (hO
     intro V _ hV hπ
     by_cases ht : finrank K V ≤ t
     · exact ⟨V, le_rfl, ht, rfl, 0, by simp⟩
-    obtain ⟨V₁, h₁, hlt, hπ₁, a, ha⟩ := exists_smaller_submodule_map_eq_pow_le t V π hOneLe (not_le.1 ht) hπ
+    obtain ⟨V₁, h₁, hlt, hπ₁, a, ha⟩ := exists_smaller_submodule_map_eq_pow_le t V π hTransBound2 (not_le.1 ht) hπ
     have : FiniteDimensional K V₁ := Submodule.finiteDimensional_of_le h₁
     obtain ⟨V', h', ht', hπ', c, hc⟩ := ih V₁ (by omega) (hπ₁ ▸ hπ)
     exact ⟨V', h'.trans h₁, ht', hπ'.trans hπ₁, a + c,
@@ -291,9 +291,9 @@ private lemma exists_normalization_by_finrank (t : ℕ) (π : A →ₗ[K] Y) (hO
 end Step
 
 theorem reduceSubspacePreservingImage : ProjectionPreservingNormalization := by
-  intro K L A Y _ _ _ _ _ _ _ _ _ _ _ t V π hOneLe hV hπ
+  intro K L A Y _ _ _ _ _ _ _ _ _ _ _ t V π hTransBound2 hV hπ
   have : FiniteDimensional K V := Module.Finite.iff_fg.2 hV
-  obtain ⟨V', h', ht', hπ', s, hs⟩ := exists_normalization_by_finrank t π hOneLe _ V le_rfl hπ
+  obtain ⟨V', h', ht', hπ', s, hs⟩ := exists_normalization_by_finrank t π hTransBound2 _ V le_rfl hπ
   exact ⟨V', s, h', ht', hπ', remove_one_from_power_reduction (span_mono h') s hs⟩
 
 end ArithmeticCore.PolynomialElimination

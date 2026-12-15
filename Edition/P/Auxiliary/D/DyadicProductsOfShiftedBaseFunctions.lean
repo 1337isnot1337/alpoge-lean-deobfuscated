@@ -21,10 +21,10 @@ set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
 noncomputable section
 set_option maxRecDepth 8000
-variable {l a n hFirstCoord2 : ℕ} {𝓜 : BaseFamily l} (e : ∀ k, 𝓜.RelationInput k ↪ Fin a) (cd : 𝓜.squareCoords → Fin hFirstCoord2 → F)
-abbrev ShiftedBaseIndex (hFirstCoord2 l a n : ℕ) := Fin hFirstCoord2 ⊕ Fin a × Fin l ⊕ Fin a × Fin n
-def selectedShiftedBase (vals : Fin hFirstCoord2 → F) (sh : Fin a × Fin l → F) (u : Fin a → LatticeExpression l) : LaurentPoly :=
-  ∏ k, if vals = cd k then 𝓜.base k fun r p => u (e k r) (p + fun i => sh (e k r, i)) else 1
+variable {l a n bitCount : ℕ} {𝓜 : BaseFamily l} (e : ∀ k, 𝓜.RelationInput k ↪ Fin a) (cd : 𝓜.squareCoords → Fin bitCount → F)
+abbrev ShiftedBaseIndex (bitCount l a n : ℕ) := Fin bitCount ⊕ Fin a × Fin l ⊕ Fin a × Fin n
+def selectedShiftedBase (baseSelection : Fin bitCount → F) (sh : Fin a × Fin l → F) (u : Fin a → LatticeExpression l) : LaurentPoly :=
+  ∏ k, if baseSelection = cd k then 𝓜.base k fun r p => u (e k r) (p + fun i => sh (e k r, i)) else 1
 def ConsistentWithZero {J T V : Type} [Zero T] [Zero V] (t : J → T) (v : J → V) : Prop :=
   ∀ j j' : Option J, j.elim 0 t = j'.elim 0 t → j.elim 0 v = j'.elim 0 v
 lemma consistent_iff_exists_assignment {J A T V : Type} [Zero T] [Zero V] {c : Option A ↪ T} (hc : c none = 0) (t : J → Option A)
@@ -41,51 +41,51 @@ lemma consistent_iff_exists_assignment {J A T V : Type} [Zero T] [Zero V] {c : O
   · simp only [h]
     exact ⟨⟨fun _ => trivial, fun j e => by rw [← e]; rfl⟩, fun j => ⟨fun e => by rw [e]; rfl, fun j' e => by rw [e]⟩⟩
 
-variable {StateSequenceIndex DownIndex : Type} [Fintype StateSequenceIndex] [Fintype DownIndex]
-def consistentBlockSum (readIdx : StateSequenceIndex → ShiftedBaseIndex hFirstCoord2 l a n → F) (down2 : DownIndex → Fin n → F) (w : DownIndex → LatticeExpression l) : LaurentPoly :=
-  ∑ u : StateSequenceIndex × Fin a → LatticeExpression l, indicator2 (ConsistentWithZero (Sum.elim (fun j k => readIdx j.1 (.inr (.inr (j.2, k)))) down2) (Sum.elim u w)) *
-    ∏ j, selectedShiftedBase e cd (fun k => readIdx j (.inl k)) (fun k => readIdx j (.inr (.inl k))) fun r => u (j, r)
+variable {StateSequenceIndex ShiftIndex : Type} [Fintype StateSequenceIndex] [Fintype ShiftIndex]
+def consistentBlockSum (coefficients : StateSequenceIndex → ShiftedBaseIndex bitCount l a n → F) (down2 : ShiftIndex → Fin n → F) (w : ShiftIndex → LatticeExpression l) : LaurentPoly :=
+  ∑ u : StateSequenceIndex × Fin a → LatticeExpression l, indicator2 (ConsistentWithZero (Sum.elim (fun j k => coefficients j.1 (.inr (.inr (j.2, k)))) down2) (Sum.elim u w)) *
+    ∏ j, selectedShiftedBase e cd (fun k => coefficients j (.inl k)) (fun k => coefficients j (.inr (.inl k))) fun r => u (j, r)
 
-private lemma shifted_base_cost_bound [Val] {ι : Type} {s : ℕ} (h : ∀ k, hasCubeInputSize s (𝓜.base k)) (vals : Fin hFirstCoord2 → ι)
+private lemma shifted_base_cost_bound [Val] {ι : Type} {s : ℕ} (h : ∀ k, hasCubeInputSize s (𝓜.base k)) (baseSelection : Fin bitCount → ι)
     (sh : Fin a × Fin l → ι) (u : Fin a → BinaryVector l → ι) :
-    hasSizeBound (card 𝓜.squareCoords + (card 𝓜.squareCoords * (5 * hFirstCoord2 + 1) + (a * 2 ^ l +
+    hasSizeBound (card 𝓜.squareCoords + (card 𝓜.squareCoords * (5 * bitCount + 1) + (a * 2 ^ l +
       (a * (1000 * (2 ^ l + 2 ^ l) * (l + 1 + 1) * (l + 1 + 1) ^ 2) + card 𝓜.squareCoords * (10 * s))))) fun x =>
-      selectedShiftedBase e cd (fun k => x (vals k)) (fun k => x (sh k)) fun r p => x (u r p) := by
-  have hCardEstimate := hasGraphSizeBound.assembleBits (g := fun (x : ι → F) k => indicator2 ((fun i => x (vals i)) = cd k)) fun k => coordinate_equality_graph_size vals (cd k)
+      selectedShiftedBase e cd (fun k => x (baseSelection k)) (fun k => x (sh k)) fun r p => x (u r p) := by
+  have hCardEstimate := hasGraphSizeBound.assembleBits (g := fun (x : ι → F) k => indicator2 ((fun i => x (baseSelection i)) = cd k)) fun k => coordinate_equality_graph_size baseSelection (cd k)
   have args := hasGraphSizeBound.pi_family fun r => shifted_lookup_graph_size (ι := ι ⊕ 𝓜.squareCoords) (fun i => .inl (sh (r, i))) fun p => .inl (u r p)
   have ops := prod_uniform fun k => conditional_rule ((ι ⊕ 𝓜.squareCoords) ⊕ Fin a × BinaryVector l) _ _ _ (DependsOnOneCoord.coord3 (.inl (.inr k)))
     (reindex_vars (h k) fun p => .inr (e k p.1, p.2))
   refine (hCardEstimate.use (args.use ops)).mono (by simp) fun x => ?_
   simp only [selectedShiftedBase, Sum.elim_inl, Sum.elim_inr, indicator_eq_one_iff]
 
-private lemma shifted_base_cost_le_pow [Val] {ι : Type} {s q : ℕ} (h : ∀ k, hasCubeInputSize s (𝓜.base k)) (vals : Fin hFirstCoord2 → ι)
-    (sh : Fin a × Fin l → ι) (u : Fin a → BinaryVector l → ι) (h2 : card 𝓜.squareCoords + hFirstCoord2 ≤ q) (h3 : a + 999 ≤ q)
-    (hTLe : 1000 ≤ q) (h4 : l ≤ q) (h6 : 2 ^ l ≤ s) : hasSizeBound (s * q ^ 25) fun x =>
-      selectedShiftedBase e cd (fun k => x (vals k)) (fun k => x (sh k)) fun r p => x (u r p) := by
-  refine of_size_le (shifted_base_cost_bound e cd h vals sh u) ?_
+private lemma shifted_base_cost_le_pow [Val] {ι : Type} {s q : ℕ} (h : ∀ k, hasCubeInputSize s (𝓜.base k)) (baseSelection : Fin bitCount → ι)
+    (sh : Fin a × Fin l → ι) (u : Fin a → BinaryVector l → ι) (h2 : card 𝓜.squareCoords + bitCount ≤ q) (h3 : a + 999 ≤ q)
+    (hThousandLeQ : 1000 ≤ q) (h4 : l ≤ q) (h6 : 2 ^ l ≤ s) : hasSizeBound (s * q ^ 25) fun x =>
+      selectedShiftedBase e cd (fun k => x (baseSelection k)) (fun k => x (sh k)) fun r p => x (u r p) := by
+  refine of_size_le (shifted_base_cost_bound e cd h baseSelection sh u) ?_
   have : Fact (2 ≤ q) := ⟨by omega⟩
   have hL : 0 < 2 ^ l := by positivity
   have hl : l + 1 + 1 ≤ q ^ 2 := by nlinarith
-  have hk : 5 * hFirstCoord2 + 1 ≤ q ^ 2 := by nlinarith
-  have hCardEstimate : card 𝓜.squareCoords + card 𝓜.squareCoords * (5 * hFirstCoord2 + 1) ≤ s * q ^ 5 :=
+  have hk : 5 * bitCount + 1 ≤ q ^ 2 := by nlinarith
+  have hCardEstimate : card 𝓜.squareCoords + card 𝓜.squareCoords * (5 * bitCount + 1) ≤ s * q ^ 5 :=
     le_trans (le_trans (by pb) (pow_mono_exponent (by omega))) (Nat.le_mul_of_pos_left _ (by omega))
   rw [← add_assoc]
   generalize 2 ^ l = L at *
   nb
 
 private lemma block_sum_cost_bound [Val] {ι : Type} [Nonempty ι] {s σ q N : ℕ} (h : ∀ k, hasCubeInputSize s (𝓜.base k))
-    (readIdx : StateSequenceIndex → ShiftedBaseIndex hFirstCoord2 l a n → ι) (down2 : DownIndex → Fin n → ι) (w : DownIndex → BinaryVector l → ι) (hi : card StateSequenceIndex ≤ N) (ho : card DownIndex ≤ N)
-    (hN : 1 ≤ N) (hσ : N * (a + 2) ≤ 2 ^ σ) (hσ' : σ + 1 ≤ q ^ 2) (h2 : card 𝓜.squareCoords + hFirstCoord2 ≤ q) (h3 : a + 999 ≤ q)
-    (hTLe : 1000 ≤ q) (h4 : l ≤ q) (h5 : n ≤ 2 ^ l) (h6 : 2 ^ l ≤ s) : hasSizeBound (N * (s * q ^ 50)) fun x =>
-      consistentBlockSum e cd (fun j k => x (readIdx j k)) (fun j k => x (down2 j k)) fun j k => x (w j k) := by
-  have hOptionCardLe : card (Option (StateSequenceIndex × Fin a ⊕ DownIndex)) ≤ N * (a + 2) := by simp; nlinarith
+    (coefficients : StateSequenceIndex → ShiftedBaseIndex bitCount l a n → ι) (down2 : ShiftIndex → Fin n → ι) (w : ShiftIndex → BinaryVector l → ι) (hi : card StateSequenceIndex ≤ N) (ho : card ShiftIndex ≤ N)
+    (hN : 1 ≤ N) (hσ : N * (a + 2) ≤ 2 ^ σ) (hσ' : σ + 1 ≤ q ^ 2) (h2 : card 𝓜.squareCoords + bitCount ≤ q) (h3 : a + 999 ≤ q)
+    (hThousandLeQ : 1000 ≤ q) (h4 : l ≤ q) (h5 : n ≤ 2 ^ l) (h6 : 2 ^ l ≤ s) : hasSizeBound (N * (s * q ^ 50)) fun x =>
+      consistentBlockSum e cd (fun j k => x (coefficients j k)) (fun j k => x (down2 j k)) fun j k => x (w j k) := by
+  have hOptionCardLe : card (Option (StateSequenceIndex × Fin a ⊕ ShiftIndex)) ≤ N * (a + 2) := by simp; nlinarith
   have cons := consistency_rule (ι ⊕ (StateSequenceIndex × Fin a) × BinaryVector l) _ (Fin n) (BinaryVector l) σ
-    (fun x j => j.elim 0 (Sum.elim (fun j k => x (.inl (readIdx j.1 (.inr (.inr (j.2, k)))))) fun j k => x (.inl (down2 j k))))
+    (fun x j => j.elim 0 (Sum.elim (fun j k => x (.inl (coefficients j.1 (.inr (.inr (j.2, k)))))) fun j k => x (.inl (down2 j k))))
     (fun x j => j.elim 0 (Sum.elim (fun j p => x (.inr (j, p))) fun j p => x (.inl (w j p)))) (hOptionCardLe.trans hσ)
     (by rintro (_ | _ | _) _; exacts [DependsOnOneCoord.const _, DependsOnOneCoord.coord3 _, DependsOnOneCoord.coord3 _])
     (by rintro (_ | _ | _) _; exacts [DependsOnOneCoord.const _, DependsOnOneCoord.coord3 _, DependsOnOneCoord.coord3 _])
-  have sumEmbed := prod_uniform fun j => shifted_base_cost_le_pow (ι := ι ⊕ (StateSequenceIndex × Fin a) × BinaryVector l) e cd h (fun k => .inl (readIdx j (.inl k)))
-    (fun k => .inl (readIdx j (.inr (.inl k)))) (fun r p => .inr ((j, r), p)) h2 h3 hTLe h4 h6
+  have sumEmbed := prod_uniform fun j => shifted_base_cost_le_pow (ι := ι ⊕ (StateSequenceIndex × Fin a) × BinaryVector l) e cd h (fun k => .inl (coefficients j (.inl k)))
+    (fun k => .inl (coefficients j (.inr (.inl k)))) (fun r p => .inr ((j, r), p)) h2 h3 hThousandLeQ h4 h6
   refine (sum_aux_vars (cons.mul sumEmbed)).mono ?_ fun x => by rw [consistentBlockSum, ← sum_uncurry]; rfl
   simp only [Fintype.card_prod, Fintype.card_fin, Fintype.card_fun, ZMod.card]
   have : Fact (2 ≤ q) := ⟨by omega⟩
@@ -96,24 +96,24 @@ private lemma block_sum_cost_bound [Val] {ι : Type} [Nonempty ι] {s σ q N : �
     _ = N * (a * L + (1000 * (a + 2) * (n + L + 1) * (σ + 1) ^ 2 + s * q ^ 25)) := by ring
     _ ≤ _ := Nat.mul_le_mul_left _ (by nb)
 
-private lemma shifted_base_eq_one_or_base (hc : cd.Injective) (vals sh u) :
-    selectedShiftedBase e cd vals sh u = 1 ∨ ∃ k x, selectedShiftedBase e cd vals sh u = 𝓜.base k x := by
-  by_cases h : ∃ k, vals = cd k
+private lemma shifted_base_eq_one_or_base (hc : cd.Injective) (baseSelection sh u) :
+    selectedShiftedBase e cd baseSelection sh u = 1 ∨ ∃ k x, selectedShiftedBase e cd baseSelection sh u = 𝓜.base k x := by
+  by_cases h : ∃ k, baseSelection = cd k
   · obtain ⟨k, rfl⟩ := h
     exact .inr ⟨k, _, by simp only [selectedShiftedBase, hc.eq_iff, Fintype.prod_ite_eq]; rfl⟩
   · exact .inl (prod_eq_one fun k _ => ite_eq_right fun hk => h ⟨k, hk⟩)
 
-private lemma block_sum_support_range {lo hi : ℕ} (hc : cd.Injective) (h : ∀ k x, VarsInRange lo hi (𝓜.base k x)) (readIdx : StateSequenceIndex → ShiftedBaseIndex hFirstCoord2 l a n → F)
-    (down2 : DownIndex → Fin n → F) (w : DownIndex → LatticeExpression l) : VarsInRange lo hi (consistentBlockSum e cd readIdx down2 w) := by
+private lemma block_sum_support_range {lo hi : ℕ} (hc : cd.Injective) (h : ∀ k x, VarsInRange lo hi (𝓜.base k x)) (coefficients : StateSequenceIndex → ShiftedBaseIndex bitCount l a n → F)
+    (down2 : ShiftIndex → Fin n → F) (w : ShiftIndex → LatticeExpression l) : VarsInRange lo hi (consistentBlockSum e cd coefficients down2 w) := by
   refine VarsInRange.sum2 fun u _ => (IsSign.indicator2 _).f670928.mul (VarsInRange.abelianProd fun j _ => ?_)
   rcases shifted_base_eq_one_or_base e cd hc _ _ _ with h1 | ⟨k, x, h1⟩ <;> rw [h1]
   exacts [IsSign.one2.f670928, h k x]
 
 private lemma block_sum_norm_le {D toExponent2 : ℕ} (hc : cd.Injective) (h : ∀ k x, norm2 D (𝓜.base k x) ≤ 2 ^ toExponent2)
-    (readIdx : StateSequenceIndex → ShiftedBaseIndex hFirstCoord2 l a n → F) (down2 : DownIndex → Fin n → F) (w : DownIndex → LatticeExpression l) :
-    norm2 D (consistentBlockSum e cd readIdx down2 w) ≤ 2 ^ (card StateSequenceIndex * (a * 2 ^ l + toExponent2)) := by
-  have hNormLeTwoPow : ∀ vals sh u, norm2 D (selectedShiftedBase e cd vals sh u) ≤ 2 ^ toExponent2 := fun vals sh u => by
-    rcases shifted_base_eq_one_or_base e cd hc vals sh u with h1 | ⟨k, x, h1⟩ <;> rw [h1]
+    (coefficients : StateSequenceIndex → ShiftedBaseIndex bitCount l a n → F) (down2 : ShiftIndex → Fin n → F) (w : ShiftIndex → LatticeExpression l) :
+    norm2 D (consistentBlockSum e cd coefficients down2 w) ≤ 2 ^ (card StateSequenceIndex * (a * 2 ^ l + toExponent2)) := by
+  have hNormLeTwoPow : ∀ baseSelection sh u, norm2 D (selectedShiftedBase e cd baseSelection sh u) ≤ 2 ^ toExponent2 := fun baseSelection sh u => by
+    rcases shifted_base_eq_one_or_base e cd hc baseSelection sh u with h1 | ⟨k, x, h1⟩ <;> rw [h1]
     exacts [norm_one3.trans_le (one_le_pow₀ one_le_two), h k x]
   have term : ∀ (p : Prop) (f : StateSequenceIndex → LaurentPoly), (∀ j, norm2 D (f j) ≤ 2 ^ toExponent2) →
       norm2 D (indicator2 p * ∏ j, f j) ≤ 2 ^ (card StateSequenceIndex * toExponent2) := fun p f hf =>
@@ -129,11 +129,11 @@ private lemma block_sum_norm_le {D toExponent2 : ℕ} (hc : cd.Injective) (h : �
   congr 1
   ring
 
-private lemma block_sum_zero_eq_one (h0 : ∀ k, cd k ≠ 0) : consistentBlockSum e cd (0 : StateSequenceIndex → ShiftedBaseIndex hFirstCoord2 l a n → F) (0 : DownIndex → Fin n → F) 0 = 1 := by
+private lemma block_sum_zero_eq_one (h0 : ∀ k, cd k ≠ 0) : consistentBlockSum e cd (0 : StateSequenceIndex → ShiftedBaseIndex bitCount l a n → F) (0 : ShiftIndex → Fin n → F) 0 = 1 := by
   have hAtZeroEqOne : ∀ sh u, selectedShiftedBase e cd (fun _ => 0) sh u = 1 := fun sh u =>
     prod_eq_one fun k _ => ite_eq_right fun hk => h0 k hk.symm
-  have hZeroFamily : ∀ u : StateSequenceIndex × Fin a → LatticeExpression l, ConsistentWithZero (Sum.elim (fun (_ : StateSequenceIndex × Fin a) (_ : Fin n) => (0 : F)) (0 : DownIndex → Fin n → F))
-      (Sum.elim u (0 : DownIndex → LatticeExpression l)) ↔ u = 0 := fun u => by
+  have hZeroFamily : ∀ u : StateSequenceIndex × Fin a → LatticeExpression l, ConsistentWithZero (Sum.elim (fun (_ : StateSequenceIndex × Fin a) (_ : Fin n) => (0 : F)) (0 : ShiftIndex → Fin n → F))
+      (Sum.elim u (0 : ShiftIndex → LatticeExpression l)) ↔ u = 0 := fun u => by
     refine ⟨fun H => funext fun j => H (some (.inl j)) none rfl, ?_⟩
     rintro rfl (_ | _ | _) (_ | _ | _) - <;> rfl
   simp only [consistentBlockSum, Pi.zero_apply, hAtZeroEqOne, hZeroFamily]
@@ -142,11 +142,11 @@ private lemma block_sum_zero_eq_one (h0 : ∀ k, cd k ≠ 0) : consistentBlockSu
 variable (J M γ : ℕ)
 abbrev DyadicBlock := Σ j : Fin (J + 1), Fin (2 ^ (M - j))
 abbrev DyadicOutputIndex := Σ p : DyadicBlock J M, Fin (2 ^ p.1.1 * 1)
-abbrev TaggedExpansionIndex (hFirstCoord2 l a : ℕ) := DyadicBlock J M × Bool × Fin (2 ^ J * γ + 1) × ShiftedBaseIndex hFirstCoord2 l a J
+abbrev TaggedExpansionIndex (bitCount l a : ℕ) := DyadicBlock J M × Bool × Fin (2 ^ J * γ + 1) × ShiftedBaseIndex bitCount l a J
 end
 noncomputable section
-variable {l a hFirstCoord2 : ℕ} {𝓜 : BaseFamily l} (e : ∀ k, 𝓜.RelationInput k ↪ Fin (a + 1)) (cd : 𝓜.squareCoords → Fin hFirstCoord2 → F) (J M γ : ℕ)
-def dyadicBlockProduct (x : TaggedExpansionIndex J M γ hFirstCoord2 l (a + 1) ⊕ DyadicOutputIndex J M × BinaryVector l → F) : LaurentPoly :=
+variable {l a bitCount : ℕ} {𝓜 : BaseFamily l} (e : ∀ k, 𝓜.RelationInput k ↪ Fin (a + 1)) (cd : 𝓜.squareCoords → Fin bitCount → F) (J M γ : ℕ)
+def dyadicBlockProduct (x : TaggedExpansionIndex J M γ bitCount l (a + 1) ⊕ DyadicOutputIndex J M × BinaryVector l → F) : LaurentPoly :=
   ∏ p : DyadicBlock J M, consistentBlockSum e cd (fun (s : Fin (2 ^ p.1.1 * γ)) k => x (.inl (p, false, Fin.ofNat _ s, k)))
     (fun (s : Fin (2 ^ p.1.1 * 1)) k => x (.inl (p, true, Fin.ofNat _ s, .inr (.inr (0, k)))))
     fun s b => x (.inr (⟨p, s⟩, b))
@@ -161,16 +161,16 @@ lemma dyadic_output_card (h : J ≤ M) : card (DyadicOutputIndex J M) = (J + 1) 
   rw [Fintype.card_sigma]
   simpa only [Fintype.card_fin, mul_one] using sum_dyadic_block_sizes h 1
 lemma dyadic_input_card_le (h : J ≤ M) :
-    card (TaggedExpansionIndex J M γ hFirstCoord2 l a) ≤ (J + 1) * 2 ^ M * (2 * (2 ^ J * γ + 1)) * (hFirstCoord2 + a * (l + J)) := by
+    card (TaggedExpansionIndex J M γ bitCount l a) ≤ (J + 1) * 2 ^ M * (2 * (2 ^ J * γ + 1)) * (bitCount + a * (l + J)) := by
   have hBlockCardLe : card (DyadicBlock J M) ≤ card (DyadicOutputIndex J M) :=
     Fintype.card_le_of_injective (fun p => ⟨p, 0, by positivity⟩) fun _ _ h => congrArg Sigma.fst h
   rw [Fintype.card_prod, mul_assoc _ (2 * _), ← dyadic_output_card h]
   exact Nat.mul_le_mul hBlockCardLe (by simp [mul_assoc, mul_add a])
 lemma dyadic_product_zero_eq_one (h0 : ∀ k, cd k ≠ 0) : dyadicBlockProduct e cd J M γ 0 = 1 := prod_eq_one fun p _ => block_sum_zero_eq_one e cd h0
 theorem dyadic_product_cost_bound [Val] {s q : ℕ} (h : ∀ k, hasCubeInputSize s (𝓜.base k)) (hM : J ≤ M) (hγ : 1 ≤ γ) (h1 : 2 ^ J * γ ≤ 2 ^ l)
-    (h2 : card 𝓜.squareCoords + hFirstCoord2 ≤ q) (h3 : a + 1000 ≤ q) (h4 : l ≤ q) (h5 : J ≤ l) (h6 : 2 ^ l ≤ s) :
+    (h2 : card 𝓜.squareCoords + bitCount ≤ q) (h3 : a + 1000 ≤ q) (h4 : l ≤ q) (h5 : J ≤ l) (h6 : 2 ^ l ≤ s) :
     hasSizeBound ((J + 1) * 2 ^ M * γ * (s * q ^ 50)) (dyadicBlockProduct e cd J M γ) := by
-  have : Nonempty (TaggedExpansionIndex J M γ hFirstCoord2 l (a + 1) ⊕ DyadicOutputIndex J M × BinaryVector l) :=
+  have : Nonempty (TaggedExpansionIndex J M γ bitCount l (a + 1) ⊕ DyadicOutputIndex J M × BinaryVector l) :=
     ⟨.inr (⟨⟨0, 0, by positivity⟩, 0, by positivity⟩, 0)⟩
   have hJLeTwoPow : J ≤ 2 ^ l := h5.trans Nat.lt_two_pow_self.le
   have hBlockScaleLe : ∀ p : DyadicBlock J M, 2 ^ p.1.1 * γ * (a + 1 + 2) ≤ 2 ^ (l + q) := fun p => by

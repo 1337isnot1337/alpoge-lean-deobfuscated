@@ -51,14 +51,14 @@ structure NilpotentSectionData where
   sec : K → R
   sec_zero : sec 0 = 0
   sec_one : sec 1 = 1
-  algebraMapEqAeval : ∀ c, φ (sec c) = c
+  baseChange5 : ∀ c, φ (sec c) = c
   π : R
   nil : IsNilpotent π
   dvd : ∀ x, φ x = 0 → π ∣ x
 
 variable {φ} (T : NilpotentSectionData φ)
 def NilpotentSectionData.lift (a : ℕ →₀ K) : ℕ →₀ R := a.mapRange T.sec T.sec_zero
-theorem NilpotentSectionData.frobeniusLift_lift (a : ℕ →₀ K) : transferMap φ (T.lift a) = a := by ext; simp [transferMap, NilpotentSectionData.lift, T.algebraMapEqAeval]
+theorem NilpotentSectionData.frobeniusLift_lift (a : ℕ →₀ K) : transferMap φ (T.lift a) = a := by ext; simp [transferMap, NilpotentSectionData.lift, T.baseChange5]
 theorem NilpotentSectionData.lift_basis (l : ℕ) : T.lift (single l 1) = single l 1 := by simp [NilpotentSectionData.lift, T.sec_one]
 theorem NilpotentSectionData.support_lift_subset (a : ℕ →₀ K) : (T.lift a).support ⊆ a.support := support_mapRange
 

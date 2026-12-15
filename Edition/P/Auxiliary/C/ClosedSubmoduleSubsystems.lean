@@ -42,7 +42,7 @@ theorem isSubmoduleSystem : IsSubmoduleSystem R M.W fun ι => {A | ∃ h : A ∈
   inf_mem := fun {_ _ A B} ⟨a, ha⟩ ⟨b, hb⟩ => (mem_subsystem_iff (⟨A, a⟩ ⊓ ⟨B, b⟩)).2 (h.inf ha hb)
   sup_mem := fun {_ _ A B} ⟨a, ha⟩ ⟨b, hb⟩ => (mem_subsystem_iff (⟨A, a⟩ ⊔ ⟨B, b⟩)).2 (h.sup ha hb)
   map_mem := fun t A ⟨a, ha⟩ => (mem_subsystem_iff (Sub.map t ⟨A, a⟩)).2 (h.map t ha)
-  comap_mem := fun t A ⟨a, ha⟩ => (mem_subsystem_iff (Sub.comap2 t ⟨A, a⟩)).2 (h.comap t ha)
+  closedUnderReindexing := fun t A ⟨a, ha⟩ => (mem_subsystem_iff (Sub.comap2 t ⟨A, a⟩)).2 (h.comap t ha)
 
 def rankStructure : SubmoduleModel.{u} R :=
   SubmoduleModel.of_dist_le2 M.W (fun ι => {A | ∃ h : A ∈ M.D ι, ∀ [Fintype ι], (⟨A, h⟩ : M.Sub ι) ∈ C ι}) h.isSubmoduleSystem
@@ -54,7 +54,7 @@ def genericFiberProjection : h.rankStructure.Hom M where
       map_inf' _ _ := rfl
       map_top' := rfl
       map_bot' := rfl }
-  mapCompat _ _ := rfl
+  mapComm _ _ := rfl
   comapComm _ _ := rfl
 
 theorem range_projection_eq : Set.range (h.genericFiberProjection.app ι) = C ι :=
@@ -76,7 +76,7 @@ def lift (φ : N.Hom M) (hφ : ∀ ι [Fintype ι] A, φ.app ι A ∈ C ι) : N.
       map_inf' A B := Subtype.ext (congrArg Subtype.val (φ.app_inf A B) :)
       map_top' := Subtype.ext (congrArg Subtype.val (φ.app_top (ι := ι)) :)
       map_bot' := Subtype.ext (congrArg Subtype.val (φ.app_bot (ι := ι)) :) }
-  mapCompat t A := Subtype.ext (congrArg Subtype.val (φ.mapCompat t A) :)
+  mapComm t A := Subtype.ext (congrArg Subtype.val (φ.mapComm t A) :)
   comapComm t A := Subtype.ext (congrArg Subtype.val (φ.comapComm t A) :)
 end IsClosedFamily
 
@@ -85,7 +85,7 @@ theorem Hom.generated_image_isClosedFamily (φ : M.Hom N) (𝒱 : Set (M.Sub Uni
   bot ι _ := ⟨⊥, .bot ι, φ.app_bot⟩
   inf := fun ⟨A, a, e⟩ ⟨B, b, e'⟩ => ⟨_, a.inf b, e ▸ e' ▸ φ.app_inf A B⟩
   sup := fun ⟨A, a, e⟩ ⟨B, b, e'⟩ => ⟨_, a.sup b, e ▸ e' ▸ φ.app_sup A B⟩
-  map := fun t _ ⟨A, a, e⟩ => ⟨_, a.map t, e ▸ φ.mapCompat t A⟩
+  map := fun t _ ⟨A, a, e⟩ => ⟨_, a.map t, e ▸ φ.mapComm t A⟩
   comap := fun t _ ⟨A, a, e⟩ => ⟨_, a.comap t, e ▸ φ.comapComm t A⟩
 
 theorem Hom.exists_generated_preimage (φ : M.Hom N) {𝒱 : Set (M.Sub Unit)} {𝒰 : Set (N.Sub Unit)}
@@ -110,7 +110,7 @@ theorem subsystem_isMeasuredSystem (h : SubmoduleModel.IsClosedFamily C) :
   rel_eq_zero_of_le l := M.rel_eq_zero_of_le (h.genericFiberProjection.mono l)
   rel_refl A B := by rw [h.genericFiberProjection.app_inf, M.rel_refl]
   rel_add l l' := M.rel_add (h.genericFiberProjection.mono l) (h.genericFiberProjection.mono l')
-  rel_map t A B := by rw [h.genericFiberProjection.app_sup, h.genericFiberProjection.mapCompat, h.genericFiberProjection.comapComm, M.rel_map]
+  rel_map t A B := by rw [h.genericFiberProjection.app_sup, h.genericFiberProjection.mapComm, h.genericFiberProjection.comapComm, M.rel_map]
 
 theorem mem_closure_of_rel_tendsto_zero {s : Set (M.Sub ι)} {A : ℕ → M.Sub ι} {B : M.Sub ι} (hA : ∀ n, A n ∈ s)
     (h : Tendsto (fun n => M.rel (A n) B + M.rel B (A n)) atTop (𝓝 0)) : B ∈ ValuedLattice.valClosure s := fun ε hε => by

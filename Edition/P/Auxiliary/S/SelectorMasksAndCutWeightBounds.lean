@@ -93,10 +93,10 @@ lemma cut_weight_two_inputs_one_side {A' : Type} (r : A → Λ) (r' : A' → Λ)
     (T : (A → F) → (A' → F) → LaurentPoly) : CutOutInWeight2 sd 0 fun x => T (fun a => x (r a)) fun a => x (r' a) :=
   .compare_of_coordinate_dependence p fun _ _ h => congrArg₂ T (funext fun a => h _ (hr a)) (funext fun a => h _ (hr' a))
 lemma cut_weight_three_inputs_one_side {A' A'' : Type} (r : A → Λ) (r' : A' → Λ) (r'' : A'' → Λ) (p : Bool) (hr : ∀ a, sd (r a) = p)
-    (hr' : ∀ a, sd (r' a) = p) (hChain : ∀ a, sd (r'' a) = p) (T : (A → F) → (A' → F) → (A'' → F) → LaurentPoly) :
+    (hr' : ∀ a, sd (r' a) = p) (hSideThird2 : ∀ a, sd (r'' a) = p) (T : (A → F) → (A' → F) → (A'' → F) → LaurentPoly) :
     CutOutInWeight2 sd 0 fun x => T (fun a => x (r a)) (fun a => x (r' a)) fun a => x (r'' a) :=
   .compare_of_coordinate_dependence p fun _ _ h => congr (congrArg₂ T (funext fun a => h _ (hr a)) (funext fun a => h _ (hr' a)))
-    (funext fun a => h _ (hChain a))
+    (funext fun a => h _ (hSideThird2 a))
 lemma cut_weight_substitute_one_side [Fintype A] (r : A → Λ) (p : Bool) (hr : ∀ a, sd (r a) = p) {T : (A → F) → (Λ → F) → LaurentPoly}
     (h : ∀ u, CutOutInWeight2 sd 0 (T u)) : CutOutInWeight2 sd (card A) fun x => T (fun a => x (r a)) x :=
   ((cut_weight_sum_assignments fun u => (cut_weight_one_side r p hr fun v => indicator2 (u = v)).mul (h u)).mono (by simp)).congr fun x =>

@@ -66,7 +66,7 @@ private theorem weight_ge_of_neg_filtration (hn : ∀ l, dep l ≤ n) (T : Finse
 
 end degrees
 
-section Lemmas2
+section Padic2
 variable (p : ℕ) [Fact p.Prime] {τ : Type} {dep : τ → ℕ} {n : ℕ}
 
 private theorem wittVariables_coeff_of_lt (l : τ) {j : ℕ} (hj : j < dep l) :
@@ -104,7 +104,7 @@ private theorem wittVariables_neg_degree_bound (l : τ) (hl : dep l = n) (m : �
     exact WittAuxiliary.X_mem_weightFiltration _ _
   · rw [wittVariables_coeff_of_ge p l (not_lt.1 hj)]; exact zero_mem _
 
-end Lemmas2
+end Padic2
 
 section split
 variable {ι κ φ : Type} [Fintype ι] [Fintype κ] [Fintype φ] [DecidableEq κ] {n s : ℕ}

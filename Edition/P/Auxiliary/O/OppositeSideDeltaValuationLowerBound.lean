@@ -31,7 +31,7 @@ private theorem val_le_of_asympRestricts_tensorPow {Λ : Type} [Fintype Λ] [Dec
     (F.val_prod_le_add ..)
 
 private theorem split_flat_val_lower_bound {Q : Type} [Fintype Q] [DecidableEq Q] [Nonempty Q] {m q ρ β : ℕ} {ε e b c : ℝ}
-    {L : Fin 3 → (CellSide → Q) → ℚ} (hL : Split2 L e b) (hSumLe : 3 ^ (ρ + 2) * e ^ ρ * b ^ 2 ≤ 1 / 2)
+    {L : Fin 3 → (CellSide → Q) → ℚ} (hL : Split2 L e b) (hSmallProduct2 : 3 ^ (ρ + 2) * e ^ ρ * b ^ 2 ≤ 1 / 2)
     (hb : GluingValuationBound ε m q) (hm : 0 < m) (hε : 0 ≤ ε) (hu : Real.log 2 ≤ ε * Real.log (Fintype.card Q))
     (hβ : secondaryExponentRate ε m q (ρ + 2) + 1 ≤ β) (F : Flat) (hF : F.asympMonotoneAll)
     (hc₁ : ∀ D : (CellSide → Q) → ℚ, (F.comap2 extendedGridEmbedding).val (mkLabeled (gradedFamily m D) id) ≤ F.val (mkLabeled D signedBasisVector) + c)
@@ -42,7 +42,7 @@ private theorem split_flat_val_lower_bound {Q : Type} [Fintype Q] [DecidableEq Q
   have h₁ : Integral (gradedFamily m D) ∧ gradedFamily m D ≠ 0 := ⟨integral_gridSum hint, gridSum_ne_zero hm hD0⟩
   have h₂ := And.intro (integral_weighted_edge_tensor (E := offDiagonalPairs m) (len := pairDist) (ρ := Real.log (Fintype.card Q)))
     (weighted_edge_tensor_ne_zero (len := pairDist) (ρ := Real.log (Fintype.card Q)) (offDiagonalPairs_nonempty hm))
-  have hle := asympRestricts_of_cone_bounds hL hSumLe (fun h k hh => glued_val_le_of_comparison hb hm hh hε hu L fun G y => (hD _ G y).ge) h₁ h₂ hε hm hβ
+  have hle := asympRestricts_of_cone_bounds hL hSmallProduct2 (fun h k hh => glued_val_le_of_comparison hb hm hh hε hu L fun G y => (hD _ G y).ge) h₁ h₂ hε hm hβ
   have hGridComap := val_le_of_asympRestricts_tensorPow (F := F.comap2 extendedGridEmbedding) (TensorValuation.AsympMonotone.comap2 hF extendedGridEmbedding) h₁ h₂ hle
   have hFunctionSpaceResult := lineDiagonal_lower_bound (A := Fin (ρ + 2) → Q) (B := Fin ((ρ + 2) * q) → Q) hm F
   have h1 := mul_le_mul_of_nonneg_left (hc₁ D) (2 * m + 1).cast_nonneg

@@ -51,7 +51,7 @@ theorem translated_val_smul_le (hH : Convex ℝ H) (hc : c ∈ H) (hι : ∀ p �
       dist_comm, dist_eq_norm, show x.y v - r • x.y v = (1 - r) • x.y v by module, norm_smul, norm_smul,
       Real.norm_of_nonneg hr.1, Real.norm_of_nonneg (sub_nonneg.2 hr.2)]
     exact ⟨rfl, rfl⟩
-  rw [G.zero_of_forall x.T (fun _ => ι c) fun _ _ => rfl, mul_zero, zero_add] at h
+  rw [G.preservesRelation2 x.T (fun _ => ι c) fun _ _ => rfl, mul_zero, zero_add] at h
   exact h
 
 theorem rescaled_val_le_translated (hH : Convex ℝ H) (hc : c ∈ H) (hι : ∀ p ∈ H, ∀ q ∈ H, G.d (ι p) (ι q) = dist p q)
@@ -81,7 +81,7 @@ theorem homogeneous_of_rescaled_limit (F : Flat) (h : ∀ x, Tendsto (fun s => (
     F.PositivelyHomogeneous := fun x t ht => by
   rcases ht.eq_or_lt with rfl | ht
   · rw [zero_mul]
-    exact F.zero_of_forall x.T _ fun u v => by simp
+    exact F.preservesRelation2 x.T _ fun u v => by simp
   have hmul : Tendsto (fun s : ℝ => s * t) (𝓝[>] 0) (𝓝[>] 0) :=
     tendsto_nhdsWithin_iff.2 ⟨((continuous_mul_const t).tendsto' 0 0 (zero_mul t)).mono_left nhdsWithin_le_nhds,
       eventually_mem_nhdsWithin.mono fun s hs => mul_pos hs ht⟩

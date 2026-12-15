@@ -21,7 +21,7 @@ variable {D i : ℕ} {H : ℕ → ℕ}
 def boundedBranchCounts {U : Type} [Fintype U] (σ : ℕ) (st : U → TriState) : Prop := ∀ b, #{u | st u = some b} ≤ σ
 
 theorem weighted_truncation_mod_one {Y U : Type} [Fintype Y] [Fintype U] {c s h σ : ℕ} (p : GadgetParams) (ℓ : Y → ℚ) (I : Y → U → Prop)
-    (g : Y → U → TriState → ℚ) (hℓ : ∑ y, |ℓ y| ≤ 2 ^ c) (hUpperEstimate : ∀ y, IsDyadicMultiple (-(h : ℤ)) (ℓ y))
+    (g : Y → U → TriState → ℚ) (hℓ : ∑ y, |ℓ y| ≤ 2 ^ c) (hCastEq10 : ∀ y, IsDyadicMultiple (-(h : ℤ)) (ℓ y))
     (hg : ∀ y u, ∑ t, g y u t = indicator2 (I y u) ∧ |g y u (some false)| ≤ 1 / 2 ^ p.e ∧
       IsDyadicMultiple (-p.b) (g y u (some false)) ∧ IsDyadicMultiple p.ζ (g y u (some true)))
     (hc : c + s ≤ h) (hp : p.AdmissibleScale h (card U) σ) :
@@ -51,7 +51,7 @@ theorem weighted_truncation_mod_one {Y U : Type} [Fintype Y] [Fintype U] {c s h 
     · rw [bool_indicator_of_false hst, zero_mul]
       exact isDyadicMultiple_zero
   obtain ⟨z, hz⟩ : IsDyadicMultiple 0 (∑ y, ℓ y * trueTail y) :=
-    isDyadicMultiple_sum fun y _ => isDyadicMultiple_of_le (isDyadicMultiple_mul (hUpperEstimate y) (hYAll y)) (by omega)
+    isDyadicMultiple_sum fun y _ => isDyadicMultiple_of_le (isDyadicMultiple_mul (hCastEq10 y) (hYAll y)) (by omega)
   rw [zpow_zero, one_mul] at hz
   refine ⟨z, ?_⟩
   simp only [hsplit, mul_add, sum_add_distrib, hz]
@@ -197,14 +197,14 @@ lemma mono (h : CutOutInWeight2 sd b T) (e : b ≤ b') : CutOutInWeight2 sd b' T
 lemma congr (h : CutOutInWeight2 sd b T) (e : ∀ x, T' x = T x) : CutOutInWeight2 sd b T' := by rwa [funext e]
 lemma topPath : CutOutInWeight2 sd b fun _ => 0 :=
   ⟨Empty, inferInstance, fun _ _ => 0, fun _ _ => 0, by simp; positivity, fun x y => by simp⟩
-lemma sub2 {hCore4 : Λ' → Bool} (h : CutOutInWeight2 sd b T) (g : (Λ' → F) → Λ → F)
-    (hg : ∀ i x y, (∀ j, hCore4 j = sd i → x j = y j) → g x i = g y i) : CutOutInWeight2 hCore4 b fun x => T (g x) := by
+lemma sub2 {targetSide : Λ' → Bool} (h : CutOutInWeight2 sd b T) (g : (Λ' → F) → Λ → F)
+    (hg : ∀ i x y, (∀ j, targetSide j = sd i → x j = y j) → g x i = g y i) : CutOutInWeight2 targetSide b fun x => T (g x) := by
   refine (HasRankAtMost.comp h g g).congr fun x y => congrArg T (funext fun i => ?_)
   cases hi : sd i
   · exact hg i _ _ fun j hj => by rw [hj, hi, Bool.cond_false]
   · exact hg i _ _ fun j hj => by rw [hj, hi, Bool.cond_true]
-lemma reindex2 {hCore4 : Λ' → Bool} (h : CutOutInWeight2 sd b T) (r : Λ → Λ') (e : ∀ i, hCore4 (r i) = sd i) :
-    CutOutInWeight2 hCore4 b fun x => T fun i => x (r i) := h.sub2 _ fun i _ _ H => H _ (e i)
+lemma reindex2 {targetSide : Λ' → Bool} (h : CutOutInWeight2 sd b T) (r : Λ → Λ') (e : ∀ i, targetSide (r i) = sd i) :
+    CutOutInWeight2 targetSide b fun x => T fun i => x (r i) := h.sub2 _ fun i _ _ H => H _ (e i)
 lemma compare_of_coordinate_dependence (p : Bool) (h : ∀ x y, (∀ j, sd j = p → x j = y j) → T x = T y) : CutOutInWeight2 sd 0 T := by
   rw [CutOutInWeight2, Real.rpow_zero]
   cases p

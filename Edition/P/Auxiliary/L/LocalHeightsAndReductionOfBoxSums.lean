@@ -105,7 +105,7 @@ theorem localHeight_sup_inf_lower (d : DegreeTheory A) {S S' : A.M.Sub ι} (hS :
 theorem rel_red_sup_le_rel_lift_sup (P : Nat.Primes) {J : Type} (s : Finset J) (S : J → A.M.Sub Unit) :
     (A.res P).M.rel (A.red P (s.sup S)) (s.sup fun j => A.red P (S j)) ≤
       (A.pl P).T.rel (A.transferMap P (s.sup S)) (s.sup fun j => A.transferMap P (S j)) := by
-  have h := (A.composed_map_le P (fun (_ : Unit) (_ : Unit × s) => (1 : ℤ)) (SubmoduleModel.Sub.stack fun j : s => S j)).2
+  have h := (A.red_shift_bounds P (fun (_ : Unit) (_ : Unit × s) => (1 : ℤ)) (SubmoduleModel.Sub.stack fun j : s => S j)).2
   have cast : ∀ (R : Type) [CommRing R],
       intMatrixCast R (fun (_ : Unit) (_ : Unit × s) => (1 : ℤ)) = fun _ _ => 1 := fun R _ => by
     funext _ _

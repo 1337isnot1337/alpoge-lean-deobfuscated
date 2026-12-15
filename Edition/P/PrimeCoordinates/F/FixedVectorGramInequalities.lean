@@ -66,10 +66,10 @@ theorem swapGen_apply_dual (i j : ℕ) : dualAction (swapCoords p i j) (coordFor
   rw [swapCoords, dualAction_ofFinitaryPerm_coordForm, Equiv.swap_apply_left]
 
 theorem EquivariantFiltrationPair.toFiltration_f (X : EquivariantFiltrationPair a) (n : ℕ) : a.toFiltration3 (swapCoords p 0 n) (X.f 0) = X.f n := by
-  rw [X.actionEqLeft _ _ (e_ne_zero2 0), swapGen_apply_basis]
+  rw [X.F_equivariant _ _ (e_ne_zero2 0), swapGen_apply_basis]
 
 theorem EquivariantFiltrationPair.toFiltration_h (X : EquivariantFiltrationPair a) (n : ℕ) : a.toFiltration3 (swapCoords p 0 n) (X.h 0) = X.h n := by
-  rw [X.actionEq _ _ (admissible_coordForm 0)]
+  rw [X.G_equivariant _ _ (admissible_coordForm 0)]
   exact congrArg X.H (swapGen_apply_dual 0 n)
 
 theorem finitaryGL.exists_map_basis {v : CoordSpace p} (hWitness : v ≠ 0) : ∃ g : finitaryGL p, g.1 (e p 0) = v := by
@@ -82,7 +82,7 @@ theorem EquivariantFiltrationPair.gram_fixed_nonpos (X : EquivariantFiltrationPa
   have norm := fun n => X.partialBoxSum_norm_sq (Function.Embedding.refl ℕ) n
   refine ⟨fun v hWitness => ?_, inner_lower_bound_nonpos_of_growth (x := X.h) (ξ := u) (fun n => (norm n).2.le) fun n => ?_⟩
   · obtain ⟨g, rfl⟩ := finitaryGL.exists_map_basis hWitness
-    rw [← X.actionEqLeft g _ (e_ne_zero2 0), GroupAction2.gram_toFiltration_fixed hu]
+    rw [← X.F_equivariant g _ (e_ne_zero2 0), GroupAction2.gram_toFiltration_fixed hu]
     refine inner_lower_bound_nonpos_of_growth (x := X.f) (ξ := u) (fun n => (norm n).1.le) fun n => ?_
     rw [← X.toFiltration_f n, GroupAction2.gram_toFiltration_fixed hu]
   · rw [← X.toFiltration_h n, GroupAction2.gram_toFiltration_fixed hu]
@@ -140,7 +140,7 @@ theorem EquivariantFamilyData.gram_shiftedVertexProduct_fixed_le (hc : HasUniver
     refine Φ.pairwise_H_basis.limit_mem_of_eventually_mem (hc.sublevel_gram_fixed hu (mul_nonneg ((abs_nonneg _).trans Φ.norm) (normOf_nonneg u)))
       (.of_forall fun n => ?_)
     have e : a.toFiltration3 (reindexHom p succEmbedding (swapCoords p 0 n)) Φ.H₀ = Φ.H (e p n) := by
-      rw [Φ.actionEq _ _ (e_ne_zero2 0), swapGen_apply_basis]
+      rw [Φ.G_equivariant _ _ (e_ne_zero2 0), swapGen_apply_basis]
     rwa [Set.mem_ofPred_eq, ← e, GroupAction2.gram_toFiltration_fixed hu]
   have := hc.gram_add_fixed_le hu Φ.b ((((p : ℝ≥0) + 1) / 2) • X.h 0)
   rw [inner_smul_left2] at this

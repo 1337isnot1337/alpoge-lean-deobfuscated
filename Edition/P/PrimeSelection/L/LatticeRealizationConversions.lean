@@ -14,7 +14,7 @@ open AuxiliaryTheory ArithmeticCore.E
 variable {T : RuleSystem} {s : CoordinateModels.InfiniteDepthScaling} {m : ℕ}
 
 theorem standing_assumptions_of_compatible (h : LiftedConstraints.satisfiesStageHypotheses T s m) : ArithBounds.LatticeRealization.StandingAssumptions T s m :=
-  ⟨h.wf, h.tau, h.k, h.A, h.e, h.N, h.one_le_mul_N⟩
+  ⟨h.wf, h.tau, h.k, h.A, h.e, h.N, h.hOneLeMulN⟩
 
 def toCompatLattice {dp : T.V → T.ι → ℝ} {w : ℕ} {ε : ℝ}
     (L : ArithBounds.LatticeRealization.AlmostSuperadditive T s m dp w ε) : LiftedConstraints.LatticeModel2 T s m dp w ε where
@@ -24,16 +24,16 @@ def toCompatLattice {dp : T.V → T.ι → ℝ} {w : ℕ} {ε : ℝ}
   Ψ := L.slope
   io := L.io2
   finiteIndex := L.localDist
-  hIoNonneg := L.nonneg4
+  hNonneg18 := L.nonneg4
   rel_bound := L.symm2
   finiteIndex_triangle := L.triangle2
   supMono := L.shiftLeft
   inf_bound := L.shiftRight
-  top := L.topBound
-  lines_mem_family := L.monotone2
-  hConv2 := L.boundary3
+  top := L.topCondition
+  hPotential := L.monotone2
+  hFlat8 := L.boundary3
   con := L.compat5
-  liouvilleBound := L.liouville
+  liouville2 := L.liouville
 
 def toCoreHypothesis {dp : T.V → T.ι → ℝ} {w : ℕ} {ε : ℝ}
     (L : LiftedConstraints.LatticeModel2 T s m dp w ε) : ArithBounds.LatticeRealization.AlmostSuperadditive T s m dp w ε where
@@ -43,15 +43,15 @@ def toCoreHypothesis {dp : T.V → T.ι → ℝ} {w : ℕ} {ε : ℝ}
   slope := L.Ψ
   io2 := L.io
   localDist := L.finiteIndex
-  nonneg4 := L.hIoNonneg
+  nonneg4 := L.hNonneg18
   symm2 := L.rel_bound
   triangle2 := L.finiteIndex_triangle
   shiftLeft := L.supMono
   shiftRight := L.inf_bound
-  topBound := L.top
-  monotone2 := L.lines_mem_family
-  boundary3 := L.hConv2
+  topCondition := L.top
+  monotone2 := L.hPotential
+  boundary3 := L.hFlat8
   compat5 := L.con
-  liouville := L.liouvilleBound
+  liouville := L.liouville2
 
 end ArithmeticCore.PrimeBounds

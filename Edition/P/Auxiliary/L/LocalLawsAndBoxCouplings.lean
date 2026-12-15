@@ -40,7 +40,7 @@ theorem map_renaming_eq_self (g : finiteRenamingGroup) : pairConsistencyIndicato
 
 instance (z : ℝ) : IsProbabilityMeasure (box_estimate_of_components z) := PiMeasureBox.box_measure_is_probability z
 
-section Applications2
+section Discrete2
 variable {α β : Type} [MeasurableSpace α] [MeasurableSpace β] [DiscreteMeasurableSpace α] [DiscreteMeasurableSpace β]
 theorem total_variation_nonneg (p q : Measure α) : 0 ≤ totalVariationDistance p q := Real.iSup_nonneg fun _ => abs_nonneg _
 theorem total_variation_symm (p q : Measure α) : totalVariationDistance p q = totalVariationDistance q p := by simp only [totalVariationDistance, abs_sub_comm]
@@ -138,7 +138,7 @@ theorem total_variation_le_disagreement {f g : SampleDomain → α} (hf : Loc f)
   have h₂ := key g f A
   simp only [ne_comm (a := g _)] at h₂
   exact abs_sub_le_iff.2 ⟨by linarith, by linarith⟩
-end Applications2
+end Discrete2
 
 theorem measurable_local_family {σ : Type} {Z : σ → SampleDomain → ℤ} (h : ∀ α, Loc (Z α)) : Measurable fun ω α => Z α ω :=
   Measurable.of_eval fun α => measurable_of_local (h α)
@@ -245,17 +245,17 @@ private theorem ExpBounded.exists_nonneg_exponential_bound {u : IntegerSequence}
 
 theorem ExpBounded.tendsto_log_div {u : ℕ → ℕ} (h : R.ExpBounded (constantLift u)) : Tendsto (fun i => Real.log (u i) / R.J i)
     (R.U : Filter ℕ) (𝓝 (R.budget fun i => Real.log (u i))) ∧ 0 ≤ R.budget fun i => Real.log (u i) := by
-  obtain ⟨C, hCNonneg, hC⟩ := h.exists_nonneg_exponential_bound
+  obtain ⟨C, hDefaultNonneg, hC⟩ := h.exists_nonneg_exponential_bound
   have hb : ∀ᶠ i in (R.U : Filter ℕ), Real.log (u i) ≤ C * R.J i := by
     filter_upwards [hC, tendsto_scale_atTop.eventually_ge_atTop 0] with i hi hIndexJ
     rcases (u i).eq_zero_or_pos with h0 | h0
-    · simpa [h0] using mul_nonneg hCNonneg hIndexJ
+    · simpa [h0] using mul_nonneg hDefaultNonneg hIndexJ
     · rw [Real.log_le_iff_le_exp (by exact_mod_cast h0)]
       simpa using hi
   have := tendsto_div_scale_and_budget_bounds (Eventually.of_forall fun i => Real.log_natCast_nonneg (u i)) hb
   exact ⟨this.1, this.2.1⟩
 theorem ExpBounded.add {u v : IntegerSequence} (h : R.ExpBounded u) (h' : R.ExpBounded v) : R.ExpBounded (u + v) := by
-  obtain ⟨C, hCNonneg, hC⟩ := h.exists_nonneg_exponential_bound
+  obtain ⟨C, hDefaultNonneg, hC⟩ := h.exists_nonneg_exponential_bound
   obtain ⟨D, hD0, hD⟩ := h'.exists_nonneg_exponential_bound
   refine ⟨C + D + 1, ?_⟩
   filter_upwards [hC, hD, tendsto_scale_atTop.eventually_ge_atTop 1] with i hu hWitness hIndexJ
@@ -402,9 +402,9 @@ theorem exists_renaming_of_close_laws {Z Z' : σ → IntegerProcess} (h : ∀ α
 private theorem exists_exact_independent_boxes {Z : σ → IntegerProcess} (h : ∀ α i, Loc (Z α i)) {w : τ → ℕ → ℝ} (hw : ∀ β, R.AdmissibleLogWidth (w β)) :
     ∃ W : τ → IntegerProcess, R.JointBoxLaw W w ∧ (∀ i, pairConsistencyIndicator.map (fun ω β => W β i ω) = Measure.pi fun β => box_estimate_of_components (w β i)) ∧
       ∀ i, ProbabilityTheory.IndepFun (fun ω β => W β i ω) (fun ω α => Z α i ω) pairConsistencyIndicator := by
-  choose W hl hDistEq hi using fun i => exists_independent_box_family (PrimeCoordinates.Loc.stack (h · i)) (w · i)
-  refine ⟨fun β i => W i β, ⟨fun β i => hl i β, hw, ?_⟩, hDistEq, hi⟩
-  simpa only [hDistEq, total_variation_self] using zero_is_small
+  choose W hl hEq17 hi using fun i => exists_independent_box_family (PrimeCoordinates.Loc.stack (h · i)) (w · i)
+  refine ⟨fun β i => W i β, ⟨fun β i => hl i β, hw, ?_⟩, hEq17, hi⟩
+  simpa only [hEq17, total_variation_self] using zero_is_small
 
 theorem remove_basic_tensor {Z : σ → IntegerProcess} (h : ∀ α i, Loc (Z α i)) {w : ℕ → ℝ} (hw : R.AdmissibleLogWidth w) :
     ∃ W : IntegerProcess, R.BoxLaw W w ∧ ∀ i, ProbabilityTheory.IndepFun (W i) (fun ω α => Z α i ω) pairConsistencyIndicator := by
@@ -416,7 +416,7 @@ theorem exists_independent_box_extension {Z : σ → IntegerProcess} (h : ∀ α
       ∀ {ρ : Type} [Fintype ρ] (f : ρ → ℕ → (σ → ℤ) → ℤ) (y : ρ → ℕ → ℝ),
         R.JointBoxLaw (fun γ i ω => f γ i fun α => Z α i ω) y →
         R.JointBoxLaw (Sum.elim (fun γ i ω => f γ i fun α => Z α i ω) W) (Sum.elim y w) := by
-  obtain ⟨W, hW, hDistEq, hi⟩ := exists_exact_independent_boxes h hw
+  obtain ⟨W, hW, hEq17, hi⟩ := exists_exact_independent_boxes h hw
   refine ⟨W, hW, hi, fun {ρ} _ f y hY => ⟨?_, ?_, hY.2.2.mono (fun _ => total_variation_nonneg _ _) fun i => ?_⟩⟩
   · rintro (γ | β)
     exacts [hY.1 γ, hW.1 β]
@@ -429,7 +429,7 @@ theorem exists_independent_box_extension {Z : σ → IntegerProcess} (h : ∀ α
   have h₁ := total_variation_map_le (pairConsistencyIndicator.map fun ω => (fun γ => f γ i fun α => Z α i ω, fun β => W β i ω))
     ((Measure.pi fun γ => box_estimate_of_components (y γ i)).prod (Measure.pi fun β => box_estimate_of_components (w β i))) fun c => Sum.elim c.1 c.2
   rw [Measure.map_map Measurable.of_discrete (hMeasurableY.prodMk hMeasurableW), PiMeasureBox.map_sum_elim_pi,
-    (ProbabilityTheory.indepFun_iff_map_prod_eq_prod_map_map hMeasurableY.aemeasurable hMeasurableW.aemeasurable).1 hind, hDistEq] at h₁
+    (ProbabilityTheory.indepFun_iff_map_prod_eq_prod_map_map hMeasurableY.aemeasurable hMeasurableW.aemeasurable).1 hind, hEq17] at h₁
   refine le_trans (le_of_eq ?_) (h₁.trans ((total_variation_prod_le _ _ _ _).trans_eq (by rw [total_variation_self, add_zero])))
   congr 2
   · funext ω s

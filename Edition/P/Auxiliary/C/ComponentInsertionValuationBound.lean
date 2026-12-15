@@ -29,7 +29,7 @@ def drop (b : B) (ι : Z₀) : B → Finset Z₀ := Function.update s b ((s b).e
 def only (b : B) (ι : Z₀) (b' : B) : Option Z₀ := if b' = b then some ι else none
 
 def gradeCorrection (ι : Z₀) : (∀ p, sumFamily (fun v => X v × X₀ v) (fun _ : Q D => SampleDomain Z₀ W₀ t) p) → ℚ :=
-  weightedProductSum (wt t T T₀ (drop s (D.indexNode i) ι)) (fixedGradeFactor t H i ι)
+  weightedProductSum (wt t T T₀ (drop s (D.nodeOf i) ι)) (fixedGradeFactor t H i ι)
 
 omit [Fintype V] [DecidableEq V] [∀ v, Fintype (X v)] [∀ v, Fintype (X₀ v)] [Fintype Z₀] [Fintype W₀] in
 theorem weight_drop_eq (b : B) (ι : Z₀) (h : CombinedTensorIndex Z₀ W₀ X X₀ t) :
@@ -70,16 +70,16 @@ theorem auxiliary_eq_insert_add_corrections : imported_height_final_tail t T T�
   rw [sum_comm (γ := Z₀), ← sum_add_distrib]
   refine sum_congr rfl fun h _ => ?_
   have right : ∀ p, growthFactor t (IsGradeExposed (insert i H)) (IsSelected (insert i H)) (fun q z => z (auxNode D q)) p h (x p) =
-      fixedGradeFactor t H i (h.1.2.1 (D.indexNode i)) p h (x p) := by
+      fixedGradeFactor t H i (h.1.2.1 (D.nodeOf i)) p h (x p) := by
     rintro (v | q)
     · rfl
     · by_cases hq : auxClass D q = some i <;> simp only [fixedGradeFactor, growthFactor, hq, ite_true, ite_false]
       rw [aux_node_eq_class_node hD hq]
   simp only [right]
-  rw [← sum_boolIndicator_eq_mul_rev (h.1.2.1 (D.indexNode i)) fun ι => wt t T T₀ s h * ∏ p, fixedGradeFactor t H i ι p h (x p),
+  rw [← sum_boolIndicator_eq_mul_rev (h.1.2.1 (D.nodeOf i)) fun ι => wt t T T₀ s h * ∏ p, fixedGradeFactor t H i ι p h (x p),
     ← sum_add_distrib]
   refine sum_congr rfl fun ι _ => ?_
-  by_cases e : h.1.2.1 (D.indexNode i) = ι <;> simp [e]
+  by_cases e : h.1.2.1 (D.nodeOf i) = ι <;> simp [e]
 
 variable {H i} (hi : i ∉ H)
 include hi
@@ -110,13 +110,13 @@ theorem auxiliary_ratRestricts_tensor_copy [Nonempty Z₀] :
   · exact Loc.reindex4 (fun x => (x, Classical.arbitrary _)) fun h _ x => by simp [fixedGradeFactor_off_component t H i _ hq, hq]
 
 theorem correction_tensor_ratRestricts (ι : Z₀) : RatRestricts (tensor2 (gradeCorrection t T T₀ s H i ι) (int_matrix_ext_of_mod_mul_vec t V ∅))
-    (tensor2 (int_matrix_ext_of_mod_mul_vec t V {i}) (growthTensor t T T₀ (drop s (D.indexNode i) ι) H)) := by
+    (tensor2 (int_matrix_ext_of_mod_mul_vec t V {i}) (growthTensor t T T₀ (drop s (D.nodeOf i) ι) H)) := by
   rw [gradeCorrection, int_matrix_ext_of_mod_mul_vec, int_matrix_ext_of_mod_mul_vec, growthTensor, tensor_weightedProductSum, tensor_weightedProductSum]
-  refine weightedProductSum_ratRestricts (swapAssignmentsEquiv t fun _ => only (D.indexNode i) ι) (fun h => ?_) ?_
+  refine weightedProductSum_ratRestricts (swapAssignmentsEquiv t fun _ => only (D.nodeOf i) ι) (fun h => ?_) ?_
   · rw [mul_one, one_mul, weight_drop_eq, weight_drop_eq]
-    by_cases e : h.1.1.2.1 (D.indexNode i) = ι
+    by_cases e : h.1.1.2.1 (D.nodeOf i) = ι
     · simp [swapAssignmentsEquiv, e]
-    have key : ∀ b, ¬only (D.indexNode i) ι b = some (h.1.1.2.1 b) := fun b => by
+    have key : ∀ b, ¬only (D.nodeOf i) ι b = some (h.1.1.2.1 b) := fun b => by
       rw [only]
       split_ifs with hb
       · exact fun k => e (hb ▸ (Option.some.inj k).symm)
@@ -124,10 +124,10 @@ theorem correction_tensor_ratRestricts (ι : Z₀) : RatRestricts (tensor2 (grad
     simp only [wt, swapAssignmentsEquiv, swapNodeAssignments, Equiv.coe_fn_mk, key, ite_false]
   rintro (v | q)
   · exact Loc.reindex4 (fun x => (x.2, x.1)) fun h _ x => by simp [fixedGradeFactor, growthFactor, selectedBoxFactor, swapAssignmentsEquiv]
-  by_cases hb : auxNode D q = D.indexNode i
+  by_cases hb : auxNode D q = D.nodeOf i
   · refine Loc.subst (fun x : SampleDomain Z₀ W₀ t × CoordinatePair t × SegmentOutputs t => indicator2 (auxClass D q = some i → x.1.1.1 = ι))
       (fun x => ((x.1.2.1 ι, x.1.2.2), x.1.1, Function.update x.1.2.1 ι x.2.1, x.1.2.2)) fun h hh x => ?_
-    have hc : only (D.indexNode i) ι (auxNode D q) = some ι := ite_eq_left hb
+    have hc : only (D.nodeOf i) ι (auxNode D q) = some ι := ite_eq_left hb
     have hz : h.1.1.2.1 (auxNode D q) ≠ ι := by
       rw [mul_one, weight_drop_eq] at hh
       exact hb ▸ of_boolIndicator_ne_zero (left_ne_zero_of_mul hh)
@@ -141,7 +141,7 @@ theorem correction_tensor_ratRestricts (ι : Z₀) : RatRestricts (tensor2 (grad
         box_coord_of_inactive t (mt selected_singleton_iff.1 hq), hq, IsEmpty.forall_iff, boolIndicator_true, one_mul, Option.elim_some]
       rw [mul_left_comm, indexed_box_update_other t _ q hz fun ι => readCoordinate t q (h.1.2 ι), mul_assoc]
   · have hq : auxClass D q ≠ some i := mt (aux_node_eq_class_node hD) hb
-    have hc : only (D.indexNode i) ι (auxNode D q) = none := ite_eq_right hb
+    have hc : only (D.nodeOf i) ι (auxNode D q) = none := ite_eq_right hb
     refine Loc.reindex4 (fun x => (x.2, x.1)) fun h _ x => ?_
     simp only [fixedGradeFactor_off_component t H i _ hq, growthFactor, selectedBoxFactor, Sum.elim_inr, swapAssignmentsEquiv, Equiv.coe_fn_mk,
       read_coordinate_swap_fst, read_swap_family_of_none t _ _ q hc, hc, box_coord_of_inactive t (not_selected_empty q),
@@ -163,7 +163,7 @@ theorem val_auxiliary_le [Nonempty Z₀] (h0 : imported_height_final_tail t T T�
 theorem val_gradeCorrection_le (ι : Z₀) (h0 : gradeCorrection t T T₀ s H i ι ≠ 0) :
     F.val (mkLabeled (gradeCorrection t T T₀ s H i ι) (D.extendedPositions y)) ≤ U - t.componentEntropy i := by
   have hres := correction_tensor_ratRestricts t T T₀ s hD hi ι
-  have hN : growthTensor t T T₀ (drop s (D.indexNode i) ι) H ≠ 0 := fun h =>
+  have hN : growthTensor t T T₀ (drop s (D.nodeOf i) ι) H ≠ 0 := fun h =>
     hres.ne_zero_of_ne_zero (tensor_ne_zero h0 (empty_component_tensor_ne_zero t)) (by rw [h]; exact funext fun _ => mul_zero _)
   have h := (F.upper_companion hres (D.extendedPositions y)).trans (F.val_prod_le_add ..)
   rw [F.mul _ _ _ h0 (empty_component_tensor_ne_zero t)] at h
@@ -191,10 +191,10 @@ theorem val_insert_component_le [Nonempty V] [Nonempty Z₀] {G : ℝ} (hG : Fla
   · rw [hI, zero_add] at h0 ⊢
     linarith [hValLeOfNeZero h0]
   have hPolynomial := val_auxiliary_le t T T₀ s hD hi F y hU hI
-  by_cases hRBound : R = 0
-  · rw [hRBound, add_zero]
+  by_cases hSizePos2 : R = 0
+  · rw [hSizePos2, add_zero]
     linarith
   have hunit : F.val (mkLabeled (diagonalIndicator (A := Bool) univ) (D.extendedPositions y)) ≤ G * Real.log 2 := (div_le_iff₀ hLogTwoPos).1 hg
-  exact (F.add _ _ _ hI hRBound h0).trans (add_le_add (max_le hPolynomial (by linarith [hValLeOfNeZero hRBound])) hunit)
+  exact (F.add _ _ _ hI hSizePos2 h0).trans (add_le_add (max_le hPolynomial (by linarith [hValLeOfNeZero hSizePos2])) hunit)
 
 end AuxiliaryTheory.PlanarValuation.PlanarGrowthTensors

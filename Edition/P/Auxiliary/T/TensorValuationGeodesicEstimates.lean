@@ -46,10 +46,10 @@ theorem d_le_of_segment_distances (F : TensorValuation P) {x v c : P} {r : ℝ} 
 variable (G : GeodesicValuation P)
 
 theorem d_left_geodesic (p q : P) {r : ℝ} (hr : r ∈ Set.Icc (0 : ℝ) 1) : G.d p (G.interp p q r) = r * G.d p q :=
-  (G.hSegDist p q r hr).1
+  (G.interp_distances p q r hr).1
 
 theorem d_geodesic_right (p q : P) {r : ℝ} (hr : r ∈ Set.Icc (0 : ℝ) 1) : G.d (G.interp p q r) q = (1 - r) * G.d p q :=
-  (G.hSegDist p q r hr).2
+  (G.interp_distances p q r hr).2
 
 theorem d_geodesic_zero_left (p q : P) : G.d (G.interp p q 0) p = 0 := by
   rw [G.d_comm, d_left_geodesic G p q ⟨le_rfl, zero_le_one⟩, zero_mul]

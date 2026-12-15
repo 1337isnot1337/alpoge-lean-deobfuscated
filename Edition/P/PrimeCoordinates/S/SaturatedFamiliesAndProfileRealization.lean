@@ -49,7 +49,7 @@ section Mono
 variable {M : FiniteRankModel.{0} K} {a : GroupAction2 (finitaryGL p) M} (hM : M.mass2 = 1) {X Y P P' : EquivariantFiltrationPair a}
 include hM
 private theorem extremal_witness_congr_left (h : IsExtremalWitness X P) (e : Eqv X Y) : IsExtremalWitness Y P :=
-  ⟨h.compat.congr e ⟨rfl, rfl⟩, h.compat6, by rw [← e.S hM, h.eq, importedHeightGapProof, importedHeightGapProof, e.coordinateSetoid]⟩
+  ⟨h.compat.congr e ⟨rfl, rfl⟩, h.hPreservesExtremal, by rw [← e.S hM, h.eq, importedHeightGapProof, importedHeightGapProof, e.coordinateSetoid]⟩
 private theorem smul_witness_le_of_scale_eq {l l' c c' : ℝ≥0} (h : IsExtremalWitness (l • X) P) (h' : IsExtremalWitness (l' • X) P') (hc : Compatible3 P P')
     (e : c * (p * l) = c' * l') : Le (c • P) (c' • P') := by
   have h₁ := (h.le hM).2.smul c
@@ -66,11 +66,11 @@ private theorem witness_order_bounds_of_scale_gap {l l' : ℝ≥0} (h : IsExtrem
   have right : ∀ {W}, Compatible3 P W → Compatible3 ((p : ℝ≥0) • P) W := fun hW => by
     simpa only [EquivariantFiltrationPair.one_smul3] using hW.smul p 1
   constructor
-  · refine le_of_smul_le_of_saturated_extremals hM h'.compat6 h.compat6 hc sat (θ := l' / (p * l)) ?_ ?_
+  · refine le_of_smul_le_of_saturated_extremals hM h'.hPreservesExtremal h.hPreservesExtremal hc sat (θ := l' / (p * l)) ?_ ?_
     · rwa [← mul_div_assoc, mul_div_mul_left _ _ hp, one_lt_div h0]
     · simpa only [EquivariantFiltrationPair.one_smul3] using smul_witness_le_of_scale_eq hM h h' hc (c := l' / (p * l)) (c' := 1)
         (by rw [div_mul_cancel₀ _ (mul_ne_zero hp h0.ne'), one_mul])
-  · refine le_of_smul_le_of_saturated_extremals hM ((extremal_smul_p_iff hM).2 h.compat6) h'.compat6 (right hc).symm (fun s t => ?_) (θ := l / l') ?_ ?_
+  · refine le_of_smul_le_of_saturated_extremals hM ((extremal_smul_p_iff hM).2 h.hPreservesExtremal) h'.hPreservesExtremal (right hc).symm (fun s t => ?_) (θ := l / l') ?_ ?_
     · obtain ⟨Y, Q, hY, hQ, c, c'⟩ := sat (t * p) s
       refine ⟨Y, Q, ?_, hQ, c', right c⟩
       rw [EquivariantFiltrationPair.smul_smul2]

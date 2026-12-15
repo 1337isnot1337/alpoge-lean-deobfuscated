@@ -31,10 +31,10 @@ theorem exists_common_vanishing_bound {u : C → ∀ σ, Compatibility (𝒜 σ)
     (c : ι → C) (r : κ → R) : ∃ ρ : S → ℝ, Tendsto ρ 𝒰 (𝓝 0) ∧ (∀ σ, 0 ≤ ρ σ) ∧
       (∀ σ i l, ‖(u (c i) σ).d l‖ ≤ ρ σ) ∧ ∀ σ k l, ‖(t (r k) σ).d l‖ ≤ ρ σ := by
   obtain ⟨ρ, h, h0, hρ⟩ := exists_small_scale_logFormatSize hu c
-  obtain ⟨ρ', h', hAtZero, hRhoBound2⟩ := exists_small_scale_logFormatSize ht r
-  exact ⟨fun σ => ρ σ + ρ' σ, by simpa using h.add h', fun σ => add_nonneg (h0 σ) (hAtZero σ),
-    fun σ i l => (hρ σ i l).trans (le_add_of_nonneg_right (hAtZero σ)),
-    fun σ k l => (hRhoBound2 σ k l).trans (le_add_of_nonneg_left (h0 σ))⟩
+  obtain ⟨ρ', h', hRhoNonneg, hRhoLeLam⟩ := exists_small_scale_logFormatSize ht r
+  exact ⟨fun σ => ρ σ + ρ' σ, by simpa using h.add h', fun σ => add_nonneg (h0 σ) (hRhoNonneg σ),
+    fun σ i l => (hρ σ i l).trans (le_add_of_nonneg_right (hRhoNonneg σ)),
+    fun σ k l => (hRhoLeLam σ k l).trans (le_add_of_nonneg_left (h0 σ))⟩
 
 theorem tendsto_mul_exp_of_tendsto_zero {f ρ : S → ℝ} {x : ℝ} (hf : Tendsto f 𝒰 (𝓝 x)) (h : Tendsto ρ 𝒰 (𝓝 0)) (c : ℝ) :
     Tendsto (fun σ => f σ * Real.exp (Real.pi * ρ σ * c / s)) 𝒰 (𝓝 x) := by
@@ -65,14 +65,14 @@ theorem eventually_abs_ex_le_of_pair_bounds (hs : 0 < s) (hu : VanishingRadius �
     (hb : ∀ c r, ∃ B : ℝ, ∀ᶠ σ in 𝒰, (pair2 s (t r σ) (u c σ)).ex F s ≤ B) (b : κ → Tag R) (a : ι → Tag C)
     (m : Matrix κ ι ℚ) : ∃ B : ℝ, ∀ᶠ σ in 𝒰, |(scaledGermValuation s u t b a m σ).ex F s| ≤ B := by
   choose B hB using hb
-  obtain ⟨ρ, h, h0, hρ, hRhoBound2⟩ := exists_common_vanishing_bound hu ht (fun i => (a i).c) fun k => (b k).c
+  obtain ⟨ρ, h, h0, hρ, hRhoLeLam⟩ := exists_common_vanishing_bound hu ht (fun i => (a i).c) fun k => (b k).c
   have h2 : 0 < 2 * s := by linarith
   refine ⟨(∑ k, ∑ i, Real.exp ((-(s * (b k).h) + s * (a i).h) / (2 * s)) * B (a i).c (b k).c ^ (s / (2 * s))) ^
     (2 * s / s), ?_⟩
   filter_upwards [h.eventually_le_const (show (0 : ℝ) < s / 4 by linarith),
     eventually_all.2 fun k => eventually_all.2 fun i => hB (a i).c (b k).c] with σ hσ hσ'
   have hle := matrix_pair_ex_le_sum_pair_ex F (fun k => (t (b k).c σ).up (-(s * (b k).h)))
-    (fun i => (u (a i).c σ).up (s * (a i).h)) hs.le m (h0 σ) (hRhoBound2 σ) (hρ σ) (by linarith) h2
+    (fun i => (u (a i).c σ).up (s * (a i).h)) hs.le m (h0 σ) (hRhoLeLam σ) (hρ σ) (by linarith) h2
   rw [abs_of_nonneg (WeightedTensor.ex_nonneg ..), WeightedTensor.ex_change_scale F h2 hs]
   refine Real.rpow_le_rpow (WeightedTensor.ex_nonneg ..) (hle.trans (sum_le_sum fun k _ => sum_le_sum fun i _ => ?_))
     (div_pos h2 hs).le

@@ -118,20 +118,20 @@ theorem eventually_nonempty_both_word_types (I I' : Finset BinaryIndex) :
 
 theorem ComparisonData.nonempty_disjoint_index_witness {r₀ : TaggedMatrixRank (PartitionPath BinaryIndex) (PartitionPath BinaryIndex)} (S : ComparisonData F F' r₀) (hd : Disjoint I I') :
     Nonempty (ProductExtension r₀ I I') := by
-  obtain ⟨limitA, hA, hsA⟩ := exists_eigen_level_limit S.mirror S.of_le_const_level S.hHomogeneous2 I
-  obtain ⟨limitB, hB, hsB⟩ := exists_eigen_level_limit S.mirror S.of_le_const_level S.hHomogeneous2 I'
-  obtain ⟨r, h, hs⟩ := exists_eigen_product_level_limit S.mirror S.of_le_const_level S.hHomogeneous2 I I'
+  obtain ⟨limitA, hA, hsA⟩ := exists_eigen_level_limit S.mirror S.of_le_const_level S.mirrorProperty I
+  obtain ⟨limitB, hB, hsB⟩ := exists_eigen_level_limit S.mirror S.of_le_const_level S.mirrorProperty I'
+  obtain ⟨r, h, hs⟩ := exists_eigen_product_level_limit S.mirror S.of_le_const_level S.mirrorProperty I I'
   have h' : IsProductLevelLimit F' F I I' r.reflect2 := IsProductLevelLimit.reflect2 S.mirror @h
   exact ⟨{
     A := S.descend_point_through_preimmersion @hA hsA
     B := S.descend_point_through_preimmersion @hB hsB
     r := r
-    stackedShiftMatrix := hs
+    symmetry2 := hs
     mul := ConvergesToForm.mul F one_pos @hA @hB @h reflected_level_radius_tendsto_zero level_family_radius_tendsto_zero reflected_level_radius_tendsto_zero level_family_radius_tendsto_zero
       (eventually_nonempty_both_word_types I I')
-    agree := fun _ _ m hb ha => IsProductLevelLimit.agree_on_supported_paths m hb ha @h S.hRegular4 hd
-    product_column_le_left := fun _ b u hx hσ => OrderedMatrixRank.RowDominatedBy.column_le_of_reflected_row_le (IsProductLevelLimit.product_row_le_left S.hHomogeneous2 @h' hx hσ (-b) u)
-    product_column_le_right := fun _ b u hx hσ => OrderedMatrixRank.RowDominatedBy.column_le_of_reflected_row_le (IsProductLevelLimit.product_row_le_right S.hHomogeneous2 @h' hx hσ (-b) u)
+    agree := fun _ _ m hb ha => IsProductLevelLimit.agree_on_supported_paths m hb ha @h S.limitRelation hd
+    product_column_le_left := fun _ b u hx hσ => OrderedMatrixRank.RowDominatedBy.column_le_of_reflected_row_le (IsProductLevelLimit.product_row_le_left S.mirrorProperty @h' hx hσ (-b) u)
+    product_column_le_right := fun _ b u hx hσ => OrderedMatrixRank.RowDominatedBy.column_le_of_reflected_row_le (IsProductLevelLimit.product_row_le_right S.mirrorProperty @h' hx hσ (-b) u)
     product_row_le_left := fun _ b τ hx hσ => IsProductLevelLimit.product_row_le_left S.of_le_const_level @h hx hσ b τ
     product_row_le_right := fun _ b τ hx hσ => IsProductLevelLimit.product_row_le_right S.of_le_const_level @h hx hσ b τ }⟩
 

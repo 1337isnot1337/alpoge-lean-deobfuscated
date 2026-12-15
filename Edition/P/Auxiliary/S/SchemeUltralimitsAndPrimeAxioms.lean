@@ -23,8 +23,8 @@ def ingredientsUltrafilter : Ultrafilter (ℕ × ℕ) := Ultrafilter.of slope_on
 
 structure BoundedValuationFamily (F : Flat) (I : Finset BinaryIndex) (E : Finset ℝ) where
   Φ : ℕ × ℕ → WeightedValuationBounds (SchemeVertex E)
-  G_eq_integral : ∀ p, 0 < p.1 → (Φ p).G = Flat.halfSupportIntegral (schemeLabels E p.2 p.1)
-  g_eq : ∀ p S, (Φ p).g S = F.g fun v : S => schemeLabels E p.2 p.1 v
+  flatOfPos : ∀ p, 0 < p.1 → (Φ p).G = Flat.halfSupportIntegral (schemeLabels E p.2 p.1)
+  labelRestriction : ∀ p S, (Φ p).g S = F.g fun v : S => schemeLabels E p.2 p.1 v
   le : ∀ p {X : SchemeVertex E → Type} [∀ v, Fintype (X v)] (T : (∀ v, X v) → ℚ), Integral T → T ≠ 0 →
     (Φ p).val T ≤ F.val (mkLabeled T (schemeLabels E p.2 p.1))
   bdd : ∀ {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] (s : Scheme2 BinaryIndex ρ κ), s.IsStandard (Local2 I E) →

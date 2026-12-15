@@ -41,15 +41,15 @@ theorem convexOn_Ici_of_midpoint_convex {f : ℝ → ℝ} (cont : ContinuousOn f
   simp only [smul_eq_mul]
   linarith
 
-theorem additive_nonneg_eq_mul_one {l : ℝ → ℝ} (hAdd2 : ∀ a b, 0 ≤ a → 0 ≤ b → l (a + b) = l a + l b)
+theorem additive_nonneg_eq_mul_one {l : ℝ → ℝ} (hAddRelation : ∀ a b, 0 ≤ a → 0 ≤ b → l (a + b) = l a + l b)
     (hpos : ∀ a, 0 ≤ a → 0 ≤ l a) {a : ℝ} (ha : 0 ≤ a) : l a = a * l 1 := by
-  have h0 : l 0 = 0 := by simpa using hAdd2 0 0 le_rfl le_rfl
+  have h0 : l 0 = 0 := by simpa using hAddRelation 0 0 le_rfl le_rfl
   have hn : ∀ (n : ℕ) b, 0 ≤ b → l (n * b) = n * l b := fun n b hb => by
     induction n with
     | zero => simpa using h0
-    | succ n ih => rw [Nat.cast_succ, add_one_mul, hAdd2 _ _ (by positivity) hb, ih, add_one_mul]
+    | succ n ih => rw [Nat.cast_succ, add_one_mul, hAddRelation _ _ (by positivity) hb, ih, add_one_mul]
   have mono : ∀ b c, 0 ≤ b → b ≤ c → l b ≤ l c := fun b c hb hbc => by
-    have := hAdd2 b (c - b) hb (sub_nonneg.2 hbc)
+    have := hAddRelation b (c - b) hb (sub_nonneg.2 hbc)
     rw [add_sub_cancel] at this
     linarith [hpos (c - b) (sub_nonneg.2 hbc)]
   have key : ∀ n : ℕ, n * |l a - a * l 1| ≤ l 1 := fun n => by
@@ -59,7 +59,7 @@ theorem additive_nonneg_eq_mul_one {l : ℝ → ℝ} (hAdd2 : ∀ a b, 0 ≤ a �
     have h₃ := mono _ _ (Nat.cast_nonneg _) h₁
     have h₄ := mono _ _ hna h₂
     have h₅ := hn ⌊n * a⌋₊ 1 zero_le_one
-    have h₆ := hAdd2 (⌊n * a⌋₊ : ℝ) 1 (Nat.cast_nonneg _) zero_le_one
+    have h₆ := hAddRelation (⌊n * a⌋₊ : ℝ) 1 (Nat.cast_nonneg _) zero_le_one
     have h₇ := hpos 1 zero_le_one
     rw [mul_one] at h₅
     rw [hn n a ha] at h₃ h₄
@@ -109,10 +109,10 @@ theorem tendsto_div_self_of_convexOn {f : ℝ → ℝ} {r : ℝ} (conv : ConvexO
   · obtain ⟨ψ, hψ, hd⟩ := ((eventually_ge_atTop 0).and (lim.eventually_const_lt ha)).exists
     have low : Tendsto (fun x : ℝ => (1 - ψ / x) * (f (ψ + 1) - f ψ)) atTop (𝓝 (f (ψ + 1) - f ψ)) := by
       simpa using ((tendsto_const_nhds (x := ψ)).div_atTop tendsto_id |>.const_sub 1).mul_const (f (ψ + 1) - f ψ)
-    filter_upwards [low.eventually_const_lt hd, eventually_ge_atTop (ψ + 1)] with x hx hControl4
+    filter_upwards [low.eventually_const_lt hd, eventually_ge_atTop (ψ + 1)] with x hx hNegOne2
     have hx₀ : 0 < x := by linarith
     have slope := conv.secant_mono (a := ψ) (x := ψ + 1) (y := x) hψ (mem_Ici.2 (by linarith)) hx₀.le
-      (by linarith) (by linarith) hControl4
+      (by linarith) (by linarith) hNegOne2
     rw [add_sub_cancel_left, div_one, le_div_iff₀ (by linarith)] at slope
     refine hx.trans_le ?_
     rw [one_sub_div hx₀.ne', div_mul_eq_mul_div]

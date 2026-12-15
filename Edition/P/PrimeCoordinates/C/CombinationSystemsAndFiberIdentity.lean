@@ -42,14 +42,14 @@ structure CombinationSystem (n : ℕ) (η : ℝ) (Λ : Finset ℝ) where
     (∀ l (m : ℕ), ∑ j : Fin n, (if m + i ≤ (j : ℕ) then a (α, l, j) else 0) ≤
       ∑ j : Fin n, if m ≤ (j : ℕ) then a (γ, l, j) else 0) →
     comb (Function.update E α fun ω => β * E α ω + (p : ZMod (p ^ n)) ^ (i : ℕ) * χ * E γ ω) a = comb E a
-  hApproxShift : ∀ {Δ : Type} (E : SampleDomain → ZMod (p ^ n)) (Z : SampleDomain → Δ) (κ : Δ → ZMod (p ^ n)) a (ϱ : ℝ≥0),
+  independent_shift : ∀ {Δ : Type} (E : SampleDomain → ZMod (p ^ n)) (Z : SampleDomain → Δ) (κ : Δ → ZMod (p ^ n)) a (ϱ : ℝ≥0),
     Uniform2 E → Indep E Z → (∀ l, ∑ j, a ((), l, j) ≤ ϱ) →
     comb (fun _ : Unit => fun ω => E ω + κ (Z ω)) a ⊞₂ ϱ • partitionValue W Z = comb (fun _ : Unit => E) a ⊞₂ ϱ • partitionValue W Z
   mass : ∀ (E : SampleDomain → ZMod (p ^ n)) a, Uniform2 E →
     pairing2 (comb (fun _ : Unit => E) a) (partitionValue W E) = ∑ l, ∑ j, (a ((), l, j) : ℝ) * (j + 1) * dyadicScale η
-  hIndepTransform : ∀ {Δ : Type} (E : SampleDomain → ZMod (p ^ n)) (Z : SampleDomain → Δ) a, Uniform2 E → Indep E Z →
+  independent_combination : ∀ {Δ : Type} (E : SampleDomain → ZMod (p ^ n)) (Z : SampleDomain → Δ) a, Uniform2 E → Indep E Z →
     pairing2 (comb (fun _ : Unit => E) a) (partitionValue W fun ω => (E ω, Z ω)) = ∑ l, ∑ j, (a ((), l, j) : ℝ) * (j + 1) * dyadicScale η
-  family_mem : ∀ {σ : Type} [Fintype σ] [DecidableEq σ] (E : σ → SampleDomain → ZMod (p ^ n)) a,
+  combination_mem : ∀ {σ : Type} [Fintype σ] [DecidableEq σ] (E : σ → SampleDomain → ZMod (p ^ n)) a,
     Uniform2 (fun ω α => E α ω) → IsGenerated W (comb E a)
   prod : ∀ {σ Δ : Type} [Fintype σ] [DecidableEq σ] (E : σ → SampleDomain → ZMod (p ^ n)) (Z : SampleDomain → Δ) a b
     (y y' : W.M.F), Uniform2 (fun ω α => E α ω) → Indep (fun ω α => E α ω) Z → IsGeneratedFixed W Z y → IsGeneratedFixed W Z y' →
@@ -59,7 +59,7 @@ structure CombinationSystem (n : ℕ) (η : ℝ) (Λ : Finset ℝ) where
   moment : ∀ {σ : Type} [Fintype σ] [DecidableEq σ] (E : σ → SampleDomain → ZMod (p ^ n)) a (k : ℕ),
     Uniform2 (fun ω α => E α ω) → Integrable (fun t : ℝ => t ^ (2 * k)) (comb E a).extendedGroupLaw ∧
       ∫ t, t ^ (2 * k) ∂(comb E a).extendedGroupLaw ≤ (Nat.doubleFactorial (2 * k - 1) : ℝ) * norm2 (comb E a) ^ (2 * k)
-  nondegeneratePairBound : ∀ (E E' : SampleDomain → ZMod (p ^ n)) a (ϱ : ℝ≥0), Uniform2 E → Uniform2 E' → (∀ l, ∑ j, a ((), l, j) ≤ ϱ) →
+  combination_bound : ∀ (E E' : SampleDomain → ZMod (p ^ n)) a (ϱ : ℝ≥0), Uniform2 E → Uniform2 E' → (∀ l, ∑ j, a ((), l, j) ≤ ϱ) →
     dist (comb (fun _ : Unit => E) a) (comb (fun _ : Unit => E') a) ≤ 4 * ϱ * √(H fun ω => E ω - E' ω)
   mean : ∀ {σ : Type} [Fintype σ] [DecidableEq σ] (E : σ → SampleDomain → ZMod (p ^ n)) a,
     Uniform2 (fun ω α => E α ω) → (comb E a).mean2 = 0

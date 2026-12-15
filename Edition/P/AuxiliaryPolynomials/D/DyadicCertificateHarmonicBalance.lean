@@ -41,11 +41,11 @@ theorem neg_log_one_sub_exp_le : -log (1 - exp (-log 2 / 4)) ≤ 3 * log 2 - 0.2
   have hu : (0.1591 : ℝ) ≤ 1 - exp (-log 2 / 4) := by linarith
   have hPos : 0 < 1 - exp (-log 2 / 4) := by linarith
   have hinv : (8 * (1 - exp (-log 2 / 4)))⁻¹ ≤ (8 * (0.1591 : ℝ))⁻¹ := by gcongr
-  have hlog := log_le_sub_one_of_pos (inv_pos.mpr (by positivity :
+  have hLogEstimate6 := log_le_sub_one_of_pos (inv_pos.mpr (by positivity :
     (0 : ℝ) < 8 * (1 - exp (-log 2 / 4))))
   rw [log_inv, log_mul (by norm_num) hPos.ne', show (8 : ℝ) = 2 ^ 3 by norm_num,
-    log_pow] at hlog
-  norm_num at hinv hlog ⊢
+    log_pow] at hLogEstimate6
+  norm_num at hinv hLogEstimate6 ⊢
   linarith
 
 private theorem certificate_bilinear_bound (t s : ℝ) (ht : 5 ≤ t) (hs : 1.44269 ≤ s) :
@@ -58,7 +58,7 @@ theorem explicitHarmonicInequality : harmonicBalanceInstance := by
   have hLogTwo := log_two_lt_d9
   have hFiveLe : (5 : ℝ) ≤ t := by exact_mod_cast ht
   have hAux := dyadic_harmonic_lower_bound h
-  have hlog := neg_log_one_sub_exp_le
+  have hLogEstimate6 := neg_log_one_sub_exp_le
   set ℓ := log 2
   have hD : -((4 * t * (h + 3) : ℕ) : ℝ) / (4 * t / ℓ) = -((h : ℝ) + 3) * ℓ := by
     field_simp; push_cast; ring
@@ -76,7 +76,7 @@ theorem explicitHarmonicInequality : harmonicBalanceInstance := by
           mul_le_mul_of_nonneg_left hAux.le (by positivity)
   have hLogBound : 4 * (t : ℝ) * s * (-log (1 - exp (-ℓ / 4))) ≤ 12 * t - 0.8572 * t * s :=
     calc 4 * (t : ℝ) * s * (-log (1 - exp (-ℓ / 4))) ≤ 4 * (t : ℝ) * s * (3 * ℓ - 0.2143) :=
-          mul_le_mul_of_nonneg_left hlog (by positivity)
+          mul_le_mul_of_nonneg_left hLogEstimate6 (by positivity)
       _ = 12 * t - 0.8572 * t * s := by linear_combination (12 * (t : ℝ)) * hInvMul
   unfold HarmonicDegreeBound exponentialTail
   have hPowExpEq : ((2 : ℕ) : ℝ) ^ h * exp (-((h : ℝ) + 3) * ℓ) = 1 / 8 := by

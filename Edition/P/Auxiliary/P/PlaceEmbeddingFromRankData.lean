@@ -122,7 +122,7 @@ private theorem equivariant_on_generated (hm : M.mass2 = 1) {𝒰 : Set (M.Sub U
   | @map _ _ _ _ t A _ e =>
     have hA := (b.pure A).1
     obtain ⟨c, t, hc, rfl⟩ := exists_unit_smul_intMatrix t
-    rw [map_smul_of_isUnit hc, SubmoduleModel.Hom.mapCompat, b.lift_map_eq_saturation, b.lift_map_eq_saturation,
+    rw [map_smul_of_isUnit hc, SubmoduleModel.Hom.mapComm, b.lift_map_eq_saturation, b.lift_map_eq_saturation,
       a'.hom_isSaturated g (T.mapMem t _ hA.1) (map_le_pow_of_le t hA.2.1), a'.map g t _ hA.1, e]
   | @comap _ _ _ _ t B _ e =>
     obtain ⟨c, t, hc, rfl⟩ := exists_unit_smul_intMatrix t

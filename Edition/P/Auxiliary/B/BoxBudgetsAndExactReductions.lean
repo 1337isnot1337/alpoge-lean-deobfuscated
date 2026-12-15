@@ -86,12 +86,12 @@ lemma ExactReduction.trans (H : ExactReduction s α a f g) (H' : ExactReduction 
   have hφ : ∀ j, DependsOnOneCoord (φ · j) := by
     rintro (j | j)
     exacts [(hr j).reindex2 ρ, .coord3 _]
-  have hBaseChange (x : ι → F) (u : A → F) (u' : A' → F) : Sum.elim x (Sum.elim u u') ∘ ρ = Sum.elim x u := by
+  have hComp20 (x : ι → F) (u : A → F) (u' : A' → F) : Sum.elim x (Sum.elim u u') ∘ ρ = Sum.elim x u := by
     ext (j | j) <;> rfl
   refine ⟨A ⊕ A', inferInstance, fun x => L (fun g => x g ∘ ρ) * L' fun g => φ (x g), fun x => r' (φ x),
     by rw [Fintype.card_sum]; omega, (hL.reindex2 ρ).mul (hL'.comp φ hφ), fun x => (hs _).mul (hs' _),
     fun j => depends_on_one_coord_comp2 (hr' j) hφ, fun x => ?_⟩
-  simp only [e, e', sum_assignments_sum_type, mul_sum, mul_assoc, φ, hBaseChange, Sum.elim_inr]
+  simp only [e, e', sum_assignments_sum_type, mul_sum, mul_assoc, φ, hComp20, Sum.elim_inr]
 lemma ExactReduction.comp (r : (ι → F) → κ → F) (hr : ∀ j, DependsOnOneCoord (r · j)) : ExactReduction 0 0 0 (fun x => g fun h => r (x h)) g := by
   let := Val.empty2
   refine ⟨Empty, inferInstance, fun _ => 1, fun x => r fun j => x (.inl j), by simp,
@@ -146,7 +146,7 @@ lemma Box.of_auxiliary_sum {S A : Type} [Fintype S] [Fintype A] {e m : ℕ} (L :
   have hφ : ∀ j, DependsOnOneCoord (φ · j) := by
     rintro (j | j)
     exacts [(hr j).reindex2 ρ, .coord3 _]
-  have hBaseChange (x : ι ⊕ Bool × (S ⊕ S') → F) (u : A → F) : Sum.elim x u ∘ ρ = Sum.elim (x ∘ leftAuxInclusion) u := by
+  have hComp20 (x : ι ⊕ Bool × (S ⊕ S') → F) (u : A → F) : Sum.elim x u ∘ ρ = Sum.elim (x ∘ leftAuxInclusion) u := by
     ext (j | j) <;> rfl
   refine ⟨S ⊕ S', inferInstance, fun x => ∑ u : BinaryVector T → A → F,
     L (fun g => Sum.elim (x g) (u g) ∘ ρ) * B fun g => φ (Sum.elim (x g) (u g)), ?_, ?_, fun x => ⟨?_, ?_⟩,
@@ -174,18 +174,18 @@ lemma Box.of_auxiliary_sum {S A : Type} [Fintype S] [Fintype A] {e m : ℕ} (L :
   refine (first.trans (second.congr (fun z a b => ?_) fun _ _ _ => rfl)).congr (fun z a b => ?_) fun z a b => ?_
   · simp only [sum_mul, mul_assoc]
   · rw [array_eq_indicator_split, mul_assoc]
-  · simp only [φ, hBaseChange, join_comp_left_aux_inclusion, Sum.elim_inl, join_right_aux_restriction]
+  · simp only [φ, hComp20, join_comp_left_aux_inclusion, Sum.elim_inl, join_right_aux_restriction]
 lemma Box.use (H : ExactReduction s α a f g) (H' : Box Frame2 h i p g) : Box Frame2 h i (p + ⟨0, a, s + a, α, 0⟩) f := by
   obtain ⟨A, _, L, r, hA, hL, hs, hr, e⟩ := H
   let ρ : ι ⊕ A → (ι ⊕ Bool × Empty) ⊕ A := Sum.map .inl id
-  have hBaseChange (z : BinaryVector T → ι → F) (a b : BinaryVector T → Empty → F) (g : BinaryVector T) (u : A → F) :
+  have hComp20 (z : BinaryVector T → ι → F) (a b : BinaryVector T → Empty → F) (g : BinaryVector T) (u : A → F) :
       Sum.elim (join2 z a b g) u ∘ ρ = Sum.elim (z g) u := by
     ext (j | j) <;> rfl
   refine (Box.of_auxiliary_sum (e := 0) (m := 0) (fun x => L fun g => x g ∘ ρ) (fun x => r (x ∘ ρ))
     (fun j => (hr j).reindex2 ρ) ((hasFamilySizeWithAdvice.of_trivial_valuation hL).reindex2 ρ)
     (fun x => ⟨by simpa using (hs _).norm_from_zero_le, (hs _).f670928⟩)
     (fun c _ => (kernelApprox.refl2 _).congr (fun _ _ _ => rfl) fun z a b => ?_) H').mono_of_span_eq ?_ (add_comm _ _)
-  · simp only [hBaseChange, e z, Subsingleton.elim a b, boolIndicator_true, mul_one]
+  · simp only [hComp20, e z, Subsingleton.elim a b, boolIndicator_true, mul_one]
   · change 0 + p.f670928 ≤ p.f670928 + 0 ∧ 0 + card A + p.cm ≤ p.cm + a ∧ s + card A + p.s ≤ p.s + (s + a) ∧
       α + p.α ≤ p.α + α ∧ card Empty + p.S ≤ p.S + 0
     rw [Fintype.card_empty]
@@ -194,14 +194,14 @@ lemma Box.both (H : Box Frame2 h i p f) (H' : Box Frame2 h (i + p.f670928) q g) 
     (hF : Frame2.Flat i (i + (p.f670928 + q.f670928)) h) : Box Frame2 h i (p + q) (both f g) := by
   obtain ⟨S, _, B, hS, hB, hn, hR⟩ := H
   let ρ : ι ⊕ Bool × S → ((ι ⊕ κ) ⊕ Bool × S) ⊕ Empty := fun j => .inl (j.map .inl id)
-  have hBaseChange (z : BinaryVector T → ι ⊕ κ → F) (a b : BinaryVector T → S → F) (u : BinaryVector T → Empty → F) :
+  have hComp20 (z : BinaryVector T → ι ⊕ κ → F) (a b : BinaryVector T → S → F) (u : BinaryVector T → Empty → F) :
       (fun g j => Sum.elim (join2 z a b g) (u g) (ρ j)) = join2 (fun g j => z g (.inl j)) a b := by
     ext g (j | j) <;> rfl
   refine (Box.of_auxiliary_sum (A := Empty) (fun x => B fun g j => x g (ρ j)) (fun x j => x (.inl (.inl (.inr j))))
     (fun j => .coord3 _) (hB.reindex2 ρ) (fun x => hn _) (fun c hc => ((hR c hc).reindex_mul_scalar (fun z g j => z g (.inl j))
       fun z => hg fun g j => z g (.inr j)).congr (fun z a b => ?_) fun z a b => ?_) H').mono_of_span_eq ?_ rfl
   · exact mul_right_comm _ _ _
-  · simp only [hBaseChange, Fintype.sum_unique]
+  · simp only [hComp20, Fintype.sum_unique]
     rfl
   · change p.f670928 + q.f670928 ≤ p.f670928 + q.f670928 ∧ p.cm + card Empty + q.cm ≤ p.cm + q.cm ∧
       p.s + card Empty + q.s ≤ p.s + q.s ∧ p.α + q.α ≤ p.α + q.α ∧ card S + q.S ≤ p.S + q.S
@@ -219,7 +219,7 @@ lemma Box.tensorPow_regroup (H : Box Frame2 h i p f) (S : Type) [Fintype S] (hS 
   let ρ : ι ⊕ Bool × S₀ → ι ⊕ Bool × S := Sum.map id (Prod.map id fun s => e (.inl s))
   let E : (BinaryVector T → S → F) ≃ (BinaryVector T → S₀ → F) × (BinaryVector T → R → F) :=
     (Equiv.piCongrRight fun _ => e.symm.arrowCongr (.refl F)).trans (splitArrayEquiv _ S₀ R)
-  have hBaseChange (z : BinaryVector T → ι → F) (a b : BinaryVector T → S → F) :
+  have hComp20 (z : BinaryVector T → ι → F) (a b : BinaryVector T → S → F) :
       (fun g j => join2 z a b g (ρ j)) = join2 z (E a).1 (E b).1 := by
     ext g (j | ⟨_ | _, s⟩) <;> rfl
   refine ⟨fun x => B (fun g j => x g (ρ j)) * indicator2 ((fun g (s : R) => x g (.inr (false, e (.inr s)))) =
@@ -229,7 +229,7 @@ lemma Box.tensorPow_regroup (H : Box Frame2 h i p f) (S : Type) [Fintype S] (hS 
   · exact norm_mul_le_pow_add (m := 0) (hn _).1 (by simpa using norm_indicator_le_one _)
   · refine (((hR c hc).tensorPow_regroup (BinaryVector T → R → F)).reindex_endpoints E).congr (fun z a b => ?_) fun z a b => ?_
     · rw [mul_assoc, indicator_mul, ← Prod.ext_iff, E.apply_eq_iff_eq]
-    · simp only [hBaseChange]
+    · simp only [hComp20]
       rfl
 end
 

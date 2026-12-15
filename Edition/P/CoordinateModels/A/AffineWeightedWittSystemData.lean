@@ -38,7 +38,7 @@ structure WittLiftWithBasis (p : ℕ) [Fact p.Prime] {A : Type} [Ring A] [Algebr
   dist : WittPolynomials.WittDualityData p dep (PrimeFieldClosure2 p) π e
   lift : WittPolynomials.Lift p (PrimeFieldClosure2 p) D T e ϱ fun β => μ (MvPolynomial.X β)
   bas : Module.Basis (LayeredIndex p dep N) (PrimeFieldClosure2 p) (WittPolynomials.TruncatedDual p dep (PrimeFieldClosure2 p) N)
-  basisEq : ∀ a, bas a = π N (MvPolynomial.monomial a.1 1)
+  basisMonomial : ∀ a, bas a = π N (MvPolynomial.monomial a.1 1)
 
 structure AffineWeightedSystem (dep : ι → ℕ) where
   p : ℕ

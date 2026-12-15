@@ -22,7 +22,7 @@ universe u
 structure FiniteRankModel.BaseChange {K K' : Type} [Field K] [Field K'] [Algebra K K'] (M : FiniteRankModel.{u} K) (N : FiniteRankModel.{u} K') where
   app : ∀ (ι : Type) [Fintype ι], BoundedLatticeHom (M.Sub ι) (N.Sub ι)
   hDimPreserved : ∀ ι [Fintype ι] A, FiniteRankModel.size2 (app ι A) = FiniteRankModel.size2 A
-  mapCompat : ∀ {ι κ} [Fintype ι] [Fintype κ] (t : Matrix κ ι K) A,
+  mapComm : ∀ {ι κ} [Fintype ι] [Fintype κ] (t : Matrix κ ι K) A,
     app κ (A.map t) = (app ι A).map (t.map (algebraMap K K'))
   comapComm : ∀ {ι κ} [Fintype ι] [Fintype κ] (t : Matrix κ ι K) B,
     app ι (B.comap2 t) = (app κ B).comap2 (t.map (algebraMap K K'))
@@ -45,16 +45,16 @@ theorem FiniteRankModel.exists_algebraic_base_change {K K' : Type} [Field K] [Fi
   refine ⟨N, ⟨
     { app ι _ := (φ.app ι).comp (ScalarExtension.scalarExtensionHom K' M ι)
       hDimPreserved ι _ A := (hDimRel ι _).trans (ScalarExtension.rel_bot_scalar_extension_eq_dim A)
-      mapCompat t A := (congrArg _ (ScalarExtension.scalar_extension_hom_map t A)).trans (φ.mapCompat _ _)
+      mapComm t A := (congrArg _ (ScalarExtension.scalar_extension_hom_map t A)).trans (φ.mapComm _ _)
       comapComm t A := (congrArg _ (ScalarExtension.scalar_extension_hom_comap t A)).trans (φ.comapComm _ _)
       reg F _ _ _ b _ _ _ _ t A := ?_
       dense ι _ B ε hε := ?_ }⟩⟩
-  · rw [BoundedLatticeHom.comp_apply, ← φ.mapCompat, hDimRel]
+  · rw [BoundedLatticeHom.comp_apply, ← φ.mapComm, hDimRel]
     exact ScalarExtension.card_mul_rel_bot_map_eq_dim b t A
   · obtain ⟨S, hS⟩ := dense ι B (ENNReal.ofReal ε) (ENNReal.ofReal_pos.2 hε)
     obtain ⟨κ, _, A, t, rfl⟩ := ScalarExtension.exists_map_scalar_extension_eq S
     refine ⟨κ, inferInstance, A, t, ?_⟩
-    rw [BoundedLatticeHom.comp_apply, ← φ.mapCompat, ValuedLattice.valDist_eq_rel_add_rel, ← rel_toReal, ← rel_toReal,
+    rw [BoundedLatticeHom.comp_apply, ← φ.mapComm, ValuedLattice.valDist_eq_rel_add_rel, ← rel_toReal, ← rel_toReal,
       ← ENNReal.toReal_add (rel_ne_top _ _) (rel_ne_top _ _), add_comm]
     exact ENNReal.toReal_lt_of_lt_ofReal hS
 
@@ -108,7 +108,7 @@ theorem exists_unique_lift_preserving_dim (B' : BaseChange M' N') (ψ : M.toSubm
   have mass_eq : ∀ {ι} [Fintype ι] {T T'}, P ι T T' → size2 T' = size2 T := by
     rintro ι _ _ _ ⟨κ, _, A, t, rfl, rfl⟩
     refine B'.map_dim_eq_of_intermediate_fields B _ _ t fun F n b s => ?_
-    rw [← ψ.app_pi, ← ψ.mapCompat, hψ]
+    rw [← ψ.app_pi, ← ψ.mapComm, hψ]
   have top : ∀ ι [Fintype ι], P ι ⊤ ⊤ := fun ι _ => ⟨ι, inferInstance, ⊤, 1, by simp, by simp⟩
   have sup : ∀ {ι} [Fintype ι] {S S' T T'}, P ι S S' → P ι T T' → P ι (S ⊔ T) (S' ⊔ T') := by
     rintro ι _ _ _ _ _ ⟨κ, _, A, t, rfl, rfl⟩ ⟨κ', _, A', t', rfl, rfl⟩
@@ -124,7 +124,7 @@ theorem exists_unique_lift_preserving_dim (B' : BaseChange M' N') (ψ : M.toSubm
   refine SubmoduleModel.Hom.ext fun ι _ => ValuedLattice.eq_of_agree_on_dense (L := N.Sub ι) (L' := N'.Sub ι) (dense ι)
     (fun S T => (hχ'.dist2 S T).le) (fun S T => (hχ.dist2 S T).le) ?_
   rintro _ ⟨_, κ, _, A, t, rfl, rfl⟩
-  rw [ext ι _ _ ⟨κ, _, A, t, rfl, rfl⟩, χ'.mapCompat, e]
+  rw [ext ι _ _ ⟨κ, _, A, t, rfl, rfl⟩, χ'.mapComm, e]
 theorem exists_lifted_group_action {G : Type} [Group G] (a : GroupAction2 G M) :
     ∃ b : GroupAction2 G N, ∀ g ι [Fintype ι] A, (b.hom g).app ι (B.app ι A) = B.app ι ((a.hom g).app ι A) := by
   choose χ hχ uniq using fun g => B.exists_unique_lift_preserving_dim B (a.hom g) (a.hom_preserves_rank g)

@@ -20,7 +20,7 @@ def normalizedFiberTransfer : Prop :=
       {ρ k H : ℕ}
     {N : Fin k → ℤ} {π' : ℝ} (F : TranslationFamily Z α γ y ρ k N H π') {d : DegreeTheory A} {n : ℕ}
         (S : PrimeFrameData d n) (b C : ℕ) (J t : ℝ) (a : σ × Fin n → ℝ≥0) (e p m : ℝ) (s : ℤ × ℤ),
-    PrimeFrameScaleBounds S b J t → LargeScaleConditions n b C S.scaleParameter2 J t → 0 < n → α ≠ γ → (∀ δ, Loc (Z δ))
+    PrimeFrameScaleBounds S b J t → LargeScaleConditions n b C S.degreeEstimateConstant J t → 0 < n → α ≠ γ → (∀ δ, Loc (Z δ))
         → A.isFiniteBasic y →
         towerApproximation S Z a y e p m →
     ∑ x, (a x : ℝ) ≤ t ^ 3 → InterlacingTails (fun j => a (α, j)) (fun j => a (γ, j)) →
@@ -37,8 +37,8 @@ private lemma rpow_div_twenty_eq_pow {J : ℝ} (hIndexJ : 0 ≤ J) (j : ℕ) :
   rw [← Real.rpow_natCast, ← Real.rpow_mul hIndexJ]
   ring_nf
 
-private lemma degree_budget_le_pow_thirty {k D c P L u : ℝ} (hu : 20 ≤ u) (hkReal : 0 ≤ k) (hk : k ≤ u)
-    (hD : D ≤ u ^ 25) (hc : c ≤ u) (hP0 : 0 ≤ P) (hP : P ≤ u ^ 2) (hLBound : 0 ≤ L)
+private lemma degree_budget_le_pow_thirty {k D c P L u : ℝ} (hu : 20 ≤ u) (hKNonneg6 : 0 ≤ k) (hk : k ≤ u)
+    (hD : D ≤ u ^ 25) (hc : c ≤ u) (hP0 : 0 ≤ P) (hP : P ≤ u ^ 2) (hLNonneg4 : 0 ≤ L)
     (hL : L ≤ 2 * u * u ^ 2) : k * D + c * P ^ 2 * L ≤ u ^ 30 := by
   have h1 : k * D ≤ u ^ 26 := calc
     k * D ≤ k * u ^ 25 := by gcongr
@@ -81,21 +81,21 @@ private lemma prime_error_le_pow_hundred {k P T η u : ℝ} (hu : 20 ≤ u) (hk 
   have h5 : u ^ 31 ≤ u ^ 99 := pow_le_pow_right₀ (by linarith) (by norm_num)
   linarith
 
-private lemma div_add_sqrt_le {k e r μ lam n : ℝ} (hk : 1 ≤ k) (hr : r ≤ 1) (hLamBound : 0 ≤ lam)
+private lemma div_add_sqrt_le {k e r μ lam n : ℝ} (hk : 1 ≤ k) (hr : r ≤ 1) (hLamLowerBound : 0 ≤ lam)
     (hμ : 2 * μ ≤ lam ^ 2 * n) : (k * e + √r) / k + √(2 * μ / k) ≤ e + 1 + lam * √(n / k) := by
-  have hkReal : 0 < k := by linarith
+  have hKNonneg6 : 0 < k := by linarith
   have h1 : (k * e + √r) / k ≤ e + 1 := by
-    rw [div_le_iff₀ hkReal]
+    rw [div_le_iff₀ hKNonneg6]
     nlinarith [Real.sqrt_le_one.mpr hr]
   have h2 : √(2 * μ / k) ≤ lam * √(n / k) := calc
     √(2 * μ / k) ≤ √(lam ^ 2 * (n / k)) := by rw [← mul_div_assoc]; gcongr
-    _ = lam * √(n / k) := by rw [Real.sqrt_mul (by positivity), Real.sqrt_sq hLamBound]
+    _ = lam * √(n / k) := by rw [Real.sqrt_mul (by positivity), Real.sqrt_sq hLamLowerBound]
   linarith
 
 theorem normalized_fiber_transfer : normalizedFiberTransfer := by
   intro A σ _ _ Z α γ y ρ k H N π' F d n S b C J t a e p m s hN hB hn hαγ hL hy hR ha hI hk hH hρ
     hD hs htSpec
-  obtain ⟨hkReal, hkSpec⟩ := hk
+  obtain ⟨hKNonneg6, hkSpec⟩ := hk
   have hJNonneg : (0 : ℝ) ≤ J := by linarith [hB.hJLarge]
   have hTwentyLeT : (20 : ℝ) ≤ t := by linarith [hB.htLarge.2.1, (n.cast_nonneg : (0 : ℝ) ≤ n)]
   have hOneLeT : (1 : ℝ) ≤ t := by linarith
@@ -126,7 +126,7 @@ theorem normalized_fiber_transfer : normalizedFiberTransfer := by
   have h32 : J ^ (3 / 2 : ℝ) = u ^ 30 := by rw [← hJPow2]; norm_num
   have hts' : ht s ≤ u ^ 30 := h32 ▸ htSpec
   have hFBound : F.degreeBudget3 S ≤ u ^ 30 := by
-    refine degree_budget_le_pow_thirty hTwentyLeU (by positivity) hku ?_ (hN.scaleParameter2.trans (hTPowLeU 2 (by norm_num)))
+    refine degree_budget_le_pow_thirty hTwentyLeU (by positivity) hku ?_ (hN.degreeEstimateConstant.trans (hTPowLeU 2 (by norm_num)))
       (by positivity) hKRho (by exact_mod_cast Real.log_natCast_nonneg (2 * H * (k * ρ))) ?_
     · exact hD.trans (by rw [← hJPow2]; norm_num)
     · exact (Real.log_le_self (by positivity)).trans (by gcongr)
@@ -152,16 +152,16 @@ theorem normalized_fiber_transfer : normalizedFiberTransfer := by
     linarith
   have hη : S.η = (u ^ 40)⁻¹ := by rw [hN.η, hJEq, inv_pow, ← pow_mul]
   refine approx_mono S _ _ _ _ _ _ _ _ _
-    (centered_fiber_norm_bounds F S s a e p m _ hn hαγ hL hy hR hI hkReal hp hs hT).1 ?_ le_rfl ?_
+    (centered_fiber_norm_bounds F S s a e p m _ hn hαγ hL hy hR hI hKNonneg6 hp hs hT).1 ?_ le_rfl ?_
   ·
-    refine div_add_sqrt_le (Nat.one_le_cast.mpr hkReal) ?_ S.lam.coe_nonneg ?_
+    refine div_add_sqrt_le (Nat.one_le_cast.mpr hKNonneg6) ?_ S.lam.coe_nonneg ?_
     · rw [hη, ← div_eq_mul_inv, div_le_one (by positivity)]
       have : 4 * u ^ 2 ≤ u ^ 3 := by rw [pow_succ' u 2]; gcongr; linarith
       have : u ^ 3 ≤ u ^ 40 := pow_le_pow_right₀ (by linarith) (by norm_num)
       linarith
     · have hcb := (hN.frameErrorBound k _ (hku.trans hIndexJ) (by positivity)
         (ha.trans ((hTPowLeU 3 (by norm_num)).trans hIndexJ))).2
-      have hKappa := (interlacing_mass_bounds n S.κ _ _ S.hKappaNonneg hI).2
+      have hKappa := (interlacing_mass_bounds n S.κ _ _ S.hKNonneg7 hI).2
       obtain ⟨-, hκκ', -, hκ'⟩ := hN.hKBound6
       have hNNonneg : (0 : ℝ) ≤ n := n.cast_nonneg
       have : (n : ℝ) * (S.lam : ℝ) ^ 2 / (2 * t ^ 2) ≤ n * (S.lam : ℝ) ^ 2 / 800 := by

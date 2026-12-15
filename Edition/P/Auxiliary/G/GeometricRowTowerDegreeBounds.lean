@@ -102,11 +102,11 @@ theorem sum_rank_steps_eq {z : A.M.F} {R : ℕ} (hz : LocalModels.IsIntegerStep 
     have : (R : ℤ) + 1 ≤ ⌈a⌉ := Int.lt_ceil.2 (by exact_mod_cast ha)
     rw [hz.1 a, ← le_bot_iff, ← hz.2.2]
     exact z.anti (by exact_mod_cast this)
-  have tensorPowBinomTerm := Filtration2.inner_eq_integral_of_step_bounds R.cast_nonneg hz.2.1 high (Filtration2.const 1)
-  have gradedRepresentative := intervalIntegral.sum_integral_adjacent_intervals (μ := volume) (n := 2 * R)
+  have hFilt := Filtration2.inner_eq_integral_of_step_bounds R.cast_nonneg hz.2.1 high (Filtration2.const 1)
+  have hAdjacent := intervalIntegral.sum_integral_adjacent_intervals (μ := volume) (n := 2 * R)
     (a := fun k => (k : ℝ) - R) (f := fun a => pairing2 (Filtration2.indicator2 (z.step a)) (Filtration2.const 1))
     fun k _ => Filtration2.intervalIntegrable_inner_indicator _ _ _ _
-  have gradedPiece : ∀ k : ℕ, ∫ a in ((k : ℝ) - R)..((k + 1 : ℕ) - R), pairing2 (Filtration2.indicator2 (z.step a)) (Filtration2.const 1) =
+  have hIntegralEq : ∀ k : ℕ, ∫ a in ((k : ℝ) - R)..((k + 1 : ℕ) - R), pairing2 (Filtration2.indicator2 (z.step a)) (Filtration2.const 1) =
       FiniteRankModel.size2 (z.step (((k + 1 : ℕ) : ℝ) - R)) := fun k => by
     rw [intervalIntegral.integral_of_le (by push_cast; linarith),
       setIntegral_congr_fun (g := fun _ => FiniteRankModel.size2 (z.step (((k + 1 : ℕ) : ℝ) - R))) measurableSet_Ioc]
@@ -116,9 +116,9 @@ theorem sum_rank_steps_eq {z : A.M.F} {R : ℕ} (hz : LocalModels.IsIntegerStep 
       simp only [inner_comm _ (Filtration2.const 1), Filtration2.inner_const_left, Filtration2.degree_indicator, one_mul]
       rw [hz.1 a, this, Int.cast_sub, Int.cast_natCast, Int.cast_natCast, FiniteRankModel.val_eq_dim]
   have mass : mass2 (A.M.Sub Unit) = 1 := A.mass
-  simp only [gradedPiece] at gradedRepresentative
-  rw [inner_comm, Filtration2.inner_const_left, Filtration2.firstMoment_const, mass] at tensorPowBinomTerm
-  rw [gradedRepresentative, Nat.cast_zero, zero_sub, Nat.cast_mul, Nat.cast_two, two_mul, add_sub_cancel_right]
+  simp only [hIntegralEq] at hAdjacent
+  rw [inner_comm, Filtration2.inner_const_left, Filtration2.firstMoment_const, mass] at hFilt
+  rw [hAdjacent, Nat.cast_zero, zero_sub, Nat.cast_mul, Nat.cast_two, two_mul, add_sub_cancel_right]
   linarith
 
 theorem tower_error_le (R : ℕ) : (2 * R : ℕ) * (4 * sizeLogCost (2 * (2 * R) + 1)) ≤ 160 * (R : ℝ) ^ 2 * Real.log (2 * R) := by
@@ -144,7 +144,7 @@ theorem degree_tower_le {z : A.M.F} {R : ℕ} (hfin : A.isFiniteBasic z) (hz : L
     (fun _ => hfin.2 _) (fun i j h => z.anti (sub_le_sub_right (Nat.cast_le.2 h) _)) (zpow_ne_zero _ hx₀)
     (fun i => by rw [Nat.cast_succ, add_sub_right_comm, zpow_add_one₀ hx₀, mul_comm]) hx (2 * R)
   have mass : FiniteRankModel.size2 (⊤ : A.M.Sub Unit) = 1 := A.mass
-  have exponent_le_vanishing_bound := tower_error_le R
+  have hR2 := tower_error_le R
   simp only [Nat.cast_zero, zero_sub, hz.2.1, mass, sum_rank_steps_eq hz, Rat.cast_zpow, abs_zpow, Real.log_zpow,
     Int.cast_neg, Int.cast_natCast] at this
   change d.rationalVolume (stepTensor z R) (laurentEvaluation x R) ≤ _ at this

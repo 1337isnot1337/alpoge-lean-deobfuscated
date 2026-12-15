@@ -40,6 +40,6 @@ theorem Full2.exists_transport_entropy_bound (Z : Full2) (D : ∀ ℓ : Nat.Prim
   rw [ENNReal.tsum_eq_iSup_sum]
   refine iSup_le fun P => le_of_tendsto (tendsto_finsetSum P fun ℓ _ =>
     ENNReal.Tendsto.const_mul (LocalEnvelopeEstimates.tendsto_shiftedChainCost (D ℓ)) (.inr ENNReal.ofReal_ne_top)) ?_
-  filter_upwards [eventually_gt_atTop 0] with ϑ hComparisonStep using le (P, ⟨ϑ, hComparisonStep⟩)
+  filter_upwards [eventually_gt_atTop 0] with ϑ hTheta13 using le (P, ⟨ϑ, hTheta13⟩)
 
 end AuxiliaryTheory

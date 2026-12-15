@@ -30,43 +30,43 @@ theorem indep_coord_of_digit_index_ne {l l' : ℕ} (ne : digitIndex q l ≠ digi
   indep_of_disjoint_supports (coord_dependsOn_singleton q l) (coord_dependsOn_singleton q' l') (by simpa using ne)
 
 section Shift
-variable [NeZero q] (h : 2 ≤ q) (hXLoc : ℕ) (q' hYAux2 : ℕ)
+variable [NeZero q] (h : 2 ≤ q) (firstIndex : ℕ) (q' secondIndex : ℕ)
 
 def shear (v : ℤ) (ω : SampleDomain) : SampleDomain :=
-  Function.update ω (digitIndex q hXLoc) ((initialNodeLabel h hXLoc).symm (coord2 q hXLoc ω - (v * (coord2 q' hYAux2 ω).val : ℤ)))
+  Function.update ω (digitIndex q firstIndex) ((initialNodeLabel h firstIndex).symm (coord2 q firstIndex ω - (v * (coord2 q' secondIndex ω).val : ℤ)))
 
 theorem coord_shear_target (v : ℤ) (ω : SampleDomain) :
-    coord2 q hXLoc (shear h hXLoc q' hYAux2 v ω) = coord2 q hXLoc ω - (v * (coord2 q' hYAux2 ω).val : ℤ) := by
+    coord2 q firstIndex (shear h firstIndex q' secondIndex v ω) = coord2 q firstIndex ω - (v * (coord2 q' secondIndex ω).val : ℤ) := by
   rw [coord_eq_digit_equiv h, shear, Function.update_self, Equiv.apply_symm_apply]
-theorem shear_apply_of_ne (v : ℤ) (ω : SampleDomain) {n : CoordSlot} (hn : n ≠ digitIndex q hXLoc) : shear h hXLoc q' hYAux2 v ω n = ω n :=
+theorem shear_apply_of_ne (v : ℤ) (ω : SampleDomain) {n : CoordSlot} (hn : n ≠ digitIndex q firstIndex) : shear h firstIndex q' secondIndex v ω n = ω n :=
   Function.update_of_ne hn _ _
-theorem shear_zero (ω : SampleDomain) : shear h hXLoc q' hYAux2 0 ω = ω := by
+theorem shear_zero (ω : SampleDomain) : shear h firstIndex q' secondIndex 0 ω = ω := by
   simp [shear, coord_eq_digit_equiv h]
 
-variable {hXLoc q' hYAux2} (ne : digitIndex q hXLoc ≠ digitIndex q' hYAux2)
+variable {firstIndex q' secondIndex} (ne : digitIndex q firstIndex ≠ digitIndex q' secondIndex)
 include ne
-theorem coord_shear_source (v : ℤ) (ω : SampleDomain) : coord2 q' hYAux2 (shear h hXLoc q' hYAux2 v ω) = coord2 q' hYAux2 ω := by
+theorem coord_shear_source (v : ℤ) (ω : SampleDomain) : coord2 q' secondIndex (shear h firstIndex q' secondIndex v ω) = coord2 q' secondIndex ω := by
   rw [coord2, shear_apply_of_ne _ _ _ _ _ _ ne.symm, coord2]
 theorem shear_shear (v v' : ℤ) (ω : SampleDomain) :
-    shear h hXLoc q' hYAux2 v (shear h hXLoc q' hYAux2 v' ω) = shear h hXLoc q' hYAux2 (v + v') ω := by
+    shear h firstIndex q' secondIndex v (shear h firstIndex q' secondIndex v' ω) = shear h firstIndex q' secondIndex (v + v') ω := by
   rw [shear, coord_shear_target, coord_shear_source h ne, shear, Function.update_idem, shear]
   congr 2
   push_cast
   ring
 
 def shearPerm (v : ℤ) : Equiv.Perm SampleDomain where
-  toFun := shear h hXLoc q' hYAux2 v
-  invFun := shear h hXLoc q' hYAux2 (-v)
+  toFun := shear h firstIndex q' secondIndex v
+  invFun := shear h firstIndex q' secondIndex (-v)
   left_inv ω := by rw [shear_shear h ne, neg_add_cancel, shear_zero]
   right_inv ω := by rw [shear_shear h ne, add_neg_cancel, shear_zero]
 
-theorem renaming_shear_perm (v : ℤ) : Renaming (shearPerm h ne v) {digitIndex q hXLoc, digitIndex q' hYAux2} := by
+theorem renaming_shear_perm (v : ℤ) : Renaming (shearPerm h ne v) {digitIndex q firstIndex, digitIndex q' secondIndex} := by
   refine ⟨fun ω => funext fun n => shear_apply_of_ne _ _ _ _ _ _ fun e => n.2 (by simp [e]),
     fun ω ω' e => funext fun n => ?_⟩
-  have hOmegaX : ω (digitIndex q hXLoc) = ω' (digitIndex q hXLoc) := congrFun e ⟨digitIndex q hXLoc, by simp⟩
-  have hOmegaY : ω (digitIndex q' hYAux2) = ω' (digitIndex q' hYAux2) := congrFun e ⟨digitIndex q' hYAux2, by simp⟩
-  change shear h hXLoc q' hYAux2 v ω n = shear h hXLoc q' hYAux2 v ω' n
-  by_cases hn : n.1 = digitIndex q hXLoc
+  have hOmegaX : ω (digitIndex q firstIndex) = ω' (digitIndex q firstIndex) := congrFun e ⟨digitIndex q firstIndex, by simp⟩
+  have hOmegaY : ω (digitIndex q' secondIndex) = ω' (digitIndex q' secondIndex) := congrFun e ⟨digitIndex q' secondIndex, by simp⟩
+  change shear h firstIndex q' secondIndex v ω n = shear h firstIndex q' secondIndex v ω' n
+  by_cases hn : n.1 = digitIndex q firstIndex
   · obtain ⟨n, hI⟩ := n
     subst hn
     simp only [shear, Function.update_self, coord2, hOmegaX, hOmegaY]
@@ -77,9 +77,9 @@ def shearRenaming (v : ℤ) : RenamingGroup := ⟨shearPerm h ne v, _, renaming_
 theorem shear_renaming_add (v v' : ℤ) : shearRenaming h ne (v + v') = shearRenaming h ne v * shearRenaming h ne v' :=
   Subtype.ext (Equiv.ext fun ω => (shear_shear h ne v v' ω).symm)
 theorem rename_shear_target (v : ℤ) :
-    rename2 (shearRenaming h ne v) (coord2 q hXLoc) = fun ω => coord2 q hXLoc ω + (v * (coord2 q' hYAux2 ω).val : ℤ) :=
-  funext fun ω => (coord_shear_target h hXLoc q' hYAux2 (-v) ω).trans (by push_cast; ring)
-theorem rename_shear_source (v : ℤ) : rename2 (shearRenaming h ne v) (coord2 q' hYAux2) = coord2 q' hYAux2 :=
+    rename2 (shearRenaming h ne v) (coord2 q firstIndex) = fun ω => coord2 q firstIndex ω + (v * (coord2 q' secondIndex ω).val : ℤ) :=
+  funext fun ω => (coord_shear_target h firstIndex q' secondIndex (-v) ω).trans (by push_cast; ring)
+theorem rename_shear_source (v : ℤ) : rename2 (shearRenaming h ne v) (coord2 q' secondIndex) = coord2 q' secondIndex :=
   funext fun ω => coord_shear_source h ne (-v) ω
 end Shift
 

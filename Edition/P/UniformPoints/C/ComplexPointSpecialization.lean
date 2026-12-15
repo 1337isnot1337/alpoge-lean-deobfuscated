@@ -25,7 +25,7 @@ theorem gen {P : MvPolynomial ι ℂ} (p : Prime P) : ∃ (K : Type) (_ : Field 
     obtain ⟨s, rfl⟩ := Ideal.Quotient.mk_surjective s
     exact (IntermediateField.mem_adjoin_range_iff ℂ _ _).2 ⟨r, s, by rw [e, e]; rfl⟩
 
-theorem right_independent_of_basis_change {n : ℕ} {P : MvPolynomial (Fin (n + 1)) ℂ} (p : Prime P) {z : Fin (n + 1) → K} (h : ∀ f, aeval z f = 0 ↔ P ∣ f)
+theorem exists_transcendence_basis_of_prime_relation {n : ℕ} {P : MvPolynomial (Fin (n + 1)) ℂ} (p : Prime P) {z : Fin (n + 1) → K} (h : ∀ f, aeval z f = 0 ↔ P ∣ f)
     (t : IntermediateField.adjoin ℂ (range z) = ⊤) : ∃ s : Fin n → K, IsTranscendenceBasis ℂ s := by
   obtain ⟨i, hi⟩ : P.vars.Nonempty := Finset.nonempty_iff_ne_empty.2 fun e => by
     rw [vars_eq_empty_iff_eq_C] at e
@@ -69,7 +69,7 @@ theorem den [Fintype κ] {z : ι → K} (t : IntermediateField.adjoin ℂ (range
   refine ⟨∏ j, s j, fun j => r j * ∏ l ∈ Finset.univ.erase j, s l, by rw [map_prod]; exact Finset.prod_ne_zero_iff.2 fun j _ => s0 j, fun j => ?_⟩
   rw [map_mul, e, mul_assoc, ← map_mul, Finset.mul_prod_erase _ _ (Finset.mem_univ j)]
 
-theorem exists_integral_scale_of_house_bound (a : MvPolynomial ι ℂ) (A : κ → MvPolynomial ι ℂ) (G : MvPolynomial κ ℂ) : ∃ (N : ℕ) (H : MvPolynomial ι ℂ),
+theorem exists_aeval_clear_denominators (a : MvPolynomial ι ℂ) (A : κ → MvPolynomial ι ℂ) (G : MvPolynomial κ ℂ) : ∃ (N : ℕ) (H : MvPolynomial ι ℂ),
     ∀ (L : Type) [CommRing L] [Algebra ℂ L] (w : ι → L) (q : κ → L), (∀ i, aeval w a * q i = aeval w (A i)) → aeval w H = aeval w a ^ N * aeval q G := by
   induction G using MvPolynomial.induction_on with
   | C c => exact ⟨0, C c, fun L _ _ w q _ => by simp⟩
@@ -85,7 +85,7 @@ theorem exists_integral_scale_of_house_bound (a : MvPolynomial ι ℂ) (A : κ �
     simp only [map_mul, aeval_X, h L w q e, ← e]
     ring
 
-theorem exists_complex_point_in_open [Finite ι] {P H : MvPolynomial ι ℂ} (p : Prime P) (h : ¬ P ∣ H) : ∃ w, eval w P = 0 ∧ eval w H ≠ 0 := by
+theorem exists_eval_eq_zero_and_ne_zero_of_not_dvd [Finite ι] {P H : MvPolynomial ι ℂ} (p : Prime P) (h : ¬ P ∣ H) : ∃ w, eval w P = 0 ∧ eval w H ≠ 0 := by
   by_contra hn
   push Not at hn
   have : H ∈ vanishingIdeal ℂ (zeroLocus ℂ (Ideal.span {P})) := fun w hw => hn w (hw P (Ideal.subset_span rfl))
@@ -107,9 +107,9 @@ theorem normalize_with_positions [Fintype ι] [Fintype κ] {P : MvPolynomial ι 
   have down2 : ∀ w H, eval w P = 0 → aeval z H = 0 → aeval w H = 0 := fun w H e k => by
     obtain ⟨u, rfl⟩ := (h H).1 k
     rw [aeval_eq_eval, map_mul, e, zero_mul]
-  obtain ⟨N, H, hH⟩ := exists_integral_scale_of_house_bound (A o) A g
+  obtain ⟨N, H, hH⟩ := exists_aeval_clear_denominators (A o) A g
   refine ⟨A, g, f, ?_, fun w c q e c0 k => ⟨?_, fun G hG => ?_⟩⟩
-  · obtain ⟨w, e, k⟩ := exists_complex_point_in_open (H := H * ∏ i, A i) p fun d => by
+  · obtain ⟨w, e, k⟩ := exists_eval_eq_zero_and_ne_zero_of_not_dvd (H := H * ∏ i, A i) p fun d => by
       have := (h _).2 d
       rw [map_mul, map_prod, hH K z x isAscending] at this
       exact mul_ne_zero (mul_ne_zero (pow_ne_zero _ (hEstimate14 o)) hStepAux5) (Finset.prod_ne_zero_iff.2 fun i _ => hEstimate14 i) this
@@ -118,7 +118,7 @@ theorem normalize_with_positions [Fintype ι] [Fintype κ] {P : MvPolynomial ι 
     have hLower8 : ∀ i, eval w (A o) * (eval w (A i) / eval w (A o)) = eval w (A i) := fun i => mul_div_cancel₀ _ (k2 o)
     exact ⟨w, _, ⟨e, k2 o, hLower8⟩, fun i => div_ne_zero (k2 i) (k2 o), right_ne_zero_of_mul ((hH ℂ w _ hLower8).symm.trans_ne (left_ne_zero_of_mul k))⟩
   · rintro rfl i
-    obtain ⟨N', H', hHReal⟩ := exists_integral_scale_of_house_bound (A c) A (f i)
+    obtain ⟨N', H', hHReal⟩ := exists_aeval_clear_denominators (A c) A (f i)
     have := down2 w (A c ^ N * H' - X i * A c ^ N' * H) e (by
       simp only [map_sub, map_mul, map_pow, aeval_X, hH K z x isAscending, hHReal K z x isAscending, hf]
       ring)
@@ -126,7 +126,7 @@ theorem normalize_with_positions [Fintype ι] [Fintype κ] {P : MvPolynomial ι 
     simp only [aeval_eq_eval] at this
     refine mul_left_cancel₀ (pow_ne_zero (N + N') c0) ?_
     linear_combination this
-  · obtain ⟨N', H', hHReal⟩ := exists_integral_scale_of_house_bound (A c) A G
+  · obtain ⟨N', H', hHReal⟩ := exists_aeval_clear_denominators (A c) A G
     have := down2 w H' e (by rw [hHReal K z _ (r c), hG, mul_zero])
     rw [hHReal ℂ w q k] at this
     exact (mul_eq_zero.1 this).resolve_left (pow_ne_zero _ c0)
@@ -138,7 +138,7 @@ theorem embed2 {x : κ → K} {o : κ} (localJetTuple : x o = 1) (t : Intermedia
   have := div_mem (IntermediateField.subset_adjoin ℂ (range fun i => x i / x c) ⟨i, rfl⟩) (IntermediateField.subset_adjoin ℂ _ ⟨o, rfl⟩)
   simpa [localJetTuple, x0] using this
 
-theorem tensorPow_regroup [Finite ι] [Finite κ] (I : κ → Ideal (MvPolynomial ι ℂ)) : ∃ b₀, ∀ b ≥ b₀, ∃ F : κ → Fin b → MvPolynomial ι ℂ,
+theorem eventually_exists_bounded_ideal_generators [Finite ι] [Finite κ] (I : κ → Ideal (MvPolynomial ι ℂ)) : ∃ b₀, ∀ b ≥ b₀, ∃ F : κ → Fin b → MvPolynomial ι ℂ,
     (∀ c l, (F c l).totalDegree ≤ b) ∧ ∀ c, Ideal.span (range (F c)) = I c := by
   choose m s hs using fun c => Submodule.fg_iff_exists_fin_generating_family.1 (IsNoetherian.noetherian (I c))
   obtain ⟨b1, h1⟩ := Finite.exists_le m

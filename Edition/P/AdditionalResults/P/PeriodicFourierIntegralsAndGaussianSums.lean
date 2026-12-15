@@ -18,7 +18,7 @@ def intVecToComplex (l : n → ℤ) : n → ℂ := fun i => l i
 
 def progression2 (l : n → ℤ) : n → ℝ := fun i => l i
 
-def ApproxPrimeShift (g : (n → ℝ) → ℂ) : Prop := ∀ x (m : n → ℤ), g (x + progression2 m) = g x
+def IsPeriodic (g : (n → ℝ) → ℂ) : Prop := ∀ x (m : n → ℤ), g (x + progression2 m) = g x
 
 theorem ex_add (s t : ℂ) : ex (s + t) = ex s * ex t := by rw [ex, mul_add, exp_add, ex, ex]
 
@@ -50,7 +50,7 @@ theorem ex_two_mul_int_dot_eq_one (l m : n → ℤ) : ex (2 * (intVecToComplex l
   simp [intVecToComplex, dotProduct]
 
 omit [Fintype n] in
-theorem lift {g : (n → ℝ) → ℂ} (h : ApproxPrimeShift g) : ∃ G : UnitAddTorus n → ℂ,
+theorem lift {g : (n → ℝ) → ℂ} (h : IsPeriodic g) : ∃ G : UnitAddTorus n → ℂ,
     (∀ x : n → ℝ, G (fun i => x i) = g x) ∧ (Continuous g → Continuous G) := by
   let q : (n → ℝ) → UnitAddTorus n := fun y i => (y i : UnitAddCircle)
   have hq : IsOpenQuotientMap q :=
@@ -68,7 +68,7 @@ theorem lift {g : (n → ℝ) → ℂ} (h : ApproxPrimeShift g) : ∃ G : UnitAd
   exact ⟨fun t => g (Function.surjInv hq.surjective t), e, fun hc => hq.continuous_comp_iff.1 (by
     rw [show (fun t => g (Function.surjInv hq.surjective t)) ∘ q = g from funext e]; exact hc)⟩
 
-theorem shift {g : (n → ℝ) → ℂ} (h : ApproxPrimeShift g) (y : n → ℝ) :
+theorem shift {g : (n → ℝ) → ℂ} (h : IsPeriodic g) (y : n → ℝ) :
     ∫ x in ResidueVector 0, g (y + x) = ∫ x in ResidueVector 0, g x := by
   obtain ⟨G, e, -⟩ := lift h
   have h1 := (UnitAddTorus.integral_preimage G y).symm.trans (UnitAddTorus.integral_preimage G 0)
@@ -80,7 +80,7 @@ theorem shift {g : (n → ℝ) → ℂ} (h : ApproxPrimeShift g) (y : n → ℝ)
   ext x
   simp [ResidueVector]
 
-theorem projector_eq_zero_of_radius_lt {g : (n → ℝ) → ℂ} (h : ApproxPrimeShift g) (hc : Continuous g)
+theorem eq_zero2 {g : (n → ℝ) → ℂ} (h : IsPeriodic g) (hc : Continuous g)
     (h0 : ∀ l : n → ℤ, ∫ x in ResidueVector 0, ex (-(2 * (intVecToComplex l ⬝ᵥ hcLe2 x))) * g x = 0) : g = 0 := by
   obtain ⟨G, e, c⟩ := lift h
   have co : UnitAddTorus.mFourierCoeff (⟨G, c hc⟩ : C(UnitAddTorus n, ℂ)) = 0 := funext fun l => by
@@ -106,16 +106,16 @@ theorem unitCube_subset_Icc : ResidueVector (0 : n → ℝ) ⊆ Set.Icc 0 1 :=
 theorem int {g : (n → ℝ) → ℂ} (hc : Continuous g) : IntegrableOn g (ResidueVector 0) :=
   (hc.continuousOn.integrableOn_compact isCompact_Icc).mono_set unitCube_subset_Icc
 
-theorem volume3 : volume (ResidueVector (0 : n → ℝ)) = 1 := by
+theorem volume_unitCube2 : volume (ResidueVector (0 : n → ℝ)) = 1 := by
   rw [show ResidueVector (0 : n → ℝ) = Set.univ.pi fun _ => Set.Ioc 0 1 from Set.ext fun x => by simp [ResidueVector],
     volume_pi_pi]
   simp
 
 open Classical in
-theorem trace_zero_on_real_span (j : n → ℤ) :
+theorem character_orthogonality (j : n → ℤ) :
     ∫ x in ResidueVector 0, ex (2 * (intVecToComplex j ⬝ᵥ hcLe2 x)) = if j = 0 then 1 else 0 := by
   split_ifs with h
-  · simp [h, intVecToComplex, dotProduct, ex_zero, measureReal_def, volume3]
+  · simp [h, intVecToComplex, dotProduct, ex_zero, measureReal_def, volume_unitCube2]
   · obtain ⟨i, hi⟩ := Function.ne_iff.1 h
     have h1 := shift (g := fun x => ex (2 * (intVecToComplex j ⬝ᵥ hcLe2 x))) (fun x m => by
       simp only [realVecToComplex_add, realVecToComplex_intVec, dotProduct_add, mul_add, ex_add, ex_two_mul_int_dot_eq_one, mul_one])
@@ -156,7 +156,7 @@ theorem hasDerivAt_weighted_cube_integral (hU : IsOpen U) (h : AnalyticOnNhd ℂ
       fun z hz => ⟨hz.1, trivial⟩)
   obtain ⟨C, hC⟩ := ((isCompact_closedBall τ r).prod (isCompact_Icc (a := (0 : n → ℝ)) (b := 1)))
     |>.exists_bound_of_continuousOn (c2.mono (Set.prod_mono hr (Set.subset_univ _)))
-  have : IsFiniteMeasure (volume.restrict (ResidueVector (0 : n → ℝ))) := ⟨by simp [volume3]⟩
+  have : IsFiniteMeasure (volume.restrict (ResidueVector (0 : n → ℝ))) := ⟨by simp [volume_unitCube2]⟩
   exact (hasDerivAt_integral_of_dominated_loc_of_deriv_le (μ := volume.restrict (ResidueVector 0))
     (F := fun s x => w x * Φ (s, p x)) (F' := fun s x => w x * fderiv ℂ Φ (s, p x) (1, 0))
     (bound := fun _ => C) (Metric.closedBall_mem_nhds τ hrZeroCond)

@@ -13,7 +13,7 @@ namespace ArithmeticCore.E.PreliminaryApproximation
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone
 open ArithmeticCore.Scales (logT encoding_of_combined_input etaOfScale invLogPow)
 
-section InterpolationData
+section AuxiliaryProperties
 variable {n : ℕ} {q : ℕ → ℕ}
 
 private theorem digitIndex_ne_of_modulus_ne {q q' l l' : ℕ} (h : 2 ≤ q) (h' : 2 ≤ q') (hNonzero : q ≠ q') : digitIndex q l ≠ digitIndex q' l' := fun e => by
@@ -37,14 +37,14 @@ private theorem chain_coords_determinedBy_restriction {c : ImportedChain n q} {I
   have : ω (c.name i) = ω' (c.name i) := congrFun e ⟨c.name i, h i i.2⟩
   simp only [ImportedChain.X, coord2, ImportedChain.name] at this ⊢
   rw [this]
-end InterpolationData
+end AuxiliaryProperties
 
-section ReductionData
+section SumProduct3
 variable [logT] {A : ArithmeticModel} {d : DegreeTheory A} {n a : ℕ} {s : Sc} {𝒮 : ArithmeticCore.Scales.StructuralData A n 10 s} {T : PairedLevelSystems a 𝒮}
   {c c' : ImportedChain n (size n s)} {I : Finset CoordSlot} {u : A.M.F} {uo : ∀ p, (𝒮 p).W.M.F} {R B ς e δ : ℝ}
 
-private theorem sum_product_state_mono (h : SumProductState d T c I u uo R B ς e δ) {R' B' sigmaPrime e' δ' : ℝ} (hR : R ≤ R') (hB : B ≤ B')
-    (hSigmaLe : ς ≤ sigmaPrime) (he : e ≤ e') (hδ : δ ≤ δ') : SumProductState d T c I u uo R' B' sigmaPrime e' δ' :=
+private theorem sum_product_state_mono (h : SumProductState d T c I u uo R B ς e δ) {R' B' largerSigma e' δ' : ℝ} (hR : R ≤ R') (hB : B ≤ B')
+    (hSigmaLe : ς ≤ largerSigma) (he : e ≤ e') (hδ : δ ≤ δ') : SumProductState d T c I u uo R' B' largerSigma e' δ' :=
   ⟨h.rat.mono hR hB, h.mem, h.fix, h.good.mono hSigmaLe fun _ hp => ⟨hp.1.trans he, fun E hE hI => (hp.2 E hE hI).trans hδ⟩⟩
 
 private theorem sumProductState_congr_indices (h : SumProductState d T c I u uo R B ς e δ) (hc : ∀ i < n, c'.idx i = c.idx i) :
@@ -63,17 +63,17 @@ private def iterationState (d : DegreeTheory A) (T : PairedLevelSystems a 𝒮) 
   ∃ (c : ImportedChain n (size n s)) (I : Finset CoordSlot) (u : A.M.F) (uo : ∀ p, (𝒮 p).W.M.F),
     SumProductState d T c I u uo (s.lam * encoding_of_combined_input s ^ 2 + 4 * k) (s.lam ^ 2 + k * s.lam ^ 4) (2 * k * s.invLambdaPow 3) (1 + 5 * k) (2 * k) ∧
     c.name n ∉ I ∧ norm2 u ^ 2 + k * (tau2 n a s ^ 2 / 2) ≤ (s.lam * encoding_of_combined_input s / 10) ^ 2
-end ReductionData
+end SumProduct3
 
-private theorem iteration_parameter_bounds {t l ε n k : ℝ} (ht : 100 ≤ t) (hε : 0 < ε) (hLeOne : ε ≤ 1) (h6 : t ^ 6 ≤ ε ^ 3 * l)
-    (hn1 : 1 ≤ n) (hn : n ≤ t) (hkReal : 0 ≤ k) (hk : 50 * ε ^ 2 * k ≤ t ^ 4) :
+private theorem iteration_parameter_bounds {t l ε n k : ℝ} (ht : 100 ≤ t) (hε : 0 < ε) (hEpsLeOne : ε ≤ 1) (h6 : t ^ 6 ≤ ε ^ 3 * l)
+    (hn1 : 1 ≤ n) (hn : n ≤ t) (hKNonneg8 : 0 ≤ k) (hk : 50 * ε ^ 2 * k ≤ t ^ 4) :
     4 * k ≤ l * t ^ 2 ∧ l ^ 2 + k * l ^ 4 ≤ l ^ 5 ∧ 46 * l * t ^ 2 ≤ (ε * l / t) ^ 2 ∧ 10 * k + 7 ≤ ε * l / t ∧
       n * (2 * k * l⁻¹ ^ 3 + 2 * l⁻¹ ^ 3) ≤ ε ∧ 2 * k * l⁻¹ ^ 3 ≤ ε ∧ l⁻¹ ≤ t / 20 := by
-  have hPos12 : 0 < t := by linarith
+  have hTPos2 : 0 < t := by linarith
   have hSixthPowLower : 100 ^ 6 ≤ t ^ 6 := by gcongr
   have hl : 0 < l := by
     by_contra h
-    nlinarith [pow_pos hε 3, pow_pos hPos12 6, not_lt.1 h]
+    nlinarith [pow_pos hε 3, pow_pos hTPos2 6, not_lt.1 h]
   have hε2 : ε ^ 3 * l ≤ ε ^ 2 * l := by nlinarith [pow_pos hε 2]
   have hEpsSqMulLeEpsMul : ε ^ 2 * l ≤ ε * l := by nlinarith [pow_pos hε 1]
   have hEpsMulLeL : ε * l ≤ l := by nlinarith
@@ -81,7 +81,7 @@ private theorem iteration_parameter_bounds {t l ε n k : ℝ} (ht : 100 ≤ t) (
   have hPowFourMulSq : t ^ 4 * t ^ 2 = t ^ 6 := by ring
   have hTSqLower : 100 ^ 2 ≤ t ^ 2 := by gcongr
   have hScaledTSqKLeL : 50 * t ^ 2 * k ≤ l := by
-    have : ε ^ 2 * (50 * t ^ 2 * k) ≤ ε ^ 2 * l := by nlinarith [pow_pos hPos12 2]
+    have : ε ^ 2 * (50 * t ^ 2 * k) ≤ ε ^ 2 * l := by nlinarith [pow_pos hTPos2 2]
     exact le_of_mul_le_mul_left this (by positivity)
   have hTwiceKAddTwoLeL : 2 * k + 2 ≤ l := by nlinarith
   refine ⟨by nlinarith, ?_, ?_, ?_, ?_, ?_, ?_⟩
@@ -89,14 +89,14 @@ private theorem iteration_parameter_bounds {t l ε n k : ℝ} (ht : 100 ≤ t) (
     have : l ^ 2 ≤ l ^ 4 := pow_le_pow_right₀ (by linarith) (by norm_num)
     nlinarith
   · rw [div_pow, le_div_iff₀ (by positivity)]
-    nlinarith [mul_le_mul_of_nonneg_right hP hl.le, pow_pos hPos12 4]
-  · rw [le_div_iff₀ hPos12]
-    have h1 : ε ^ 2 * (10 * k * t) ≤ ε ^ 2 * (ε * l / 5) := by nlinarith [pow_pos hPos12 5]
+    nlinarith [mul_le_mul_of_nonneg_right hP hl.le, pow_pos hTPos2 4]
+  · rw [le_div_iff₀ hTPos2]
+    have h1 : ε ^ 2 * (10 * k * t) ≤ ε ^ 2 * (ε * l / 5) := by nlinarith [pow_pos hTPos2 5]
     have h2 := le_of_mul_le_mul_left h1 (by positivity)
-    nlinarith [pow_pos hPos12 5]
+    nlinarith [pow_pos hTPos2 5]
   · have e : n * (2 * k * l⁻¹ ^ 3 + 2 * l⁻¹ ^ 3) = n * (2 * k + 2) / l ^ 3 := by field_simp
     rw [e, div_le_iff₀ (by positivity)]
-    have : n * (2 * k + 2) ≤ t * l := mul_le_mul hn hTwiceKAddTwoLeL (by linarith) hPos12.le
+    have : n * (2 * k + 2) ≤ t * l := mul_le_mul hn hTwiceKAddTwoLeL (by linarith) hTPos2.le
     have hTLeSixthPow : t ≤ t ^ 6 := le_self_pow₀ (by linarith) (by norm_num)
     have hOneLeL : 1 ≤ l := by nlinarith
     have hTLeEpsMulL : t ≤ ε * l := by linarith
@@ -117,23 +117,23 @@ private theorem of_bounded_successor_iteration {P : ℕ → Prop} {G : Prop} (M 
     | succ m ih => intro k hk hlt; exact (hs k hk).elim id fun h => ih (k + 1) h (by omega)
   exact key (M + 1) 0 h0 (by omega)
 
-theorem find_approximate_fixed_point (hPrimeBounds : PrimeParameterBounds) (hScaleBounds : ScaleBounds) (hLowEstimate2 : InitialChainTransfer)
+theorem find_approximate_fixed_point (hPrimeBounds : PrimeParameterBounds) (hScaleBounds : ScaleBounds) (hInitialTransfer : InitialChainTransfer)
     (hEnergyStep : EnergyStep) : ApproximateFixedPoint := by
   intro K A d C n a s _ _ _ 𝒮 T hd hadm
   obtain ⟨-, -, h6, -, -, -, hPolyWitness, hScaleAux⟩ := hScaleBounds hadm
   have hT : (10 : ℝ) ^ 6 ≤ encoding_of_combined_input s := (ArithmeticCore.Scales.le_T_of_le_million le_rfl).trans hadm.ok.1
-  have hPos12 : 0 < encoding_of_combined_input s := by linarith
-  have hl : encoding_of_combined_input s ≤ s.lam := by simpa using hadm.ok.pow_le_lam (a := 1) (by have := K.hAlGe; omega)
-  have hLamFifthLeJ : s.lam ^ 5 ≤ s.J := hadm.ok.lam_pow_le_J (by have := K.hBeGe; omega)
+  have hTPos2 : 0 < encoding_of_combined_input s := by linarith
+  have hl : encoding_of_combined_input s ≤ s.lam := by simpa using hadm.ok.pow_le_lam (a := 1) (by have := K.m_add_four_le_al; omega)
+  have hLamFifthLeJ : s.lam ^ 5 ≤ s.J := hadm.ok.lam_pow_le_J (by have := K.be_lower_bound; omega)
   have hJ1 : 1 ≤ s.J := (one_le_pow₀ (by linarith)).trans hLamFifthLeJ
   have hOneLeJPow : 1 ≤ s.J ^ 45 := one_le_pow₀ hJ1
-  have hε0 : 0 < firstErrorBound n a s := pow_pos (inv_pos.2 hPos12) _
-  have hLeOne : firstErrorBound n a s ≤ 1 := pow_le_one₀ (inv_nonneg.2 hPos12.le) (inv_le_one_of_one_le₀ (by linarith))
+  have hε0 : 0 < firstErrorBound n a s := pow_pos (inv_pos.2 hTPos2) _
+  have hEpsLeOne : firstErrorBound n a s ≤ 1 := pow_le_one₀ (inv_nonneg.2 hTPos2.le) (inv_le_one_of_one_le₀ (by linarith))
   have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hadm.order
   have hnt : (n : ℝ) ≤ encoding_of_combined_input s := (ArithmeticCore.Scales.le_T (n : ℝ)).trans hadm.ok.1
   have hti : s.invLambdaPow 3 = s.lam⁻¹ ^ 3 := rfl
   have hTauDef : tau2 n a s = firstErrorBound n a s * s.lam / encoding_of_combined_input s := rfl
-  have hnum := fun k hk => iteration_parameter_bounds (by linarith) hε0 hLeOne h6 hn1 hnt (Nat.cast_nonneg k) hk
+  have hnum := fun k hk => iteration_parameter_bounds (by linarith) hε0 hEpsLeOne h6 hn1 hnt (Nat.cast_nonneg k) hk
   have hTwoLeSize : ∀ i, 2 ≤ size n s i := fun i => by show 2 ≤ s.base_proof n 10 ^ _ + 2; omega
   have : ∀ i, NeZero (size n s i) := fun i => ⟨by have := hTwoLeSize i; omega⟩
   have hTwiceNextSizeScaledLe : ∀ i < n, 2 * ((size n s (i + 1) : ℕ) : ℝ) * s.J ^ 45 ≤ size n s i := fun i hi => by
@@ -176,7 +176,7 @@ theorem find_approximate_fixed_point (hPrimeBounds : PrimeParameterBounds) (hSca
           Real.log_le_log (Nat.cast_pos.2 Fintype.card_pos) hQ
       _ = n * Real.log (size n s 0) := Real.log_pow _ _
       _ ≤ encoding_of_combined_input s ^ 2 / 400 := by linarith
-  obtain ⟨C', rfl, hApproxSpec⟩ := ArithmeticCore.Scales.exists_rat_approx_partitionElement hd 1 (by have := K.hBeGe; omega)
+  obtain ⟨C', rfl, hApproxSpec⟩ := ArithmeticCore.Scales.exists_rat_approx_partitionElement hd 1 (by have := K.be_lower_bound; omega)
   obtain ⟨w, hw, hWitnessSpec⟩ := ArithmeticCore.Scales.eventually_scale_iff.1 hApproxSpec s hadm.ok Z hLocZ (by nlinarith)
   set ℓ := lowerScaleNN (etaOfScale s) s.lambdaNNReal
   have hlo : (ℓ : ℝ) ≤ s.lam := by
@@ -199,7 +199,7 @@ theorem find_approximate_fixed_point (hPrimeBounds : PrimeParameterBounds) (hSca
           rw [Sc.invLambdaPow, pow_one, mul_inv_cancel₀ (by linarith)]
         push_cast
         nlinarith [ℓ.2, dist_nonneg (x := A.restrictValue p.1 w) (y := A.restrictValue p.1 (partitionValue A.toEquivariantModel Z))]
-      · have := hLowEstimate2 (T.low p) c₁ (hPrimeBounds hadm p).1 (hPrimeBounds hadm p).2.1 hNextSizeScaledLe hTwoLeSize mem₁
+      · have := hInitialTransfer (T.low p) c₁ (hPrimeBounds hadm p).1 (hPrimeBounds hadm p).2.1 hNextSizeScaledLe hTwoLeSize mem₁
         convert this using 2
         simp
     · exact hNewNameSpec2
@@ -230,18 +230,18 @@ theorem find_approximate_fixed_point (hPrimeBounds : PrimeParameterBounds) (hSca
   obtain ⟨hR, hB, hΨ, hτ, hSigmaLe, hNumericBound, -⟩ := hnum k (bound k ⟨c, I, u, uo, hS, hDisjoint, hN⟩)
   rw [← hTauDef] at hΨ hτ
   rw [← hti] at hSigmaLe hNumericBound
-  have hkReal : (0 : ℝ) ≤ k := Nat.cast_nonneg k
+  have hKNonneg8 : (0 : ℝ) ≤ k := Nat.cast_nonneg k
   have hUNormLe : norm2 u ≤ 3 / 2 * s.lam * encoding_of_combined_input s := by
-    have h2 : norm2 u ^ 2 ≤ (s.lam * encoding_of_combined_input s / 10) ^ 2 := by nlinarith [mul_nonneg hkReal (sq_nonneg (tau2 n a s))]
-    have h3 := mul_pos (by linarith : 0 < s.lam) hPos12
+    have h2 : norm2 u ^ 2 ≤ (s.lam * encoding_of_combined_input s / 10) ^ 2 := by nlinarith [mul_nonneg hKNonneg8 (sq_nonneg (tau2 n a s))]
+    have h3 := mul_pos (by linarith : 0 < s.lam) hTPos2
     have := (abs_le_of_sq_le_sq' h2 (by linarith)).2
     linarith
-  choose Ψ u' witness2 hst hDecomp hper using hEnergyStep T hd hadm hS (by linarith) (by linarith) hUNormLe hDisjoint
-  by_cases hPowLe : ∃ i, tau2 n a s ^ 2 < Ψ i
+  choose Ψ u' localValues hst hDecomp hper using hEnergyStep T hd hadm hS (by linarith) (by linarith) hUNormLe hDisjoint
+  by_cases hExistsLargeEnergy : ∃ i, tau2 n a s ^ 2 < Ψ i
   · right
-    obtain ⟨i, hi⟩ := hPowLe
+    obtain ⟨i, hi⟩ := hExistsLargeEnergy
     obtain ⟨c', hc', hNewNameSpec⟩ := exists_chain_fresh_last_name hTwoLeSize hNonzero c (insert (c.name n) I)
-    refine ⟨c', insert (c.name n) I, u' i, witness2 i,
+    refine ⟨c', insert (c.name n) I, u' i, localValues i,
       sumProductState_congr_indices (sum_product_state_mono (hst i) ?_ ?_ ?_ ?_ ?_) hc', hNewNameSpec, ?_⟩ <;> push_cast
     · linarith
     · linarith
@@ -250,7 +250,7 @@ theorem find_approximate_fixed_point (hPrimeBounds : PrimeParameterBounds) (hSca
     · linarith
     · linarith [hDecomp i]
   · left
-    have hPsiLeTauSq : ∀ i, Ψ i ≤ tau2 n a s ^ 2 := fun i => not_lt.1 fun h => hPowLe ⟨i, h⟩
+    have hPsiLeTauSq : ∀ i, Ψ i ≤ tau2 n a s ^ 2 := fun i => not_lt.1 fun h => hExistsLargeEnergy ⟨i, h⟩
     have hTauNonneg : 0 ≤ tau2 n a s := by linarith
     refine ⟨c, I, u, uo, sum_product_state_mono hS (by linarith) (by linarith) hNumericBound (by linarith) (by linarith), hDisjoint,
       (ForMostGoodPrimes.forall_fin hper).mono hSigmaLe fun p hp i => (hp i).trans ?_⟩

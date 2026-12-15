@@ -47,19 +47,19 @@ theorem generated_induction {P : ∀ (ι : Type) [Fintype ι], A.M.Sub ι → Pr
     (step : ∀ U ∈ A.basicSubs, P Unit U)
     (hsum : ∀ {ι κ : Type} [Fintype ι] [Fintype κ] (S : A.M.Sub ι) (S' : A.M.Sub κ), A.Generated S → A.Generated S' →
       P ι S → P κ S' → P (ι ⊕ κ) (blockSum2 S S'))
-    (hRewrite2 : ∀ {ι κ : Type} [Fintype ι] [Fintype κ] (e : ι ≃ κ) (S : A.M.Sub ι), A.Generated S → P ι S → P κ (perm_matrix e S))
-    (hCompat : ∀ {ι κ : Type} [Fintype ι] [Fintype κ] (g : Matrix κ ι ℤ) (S : A.M.Sub ι), A.Generated S →
+    (hPerm2 : ∀ {ι κ : Type} [Fintype ι] [Fintype κ] (e : ι ≃ κ) (S : A.M.Sub ι), A.Generated S → P ι S → P κ (perm_matrix e S))
+    (hExtensionRelation : ∀ {ι κ : Type} [Fintype ι] [Fintype κ] (g : Matrix κ ι ℤ) (S : A.M.Sub ι), A.Generated S →
       Function.Injective g.mulVec → P ι S → P κ (commutant_bound_of_pow_sub g S))
-    (hEstimate : ∀ {ι κ : Type} [Fintype ι] [Fintype κ] (S : A.M.Sub (ι ⊕ κ)), A.Generated S → P (ι ⊕ κ) S →
+    (hCut3 : ∀ {ι κ : Type} [Fintype ι] [Fintype κ] (S : A.M.Sub (ι ⊕ κ)), A.Generated S → P (ι ⊕ κ) S →
       P κ (flat S) ∧ P ι (sharp_inequalities_and_all_degrees S))
     {S : A.M.Sub ι} (h : A.Generated S) : P ι S := by
   have closed : GenerationClosure fun ι _ (S : A.M.Sub ι) => A.Generated S ∧ P ι S :=
     { top := ⟨generated_top, step ⊤ A.top_mem_basicSubs⟩
       sum := fun h h' => ⟨generated_direct_sum h.1 h'.1, hsum _ _ h.1 h'.1 h.2 h'.2⟩
-      perm := fun e _ h => ⟨generated_map _ h.1, hRewrite2 e _ h.1 h.2⟩
-      commutant_bound_of_pow_sub := fun g _ hg h => ⟨generated_map _ h.1, hCompat g _ h.1 hg h.2⟩
-      flat := fun h => ⟨generated_comap _ h.1, (hEstimate _ h.1 h.2).1⟩
-      sharp_inequalities_and_all_degrees := fun h => ⟨generated_map _ h.1, (hEstimate _ h.1 h.2).2⟩ }
+      perm := fun e _ h => ⟨generated_map _ h.1, hPerm2 e _ h.1 h.2⟩
+      commutant_bound_of_pow_sub := fun g _ hg h => ⟨generated_map _ h.1, hExtensionRelation g _ h.1 hg h.2⟩
+      flat := fun h => ⟨generated_comap _ h.1, (hCut3 _ h.1 h.2).1⟩
+      sharp_inequalities_and_all_degrees := fun h => ⟨generated_map _ h.1, (hCut3 _ h.1 h.2).2⟩ }
   exact (closed.of_generated (fun U hU => ⟨generated_of_mem hU, step U hU⟩) h).2
 
 variable {y z : A.M.F}

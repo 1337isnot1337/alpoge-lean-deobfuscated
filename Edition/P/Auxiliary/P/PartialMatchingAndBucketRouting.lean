@@ -24,14 +24,14 @@ set_option linter.unusedVariables false
 noncomputable section
 attribute [local instance] Val.empty2
 
-theorem exists_partial_label_matching : ∃ c, ∀ (J Label2 Kv : Type) [Fintype J] [Fintype Label2] [Fintype Kv] (q : ℕ), 0 < q →
-    ∃ μ : (Bool × J × Option Label2 → F) → J → Option J,
+theorem exists_partial_label_matching : ∃ c, ∀ (J KeyType Kv : Type) [Fintype J] [Fintype KeyType] [Fintype Kv] (q : ℕ), 0 < q →
+    ∃ μ : (Bool × J × Option KeyType → F) → J → Option J,
       (∀ k a b s, μ k a = some s → μ k b = some s → a = b) ∧
       (∀ k a s, μ k a = some s → k (false, a, none) = 1 ∧ k (true, s, none) = 1 ∧
         ∀ t, k (false, a, some t) = k (true, s, some t)) ∧
-      (∀ k (γ : Label2 → F), q * #{a | k (false, a, none) = 1 ∧ (∀ t, k (false, a, some t) = γ t) ∧ μ k a = none} ≤ card J ∨
+      (∀ k (γ : KeyType → F), q * #{a | k (false, a, none) = 1 ∧ (∀ t, k (false, a, some t) = γ t) ∧ μ k a = none} ≤ card J ∨
         q * #{s | k (true, s, none) = 1 ∧ (∀ t, k (true, s, some t) = γ t) ∧ ∀ a, μ k a ≠ some s} ≤ card J) ∧
-      hasSizeBound (c * q ^ 2 * card J * (card Label2 + card Kv + 1)) fun x : Bool × J × Option Label2 ⊕ J ⊕ Bool × J × Kv → F =>
+      hasSizeBound (c * q ^ 2 * card J * (card KeyType + card Kv + 1)) fun x : Bool × J × Option KeyType ⊕ J ⊕ Bool × J × Kv → F =>
         indicator2 ((∀ a, x (.inr (.inl a)) = indicator2 (μ (fun p => x (.inl p)) a ≠ none)) ∧
           ∀ s v, x (.inr (.inr (true, s, v))) = maskedPushforward (fun _ => 1) (μ fun p => x (.inl p))
             (fun a => x (.inr (.inr (false, a, v)))) (some s)) := exists_bounded_tag_matching

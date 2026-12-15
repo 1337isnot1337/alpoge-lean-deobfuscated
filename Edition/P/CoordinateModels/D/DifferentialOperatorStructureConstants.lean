@@ -10,7 +10,7 @@ public import P.CoordinateModels.W.WittWeightFiltrationsAndAnnihilators
 @[expose] public section
 
 noncomputable section
-namespace AuxiliaryTheory.CoordinateModels.WittPolynomials.GradedSLTwoRepresentation
+namespace AuxiliaryTheory.CoordinateModels.WittPolynomials.Reduction12
 open MvPolynomial
 
 variable {p : ℕ} [Fact p.Prime] {ι : Type} {dep : ι → ℕ} {A : Type} [CommRing A]
@@ -112,4 +112,4 @@ theorem structConst_sum_mem [DecidableEq ι] {K E : Type} [CommRing K] [AddCommG
     exact M.zero_mem
   · exact zsmul_mem (h L (slotDegree_eq_of_structConst_ne h0)) _
 
-end AuxiliaryTheory.CoordinateModels.WittPolynomials.GradedSLTwoRepresentation
+end AuxiliaryTheory.CoordinateModels.WittPolynomials.Reduction12

@@ -19,7 +19,7 @@ variable {K : Type} [Field K] [Infinite K] {M : FiniteRankModel.{0} K}
 
 abbrev zeroOneInfinity (K : Type) [Field K] : Finset (OnePoint K) := {((0 : K) : OnePoint K), ((1 : K) : OnePoint K), ∞}
 
-section ParameterBounds
+section GeneralLinear
 variable {p : ℕ} [Fact p.Prime] [CharP K p] [PerfectRing K p]
 
 theorem fiber_norm_eq_of_projective_reindex (γ : GL (Fin 2) K) {N : Finset (OnePoint K)} (hN : N.image (γ • ·) = N)
@@ -53,7 +53,7 @@ theorem fiber_norm_swap_one_infty (h₀ : w (0 : K) = z (0 : K)) (h₁ : w ∞ =
   · simp only [Finset.image_insert, Finset.image_singleton, e₀, e₁, e]
     rw [Finset.pair_comm]
   · simp only [Finset.forall_mem_insert, Finset.mem_singleton, forall_eq, e₀, e₁, e, h₀, h₁, h, and_self]
-end ParameterBounds
+end GeneralLinear
 
 section Two
 variable [Algebra (ZMod 2) K]

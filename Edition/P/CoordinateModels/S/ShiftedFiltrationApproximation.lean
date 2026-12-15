@@ -44,8 +44,8 @@ theorem ValPreservingAut.smul_indicator (e : ValPreservingAut L) (S : L) : e •
   Filtration2.map_indicator ⟨e.1, e.1.monotone⟩ e.2 e.1.map_top S
 theorem ValPreservingAut.eval_pairing_cancels (e : ValPreservingAut L) {x x' y : Filtration2 L} (h : Filtration2.CancelsOnSteps x x' y) :
     Filtration2.CancelsOnSteps (e • x) (e • x') (e • y) := fun a => by
-  have admissibleMultiplicityFamilies := h a
-  rwa [Filtration2.IsCellSplit, ← inner_smul_smul e, ← inner_smul_smul e (Filtration2.indicator2 _) x', smul_indicator] at admissibleMultiplicityFamilies
+  have hAtA := h a
+  rwa [Filtration2.IsCellSplit, ← inner_smul_smul e, ← inner_smul_smul e (Filtration2.indicator2 _) x', smul_indicator] at hAtA
 
 theorem box_step_le {f : L → L} (mono : Monotone f) (sup : ∀ A : ℝ → L, f (⨆ a, A a) = ⨆ a, f (A a))
     {x y x' y' : Filtration2 L} {c c' : ℝ} (h : ∀ a, f (x.step a) ≤ y.step (a - c))

@@ -37,10 +37,10 @@ theorem coeff_factor_mem_weight_filtration {ι : Type} {dep : ι → ℕ} (l : �
     (hc : 0 ≤ c 0) (hle : ∀ j (hj : j < dep l), 0 < j → u ⟨(l, j), hj⟩ ≤ c j) (j : ℕ) :
     (WittAuxiliary.oneUnitWitt p (wittVariables p dep K l).coeff).coeff j ∈ (WittAuxiliary.weightFiltration2 K u).F (c j) := by
   simp only [WittAuxiliary.oneUnitWitt, wittVariables, WittVector.coeff_mk]
-  split_ifs with hjZero hj
-  · subst hjZero
+  split_ifs with hIndexEq8 hj
+  · subst hIndexEq8
     exact WittAuxiliary.weightFiltration_monotone u hc (WittAuxiliary.weightFiltration2 K u).one
-  · exact WittAuxiliary.weightFiltration_monotone u (hle j hj (Nat.pos_of_ne_zero hjZero)) (WittAuxiliary.X_mem_weightFiltration u _)
+  · exact WittAuxiliary.weightFiltration_monotone u (hle j hj (Nat.pos_of_ne_zero hIndexEq8)) (WittAuxiliary.X_mem_weightFiltration u _)
   · exact zero_mem _
 
 end ArithmeticCore.AuxiliaryPolynomials

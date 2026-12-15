@@ -19,7 +19,7 @@ namespace AsymptoticFamilies
 open ArithmeticModel SubmoduleModel.Sub Matrix
 variable {A : ArithmeticModel} {σ : UltrafilterScale} {ρ ρ' κ κ' : Type} [Fintype ρ] [Fintype ρ'] [Fintype κ] [Fintype κ'] {a : ℝ}
 
-section Sections2
+section MatrixFamilyComparison
 variable {X X' : SubFamily A σ} {t : X.MatrixFamily Unit} {t' : X'.MatrixFamily Unit}
 
 def vectorTimesRow (v : ρ → ℤ) (t : X.MatrixFamily Unit) : X.MatrixFamily ρ := fun J => of fun j i => v j * t J () i
@@ -52,7 +52,7 @@ theorem compare_top_of_basis_rows [DecidableEq ρ] {φ : ℝ} {s : X.MatrixFamil
   convert sum using 2 with J
   ext k i
   simp [col, vectorTimesRow, scalarMatrix, selectionMatrix, Matrix.sum_apply, Matrix.mul_apply, one_apply, eq_comm]
-end Sections2
+end MatrixFamilyComparison
 
 variable {X : κ → SubFamily A σ} {X' : κ' → SubFamily A σ} {t : ∀ i, (X i).MatrixFamily Unit} {t' : ∀ i, (X' i).MatrixFamily Unit}
 

@@ -41,17 +41,17 @@ theorem plane_dist_le_sum_abs_sub (x y x' y' : ℝ) : dist (!₂[x, y] : Euclide
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Real.dist_eq]
   linarith
 
-private theorem polar_dist_to_apex_le {l θ δ : ℝ} (hθ : θ ∈ Set.Ioo 0 Real.pi) (hLowerBound : 0 < l) (hl : |l - 8| ≤ 3 * δ)
+private theorem polar_dist_to_apex_le {l θ δ : ℝ} (hθ : θ ∈ Set.Ioo 0 Real.pi) (hPos19 : 0 < l) (hl : |l - 8| ≤ 3 * δ)
     (hX : |l * Real.cos θ| ≤ 7 * δ) : dist (l • !₂[Real.cos θ, Real.sin θ] : EuclideanPlane) !₂[0, 8] ≤ 17 * δ := by
   have hs := (Real.sin_pos_of_mem_Ioo hθ).le
   have h1 : 1 ≤ |Real.cos θ| + Real.sin θ := by
     have hc := abs_nonneg (Real.cos θ)
     refine (one_le_sq_iff₀ (add_nonneg hc hs)).1 ?_
     nlinarith [Real.cos_sq_add_sin_sq θ, sq_abs (Real.cos θ), mul_nonneg hc hs]
-  have h2 := mul_le_mul_of_nonneg_left h1 hLowerBound.le
-  have h3 := mul_le_mul_of_nonneg_left (Real.sin_le_one θ) hLowerBound.le
+  have h2 := mul_le_mul_of_nonneg_left h1 hPos19.le
+  have h3 := mul_le_mul_of_nonneg_left (Real.sin_le_one θ) hPos19.le
   have h4 : |l * Real.sin θ - 8| ≤ 10 * δ := by
-    rw [abs_mul, abs_of_pos hLowerBound] at hX
+    rw [abs_mul, abs_of_pos hPos19] at hX
     rw [abs_le] at hl ⊢
     constructor <;> linarith [hl.1, hl.2]
   rw [show (l • !₂[Real.cos θ, Real.sin θ] : EuclideanPlane) = !₂[l * Real.cos θ, l * Real.sin θ] by
@@ -66,7 +66,7 @@ private theorem geodesic_dist_le_eight_add {a b q : P} {r δ : ℝ} (hδ : 0 ≤
     (ha : G.d q a ^ 2 ≤ 128) (hb : G.d q b ^ 2 ≤ 128) (hα : 8 - 2 * δ ≤ r * G.d a b)
     (hβ : 8 - 2 * δ ≤ (1 - r) * G.d a b) : G.d q (G.interp a b r) ≤ 8 + 2 * δ := by
   have hr' := Set.Ioo_subset_Icc_self hr
-  have h := G.dist_sq_le_of_segment hr' (G.hSegDist a b r hr').1 (G.hSegDist a b r hr').2 q
+  have h := G.dist_sq_le_of_segment hr' (G.interp_distances a b r hr').1 (G.interp_distances a b r hr').2 q
   rw [G.d_comm _ q, G.d_comm a q, G.d_comm b q] at h
   have h1 := mul_le_mul hα hβ (by linarith) (by linarith)
   have h2 := mul_le_mul_of_nonneg_left ha (sub_pos.2 hr.2).le
@@ -98,16 +98,16 @@ theorem exists_approx_right_triangle (a b q q' : P) {δ : ℝ} (hδ : 0 < δ) (h
   have hInterpEq := G.d_triangle q (G.interp a b r) q'
   rw [G.d_comm (G.interp a b r) q'] at hInterpEq
   have hDistLower : 8 - 3 * δ ≤ G.d q (G.interp a b r) := by linarith [(abs_le.1 hBoundAux).1]
-  have hLowerBound : 0 < G.d q (G.interp a b r) := by linarith
+  have hPos19 : 0 < G.d q (G.interp a b r) := by linarith
   obtain ⟨k, hk⟩ := exists_has_deriv_at_neg_mul_dist G hab hd
   obtain ⟨h1, h2⟩ := geodesic_deriv_endpoint_bounds G a b q hrIoo hk
   have hX : |G.d q (G.interp a b r) * k| ≤ 7 * δ :=
     abs_le.2 ⟨neg_le.1 (cross_term_factor_le_seven_delta hδ.le hδ1 hDistLower hβ' (by linarith)), cross_term_factor_le_seven_delta hδ.le hδ1 hDistLower hα' (by linarith)⟩
   have hAbsKLt : |k| < 1 := by
-    rw [abs_mul, abs_of_pos hLowerBound] at hX
-    exact lt_of_mul_lt_mul_left (by linarith) hLowerBound.le
+    rw [abs_mul, abs_of_pos hPos19] at hX
+    exact lt_of_mul_lt_mul_left (by linarith) hPos19.le
   obtain ⟨θ, hθ, rfl⟩ := exists_cos_eq_of_abs_lt_one hAbsKLt
-  refine ⟨r, hrIoo, θ, hθ, hab, hLowerBound, hk, fun i => ?_⟩
+  refine ⟨r, hrIoo, θ, hθ, hab, hPos19, hk, fun i => ?_⟩
   fin_cases i
   · refine (plane_dist_le_sum_abs_sub ..).trans ?_
     rw [sub_zero, abs_zero, ← abs_neg, show -(-(r * G.d a b) - -8) = r * G.d a b - 8 by ring]
@@ -115,23 +115,23 @@ theorem exists_approx_right_triangle (a b q q' : P) {δ : ℝ} (hδ : 0 < δ) (h
   · refine (plane_dist_le_sum_abs_sub ..).trans ?_
     rw [sub_zero, abs_zero]
     linarith
-  · exact polar_dist_to_apex_le hθ hLowerBound (abs_le.2 ⟨by linarith, by linarith⟩) hX
+  · exact polar_dist_to_apex_le hθ hPos19 (abs_le.2 ⟨by linarith, by linarith⟩) hX
 
-theorem dist_weighted_sums_le {ι : Type} [Fintype ι] {l : ι → ℝ} (hl : ∀ i, 0 ≤ l i) (hLamBound2 : ∑ i, l i = 1) {A B : ι → EuclideanPlane}
+theorem dist_weighted_sums_le {ι : Type} [Fintype ι] {l : ι → ℝ} (hl : ∀ i, 0 ≤ l i) (hOneLe23 : ∑ i, l i = 1) {A B : ι → EuclideanPlane}
     {η : ℝ} (h : ∀ i, dist (A i) (B i) ≤ η) : dist (∑ i, l i • A i) (∑ i, l i • B i) ≤ η := by
   refine (dist_sum_sum_le ..).trans ?_
   calc ∑ i, dist (l i • A i) (l i • B i) ≤ ∑ i, l i * η := sum_le_sum fun i _ => by
         rw [dist_smul₀, Real.norm_of_nonneg (hl i)]
         exact mul_le_mul_of_nonneg_left (h i) (hl i)
-    _ = η := by rw [← sum_mul, hLamBound2, one_mul]
+    _ = η := by rw [← sum_mul, hOneLe23, one_mul]
 
-theorem weighted_sq_dist_difference_le {ι : Type} [Fintype ι] {l : ι → ℝ} (hl : ∀ i, 0 ≤ l i) (hLamBound2 : ∑ i, l i = 1) {A B : ι → EuclideanPlane}
+theorem weighted_sq_dist_difference_le {ι : Type} [Fintype ι] {l : ι → ℝ} (hl : ∀ i, 0 ≤ l i) (hOneLe23 : ∑ i, l i = 1) {A B : ι → EuclideanPlane}
     {η R : ℝ} (h : ∀ i, dist (A i) (B i) ≤ η) {x : ι → ℝ} (hx0 : ∀ i, 0 ≤ x i)
     (hx : ∀ i, x i ≤ dist (∑ j, l j • B j) (B i)) (hR : ∀ i, dist (∑ j, l j • B j) (B i) ≤ R) :
     ∑ i, l i * (x i ^ 2 - dist (∑ j, l j • A j) (A i) ^ 2) ≤ 4 * R * η := by
   have key : ∀ i, x i ^ 2 - dist (∑ j, l j • A j) (A i) ^ 2 ≤ 4 * R * η := fun i => by
     have h1 := dist_triangle4 (∑ j, l j • B j) (∑ j, l j • A j) (A i) (B i)
-    have h2 := dist_weighted_sums_le hl hLamBound2 h
+    have h2 := dist_weighted_sums_le hl hOneLe23 h
     rw [dist_comm] at h2
     have h3 := pow_le_pow_left₀ (hx0 i) (hx i) 2
     have h4 : dist (∑ j, l j • B j) (B i) - dist (∑ j, l j • A j) (A i) ≤ 2 * η := by linarith [h i]
@@ -139,7 +139,7 @@ theorem weighted_sq_dist_difference_le {ι : Type} [Fintype ι] {l : ι → ℝ}
     have hMulLe := mul_le_mul_of_nonneg_right (hR i) (dist_nonneg.trans (h i))
     nlinarith [sq_nonneg (dist (∑ j, l j • B j) (B i) - dist (∑ j, l j • A j) (A i))]
   calc _ ≤ ∑ i, l i * (4 * R * η) := sum_le_sum fun i _ => mul_le_mul_of_nonneg_left (key i) (hl i)
-    _ = _ := by rw [← sum_mul, hLamBound2, one_mul]
+    _ = _ := by rw [← sum_mul, hOneLe23, one_mul]
 
 theorem exists_triangle_weights_of_norm_le_one (p : EuclideanPlane) (hp : ‖p‖ ≤ 1) : ∃ l : Fin 3 → ℝ, (∀ i, 0 ≤ l i) ∧ ∑ i, l i = 1 ∧
     ∑ j, l j • (![!₂[-8, 0], !₂[8, 0], !₂[0, 8]] : Fin 3 → EuclideanPlane) j = p + !₂[0, 3] := by

@@ -91,12 +91,12 @@ lemma pairProduct_eq_sum_localLift (G : GeometricPoint2 T η) (m : (NodeSpace T 
     have e' : ∀ s g n t, u g ((s, false, n), .inl t) = G.boxRowCode2 c (m c) s (g, n) t := fun s g n => congrFun₃ e s (g, n)
     simp only [w, e'] at z H
     obtain ⟨e1, e2⟩ := (key h).1 ⟨fun s p n => funext fun k => z p.1 s p.2 k n, H.1.1, H.1.2, H.2⟩
-    have e3 : ∀ s g n r, u g ((s, false, n), r) = full s (g, n) r := by
+    have hExpEqPow2 : ∀ s g n r, u g ((s, false, n), r) = full s (g, n) r := by
       rintro s g n (t | k)
       exacts [e' s g n t, congrFun₂ (e1 s) (g, n) k]
     refine ⟨funext₂ ?_, h, e2⟩
     rintro g ⟨⟨s, _ | _, n⟩, r⟩
-    exacts [e3 s g n r, (w g s n r).trans (e3 ..)]
+    exacts [hExpEqPow2 s g n r, (w g s n r).trans (hExpEqPow2 ..)]
   · rintro ⟨rfl, h, e2⟩
     obtain ⟨z, H1, H2, hZProp⟩ := (key h).2 ⟨fun _ => rfl, e2⟩
     exact ⟨⟨⟨rfl, h⟩, fun g s n k a => congrFun (z s (g, n) a) k, fun _ _ _ _ => rfl⟩, ⟨H1, H2⟩, hZProp⟩
@@ -137,7 +137,7 @@ theorem pairProduct_reduction_main (hc : BucketColoringClaim) (T N : ℕ) (J Cod
   generalize hy : card CodeBit + T = y at h2 ⊢
   have hyLarge : 10 ^ 8 ≤ y := by omega
   have hyLePow : y ≤ y ^ 8 := Nat.le_self_pow (by omega) _
-  have e3 : T / 2 + 1 ≤ η := ((Nat.pow_lt_pow_iff_right one_lt_two).1 (h1.trans_lt e1)).le
+  have hExpEqPow2 : T / 2 + 1 ≤ η := ((Nat.pow_lt_pow_iff_right one_lt_two).1 (h1.trans_lt e1)).le
   have hEtaLtT : η < T := (Nat.pow_lt_pow_iff_right one_lt_two).1 (by nlinarith [Nat.mul_le_mul_left N (hyLarge.trans hyLePow)])
   have hScaledEtaLeNYEight : 10 ^ 16 * 2 ^ η * y ^ 5 ≤ N * y ^ 8 :=
     calc 10 ^ 16 * 2 ^ η * y ^ 5 ≤ 10 ^ 16 * (2 * N) * y ^ 5 := by gcongr
@@ -147,8 +147,8 @@ theorem pairProduct_reduction_main (hc : BucketColoringClaim) (T N : ℕ) (J Cod
         exact le_trans (by norm_num) (Nat.pow_le_pow_left hyLarge 3)
       _ = _ := by ring
   have H := ((pairProduct_reduction_mono_card (J' := BinaryVector η) (hIndexJ.trans (by simpa using e1.le))).trans
-    (liftReduction_of_coloring hc CodeBit Kv hT e3 hEtaLtT.le (hy ▸ hScaledEtaLeNYEight) h2)).trans
-    (blockProduct_reduction_mono_card (J' := Fin (16 * N)) (RightIndex := Fin T) (by simp; omega) (by simp; omega))
+    (liftReduction_of_coloring hc CodeBit Kv hT hExpEqPow2 hEtaLtT.le (hy ▸ hScaledEtaLeNYEight) h2)).trans
+    (blockProduct_reduction_mono_card (J' := Fin (16 * N)) (BlockIndex2 := Fin T) (by simp; omega) (by simp; omega))
   have t : ∀ a, N * y ^ 8 * T ^ a ≤ N * y ^ (8 + a) := fun a => by
     rw [pow_add, mul_assoc]
     gcongr

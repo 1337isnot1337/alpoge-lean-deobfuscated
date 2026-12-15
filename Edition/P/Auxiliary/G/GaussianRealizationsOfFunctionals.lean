@@ -74,16 +74,16 @@ theorem val_step_embed {x : PartitionPath N} (hx : Q x) (b : ℝ) : FiniteRankMo
 theorem law_singleton_zero {x : PartitionPath N} (hx : Q x) (h0 : x ≠ PartitionPath.topPath) (b : ℝ) : (F x).extendedGroupLaw {b} = 0 := by
   rw [r.law_eq_gaussian hQ h hx, GaussianLimits.gaussian_map_singleton_eq_zero (mt (hQ.plus hx).norm_eq_zero_iff2.1 h0)]
 
-private theorem tower_sub_eq_shiftOverlap {x x' : PartitionPath N} (hx : Q x) (hx' : Q x') {ϑ : ℝ} (hComparisonStep : 0 ≤ ϑ) :
+private theorem tower_sub_eq_shiftOverlap {x x' : PartitionPath N} (hx : Q x) (hx' : Q x') {ϑ : ℝ} (hTheta13 : 0 ≤ ϑ) :
     J (Scheme2.pair2 x x' ϑ) - ϑ = Filtration2.shiftOverlap (F x) (F x') ϑ := by
-  rw [r.tower_value_eq_hinge hQ h hx hx', Filtration2.pairing_eq_of_comparable _ _ _ hComparisonStep, add_sub_cancel_left]
+  rw [r.tower_value_eq_hinge hQ h hx hx', Filtration2.pairing_eq_of_comparable _ _ _ hTheta13, add_sub_cancel_left]
 
 theorem dist_sq_eq_norm_sq_sub_inner {x x' : PartitionPath N} (hx : Q x) (hx' : Q x') :
     IntegrableOn (fun ϑ => (J (Scheme2.pair2 x x' ϑ) - ϑ) + (J (Scheme2.pair2 x' x ϑ) - ϑ)) (Set.Ioi 0) ∧
     dist (F x) (F x') ^ 2 = 2 * ∫ ϑ in Set.Ioi 0, ((J (Scheme2.pair2 x x' ϑ) - ϑ) + (J (Scheme2.pair2 x' x ϑ) - ϑ)) := by
   have e : Set.EqOn (fun ϑ => Filtration2.shiftOverlap (F x) (F x') ϑ + Filtration2.shiftOverlap (F x') (F x) ϑ)
-      (fun ϑ => (J (Scheme2.pair2 x x' ϑ) - ϑ) + (J (Scheme2.pair2 x' x ϑ) - ϑ)) (Set.Ioi 0) := fun ϑ hComparisonStep => by
-    simp only [r.tower_sub_eq_shiftOverlap hQ h hx hx' (le_of_lt hComparisonStep), r.tower_sub_eq_shiftOverlap hQ h hx' hx (le_of_lt hComparisonStep)]
+      (fun ϑ => (J (Scheme2.pair2 x x' ϑ) - ϑ) + (J (Scheme2.pair2 x' x ϑ) - ϑ)) (Set.Ioi 0) := fun ϑ hTheta13 => by
+    simp only [r.tower_sub_eq_shiftOverlap hQ h hx hx' (le_of_lt hTheta13), r.tower_sub_eq_shiftOverlap hQ h hx' hx (le_of_lt hTheta13)]
   refine ⟨((Filtration2.integrableOn_pair _ _).add (Filtration2.integrableOn_pair _ _)).congr_fun e measurableSet_Ioi, ?_⟩
   have pos : ∀ (y y' : M.F) ϑ, 0 ≤ Filtration2.shiftOverlap y y' ϑ := fun _ _ _ => integral_nonneg fun _ => ValuedLattice.rel_nonneg _ _
   rw [← setIntegral_congr_fun measurableSet_Ioi e, Filtration2.dist_eq_sqrt_shiftOverlap,
@@ -127,11 +127,11 @@ theorem tendsto_dim_of_limit {I : Type*} (l : Filter I) (Q' : PartitionPath N �
   rw [r.eval_eq_functional hWitness fun k => le _ (c k).2]
   simpa only [integrated_column_dimension_eq_integral] using lim ⟨v, fun k => (c k).1, β⟩ ⟨fun k => (c k).2, hWitness⟩
 
-private theorem dim_eq_of_functional_eq_aux {kappa : Type} (x x' : kappa → PartitionPath N) (hx : ∀ a, Q (x a)) (hx' : ∀ a, Q (x' a))
-    {a₀ : kappa} (z : x a₀ = PartitionPath.topPath) (z' : ∀ a, x a = PartitionPath.topPath → x' a = PartitionPath.topPath)
-    (e : ∀ {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] (v : Matrix ρ κ ℤ) (a : κ → kappa) (β : κ → ℝ),
+private theorem dim_eq_of_functional_eq_aux {integerShift : Type} (x x' : integerShift → PartitionPath N) (hx : ∀ a, Q (x a)) (hx' : ∀ a, Q (x' a))
+    {a₀ : integerShift} (z : x a₀ = PartitionPath.topPath) (z' : ∀ a, x a = PartitionPath.topPath → x' a = PartitionPath.topPath)
+    (e : ∀ {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] (v : Matrix ρ κ ℤ) (a : κ → integerShift) (β : κ → ℝ),
       HasStandardBasisColumns v → J ⟨v, fun i => x' (a i), β⟩ = J ⟨v, fun i => x (a i), β⟩)
-    {ρ κ : Type} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ ℚ) (a : κ → Option (kappa × ℝ)) :
+    {ρ κ : Type} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ ℚ) (a : κ → Option (integerShift × ℝ)) :
     FiniteRankModel.size2 (M := M) (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => (a i).elim ⊤ (indexedStep fun c => F (x' c))) =
       FiniteRankModel.size2 (M := M) (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => (a i).elim ⊤ (indexedStep fun c => F (x c))) := by
   refine tendsto_const_nhds_iff.1 (GaussianLimits.tendsto_dim_span_of_tendsto (⊤ : Filter Unit) (fun _ => M) (fun _ => r.mass)
@@ -140,11 +140,11 @@ private theorem dim_eq_of_functional_eq_aux {kappa : Type} (x x' : kappa → Par
     (fun c hc => r.law_singleton_zero hQ h (hx c) hc) (fun w c β hw => ?_) v a)
   rw [r.eval_eq_functional hw fun k => hx (c k), r.eval_eq_functional hw fun k => hx' (c k), e w c β hw]
   exact tendsto_const_nhds
-theorem dim_eq_of_functional_eq {kappa : Type} (x x' : kappa → PartitionPath N) (hx : ∀ a, Q (x a)) (hx' : ∀ a, Q (x' a))
+theorem dim_eq_of_functional_eq {integerShift : Type} (x x' : integerShift → PartitionPath N) (hx : ∀ a, Q (x a)) (hx' : ∀ a, Q (x' a))
     (z : ∃ a, x a = PartitionPath.topPath ∧ x' a = PartitionPath.topPath) (z' : ∀ a, x a = PartitionPath.topPath ↔ x' a = PartitionPath.topPath)
-    (e : ∀ {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] (v : Matrix ρ κ ℤ) (a : κ → kappa) (β : κ → ℝ),
+    (e : ∀ {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] (v : Matrix ρ κ ℤ) (a : κ → integerShift) (β : κ → ℝ),
       HasStandardBasisColumns v → J ⟨v, fun i => x' (a i), β⟩ = J ⟨v, fun i => x (a i), β⟩)
-    {ρ κ : Type} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ ℚ) (a : κ → kappa) (b : κ → ℝ) :
+    {ρ κ : Type} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ ℚ) (a : κ → integerShift) (b : κ → ℝ) :
     FiniteRankModel.size2 (M := M) (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => (F (x' (a i))).step (b i)) =
       FiniteRankModel.size2 (M := M) (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => (F (x (a i))).step (b i)) :=
   r.dim_eq_of_functional_eq_aux hQ h x x' hx hx' z.choose_spec.1 (fun c => (z' c).1) e v fun i => some (a i, b i)

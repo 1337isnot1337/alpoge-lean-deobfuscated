@@ -99,21 +99,21 @@ private theorem exists_approx_interpolation {O : Option GrowthClass} (hF : F.sat
 theorem exists_interpolation_extension (O : Option GrowthClass) (hF : F.satisfiesOpt O) :
     ∃ G : TensorValuation (P ⊕ P × P × ℝ), G.satisfiesOpt O ∧ G.comap2 Sum.inl = F ∧ ∀ p q, ∀ r ∈ Set.Icc (0 : ℝ) 1,
       G.d (.inl p) (.inr (p, q, r)) = r * F.d p q ∧ G.d (.inr (p, q, r)) (.inl q) = (1 - r) * F.d p q := by
-  choose G hG fiberSumTensor hBounded3 log_house_one_div_le using fun n : ℕ => F.exists_approx_interpolation hF n.succ_pos
-  obtain ⟨H, hH, hCongr3⟩ := exists_ultralimit (hyperfilter ℕ) G fun a b => ⟨_, .of_forall fun n => hBounded3 n a b⟩
-  have hComap : H.comap2 Sum.inl = F := by
+  choose G hG fiberSumTensor hPairBound6 log_house_one_div_le using fun n : ℕ => F.exists_approx_interpolation hF n.succ_pos
+  obtain ⟨H, hH, hMod3⟩ := exists_ultralimit (hyperfilter ℕ) G fun a b => ⟨_, .of_forall fun n => hPairBound6 n a b⟩
+  have hInlEq : H.comap2 Sum.inl = F := by
     ext x
     refine tendsto_nhds_unique (hH { x with y := Sum.inl ∘ x.y }) (tendsto_const_nhds.congr fun n => ?_)
     rw [← fiberSumTensor n]
     rfl
-  refine ⟨H, fun O' h => hCongr3 O' (.of_forall fun n => hG n O' h), hComap, fun p q r hr => ?_⟩
-  have hSumLe : Tendsto (fun n : ℕ => (r + 1 / (n.succ : ℝ)) * F.d p q) (hyperfilter ℕ) (𝓝 ((r + 0) * F.d p q)) := by
+  refine ⟨H, fun O' h => hMod3 O' (.of_forall fun n => hG n O' h), hInlEq, fun p q r hr => ?_⟩
+  have hTendsto : Tendsto (fun n : ℕ => (r + 1 / (n.succ : ℝ)) * F.d p q) (hyperfilter ℕ) (𝓝 ((r + 0) * F.d p q)) := by
     refine ((tendsto_const_nhds.add ?_).mul_const _).mono_left Nat.hyperfilter_le_atTop
     simpa using tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)
-  have h₁ := le_of_tendsto_of_tendsto' (tendsto_d hH _ _) hSumLe fun n => (log_house_one_div_le n p q r hr).1
+  have h₁ := le_of_tendsto_of_tendsto' (tendsto_d hH _ _) hTendsto fun n => (log_house_one_div_le n p q r hr).1
   have h₂ := le_of_tendsto' (tendsto_d hH _ _) fun n => (log_house_one_div_le n p q r hr).2
-  have degree_blockSum_ge := H.d_triangle (.inl p) (.inr (p, q, r)) (.inl q)
-  rw [← H.comap_d, hComap] at degree_blockSum_ge
+  have hTriangle := H.d_triangle (.inl p) (.inr (p, q, r)) (.inl q)
+  rw [← H.comap_d, hInlEq] at hTriangle
   constructor <;> linarith
 
 private inductive InterpTree (P : Type) : Type
@@ -162,20 +162,20 @@ theorem exists_geodesic_embedding (O : Option GrowthClass) (hF : F.satisfiesOpt 
     ∃ (Q : Type) (G : GeodesicValuation Q) (i : P → Q), G.toTensorValuation.comap2 i = F ∧ G.toTensorValuation.satisfiesOpt O := by
   choose next hAgree log_house_one_div_le using exists_extension_interpolating_next_depth (P := P) (O := O)
   let S : ℕ → {H : TensorValuation (InterpTree P) // H.satisfiesOpt O} := Nat.rec ⟨F.comap2 InterpTree.leftLeaf, hF.comap2 _⟩ next
-  have bounded_images_form_sublattice : ∀ n m, n ≤ m → AgreeThroughDepth n (S m).1 (S n).1 := fun n m h x hx => by
+  have hMono : ∀ n m, n ≤ m → AgreeThroughDepth n (S m).1 (S n).1 := fun n m h x hx => by
     induction m, h using Nat.le_induction with
     | base => rfl
     | succ m h ih => exact (hAgree m (S m) x fun v => (hx v).trans h).trans ih
-  obtain ⟨G, hVal2, hCongr3⟩ := exists_limit_of_tendsto (l := atTop) (fun n => (S n).1)
+  obtain ⟨G, hGProp, hMod3⟩ := exists_limit_of_tendsto (l := atTop) (fun n => (S n).1)
     (fun x => (S (univ.sup fun v => (x.y v).depth)).1.val x) fun x => tendsto_const_nhds.congr' <|
       (eventually_ge_atTop _).mono fun m hm =>
-        (bounded_images_form_sublattice _ m hm x fun v => le_sup (f := fun v => (x.y v).depth) (mem_univ v)).symm
+        (hMono _ m hm x fun v => le_sup (f := fun v => (x.y v).depth) (mem_univ v)).symm
   have hG : ∀ n, AgreeThroughDepth n G (S n).1 := fun n x hx => by
-    rw [hVal2]
-    exact (bounded_images_form_sublattice _ n (Finset.sup_le fun v _ => hx v) x fun v =>
+    rw [hGProp]
+    exact (hMono _ n (Finset.sup_le fun v _ => hx v) x fun v =>
       le_sup (f := fun v => (x.y v).depth) (mem_univ v)).symm
   refine ⟨InterpTree P, ⟨G, InterpTree.interp, fun a b r hr => ?_⟩, InterpTree.of, ?_,
-    fun O' h => hCongr3 O' (.of_forall fun n => (S n).2 O' h)⟩
+    fun O' h => hMod3 O' (.of_forall fun n => (S n).2 O' h)⟩
   · have ha := le_max_left a.depth b.depth
     have hb := le_max_right a.depth b.depth
     rw [(hG _).d_eq2 ha hb, (hG _).d_eq2 (b := .interp a b r) (Nat.le_succ_of_le ha) le_rfl,

@@ -78,8 +78,8 @@ theorem norm_from_zero_sq_bound (c : ℝ≥0) : norm2 (fibreInterp p Finset.univ
     (fun L hL => degree_smul2 (D := D) c one hL ▸ hNondegSmul (hG.prepend_and_up_controlled_approx h hL).1)
     (fun L hL => zero L hL ▸ hNondegSmul (hG.prepend_and_up_controlled_approx h hL).2)
     nondegenerate_basis_pair Finset.univ OnePoint.infty).1
-  rwa [energy_eq_norm_sq_scaled_profile, (exists_projective_norm_integrand _).choose_spec.2.2 _ _ _ _ (linear_independent_basis_pair zero_ne_one) _ (one.smul c), D.mEq,
-    D.measure_eq_canonical (by linarith [h.hLarge])]
+  rwa [energy_eq_norm_sq_scaled_profile, (exists_projective_norm_integrand _).choose_spec.2.2 _ _ _ _ (linear_independent_basis_pair zero_ne_one) _ (one.smul c), D.sizeEq,
+    D.measure_eq_canonical (by linarith [h.hScaledBound8])]
 
 theorem single_weight_conditions (g : LinearGroup p j) (i : ℕ) (c : ℝ≥0) : EventuallyMatchesGrowth G g (Finsupp.single i c) (c • prependDigit G (evenLinearForm (survives g i))) ∧
     EventuallyMatchesGrowth G g (Finsupp.single i c) (c • G.up (j + 1) (evenLinearForm (survives g i))) := by
@@ -163,9 +163,9 @@ theorem energy_le_reference_energy (c : ℝ≥0) : O.Z.lineNormSq c ≤ (D.B eve
   linarith [O.shiftCorrection_norm_sq_lower h hG c Finset.univ OnePoint.infty]
 
 theorem extendedGroupLaw : O.Z.m = logMeasure p := by
-  rw [← D.measure_eq_canonical (by linarith [h.hLarge]), ← D.mEq evenEmbedding]
+  rw [← D.measure_eq_canonical (by linarith [h.hScaledBound8]), ← D.sizeEq evenEmbedding]
   refine O.Z.measure_eq_of_lineNormSq_le _ ?_ (O.energy_le_reference_energy h hG)
-  rw [← measureReal_eq_measureReal_iff, O.measure_univ_eq_log h hG, D.mEq, D.measure_finite_support_mass.2.2]
+  rw [← measureReal_eq_measureReal_iff, O.measure_univ_eq_log h hG, D.sizeEq, D.measure_finite_support_mass.2.2]
 end GrowthActionCompatibility
 
 end AuxiliaryTheory.PrimeCoordinates

@@ -81,8 +81,8 @@ theorem eval_bounds_and_dist_le (inf : ∀ S S', O ≤ S' → f (S ⊓ S') = f S
   induction x with
   | atom a => exact ⟨hx.1, hx.2.trans_eq (by simp only [atomCount]; push_cast; ring)⟩
   | sup x y ih ih' =>
-    obtain ⟨hMax2, hxBound3⟩ := ih hx.1
-    obtain ⟨my, hyBound2⟩ := ih' hx.2
+    obtain ⟨hMax2, hDegX3⟩ := ih hx.1
+    obtain ⟨my, hDegY4⟩ := ih' hx.2
     refine ⟨⟨hMax2.1.trans le_sup_left, sup_le hMax2.2 my.2⟩, ?_⟩
     have h₁ := dist_map_sup_le_four_mul inf len hMax2 my
     have h₂ := dist_sup_le_add2 (f (x.eval s)) (x.eval b) (f (y.eval s)) (y.eval b)
@@ -91,8 +91,8 @@ theorem eval_bounds_and_dist_le (inf : ∀ S S', O ≤ S' → f (S ⊓ S') = f S
     push_cast
     linarith
   | inf x y ih ih' =>
-    obtain ⟨hMax2, hxBound3⟩ := ih hx.1
-    obtain ⟨my, hyBound2⟩ := ih' hx.2
+    obtain ⟨hMax2, hDegX3⟩ := ih hx.1
+    obtain ⟨my, hDegY4⟩ := ih' hx.2
     refine ⟨⟨le_inf hMax2.1 my.1, inf_le_left.trans hMax2.2⟩, ?_⟩
     have h₂ := dist_inf_le_add2 (f (x.eval s)) (x.eval b) (f (y.eval s)) (y.eval b)
     simp only [LatticeExpression.eval, atomCount, inf _ _ my.1]
@@ -107,8 +107,8 @@ theorem abs_rel_eval_sub_le (inf : ∀ S S', O ≤ S' → f (S ⊓ S') = f S ⊓
   have he : 0 ≤ e := by
     obtain ⟨a, -, ha⟩ := exists_of_everyAtom hx
     exact (ValuedLattice.valDist_nonneg ..).trans ha
-  obtain ⟨hMax2, hxBound3⟩ := eval_bounds_and_dist_le inf len hx
-  obtain ⟨my, hyBound2⟩ := eval_bounds_and_dist_le inf len hy
+  obtain ⟨hMax2, hDegX3⟩ := eval_bounds_and_dist_le inf len hx
+  obtain ⟨my, hDegY4⟩ := eval_bounds_and_dist_le inf len hy
   have e₁ := abs_le.1 (len _ hMax2.1 hMax2.2)
   have e₂ := abs_le.1 (len _ (le_inf hMax2.1 my.1) (inf_le_left.trans hMax2.2))
   have e₃ := abs_le.1 (abs_rel_sub_rel_le_dist_add (f (x.eval s)) (x.eval b) (f (y.eval s)) (y.eval b))

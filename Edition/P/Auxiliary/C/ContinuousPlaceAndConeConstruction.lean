@@ -30,12 +30,12 @@ def PlaceEmbedding.stageFactor {M : FiniteRankModel.{0} ℚ} {T : Closed2} (b : 
   mass_eq_one := hm
   transferMap := b.transferMap
   pure S := (b.pure S).1
-  growthRateEq S := (b.pure S).2
+  valFrobenius S := (b.pure S).2
   B := Set.univ
   closed_convex_nonempty := ⟨isClosed_univ, fun _ _ _ _ _ _ => trivial, ⟨ImportedChain.o, trivial⟩⟩
   lubMap := (b.exists_continuous_lub_map hm).choose
   lifted_point_mem_C _ := trivial
-  continuousLubMap := (b.exists_continuous_lub_map hm).choose_spec.1
+  lubContinuous := (b.exists_continuous_lub_map hm).choose_spec.1
   lubMapSpec := (b.exists_continuous_lub_map hm).choose_spec.2
 
 theorem Full2.nonempty_cone_input (Z : Full2) : Nonempty ArithmeticModel := by
@@ -57,14 +57,14 @@ theorem Full2.nonempty_cone_input (Z : Full2) : Nonempty ArithmeticModel := by
     map_frobenius_lift2 := fun ℓ => (D ℓ).placeEmbedding.map
     localAction := fun ℓ => (D ℓ).act
     actionCompat := fun ℓ g _ _ S => (D ℓ).act_frobeniusLift_comm ℓ.2 g S
-    baseData := Z.exists_transport_entropy_bound D
+    matrixCondition := Z.exists_transport_entropy_bound D
     res := fun P => (r P).res
     red := fun P => (r P).red
     dim_red := fun P => (r P).dim_red
     redStep := fun P => (r P).redStep
     map_renaming_eq_action := fun P => (r P).map_renaming_eq_action
-    composed_sum := fun P => (r P).composed_sum
-    composed_map_le := fun P => (r P).composed_map_le }⟩
+    red_add := fun P => (r P).red_add
+    red_shift_bounds := fun P => (r P).red_shift_bounds }⟩
 
 theorem cone_input_of_imported_model (m : ImportedModel) : Nonempty ArithmeticModel :=
   let ⟨m'⟩ := m.toPointModel2.nonempty_pairIndex_of_binary

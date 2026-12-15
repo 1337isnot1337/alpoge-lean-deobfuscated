@@ -12,7 +12,7 @@ namespace ArithBounds.InfiniteDepthScaling
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 
-section Estimates8
+section FiniteIndices2
 variable {B σ : Type} [Fintype B] [DecidableEq σ]
 
 private theorem multiShear_of_eq_zero (top bot : B → σ) {c : B → ℤ}
@@ -45,7 +45,7 @@ private theorem multiShear_insert_eq_rowComb [DecidableEq B] {top bot : B → σ
     · simp [hβ, show β ≠ b by rintro rfl; exact hα hβ.symm]
     · simp [hβ]
 
-end Estimates8
+end FiniteIndices2
 
 namespace ScaleParameters
 variable {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} {K : ScaleParameters d n}
@@ -53,19 +53,19 @@ variable {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} {K : ScaleParamete
 theorem NumericalBounds3.exists_renaming_approx_multiShear (h : K.NumericalBounds3) {σ : Type} [Fintype σ] [DecidableEq σ]
     {B : Type} [Fintype B] {top bot : B → σ} (c : B → ℤ) {Z : σ → IntRandomVariable} {z : σ → ℝ}
     (hs : separatedShearIndices top bot) (hB : Fintype.card B ≤ K.Q) (hDataZ : ApproxProductUniform Z z 0)
-    (hc : ∀ β, |(c β : ℝ)| * Real.exp (z (bot β) + K.xScale) ≤ Real.exp (z (top β))) :
+    (hc : ∀ β, |(c β : ℝ)| * Real.exp (z (bot β) + K.scaleSq) ≤ Real.exp (z (top β))) :
     ∃ g : finiteRenamingGroup, FamilyDisagreementBound (renameFamily g Z) (transformFrame (coordinateShear top bot c) Z) (K.π / 4) := by
   classical
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -,
-    -, -, -, -, -, -, -, -, -, -, -, -, -, -, hCore3, hMove⟩ := coupling_laws_hold
-  set ε := 2 * Real.exp (-K.xScale)
+    -, -, -, -, -, -, -, -, -, -, -, -, -, -, hStepBound10, hExistsApprox⟩ := coupling_laws_hold
+  set ε := 2 * Real.exp (-K.scaleSq)
   have hε : ∀ β, 2 * |(c β : ℝ)| * Real.exp (z (bot β) - z (top β)) ≤ ε := fun β => by
-    rw [show z (bot β) - z (top β) = z (bot β) + K.xScale + (-K.xScale - z (top β)) by ring,
+    rw [show z (bot β) - z (top β) = z (bot β) + K.scaleSq + (-K.scaleSq - z (top β)) by ring,
       Real.exp_add]
-    calc 2 * |(c β : ℝ)| * (Real.exp (z (bot β) + K.xScale) * Real.exp (-K.xScale - z (top β)))
-        = 2 * (|(c β : ℝ)| * Real.exp (z (bot β) + K.xScale)) *
-            Real.exp (-K.xScale - z (top β)) := by ring
-      _ ≤ 2 * Real.exp (z (top β)) * Real.exp (-K.xScale - z (top β)) := by gcongr; exact hc β
+    calc 2 * |(c β : ℝ)| * (Real.exp (z (bot β) + K.scaleSq) * Real.exp (-K.scaleSq - z (top β)))
+        = 2 * (|(c β : ℝ)| * Real.exp (z (bot β) + K.scaleSq)) *
+            Real.exp (-K.scaleSq - z (top β)) := by ring
+      _ ≤ 2 * Real.exp (z (top β)) * Real.exp (-K.scaleSq - z (top β)) := by gcongr; exact hc β
       _ = ε := by rw [mul_assoc, ← Real.exp_add]; congr 2; ring
   have key : ∀ s : Finset B,
       ApproxProductUniform (transformFrame (coordinateShear top bot fun β => if β ∈ s then c β else 0) Z) z
@@ -75,14 +75,14 @@ theorem NumericalBounds3.exists_renaming_approx_multiShear (h : K.NumericalBound
     | empty => simpa [multiShear_of_eq_zero] using hDataZ
     | insert b s hb ih =>
       rw [multiShear_insert_eq_rowComb hs c Z hb, Finset.card_insert_of_notMem hb]
-      have h := hCore3 _ z _ ih (top b) (bot b) (hs.2 b b) (c b)
+      have h := hStepBound10 _ z _ ih (top b) (bot b) (hs.2 b b) (c b)
       exact ⟨h.1, h.2.trans (by push_cast; linarith [hε b])⟩
-  obtain ⟨g, hg⟩ := hMove Z _ z 0 _ hDataZ (by simpa using key Finset.univ)
+  obtain ⟨g, hg⟩ := hExistsApprox Z _ z 0 _ hDataZ (by simpa using key Finset.univ)
   refine ⟨g, hg.trans ?_⟩
   have hQ : 100 * (K.Q : ℝ) ^ 1 ≤ (K.Q : ℝ) ^ 60 := h.hundred_mul_q_pow_le_real (by norm_num)
   have hcard : (Fintype.card B : ℝ) ≤ K.Q := by exact_mod_cast hB
-  have he : 0 < Real.exp (-K.xScale) := Real.exp_pos _
-  nlinarith [h.hProb2.2.1, mul_le_mul_of_nonneg_right hcard he.le,
+  have he : 0 < Real.exp (-K.scaleSq) := Real.exp_pos _
+  nlinarith [h.pi_lower_bounds.2.1, mul_le_mul_of_nonneg_right hcard he.le,
     mul_le_mul_of_nonneg_right hQ he.le]
 
 theorem approxFiltration_multiShear_iff {σ : Type} [Fintype σ] [DecidableEq σ] {B : Type}
@@ -92,7 +92,7 @@ theorem approxFiltration_multiShear_iff {σ : Type} [Fintype σ] [DecidableEq σ
       ∀ l, level2 (fun j => a (top β, j)) l ≤ level2 (fun j => a (bot β, j)) l) :
     K.representsWeights (transformFrame (coordinateShear top bot c) Z) a y e i m ↔ K.representsWeights Z a y e i m := by
   classical
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hCore3, -⟩ :=
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hStepBound10, -⟩ :=
     TowerApproximation2.general_approximation_statements
   refine and_congr_right' ?_
   have key : ∀ s : Finset B, TowerApproximation2.towerApproximation K.level
@@ -105,7 +105,7 @@ theorem approxFiltration_multiShear_iff {σ : Type} [Fintype σ] [DecidableEq σ
       rw [multiShear_insert_eq_rowComb hs c Z hb, ← ih]
       rcases hc b with h0 | hl
       · simp [h0, updateLinearCombination]
-      · have h := hCore3 K.level
+      · have h := hStepBound10 K.level
           (transformFrame (coordinateShear top bot fun β => if β ∈ s then c β else 0) Z) a y e (i * K.π)
           (m * K.μ) (top b) (bot b) 1 (c b) 0 (hs.2 b b) one_ne_zero (by simp) hl
         simp only [mul_zero, add_zero] at h

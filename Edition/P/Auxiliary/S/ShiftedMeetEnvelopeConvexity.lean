@@ -59,7 +59,7 @@ private theorem exists_isLUB4 : ∃ M : ImportedChain L, IsLUB (range fun s => (
 
 private theorem dist_sq_envelope_le {M : ImportedChain L} (hM : IsLUB (range fun s => (term F G τ s).pt) M.pt) (H : ImportedChain L) :
     dist H M ^ 2 ≤ (1 - τ) * dist H F ^ 2 + τ * dist H G ^ 2 - τ * (1 - τ) * dist F G ^ 2 := by
-  have hundred_le_lam : Tendsto (fun n : ℕ => (n:ℝ) + 1) atTop atTop := tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds
+  have hCastSuccTendsto : Tendsto (fun n : ℕ => (n:ℝ) + 1) atTop atTop := tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds
   have small : Tendsto (fun n : ℕ => 1 / ((n:ℝ) + 1)) atTop (𝓝 0) := tendsto_one_div_add_atTop_nhds_zero_nat
   choose a δ k pos clippedFloor start stop sum using fun n : ℕ =>
     exists_step_approx (continuous_dist_sq_term F G H τ) (continuous_distancePotential F G H τ)
@@ -69,12 +69,12 @@ private theorem dist_sq_envelope_le {M : ImportedChain L} (hM : IsLUB (range fun
     rintro _ ⟨t, rfl⟩
     refine squeeze_zero' (Eventually.of_forall fun _ => rel_nonneg ..) ?_
       (by simpa only [zero_mul] using small.mul_const (rank L))
-    filter_upwards [hundred_le_lam.eventually_ge_atTop (|t| + 1), small.eventually_le_const one_pos] with n eventually_low_gap_top one
+    filter_upwards [hCastSuccTendsto.eventually_ge_atTop (|t| + 1), small.eventually_le_const one_pos] with n eventually_low_gap_top one
     obtain ⟨j, hj, controlled_approx_of_same_point⟩ := exists_grid_point_dist_le (a := a n) (t := t) (k := k n) (pos n)
       (by linarith [start n, neg_abs_le t]) (by linarith [stop n, le_abs_self t])
     refine (rel_anti_right _ (term_le_bounded_step F G τ _ _ hj)).trans ((rel_term_le F G hτ ..).trans ?_)
     exact mul_le_mul_of_nonneg_right (controlled_approx_of_same_point.trans (clippedFloor n)) rank_nonneg2
-  have bound := ((tendsto_bound F G H τ).comp hundred_le_lam).add small
+  have bound := ((tendsto_bound F G H τ).comp hCastSuccTendsto).add small
   refine le_of_forall_pos_le_add fun ε hε => dist_sq_le_of_tendsto_pt lim H ?_
   filter_upwards [bound.eventually_le_const (add_lt_add_right hε _)] with n hn
   exact (dist_sq_bounded_step_le F G H hτ _ (pos n).le _).trans ((sum n).trans hn)

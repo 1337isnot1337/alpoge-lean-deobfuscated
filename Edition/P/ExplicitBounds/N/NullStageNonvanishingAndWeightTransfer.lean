@@ -40,12 +40,12 @@ theorem exists_nonvanishing_stage_of_null (p : ℕ) [Fact p.Prime] (r : Coordina
   | j + 1, F, hF, hNonzero => by
     rw [null_succ_eq_sup_stage2] at hF
     obtain ⟨a, ha, b, hb, rfl⟩ := Submodule.mem_sup.1 hF
-    by_cases hNonneg6 : ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n) w b = 0
+    by_cases hEvalBZero : ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n) w b = 0
     · have ha0 : ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n) w a ≠ 0 := by
-        intro h; exact hNonzero (by rw [map_add, h, hNonneg6, add_zero])
+        intro h; exact hNonzero (by rw [map_add, h, hEvalBZero, add_zero])
       obtain ⟨i, hi, G, hG, hGSpec⟩ := exists_nonvanishing_stage_of_null p r τ γ U w j a ha ha0
       exact ⟨i, Nat.lt_succ_of_lt hi, G, hG, hGSpec⟩
-    · exact ⟨j, Nat.lt_succ_self j, b, hb, hNonneg6⟩
+    · exact ⟨j, Nat.lt_succ_self j, b, hb, hEvalBZero⟩
 
 theorem eval_rename_of_modEq (p : ℕ) [Fact p.Prime] (y : PrimeDefectBounds.PrimeDefects ι κ φ s → ℤ) (z : ι → ℤ)
     (h : ∀ m, y (.inl m) ≡ z m [ZMOD (p : ℤ) ^ n]) (F : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => n) :

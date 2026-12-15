@@ -15,7 +15,7 @@ theorem gen [FiniteDimensional ℂ E] (d : DiscreteTopology Λ) : ∃ (k : ℕ) 
   have : DiscreteTopology Λ.toIntSubmodule := d
   obtain ⟨k, v, h⟩ := Submodule.fg_iff_exists_fin_generating_family.1 (Module.Finite.iff_fg.1 (inferInstance : Module.Finite ℤ Λ.toIntSubmodule))
   exact ⟨k, v, fun l => (SetLike.ext_iff.1 h l).symm.trans (Submodule.mem_span_range_iff_exists_fun ℤ)⟩
-theorem outputMatrix [FiniteDimensional ℂ E] (d : DiscreteTopology Λ) (h : ∀ x ∈ Λ, ∃ l ∈ Λ, x - 2 • l ∈ U) : ∀ x ∈ Λ, x ∈ U := fun x m => by
+theorem lattice_subset_of_surjective_doubling_mod [FiniteDimensional ℂ E] (d : DiscreteTopology Λ) (h : ∀ x ∈ Λ, ∃ l ∈ Λ, x - 2 • l ∈ U) : ∀ x ∈ Λ, x ∈ U := fun x m => by
   have : DiscreteTopology Λ.toIntSubmodule := d
   obtain ⟨r, r1, r2⟩ := Submodule.exists_sub_one_mem_and_smul_eq_zero_of_fg_of_le_smul (Ideal.span {(2 : ℤ)}) (Λ.toIntSubmodule.map (U.mkQ.restrictScalars ℤ))
     ((Module.Finite.iff_fg.1 inferInstance).map _) (by
@@ -27,7 +27,7 @@ theorem outputMatrix [FiniteDimensional ℂ E] (d : DiscreteTopology Λ) (h : �
   have := r2 _ ⟨x, m, rfl⟩
   rw [← Int.cast_smul_eq_zsmul ℂ, smul_eq_zero_iff_right hrZeroCond] at this
   exact (Submodule.Quotient.mk_eq_zero U).1 this
-theorem weightLevelSet [FiniteDimensional ℂ E] (d : DiscreteTopology Λ) {n : ℕ} (n0 : n ≠ 0) : ∃ (T : Type) (_ : Fintype T) (t : T → E), (∀ i, n • t i ∈ Λ) ∧
+theorem exists_finite_torsion_cover_mod_lattice [FiniteDimensional ℂ E] (d : DiscreteTopology Λ) {n : ℕ} (n0 : n ≠ 0) : ∃ (T : Type) (_ : Fintype T) (t : T → E), (∀ i, n • t i ∈ Λ) ∧
     ∀ z, ∀ l ∈ Λ, n • z - l ∈ U → ∃ i, ∃ w : U, z - (t i + w) ∈ Λ := by
   obtain ⟨k, v, h⟩ := gen d
   have c : (n : ℂ) ≠ 0 := Nat.cast_ne_zero.2 n0
@@ -53,17 +53,17 @@ theorem hCompact2 [FiniteDimensional ℂ E] (h : ∀ z ∈ U, z ∈ Submodule.sp
 variable {K ι : Type} [Field K]
 theorem exists_polynomial_scaled_reindex {σ : Type} (π : σ → ι) (c : K) (m : MvPolynomial σ K) : ∃ q : MvPolynomial ι K, ∀ P : ι → K, eval P q = eval₂ (RingHom.id K) (fun x => c * P (π x)) m :=
   ⟨eval₂Hom C (fun x => C c * X (π x)) m, fun P => RingHom.congr_fun (f := (eval P).comp _) (g := eval₂Hom _ _) (ringHom_ext (by simp) (by simp)) m⟩
-theorem generated_app (α : ι →₀ ℕ) {d : ℕ} (h : α.degree = d) : ∃ w : Fin d → ι, ∀ x : ι → K, ∏ s, x (w s) = ∏ i ∈ α.support, x i ^ α i := by
+theorem exists_word_prod_eq_prod_pow (α : ι →₀ ℕ) {d : ℕ} (h : α.degree = d) : ∃ w : Fin d → ι, ∀ x : ι → K, ∏ s, x (w s) = ∏ i ∈ α.support, x i ^ α i := by
   obtain rfl : α.toMultiset.toList.length = d := by rw [Multiset.length_toList, Finsupp.card_toMultiset]; exact h
   refine ⟨fun s => α.toMultiset.toList[s.1], fun x => ?_⟩
   rw [Fin.prod_univ_fun_getElem, Multiset.prod_map_toList, Finsupp.toMultiset_map, Finsupp.prod_toMultiset, Finsupp.prod_mapDomain_index pow_zero pow_add]
   rfl
-theorem tripleForm [Fintype ι] [Infinite K] (P : MvPolynomial ι K) {b : ι → K} (h : eval b P ≠ 0) : ∃ (d : ℕ) (φ : (Fin d → ι) → K), ∑ w, φ w * ∏ s, b (w s) ≠ 0 ∧
+theorem exists_separating_homogeneous_form [Fintype ι] [Infinite K] (P : MvPolynomial ι K) {b : ι → K} (h : eval b P ≠ 0) : ∃ (d : ℕ) (φ : (Fin d → ι) → K), ∑ w, φ w * ∏ s, b (w s) ≠ 0 ∧
     ∀ a : ι → K, (∀ t : K, eval (t • a) P = 0) → ∑ w, φ w * ∏ s, a (w s) = 0 := by
   classical
   rw [eval_eq, ← Finset.sum_fiberwise_of_maps_to (g := Finsupp.degree) fun α m => Finset.mem_image_of_mem _ m] at h
   obtain ⟨d, -, h⟩ := Finset.exists_ne_zero_of_sum_ne_zero h
-  choose w hw using fun α : P.support.filter (Finsupp.degree · = d) => generated_app (K := K) α.1 (Finset.mem_filter.1 α.2).2
+  choose w hw using fun α : P.support.filter (Finsupp.degree · = d) => exists_word_prod_eq_prod_pow (K := K) α.1 (Finset.mem_filter.1 α.2).2
   have e : ∀ x : ι → K, ∑ u, (∑ α, if w α = u then P.coeff α.1 else 0) * ∏ s, x (u s) = ∑ α ∈ P.support.filter (Finsupp.degree · = d), P.coeff α * ∏ i ∈ α.support, x i ^ α i := fun x => by
     simp only [Finset.sum_mul, ite_mul, zero_mul]
     rw [Finset.sum_comm, ← Finset.sum_coe_sort (Finset.filter _ _)]

@@ -186,7 +186,7 @@ private theorem pairing_smul_smul (g : finiteRenamingGroup) (y : A.M.F) (p : Wei
 end WeightedProductSpace
 
 def scaledGermValuation (m : ℕ) : admissibleDefect A :=
-  { P := WeightedProductSpace A m, o := .base_proof, fixedOrigin := WeightedProductSpace.smul_base, ν := WeightedProductSpace.nu2, b := WeightedProductSpace.b }
+  { P := WeightedProductSpace A m, o := .base_proof, fixesBase := WeightedProductSpace.smul_base, ν := WeightedProductSpace.nu2, b := WeightedProductSpace.b }
 
 theorem productData_valid {m : ℕ} (hm : 2 ≤ m) : (scaledGermValuation A m).BoxEstimates where
   actOn := WeightedProductSpace.nu_smul

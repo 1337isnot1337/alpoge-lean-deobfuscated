@@ -161,12 +161,12 @@ theorem grid_box_weighted_degree_le (hδ : 0 < δ) (hR : δ ≤ R) (compatibilit
       δ * ∑ i ∈ Finset.Ioc (-(2 * ⌊R / δ⌋₊ : ℤ)) (2 * ⌊R / δ⌋₊), χ ((y ⊞₂ z).step (i * δ)) := by
   obtain ⟨hY, hy'⟩ := hy.sample_bounds_and_top hδ le_rfl
   obtain ⟨hDataZ, hz'⟩ := hz.sample_bounds_and_top hδ le_rfl
-  obtain ⟨q, hq, hCount⟩ := exists_dyadic_cover_log_bound ((one_le_div hδ).2 hR)
-  have hConv := weighted_convolution_lower_bound d hY hDataZ hq (hy'.trans hz'.symm) (fun _ => ⟨compatibility_of_successive_data.2 _, hFixedPair.2 _⟩) χ h₀ hw hχ
-  have hProductBound3 : δ * (2 ^ q * (q + 1) * e) ≤ 24 * R * Real.log (2 * R / δ) * e := by
+  obtain ⟨q, hq, hqBound⟩ := exists_dyadic_cover_log_bound ((one_le_div hδ).2 hR)
+  have hChi := weighted_convolution_lower_bound d hY hDataZ hq (hy'.trans hz'.symm) (fun _ => ⟨compatibility_of_successive_data.2 _, hFixedPair.2 _⟩) χ h₀ hw hχ
+  have hDeltaLogBound : δ * (2 ^ q * (q + 1) * e) ≤ 24 * R * Real.log (2 * R / δ) * e := by
     calc δ * (2 ^ q * (q + 1) * e) ≤ δ * (24 * (R / δ) * Real.log (2 * (R / δ)) * e) := by gcongr
       _ = _ := by rw [mul_div_assoc 2]; field_simp
-  have := mul_le_mul_of_nonneg_left hConv hδ.le
+  have := mul_le_mul_of_nonneg_left hChi hδ.le
   simp only [(d.hasSum_weighted_map_vector hδ compatibility_of_successive_data hFixedPair hy hz hw).tsum_eq, hy.box_step_eq_iSup_int hδ hz]
   simp only [LatticeConvolution.conv, mul_sub, mul_add] at this
   linarith

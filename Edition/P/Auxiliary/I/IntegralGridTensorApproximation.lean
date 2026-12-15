@@ -15,25 +15,25 @@ import P.Auxiliary.G.GridPatternThresholdEstimates
 open Finset Filter Topology
 noncomputable section
 namespace AuxiliaryTheory.PlanarValuation
-variable {V : Type} {Wi2 Wo hTBase Wi : V → Type} [Fintype V] [DecidableEq V] [∀ v, Fintype (Wi2 v)]
-  [∀ v, Fintype (Wo v)] [∀ v, Fintype (hTBase v)] [∀ v, Fintype (Wi v)]
+variable {V : Type} {Input2 Wo OtherInput OtherOutput : V → Type} [Fintype V] [DecidableEq V] [∀ v, Fintype (Input2 v)]
+  [∀ v, Fintype (Wo v)] [∀ v, Fintype (OtherInput v)] [∀ v, Fintype (OtherOutput v)]
 
-theorem HasSequentialBound.pairedTensor {S : (∀ v, Wi2 v × Wo v) → ℚ} {T : (∀ v, hTBase v × Wi v) → ℚ} {ord : V → ℕ} {h h' : ℝ}
+theorem HasSequentialBound.pairedTensor {S : (∀ v, Input2 v × Wo v) → ℚ} {T : (∀ v, OtherInput v × OtherOutput v) → ℚ} {ord : V → ℕ} {h h' : ℝ}
     (hS : HasSequentialBound S ord h) (hT : HasSequentialBound T ord h') : HasSequentialBound (pairedTensor S T) ord (h + h') :=
   PrefixMass.sequential_bound_tensor hS hT
 
-theorem HasSequentialBound.pairedTensorPow {T : (∀ v, Wi2 v × Wo v) → ℚ} {ord : V → ℕ} {h : ℝ} (hT : HasSequentialBound T ord h) (n : ℕ) :
+theorem HasSequentialBound.pairedTensorPow {T : (∀ v, Input2 v × Wo v) → ℚ} {ord : V → ℕ} {h : ℝ} (hT : HasSequentialBound T ord h) (n : ℕ) :
     HasSequentialBound (pairedTensorPow n T) ord (n * h) :=
   PrefixMass.sequential_bound_tensor_pow hT n
 
-theorem sequential_bound_of_fiber_mass {T : (∀ v, Wi2 v × Wo v) → ℚ} {ord : V → ℕ} (hValEq : Function.Injective ord) (t : V)
-    (ht : ∀ v ≠ t, ord t < ord v) [Subsingleton (Wi2 t)] (hW : ∀ v ≠ t, Subsingleton (Wo v)) {h : ℝ}
+theorem sequential_bound_of_fiber_mass {T : (∀ v, Input2 v × Wo v) → ℚ} {ord : V → ℕ} (hOrdInjective : Function.Injective ord) (t : V)
+    (ht : ∀ v ≠ t, ord t < ord v) [Subsingleton (Input2 t)] (hW : ∀ v ≠ t, Subsingleton (Wo v)) {h : ℝ}
     (hh : ∀ a, open Classical in ∑ x with x t = a, |(T x : ℝ)| ≤ Real.exp h) : HasSequentialBound T ord h :=
-  PrefixMass.sequential_bound_of_fiber_mass hValEq t ht hW hh
+  PrefixMass.sequential_bound_of_fiber_mass hOrdInjective t ht hW hh
 
-variable {T : (∀ v, Wi2 v × Wo v) → ℚ} {m R ν : ℕ}
-  {u : (V → Fin m) → (Fin ν → (∀ v, Wi2 v) × Fin R) → Fin ν → ∀ v, Wo v}
-  {θ : (V → Fin m) → (Fin ν → (∀ v, Wi2 v) × Fin R) → ℚ}
+variable {T : (∀ v, Input2 v × Wo v) → ℚ} {m R ν : ℕ}
+  {u : (V → Fin m) → (Fin ν → (∀ v, Input2 v) × Fin R) → Fin ν → ∀ v, Wo v}
+  {θ : (V → Fin m) → (Fin ν → (∀ v, Input2 v) × Fin R) → ℚ}
 
 theorem grid_pow_transform_integral (hT : Integral T) (hθ : ∀ b z, θ b z = 0 ∨ θ b z = 1) :
     Integral (((gridFamily T m R).scale2 ν).weightedContraction u θ) := fun x => by
@@ -56,11 +56,11 @@ theorem grid_pow_transform_abs_le {ord : V → ℕ} {h : ℝ} (hT : HasSequentia
   rfl
 
 set_option linter.unusedVariables false in
-theorem exists_grid_pow_integral_approx (F : Flat) (y : V → EuclideanPlane) (hT : Integral T) (h0 : T ≠ 0) {Y : (∀ v, Wi2 v × Wo v) → ℚ}
+theorem exists_grid_pow_integral_approx (F : Flat) (y : V → EuclideanPlane) (hT : Integral T) (h0 : T ≠ 0) {Y : (∀ v, Input2 v × Wo v) → ℚ}
     (hY : Integral Y) {N : ℕ} (hN : ∀ x, ∃ n : ℤ, T x - Y x = N * n) {η κ : ℝ} (hη : 0 ≤ η) (hκ : κ ∈ Set.Icc 0 1)
     (hF : Y ≠ 0 → F.val (mkLabeled Y y) ≤ F.val (mkLabeled T y) - η) (m R : ℕ) :
     ∃ H : ℝ, ∀ (ν : ℕ) u θ, (∀ b z, θ b z = 0 ∨ θ b z = 1) →
-      ∃ a : (∀ s : GridBoundary V m, Fin ν → Wi2 s.1.2 × Wo s.1.2) → ℚ, Integral a ∧ (∀ x, |(a x : ℝ)| ≤ Real.exp (H * ν)) ∧
+      ∃ a : (∀ s : GridBoundary V m, Fin ν → Input2 s.1.2 × Wo s.1.2) → ℚ, Integral a ∧ (∀ x, |(a x : ℝ)| ≤ Real.exp (H * ν)) ∧
         (∀ x, ∃ n : ℤ, ((gridFamily T m R).scale2 ν).weightedContraction u θ x - a x =
           N ^ ⌊(1 - κ) * (ν * (m + 1) ^ Fintype.card V)⌋₊ * n) ∧
         (a ≠ 0 → F.val (mkLabeled a fun s => gridLabel y s.1) ≤
@@ -72,7 +72,7 @@ theorem exists_grid_pow_integral_approx (F : Flat) (y : V → EuclideanPlane) (h
   let M : ℝ := ∑ x, (|(Y x : ℝ)| + |(E x : ℝ)|)
   have hM (x) : |(Y x : ℝ)| + |(E x : ℝ)| ≤ M :=
     single_le_sum (f := fun x => |(Y x : ℝ)| + |(E x : ℝ)|) (fun _ _ => by positivity) (mem_univ x)
-  let C : ℝ := Fintype.card ((∀ v, Wi2 v) × Fin R)
+  let C : ℝ := Fintype.card ((∀ v, Input2 v) × Fin R)
   let D : ℝ := C ^ m ^ Fintype.card V * (2 * M) ^ (m + 1) ^ Fintype.card V
   refine ⟨Real.log (D + 1), fun ν u θ hθ => ⟨PrefixMass.patternTail Y E (fun q a v i => ((a i).1 v, u q a i v)) θ
     (κ * (ν * (m + 1) ^ Fintype.card V)), PrefixMass.integral_patternTail _ hθ hY hEIntegral _, fun x => ?_, fun x => ?_, fun ha => ?_⟩⟩

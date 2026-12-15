@@ -20,27 +20,27 @@ variable {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} {ι : Type} [Finty
 theorem weighted_mass_sub_error_le_degree (h : K.NumericalBounds3) (hs : DepthWeightBounds K dep τ) (N : ℕ)
     (s t : SignedDigitExpansion dep → ℝ≥0) (y : A.M.F) (hN : 0 < N) (hst : ∀ β, s β ≤ 1 ∧ t β ≤ 1)
     (hy : K.representsWeights a.frame ((N : ℝ≥0) • G.wt dep s t) y (N * K.levelLambdaDivPow 50) 10 (K.Q ^ 10)) :
-    N * (K.weightedMass a.coordWeight3 (G.wt dep s t) - 3 * K.levelLambdaDivPow 9 * K.lambdaScale * K.J) ≤
+    N * (K.weightedMass a.offset7 (G.wt dep s t) - 3 * K.levelLambdaDivPow 9 * K.lambdaScale * K.J) ≤
       d.D y := by
-  have hAux5 := a.auxiliary_structure_of_components N s t y hN hst hy
+  have hTrace4 := a.auxiliary_structure_of_components N s t y hN hst hy
   have hRep3 : Symmetrization.NearFixedOfApprox K.level a.frame y (N * K.levelLambdaDivPow 50) (10 * K.π)
       ((K.Q : ℝ) ^ 10 * K.μ) := by
     simpa using hy.to_frame_control h
   have htop := a.top y _ (hy.1.to_test_filtration h le_rfl)
     (mul_nonneg N.cast_nonneg (h.scaled_lambda_pos 50).le) hRep3
   unfold LocalDegreeBounds.adjustedFiltrationDegree at htop
-  have hFrameCond := (ScaleParameters.frame_conditions_of_size_bounds (Z' := a.frame) h 1 a.hCoordFamily (fun α => (a.size α).2)
+  have hFrame17 := (ScaleParameters.frame_conditions_of_size_bounds (Z' := a.frame) h 1 a.hCoordFamily (fun α => (a.size α).2)
     (card_indexTypes_le_pow h hs).2.2).2.1
   have hc : K.Q ^ 10 + K.Q ^ 10 ≤ K.Q ^ 59 := by
     have := h.hundred_mul_q_pow_le_nat (show 10 < 59 by norm_num)
     omega
-  have hNormBound := (abs_le.1 (hy.distance_gram_and_norm_bounds h hFrameCond hy le_rfl le_rfl hc).2.2.1).2
+  have hGramBound6 := (abs_le.1 (hy.distance_gram_and_norm_bounds h hFrame17 hy le_rfl le_rfl hc).2.2.1).2
   have hgd := (gramNorm_and_sum_scaledWt_le h hs N s t hst).1
   have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast hN
   have hIndexJ := h.j_pos
-  have hLamBound := h.one_le_lambda
+  have hLamLowerBound := h.one_le_lambda
   have hP : 0 ≤ (N : ℝ) * K.J * K.lambdaScale := by positivity
-  have hScaleEstimate2 : K.Q * K.levelLambdaDivPow 10 = K.levelLambdaDivPow 9 := h.q_mul_scaled_lambda_succ 9
+  have hRelation15 : K.Q * K.levelLambdaDivPow 10 = K.levelLambdaDivPow 9 := h.q_mul_scaled_lambda_succ 9
   have hDiv2 := h.q_pow_mul_scaled_lambda (a := 11) (i := 39) (j := 50) rfl
   have hKappaFiftyLe : K.levelLambdaDivPow 50 ≤ K.lambdaScale := h.scaled_lambda_antitone (Nat.zero_le 50) |>.trans_eq
     K.scaled_lambda_zero
@@ -58,12 +58,12 @@ theorem weighted_mass_sub_error_le_degree (h : K.NumericalBounds3) (hs : DepthWe
           linarith [mul_le_mul_of_nonneg_left hKappaFiftyLe (N.cast_nonneg (α := ℝ))]
       _ = 9 / 10 * (K.Q * K.levelLambdaDivPow 10) * (N * K.J * K.lambdaScale) +
           K.levelLambdaDivPow 10 * (N * K.J * K.lambdaScale) := by ring
-      _ = _ := by rw [hScaleEstimate2]
+      _ = _ := by rw [hRelation15]
   have a2 : (K.Q : ℝ) ^ 11 * K.lambdaScale * K.J * (N * K.levelLambdaDivPow 50) =
       K.levelLambdaDivPow 39 * (N * K.J * K.lambdaScale) := by
     rw [← hDiv2]; ring
   have a3 : K.levelLambdaDivPow 40 * K.J ≤ K.levelLambdaDivPow 40 * (N * K.J * K.lambdaScale) :=
-    mul_le_mul_of_nonneg_left (by nlinarith [one_le_mul_of_one_le_of_one_le hN1 hLamBound]) hKappaFortySpec.le
+    mul_le_mul_of_nonneg_left (by nlinarith [one_le_mul_of_one_le_of_one_le hN1 hLamLowerBound]) hKappaFortySpec.le
   nlinarith [mul_le_mul_of_nonneg_right hKappaNineTen hP, mul_le_mul_of_nonneg_right hKappaNineThirtyNine hP,
     mul_le_mul_of_nonneg_right hKappaNineForty hP, mul_nonneg (h.scaled_lambda_pos 9).le hP]
 
@@ -87,15 +87,15 @@ theorem exists_nearby_integer_step (h : K.NumericalBounds3) (hs : DepthWeightBou
       ((K.Q : ℝ) ^ 10 * K.μ) := by
     refine hCompAux K.level a.frame r _ _ _ _ _ _ (hComp K.level a.frame x _ _ _ _
       (UnitIntervalModel.admissible_fold _ _) (UnitIntervalModel.lipschitz_fold _ _) (hx.to_frame_control h)) le_rfl ?_ ?_
-    · push_cast; linarith [h.hProb2.1]
+    · push_cast; linarith [h.pi_lower_bounds.1]
     · push_cast; nlinarith [h.mu_nonneg, h.one_le_q_pow_real 10]
   have htop := a.top r _ (hr.to_test_filtration h
-    (le_trans (by norm_num) (h.qLarge.trans (Nat.le_self_pow (by norm_num) _))))
+    (le_trans (by norm_num) (h.Q_lower_bound.trans (Nat.le_self_pow (by norm_num) _))))
     (h.scaled_lambda_pos 60).le hRep3
   have hIndexJ := h.j_pos
-  have hLamBound := h.one_le_lambda
+  have hLamLowerBound := h.one_le_lambda
   have hP : 0 ≤ K.lambdaScale * K.J := by positivity
-  have hScaleEstimate2 : K.Q * K.levelLambdaDivPow 10 = K.levelLambdaDivPow 9 := h.q_mul_scaled_lambda_succ 9
+  have hRelation15 : K.Q * K.levelLambdaDivPow 10 = K.levelLambdaDivPow 9 := h.q_mul_scaled_lambda_succ 9
   have hKappaSum := h.q_pow_mul_scaled_lambda (a := 11) (i := 49) (j := 60) rfl
   have hKappaFourProduct : K.levelLambdaDivPow 4 * K.levelLambdaDivPow 4 = K.levelLambdaDivPow 8 * K.lambdaScale :=
     K.scaled_lambda_mul 4 4
@@ -104,12 +104,12 @@ theorem exists_nearby_integer_step (h : K.NumericalBounds3) (hs : DepthWeightBou
           gcongr
           · exact mul_nonneg (h.scaled_lambda_pos 10).le hIndexJ.le
           · exact hrn.trans hn
-      _ = K.levelLambdaDivPow 9 * (K.lambdaScale * K.J) := by rw [← hScaleEstimate2]; ring
+      _ = K.levelLambdaDivPow 9 * (K.lambdaScale * K.J) := by rw [← hRelation15]; ring
   have t2 : (K.Q : ℝ) ^ 11 * K.lambdaScale * K.J * K.levelLambdaDivPow 60 =
       K.levelLambdaDivPow 49 * (K.lambdaScale * K.J) := by
     rw [← hKappaSum]; ring
   have hKappaFortyMulJLe : K.levelLambdaDivPow 40 * K.J ≤ K.levelLambdaDivPow 40 * (K.lambdaScale * K.J) := by
-    nlinarith [mul_le_mul_of_nonneg_left hLamBound (mul_nonneg (h.scaled_lambda_pos 40).le hIndexJ.le)]
+    nlinarith [mul_le_mul_of_nonneg_left hLamLowerBound (mul_nonneg (h.scaled_lambda_pos 40).le hIndexJ.le)]
   have hKappaFortyNineMulLe := mul_le_mul_of_nonneg_right (h.hundred_mul_scaled_lambda_le (show 9 < 49 by norm_num)) hP
   have hKappaFortyMulLe := mul_le_mul_of_nonneg_right (h.hundred_mul_scaled_lambda_le (show 9 < 40 by norm_num)) hP
   have hKappaNineMulLe := mul_le_mul_of_nonneg_right (h.hundred_mul_scaled_lambda_le (show 8 < 9 by norm_num)) hP
@@ -135,7 +135,7 @@ theorem exists_nearby_integer_step (h : K.NumericalBounds3) (hs : DepthWeightBou
 private theorem exists_finite_basic_with_degree_bounds (h : K.ScaleHypotheses2) (hs : DepthWeightBounds K dep τ) (s t : SignedDigitExpansion dep → ℝ≥0) :
     ∃ y : A.M.F, A.isFiniteBasic y ∧ ((∀ β, s β ≤ 1 ∧ t β ≤ 1) → K.smallFiltration y ∧
       K.representsWeights a.frame (G.wt dep s t) y (K.levelLambdaDivPow 60) 100 1 ∧
-      d.D y ≤ K.weightedMass a.coordWeight3 (G.wt dep s t) + K.levelLambdaDivPow 60 * K.lambdaScale * K.J ∧
+      d.D y ≤ K.weightedMass a.offset7 (G.wt dep s t) + K.levelLambdaDivPow 60 * K.lambdaScale * K.J ∧
       norm2 y.center2 ≤ K.Q * K.lambdaScale ∧
       LocalDegreeBounds.adjustedFiltrationDegree d a.q a.Λ y ≤ 2 * K.levelLambdaDivPow 9 * K.lambdaScale * K.J) := by
   have hK := h.numerical_bounds
@@ -148,23 +148,23 @@ private theorem exists_finite_basic_with_degree_bounds (h : K.ScaleHypotheses2) 
     rw [pow_one] at this
     linarith [hw.2, hK.qpow_pos]
   have hcard := (card_indexTypes_le_pow hK hs).2.2
-  obtain ⟨y, hyFrame, hy, hD⟩ := h.weightedMass_scale_spec a.frame a.coordWeight3 (G.wt dep s t)
-    (fun α => ⟨(a.size α).1, coupling_laws_hold.2.1 a.frame a.coordWeight3 0 a.hCoordFamily α⟩) hcard hWeightSumLe
-  have hFrameCond := (ScaleParameters.frame_conditions_of_size_bounds (Z' := a.frame) hK 1 a.hCoordFamily (fun α => (a.size α).2)
+  obtain ⟨y, hyFrame, hy, hD⟩ := h.weightedMass_scale_spec a.frame a.offset7 (G.wt dep s t)
+    (fun α => ⟨(a.size α).1, coupling_laws_hold.2.1 a.frame a.offset7 0 a.hCoordFamily α⟩) hcard hWeightSumLe
+  have hFrame17 := (ScaleParameters.frame_conditions_of_size_bounds (Z' := a.frame) hK 1 a.hCoordFamily (fun α => (a.size α).2)
     hcard).2.1
   have hc : 1 + 1 ≤ K.Q ^ 59 := by
     have := hK.hundred_mul_q_pow_le_nat (show 0 < 59 by norm_num)
     rw [pow_zero, mul_one] at this
     omega
-  have hNormBound := (abs_le.1 (hy.distance_gram_and_norm_bounds hK hFrameCond hy (by norm_num) (by norm_num) hc).2.2.1).2
+  have hGramBound6 := (abs_le.1 (hy.distance_gram_and_norm_bounds hK hFrame17 hy (by norm_num) (by norm_num) hc).2.2.1).2
   have hgd : TowerApproximation2.coefficientDistance K.level (G.wt dep s t) 0 ≤ 9 / 10 * K.Q * K.lambdaScale :=
       by simpa using hw.1
   have hy' : K.representsWeights a.frame (((1 : ℕ) : ℝ≥0) • G.wt dep s t) y ((1 : ℕ) * K.levelLambdaDivPow 50) 10
       (K.Q ^ 10) := by
     simpa using hy.mono hK (hK.scaled_lambda_antitone (show 50 ≤ 60 by norm_num)) (by norm_num)
       (hK.one_le_q_pow_nat 10)
-  have hAux5 := a.auxiliary_structure_of_components 1 s t y one_pos hst hy'
-  simp only [Nat.cast_one, one_mul] at hAux5
+  have hTrace4 := a.auxiliary_structure_of_components 1 s t y one_pos hst hy'
+  simp only [Nat.cast_one, one_mul] at hTrace4
   have hKappaSixtyLe : K.levelLambdaDivPow 60 ≤ K.lambdaScale :=
     (hK.scaled_lambda_antitone (Nat.zero_le 60)).trans_eq K.scaled_lambda_zero
   have hRatio4 : K.levelLambdaDivPow 60 * K.lambdaScale * K.J ≤ K.levelLambdaDivPow 9 * K.lambdaScale * K.J := by
@@ -191,8 +191,8 @@ theorem nonempty_stage_representatives (h : K.ScaleHypotheses2) (hs : DepthWeigh
     · refine ⟨⌈b * K.levelScale⌉, Int.le_ceil _, ?_, fun h' => absurd h' hst⟩
       linarith [Int.ceil_lt_add_one (b * K.levelScale),
         h.numerical_bounds.one_le_scaled_lambda (show 4 ≤ 60 by norm_num)]
-  choose level hLower6 hUpper11 hLowerErr using hl
-  exact ⟨⟨x, level, hxf, hxr, fun s t b => ⟨hLower6 s t b, hUpper11 s t b⟩, hLowerErr⟩⟩
+  choose level hLower6 hUpper11 hSpec22 using hl
+  exact ⟨⟨x, level, hxf, hxr, fun s t b => ⟨hLower6 s t b, hUpper11 s t b⟩, hSpec22⟩⟩
 
 end PrimeFrame
 

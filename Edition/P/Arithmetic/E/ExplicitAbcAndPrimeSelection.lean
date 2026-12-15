@@ -34,9 +34,9 @@ theorem PrimeBounds.abc_and_gap : StatementData.RationalAbcInequality ∧ Statem
       ArithBounds.Abc.TwoStageMethod.parameters_admissible
       (ArithBounds.Abc.TwoStageMethod.certificate_of_elimination
         AuxiliaryPolynomials.auxiliary_polynomial PolynomialElimination.elim)
-      (ArithBounds.Abc.TwoStageMethod.radical_bound_of_membership
-        ArithBounds.Abc.TwoStageMethod.polynomial_bounds
-        (ArithBounds.Abc.TwoStageMethod.point_and_weights
+      (ArithBounds.Abc.TwoStageMethod.log_radical_bound_of_second_stage
+        ArithBounds.Abc.TwoStageMethod.relation_and_factor_bounds
+        (ArithBounds.Abc.TwoStageMethod.point_and_weights_of_coprime_powers
           ArithBounds.Abc.TwoStageMethod.factorization_data)
         (ArithBounds.Abc.TwoStageMethod.second_stage_membership
           ArithBounds.Abc.TwoStageMethod.weight_transfer
@@ -57,7 +57,7 @@ theorem rational_abc : StatementData.RationalAbcInequality := PrimeBounds.abc_an
 
 theorem logarithmic_gap : StatementData.AbcLogarithmicGap := PrimeBounds.abc_and_gap.2
 
-theorem abc_variant : StatementData.UniformDoubleTower :=
-  PrimeBounds.abc_variant_of_coefficient_bound @PrimeBounds.local_estimate @E.PrimeLifting.provide_lifts PrimeBounds.explicit_coefficient_bound
+theorem explicit_number_field_abc : StatementData.NumberFieldAbcDoubleTower :=
+  PrimeBounds.number_field_abc_of_coefficient_bound @PrimeBounds.local_estimate @E.PrimeLifting.provide_lifts PrimeBounds.explicit_coefficient_bound
 
 end ArithmeticCore

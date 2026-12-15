@@ -21,55 +21,55 @@ variable {N : Type} [SizedIndex N] [DecidableEq N] (m : PointModel N) {ρ κ : T
 theorem integratedColumnDimension_up_le (hs : s.IsStandard PartitionPath.ImportedChain) (on : s.On2 I) (η : ℝ≥0) :
     integratedColumnDimension m.F (up η I s) ≤ integratedColumnDimension m.F s := by
   have mean := (m.rep.state_comparison_of_same_subset admissible_chain_closure m.isModelIff (admissible_F (I := I) le_rfl)).1
-  have hStep5 := antitone_profileIntegral_scaled_add m.mass hs.2 mean (fun i => m.F (s.x i)) s.β (zero_le (a := η))
-  simp only [MetricCone.zero_smul2, zero_box, ← fun i => m.map_lift_eq_box (hs.1 i) (on i)] at hStep5
+  have hEstimate37 := antitone_profileIntegral_scaled_add m.mass hs.2 mean (fun i => m.F (s.x i)) s.β (zero_le (a := η))
+  simp only [MetricCone.zero_smul2, zero_box, ← fun i => m.map_lift_eq_box (hs.1 i) (on i)] at hEstimate37
   rwa [integrated_column_dimension_eq_integral, integrated_column_dimension_eq_integral]
 
-structure HoldsAbove (rho5 : ℝ) (I : Finset N) {κ : Type} (x : κ → PartitionPath N) : Prop where
-  nonneg : 0 ≤ rho5
+structure HoldsAbove (scale6 : ℝ) (I : Finset N) {κ : Type} (x : κ → PartitionPath N) : Prop where
+  nonneg : 0 ≤ scale6
   on : ∀ i, (x i).Adapted2 I
-  chain : ∀ ϱ, rho5 ≤ ϱ → ∀ i, ((x i).lift ϱ I).ImportedChain
+  chain : ∀ ϱ, scale6 ≤ ϱ → ∀ i, ((x i).lift ϱ I).ImportedChain
 
-theorem exists_holdsAbove {κ : Type} [Finite κ] {x : κ → PartitionPath N} (on : ∀ i, (x i).Adapted2 I) : ∃ rho5, HoldsAbove rho5 I x :=
-  let ⟨rho5, h⟩ := eventually_atTop.1
+theorem exists_holdsAbove {κ : Type} [Finite κ] {x : κ → PartitionPath N} (on : ∀ i, (x i).Adapted2 I) : ∃ scale6, HoldsAbove scale6 I x :=
+  let ⟨scale6, h⟩ := eventually_atTop.1
     ((eventually_ge_atTop 0).and (eventually_all.2 fun i => (on i).eventually_admissible_lift))
-  ⟨rho5, (h rho5 le_rfl).1, on, fun ϱ hRhoBound => (h ϱ hRhoBound).2⟩
+  ⟨scale6, (h scale6 le_rfl).1, on, fun ϱ hGammaLe10 => (h ϱ hGammaLe10).2⟩
 
-theorem antitoneOn_integratedColumnDimension_up {rho5 : ℝ} (h : HoldsAbove rho5 I s.x) (hWitness : HasStandardBasisColumns s.v) :
-    AntitoneOn (fun ϱ => integratedColumnDimension m.F (up ϱ I s)) (Set.Ici rho5) := fun ϱ hRhoBound σ _ le => by
-  have hStep5 := integratedColumnDimension_up_le m (s := up ϱ I s) ⟨h.chain ϱ hRhoBound, hWitness⟩ (fun i => (h.on i).lift (h.nonneg.trans hRhoBound))
+theorem antitoneOn_integratedColumnDimension_up {scale6 : ℝ} (h : HoldsAbove scale6 I s.x) (hWitness : HasStandardBasisColumns s.v) :
+    AntitoneOn (fun ϱ => integratedColumnDimension m.F (up ϱ I s)) (Set.Ici scale6) := fun ϱ hGammaLe10 σ _ le => by
+  have hEstimate37 := integratedColumnDimension_up_le m (s := up ϱ I s) ⟨h.chain ϱ hGammaLe10, hWitness⟩ (fun i => (h.on i).lift (h.nonneg.trans hGammaLe10))
     (σ - ϱ).toNNReal
   simpa only [Scheme2.mapPaths, fun i => (h.on i).lift_lift, Real.coe_toNNReal _ (sub_nonneg.2 le), add_sub_cancel]
-    using hStep5
+    using hEstimate37
 
 variable {m} {f : Functional N}
 
-theorem exists_bounds_up_of_nestedPowerBound (hf : NestedPowerBound PartitionPath.ImportedChain (integratedColumnDimension m.F) f) {rho5 : ℝ} (h : HoldsAbove rho5 I s.x) (hWitness : HasStandardBasisColumns s.v) :
-    ∃ a b, ∀ ϱ, rho5 ≤ ϱ → f (up ϱ I s) ∈ Set.Icc a b := by
+theorem exists_bounds_up_of_nestedPowerBound (hf : NestedPowerBound PartitionPath.ImportedChain (integratedColumnDimension m.F) f) {scale6 : ℝ} (h : HoldsAbove scale6 I s.x) (hWitness : HasStandardBasisColumns s.v) :
+    ∃ a b, ∀ ϱ, scale6 ≤ ϱ → f (up ϱ I s) ∈ Set.Icc a b := by
   choose c hc using id hWitness
-  refine ⟨∑ j, s.β (c j), integratedColumnDimension m.F (up rho5 I s), fun ϱ hRhoBound => ?_⟩
-  have valid : (up ϱ I s).IsStandard PartitionPath.ImportedChain := ⟨h.chain ϱ hRhoBound, hWitness⟩
+  refine ⟨∑ j, s.β (c j), integratedColumnDimension m.F (up scale6 I s), fun ϱ hGammaLe10 => ?_⟩
+  have valid : (up ϱ I s).IsStandard PartitionPath.ImportedChain := ⟨h.chain ϱ hGammaLe10, hWitness⟩
   exact ⟨hf.additionLawsExistIff.sum_weights_le_of_identity_columns _ c valid hc,
-    (hf.le _ valid).trans (antitoneOn_integratedColumnDimension_up m h hWitness Set.self_mem_Ici hRhoBound hRhoBound)⟩
+    (hf.le _ valid).trans (antitoneOn_integratedColumnDimension_up m h hWitness Set.self_mem_Ici hGammaLe10 hGammaLe10)⟩
 
 theorem integratedColumnDimension_lift_limit (m : PointModel N) : IsLiftLimit atTop (integratedColumnDimension m.F) (liftLimit atTop (integratedColumnDimension m.F)) := by
   refine isLiftLimit_of_exists_tendsto le_rfl m.isModelIff.additionLawsExistIff fun {_ _ _ _ _ s I} hs on => ?_
-  obtain ⟨rho5, h⟩ := exists_holdsAbove on
+  obtain ⟨scale6, h⟩ := exists_holdsAbove on
   obtain ⟨a, b, bounds2⟩ := exists_bounds_up_of_nestedPowerBound m.isModelIff.nestedBound_self h hs.2
-  have anti : Antitone fun ϱ => integratedColumnDimension m.F (up (max ϱ rho5) I s) := fun ϱ σ le =>
+  have anti : Antitone fun ϱ => integratedColumnDimension m.F (up (max ϱ scale6) I s) := fun ϱ σ le =>
     antitoneOn_integratedColumnDimension_up m h hs.2 (le_max_right _ _) (le_max_right _ _) (max_le_max_right _ le)
   refine ⟨_, (tendsto_atTop_ciInf anti ⟨a, Set.forall_mem_range.2 fun ϱ => ?_⟩).congr' ?_⟩
   · exact (bounds2 _ (le_max_right _ _)).1
-  · filter_upwards [eventually_ge_atTop rho5] with ϱ hRhoBound
-    rw [max_eq_left hRhoBound]
+  · filter_upwards [eventually_ge_atTop scale6] with ϱ hGammaLe10
+    rw [max_eq_left hGammaLe10]
 
 theorem ultrafilter_limit_of_nestedPowerBound (hf : NestedPowerBound PartitionPath.ImportedChain (integratedColumnDimension m.F) f) {𝒰 : Ultrafilter ℝ} (h𝒰 : (𝒰 : Filter ℝ) ≤ atTop) :
     IsLiftLimit 𝒰 f (liftLimit 𝒰 f) := by
   refine isLiftLimit_of_exists_tendsto h𝒰 hf.additionLawsExistIff fun {_ _ _ _ _ s I} hs on => ?_
-  obtain ⟨rho5, h⟩ := exists_holdsAbove on
+  obtain ⟨scale6, h⟩ := exists_holdsAbove on
   obtain ⟨a, b, bounds2⟩ := exists_bounds_up_of_nestedPowerBound hf h hs.2
-  exact ⟨_, tendsto_ultrafilterLimit_of_bounded 𝒰 (h𝒰 ((eventually_ge_atTop rho5).mono fun ϱ hRhoBound =>
-    abs_le_max_abs_abs (bounds2 ϱ hRhoBound).1 (bounds2 ϱ hRhoBound).2))⟩
+  exact ⟨_, tendsto_ultrafilterLimit_of_bounded 𝒰 (h𝒰 ((eventually_ge_atTop scale6).mono fun ϱ hGammaLe10 =>
+    abs_le_max_abs_abs (bounds2 ϱ hGammaLe10).1 (bounds2 ϱ hGammaLe10).2))⟩
 
 namespace IsLiftLimit
 variable {J J' : Functional N} {Δ : ℕ → Functional N} (lim : IsLiftLimit atTop J J') (h : importedIsModel PartitionPath.ImportedChain J Δ)
@@ -95,8 +95,8 @@ theorem pair2 {x x' : PartitionPath N} (hc : Comparable3 I x x') (ϑ : ℝ) :
     J' (Scheme2.pair2 x x' ϑ) = ϑ + gaussianHinge (quantileDist I x x') ϑ := by
   refine tendsto_nhds_unique ((lim.tendsto (isStandard_pair ⟨I, hc.1⟩ ⟨I, hc.2.1⟩ ϑ) (on_pair hc.1 hc.2.1 ϑ)).congr' ?_)
     tendsto_const_nhds
-  filter_upwards [hc.1.eventually_admissible_lift, hc.2.1.eventually_admissible_lift, eventually_ge_atTop 0] with ϱ ch ch' hRhoBound
-  rw [up_pair, h.pair I _ _ ϑ ch ch' (hc.lift hRhoBound).1, (hc.lift hRhoBound).2]
+  filter_upwards [hc.1.eventually_admissible_lift, hc.2.1.eventually_admissible_lift, eventually_ge_atTop 0] with ϱ ch ch' hGammaLe10
+  rw [up_pair, h.pair I _ _ ϑ ch ch' (hc.lift hGammaLe10).1, (hc.lift hGammaLe10).2]
 end IsLiftLimit
 
 theorem importedIsModel_of_lift_limits (m : PointModel N) {𝒰 : Ultrafilter ℝ} (h𝒰 : (𝒰 : Filter ℝ) ≤ atTop) :

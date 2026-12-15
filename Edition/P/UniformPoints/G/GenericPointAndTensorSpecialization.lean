@@ -48,44 +48,44 @@ end
 section
 variable [Fintype ν] {x : σ → L} {c : ν → L}
 variable (k x c) in
-def UniformPowerComparison : Prop := ∀ Q : ν → MvPolynomial σ k, ∑ n, aeval x (Q n) * c n = 0 → Q = 0
-theorem poly_indep_iff_monomial_linear_indep : UniformPowerComparison k x c ↔ LinearIndependent k fun z : (_ : ν) × (σ →₀ ℕ) => (z.2.prod fun i e => x i ^ e) * c z.1 := by
+def PolynomiallyIndependentCoefficients : Prop := ∀ Q : ν → MvPolynomial σ k, ∑ n, aeval x (Q n) * c n = 0 → Q = 0
+theorem poly_indep_iff_monomial_linear_indep : PolynomiallyIndependentCoefficients k x c ↔ LinearIndependent k fun z : (_ : ν) × (σ →₀ ℕ) => (z.2.prod fun i e => x i ^ e) * c z.1 := by
   classical
   let Φ : (ν → MvPolynomial σ k) →ₗ[k] L := ∑ n, LinearMap.mulRight k (c n) ∘ₗ (aeval x).toLinearMap ∘ₗ LinearMap.proj n
   let B := Pi.basis fun _ : ν => basisMonomials σ k
   have e : Φ ∘ B = fun z : (_ : ν) × (σ →₀ ℕ) => (z.2.prod fun i e => x i ^ e) * c z.1 := funext fun z => by
     simp [Φ, B, Pi.single_apply, apply_ite (aeval x), aeval_monomial]
-  have i : UniformPowerComparison k x c ↔ Function.Injective Φ := by rw [injective_iff_map_eq_zero]; simp [UniformPowerComparison, Φ]
+  have i : PolynomiallyIndependentCoefficients k x c ↔ Function.Injective Φ := by rw [injective_iff_map_eq_zero]; simp [PolynomiallyIndependentCoefficients, Φ]
   rw [i, ← e]
   exact ⟨fun h => B.linearIndependent.map' Φ (LinearMap.ker_eq_bot.2 h), LinearMap.injective_of_linearIndependent B.span_eq⟩
-theorem poly_indep_of_linear_indep (a : AlgebraicIndependent k x) (h : LinearIndependent (adjoin k (range x)) c) : UniformPowerComparison k x c := fun Q z => funext fun n => algebraicIndependent_iff.1 a _
+theorem poly_indep_of_linear_indep (a : AlgebraicIndependent k x) (h : LinearIndependent (adjoin k (range x)) c) : PolynomiallyIndependentCoefficients k x c := fun Q z => funext fun n => algebraicIndependent_iff.1 a _
   (congrArg Subtype.val (Fintype.linearIndependent_iff.1 h (fun n => ⟨aeval x (Q n), algebra_adjoin_le_adjoin k _ ((Algebra.adjoin_range_eq_range_aeval k x).ge ⟨_, rfl⟩)⟩) z n))
 open scoped IntermediateField.algebraAdjoinAdjoin in
-theorem linear_indep_of_poly_indep (h : UniformPowerComparison k x c) : LinearIndependent (adjoin k (range x)) c := (LinearIndependent.iff_fractionRing (Algebra.adjoin k (range x)) _).1 (Fintype.linearIndependent_iff.2 fun g z n => by
+theorem linear_indep_of_poly_indep (h : PolynomiallyIndependentCoefficients k x c) : LinearIndependent (adjoin k (range x)) c := (LinearIndependent.iff_fractionRing (Algebra.adjoin k (range x)) _).1 (Fintype.linearIndependent_iff.2 fun g z n => by
   choose Q hQ using fun n => (Algebra.adjoin_range_eq_range_aeval k x).le (g n).2
   exact Subtype.ext ((hQ n).symm.trans (by rw [h Q (Eq.trans (Finset.sum_congr rfl fun n _ => congrArg (· * _) (hQ n)) z)]; exact map_zero _)))
-theorem poly_indep_one_iff_algebraic_indep : UniformPowerComparison k x (fun _ : Unit => 1) ↔ AlgebraicIndependent k x := by
+theorem poly_indep_one_iff_algebraic_indep : PolynomiallyIndependentCoefficients k x (fun _ : Unit => 1) ↔ AlgebraicIndependent k x := by
   rw [algebraicIndependent_iff]
   exact ⟨fun h Q z => congrFun (h (fun _ => Q) (by simpa using z)) (), fun h Q z => funext fun _ => h _ (by simpa using z)⟩
 end
 variable [CommRing P] [Algebra k P] [Algebra k F] [Algebra F L'] [Algebra k L'] [IsScalarTower k F L'] (e : P →ₐ[k] F) (j : L →ₐ[k] L')
-def exceptionRateNNReal : P ⊗[k] L →ₐ[k] L' := Algebra.TensorProduct.lift ((IsScalarTower.toAlgHom k F L').comp e) j fun _ _ => .all _ _
-theorem tensor_eval_tmul (r : P) (a : L) : exceptionRateNNReal e j (r ⊗ₜ a) = e r • j a := (Algebra.smul_def _ _).symm
-def conjugationEndomorphism (l : L →ₗ[k] k) : P ⊗[k] L →ₗ[k] P := (TensorProduct.rid k P).toLinearMap ∘ₗ l.lTensor P
+def tensorEval2 : P ⊗[k] L →ₐ[k] L' := Algebra.TensorProduct.lift ((IsScalarTower.toAlgHom k F L').comp e) j fun _ _ => .all _ _
+theorem tensor_eval_tmul (r : P) (a : L) : tensorEval2 e j (r ⊗ₜ a) = e r • j a := (Algebra.smul_def _ _).symm
+def contractRight2 (l : L →ₗ[k] k) : P ⊗[k] L →ₗ[k] P := (TensorProduct.rid k P).toLinearMap ∘ₗ l.lTensor P
 variable {e j}
-theorem linear_form_tensor_eval {l : L →ₗ[k] k} {l' : L' →ₗ[F] F} (h : ∀ a, l' (j a) = algebraMap k F (l a)) (x : P ⊗[k] L) : l' (exceptionRateNNReal e j x) = e (conjugationEndomorphism l x) := by
+theorem linear_form_tensor_eval {l : L →ₗ[k] k} {l' : L' →ₗ[F] F} (h : ∀ a, l' (j a) = algebraMap k F (l a)) (x : P ⊗[k] L) : l' (tensorEval2 e j x) = e (contractRight2 l x) := by
   induction x with
-  | tmul r a => rw [tensor_eval_tmul, map_smul, h, show conjugationEndomorphism l (r ⊗ₜ a) = l a • r from rfl, map_smul, smul_eq_mul, mul_comm, ← Algebra.smul_def]
+  | tmul r a => rw [tensor_eval_tmul, map_smul, h, show contractRight2 l (r ⊗ₜ a) = l a • r from rfl, map_smul, smul_eq_mul, mul_comm, ← Algebra.smul_def]
   | add x y a b => simp only [map_add, a, b]
-theorem tensor_eval_eq_zero_of_contractions {x : P ⊗[k] L} (h : ∀ l, e (conjugationEndomorphism l x) = 0) : exceptionRateNNReal e j x = 0 := by
+theorem tensor_eval_eq_zero_of_contractions {x : P ⊗[k] L} (h : ∀ l, e (contractRight2 l x) = 0) : tensorEval2 e j x = 0 := by
   classical
   let b := Module.Basis.ofVectorSpace k L
   obtain ⟨v, rfl⟩ := eq_repr_basis_right b x
   rw [Finsupp.sum, map_sum]
   refine Finset.sum_eq_zero fun i m => ?_
   have := h (b.coord i)
-  rw [Finsupp.sum, map_sum, Finset.sum_eq_single_of_mem i m fun i' _ n => by simp [conjugationEndomorphism, n.symm]] at this
-  rw [tensor_eval_tmul, show e (v i) = 0 by simpa [conjugationEndomorphism] using this, zero_smul]
+  rw [Finsupp.sum, map_sum, Finset.sum_eq_single_of_mem i m fun i' _ n => by simp [contractRight2, n.symm]] at this
+  rw [tensor_eval_tmul, show e (v i) = 0 by simpa [contractRight2] using this, zero_smul]
 variable (ld : ∀ (ι : Type) (ψ : ι → L), LinearIndependent k ψ → LinearIndependent F (j ∘ ψ))
 include ld
 theorem ext (l : L →ₗ[k] k) : ∃ l' : L' →ₗ[F] F, ∀ a, l' (j a) = algebraMap k F (l a) := by
@@ -95,29 +95,29 @@ theorem ext (l : L →ₗ[k] k) : ∃ l' : L' →ₗ[F] F, ∀ a, l' (j a) = alg
     (f₂ := Algebra.linearMap k F ∘ₗ l) fun i => ?_)⟩
   have : g (j (b i)) = Finsupp.single i 1 := by simpa using LinearMap.congr_fun h (Finsupp.single i 1)
   simp [this]
-theorem linear_independent_adjoin_trans [Finite ν] {s : P →ₐ[k] k} (hs : ∀ r, e r = 0 → s r = 0) {t : ν → P ⊗[k] L} (h : LinearIndependent k (exceptionRateNNReal s (.id k L) ∘ t)) : LinearIndependent F (exceptionRateNNReal e j ∘ t) := by
+theorem linear_independent_tensor_eval_of_specialization [Finite ν] {s : P →ₐ[k] k} (hs : ∀ r, e r = 0 → s r = 0) {t : ν → P ⊗[k] L} (h : LinearIndependent k (tensorEval2 s (.id k L) ∘ t)) : LinearIndependent F (tensorEval2 e j ∘ t) := by
   classical
   have := Fintype.ofFinite ν
   obtain ⟨g, q⟩ := LinearMap.exists_leftInverse_of_injective _ (LinearMap.ker_eq_bot.2 h)
   choose l' hl using fun a => ext ld (Finsupp.lapply a ∘ₗ g)
-  let M : Matrix ν ν P := .of fun a b => conjugationEndomorphism (Finsupp.lapply a ∘ₗ g) (t b)
+  let M : Matrix ν ν P := .of fun a b => contractRight2 (Finsupp.lapply a ∘ₗ g) (t b)
   have d : (e.mapMatrix M).det ≠ 0 := fun z => by
     have := hs _ ((AlgHom.map_det e M).trans z)
     rw [AlgHom.map_det, show s.mapMatrix M = 1 from Matrix.ext fun a b => (linear_form_tensor_eval (j := .id k L) (l' := Finsupp.lapply a ∘ₗ g) (fun _ => rfl) _).symm.trans (by
-      have : g (exceptionRateNNReal s (.id k L) (t b)) = Finsupp.single b 1 := by simpa using LinearMap.congr_fun q (Finsupp.single b 1)
+      have : g (tensorEval2 s (.id k L) (t b)) = Finsupp.single b 1 := by simpa using LinearMap.congr_fun q (Finsupp.single b 1)
       simp [this, Matrix.one_apply, Finsupp.single_apply, eq_comm]), Matrix.det_one] at this
     exact one_ne_zero this
   refine Fintype.linearIndependent_iff.2 fun c z => congrFun (Matrix.eq_zero_of_mulVec_eq_zero d (funext fun a => ?_))
   have := congrArg (l' a) z
   simp only [map_sum, map_smul, Function.comp, linear_form_tensor_eval (hl a), map_zero, smul_eq_mul] at this
   exact (Finset.sum_congr rfl fun _ _ => mul_comm _ _).trans this
-variable {Z : Set (P →ₐ[k] k)} (hDataZ : ∀ r, e r = 0 ↔ ∀ s ∈ Z, s r = 0) {s : P →ₐ[k] k} (m : s ∈ Z) {b : P ⊗[k] L} (n : exceptionRateNNReal s (.id k L) b ≠ 0)
+variable {Z : Set (P →ₐ[k] k)} (hDataZ : ∀ r, e r = 0 ↔ ∀ s ∈ Z, s r = 0) {s : P →ₐ[k] k} (m : s ∈ Z) {b : P ⊗[k] L} (n : tensorEval2 s (.id k L) b ≠ 0)
 include hDataZ
-theorem toFamily2 (x : P ⊗[k] L) : exceptionRateNNReal e j x = 0 ↔ ∀ s ∈ Z, exceptionRateNNReal s (.id k L) x = 0 := ⟨fun h s m => tensor_eval_eq_zero_of_contractions fun l => (ext ld l).elim fun l' q => (hDataZ _).1 (by rw [← linear_form_tensor_eval q, h, map_zero]) s m,
+theorem tensor_eval_eq_zero_iff_on_specializations (x : P ⊗[k] L) : tensorEval2 e j x = 0 ↔ ∀ s ∈ Z, tensorEval2 s (.id k L) x = 0 := ⟨fun h s m => tensor_eval_eq_zero_of_contractions fun l => (ext ld l).elim fun l' q => (hDataZ _).1 (by rw [← linear_form_tensor_eval q, h, map_zero]) s m,
   fun h => tensor_eval_eq_zero_of_contractions fun l => (hDataZ _).2 fun s m => by rw [← linear_form_tensor_eval (j := .id k L) (l' := l) fun _ => rfl, h s m, map_zero]⟩
 include m n
-theorem discriminant_ne_zero_of_adjoint : exceptionRateNNReal e j b ≠ 0 := fun z => n ((toFamily2 ld hDataZ b).1 z s m)
-theorem progression2 [Fintype ν] {a : σ → P ⊗[k] L} {c : ν → L} (h : UniformPowerComparison k (fun i => exceptionRateNNReal s (.id k L) (a i) / exceptionRateNNReal s (.id k L) b) c) : UniformPowerComparison F (fun i => exceptionRateNNReal e j (a i) / exceptionRateNNReal e j b) (j ∘ c) := by
+theorem tensor_eval_ne_zero : tensorEval2 e j b ≠ 0 := fun z => n ((tensor_eval_eq_zero_iff_on_specializations ld hDataZ b).1 z s m)
+theorem polynomial_independence_lift_of_ratios [Fintype ν] {a : σ → P ⊗[k] L} {c : ν → L} (h : PolynomiallyIndependentCoefficients k (fun i => tensorEval2 s (.id k L) (a i) / tensorEval2 s (.id k L) b) c) : PolynomiallyIndependentCoefficients F (fun i => tensorEval2 e j (a i) / tensorEval2 e j b) (j ∘ c) := by
   rw [poly_indep_iff_monomial_linear_indep, linearIndependent_iff_finset_linearIndependent] at h ⊢
   intro T
   let t (z : T) : P ⊗[k] L := (z.1.2.prod fun i r => a i ^ r) * b ^ (T.sup (fun z => z.2.degree) - z.1.2.degree) * 1 ⊗ₜ c z.1.1
@@ -126,16 +126,16 @@ theorem progression2 [Fintype ν] {a : σ → P ⊗[k] L} {c : ν → L} (h : Un
     simp only [t, map_mul, map_pow, Finsupp.prod, map_prod, div_pow, Finset.prod_div_distrib, Finset.prod_pow_eq_pow_sum, pow_sub₀ _ n (Finset.le_sup (f := fun z : (_ : ν) × (σ →₀ ℕ) => z.2.degree) z.2)]
     rw [Finsupp.degree_apply]
     ring
-  have := linear_independent_adjoin_trans ld (fun r z => (hDataZ r).1 z s m) (t := t) (by
-    convert (h T).map' (LinearMap.mulLeft k (exceptionRateNNReal s (.id k L) b ^ T.sup fun z => z.2.degree)) (LinearMap.ker_eq_bot.2 (mul_right_injective₀ (pow_ne_zero _ n))) using 1
+  have := linear_independent_tensor_eval_of_specialization ld (fun r z => (hDataZ r).1 z s m) (t := t) (by
+    convert (h T).map' (LinearMap.mulLeft k (tensorEval2 s (.id k L) b ^ T.sup fun z => z.2.degree)) (LinearMap.ker_eq_bot.2 (mul_right_injective₀ (pow_ne_zero _ n))) using 1
     exact funext fun z => (q _ n z).trans (by simp [tensor_eval_tmul]))
-  refine LinearIndependent.of_comp (LinearMap.mulLeft F (exceptionRateNNReal e j b ^ T.sup fun z => z.2.degree)) ?_
+  refine LinearIndependent.of_comp (LinearMap.mulLeft F (tensorEval2 e j b ^ T.sup fun z => z.2.degree)) ?_
   convert this using 1
-  exact funext fun z => ((q _ (discriminant_ne_zero_of_adjoint ld hDataZ m n) z).trans (by simp [tensor_eval_tmul])).symm
-theorem rel {a : σ → P ⊗[k] L} (R : MvPolynomial σ P) (h : ∀ s ∈ Z, exceptionRateNNReal s (.id k L) b ≠ 0 → aeval (fun i => exceptionRateNNReal s (.id k L) (a i) / exceptionRateNNReal s (.id k L) b) (map s.toRingHom R) = 0) :
-    aeval (fun i => exceptionRateNNReal e j (a i) / exceptionRateNNReal e j b) (map e.toRingHom R) = 0 := by
-  obtain ⟨N, x, q⟩ : ∃ (N : ℕ) (x : P ⊗[k] L), ∀ (F L' : Type) [Field F] [Field L'] [Algebra k F] [Algebra F L'] [Algebra k L'] [IsScalarTower k F L'] (e : P →ₐ[k] F) (j : L →ₐ[k] L'), exceptionRateNNReal e j b ≠ 0 →
-      exceptionRateNNReal e j x = aeval (fun i => exceptionRateNNReal e j (a i) / exceptionRateNNReal e j b) (map e.toRingHom R) * exceptionRateNNReal e j b ^ N := by
+  exact funext fun z => ((q _ (tensor_eval_ne_zero ld hDataZ m n) z).trans (by simp [tensor_eval_tmul])).symm
+theorem rel {a : σ → P ⊗[k] L} (R : MvPolynomial σ P) (h : ∀ s ∈ Z, tensorEval2 s (.id k L) b ≠ 0 → aeval (fun i => tensorEval2 s (.id k L) (a i) / tensorEval2 s (.id k L) b) (map s.toRingHom R) = 0) :
+    aeval (fun i => tensorEval2 e j (a i) / tensorEval2 e j b) (map e.toRingHom R) = 0 := by
+  obtain ⟨N, x, q⟩ : ∃ (N : ℕ) (x : P ⊗[k] L), ∀ (F L' : Type) [Field F] [Field L'] [Algebra k F] [Algebra F L'] [Algebra k L'] [IsScalarTower k F L'] (e : P →ₐ[k] F) (j : L →ₐ[k] L'), tensorEval2 e j b ≠ 0 →
+      tensorEval2 e j x = aeval (fun i => tensorEval2 e j (a i) / tensorEval2 e j b) (map e.toRingHom R) * tensorEval2 e j b ^ N := by
     clear h
     induction R using MvPolynomial.induction_on with
     | C r => exact ⟨0, r ⊗ₜ 1, fun _ _ _ _ _ _ _ _ e j _ => by simp [tensor_eval_tmul, Algebra.smul_def]⟩
@@ -146,38 +146,38 @@ theorem rel {a : σ → P ⊗[k] L} (R : MvPolynomial σ P) (h : ∀ s ∈ Z, ex
     | mul_X p i u =>
       obtain ⟨N, x, u⟩ := u
       exact ⟨N + 1, x * a i, fun _ _ _ _ _ _ _ _ e j n => by rw [map_mul, u _ _ e j n, map_mul, map_X, map_mul, aeval_X, pow_succ, mul_mul_mul_comm, div_mul_cancel₀ _ n]⟩
-  have := (toFamily2 ld hDataZ (x * b)).2 fun s m => by
+  have := (tensor_eval_eq_zero_iff_on_specializations ld hDataZ (x * b)).2 fun s m => by
     rw [map_mul, mul_eq_zero, or_iff_not_imp_right]
     exact fun n => by rw [q _ _ s _ n, h s m n, zero_mul]
-  rw [map_mul, q _ _ e j (discriminant_ne_zero_of_adjoint ld hDataZ m n), mul_assoc] at this
-  exact (mul_eq_zero.1 this).resolve_right (mul_ne_zero (pow_ne_zero _ (discriminant_ne_zero_of_adjoint ld hDataZ m n)) (discriminant_ne_zero_of_adjoint ld hDataZ m n))
-theorem mem_hom_iff_intertwines (g : ∀ c : F, ∃ r r', c = e r / e r') {a : P ⊗[k] L} {C : IntermediateField k L} (h : exceptionRateNNReal e j a / exceptionRateNNReal e j b ∈ adjoin F (j '' C)) : exceptionRateNNReal s (.id k L) a / exceptionRateNNReal s (.id k L) b ∈ C := by
-  let A : Subring (P ⊗[k] L) := ⨅ s : P →ₐ[k] k, C.toSubring.comap (exceptionRateNNReal s (.id k L)).toRingHom
-  have t (r : P) {c : L} (m : c ∈ C) : e r • j c ∈ Subfield.closure (A.map (exceptionRateNNReal e j).toRingHom : Set L') :=
-    Subfield.subset_closure ⟨r ⊗ₜ c, Subring.mem_iInf.2 fun s => show exceptionRateNNReal s (.id k L) (r ⊗ₜ c) ∈ C from tensor_eval_tmul s (.id k L) r c ▸ C.smul_mem m, tensor_eval_tmul ..⟩
-  have := (adjoin_le_subfield F (j '' C) (K := Subfield.closure (A.map (exceptionRateNNReal e j).toRingHom : Set L')) (range_subset_iff.2 fun c => by
+  rw [map_mul, q _ _ e j (tensor_eval_ne_zero ld hDataZ m n), mul_assoc] at this
+  exact (mul_eq_zero.1 this).resolve_right (mul_ne_zero (pow_ne_zero _ (tensor_eval_ne_zero ld hDataZ m n)) (tensor_eval_ne_zero ld hDataZ m n))
+theorem mem_hom_iff_intertwines (g : ∀ c : F, ∃ r r', c = e r / e r') {a : P ⊗[k] L} {C : IntermediateField k L} (h : tensorEval2 e j a / tensorEval2 e j b ∈ adjoin F (j '' C)) : tensorEval2 s (.id k L) a / tensorEval2 s (.id k L) b ∈ C := by
+  let A : Subring (P ⊗[k] L) := ⨅ s : P →ₐ[k] k, C.toSubring.comap (tensorEval2 s (.id k L)).toRingHom
+  have t (r : P) {c : L} (m : c ∈ C) : e r • j c ∈ Subfield.closure (A.map (tensorEval2 e j).toRingHom : Set L') :=
+    Subfield.subset_closure ⟨r ⊗ₜ c, Subring.mem_iInf.2 fun s => show tensorEval2 s (.id k L) (r ⊗ₜ c) ∈ C from tensor_eval_tmul s (.id k L) r c ▸ C.smul_mem m, tensor_eval_tmul ..⟩
+  have := (adjoin_le_subfield F (j '' C) (K := Subfield.closure (A.map (tensorEval2 e j).toRingHom : Set L')) (range_subset_iff.2 fun c => by
     obtain ⟨r, r', rfl⟩ := g c
     simpa [Algebra.smul_def] using div_mem (t r C.one_mem) (t r' C.one_mem)) (image_subset_iff.2 fun c m => by simpa using t 1 m)) h
   rw [Subfield.mem_closure_iff, Subring.closure_eq] at this
   obtain ⟨_, ⟨u, mu, rfl⟩, _, ⟨v, mv, rfl⟩, q⟩ := this
-  have prodB := discriminant_ne_zero_of_adjoint ld hDataZ m n
-  by_cases v0 : exceptionRateNNReal e j v = 0
-  · rw [(toFamily2 ld hDataZ a).1 ((div_eq_zero_iff.1 (q.symm.trans (div_eq_zero_iff.2 (.inr v0)))).resolve_right prodB) s m, zero_div]
+  have prodB := tensor_eval_ne_zero ld hDataZ m n
+  by_cases v0 : tensorEval2 e j v = 0
+  · rw [(tensor_eval_eq_zero_iff_on_specializations ld hDataZ a).1 ((div_eq_zero_iff.1 (q.symm.trans (div_eq_zero_iff.2 (.inr v0)))).resolve_right prodB) s m, zero_div]
     exact zero_mem _
   obtain ⟨μ, hμ⟩ := Module.Projective.exists_dual_eq_one C n
   let f : L →ₗ[k] L := C.val.toLinearMap ∘ₗ μ.restrictScalars k
-  have w (s : P →ₐ[k] k) (x : P ⊗[k] L) : exceptionRateNNReal s (.id k L) (f.lTensor P x) = μ (exceptionRateNNReal s (.id k L) x) := by
+  have w (s : P →ₐ[k] k) (x : P ⊗[k] L) : tensorEval2 s (.id k L) (f.lTensor P x) = μ (tensorEval2 s (.id k L) x) := by
     induction x with
     | tmul r c => rw [LinearMap.lTensor_tmul, tensor_eval_tmul, tensor_eval_tmul]; exact (map_smul f _ _).symm
     | add x y p q => simp only [map_add, p, q]; rfl
-  have z := (toFamily2 ld hDataZ ((f.lTensor P a * b - f.lTensor P b * a) * v)).2 fun s m => by
-    have r := (toFamily2 ld hDataZ (u * b - a * v)).1 (by rw [map_sub, map_mul, map_mul, sub_eq_zero]; exact (div_eq_div_iff v0 prodB).1 q) s m
-    rw [map_sub, map_mul, map_mul, sub_eq_zero, mul_comm _ (exceptionRateNNReal s _ v)] at r
+  have z := (tensor_eval_eq_zero_iff_on_specializations ld hDataZ ((f.lTensor P a * b - f.lTensor P b * a) * v)).2 fun s m => by
+    have r := (tensor_eval_eq_zero_iff_on_specializations ld hDataZ (u * b - a * v)).1 (by rw [map_sub, map_mul, map_mul, sub_eq_zero]; exact (div_eq_div_iff v0 prodB).1 q) s m
+    rw [map_sub, map_mul, map_mul, sub_eq_zero, mul_comm _ (tensorEval2 s _ v)] at r
     have r' := congrArg Subtype.val ((map_smul μ (⟨_, Subring.mem_iInf.1 mu s⟩ : C) _).symm.trans ((congrArg μ r).trans (map_smul μ (⟨_, Subring.mem_iInf.1 mv s⟩ : C) _)))
-    change exceptionRateNNReal s _ u * _ = exceptionRateNNReal s _ v * _ at r'
+    change tensorEval2 s _ u * _ = tensorEval2 s _ v * _ at r'
     simp only [map_mul, map_sub, w]
-    linear_combination (μ (exceptionRateNNReal s (.id k L) b) : L) * r - exceptionRateNNReal s (.id k L) b * r'
-  have := (toFamily2 ld hDataZ _).1 ((mul_eq_zero.1 ((map_mul _ _ _).symm.trans z)).resolve_right v0) s m
+    linear_combination (μ (tensorEval2 s (.id k L) b) : L) * r - tensorEval2 s (.id k L) b * r'
+  have := (tensor_eval_eq_zero_iff_on_specializations ld hDataZ _).1 ((mul_eq_zero.1 ((map_mul _ _ _).symm.trans z)).resolve_right v0) s m
   rw [map_sub, map_mul, map_mul, w, w, hμ, sub_eq_zero, OneMemClass.coe_one, one_mul] at this
   rw [div_eq_of_eq_mul n this.symm]
   exact Subtype.prop _

@@ -119,15 +119,15 @@ theorem base_projection_le_apex {p : EuclideanPlane} {ϖ Y H : ℝ} (hH : 0 < H)
     directionalProjection θ p ≤ directionalProjection θ !₂[0, H] := by
   rw [directional_projection_coords, directionalProjection, hp.1, zero_mul, zero_mul, add_zero, zero_add]
   rcases le_total θ (π / 2) with hθ | hθ
-  · have hFactor := mul_cos_le_sin_of_angle_bounds (div_nonneg hY hH.le) h1 hθ
+  · have hMulCosLeSin := mul_cos_le_sin_of_angle_bounds (div_nonneg hY hH.le) h1 hθ
     have h0 : 0 ≤ θ := (le_min (div_nonneg hY hH.le) pi_div_two_pos.le).trans h1
     have hc : 0 ≤ cos θ := cos_nonneg_of_mem_Icc ⟨by linarith [pi_div_two_pos], hθ⟩
-    rw [div_mul_eq_mul_div, div_le_iff₀' hH] at hFactor
-    exact (mul_le_mul_of_nonneg_right hp.2.2 hc).trans hFactor
-  · have hFactor := mul_cos_le_sin_of_angle_bounds (θ := π - θ) (div_nonneg hϖ hH.le) (by linarith) (by linarith)
+    rw [div_mul_eq_mul_div, div_le_iff₀' hH] at hMulCosLeSin
+    exact (mul_le_mul_of_nonneg_right hp.2.2 hc).trans hMulCosLeSin
+  · have hMulCosLeSin := mul_cos_le_sin_of_angle_bounds (θ := π - θ) (div_nonneg hϖ hH.le) (by linarith) (by linarith)
     have h0 : 0 ≤ min (ϖ / H) (π / 2) := le_min (div_nonneg hϖ hH.le) pi_div_two_pos.le
     have hc : cos θ ≤ 0 := cos_nonpos_of_pi_div_two_le_of_le hθ (by linarith [pi_div_two_pos])
-    rw [cos_pi_sub, sin_pi_sub, div_mul_eq_mul_div, div_le_iff₀' hH] at hFactor
+    rw [cos_pi_sub, sin_pi_sub, div_mul_eq_mul_div, div_le_iff₀' hH] at hMulCosLeSin
     linarith [mul_le_mul_of_nonpos_right hp.2.1 hc]
 
 theorem support_le_translated_union_of_zero (base : V → EuclideanPlane) (k : V' → EuclideanPlane) (t : EuclideanPlane) (h0 : ∃ i, k i = 0) (θ : ℝ) :

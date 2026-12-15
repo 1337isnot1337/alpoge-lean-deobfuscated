@@ -25,7 +25,7 @@ abbrev uniformDepth (r m : ℕ) : ArithmeticCore.HeightElimination.AuxVar2 r →
 
 abbrev uniformDepthProd (d r m : ℕ) : ArithmeticCore.HeightElimination.AuxVar2 r × Fin d → ℕ := fun _ => m + 1
 
-section Construction4
+section AuxiliaryResults5
 
 variable (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (d r m : ℕ)
 
@@ -52,7 +52,7 @@ def torusPairFamily : CoordinateFamily p (Fin 2) (CoordPolynomial K (uniformDept
 
 def frobeniusVar (y : ArithmeticCore.HeightElimination.AuxVar2 r) : CoordPolynomial K (uniformDepth r m) := transferMap p (uniformDepth r m) K (X y)
 
-end Construction4
+end AuxiliaryResults5
 
 section Approximation3
 
@@ -62,7 +62,7 @@ def substFormCopy (h : MvPolynomial (Fin 2) K) (i : Fin d) : MvPolynomial (Arith
     K :=
   aeval ![X (ArithmeticCore.HeightElimination.AuxVar2.a, i), X (ArithmeticCore.HeightElimination.AuxVar2.c, i) - X (ArithmeticCore.HeightElimination.AuxVar2.a, i)] h
 
-def renamingExponent (κ : ℕ) (i : Fin d) : ℕ := ArithmeticCore.HeightElimination.finiteRenamingGroup d κ ((i : ℕ) + 1)
+def renamingExponent (κ : ℕ) (i : Fin d) : ℕ := ArithmeticCore.HeightElimination.degreeStepFactor d κ ((i : ℕ) + 1)
 
 def monomialFactor (κ δ : ℕ) (i : Fin d) : MvPolynomial (ArithmeticCore.HeightElimination.AuxVar2 r × Fin d) K :=
   X (ArithmeticCore.HeightElimination.AuxVar2.c, i) ^ δ * X (ArithmeticCore.HeightElimination.AuxVar2.m, i) ^ renamingExponent d κ i *
@@ -86,7 +86,7 @@ def cExponent (d κ δ : ℕ) (i : Fin d) : ℕ :=
 
 def mExponent (d κ : ℕ) (i : Fin d) : ℕ := renamingExponent d κ i
 
-section Estimates5
+section AuxiliaryResults4
 
 def shiftPolyFirst (r : ℕ) : MvPolynomial (ArithmeticCore.HeightElimination.AuxVar2 r) ℤ :=
   ArithmeticCore.HeightElimination.scale2 r 0 * (ArithmeticCore.HeightElimination.scale2 r 2 * X (ArithmeticCore.HeightElimination.AuxVar2.q 1) + X ArithmeticCore.HeightElimination.AuxVar2.unitB ^ r * ArithmeticCore.HeightElimination.scale2 r
@@ -118,7 +118,7 @@ def shearInverse : CoordPolynomial K (uniformDepth r m) →ₐ[K] CoordPolynomia
               (shiftPolySecond r)
     else wittVariables p (uniformDepth r m) K y
 
-end Estimates5
+end AuxiliaryResults4
 
 def zeroCoordIdx {r m : ℕ} (y : ArithmeticCore.HeightElimination.AuxVar2 r) : CoordIndex (uniformDepth r m) := ⟨(y, 0), Nat.succ_pos
     m⟩

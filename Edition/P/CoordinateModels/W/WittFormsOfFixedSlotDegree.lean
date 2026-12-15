@@ -25,8 +25,8 @@ def ArithmeticCompatibleForms (w : B → ℤ) : AddSubmonoid (WittPolynomials.Co
   zero_mem' := ⟨0, by simp, fun ξ => by simp [WittPolynomials.val]⟩
   add_mem' := by
     classical
-    rintro F F' ⟨co, hw, hF⟩ ⟨coeffLift, hw', hF'⟩
-    refine ⟨co + coeffLift, fun I hI => (Finset.mem_union.1 (Finsupp.support_add hI)).elim (hw I) (hw' I), fun ξ => ?_⟩
+    rintro F F' ⟨co, hw, hF⟩ ⟨compat10, hw', hF'⟩
+    refine ⟨co + compat10, fun I hI => (Finset.mem_union.1 (Finsupp.support_add hI)).elim (hw I) (hw' I), fun ξ => ?_⟩
     rw [Pi.add_apply, hF, hF']
     exact (Finsupp.sum_add_index' (fun _ => smul_zero _) fun _ _ _ => smul_add _ _ _).symm
 
@@ -43,9 +43,9 @@ theorem one_mem_forms_zero : 1 ∈ ArithmeticCompatibleForms p j A 0 := by
 theorem mul_mem_forms_add {w w' : B → ℤ} {F F' : WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p) → A} (h : F ∈ ArithmeticCompatibleForms p j A w) (h' : F' ∈ ArithmeticCompatibleForms p j A w') :
     F * F' ∈ ArithmeticCompatibleForms p j A (w + w') := by
   obtain ⟨co, hw, hF⟩ := h
-  obtain ⟨coeffLift, hw', hF'⟩ := h'
-  have expand : F * F' = ∑ I ∈ co.support, ∑ J ∈ coeffLift.support,
-      fun ξ => WittPolynomials.ev (PrimeFieldClosure2 p) (slotLengths j) ξ (MvPolynomial.monomial (I + J) 1) • (co I * coeffLift J) := by
+  obtain ⟨compat10, hw', hF'⟩ := h'
+  have expand : F * F' = ∑ I ∈ co.support, ∑ J ∈ compat10.support,
+      fun ξ => WittPolynomials.ev (PrimeFieldClosure2 p) (slotLengths j) ξ (MvPolynomial.monomial (I + J) 1) • (co I * compat10 J) := by
     ext ξ
     simp only [Pi.mul_apply, hF, hF', WittPolynomials.val, Finsupp.sum, Finset.sum_mul_sum, Finset.sum_apply, smul_mul_smul_comm,
       ← map_mul, MvPolynomial.monomial_mul_monomial, mul_one]

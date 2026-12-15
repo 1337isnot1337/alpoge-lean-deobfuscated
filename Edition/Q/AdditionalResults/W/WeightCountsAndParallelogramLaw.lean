@@ -54,9 +54,9 @@ lemma card_weightLevel_le_pow (n m l k : ℕ) (hK6 : 0 < k) (hk : m ≤ k * k) :
       rw [inv_pow, ← hu, show (u * k + k) ^ 2 / (u * k * (u * k + 2 * k)) = (u + 1) ^ 2 / (u * (u + 2)) by field_simp,
         div_pow, le_div_iff₀ (by positivity)]
       generalize x ^ _ = y at *
-      have hyPos : 0 < y := by nlinarith
+      have hyNonneg : 0 < y := by nlinarith
       have g := congrArg (y * ·) (mul_neg_geom_sum y⁻¹ (m + 1))
-      simp only [← mul_assoc, mul_sub, mul_inv_cancel₀ hyPos.ne'] at g
+      simp only [← mul_assoc, mul_sub, mul_inv_cancel₀ hyNonneg.ne'] at g
       have s1 : 1 ≤ ∑ t ∈ range (m + 1), y⁻¹ ^ t := by rw [sum_range_succ']; simp; positivity
       generalize ∑ t ∈ range (m + 1), y⁻¹ ^ t = s at *
       have : (s - 1) * (u * (u + 2)) ≤ 2 := by
@@ -91,15 +91,15 @@ lemma card_weightLevel_sqrt_growth : ∃ c : ℝ, 0 < c ∧ (∀ n m l, (#(weigh
     (∀ n j, (#(weightPairs n j) : ℝ) ≤ (j + 1) ^ 4 * 2 ^ (c * √(2 * j))) ∧
     ∀ c' < c, 0 < c' → ∃ m : ℕ, 0 < m ∧ ∀ k : ℕ, ∃ n l, 2 ^ (c' * √m * k) ≤ (#(weightLevelSet n (k * k * m) l) : ℝ) := by
   let f : ℕ × ℕ × ℕ → ℝ := fun p => Real.logb 2 #(weightLevelSet p.1 p.2.1 p.2.2) / √p.2.1
-  have size2 : ∀ (N : ℕ) (r : ℝ), 0 ≤ r → (Real.logb 2 N ≤ r ↔ (N:ℝ) ≤ 2 ^ r) := fun N r hrZeroCond => by
+  have hLogLeIff : ∀ (N : ℕ) (r : ℝ), 0 ≤ r → (Real.logb 2 N ≤ r ↔ (N:ℝ) ≤ 2 ^ r) := fun N r hRNonneg => by
     rcases N with _ | N
-    · simp [hrZeroCond]; positivity
+    · simp [hRNonneg]; positivity
     · exact Real.logb_le_iff_le_rpow one_lt_two (by positivity)
-  have rowSchedule : BddAbove (Set.range f) := ⟨12, by
+  have hRangeBddAbove : BddAbove (Set.range f) := ⟨12, by
     rintro _ ⟨⟨n, m, l⟩, rfl⟩
     rcases m.eq_zero_or_pos with rfl | m0
     · simp [f]
-    refine div_le_of_le_mul₀ (by positivity) (by positivity) ((size2 _ _ (by positivity)).2
+    refine div_le_of_le_mul₀ (by positivity) (by positivity) ((hLogLeIff _ _ (by positivity)).2
       ((card_weightLevel_le_pow n m l _ m.sqrt.succ_pos m.lt_succ_sqrt.le).trans ?_))
     rw [← Real.rpow_natCast]; gcongr; · norm_num
     have := Real.nat_sqrt_le_real_sqrt (a := m)
@@ -108,11 +108,11 @@ lemma card_weightLevel_sqrt_growth : ∃ c : ℝ, 0 < c ∧ (∀ n m l, (#(weigh
   have c0 : 0 < iSup f := lt_of_lt_of_le (div_pos (Real.logb_pos one_lt_two (by
     exact_mod_cast one_lt_card.2 ⟨![1, 0, 1], by simp [weightLevelSet, boxFinset, wt, Fin.sum_univ_succ, Fin.forall_fin_succ],
       ![0, 2, 0], by simp [weightLevelSet, boxFinset, wt, Fin.sum_univ_succ, Fin.forall_fin_succ], by simp⟩)) (by simp))
-    (le_ciSup rowSchedule (3, 6, 2))
+    (le_ciSup hRangeBddAbove (3, 6, 2))
   have up : ∀ n m l, (#(weightLevelSet n m l) : ℝ) ≤ 2 ^ (iSup f * √m) := fun n m l => by
     rcases m.eq_zero_or_pos with rfl | m0
     · simpa using (show #(weightLevelSet n 0 l) ≤ _ from card_filter_le ..).trans (by simp [boxFinset] : #(boxFinset (n := n) 0) ≤ 1)
-    exact (size2 _ _ (by positivity)).1 ((div_le_iff₀ (by positivity)).1 (le_ciSup rowSchedule (n, m, l)))
+    exact (hLogLeIff _ _ (by positivity)).1 ((div_le_iff₀ (by positivity)).1 (le_ciSup hRangeBddAbove (n, m, l)))
   refine ⟨_, c0, up, fun n j => ?_, fun c' h c1 => ?_⟩
   · have lw : ∀ S : Fin n → ℕ, ∑ r, S r ≤ wt S := fun S => sum_le_sum fun r _ => by nlinarith
     refine (Nat.cast_le.2 ((card_le_card (t := ({p ∈ (range (j + 1) ×ˢ range (j + 1)) ×ˢ range (j + 1) ×ˢ range (j + 1) |
@@ -134,7 +134,7 @@ lemma card_weightLevel_sqrt_growth : ∃ c : ℝ, 0 < c ∧ (∀ n m l, (#(weigh
   have m0 : 0 < m := m.eq_zero_or_pos.resolve_left (by rintro rfl; simp [f] at h; linarith)
   refine ⟨m, m0, fun k => ⟨_, _, le_trans ?_ (Nat.cast_le.2 (card_pow_le_card_scaled n m l k))⟩⟩
   rw [Real.rpow_mul_natCast two_pos.le, Nat.cast_pow]; gcongr
-  exact le_of_not_ge fun e => h.not_ge (div_le_of_le_mul₀ (by positivity) c1.le ((size2 _ _ (by positivity)).2 e))
+  exact le_of_not_ge fun e => h.not_ge (div_le_of_le_mul₀ (by positivity) c1.le ((hLogLeIff _ _ (by positivity)).2 e))
 
 variable {K V X Y ι : Type} [Field K] [Fintype V] [DecidableEq V] [Inhabited V] {φ : FiniteTensor K V → ℝ} [Fintype X]
   [Fintype Y] [Fintype ι]
@@ -153,10 +153,10 @@ def QuadrilateralBound {Y : Type} (d : Y → Y → ℝ) (x y θ : ℝ) (a b c e 
   θ * (2 * (x * d a c + y * d e b)) ≤ θ * (x * (d a p + d c p' + d a q + d c q') + y * (d b p + d e p' + d e q + d b q'))
     + x ^ 2 + y ^ 2 + θ ^ 2 * (d p p' ^ 2 + d q q' ^ 2) / 2
 set_option maxHeartbeats 600000 in
-lemma quadrilateralBound_of_point (h : SubFamily φ) (x y : ℕ) {θ : ℝ} (hPos14 : 0 < θ) (a b c e p p' q q') : QuadrilateralBound (d φ) x y θ a b c e p p' q q' := by
-  obtain ⟨κ, hKappa, g1, g2, hComp10⟩ := card_weightLevel_sqrt_growth
+lemma quadrilateralBound_of_point (h : SubFamily φ) (x y : ℕ) {θ : ℝ} (hThetaPos4 : 0 < θ) (a b c e p p' q q') : QuadrilateralBound (d φ) x y θ a b c e p p' q q' := by
+  obtain ⟨κ, hKappaPos, g1, g2, hComp10⟩ := card_weightLevel_sqrt_growth
   refine le_of_mul_le_mul_left (le_of_tendsto (x := 𝓝[<] κ) ((tendsto_id.mul_const _).mono_left nhdsWithin_le_nhds)
-    (mem_of_superset (Ioo_mem_nhdsLT hKappa) fun κ' k => ?_)) hKappa
+    (mem_of_superset (Ioo_mem_nhdsLT hKappaPos) fun κ' k => ?_)) hKappaPos
   obtain ⟨m, m0, hComp10⟩ := hComp10 κ' k.2 k.1
   have s0 : 0 < √m := by positivity
   refine le_of_mul_le_mul_left (le_of_two_rpow_le_two_rpow (le_of_pow_le_poly_mul_pow (C := (4 * ((x * x + y * y) * m) + 1) ^ 12) 24 (by positivity)
@@ -174,27 +174,27 @@ lemma quadrilateralBound_of_point (h : SubFamily φ) (x y : ℕ) {θ : ℝ} (hPo
     push_cast; ring
   generalize 4 * (_ + _) = D at *
   obtain ⟨L, hL⟩ : ∃ L : ℝ, (D + 1 : ℝ) = 2 ^ L := ⟨_, (Real.rpow_logb two_pos (by norm_num) (by positivity)).symm⟩
-  have hNonneg2 : 0 ≤ L := le_of_two_rpow_le_two_rpow (by rw [← hL]; simp)
+  have hLNonneg : 0 ≤ L := le_of_two_rpow_le_two_rpow (by rw [← hL]; simp)
   have cr : ∀ n, ∀ j ≤ D, (Fintype.card (weightPairs n j × Fin (j + 1)) : ℝ) ≤ 2 ^ (L * (5:ℕ) + κ * √(2 * j)) := fun n j hj => by
     rw [Real.rpow_add two_pos, Real.rpow_mul_natCast two_pos.le, ← hL, Fintype.card_prod, Fintype.card_coe,
       Fintype.card_fin, pow_succ, mul_right_comm]
     push_cast; gcongr; refine (g2 n j).trans ?_; gcongr
-  obtain ⟨j, hMax2⟩ := Finite.exists_max fun j : Fin (D + 1) => φ (ofFunction (fourCoordinateTensor a e c b fun x y z w => Ψ j (x, y) (z, w)))
+  obtain ⟨j, hJMax⟩ := Finite.exists_max fun j : Fin (D + 1) => φ (ofFunction (fourCoordinateTensor a e c b fun x y z w => Ψ j (x, y) (z, w)))
   have lo := mul_le_mul (h.two_rpow_le_triple_eq (cd a1).1 a c c) (h.two_rpow_le_triple_eq (cd a2).1 e b b) (by positivity) (h.nonneg2 _)
   rw [← h.mul', ← Real.rpow_add two_pos] at lo
   have lo := lo.trans (le_trans (h.sub2 (fun _ s => (s.1, s.2, s.1, s.2)) fun z => by
     simp [tensor2, wittVariables, fourCoordinateTensor, indicator2, ← ite_and, and_comm]) (h.val_sum_le_log_card (G := fourCoordinateTensor a e c b
-    fun x y z w => if (x, y) = (z, w) then 1 else 0) _ (fun z => by simp only [fourCoordinateTensor, ← h1, sum_range]) hMax2))
-  obtain ⟨⟨k1_2, α, β, e1⟩, k2, α', β', e2⟩ := h2 j j.is_le
+    fun x y z w => if (x, y) = (z, w) then 1 else 0) _ (fun z => by simp only [fourCoordinateTensor, ← h1, sum_range]) hJMax))
+  obtain ⟨⟨k1_2, α, β, e1⟩, boundExponent, α', β', e2⟩ := h2 j j.is_le
   have u1 := eval_low_rank_bound h (cd a1).2 (cd a2).2 (cr k1_2 j j.is_le) a e c b q q' α β
-  have hLeMul3 := le_trans (h.sub2 (S := fourCoordinateTensor a e c b fun x y z w => Ψ j (x, y) (z, w)) (fun _ s => (s.1, s.2.2.2, s.2.2.1, s.2.1))
-    fun z => by exact e2 (_, _) (_, _)) (eval_low_rank_bound h (cd a1).2 (cd a2).2 (cr k2 _ (D.sub_le j)) a b c e p p' α' β')
+  have hTransBound := le_trans (h.sub2 (S := fourCoordinateTensor a e c b fun x y z w => Ψ j (x, y) (z, w)) (fun _ s => (s.1, s.2.2.2, s.2.2.1, s.2.1))
+    fun z => by exact e2 (_, _) (_, _)) (eval_low_rank_bound h (cd a1).2 (cd a2).2 (cr boundExponent _ (D.sub_le j)) a b c e p p' α' β')
   simp only [← e1] at u1
   rw [Fintype.card_fin, Nat.cast_succ, hL] at lo
   have u1 := lo.trans (mul_le_mul_of_nonneg_left u1 (by positivity))
-  have hLeMul3 := lo.trans (mul_le_mul_of_nonneg_left hLeMul3 (by positivity))
-  rw [← Real.rpow_add two_pos] at u1 hLeMul3
-  have u := add_le_add (le_of_two_rpow_le_two_rpow u1) (le_of_two_rpow_le_two_rpow hLeMul3)
+  have hTransBound := lo.trans (mul_le_mul_of_nonneg_left hTransBound (by positivity))
+  rw [← Real.rpow_add two_pos] at u1 hTransBound
+  have u := add_le_add (le_of_two_rpow_le_two_rpow u1) (le_of_two_rpow_le_two_rpow hTransBound)
   refine le_trans ?_ (mul_le_mul_of_nonneg_right (?_ : (2:ℝ) ^ (L * (12:ℕ)) ≤ _) (by positivity))
   swap
   · rw [Real.rpow_mul_natCast two_pos.le, ← hL, hD, pow_mul _ 2 12, ← mul_pow]; gcongr
@@ -206,30 +206,30 @@ lemma quadrilateralBound_of_point (h : SubFamily φ) (x y : ℕ) {θ : ℝ} (hPo
   have r := add_le_add (Real.sq_sqrt (by positivity : (0:ℝ) ≤ 2 * j)).le
     (Real.sq_sqrt (by positivity : (0:ℝ) ≤ 2 * (D - j : ℕ))).le
   rw [← mul_add, ← Nat.cast_add, Nat.add_sub_cancel' j.is_le, hD, ← Real.mul_self_sqrt m.cast_nonneg] at r
-  have b1 := mul_le_mul_of_nonneg_left (h.d_le_one p p') hNonneg2; have b2 := mul_le_mul_of_nonneg_left (h.d_le_one q q') hNonneg2
+  have hScaledDistPLe := mul_le_mul_of_nonneg_left (h.d_le_one p p') hLNonneg; have hScaledDistQLe := mul_le_mul_of_nonneg_left (h.d_le_one q q') hLNonneg
   change _ * d φ a c + _ * d φ e b + (_ * d φ a c + _ * d φ e b) ≤ _ at u
   generalize √(2 * j : ℝ) = r1, √(2 * (D - j : ℕ) : ℝ) = r2, √m = s at *
   have : r1 * d φ q q' + r2 * d φ p p' ≤ 2 * s / θ * t * (x ^ 2 + y ^ 2 + θ ^ 2 * (d φ p p' ^ 2 + d φ q q' ^ 2) / 2) := by
     refine le_of_mul_le_mul_left ?_ (by positivity : 0 < 4 * s * t * θ)
     rw [← mul_assoc, show 4 * s * t * θ * (2 * s / θ * t) = 8 * s ^ 2 * t ^ 2 by field_simp; ring]
     linarith [sq_nonneg (r1 - 2 * s * t * θ * d φ q q'), sq_nonneg (r2 - 2 * s * t * θ * d φ p p')]
-  have := mul_le_mul_of_nonneg_left this hKappa.le
+  have := mul_le_mul_of_nonneg_left this hKappaPos.le
   have e : ∀ u v, 2 * s / θ * (u * (θ * v)) = 2 * s * u * v := fun u v => by field_simp
   simp only [id, mul_add κ, mul_add (2 * s / θ), e]; push_cast at u ⊢
   linarith
-theorem quadrilateralBound_spec {Y D} (h : Spec K Y D) {x y : ℝ} (x0 : 0 ≤ x) (hyPos : 0 ≤ y) (a b c e p p' q q') :
+theorem quadrilateralBound_spec {Y D} (h : Spec K Y D) {x y : ℝ} (x0 : 0 ≤ x) (hyNonneg : 0 ≤ y) (a b c e p p' q q') :
     QuadrilateralBound D x y 1 a b c e p p' q q' := by
-  have k : ∀ (x y : ℕ) θ, 0 < θ → QuadrilateralBound D x y θ a b c e p p' q q' := fun x y θ hPos14 =>
+  have k : ∀ (x y : ℕ) θ, 0 < θ → QuadrilateralBound D x y θ a b c e p p' q q' := fun x y θ hThetaPos4 =>
     closure_minimal (t := {D | QuadrilateralBound D x y θ a b c e p p' q q'}) (by
       rintro _ ⟨V, _, _, _, φ, s, f, h, s0, rfl⟩
-      have := quadrilateralBound_of_point h x y (mul_pos hPos14 s0) (f a) (f b) (f c) (f e) (f p) (f p') (f q) (f q')
+      have := quadrilateralBound_of_point h x y (mul_pos hThetaPos4 s0) (f a) (f b) (f c) (f e) (f p) (f p') (f q) (f q')
       simp only [QuadrilateralBound, Set.mem_ofPred_eq] at this ⊢; linarith) (isClosed_le (by fun_prop) (by fun_prop)) h
   refine IsClosed.mem_of_tendsto (s := {z : ℝ × ℝ | QuadrilateralBound D z.1 z.2 1 a b c e p p' q q'}) (isClosed_le (by fun_prop)
-    (by fun_prop)) ((tendsto_nat_floor_mul_div_atTop x0).prodMk_nhds (tendsto_nat_floor_mul_div_atTop hyPos)) ?_
-  filter_upwards [eventually_gt_atTop 0] with θ hPos14
-  have := k ⌊x * θ⌋₊ ⌊y * θ⌋₊ θ hPos14
+    (by fun_prop)) ((tendsto_nat_floor_mul_div_atTop x0).prodMk_nhds (tendsto_nat_floor_mul_div_atTop hyNonneg)) ?_
+  filter_upwards [eventually_gt_atTop 0] with θ hThetaPos4
+  have := k ⌊x * θ⌋₊ ⌊y * θ⌋₊ θ hThetaPos4
   simp only [QuadrilateralBound, Set.mem_ofPred_eq] at this ⊢
-  refine le_of_mul_le_mul_left (le_of_eq_of_le ?_ (this.trans_eq ?_)) (pow_pos hPos14 2) <;> field_simp
+  refine le_of_mul_le_mul_left (le_of_eq_of_le ?_ (this.trans_eq ?_)) (pow_pos hThetaPos4 2) <;> field_simp
 
 variable {N : ℝ × ℝ → ℝ} (n : M.IsPlaneNorm (Spec K) N)
 include n
@@ -237,7 +237,7 @@ theorem parallelogram_law (u v) : N (u + v) ^ 2 + N (u - v) ^ 2 = 2 * N u ^ 2 + 
   have I := spec_metricClass K
   have n0 : ∀ u, 0 ≤ N u := fun u => by simpa using I.o153732 n.1 u 0
   have two : ∀ u, N (u + u) = 2 * N u := fun u => by rw [← two_smul ℝ, n.2.1 _ two_pos.le]
-  have scaleChain : ∀ s δ (k : ℕ), 0 < k → ∃ z, k * (N (z + δ) + N (z - δ) + 2 * N s) ≤ k * (2 * N (z + s)) + 6 * N δ :=
+  have hExistsNormBound : ∀ s δ (k : ℕ), 0 < k → ∃ z, k * (N (z + δ) + N (z - δ) + 2 * N s) ≤ k * (2 * N (z + s)) + 6 * N δ :=
     fun s δ k hK6 => by
       let g : ℕ → ℝ × ℝ := fun j => (k * k : ℝ) • s + (j:ℝ) • δ
       have g1 : ∀ j, g (j + 1) = g j + δ := fun j => by simp only [g]; push_cast; module
@@ -263,7 +263,7 @@ theorem parallelogram_law (u v) : N (u + v) ^ 2 + N (u - v) ^ 2 = 2 * N u ^ 2 + 
     obtain ⟨k, hk⟩ := exists_nat_gt (24 * N s * N δ / _)
     have hK6 : 0 < k := by exact_mod_cast (div_nonneg (by have := n0 s; have := n0 δ; positivity) q.le).trans_lt hk
     rw [div_lt_iff₀ q] at hk
-    obtain ⟨z, a⟩ := scaleChain s δ k hK6; obtain ⟨w, b⟩ := scaleChain δ s k hK6
+    obtain ⟨z, a⟩ := hExistsNormBound s δ k hK6; obtain ⟨w, b⟩ := hExistsNormBound δ s k hK6
     have := quadrilateralBound_spec n.1 (n0 (s + s)) (n0 (δ + δ)) (z + s) (w + δ) (-(z + s)) (-(w + δ)) (s + δ) (-(s + δ)) (s - δ) (-(s - δ))
     have e1 : ∀ a b, N (-a - b) = N (a + b) := fun a b => by rw [← n.neg2 I]; congr 1; abel
     have e2 : ∀ a b, N (-a - -b) = N (a - b) := fun a b => by rw [← n.neg2 I]; congr 1; abel

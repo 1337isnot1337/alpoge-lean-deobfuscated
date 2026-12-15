@@ -82,12 +82,12 @@ theorem isFiltration_of_val_bounds {L' J : Type*} [CompleteValuedLattice L'] [Fi
     have lim : Tendsto (fun a => ∑ j, val ((y j).step a)) atTop (𝓝 0) := by
       simpa using tendsto_finsetSum Finset.univ fun j _ => tendsto_val_step_atTop2 (y j)
     exact ge_of_tendsto' lim fun a => (val_mono (iInf_le s a)).trans (hi a)
-  · refine Integrable.mono' (integrable_finsetSum Finset.univ fun j _ => (y j).valid3)
+  · refine Integrable.mono' (integrable_finsetSum Finset.univ fun j _ => (y j).lowerIntegrable)
       (measurable_id.mul hValAntitone.measurable).aestronglyMeasurable
       (ae_restrict_of_forall_mem measurableSet_Ioi fun a ha => ?_)
     rw [← Finset.mul_sum, Real.norm_of_nonneg (mul_nonneg (le_of_lt ha) (val_nonneg _))]
     exact mul_le_mul_of_nonneg_left (hi a) (le_of_lt ha)
-  · refine Integrable.mono' (integrable_finsetSum Finset.univ fun j _ => (y j).massEq).neg
+  · refine Integrable.mono' (integrable_finsetSum Finset.univ fun j _ => (y j).upperIntegrable).neg
       (measurable_id.mul (measurable_const.sub hValAntitone.measurable)).aestronglyMeasurable
       (ae_restrict_of_forall_mem measurableSet_Iio fun a ha => ?_)
     rw [Pi.neg_apply, ← Finset.mul_sum,

@@ -32,17 +32,17 @@ variable {ι : Type} {Φ : Ideal (MvPolynomial ι ℚ) → MvPolynomial ι ℚ �
   IntermediateField.adjoin ℚ (Set.range x) = ⊤ → ∃ u, aeval x u ≠ 0 ∧ Φ (RingHom.ker (aeval x : _ →ₐ[ℚ] K)) u)
 include h
 
-theorem trivialAbelianVariety {K : Type} [Field K] (f : MvPolynomial ι ℚ →+* K) (s : ∀ z, ∃ a b, z = f a / f b) : ∃ u ∉ RingHom.ker f, Φ (RingHom.ker f) u := by
+theorem exists_outside_ker_of_fraction_surjective {K : Type} [Field K] (f : MvPolynomial ι ℚ →+* K) (s : ∀ z, ∃ a b, z = f a / f b) : ∃ u ∉ RingHom.ker f, Φ (RingHom.ker f) u := by
   have := charZero_of_injective_ringHom (f.comp C).injective
   have e := aeval_unique f.toRatAlgHom
   have := h K (f.toRatAlgHom ∘ X) (eq_top_iff.2 fun z _ => (IntermediateField.mem_adjoin_range_iff ℚ _ z).2 (by rw [← e]; exact s z))
   rw [← e] at this
   exact this
 
-theorem embedInterval [Finite ι] : ∃ S : Set (Ideal (MvPolynomial ι ℚ) × MvPolynomial ι ℚ), S.Finite ∧ (∀ q ∈ S, Φ q.1 q.2) ∧
+theorem exists_finite_specialization_cover [Finite ι] : ∃ S : Set (Ideal (MvPolynomial ι ℚ) × MvPolynomial ι ℚ), S.Finite ∧ (∀ q ∈ S, Φ q.1 q.2) ∧
     ∀ (F : Type) [Field F] [CharZero F] (y : ι → F), ∃ q ∈ S, (∀ P ∈ q.1, aeval y P = 0) ∧ aeval y q.2 ≠ 0 := by
   obtain ⟨S, s1, s2, hSumEstimate3⟩ := exists_finite_prime_cover (Φ := Φ) (fun P _ => by
-    have := trivialAbelianVariety h (algebraMap _ P.ResidueField) fun z => by
+    have := exists_outside_ker_of_fraction_surjective h (algebraMap _ P.ResidueField) fun z => by
       obtain ⟨a, b, -, rfl⟩ := IsFractionRing.div_surjective (_ ⧸ P) z
       obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective a
       obtain ⟨b, rfl⟩ := Ideal.Quotient.mk_surjective b
@@ -51,7 +51,7 @@ theorem embedInterval [Finite ι] : ∃ S : Set (Ideal (MvPolynomial ι ℚ) × 
   exact ⟨S, s1, s2, fun F _ _ y => hSumEstimate3 _ (RingHom.ker_isPrime (aeval y : _ →ₐ[ℚ] F)) bot_le⟩
 
 omit h in
-theorem tripleForm {n d : ℕ} {A : Type} [CommRing A] {F : MvPolynomial (Fin n) A} (h : F.IsHomogeneous d) :
+theorem sum_monomial_antidiag_eq_of_homogeneous {n d : ℕ} {A : Type} [CommRing A] {F : MvPolynomial (Fin n) A} (h : F.IsHomogeneous d) :
     ∑ α : Finset.finsuppAntidiag Finset.univ d, monomial α.1 (F.coeff α.1) = F := by
   rw [Finset.sum_coe_sort _ fun α => monomial α (F.coeff α)]
   refine (Finset.sum_subset (fun m hm => Finset.mem_finsuppAntidiag.2 ⟨?_, Finset.subset_univ _⟩) fun m _ z => ?_).symm.trans F.as_sum.symm

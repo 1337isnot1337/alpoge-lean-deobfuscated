@@ -10,7 +10,7 @@ namespace Hypotheses
 open NumberField AbelianVarietyArithmetic
 variable {K : ComplexSubfield}
 
-def CoordinateRankEmbedding.exists_scaled_trace_projection {w : RulePiece K} (E : CoordinateRankEmbedding w) : Subgroup (absoluteGaloisGroup K) where
+def CoordinateRankEmbedding.normPreservingSubgroup {w : RulePiece K} (E : CoordinateRankEmbedding w) : Subgroup (absoluteGaloisGroup K) where
   carrier := {g | ∀ z, ‖E.e (g.1 z)‖ = ‖E.e z‖}
   one_mem' _ := rfl
   mul_mem' {a b} ha hb z := (ha (b.1 z)).trans (hb z)

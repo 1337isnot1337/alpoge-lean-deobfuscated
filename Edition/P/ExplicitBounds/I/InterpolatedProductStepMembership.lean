@@ -82,28 +82,28 @@ private theorem frobenius_mem_weightAtMost_of_totalDegree {ι : Type} {p : ℕ}
     mem_weight_at_most_of_le (frobeniusLift_mem_weightAtMost2 h0 (isHomogeneous_monomial _ rfl)) ?_
   exact_mod_cast (le_totalDegree ha).trans hf
 
-private theorem renamingGroup_monotone {d : ℕ} (hd : 1 ≤ d) (κ : ℕ) {i j : ℕ} (h : i ≤ j) : ArithmeticCore.HeightElimination.finiteRenamingGroup d κ i ≤
-    ArithmeticCore.HeightElimination.finiteRenamingGroup d κ j :=
+private theorem renamingGroup_monotone {d : ℕ} (hd : 1 ≤ d) (κ : ℕ) {i j : ℕ} (h : i ≤ j) : ArithmeticCore.HeightElimination.degreeStepFactor d κ i ≤
+    ArithmeticCore.HeightElimination.degreeStepFactor d κ j :=
   Nat.mul_le_mul_right _ (Nat.pow_le_pow_right (by omega) h)
 
 private theorem step_degree_le_half_bound {d : ℕ} (hd : 1 ≤ d) {r : ℕ} (hr : 2 ≤ r) (s l m κ : ℕ)
     {j : ℕ} (hj : j < d) :
-    d * (κ + (d + 1) * ArithmeticCore.HeightElimination.finiteRenamingGroup d κ j) + ArithmeticCore.HeightElimination.finiteRenamingGroup d κ (j + 1) * d + 3 * ArithmeticCore.HeightElimination.finiteRenamingGroup d κ (j +
+    d * (κ + (d + 1) * ArithmeticCore.HeightElimination.degreeStepFactor d κ j) + ArithmeticCore.HeightElimination.degreeStepFactor d κ (j + 1) * d + 3 * ArithmeticCore.HeightElimination.degreeStepFactor d κ (j +
         1) + κ ≤
       ArithmeticCore.HeightElimination.requiredDegree d r s l m κ / 2 := by
-  have hG : ArithmeticCore.HeightElimination.finiteRenamingGroup d κ (j + 1) = 8 * d * ArithmeticCore.HeightElimination.finiteRenamingGroup d κ j := by unfold ArithmeticCore.HeightElimination.finiteRenamingGroup; ring
-  have hκ : κ + 1 ≤ ArithmeticCore.HeightElimination.finiteRenamingGroup d κ j := Nat.le_mul_of_pos_left _ (pow_pos (by omega) _)
-  have hRenamingGroupLower : 8 * d * (κ + 1) ≤ ArithmeticCore.HeightElimination.finiteRenamingGroup d κ (j + 1) := hG ▸ Nat.mul_le_mul_left _ hκ
+  have hG : ArithmeticCore.HeightElimination.degreeStepFactor d κ (j + 1) = 8 * d * ArithmeticCore.HeightElimination.degreeStepFactor d κ j := by unfold ArithmeticCore.HeightElimination.degreeStepFactor; ring
+  have hκ : κ + 1 ≤ ArithmeticCore.HeightElimination.degreeStepFactor d κ j := Nat.le_mul_of_pos_left _ (pow_pos (by omega) _)
+  have hRenamingGroupLower : 8 * d * (κ + 1) ≤ ArithmeticCore.HeightElimination.degreeStepFactor d κ (j + 1) := hG ▸ Nat.mul_le_mul_left _ hκ
   have hScaledRenamingGroupLe := Nat.mul_le_mul_left (50 * d) (renamingGroup_monotone hd κ (show j + 1 ≤ d + 1 by omega))
-  have hRenamingGroupLeHalf : 50 * d * ArithmeticCore.HeightElimination.finiteRenamingGroup d κ (d + 1) ≤ ArithmeticCore.HeightElimination.requiredDegree d r s l m κ / 2 := by
+  have hRenamingGroupLeHalf : 50 * d * ArithmeticCore.HeightElimination.degreeStepFactor d κ (d + 1) ≤ ArithmeticCore.HeightElimination.requiredDegree d r s l m κ / 2 := by
     rw [Nat.le_div_iff_mul_le (by norm_num), ArithmeticCore.HeightElimination.requiredDegree]
-    calc 50 * d * ArithmeticCore.HeightElimination.finiteRenamingGroup d κ (d + 1) * 2 = 100 * d * 1 * ArithmeticCore.HeightElimination.finiteRenamingGroup d κ (d + 1) := by ring
-      _ ≤ 100 * d * r ^ 4 * (ArithmeticCore.HeightElimination.baseMultiplicity m * (l + s + 1) + ArithmeticCore.HeightElimination.finiteRenamingGroup d κ (d + 1)) :=
+    calc 50 * d * ArithmeticCore.HeightElimination.degreeStepFactor d κ (d + 1) * 2 = 100 * d * 1 * ArithmeticCore.HeightElimination.degreeStepFactor d κ (d + 1) := by ring
+      _ ≤ 100 * d * r ^ 4 * (ArithmeticCore.HeightElimination.baseMultiplicity m * (l + s + 1) + ArithmeticCore.HeightElimination.degreeStepFactor d κ (d + 1)) :=
         Nat.mul_le_mul (Nat.mul_le_mul_left _ (Nat.one_le_pow _ _ (by omega))) (Nat.le_add_left                      _ _)
-  have ha : (d + 1) * ArithmeticCore.HeightElimination.finiteRenamingGroup d κ j ≤ ArithmeticCore.HeightElimination.finiteRenamingGroup d κ (j + 1) := by
+  have ha : (d + 1) * ArithmeticCore.HeightElimination.degreeStepFactor d κ j ≤ ArithmeticCore.HeightElimination.degreeStepFactor d κ (j + 1) := by
     rw [hG]; exact Nat.mul_le_mul_right _ (by omega)
   have hb := Nat.mul_le_mul_left d ha
-  have hc : ArithmeticCore.HeightElimination.finiteRenamingGroup d κ (j + 1) ≤ d * ArithmeticCore.HeightElimination.finiteRenamingGroup d κ (j + 1) := Nat.le_mul_of_pos_left _ hd
+  have hc : ArithmeticCore.HeightElimination.degreeStepFactor d κ (j + 1) ≤ d * ArithmeticCore.HeightElimination.degreeStepFactor d κ (j + 1) := Nat.le_mul_of_pos_left _ hd
   nlinarith
 
 theorem interpolatedProduct_succ_mem (s l m κ d r k : ℕ) (hd : 1 ≤ d) (hr : 2 ≤ r) (hl : 2 * s + 1 ≤ l)
@@ -112,7 +112,7 @@ theorem interpolatedProduct_succ_mem (s l m κ d r k : ℕ) (hd : 1 ≤ d) (hr :
     (hδ : δ ≤ κ) (j : ℕ) (hj : j < d) :
     transferMap p (uniformDepthProd d r m) _ (interpolatedProduct (PrimeFieldClosure p) d r h κ δ (j + 1)) ∈
       (Submodule.span (PrimeFieldClosure p)
-          {(∏ i, transferMap p (uniformDepthProd d r m) _ (X (ArithmeticCore.HeightElimination.AuxVar2.c, i))) ^ ArithmeticCore.HeightElimination.finiteRenamingGroup d κ (j +
+          {(∏ i, transferMap p (uniformDepthProd d r m) _ (X (ArithmeticCore.HeightElimination.AuxVar2.c, i))) ^ ArithmeticCore.HeightElimination.degreeStepFactor d κ (j +
               1)} ⊔
               relationSubspaceProd p (PrimeFieldClosure p) d r m k ⊔
         Submodule.span (PrimeFieldClosure p)
@@ -121,9 +121,9 @@ theorem interpolatedProduct_succ_mem (s l m κ d r k : ℕ) (hd : 1 ≤ d) (hr :
   have hB := step_degree_le_half_bound hd hr s l m κ hj
   obtain ⟨hAuxLeft, hAuxRight⟩ := interpolatedProduct_eq_mul_erase (r := r) h κ δ hj
   obtain ⟨Q₁, Q₂, Q₃, Q₄, h1, h2, h3, h4, hE⟩ :=
-    exists_ideal_membership_decomposition (PrimeFieldClosure p) d r h δ (ArithmeticCore.HeightElimination.finiteRenamingGroup d κ (j + 1)) ⟨j, hj⟩ h0 hh
+    exists_ideal_membership_decomposition (PrimeFieldClosure p) d r h δ (ArithmeticCore.HeightElimination.degreeStepFactor d κ (j + 1)) ⟨j, hj⟩ h0 hh
   set i₀ : Fin d := ⟨j, hj⟩
-  set G := ArithmeticCore.HeightElimination.finiteRenamingGroup d κ (j + 1)
+  set G := ArithmeticCore.HeightElimination.degreeStepFactor d κ (j + 1)
   set R := ∏ i ∈ Finset.univ.erase i₀, interpolatedFactor (K := PrimeFieldClosure p) (r := r) h κ δ j i
   set C := (∏ i ∈ Finset.univ.erase i₀, (X (ArithmeticCore.HeightElimination.AuxVar2.c, i) : MvPolynomial (ArithmeticCore.HeightElimination.AuxVar2 r ×
       Fin d) (PrimeFieldClosure p))) ^ G
@@ -146,7 +146,7 @@ theorem interpolatedProduct_succ_mem (s l m κ d r k : ℕ) (hd : 1 ≤ d) (hr :
       (Submodule.mem_map_of_mem (frobenius_rel_mem_relationSubspace p r m k t hOneLeK))
     rwa [AlgHom.toLinearMap_apply, embedCopy_frobenius] at this
   have hfSpec2 (i : Fin d) :
-      (interpolatedFactor (K := PrimeFieldClosure p) (r := r) h κ δ j i).totalDegree ≤ κ + (d + 1) * ArithmeticCore.HeightElimination.finiteRenamingGroup d κ j :=
+      (interpolatedFactor (K := PrimeFieldClosure p) (r := r) h κ δ j i).totalDegree ≤ κ + (d + 1) * ArithmeticCore.HeightElimination.degreeStepFactor d κ j :=
           by
     unfold interpolatedFactor
     split_ifs with hji
@@ -156,7 +156,7 @@ theorem interpolatedProduct_succ_mem (s l m κ d r k : ℕ) (hd : 1 ≤ d) (hr :
       have := Nat.mul_le_mul_right d this
       unfold renamingExponent
       nlinarith
-  have hR : R.totalDegree ≤ d * (κ + (d + 1) * ArithmeticCore.HeightElimination.finiteRenamingGroup d κ j) := by
+  have hR : R.totalDegree ≤ d * (κ + (d + 1) * ArithmeticCore.HeightElimination.degreeStepFactor d κ j) := by
     refine (totalDegree_finsetProd _ _).trans
       ((Finset.sum_le_card_nsmul _ _ _ fun i _ ↦ hfSpec2 i).trans ?_)
     rw [smul_eq_mul]

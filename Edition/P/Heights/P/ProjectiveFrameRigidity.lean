@@ -12,7 +12,7 @@ namespace CanonicalHeights2.P.ProjectiveFrameRigidity
 open Matrix MvPolynomial
 variable {K ι α γ : Type} [Field K] [Fintype ι] [DecidableEq ι]
 
-theorem right_independent_of_basis_change (y : α → ι → K) (h : ∀ p : ι → K, p ≠ 0 → ∃ a, p ⬝ᵥ y a ≠ 0) : ∃ a : ι → α, IsUnit (of fun l => y (a l)) := by
+theorem exists_isUnit_rows_of_separating (y : α → ι → K) (h : ∀ p : ι → K, p ≠ 0 → ∃ a, p ⬝ᵥ y a ≠ 0) : ∃ a : ι → α, IsUnit (of fun l => y (a l)) := by
   have top : Submodule.span K (Set.range y) = ⊤ := by
     by_contra n
     obtain ⟨f, hAtZero3, hf⟩ := Submodule.exists_le_ker_of_lt_top _ (lt_top_iff_ne_top.2 n)
@@ -25,11 +25,11 @@ theorem right_independent_of_basis_change (y : α → ι → K) (h : ∀ p : ι 
   have e := (Module.Basis.mk li (sp.trans top).ge).indexEquiv (Pi.basisFun K ι)
   exact ⟨a ∘ e.symm, linearIndependent_rows_iff_isUnit.1 (li.comp _ e.symm.injective)⟩
 
-theorem eventual_base_mem [Nonempty ι] (y : α → ι → K) (h : ∀ l : ι → ι → K, (∀ j, l j ≠ 0) → ∃ a, ∀ j, l j ⬝ᵥ y a ≠ 0) :
+theorem exists_signed_equations_for_projective_frame [Nonempty ι] (y : α → ι → K) (h : ∀ l : ι → ι → K, (∀ j, l j ≠ 0) → ∃ a, ∀ j, l j ⬝ᵥ y a ≠ 0) :
     ∃ (γ : Type) (w : γ → ι → K) (b : γ → α) (g₀ : Matrix ι ι K), IsUnit g₀ ∧ (∀ q i, w q i = 0 ∨ w q i = 1 ∨ w q i = -1) ∧
       ∀ g : Matrix ι ι K, (∀ q, w q ⬝ᵥ g *ᵥ y (b q) = 0) ↔ ∃ c : K, g = c • g₀ := by
   obtain ⟨o⟩ := ‹Nonempty ι›
-  obtain ⟨a, ha⟩ := right_independent_of_basis_change y fun p p0 => (h (fun _ => p) fun _ => p0).imp fun _ m => m o
+  obtain ⟨a, ha⟩ := exists_isUnit_rows_of_separating y fun p p0 => (h (fun _ => p) fun _ => p0).imp fun _ m => m o
   obtain ⟨B, hB⟩ : ∃ B : Matrix ι ι K, B = (of fun l => y (a l))ᵀ := ⟨_, rfl⟩
   have u : IsUnit B.det := by rw [hB, det_transpose]; exact (isUnit_iff_isUnit_det _).1 ha
   have col : ∀ (g : Matrix ι ι K) i l, (g *ᵥ y (a l)) i = (g * B) i l := fun g i l => by rw [hB]; rfl
@@ -107,11 +107,11 @@ theorem is_galois_of_algebraic_alg_closed (s : K ≃+* K) {w z : γ → ι → K
   · rw [map_div₀, e' i, e' j, mul_div_mul_left _ _ fun n => a (s.injective (by rw [e' j, n, zero_mul, map_zero]))]
 
 omit [DecidableEq ι] in
-theorem ofReal_dotProduct (P : ι × ι → K) (w z : ι → K) : P ⬝ᵥ (fun p => w p.1 * z p.2) = w ⬝ᵥ (of fun i j => P (i, j)) *ᵥ z := by
+theorem dotProduct_tensor_eq_dotProduct_mulVec (P : ι × ι → K) (w z : ι → K) : P ⬝ᵥ (fun p => w p.1 * z p.2) = w ⬝ᵥ (of fun i j => P (i, j)) *ᵥ z := by
   simp only [dotProduct, mulVec, Fintype.sum_prod_type, Finset.mul_sum, of_apply]
   exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
 
-theorem discriminant_estimates_le_bound {n X W : ℕ} (h : n + 5 ≤ X) (w : (X ^ X ^ X ^ X ^ X).factorial ≤ W) {t U : ℝ} (t0 : 0 ≤ t) (u1 : 1 ≤ U) :
+theorem frame_height_le_tower_factorial_mul {n X W : ℕ} (h : n + 5 ≤ X) (w : (X ^ X ^ X ^ X ^ X).factorial ≤ W) {t U : ℝ} (t0 : 0 ≤ t) (u1 : 1 ≤ U) :
     (n * n : ℕ) * ((((2 * n + 1) ^ n : ℕ) : ℝ) ^ 2 * t + U + (n * n : ℕ)) + Real.log n ≤ W * (t + U) := by
   have x0 : 0 < X := by omega
   have a : X ^ X ^ 2 ≤ W := ((Nat.pow_le_pow_right x0 (Nat.pow_le_pow_right x0 ((by omega : 2 ≤ X).trans

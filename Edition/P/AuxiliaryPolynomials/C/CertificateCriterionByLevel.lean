@@ -30,44 +30,44 @@ private theorem one_mem_weight_at_most_of_nonneg {ω : Fin 2 → ℝ} {γ : ℝ}
   simpa [indexWeight] using hγ
 
 private theorem bounded_conclusion_of_level_lt_three {l : ℕ} (hl : l < 3) (k : ℕ) :
-    HeightElimination.auxiliaryPolynomialExists 4 l k (certificateDegreeBound2 l) := by
+    HeightElimination.auxiliaryPolynomialExists 4 l k (certificateDegreeAtLevel l) := by
   intro p _ K _ _ _ r _ _
   refine ⟨1, 0, one_ne_zero, isHomogeneous_one _ _, Nat.zero_le _, ?_⟩
   rw [map_one]
   refine Submodule.subset_span ⟨1, mem_auxiliary_space_iff.2 ⟨fun i => one_mem_weight_at_most_of_nonneg (by positivity),
     fun v e he _ => mem_vanishing_of_nonpos _ ?_⟩, 1, one_mem_weight_at_most_of_nonneg (by simp), (mul_one 1).symm⟩
   have hl' : (l : ℝ) ≤ 2 := by exact_mod_cast Nat.le_of_lt_succ hl
-  have heBound2 : (1 : ℝ) ≤ e := by exact_mod_cast he
+  have hOneLeE : (1 : ℝ) ≤ e := by exact_mod_cast he
   refine mul_nonpos_of_nonneg_of_nonpos (by positivity) ?_
   push_cast
   nlinarith
 
 theorem eliminationToCertificates : certificateReduction := by
-  intro hBase aux elim l
+  intro hExplicitHarmonicBound aux elim l
   by_cases hl : l < 3
   · exact bounded_conclusion_of_level_lt_three hl _
   obtain ⟨h, rfl⟩ : ∃ h, l = h + 3 := ⟨l - 3, by omega⟩
   have hShiftEqPow : certificateDepth (h + 3) = 2 ^ h := by simp [certificateDepth]
   intro p _ K _ _ _ r hr hκ
-  unfold certificateDegreeBound2 at hκ
+  unfold certificateDegreeAtLevel at hκ
   rw [hShiftEqPow] at hκ ⊢
   generalize ht : 2 * (2 ^ h + 1) ^ 2 = t
   have hOneLePow : 1 ≤ 2 ^ h := Nat.one_le_two_pow
   have hFiveLeT : 5 ≤ t := by rw [← ht]; nlinarith
-  have hTBound := hBase h t hFiveLeT
+  have hHarmonicBalance := hExplicitHarmonicBound h t hFiveLeT
   have hLogRatioPos : (0 : ℝ) < 4 * t / Real.log 2 := by
     have : (0 : ℝ) < t := by exact_mod_cast (show 0 < t by omega)
     exact div_pos (by positivity) (Real.log_pos one_lt_two)
-  obtain ⟨P, hP0, hPN, hPdeg, hPBound⟩ := aux p K (2 ^ h) _ _ _ _ hLogRatioPos hOneLePow (by omega) hTBound
+  obtain ⟨P, hP0, hPN, hPdeg, hVanishingAwayFromP⟩ := aux p K (2 ^ h) _ _ _ _ hLogRatioPos hOneLePow (by omega) hHarmonicBalance
   have hN : 8 * t * (h + 3) + 17 * t = ambientDegree (h + 3) := by
     rw [ambientDegree, hShiftEqPow, ← ht]; ring
   rw [hN] at hPN
-  obtain ⟨f, δ, hElimCondition, hf, hδ, hElimBound⟩ := elim p K 2 (2 ^ h) (ambientDegree (h + 3)) P _
+  obtain ⟨f, δ, hEliminantNonzero, hf, hδ, hLiftInDerivativeIdeal⟩ := elim p K 2 (2 ^ h) (ambientDegree (h + 3)) P _
     (Nat.succ_le_of_lt (by unfold ambientDegree; positivity)) hκ hP0 hPN le_rfl
-  refine ⟨f, δ, hElimCondition, hf, hδ, Submodule.span_mono ?_
-    (mem_span_derivative_products hPN (homogeneous_lift_exactWeight (fun _ => Nat.succ_pos _) hf) hElimBound)⟩
+  refine ⟨f, δ, hEliminantNonzero, hf, hδ, Submodule.span_mono ?_
+    (mem_span_derivative_products hPN (homogeneous_lift_exactWeight (fun _ => Nat.succ_pos _) hf) hLiftInDerivativeIdeal)⟩
   rintro _ ⟨I, hIAdm, A, hA, rfl⟩
-  refine ⟨_, mem_auxiliary_space_iff.2 ⟨fun j => ?_, fun v e he hIndexCondition => ?_⟩, A, hA, rfl⟩
+  refine ⟨_, mem_auxiliary_space_iff.2 ⟨fun j => ?_, fun v e he hELeR => ?_⟩, A, hA, rfl⟩
   ·
     have hIndexWeightBound := deriv_mem_weightedDegLe I (hPdeg j)
     have hI0 : 0 ≤ indexWeight p (indicatorWeight2 {j}) I :=
@@ -77,8 +77,8 @@ theorem eliminationToCertificates : certificateReduction := by
         ((8 * (2 ^ h + 1) ^ 2 : ℕ) : ℝ) * (((h + 3 : ℕ) : ℝ) + ((4 : ℕ) : ℝ)) := by
       subst ht; push_cast; ring
     linarith
-  · have hp : ¬ p ∣ e := Nat.not_dvd_of_pos_of_lt he (hIndexCondition.trans_lt hr)
-    refine mem_vanishing_of_le (derivative_vanishingConditions (hPBound v e hp) I) ?_
+  · have hp : ¬ p ∣ e := Nat.not_dvd_of_pos_of_lt he (hELeR.trans_lt hr)
+    refine mem_vanishing_of_le (derivative_vanishingConditions (hVanishingAwayFromP v e hp) I) ?_
     have hD : ((4 * t * (h + 3) : ℕ) : ℝ) =
         ((8 * (2 ^ h + 1) ^ 2 : ℕ) : ℝ) * ((h + 3 : ℕ) : ℝ) := by
       subst ht; push_cast; ring
@@ -89,7 +89,7 @@ theorem eliminationToCertificates : certificateReduction := by
     have hIndexWeightLe : indexWeight p 1 I ≤ 4 * ((2 ^ h : ℕ) : ℝ) + 3 := by
       push_cast at hIAdm ⊢
       linarith
-    have heBound2 : (1 : ℝ) ≤ e := by exact_mod_cast he
+    have hOneLeE : (1 : ℝ) ≤ e := by exact_mod_cast he
     rw [hD, hSizeCast, Nat.cast_ofNat]
     set x : ℝ := ((2 ^ h : ℕ) : ℝ)
     have hMulWeightLe : ((e : ℝ) + x + 1) * indexWeight p 1 I ≤ ((e : ℝ) * (x + 2)) * (4 * (x + 1)) :=

@@ -8,7 +8,7 @@ set_option autoImplicit false
 
 namespace CanonicalHeights2.P.DenseAdditionLawDescent
 variable {Q V T D ι : Type} [Field Q] (e : Q →+* ℂ)
-theorem dual_apply_sum_mul_eval {y y' : ι → Q} {s t : ℂ} (s0 : s ≠ 0) (t0 : t ≠ 0) (h : ∀ i, s * e (y i) = t * e (y' i)) : ∃ c : Q, c ≠ 0 ∧ y = c • y' := by
+theorem exists_nonzero_smul_of_map_proportional {y y' : ι → Q} {s t : ℂ} (s0 : s ≠ 0) (t0 : t ≠ 0) (h : ∀ i, s * e (y i) = t * e (y' i)) : ∃ c : Q, c ≠ 0 ∧ y = c • y' := by
   by_cases z : y' = 0
   · exact ⟨1, one_ne_zero, funext fun i => by simpa [z, s0] using h i⟩
   obtain ⟨i, n⟩ := Function.ne_iff.1 z
@@ -35,7 +35,7 @@ theorem normalize_with_positions [Fintype ι] [AddCommGroup V] [TopologicalSpace
     rw [q, q', h, smul_smul, div_mul_cancel₀ _ (nz q')]
     simp [mul_assoc]
   · obtain ⟨s, q⟩ := val _ _ (tor a)
-    exact dual_apply_sum_mul_eval e (nz (hξ a)) (nz q) (congrFun ((hξ a).symm.trans q))
+    exact exists_nonzero_smul_of_map_proportional e (nz (hξ a)) (nz q) (congrFun ((hξ a).symm.trans q))
   · have k : ∀ {v s t}, F v = s • (e ∘ x t) → ∑ w, e (p w) * ∏ i, F v (w i) = s ^ n * e (∑ w, p w * ∏ i, x t (w i)) := fun q => by
       simp only [q, scale2, map_sum, map_mul, Finset.mul_sum, mul_left_comm]
     obtain ⟨v, u⟩ := jet_block_map_eq_top b
@@ -57,7 +57,7 @@ theorem normalize_with_positions [Fintype ι] [AddCommGroup V] [TopologicalSpace
     obtain ⟨s', p'⟩ := val b v' u'
     obtain ⟨t, m⟩ := val _ _ (add a b v v' u u').1
     obtain ⟨t', m'⟩ := val _ _ (add a b v v' u u').2
-    refine dual_apply_sum_mul_eval e (mul_ne_zero (pow_ne_zero 2 (nz p)) (pow_ne_zero 2 (nz p'))) (mul_ne_zero (pow_ne_zero 2 (nz (hξ 0))) (mul_ne_zero (nz m) (nz m'))) fun q => ?_
+    refine exists_nonzero_smul_of_map_proportional e (mul_ne_zero (pow_ne_zero 2 (nz p)) (pow_ne_zero 2 (nz p'))) (mul_ne_zero (pow_ne_zero 2 (nz (hξ 0))) (mul_ne_zero (nz m) (nz m'))) fun q => ?_
     have := relativeDimensionGain.induction_on₂ (p := fun v v' => ∑ w, e (L q w) * ((∏ i, F v (w.1 i)) * ∏ i, F v' (w.2 i)) = c ^ 2 * (F (v + v') q.1 * F (v - v') q.2))
       (isClosed_eq (by fun_prop) (by fun_prop)) (fun a b => by
         rw [k q (hξ a) (hξ b), h, ← (hZero5 a b).1, ← (hZero5 a b).2, hξ, hξ]

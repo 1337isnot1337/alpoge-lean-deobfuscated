@@ -19,9 +19,9 @@ open AuxiliaryTheory.CoordinateModels (LatticeExpression)
 open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (atomCount)
 
 private theorem scaledShiftMod_eq_unit_mul_shear {ι : Type} {dep : ι → ℕ} {N q : ℕ}
-    (hq : IsUnit (q : ZMod N)) (weights5 : ι → ℕ) (z : ι → ℤ) (E : IsPlaneNorm dep → SampleDomain → ZMod N) :
-    shearAndScaleResidues q weights5 z E = fun α ω =>
-      ((if α.2 then hq.unit ^ weights5 (G.SignedDigitExpansion.slot α.1) else 1 : (ZMod N)ˣ) : ZMod N) *
+    (hq : IsUnit (q : ZMod N)) (exponents2 : ι → ℕ) (z : ι → ℤ) (E : IsPlaneNorm dep → SampleDomain → ZMod N) :
+    shearAndScaleResidues q exponents2 z E = fun α ω =>
+      ((if α.2 then hq.unit ^ exponents2 (G.SignedDigitExpansion.slot α.1) else 1 : (ZMod N)ˣ) : ZMod N) *
         G.shearAddHom2 (dep := dep) (fun l => (z l : ZMod N)) (fun α => E α ω) α := by
   funext ⟨β, b⟩ ω
   cases b <;> simp [shearAndScaleResidues, G.shearAddHom2, G.survives]
@@ -85,7 +85,7 @@ theorem step_approx_target_model (h : K.NumericalBounds3) (hs : DepthWeightBound
   · have hDZeroLower : (100 : ℝ) ≤ K.D₀ := by
       have := h.hundred_mul_q_pow_le_real (i := 0) (j := 60) (by norm_num)
       rw [pow_zero, mul_one] at this
-      exact this.trans (h.ten_le_J.trans h.low.2.2.1)
+      exact this.trans (h.powerBound3.trans h.low.2.2.1)
     push_cast
     linarith
   · calc ((insert a.q B).card : ℝ) ≤ B.card + 1 := by exact_mod_cast Finset.card_insert_le _ _
@@ -146,7 +146,7 @@ theorem step_approx_target_model (h : K.NumericalBounds3) (hs : DepthWeightBound
       rw [← MetricCone.inner_self]
       exact hz.gram _ _ _ hNondegFamily
     rw [hvDef, Real.coe_toNNReal _ (sq_nonneg _), hNormWSq]
-    linarith [quarter_kappa_le_wt_gram_sum hs (K.level.hKappaNonneg.trans hκ₂) hw]
+    linarith [quarter_kappa_le_wt_gram_sum hs (K.level.hKNonneg7.trans hκ₂) hw]
   have hVRealPos : (0 : ℝ) < v := lt_of_lt_of_le (by positivity) hLambdaSqLeV
   have hVPos : 0 < v := by exact_mod_cast hVRealPos
   have hsq : K.lambdaScale / 2 ≤ Real.sqrt v * Real.sqrt (2 * Real.pi) := by

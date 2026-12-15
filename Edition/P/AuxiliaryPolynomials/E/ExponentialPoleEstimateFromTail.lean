@@ -33,22 +33,22 @@ private theorem exp_neg_inv_pow (t : ℝ) (n : ℕ) :
   rw [← Real.exp_nat_mul]; congr 1; ring
 
 private theorem pole_inner_geometric_sum_le (p m D i a : ℕ) {T : ℝ} (hT : 0 < T) (hp : 0 < p) :
-    ∑' s : ℕ, ratio_const_of_sq_eq p m T ^ (D * p ^ m + (a + 1) * (i * p ^ m + s)) ≤
+    ∑' s : ℕ, geometricRatio p m T ^ (D * p ^ m + (a + 1) * (i * p ^ m + s)) ≤
       ENNReal.ofReal (Real.exp (-D / T) *
         (T * p ^ m * (Real.exp (-i / T) ^ (a + 1) / (a + 1)) + Real.exp (-i / T) ^ (a + 1))) := by
   set y := Real.exp (-1 / (T * p ^ m)) with hy
-  have hpPow : (0 : ℝ) < (p : ℝ) ^ m := pow_pos (Nat.cast_pos.2 hp) m
-  have hProdPos3 : 0 < T * (p : ℝ) ^ m := mul_pos hT hpPow
+  have hPowNonneg7 : (0 : ℝ) < (p : ℝ) ^ m := pow_pos (Nat.cast_pos.2 hp) m
+  have hProdPos3 : 0 < T * (p : ℝ) ^ m := mul_pos hT hPowNonneg7
   have hy0 : 0 ≤ y := (Real.exp_pos _).le
   have hy1 : y ^ (a + 1) < 1 := by
     rw [hy, exp_neg_inv_pow]
     exact Real.exp_lt_one_iff.2 (div_neg_of_neg_of_pos (by push_cast; linarith) hProdPos3)
   have hsum := (hasSum_geometric_of_lt_one (pow_nonneg hy0 (a + 1)) hy1).mul_left
     (y ^ (D * p ^ m + (a + 1) * (i * p ^ m)))
-  have hPowEq : ∀ s : ℕ, ratio_const_of_sq_eq p m T ^ (D * p ^ m + (a + 1) * (i * p ^ m + s)) =
+  have hPowEq : ∀ s : ℕ, geometricRatio p m T ^ (D * p ^ m + (a + 1) * (i * p ^ m + s)) =
       ENNReal.ofReal (y ^ (D * p ^ m + (a + 1) * (i * p ^ m)) * (y ^ (a + 1)) ^ s) := by
     intro s
-    rw [show ratio_const_of_sq_eq p m T = ENNReal.ofReal y from rfl, ← ENNReal.ofReal_pow hy0, ← pow_mul,
+    rw [show geometricRatio p m T = ENNReal.ofReal y from rfl, ← ENNReal.ofReal_pow hy0, ← pow_mul,
       ← pow_add]
     congr 2
     ring
@@ -92,7 +92,7 @@ private theorem pole_outer_series_le (p m D i : ℕ) {T : ℝ} (hT : 0 < T) (hp 
   have hENonneg : 0 ≤ E := (Real.exp_pos _).le
   have hw0 : 0 ≤ w := (Real.exp_pos _).le
   have hw1 : w < 1 := Real.exp_lt_one_iff.2 (div_neg_of_neg_of_pos (neg_lt_zero.2 hi') hT)
-  have hpPow : (0 : ℝ) ≤ (p : ℝ) ^ m := pow_nonneg (Nat.cast_nonneg p) m
+  have hPowNonneg7 : (0 : ℝ) ≤ (p : ℝ) ^ m := pow_nonneg (Nat.cast_nonneg p) m
   have habs : |w| < 1 := by rwa [abs_of_nonneg hw0]
   have hs := (((Real.hasSum_pow_div_log_of_abs_lt_one habs).mul_left (T * p ^ m)).add
     ((hasSum_geometric_of_lt_one hw0 hw1).mul_left w)).mul_left E
@@ -102,7 +102,7 @@ private theorem pole_outer_series_le (p m D i : ℕ) {T : ℝ} (hT : 0 < T) (hp 
     funext a
     ring
   have hTermNonneg : ∀ a : ℕ, 0 ≤ E * (T * p ^ m * (w ^ (a + 1) / (a + 1)) + w ^ (a + 1)) :=
-    fun a => mul_nonneg hENonneg (add_nonneg (mul_nonneg (mul_nonneg hT.le hpPow)
+    fun a => mul_nonneg hENonneg (add_nonneg (mul_nonneg (mul_nonneg hT.le hPowNonneg7)
       (div_nonneg (pow_nonneg hw0 _) (by positivity))) (pow_nonneg hw0 _))
   rw [← ENNReal.ofReal_tsum_of_nonneg hTermNonneg hs'.summable, hs'.tsum_eq]
   apply ENNReal.ofReal_le_ofReal
@@ -125,10 +125,10 @@ theorem tailToExcessBound : tailToPoleReduction := by
     congr 1
     ring
   calc _ ≤ ∑' a : ℕ, ∑' s : ℕ,
-          (m : ℝ≥0∞) * ratio_const_of_sq_eq p m T ^ (D * p ^ m + (a + 1) * (i * p ^ m + s)) * total_layout_size_le p m T :=
+          (m : ℝ≥0∞) * geometricRatio p m T ^ (D * p ^ m + (a + 1) * (i * p ^ m + s)) * geometricWeightSum p m T :=
         ENNReal.tsum_le_tsum fun a => ENNReal.tsum_le_tsum fun s => tail p m _ T hp hT hm
-    _ = (m * total_layout_size_le p m T) *
-          ∑' a : ℕ, ∑' s : ℕ, ratio_const_of_sq_eq p m T ^ (D * p ^ m + (a + 1) * (i * p ^ m + s)) := by
+    _ = (m * geometricWeightSum p m T) *
+          ∑' a : ℕ, ∑' s : ℕ, geometricRatio p m T ^ (D * p ^ m + (a + 1) * (i * p ^ m + s)) := by
         rw [← ENNReal.tsum_mul_left]
         congr 1
         funext a
@@ -136,11 +136,11 @@ theorem tailToExcessBound : tailToPoleReduction := by
         congr 1
         funext s
         ring
-    _ ≤ (m * total_layout_size_le p m T) * ∑' a : ℕ, ENNReal.ofReal (Real.exp (-D / T) *
+    _ ≤ (m * geometricWeightSum p m T) * ∑' a : ℕ, ENNReal.ofReal (Real.exp (-D / T) *
           (T * p ^ m * (Real.exp (-i / T) ^ (a + 1) / (a + 1)) + Real.exp (-i / T) ^ (a + 1))) :=
         mul_le_mul' le_rfl
           (ENNReal.tsum_le_tsum fun a => pole_inner_geometric_sum_le p m D i a hT hp0)
-    _ ≤ (m * total_layout_size_le p m T) * ENNReal.ofReal
+    _ ≤ (m * geometricWeightSum p m T) * ENNReal.ofReal
           (p ^ m * Real.exp (-D / T) * (-T * Real.log (1 - Real.exp (-i / T)) + T / i)) :=
         mul_le_mul' le_rfl (pole_outer_series_le p m D i hT (by omega) hi)
     _ = _ := by rw [hOfRealEq]; ring

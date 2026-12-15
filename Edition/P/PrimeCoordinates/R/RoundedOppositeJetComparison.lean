@@ -49,22 +49,22 @@ variable [Infinite K] [CharP K p] [PerfectRing K p]
 variable {α α' β β' : M.F}
 theorem exists_averaged_jet_approximation (hM : M.mass2 = 1) (H : CompatibleOppositePairs2 α α' β β') (hβ : Filtration2.IsOpposite β' β) (ξ : FrobeniusProjectiveFiltration p M)
     (hξ : ∀ t, Filtration2.CancelsOnSteps (α ⊞₂ β) (α' ⊞₂ β') (ξ.eval2 t)) (s : OnePoint K) {ε : ℝ} (hε : 0 < ε) :
-    ∃ rho5 J : ℕ, 0 < J ∧ ∀ ϱ ≥ rho5, ∀ j, ∃ (e : LocalModels.CellDecomposition M) (c : Fin J → LocalModels.CellDecomposition M),
+    ∃ rhoThreshold J : ℕ, 0 < J ∧ ∀ ϱ ≥ rhoThreshold, ∀ j, ∃ (e : LocalModels.CellDecomposition M) (c : Fin J → LocalModels.CellDecomposition M),
       (∀ S, Filtration2.IsCellSplit (α ⊞₂ β) (α' ⊞₂ β') S → Filtration2.IsCellSplit e.z e.z' S) ∧
       (∃ (κ : ℝ≥0) (R : ℕ), e.z = normalizeTrunc R (κ • (α ⊞₂ β))) ∧
-      (∀ i, GluedAlongPieces e (c i) fun m => primePowerCell p H.opposite j (Int.fract ((((i : ℕ) : ℝ) - m) / J)) ϱ) ∧
+      (∀ i, GluedAlongPieces e (c i) fun m => primePowerCell p H.second_opposite j (Int.fract ((((i : ℕ) : ℝ) - m) / J)) ϱ) ∧
       ∑ i, dist (ξ.gradedJetSpace j s (c i)) (ξ.gradedJetSpace j s (primePowerCell p hβ j ((i : ℕ) / J) ϱ)) ≤ J * ε := by
-  obtain ⟨rho5, J, hJ, main⟩ := exists_average_jet_dist_le (p := p) hM H hβ ξ hξ s hε
-  refine ⟨rho5, J, hJ, fun ϱ hRhoBound j => ?_⟩
-  obtain ⟨e, c, κ, R, -, he, hc, hBound⟩ := main ϱ hRhoBound j
+  obtain ⟨rhoThreshold, J, hJ, main⟩ := exists_average_jet_dist_le (p := p) hM H hβ ξ hξ s hε
+  refine ⟨rhoThreshold, J, hJ, fun ϱ hGammaLe10 j => ?_⟩
+  obtain ⟨e, c, κ, R, -, he, hc, hBound⟩ := main ϱ hGammaLe10 j
   exact ⟨e, c, he.cellSplit_transport, ⟨κ, R, by rw [he.z, Filtration2.translate_zero]⟩, hc, hBound⟩
 theorem exists_shifts_gram_jet_le (hM : M.mass2 = 1) (H : CompatibleOppositePairs2 α α' β β') (hβ : Filtration2.IsOpposite β' β) (ξ : FrobeniusProjectiveFiltration p M)
     (hξ : ∀ t, Filtration2.CancelsOnSteps (α ⊞₂ β) (α' ⊞₂ β') (ξ.eval2 t)) (s : OnePoint K) (d : FiniteRankModel.DimensionPreservingMap M N)
     (hd : Filtration2.IsOpposite (d.toFiltration3 (α ⊞₂ β)) (d.toFiltration3 (α' ⊞₂ β'))) (z : N.F)
     (hz : Filtration2.CancelsOnSteps (d.toFiltration3 (α ⊞₂ β)) (d.toFiltration3 (α' ⊞₂ β')) z) {ε : ℝ} (hε : 0 < ε) :
-    ∃ rho5 : ℕ, ∀ ϱ ≥ rho5, ∀ j, ∃ θ ∈ Set.Ico (0 : ℝ) 1, ∃ θ' ∈ Set.Ico (0 : ℝ) 1,
-      pairing2 (d.toFiltration3 (ξ.gradedJetSpace j s (primePowerCell p hβ j θ' ϱ))) z - ε ≤ pairing2 (d.toFiltration3 (ξ.gradedJetSpace j s (primePowerCell p H.opposite j θ ϱ))) z := by
-  obtain ⟨rho5, main⟩ := eventually_gram_chart_compare (p := p) hM H hβ ξ hξ s d hd z hz hε
-  exact ⟨rho5, fun ϱ hRhoBound j => (main ϱ hRhoBound j).imp fun θ hθ => ⟨hθ.1, θ, hθ⟩⟩
+    ∃ rhoThreshold : ℕ, ∀ ϱ ≥ rhoThreshold, ∀ j, ∃ θ ∈ Set.Ico (0 : ℝ) 1, ∃ θ' ∈ Set.Ico (0 : ℝ) 1,
+      pairing2 (d.toFiltration3 (ξ.gradedJetSpace j s (primePowerCell p hβ j θ' ϱ))) z - ε ≤ pairing2 (d.toFiltration3 (ξ.gradedJetSpace j s (primePowerCell p H.second_opposite j θ ϱ))) z := by
+  obtain ⟨rhoThreshold, main⟩ := eventually_gram_chart_compare (p := p) hM H hβ ξ hξ s d hd z hz hε
+  exact ⟨rhoThreshold, fun ϱ hGammaLe10 j => (main ϱ hGammaLe10 j).imp fun θ hθ => ⟨hθ.1, θ, hθ⟩⟩
 
 end AuxiliaryTheory.PrimeCoordinates

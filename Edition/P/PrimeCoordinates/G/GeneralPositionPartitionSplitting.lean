@@ -63,7 +63,7 @@ theorem box_smul_assoc_of_on {B : SignedDigitExpansion} {x y : W.M.F} (hx : B.On
 
 variable [Fintype Γ] [AddCommGroup Γ]
 structure ThetaSplitting (θ : ℝ≥0) (M P : (SampleDomain → Γ) → W.M.F) : Prop where
-  polar2 : EquivariantPolarFamily M
+  equivariantM : EquivariantPolarFamily M
   goodPrimeCount : EquivariantPolarFamily P
   sum : ∀ e, Uniform2 e → P e ⊞₂ M e = θ • partitionValue W e
   le : Le M fun e => θ • partitionValue W e
@@ -109,17 +109,17 @@ theorem ThetaSplitting.swap (h : ThetaSplitting θ M P) (he : GeneralPosition2 I
       have h₁ : x.2 = y.2 := neg_injective h₁
       exact Prod.ext (add_right_cancel (h₂.trans (congrArg _ h₁.symm))) h₁) :
     Uniform2 (pair2 (fun ω => -w ω) fun ω => e ω + w ω))
-  have hEquivAux := shift_eq_of_le_partition h.polar2.eqv h.le u.1 u.2.2 id
+  have hEquivAux := shift_eq_of_le_partition h.equivariantM.eqv h.le u.1 u.2.2 id
   have on := on_of_fixed g.is ((partitionElement_fixedByStabilizer (W := W) u.2.1.1).mono f)
   simp only [id, neg_add_cancel_comm_assoc] at hEquivAux
-  rw [jointPartition, ← copySupport_neg, box_smul_assoc_of_on (on_of_fixed g.is ((h.polar2.eqv.perm_apply_eq_of_fixes_torsion he.exists_uniform_multiplier_of_lifts).mono (fst_factors_through_pair e w))) on,
-    box_smul_assoc_of_on (on_of_fixed g.is ((h.polar2.eqv.perm_apply_eq_of_fixes_torsion hw.exists_uniform_multiplier_of_lifts).mono (snd_factors_through_pair e w))) on, ← h.neg w hw.exists_uniform_multiplier_of_lifts, ← hEquivAux]
+  rw [jointPartition, ← copySupport_neg, box_smul_assoc_of_on (on_of_fixed g.is ((h.equivariantM.eqv.perm_apply_eq_of_fixes_torsion he.exists_uniform_multiplier_of_lifts).mono (fst_factors_through_pair e w))) on,
+    box_smul_assoc_of_on (on_of_fixed g.is ((h.equivariantM.eqv.perm_apply_eq_of_fixes_torsion hw.exists_uniform_multiplier_of_lifts).mono (snd_factors_through_pair e w))) on, ← h.neg w hw.exists_uniform_multiplier_of_lifts, ← hEquivAux]
 
 theorem ThetaSplitting.of_equiv2 (h : ThetaSplitting θ M P) (hw : Uniform2 w) {B : SignedDigitExpansion} (hB : B.Is w) :
     (M w ⊞₂ θ • B.neg2 W) ⊞₂ P w = 0 ∧ InFixedPolar (M w ⊞₂ θ • B.neg2 W) ∧ B.On2 (M w ⊞₂ θ • B.neg2 W) := by
-  have hOnLeft := on_of_fixed hB (h.polar2.eqv.perm_apply_eq_of_fixes_torsion hw)
+  have hOnLeft := on_of_fixed hB (h.equivariantM.eqv.perm_apply_eq_of_fixes_torsion hw)
   have hOnRight := on_of_fixed hB (h.goodPrimeCount.eqv.perm_apply_eq_of_fixes_torsion hw)
-  refine ⟨?_, (polar_box_smul_opposites B.of_equiv2 ⟨B.outputNode.1, B.on_top.1.finitely_supported⟩ ⟨B.outputNode.2, B.on_top.2.finitely_supported⟩ (h.polar2.outputNode w hw)
+  refine ⟨?_, (polar_box_smul_opposites B.of_equiv2 ⟨B.outputNode.1, B.on_top.1.finitely_supported⟩ ⟨B.outputNode.2, B.on_top.2.finitely_supported⟩ (h.equivariantM.outputNode w hw)
     (SignedDigitExpansion.cancelsOnSteps_of_on hOnLeft) θ).2, (on_closed_subcone B).1.box _ hOnLeft _ ((on_closed_subcone B).1.smul θ _ B.on_top.2)⟩
   rw [box_comm, ← MetricCone.Orthogonal2.box_assoc2 (smul_box_eq_zero (neg_box_top2 B) θ) ((orthogonal_top_neg hOnRight).symm.smul_left2 θ)
     ((orthogonal_top_neg hOnLeft).symm.smul_left2 θ), h.sum w hw, ← hB.top]
@@ -166,7 +166,7 @@ theorem ThetaSplitting.trace_zero_on_real_span (h : ThetaSplitting θ M P) (he :
     exact gram_eq_zero_of_on_adapted (h.of_equiv2 hLeftNondegenerate b₁).2.1 (h.of_equiv2 hLeftNondegenerate b₁).2.2 (s.adapted_left_of_on_right (s'.on (h.of_equiv2 hw'.exists_uniform_multiplier_of_lifts b₃).2.2))
   · rw [inner_comm]
     exact gram_eq_zero_of_disjoint_support hDisjointUnion2.symm (h.goodPrimeCount.outputNode w hw.exists_uniform_multiplier_of_lifts) (hw.supported_on_of_depends_on (h.goodPrimeCount.eqv.perm_apply_eq_of_fixes_torsion hw.exists_uniform_multiplier_of_lifts))
-      ((supported_on_closed_subcone _).1.box _ ((he.supported_on_of_depends_on (h.polar2.eqv.perm_apply_eq_of_fixes_torsion he.exists_uniform_multiplier_of_lifts)).mono Finset.subset_union_left) _
+      ((supported_on_closed_subcone _).1.box _ ((he.supported_on_of_depends_on (h.equivariantM.eqv.perm_apply_eq_of_fixes_torsion he.exists_uniform_multiplier_of_lifts)).mono Finset.subset_union_left) _
         ((supported_on_closed_subcone _).1.smul θ _ (supported_on_joint he hw' hd')))
 
 theorem ThetaSplitting.transferMap (h : ThetaSplitting θ M P) (he : GeneralPosition2 I e) {J : ℕ → Finset CoordSlot} {w : ℕ → SampleDomain → Γ}
@@ -185,7 +185,7 @@ theorem ThetaSplitting.transferMap (h : ThetaSplitting θ M P) (he : GeneralPosi
     exact (h.of_equiv2 (hw i).exists_uniform_multiplier_of_lifts hB).1
   have assoc : ∀ i, (ξ ⊞₂ M e) ⊞₂ θ • jointPartition W (I ∪ J i) e (w i) = ξ ⊞₂ (M e ⊞₂ θ • jointPartition W (I ∪ J i) e (w i)) :=
     fun i => MetricCone.Orthogonal2.box_assoc2 (smul_box_eq_zero (par i hξ).2 θ) ((par i hξ).1.smul_left2 θ)
-      ((par i (h.polar2.eqv.perm_apply_eq_of_fixes_torsion he.exists_uniform_multiplier_of_lifts)).1.smul_left2 θ)
+      ((par i (h.equivariantM.eqv.perm_apply_eq_of_fixes_torsion he.exists_uniform_multiplier_of_lifts)).1.smul_left2 θ)
   simp only [assoc]
   refine average_box_norm_bound of_equiv2 (fun i => ?_) (fun i i' hi => h.trace_zero_on_real_span he (hw i) (hw i') (hd i) (hd i') (hIndexJ i i' hi.symm))
     (fun i => ?_) n

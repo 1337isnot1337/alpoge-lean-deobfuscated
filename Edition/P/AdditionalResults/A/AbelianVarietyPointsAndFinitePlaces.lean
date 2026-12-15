@@ -83,7 +83,7 @@ attribute [instance] CoordinateRankEmbedding.prime
 
 def placeDividesInt (w : RulePiece K) (n : ℤ) : Prop := (n : 𝓞 K) ∈ w.asIdeal
 
-noncomputable def digitIndex (w : RulePiece K) : ℕ := Nat.card (𝓞 K ⧸ w.asIdeal)
+noncomputable def residueFieldCard (w : RulePiece K) : ℕ := Nat.card (𝓞 K ⧸ w.asIdeal)
 
 def isInertiaAt (w : RulePiece K) (g : absoluteGaloisGroup K) : Prop := ∃ E : CoordinateRankEmbedding w, ActsByResiduePower E.e 1 g.1
 

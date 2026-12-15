@@ -9,7 +9,7 @@ set_option autoImplicit false
 namespace SmoothHypersurfaces2.hMulLe17
 open NumberField Polynomial Module
 variable {L : Type} [Field L]
-theorem neg_symplectic_form_compatible [NumberField L] {r : ℕ} (hr : finrank ℚ L ≤ r) {z : L} (hz : IsIntegral ℤ z) (z0 : z ≠ 0) {A : ℝ} (A1 : 1 ≤ A) (h : ∀ ι : L →+* ℂ, ‖ι z‖ ≤ A) :
+theorem inv_integral_denominator_and_norm_bound [NumberField L] {r : ℕ} (hr : finrank ℚ L ≤ r) {z : L} (hz : IsIntegral ℤ z) (z0 : z ≠ 0) {A : ℝ} (A1 : 1 ≤ A) (h : ∀ ι : L →+* ℂ, ‖ι z‖ ≤ A) :
     (∃ m : ℕ, 0 < m ∧ (m : ℝ) ≤ A ^ r ∧ IsIntegral ℤ ((m : L) * z⁻¹)) ∧ ∀ ι : L →+* ℂ, ‖ι z⁻¹‖ ≤ A ^ r := by
   classical
   let Z : 𝓞 L := ⟨z, hz⟩
@@ -36,7 +36,7 @@ theorem lead {f : L[X]} {y : L} (h : ∀ i, IsIntegral ℤ (f.coeff i)) (e : f.I
   obtain ⟨g, rfl⟩ := (mem_lifts f).1 ((lifts_iff_coeff_lifts (f := algebraMap (integralClosure ℤ L) L) f).2 fun i => ⟨⟨_, h i⟩, rfl⟩)
   rw [leadingCoeff_map_of_injective Subtype.val_injective, ← Algebra.smul_def]
   exact isIntegral_trans _ (isIntegral_leadingCoeff_smul g y (by rwa [IsRoot, eval_map_algebraMap] at e))
-theorem hCauchy3 {f : ℂ[X]} {y : ℂ} {A B : ℝ} (hAtZero3 : f ≠ 0) (e : f.IsRoot y) (hEstimate14 : 0 ≤ A) (h : ∀ i < f.natDegree, ‖f.coeff i‖ ≤ A) (l : ‖f.leadingCoeff⁻¹‖ ≤ B) :
+theorem norm_root_le_of_coeff_bounds {f : ℂ[X]} {y : ℂ} {A B : ℝ} (hAtZero3 : f ≠ 0) (e : f.IsRoot y) (hEstimate14 : 0 ≤ A) (h : ∀ i < f.natDegree, ‖f.coeff i‖ ≤ A) (l : ‖f.leadingCoeff⁻¹‖ ≤ B) :
     ‖y‖ ≤ A * B + 1 := by
   have q : ‖y‖ ≤ (((Finset.range f.natDegree).sup fun i => ‖f.coeff i‖₊ : NNReal) : ℝ) / ‖f.leadingCoeff‖ + 1 := (e.norm_lt_cauchyBound hAtZero3).le
   have s : ((Finset.range f.natDegree).sup fun i => ‖f.coeff i‖₊) ≤ (⟨A, hEstimate14⟩ : NNReal) := Finset.sup_le fun i hi => h i (Finset.mem_range.1 hi)

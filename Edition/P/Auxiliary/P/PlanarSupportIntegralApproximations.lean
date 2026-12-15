@@ -76,13 +76,13 @@ theorem exists_enclosing_polygon (y : V → EuclideanPlane) {ε : ℝ} (hε : 0 
     Set.range y ⊆ convexHull ℝ (v '' Set.Iic n) ∧
     ∑ i ∈ range n, dist (v i) (v (i + 1)) + dist (v n) (v 0) ≤ 2 * (halfSupportIntegral y + ε) := by
   have hδ : 0 < ε / (2 * π) := div_pos hε two_pi_pos
-  obtain ⟨n, p, hclosed, hMap, hApproxDist⟩ := exists_closed_support_approximation (squareThickening y (ε / (2 * π))) hδ
+  obtain ⟨n, p, hclosed, hSupport19, hApprox23⟩ := exists_closed_support_approximation (squareThickening y (ε / (2 * π))) hδ
   refine ⟨n, p, ?_, ?_⟩
   · rintro _ ⟨v, rfl⟩
     refine mem_convex_hull_of_projection_le ((Set.finite_Iic n).image p) fun θ => ?_
-    obtain ⟨i, hi, h⟩ := hApproxDist θ
+    obtain ⟨i, hi, h⟩ := hApprox23 θ
     exact ⟨p i, ⟨i, hi, rfl⟩, by linarith [projection_add_le_thickened_support y hδ.le v θ]⟩
-  · have h1 := sum_norm_le_of_projection_bound (bounded_finite_range _) hMap
+  · have h1 := sum_norm_le_of_projection_bound (bounded_finite_range _) hSupport19
     have h2 := thickened_half_integral_le y hδ.le
     rw [show π * (2 * (ε / (2 * π))) = ε by field_simp] at h2
     simp only [dist_comm (p _) (p (_ + 1)), dist_eq_norm (p (_ + 1))]
@@ -116,17 +116,17 @@ private theorem centered_subset_projection_le {n : ℕ} (e : Fin n → Euclidean
 theorem exists_inscribed_subset_sums (y : V → EuclideanPlane) {ε : ℝ} (hε : 0 < ε) : ∃ (n : ℕ) (c : EuclideanPlane) (s : Fin n → EuclideanPlane),
     (∀ b : Fin n → Bool, c + ∑ i, (if b i then s i else 0) ∈
       convexHull ℝ (Set.range fun p : V × V => midpoint ℝ (y p.1) (-y p.2))) ∧ halfSupportIntegral y - ε ≤ ∑ i, ‖s i‖ := by
-  obtain ⟨n, p, hclosed, hMap, hApproxDist⟩ := exists_closed_support_approximation y (div_pos hε pi_pos)
+  obtain ⟨n, p, hclosed, hSupport19, hApprox23⟩ := exists_closed_support_approximation y (div_pos hε pi_pos)
   let e : ℕ → EuclideanPlane := fun i => p (i + 1) - p i
   refine ⟨n, -(∑ i : Fin n, (1 / 4 : ℝ) • e i), fun i => (1 / 2 : ℝ) • e i, fun b => ?_, ?_⟩
   · refine mem_convex_hull_of_projection_le (Set.finite_range _) fun θ => ?_
     obtain ⟨q, hq⟩ := exists_midpoint_realizing_width y θ
     have h1 := centered_subset_projection_le (fun i : Fin n => e i) b θ
     rw [Fin.sum_univ_eq_sum_range (fun i => |directionalProjection θ (e i)|)] at h1
-    exact ⟨_, ⟨q, rfl⟩, by linarith [hMap θ]⟩
+    exact ⟨_, ⟨q, rfl⟩, by linarith [hSupport19 θ]⟩
   · have hlen := support_integral_le_of_width_bound (bounded_finite_range y) (n := n) (e := e) (δ := 4 * (ε / π)) fun φ => by
-      obtain ⟨i, hi, h1⟩ := hApproxDist φ
-      obtain ⟨j, hj, h2⟩ := hApproxDist (φ + π)
+      obtain ⟨i, hi, h1⟩ := hApprox23 φ
+      obtain ⟨j, hj, h2⟩ := hApprox23 (φ + π)
       have h3 := two_mul_abs_sub_le_closed_variation (fun i => directionalProjection φ (p i)) (congrArg _ hclosed) hi hj
       rw [directional_projection_add_pi] at h2
       simp only [e, directional_projection_sub]

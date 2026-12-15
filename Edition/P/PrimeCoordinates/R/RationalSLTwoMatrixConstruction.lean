@@ -1,5 +1,5 @@
 /- Reading edition
-Builds affine-compatible rational SL₂ matrices from polynomial pairs satisfying jet
+Builds affine-compatible rational SL2 matrices from polynomial pairs satisfying jet
 constraints and a nodal determinant identity, and proves local Borel factorization at
 affine points via coprime column denominators.
 -/

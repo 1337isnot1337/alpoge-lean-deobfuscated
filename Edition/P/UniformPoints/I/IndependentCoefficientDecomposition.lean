@@ -10,7 +10,7 @@ noncomputable section
 namespace UniformPoints2.GeneralTypeSpecializationAndCovers.Y
 open MvPolynomial
 variable {Ω k σ : Type} [Field Ω] [Field k] [Algebra Ω k]
-theorem exists_scaled_trace_projection (A : MvPolynomial σ k) : ∃ (n : ℕ) (u : Fin n → k) (B : Fin n → MvPolynomial σ Ω), LinearIndependent Ω u ∧
+theorem exists_independent_coeff_decomposition2 (A : MvPolynomial σ k) : ∃ (n : ℕ) (u : Fin n → k) (B : Fin n → MvPolynomial σ Ω), LinearIndependent Ω u ∧
     (∀ i, (B i).totalDegree ≤ A.totalDegree) ∧ A = ∑ i, C (u i) * map (algebraMap Ω k) (B i) := by
   classical
   obtain ⟨U, hU⟩ : ∃ U : Submodule Ω k, U = Submodule.span Ω ((A.support.image fun α => A.coeff α : Finset k) : Set k) := ⟨_, rfl⟩

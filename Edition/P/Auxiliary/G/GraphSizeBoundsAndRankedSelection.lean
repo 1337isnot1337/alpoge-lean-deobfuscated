@@ -38,11 +38,11 @@ syntax "pb" : tactic
 macro_rules | `(tactic| pb) => `(tactic| first
   | with_reducible assumption | with_reducible exact le_rfl | exact le_pow_one_of_le (by omega)
   | ((with_reducible apply add_le_pow_add_succ) <;> pb) | ((with_reducible apply mul_le_pow_add) <;> pb) | ((with_reducible apply pow_le_pow_mul_of_le_pow); pb))
-syntax "nonzero2" : tactic
-macro_rules | `(tactic| nonzero2) => `(tactic| first
-  | with_reducible assumption | exact le_mul_pow_zero_of_le (by omega) | ((with_reducible apply add_le_scaled_pow_add_succ) <;> nonzero2)
-  | ((with_reducible apply mul_le_scaled_pow_add); (case h' => pb); nonzero2) | ((with_reducible apply mul_le_scaled_pow_add_comm); (case h' => pb); nonzero2))
-macro "nb" : tactic => `(tactic| (apply scaled_pow_bound_mono; (case h => nonzero2); omega))
+syntax "discharge_nonzero_goals" : tactic
+macro_rules | `(tactic| discharge_nonzero_goals) => `(tactic| first
+  | with_reducible assumption | exact le_mul_pow_zero_of_le (by omega) | ((with_reducible apply add_le_scaled_pow_add_succ) <;> discharge_nonzero_goals)
+  | ((with_reducible apply mul_le_scaled_pow_add); (case h' => pb); discharge_nonzero_goals) | ((with_reducible apply mul_le_scaled_pow_add_comm); (case h' => pb); discharge_nonzero_goals))
+macro "nb" : tactic => `(tactic| (apply scaled_pow_bound_mono; (case h => discharge_nonzero_goals); omega))
 
 variable {ι κ R N N' : Type} {s s' m S : ℕ}
 lemma hasGraphSizeBound.le {g g' : (ι → F) → κ → F} (h : hasGraphSizeBound s g) (hs : s ≤ s') (e : ∀ x, g' x = g x) : hasGraphSizeBound s' g' := by
@@ -76,17 +76,17 @@ lemma IsSmallEncodable.selectionMatrix {Λ : Type} [Fintype Λ] {ν : (R → F) 
   refine congr_fun2 (of_size_le (indicator_forall (p := fun (o : Option Λ) x => sl (ν fun i => x (.inl i)) = o →
     x (.inr ()) = g (ν fun i => x (.inl i)) (o.map (σ · fun i => x (.inl i)))) fun o => ?_) (by simp; rfl))
     fun x => by simp [funext_iff, Unique.forall_iff]
-  obtain ⟨I', _, μ', enc2, k1_2, k2, hLower8⟩ : IsSmallEncodable m S fun ω => o.map (σ · ω) := by
+  obtain ⟨I', _, μ', valueMap2, k1_2, k2, hLower8⟩ : IsSmallEncodable m S fun ω => o.map (σ · ω) := by
     cases o with
     | none => exact ⟨Empty, inferInstance, 0, fun _ => none, by simp, fun _ => rfl,
         congr_fun2 representable_one fun _ => by simp [funext_iff]⟩
     | some i =>
-      obtain ⟨I', _, μ', enc2, k1_2, k2, hLower8⟩ := h' i
-      exact ⟨I', _, μ', fun u => some (enc2 u), k1_2, fun ω => congrArg some (k2 ω), hLower8⟩
+      obtain ⟨I', _, μ', valueMap2, k1_2, k2, hLower8⟩ := h' i
+      exact ⟨I', _, μ', fun u => some (valueMap2 u), k1_2, fun ω => congrArg some (k2 ω), hLower8⟩
   have := hasGraphSizeBound.use (h3.reindex2 (R := R ⊕ Unit) .inl)
     (hasGraphSizeBound.use (hLower8.reindex2 fun i => .inl (.inl i))
     (reindex_vars (representable_sign_table ((Unit ⊕ I) ⊕ I') fun y => indicator2 (sl (dec fun i => y (.inl (.inr i))) = o →
-      y (.inl (.inl ())) = g (dec fun i => y (.inl (.inr i))) (enc2 fun i => y (.inr i))))
+      y (.inl (.inl ())) = g (dec fun i => y (.inl (.inr i))) (valueMap2 fun i => y (.inr i))))
       (Sum.map (Sum.map .inr id) id)))
   refine congr_fun2 (of_size_le this ?_) fun x => by simp only [h2, k2]; rfl
   have := Nat.mul_le_mul (two_pow_mono h1) (two_pow_mono k1_2)

@@ -27,7 +27,7 @@ private theorem dim_sub_inf_comap_le_rel (f : M.toSubmoduleModel.endomorphismAlg
     rw [inf_assoc, inf_eq_right.2 ((Sub.gc_mapEnd_comapEnd f).monotone_u bot_le)]
   have hB := dim_eq_endo_add_ker f B
   have hU := dim_eq_endo_add_ker f (B ⊓ Sub.comapEnd f C)
-  have hCompat := dim_strictMono.monotone (map_inf_le_map_inf_comap f B C)
+  have hExtensionRelation := dim_strictMono.monotone (map_inf_le_map_inf_comap f B C)
   rw [hInfComapEq] at hU
   rw [ValuedLattice.rel, val_eq_dim, val_eq_dim]
   linarith
@@ -71,7 +71,7 @@ theorem lowerRelativeBound : lowerLengthReduction := by
       linarith)
   have hBoundLe : gaussianMassConstant dep n a e - 3 / 2 * (Fintype.card (CoordIndex dep) : ℝ) / σ ≤
       size2 (Z.G.sub2 H) - size2 (Z.G.sub2 H ⊓ Z.kernel ⌈P.N⌉₊) := kernel p ι dep n a e σ S
-  have hCompat : (Z.G.sub2 H).mapEnd f ≤ Z.L.lift (initialNodeLabel S.X.toGeometricPoint2 P (.t z T x)) := by
+  have hExtensionRelation : (Z.G.sub2 H).mapEnd f ≤ Z.L.lift (initialNodeLabel S.X.toGeometricPoint2 P (.t z T x)) := by
     refine le_trans ?_ (controlledApprox p ι dep n a e σ S z T x hT).1
     refine le_sup_of_le_left (EndomorphismTheory.map_end_mono f (Z.G.sub_mono_on_support fun t ht _ => ?_))
     have hcard : ((four_point_height_bound dep T).card : ℝ) ≤ Fintype.card (CoordIndex dep) := by
@@ -93,7 +93,7 @@ theorem lowerRelativeBound : lowerLengthReduction := by
     dim_sub_inf_comap_le_rel f (Z.G.sub2 H) C
   have hRelLe : ValuedLattice.rel (Z.L.lift (K.eval (initialNodeLabel S.X.toGeometricPoint2 P))) C ≤
       (atomCount K : ℝ) * (5 * (Fintype.card (CoordIndex dep) : ℝ) / σ) := hGenerated
-  have hmono := ValuedLattice.rel_mono_left hCompat C
+  have hmono := ValuedLattice.rel_mono_left hExtensionRelation C
   have hLift := ValuedLattice.rel_triangle (Z.L.lift (initialNodeLabel S.X.toGeometricPoint2 P (.t z T x)))
     (Z.L.lift (K.eval (initialNodeLabel S.X.toGeometricPoint2 P))) C
   have habs : -(1 / (4 * σ)) ≤

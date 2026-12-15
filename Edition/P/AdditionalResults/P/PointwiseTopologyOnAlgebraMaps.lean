@@ -19,7 +19,7 @@ theorem copyIndex : Topology.IsEmbedding fun (w : R →ₐ[F] ℂ) (a : R) => w 
 theorem continuous_eval2 (a : R) : Continuous fun w : R →ₐ[F] ℂ => w a :=
   (continuous_apply a).comp copyIndex.continuous
 
-theorem tendsto_iff_rel_add_rel {α : Type} {l : Filter α} {w : α → R →ₐ[F] ℂ} {o : R →ₐ[F] ℂ} :
+theorem tendsto_iff_forall_eval {α : Type} {l : Filter α} {w : α → R →ₐ[F] ℂ} {o : R →ₐ[F] ℂ} :
     Filter.Tendsto w l (nhds o) ↔ ∀ a, Filter.Tendsto (fun t => w t a) l (nhds (o a)) :=
   copyIndex.tendsto_nhds_iff.trans tendsto_pi_nhds
 

@@ -132,21 +132,21 @@ theorem pair_combine_estimate (hK : 𝒥.SatisfiesFiberIdentity) (l : Λ) (j : F
   exact this
 
 theorem gram_pair_comb_shear_eq (l : Λ) (j : Fin n) {R : σ × Λ × Fin n → ℝ≥0} (hR : ∀ l m, 0 ≤ importedHeightGapProof α γ R l m)
-    (hRBound : importedHeightGapProof α γ R l j = 0) {t v : ZMod p} (h : v ≠ t) :
+    (hSizePos2 : importedHeightGapProof α γ R l j = 0) {t v : ZMod p} (h : v ≠ t) :
     MetricCone.pairing2 (𝒥.comb (joinedRays E α γ t) (squareInterp α γ l j)) (𝒥.comb (joinedRays E α γ v) R) = tripleForm η (squareInterp α γ l j) R := by
   rw [comb_shear_eq_double_of_tail_ge hE hNonzero 𝒥 h fun l m => tail_diff_nonneg_iff.1 (hR l m),
     comb_shear_eq_double_swap hE hNonzero 𝒥 h fun l' m => tail_diff_nonneg_iff.1 (by rw [tail_diff_pair_weight hNonzero]; positivity),
-    gram_comb_eq_triple_form 𝒥 (nondegenerate_double_shear hE hNonzero h), pair_weight_swap, triple_form_pair_swap, hRBound, zero_mul, sub_zero]
+    gram_comb_eq_triple_form 𝒥 (nondegenerate_double_shear hE hNonzero h), pair_weight_swap, triple_form_pair_swap, hSizePos2, zero_mul, sub_zero]
 
 omit hE hNonzero in
 private theorem algebraic_reduction_ineq {k k' c q ρ A d G H I : ℝ} (hk : 0 ≤ k) (hk' : 0 < k') (hc : 0 ≤ c) (hc' : c ≤ 1)
-    (hA : 0 ≤ A) (hd : 0 ≤ d) (hG : 0 ≤ G) (hH : 0 ≤ H) (hQParam : G ≤ k' * q)
-    (hGSq : G ^ 2 = k' ^ 2 * q ^ 2 - 2 * k' * A + d ^ 2)
+    (hA : 0 ≤ A) (hd : 0 ≤ d) (hG : 0 ≤ G) (hH : 0 ≤ H) (hGLe11 : G ≤ k' * q)
+    (hTwoGPos : G ^ 2 = k' ^ 2 * q ^ 2 - 2 * k' * A + d ^ 2)
     (test : k * (G ^ 2 / (k' / c) - c / k' * d * G + k' * ρ) - G * (k' * q - G) ≤ k' * I + H * d) :
     k * (c * (c * q ^ 2 + ρ)) - c * A - (k * (2 * A + d * q) + H * d) / k' ≤ c * I := by
   obtain ⟨g, rfl⟩ : ∃ g, G = k' * g := ⟨G / k', by field_simp⟩
   have hg : 0 ≤ g := (mul_nonneg_iff_of_pos_left hk').1 hG
-  have hgq : g ≤ q := le_of_mul_le_mul_left hQParam hk'
+  have hgq : g ≤ q := le_of_mul_le_mul_left hGLe11 hk'
   have low : k' * q ^ 2 - 2 * A ≤ k' * g ^ 2 := le_of_mul_le_mul_left (by nlinarith [sq_nonneg d]) hk'
   have deg : k' * g * (k' * q - k' * g) ≤ k' * A := by nlinarith [sq_nonneg d, sq_nonneg (k' * q - k' * g)]
   have node : c * (k' * q ^ 2) - (2 * A + d * q) ≤ (k' * g) ^ 2 / (k' / c) - c / k' * d * (k' * g) := by
@@ -164,7 +164,7 @@ private theorem algebraic_reduction_ineq {k k' c q ρ A d G H I : ℝ} (hk : 0 �
 
 private theorem pair_step_lower_bound_aux (hK : 𝒥.SatisfiesFiberIdentity) (l : Λ) (j : Fin n) (h0 : 0 < lo η l) (h1 : lo η l ≤ upperWindow η l) {c : ℝ≥0}
     (hc0 : c ≠ 0) (hc : c ≤ 1) {R : σ × Λ × Fin n → ℝ≥0} (hR : ∀ l m, 0 ≤ importedHeightGapProof α γ R l m)
-    (hRBound : importedHeightGapProof α γ R l j = 0) {T T' : Finset (ZMod p)} (hd : Disjoint T T') (h3 : 3 ≤ T'.card) (s : ZMod p) :
+    (hSizePos2 : importedHeightGapProof α γ R l j = 0) {T T' : Finset (ZMod p)} (hd : Disjoint T T') (h3 : 3 ≤ T'.card) (s : ZMod p) :
     let P := (lo η l).toNNReal • squareInterp α γ l j
     let h := pointCombine T (fun v => 𝒥.comb (joinedRays E α γ v) (c • P + R)) s
     T.card * tripleForm η (c • P) (c • P + R) - c * (lo η l * (upperWindow η l - lo η l)) -
@@ -204,7 +204,7 @@ private theorem pair_step_lower_bound_aux (hK : 𝒥.SatisfiesFiberIdentity) (l 
     intro v hWitness
     rw [← nsmul_eq_mul, ← Finset.sum_const]
     refine Finset.sum_congr rfl fun t ht => ?_
-    rw [hq, triple_form_smul_left, ← gram_pair_comb_shear_eq 𝒥 hE hNonzero l j hR hRBound (hd.forall_ne_finset hWitness ht), ← inner_smul_left2,
+    rw [hq, triple_form_smul_left, ← gram_pair_comb_shear_eq 𝒥 hE hNonzero l j hR hSizePos2 (hd.forall_ne_finset hWitness ht), ← inner_smul_left2,
       ← 𝒥.weighted_sum_smul _ _ _ (hL t)]
   have back : MetricCone.pairing2 h (pointCombine T' q s) ≤
       T'.card * MetricCone.pairing2 h (q s) + MetricCone.norm2 h * √(upperWindow η l ^ 2 - lo η l ^ 2) := by
@@ -221,15 +221,15 @@ private theorem pair_step_lower_bound_aux (hK : 𝒥.SatisfiesFiberIdentity) (l 
     triple_form_comm R]
   rwa [hSqrtTripleSq] at this
 
-theorem pair_step_lower_bound (hK : 𝒥.SatisfiesFiberIdentity) (hη : 0 < η) (hHalf : η < 1 / 4) (l : Λ) (j : Fin n) {L : ℝ}
+theorem pair_step_lower_bound (hK : 𝒥.SatisfiesFiberIdentity) (hη : 0 < η) (eta_le_one_div_fifty : η < 1 / 4) (l : Λ) (j : Fin n) {L : ℝ}
     (hl : 0 < l.1 ∧ upperWindow η l ≤ L) {c : ℝ≥0} (hc : c ≤ 1) {R : σ × Λ × Fin n → ℝ≥0} (hR : ∀ l m, 0 ≤ importedHeightGapProof α γ R l m)
-    (hRBound : importedHeightGapProof α γ R l j = 0) {T : Finset (ZMod p)} (hT : 2 * T.card + 8 ≤ p) (s : ZMod p) :
+    (hSizePos2 : importedHeightGapProof α γ R l j = 0) {T : Finset (ZMod p)} (hT : 2 * T.card + 8 ≤ p) (s : ZMod p) :
     let P := (lo η l).toNNReal • squareInterp α γ l j
     let h := pointCombine T (fun v => 𝒥.comb (joinedRays E α γ v) (c • P + R)) s
     T.card * tripleForm η (c • P) (c • P + R) - c * ((1 + η) * (lo η l ^ 2 * dyadicScale η)) -
       2 * (T.card * (2 + 2 * n) * L ^ 2 + MetricCone.norm2 h * L) / p ≤ MetricCone.pairing2 h (𝒥.comb (joinedRays E α γ s) (c • P)) := by
   intro P h
-  have h0 := lo_pos hHalf hl.1
+  have h0 := lo_pos eta_le_one_div_fifty hl.1
   have h1 := lo_le_upper hη hl.1
   have hL : 0 ≤ L := h0.le.trans (h1.trans hl.2)
   have hh := normOf_nonneg h
@@ -240,13 +240,13 @@ theorem pair_step_lower_bound (hK : 𝒥.SatisfiesFiberIdentity) (hη : 0 < η) 
   have card : Tᶜ.card = p - T.card := by rw [Finset.card_compl, ZMod.card]
   have hPLeTwiceComplCard : (p : ℝ) ≤ 2 * Tᶜ.card := by exact_mod_cast (by omega : p ≤ 2 * Tᶜ.card)
   have hp : (0 : ℝ) < p := Nat.cast_pos.2 (by omega)
-  refine le_trans ?_ (pair_step_lower_bound_aux 𝒥 hE hNonzero hK l j h0 h1 hc0 hc hR hRBound disjoint_compl_right (by omega) s)
+  refine le_trans ?_ (pair_step_lower_bound_aux 𝒥 hE hNonzero hK l j h0 h1 hc0 hc hR hSizePos2 disjoint_compl_right (by omega) s)
   have deg : lo η l * (upperWindow η l - lo η l) ≤ (1 + η) * (lo η l ^ 2 * dyadicScale η) :=
-    (mul_le_mul_of_nonneg_left (upper_sub_lo_le hη hHalf hl.1) h0.le).trans_eq (by ring)
+    (mul_le_mul_of_nonneg_left (upper_sub_lo_le hη eta_le_one_div_fifty hl.1) h0.le).trans_eq (by ring)
   have hA : lo η l * (upperWindow η l - lo η l) ≤ L ^ 2 := by nlinarith [hl.2]
   have hd : √(upperWindow η l ^ 2 - lo η l ^ 2) ≤ L := Real.sqrt_le_iff.2 ⟨hL, by nlinarith [hl.2]⟩
   have hq : √(tripleForm η P P) ≤ n * (L * 2) := by
-    refine Real.sqrt_le_iff.2 ⟨by positivity, (triple_form_self_le (log_nonneg2 hη hHalf) (variance_le_one hη hHalf) P).trans ?_⟩
+    refine Real.sqrt_le_iff.2 ⟨by positivity, (triple_form_self_le (log_nonneg2 hη eta_le_one_div_fifty) (variance_le_one hη eta_le_one_div_fifty) P).trans ?_⟩
     gcongr
     simp only [P, Pi.smul_apply, smul_eq_mul, NNReal.coe_mul, ← Finset.mul_sum, Real.coe_toNNReal _ h0.le]
     exact mul_le_mul (h1.trans hl.2) (pair_weight_total_le_two l j) (by positivity) hL

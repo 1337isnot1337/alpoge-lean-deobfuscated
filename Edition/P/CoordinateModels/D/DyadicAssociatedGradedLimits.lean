@@ -30,7 +30,7 @@ def HasGradedOperatorLimit (φ φ₀ : Compatibility M) : Prop :=
 def HasGradedFiltrationLimit (x x₀ : M.F) : Prop :=
   ∀ a, Tendsto (fun k => ValuedLattice.dist2 (m.gradedSubmodule2 k (x.step a)) (x₀.step a)) atTop (𝓝 0)
 
-variable {m} {φ ψ φ₀ liftMap : Compatibility M} {x y x₀ y₀ : M.F} {S T : M.Sub Unit} {k : ℕ} {c : ℝ}
+variable {m} {φ ψ φ₀ psiLimit2 : Compatibility M} {x y x₀ y₀ : M.F} {S T : M.Sub Unit} {k : ℕ} {c : ℝ}
 
 private theorem dyadic_grading_proj (m : GradingRep M) (k : ℕ) (i : ℤ) : (m.dyadicGrading k).π i = m.prob 2 k i :=
   (m.exists_grading_of_opposite two_ne_zero k).choose_spec.1 i
@@ -59,15 +59,15 @@ theorem HasGradedOperatorLimit.one2 : m.HasGradedOperatorLimit 1 1 :=
 private theorem HasGradedOperatorLimit.zero3 : m.HasGradedOperatorLimit 0 0 :=
   ⟨fun _ => Stab.zero3 _, by simp [graded_operator_eq_integer_graded, MeasurableFunctionalCalculus.blockDiagonal_zero2, FiniteRankModel.rank_eq_zero_iff2.2 rfl]⟩
 
-theorem HasGradedOperatorLimit.mul (h : m.HasGradedOperatorLimit φ φ₀) (h' : m.HasGradedOperatorLimit ψ liftMap) : m.HasGradedOperatorLimit (φ * ψ) (φ₀ * liftMap) := by
+theorem HasGradedOperatorLimit.mul (h : m.HasGradedOperatorLimit φ φ₀) (h' : m.HasGradedOperatorLimit ψ psiLimit2) : m.HasGradedOperatorLimit (φ * ψ) (φ₀ * psiLimit2) := by
   refine ⟨fun a => (h.1 a).mul (h'.1 a), squeeze_zero (fun _ => FiniteRankModel.rank_nonneg _) (fun k => ?_)
     (by simpa using h.2.add h'.2)⟩
-  have split : m.gradedOperator k φ * m.gradedOperator k ψ - φ₀ * liftMap = (m.gradedOperator k φ - φ₀) * m.gradedOperator k ψ + φ₀ * (m.gradedOperator k ψ - liftMap) := by
+  have split : m.gradedOperator k φ * m.gradedOperator k ψ - φ₀ * psiLimit2 = (m.gradedOperator k φ - φ₀) * m.gradedOperator k ψ + φ₀ * (m.gradedOperator k ψ - psiLimit2) := by
     noncomm_ring
   rw [graded_operator_mul h.1 h'.1, split]
   exact (FiniteRankModel.rank_add_le _ _).trans (add_le_add (FiniteRankModel.rank_mul_le_both _ _).1 (FiniteRankModel.rank_mul_le_both _ _).2)
 
-private theorem HasGradedOperatorLimit.add (h : m.HasGradedOperatorLimit φ φ₀) (h' : m.HasGradedOperatorLimit ψ liftMap) : m.HasGradedOperatorLimit (φ + ψ) (φ₀ + liftMap) := by
+private theorem HasGradedOperatorLimit.add (h : m.HasGradedOperatorLimit φ φ₀) (h' : m.HasGradedOperatorLimit ψ psiLimit2) : m.HasGradedOperatorLimit (φ + ψ) (φ₀ + psiLimit2) := by
   refine ⟨fun a => (h.1 a).add (h'.1 a), squeeze_zero (fun _ => FiniteRankModel.rank_nonneg _) (fun k => ?_)
     (by simpa using h.2.add h'.2)⟩
   rw [graded_operator_eq_integer_graded, MeasurableFunctionalCalculus.blockDiagonal_add2, add_sub_add_comm]
@@ -80,10 +80,10 @@ private theorem HasGradedOperatorLimit.smul (c : K) (h : m.HasGradedOperatorLimi
 
 private theorem HasGradedOperatorLimit.of_tendsto {a a₀ : ℕ → Compatibility M} (h : ∀ n, m.HasGradedOperatorLimit (a n) (a₀ n)) (hφ : ∀ b, Stab φ (m.up.step b))
     (lim : Tendsto (fun n => FiniteRankModel.growthRate (a n - φ)) atTop (𝓝 0))
-    (hTendstoZero : Tendsto (fun n => FiniteRankModel.growthRate (a₀ n - φ₀)) atTop (𝓝 0)) : m.HasGradedOperatorLimit φ φ₀ := by
+    (hLimitZero : Tendsto (fun n => FiniteRankModel.growthRate (a₀ n - φ₀)) atTop (𝓝 0)) : m.HasGradedOperatorLimit φ φ₀ := by
   refine ⟨hφ, tendsto_order.2 ⟨fun b hb => .of_forall fun _ => hb.trans_le (FiniteRankModel.rank_nonneg _), fun ε hε => ?_⟩⟩
   have hEpsThirdPos : 0 < ε / 3 := by positivity
-  obtain ⟨n, h₁, h₂⟩ := ((lim.eventually_lt_const hEpsThirdPos).and (hTendstoZero.eventually_lt_const hEpsThirdPos)).exists
+  obtain ⟨n, h₁, h₂⟩ := ((lim.eventually_lt_const hEpsThirdPos).and (hLimitZero.eventually_lt_const hEpsThirdPos)).exists
   filter_upwards [(h n).2.eventually_lt_const hEpsThirdPos] with k hk
   have small : FiniteRankModel.growthRate (m.gradedOperator k φ - m.gradedOperator k (a n)) ≤ FiniteRankModel.growthRate (a n - φ) := by
     rw [MeasurableFunctionalCalculus.rank_sub_comm, graded_operator_eq_integer_graded, graded_operator_eq_integer_graded, ← MeasurableFunctionalCalculus.blockDiagonal_sub]
@@ -133,7 +133,7 @@ theorem HasGradedFiltrationLimit.of_same_law_and_box (h : m.CancelsOnSteps x₀)
     ValuedLattice.valDist_of_le (x₀.anti (sub_le_self a (by positivity))), len] at hStepBound
   linarith
 
-section HeightBounds2
+section RealParameters
 variable (N : GradingRep M) (a : ℝ)
 private theorem countably_measurable_indicator_Ici : CountablyValued ((Set.Ici a).indicator (1 : ℝ → K)) := .indicator3 measurableSet_Ici
 private theorem countably_measurable_indicator_Iio : CountablyValued ((Set.Iio a).indicator (1 : ℝ → K)) := .indicator3 measurableSet_Iio
@@ -157,7 +157,7 @@ private theorem range_compl_indicator_Ici_eq_down (ha : N.up.extendedGroupLaw {a
   have add := FiniteRankModel.dim_add_eq_mass_of_isCompl idem
   rw [endoRange_calc_Ici] at add
   linarith [FiniteRankModel.dim_add_eq_mass_of_isCompl (N.of_equiv2.isCompl_step_of_no_atom ha)]
-end HeightBounds2
+end RealParameters
 
 private theorem HasGradedOperatorLimit.indicator_Ici_of_no_atom {N N₀ : GradingRep M} (h : N.CancelsOnSteps m.up) (up : m.HasGradedFiltrationLimit N.up N₀.up) (down2 : m.HasGradedFiltrationLimit N.down2 N₀.down2)
     {a : ℝ} (ha : N₀.up.extendedGroupLaw {a} = 0) :

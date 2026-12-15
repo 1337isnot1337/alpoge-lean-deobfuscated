@@ -96,7 +96,7 @@ def absorb_shift (l : Lift T ℤ) {N : FiniteRankModel.{0} R} (B : FiniteRankMod
   map t X := by
     obtain ⟨A, rfl⟩ := (B.app _).surjective X
     change l.above ((B.app _).symm (Sub.map (t.map (algebraMap ℤ R)) _)) = (l.above ((B.app _).symm _)).map t ⊔ _
-    rw [← B.mapCompat, OrderIso.symm_apply_apply, OrderIso.symm_apply_apply]
+    rw [← B.mapComm, OrderIso.symm_apply_apply, OrderIso.symm_apply_apply]
     exact l.map t A
   comap t X := by
     obtain ⟨A, rfl⟩ := (B.app _).surjective X
@@ -153,7 +153,7 @@ theorem limitClosure_subset (ι : Type) [Fintype ι] :
     ValuedLattice.valClosure (L := (intervalModel T).Sub ι) {X | embedInterval X ∈ T.C ι} ⊆ {X | embedInterval X ∈ T.C ι} := by
   intro X hX
   choose Y hY d using fun n : ℕ => hX (1 / (n + 1)) Nat.one_div_pos_of_nat
-  refine T.baseLe ι (T.closed (fun n => embedInterval (Y n)) _ (fun n => ?_) ?_)
+  refine T.closure3 ι (T.closed (fun n => embedInterval (Y n)) _ (fun n => ?_) ?_)
   · have h := T.supShiftedOriginMem 1 _ (hY n)
     rwa [sup_eq_left.2 (embedInterval_bot.ge.trans (embedInterval.monotone bot_le))] at h
   · have lim := ENNReal.tendsto_ofReal (squeeze_zero (fun n => ValuedLattice.valDist_nonneg X (Y n)) (fun n => (d n).le)

@@ -45,14 +45,14 @@ private theorem prod_le_of_succ_ratio (A B : ℕ → ℝ≥0∞)
       _ = ((n + 1 + 1 : ℕ) : ℝ≥0∞) * ((∏ j : Fin n, B j) * B n) := by push_cast; ring
 
 private theorem log_factor_cons (p : ℕ) {n : ℕ} (a : ℕ) (β : Fin n → ℕ) :
-    residueRatio p (Fin.cons a β : Fin (n + 1) → ℕ) =
+    tailLevelWeightedDegree p (Fin.cons a β : Fin (n + 1) → ℕ) =
       p * a + ∑ j : Fin n, ((j : ℕ) + 2) * p ^ ((j : ℕ) + 2) * β j := by
-  simp only [residueRatio, Fin.sum_univ_succ, Fin.cons_zero, Fin.cons_succ, Fin.val_zero, Fin.val_succ]
+  simp only [tailLevelWeightedDegree, Fin.sum_univ_succ, Fin.cons_zero, Fin.cons_succ, Fin.val_zero, Fin.val_succ]
   ring_nf
 
 private theorem weighted_degree_cons (p : ℕ) {n : ℕ} (a : ℕ) (β : Fin n → ℕ) :
-    model_integral_le_pow p (Fin.cons a β : Fin (n + 1) → ℕ) = p * a + ∑ j : Fin n, p ^ ((j : ℕ) + 2) * β j := by
-  simp only [model_integral_le_pow, Fin.sum_univ_succ, Fin.cons_zero, Fin.cons_succ, Fin.val_zero, Fin.val_succ]
+    tailSlotDegree p (Fin.cons a β : Fin (n + 1) → ℕ) = p * a + ∑ j : Fin n, p ^ ((j : ℕ) + 2) * β j := by
+  simp only [tailSlotDegree, Fin.sum_univ_succ, Fin.cons_zero, Fin.cons_succ, Fin.val_zero, Fin.val_succ]
   ring_nf
 
 private theorem tsum_pow_mul_eq_inv_one_sub (y : ℝ≥0∞) (p : ℕ) : ∑' a : ℕ, y ^ (p * a) = (1 - y ^ p)⁻¹ := by
@@ -92,9 +92,9 @@ private theorem scaled_geometric_factor_le_succ {y : ℝ≥0∞} (hy : y < 1) {p
           push_cast; ring
 
 private theorem multiindex_geometric_tail_le {p : ℕ} (hp : 0 < p) {y : ℝ≥0∞} (hy : y < 1) (n g : ℕ) :
-    ∑' α : Fin (n + 1) → ℕ, (if g < model_integral_le_pow p α then y ^ residueRatio p α else 0) ≤
-      ((n + 1 : ℕ) : ℝ≥0∞) * y ^ g * ∑' α : Fin (n + 1) → ℕ, y ^ residueRatio p α := by
-  have hTsumEq : ∑' α : Fin (n + 1) → ℕ, y ^ residueRatio p α =
+    ∑' α : Fin (n + 1) → ℕ, (if g < tailSlotDegree p α then y ^ tailLevelWeightedDegree p α else 0) ≤
+      ((n + 1 : ℕ) : ℝ≥0∞) * y ^ g * ∑' α : Fin (n + 1) → ℕ, y ^ tailLevelWeightedDegree p α := by
+  have hTsumEq : ∑' α : Fin (n + 1) → ℕ, y ^ tailLevelWeightedDegree p α =
       (1 - y ^ p)⁻¹ * ∏ j : Fin n, (1 - y ^ (((j : ℕ) + 2) * p ^ ((j : ℕ) + 2)))⁻¹ := by
     rw [tsum_fin_succ_cons]
     simp_rw [log_factor_cons, pow_add, ENNReal.tsum_mul_right, tsum_pow_mul_eq_inv_one_sub, ENNReal.tsum_mul_left]
@@ -114,7 +114,7 @@ private theorem multiindex_geometric_tail_le {p : ℕ} (hp : 0 < p) {y : ℝ≥0
           (((n + 1 : ℕ) : ℝ≥0∞) * ∏ j : Fin n, (1 - y ^ (((j : ℕ) + 2) * p ^ ((j : ℕ) + 2)))⁻¹) :=
         mul_le_mul_right (prod_le_of_succ_ratio (fun j => (1 - y ^ ((j + 1) * p ^ (j + 2)))⁻¹)
           (fun j => (1 - y ^ ((j + 2) * p ^ (j + 2)))⁻¹) (scaled_geometric_factor_le_succ hy hp) n) _
-    _ = ((n + 1 : ℕ) : ℝ≥0∞) * y ^ g * ∑' α : Fin (n + 1) → ℕ, y ^ residueRatio p α := by
+    _ = ((n + 1 : ℕ) : ℝ≥0∞) * y ^ g * ∑' α : Fin (n + 1) → ℕ, y ^ tailLevelWeightedDegree p α := by
         rw [hTsumEq]; ring
 
 theorem tailEstimate : tailWeightEstimate := by

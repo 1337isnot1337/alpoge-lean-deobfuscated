@@ -29,17 +29,17 @@ private theorem frobenius_lift_mem2 (S : M.Sub ι) : b.transferMap S ∈ T.C ι 
 private theorem embed_le_power (S : M.Sub ι) : b.transferMap S ≤ T.o.pow ι := (b.pure S).1.2.1
 
 private theorem val_composed (S : M.Sub ι) : FiniteRankModel.size2 (b.residueLift r S) = FiniteRankModel.size2 S :=
-  (r.hDimEq _ (b.frobenius_lift_mem2 S) (b.embed_le_power S)).trans (b.pure S).2
+  (r.dim_reduction _ (b.frobenius_lift_mem2 S) (b.embed_le_power S)).trans (b.pure S).2
 
 private theorem composed_sum (S : M.Sub ι) (S' : M.Sub κ) :
     b.residueLift r (S.blockSum S' : M.Sub (ι ⊕ κ)) = (b.residueLift r S).blockSum (b.residueLift r S') :=
-  (congrArg r.ρ (b.blockSum S S')).trans (r.boundedPair _ (b.frobenius_lift_mem2 S) (b.embed_le_power S) _ (b.frobenius_lift_mem2 S') (b.embed_le_power S'))
+  (congrArg r.ρ (b.blockSum S S')).trans (r.reduction_prod _ (b.frobenius_lift_mem2 S) (b.embed_le_power S) _ (b.frobenius_lift_mem2 S') (b.embed_le_power S'))
 
 private theorem composed_map_le (t : Matrix κ ι ℤ) (S : M.Sub ι) :
     (b.residueLift r S).map (intMatrixCast K t) ≤ b.residueLift r (S.map (intMatrixCast ℚ t)) ∧
     r.M.rel (b.residueLift r (S.map (intMatrixCast ℚ t))) ((b.residueLift r S).map (intMatrixCast K t)) ≤
       T.rel (b.transferMap (S.map (intMatrixCast ℚ t))) ((b.transferMap S).map t) := by
-  have e : (b.residueLift r S).map (intMatrixCast K t) = r.ρ ((b.transferMap S).map t) := (r.hMapMatrix t _ (b.frobenius_lift_mem2 S) (b.embed_le_power S)).symm
+  have e : (b.residueLift r S).map (intMatrixCast K t) = r.ρ ((b.transferMap S).map t) := (r.reduction_map t _ (b.frobenius_lift_mem2 S) (b.embed_le_power S)).symm
   rw [e]
   refine ⟨r.ρ.mono (b.map t S), ?_⟩
   exact (r.rel_reduce_eq_rel_join_low (b.frobenius_lift_mem2 _) (b.embed_le_power _) (T.mapMem t _ (b.frobenius_lift_mem2 S)) ((b.map t S).trans (b.embed_le_power _))).trans_le
@@ -48,7 +48,7 @@ private theorem composed_map_le (t : Matrix κ ι ℤ) (S : M.Sub ι) :
 private theorem val_composed_inf {S S' : M.Sub ι} (h : b.transferMap (S ⊔ S') = b.transferMap S ⊔ b.transferMap S') :
     FiniteRankModel.size2 (b.residueLift r S ⊓ b.residueLift r S') = FiniteRankModel.size2 (S ⊓ S') := by
   have sup : b.residueLift r (S ⊔ S') = b.residueLift r S ⊔ b.residueLift r S' :=
-    (congrArg r.ρ h).trans (r.hMapJoin _ (b.frobenius_lift_mem2 S) (b.embed_le_power S) _ (b.frobenius_lift_mem2 S') (b.embed_le_power S'))
+    (congrArg r.ρ h).trans (r.reduction_sup _ (b.frobenius_lift_mem2 S) (b.embed_le_power S) _ (b.frobenius_lift_mem2 S') (b.embed_le_power S'))
   have mod := FiniteRankModel.dim_sup_add_dim_inf (b.residueLift r S) (b.residueLift r S')
   rw [← sup, b.val_composed, b.val_composed, b.val_composed] at mod
   linarith [FiniteRankModel.dim_sup_add_dim_inf S S']
@@ -59,7 +59,7 @@ private theorem val_composed_iSup (v : Matrix ι κ ℤ) (U : κ → M.Sub Unit)
   have mem := Closed2.matrixSpan_mem_closed v fun i => b.frobenius_lift_mem2 (U i)
   have le : (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => b.transferMap (U i)) ≤ T.o.pow ι := Finset.sup_le fun i _ =>
     (b.map (Matrix.of fun j _ => v j i) (U i)).trans (b.embed_le_power _)
-  rw [← r.hDimEq _ mem le, r.reduce_matrix_span v fun i => ⟨b.frobenius_lift_mem2 _, b.embed_le_power _⟩, FiniteRankModel.combine_eq_iSup]
+  rw [← r.dim_reduction _ mem le, r.reduce_matrix_span v fun i => ⟨b.frobenius_lift_mem2 _, b.embed_le_power _⟩, FiniteRankModel.combine_eq_iSup]
   rfl
 end PlaceEmbedding
 
@@ -78,8 +78,8 @@ private theorem equivariant_of_compat {a : FiniteRankModel.GroupAction2 (finiteR
       ⟨fun j i => (ZMod.intCast_surjective (v j i)).choose,
         Matrix.ext fun j i => (ZMod.intCast_surjective (v j i)).choose_spec⟩
     refine (D.placeEmbedding.val_composed_iSup r w _).trans (Eq.trans ?_ (D.placeEmbedding.val_composed_iSup r w _).symm)
-    have pow := fun i => D.hFrobStep _ (β i) (c.finite_support_pow_and_list_sum (hx i)).1
-    have sum := fun i => D.hFrobStep _ (β i) (c.finite_support_pow_and_list_sum (hx i)).2
+    have pow := fun i => D.step_eq_of_adapted _ (β i) (c.finite_support_pow_and_list_sum (hx i)).1
+    have sum := fun i => D.step_eq_of_adapted _ (β i) (c.finite_support_pow_and_list_sum (hx i)).2
     exact (congrArg (fun V => D.R.T.growthRate (SubmoduleModel.Sub.span_bounded_elements_eq_top w V)) (funext pow)).trans
       ((D.growthRate_span_pow_eq_listSum hP.out c w x β hx).trans (congrArg (fun V => D.R.T.growthRate (SubmoduleModel.Sub.span_bounded_elements_eq_top w V)) (funext sum)).symm)
 

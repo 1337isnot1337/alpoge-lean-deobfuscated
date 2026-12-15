@@ -59,7 +59,7 @@ def fiberReductionPrimePartition : Prop :=
 
 theorem fiber_reduction_prime_partition : fiberReductionPrimePartition := by
   rintro A σ _ _ Z α γ y ρ k H N π' F d n S s T ⟨-, hs₂, hsSpec⟩ hH hT
-  obtain ⟨reductionDefect, reductionDefect_nonneg, hReduction5, hHeightGap⟩ := S.hA8.goodReduction F.nodeIntegralSupportData
+  obtain ⟨reductionDefect, reductionDefect_nonneg, hReduction5, hHeightGap⟩ := S.hScaleBound29.goodReduction F.nodeIntegralSupportData
   have hFrameSpec := totalRadius_cast_eq_mul F
   have hbound := scaled_max_abs_le_exp hs₂ hT
   have hAbsLe2 : |((s.2 : ℤ) : ℝ)| ≤ Real.exp T := by
@@ -75,7 +75,7 @@ theorem fiber_reduction_prime_partition : fiberReductionPrimePartition := by
           nlinarith [abs_nonneg ((N v : ℤ) : ℝ), abs_nonneg (s.2 : ℝ)]
       _ ≤ Real.exp T := hbound
   obtain ⟨B₁, hB₁, h₁⟩ := all_but_few_of_weighted_sum S reductionDefect (2 * (k * ρ) * F.degreeBudget3 S) S.η reductionDefect_nonneg
-    S.etaPos fun t => (hReduction5 t).trans_eq <| by
+    S.hWeightPos6 fun t => (hReduction5 t).trans_eq <| by
       rw [hFrameSpec, sum_translated_degrees, F.H_eq_map_weight, TranslationFamily.degreeBudget3]
   obtain ⟨B₂, hB₂, h₂⟩ := all_but_few_not_dvd S s.2 T hs₂ (by exact_mod_cast hAbsLe2)
   obtain ⟨B₃, hBThreeBound, h₃⟩ := all_but_few_finset_forall S Finset.univ (2 * T) _ fun v _ =>

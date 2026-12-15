@@ -105,7 +105,7 @@ theorem drop_unit_map (t : Matrix κ ι R) (X : M.Sub (ι × Unit)) :
     exact mem_drop_unit_iff.2 ⟨_, mem_drop_unit_iff.1 hx, funext fun p => kronecker_identity_action_apply t _ p.1 p.2⟩
 end SignedDigitExpansion
 
-section EquivariantBounds
+section DimensionTheory2
 open FiniteRankModel
 variable {M : FiniteRankModel.{u} R}
 
@@ -131,7 +131,7 @@ theorem lift_comap (t : Matrix J ι R) (S : (M.toStrictMeasuredSystem.exists_lat
 theorem measure_eq_lift_sub_lower (S : (M.toStrictMeasuredSystem.exists_lattice_matrix_factorization A B hBA h).Sub ι) :
     size2 S = size2 (M := M) (StrictMeasuredSystem.lift S) - size2 (M := M) (B.importedIteratedJumpAckermannBound ι) :=
   (StrictMeasuredSystem.dimension_eq_rel_lift_bot S).trans (rel_toReal_eq_dim_sub (lower_power_le_lift S))
-end EquivariantBounds
+end DimensionTheory2
 end BlockSubquotient
 
 end AuxiliaryTheory

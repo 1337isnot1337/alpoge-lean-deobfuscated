@@ -63,15 +63,15 @@ theorem fibre_interp_mono [AddCommGroup Γ] {θ : ℝ≥0} {C : Finset (OnePoint
     {X Y : OnePoint (ZMod p) → (SampleDomain → Γ) → W.M.F} (hX : ∀ v, Eqv (X v)) (hY : ∀ v, Eqv (Y v))
     (add : ∀ E E', Uniform2 (pair2 E E') →
       fibreInterp p C (fun v => X v E ⊞₂ Y v E') s = fibreInterp p C (fun v => X v E) s ⊞₂ fibreInterp p C (fun v => Y v E') s)
-    {Φ Ψ : (SampleDomain → Γ) → W.M.F} (hPhiControl : ∀ E, Uniform2 E → InFixedPolar (Φ E)) (hPsi3 : ∀ E, Uniform2 E → InFixedPolar (Ψ E))
-    (hBase5 : ∀ E, Uniform2 E → InFixedPolar (fibreInterp p C (fun v => X v E) s) ∧ cut2 W θ (fibreInterp p C (fun v => X v E) s) = Φ E)
-    (hFixedCone : ∀ E, Uniform2 E → cut2 W θ (fibreInterp p C (fun v => Y v E) s) = Ψ E) (le : ∀ v, Le (X v) (Y v)) : Le Φ Ψ := by
+    {Φ Ψ : (SampleDomain → Γ) → W.M.F} (hPhiFixedPolar : ∀ E, Uniform2 E → InFixedPolar (Φ E)) (hPsiFixedPolar : ∀ E, Uniform2 E → InFixedPolar (Ψ E))
+    (hInterpFixedAndCutEqPhi : ∀ E, Uniform2 E → InFixedPolar (fibreInterp p C (fun v => X v E) s) ∧ cut2 W θ (fibreInterp p C (fun v => X v E) s) = Φ E)
+    (hCutEqPsi : ∀ E, Uniform2 E → cut2 W θ (fibreInterp p C (fun v => Y v E) s) = Ψ E) (le : ∀ v, Le (X v) (Y v)) : Le Φ Ψ := by
   have split : ∀ E E', Uniform2 (pair2 E E') →
       cut2 W θ (fibreInterp p C (fun v => X v E ⊞₂ Y v E') s) = Φ E ⊞₂ Ψ E' := fun E E' hE => by
-    obtain ⟨outputNode, hOutputSpec⟩ := hBase5 E hE.toPaired
+    obtain ⟨outputNode, hOutputSpec⟩ := hInterpFixedAndCutEqPhi E hE.toPaired
     have hWeightCut := weight_cut_box_defect_le hE.toPaired hE.linear_independent_of_cover (fixedByStabilizer_fibreInterp (fun v _ => (hX v).perm_apply_eq_of_fixes_torsion hE.toPaired) s)
-      (fixedByStabilizer_fibreInterp (C := C) (fun v _ => (hY v).perm_apply_eq_of_fixes_torsion hE.snd) s) θ outputNode (hOutputSpec ▸ hPhiControl E hE.toPaired)
-    rw [hOutputSpec, hFixedCone E' hE.snd, (fixed_polar_iff_fixed_proj_eq_zero _).1 (hPsi3 E' hE.snd), normOf_zero, mul_zero, ← add E E' hE] at hWeightCut
+      (fixedByStabilizer_fibreInterp (C := C) (fun v _ => (hY v).perm_apply_eq_of_fixes_torsion hE.snd) s) θ outputNode (hOutputSpec ▸ hPhiFixedPolar E hE.toPaired)
+    rw [hOutputSpec, hCutEqPsi E' hE.snd, (fixed_polar_iff_fixed_proj_eq_zero _).1 (hPsiFixedPolar E' hE.snd), normOf_zero, mul_zero, ← add E E' hE] at hWeightCut
     exact dist_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 (le_antisymm hWeightCut (sq_nonneg _)))
   intro E E' hE
   rw [← split E E' hE, ← split _ E' (hE.pair_add_function_of_snd fun c => c)]

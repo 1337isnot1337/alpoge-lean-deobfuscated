@@ -23,28 +23,28 @@ private def ofSharedIntervalData {p : ℕ} [Fact p.Prime] [NeZero p] {W : Residu
   generator_zero_level E _ := T.generator_zero_level E
   up_symmetric := T.up_symmetric
   G_le_self j hj := T.generator_mono j j le_rfl hj
-  G_neg j hj E hE := by simpa using T.generator_unit_invariant j hj (-1) E hE
-  congrMod j hj E E' _ _ := T.congrMod j hj E E'
+  G_neg_eq j hj E hE := by simpa using T.generator_unit_invariant j hj (-1) E hE
+  G_eq_of_congr j hj E E' _ _ := T.G_eq_of_congr j hj E E'
   generator_mono := T.generator_le_smul_partition
-  G_norm_sq_and_moments j hj E hE := ⟨(T.gram_partition_generator j hj E hE).2, WeightedStepFiberCompatibility.hasGaussianMoments_growth_level T (by linarith [h.hLarge]) hj hE⟩
+  G_norm_sq_and_gaussian_moments j hj E hE := ⟨(T.gram_partition_generator j hj E hE).2, WeightedStepFiberCompatibility.hasGaussianMoments_growth_level T (by linarith [h.hScaledBound8]) hj hE⟩
   equivariant_polar_family_of_weights j hj α hα := by
     simpa only [WeightedStepFiberCompatibility.geodesicPoint_eq_mixRows _ _ hα.1] using (T.equivariant_polar_family_of_weights j hj _ (Real.toNNReal_le_one.2 hα.2)).1
   weighted_family_le_of_le j hj α hα := by
     simpa only [WeightedStepFiberCompatibility.geodesicPoint_eq_mixRows _ _ hα.1] using (T.equivariant_polar_family_of_weights j hj _ (Real.toNNReal_le_one.2 hα.2)).2.1
   growth_geodesic_moments_and_bounds _ hj _ hα _ hE := WeightedStepFiberCompatibility.growth_geodesic_moments_and_bounds T hj h hα hE
-  q_symmetric := T.q_symmetric
+  q_equivariant := T.q_equivariant
   q_le_integrated_column_dimension := T.q_le_integrated_column_dimension
   q_norm_le := T.q_norm_le
   prepend_digit_symmetric := T.prepend_digit_symmetric
-  le_partition2 := T.prepend_digit_le_partition
-  f_norm_sq := T.f_norm_sq
-  q_add_smul_G_gaussian j hj E₁ E₂ hE := (T.gaussian_moments_and_box j hj 1 le_rfl E₁ E₂ hE).2.2.2
-  hSlopeCongr j hj _ _ _ _ hE hs := WeightedStepFiberCompatibility.PrimeShiftInvariant.box_line_eq_of_sub_dvd_by_prime (y := LevelFunction.mul (upperThreshold η l) (T.G j)) (T.qShift j hj) hE hs
-  three_sample_row_interpolation _ hj _ hr _ _ hE := WeightedStepFiberCompatibility.three_sample_row_interpolation T hj hE h.hLarge hr
-  scaledStage j hj ρ hρ E hE := ⟨(T.lift_projected_row_approximation j hj ρ hρ).1.outputNode E hE, (T.lift_projected_row_approximation j hj ρ hρ).2 E hE⟩
-  hLine j hj ϱ hRhoBound E E' hE := by
+  stage_identity := T.prepend_digit_le_partition
+  f_norm_sq_eq := T.f_norm_sq_eq
+  q_join_G_gaussian_moments j hj E₁ E₂ hE := (T.gaussian_moments_and_box j hj 1 le_rfl E₁ E₂ hE).2.2.2
+  box_line_eq_of_sub_dvd_by_prime2 j hj _ _ _ _ hE hs := WeightedStepFiberCompatibility.PrimeShiftInvariant.box_line_eq_of_sub_dvd_by_prime (y := LevelFunction.mul (upperThreshold η l) (T.G j)) (T.prime_shift_invariant j hj) hE hs
+  three_sample_row_interpolation _ hj _ hr _ _ hE := WeightedStepFiberCompatibility.three_sample_row_interpolation T hj hE h.hScaledBound8 hr
+  scaled_q_bounds j hj ρ hρ E hE := ⟨(T.scaled_q_approximation j hj ρ hρ).1.outputNode E hE, (T.scaled_q_approximation j hj ρ hρ).2 E hE⟩
+  stabilizerProj_eq_smul_f j hj ϱ hGammaLe10 E E' hE := by
     have line : PrimeCoordinates.linearCombo E E' p = fun ω => E ω + p * E' ω := funext fun ω => by rw [PrimeCoordinates.linearCombo, Int.cast_natCast]
-    exact line ▸ T.scaledPair j hj _ ϱ (Real.toNNReal_le_iff_le_coe.2 hRhoBound) E E' hE
+    exact line ▸ T.stabilizerProj_eq_smul_prepend_up2 j hj _ ϱ (Real.toNNReal_le_iff_le_coe.2 hGammaLe10) E E' hE
   row_interpolation_of_alpha_lower _ hj _ _ s _ _ _ hk hc hα hα₁ hE := WeightedStepFiberCompatibility.row_interpolation_of_alpha_lower T hj hE hk hc h hα hα₁ s
   q_row_interpolation_dist_le _ hj _ _ s _ _ hk hc hE := WeightedStepFiberCompatibility.q_row_interpolation_dist_le T hj hE hk hc s
 
@@ -99,13 +99,13 @@ private theorem of_comb_eq_ordered_levels [W.IsDense] {D : WeightedSupportSystem
   rw [S.schemeTensor_eq_window_comb hI 𝒥 link hE a]
   exact (S.dist_sq_comb_le ok.pf steps hE a).trans (mul_le_mul_of_nonneg_left controlled_approx_of_same_point (by positivity))
 
-private theorem density_of_core_pushforward (c : Core W) {𝒥 : CombinationSystem c.W' n η Λ} (h : HasFrameApproximation 𝒥) {targetFam : CombinationSystem W n η Λ}
-    (e : ∀ {σ : Type} [Fintype σ] (E : σ → SampleDomain → ZMod (p ^ n)) a, targetFam.comb E a = c.shiftIncrement (𝒥.comb E a)) :
-    HasFrameApproximation targetFam := by
+private theorem density_of_core_pushforward (c : Core W) {𝒥 : CombinationSystem c.W' n η Λ} (h : HasFrameApproximation 𝒥) {targetSystem : CombinationSystem W n η Λ}
+    (e : ∀ {σ : Type} [Fintype σ] (E : σ → SampleDomain → ZMod (p ^ n)) a, targetSystem.comb E a = c.shiftIncrement (𝒥.comb E a)) :
+    HasFrameApproximation targetSystem := by
   intro hNonzero hI lam hl
   obtain ⟨ζ, zeta, exact, controlled_approx_of_same_point⟩ := h hNonzero hI lam hl
   refine ⟨pushforwardFrame c ζ, frame_laws_pushforward c zeta, exact.shiftIncrement c, fun E a hE => ?_⟩
-  have schemeTensor : EffectiveMixedShimuraModelForm.schemeTensor targetFam E a = c.shiftIncrement (EffectiveMixedShimuraModelForm.schemeTensor 𝒥 E a) := e _ _
+  have schemeTensor : EffectiveMixedShimuraModelForm.schemeTensor targetSystem E a = c.shiftIncrement (EffectiveMixedShimuraModelForm.schemeTensor 𝒥 E a) := e _ _
   rw [schemeTensor]
   exact (congrArg (· ^ 2) (c.isometry_pushforward.dist_eq _ _)).trans_le (controlled_approx_of_same_point E a hE)
 
@@ -121,9 +121,9 @@ theorem exists_combination_with_level_sites (W : ResidueClosureModel p) (n : ℕ
   have L : ∀ l : Λ, OrderedLevels D η l := fun l => (exists_lp_isometry_of_opposite_pairs (h l l.2)).some
   choose T hT using fun l : Λ => exists_lifted_interval_model (h l l.2) (L l) n
   obtain ⟨𝒥, hK, e⟩ := exists_system_recovering_tower h hd T hp ⟨h0, h4⟩
-  obtain ⟨targetFam, hK', e'⟩ := c.exists_pushforward_combination_family 𝒥 hK
+  obtain ⟨targetSystem, hK', e'⟩ := c.exists_pushforward_combination_family 𝒥 hK
   have ex : HasFrameApproximation 𝒥 := of_comb_eq_ordered_levels S ⟨h, hd⟩ L 𝒥 fun l j E hE => by rw [e l j E hE, hT]
-  exact ⟨targetFam, ⟨hK', density_of_core_pushforward c ex e'⟩, fun l => ⟨⟨c.W', c.φ, c.size2 Unit, c.g, c.F, ofSharedIntervalData (T l) (h l l.2)⟩,
+  exact ⟨targetSystem, ⟨hK', density_of_core_pushforward c ex e'⟩, fun l => ⟨⟨c.W', c.φ, c.size2 Unit, c.g, c.F, ofSharedIntervalData (T l) (h l l.2)⟩,
     ⟨D, L l, hT l⟩, fun j E hE => (e' _ _).trans (congrArg c.shiftIncrement (e l j E hE))⟩⟩
 
 end ArithmeticCore.E.PreliminaryApproximation

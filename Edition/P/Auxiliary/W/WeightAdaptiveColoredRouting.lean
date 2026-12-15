@@ -103,10 +103,10 @@ theorem patchState : ∃ c, 0 < c ∧ ∀ (J Kv D : Type) [Fintype J] [Fintype K
     hc J Kv (j - l) (a * 2 ^ (l : ℕ)) k (split l ▸ hIndexJ) ((small l).trans hk)
   replace hP : ∀ l, card (P l) ≤ c * (j + 1) * (a * 2 ^ (l : ℕ)) := fun l => (hP l).trans (by gcongr; omega)
   choose col hcol using fun l => exists_balanced_coloring (P l) D
-  choose sc hFourK using exists_edge_slope_lower_bound a j
+  choose sc hScaled8 using exists_edge_slope_lower_bound a j
   have hw : ∀ S : J → F, wt S ≤ 2 ^ j * a := fun S => (card_le_univ _).trans hIndexJ
   have hWtBounds : ∀ S : J → F, dyadicThreshold a (sc (wt S)) ≤ wt S ∧ wt S ≤ a * 2 ^ (sc (wt S) : ℕ) := fun S =>
-    ((hFourK _ (hw S) _).2 rfl).imp_right Nat.le_of_lt_succ
+    ((hScaled8 _ (hw S) _).2 rfl).imp_right Nat.le_of_lt_succ
   refine ⟨Σ l, P l, inferInstance, fun S i => ⟨sc (wt S), ν _ S i⟩, fun p => col _ p.2, ?_,
     ⟨fun S _ i hi i' hi' e => inj _ S (hWtBounds S).2 hi hi' (by simpa using e), ?_⟩, fun S d => ?_⟩
   · rw [Fintype.card_sigma]
@@ -157,7 +157,7 @@ theorem patchState : ∃ c, 0 < c ∧ ∀ (J Kv D : Type) [Fintype J] [Fintype K
       masked_pushforward_eq_zero fun i _ e => hl (congrArg Sigma.fst e)
     simp only [e]
     split_ifs with h1 h2
-    exacts [rfl, absurd ((hFourK _ (hw S) l).1 ⟨not_lt.1 h2, h1⟩) hl, rfl]
+    exacts [rfl, absurd ((hScaled8 _ (hw S) l).1 ⟨not_lt.1 h2, h1⟩) hl, rfl]
 
 end SupportRouting
 end

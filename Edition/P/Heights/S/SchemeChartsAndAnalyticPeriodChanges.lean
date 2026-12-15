@@ -15,19 +15,19 @@ open scoped ComplexOrder
 section
 variable {R : Type} [Field R] {Y : Scheme.{0}} (P : Spec (.of R) ⟶ Y)
 
-theorem mem_subsystem_iff (U : Y.Opens) : ⊤ ≤ P ⁻¹ᵁ U ↔ P (IsLocalRing.closedPoint R) ∈ U :=
+theorem top_le_preimage_iff_closedPoint_mem (U : Y.Opens) : ⊤ ≤ P ⁻¹ᵁ U ↔ P (IsLocalRing.closedPoint R) ∈ U :=
   ⟨fun h => h trivial, fun h x _ => by
     obtain rfl : x = IsLocalRing.closedPoint R := Subsingleton.elim (α := PrimeSpectrum R) _ _
     exact h⟩
 
 theorem cast_val_of_dvd {ι : Type} (U : ι → Y.Opens) (h : ⨆ j, U j = ⊤) : ∃ j, ⊤ ≤ P ⁻¹ᵁ U j := by
   obtain ⟨j, hj⟩ := TopologicalSpace.Opens.mem_iSup.1 (h.ge (trivial : P (IsLocalRing.closedPoint R) ∈ (⊤ : Y.Opens)))
-  exact ⟨j, (mem_subsystem_iff P _).2 hj⟩
+  exact ⟨j, (top_le_preimage_iff_closedPoint_mem P _).2 hj⟩
 
 theorem one2 (U : Y.Opens) (h : ⊤ ≤ P ⁻¹ᵁ U) : (Scheme.ΓSpecIso (.of R)).hom (P.appLE U ⊤ h 1) = 1 := by
   rw [map_one, map_one]
 
-theorem right_independent_of_basis_change (U : Y.Opens) (h : ⊤ ≤ P ⁻¹ᵁ U) (s : Γ(Y, U)) (n : (Scheme.ΓSpecIso (.of R)).hom (P.appLE U ⊤ h s) ≠ 0) : ⊤ ≤ P ⁻¹ᵁ Y.basicOpen s := by
+theorem top_le_preimage_basicOpen_of_eval_ne_zero (U : Y.Opens) (h : ⊤ ≤ P ⁻¹ᵁ U) (s : Γ(Y, U)) (n : (Scheme.ΓSpecIso (.of R)).hom (P.appLE U ⊤ h s) ≠ 0) : ⊤ ≤ P ⁻¹ᵁ Y.basicOpen s := by
   have h1 : IsUnit (P.appLE U ⊤ h s) := by
     have := (Ne.isUnit n).map (Scheme.ΓSpecIso (.of R)).inv.hom
     rwa [Iso.hom_inv_id_apply] at this
@@ -41,7 +41,7 @@ theorem composeLeft {K L M : Type} [CommRing K] [CommRing L] [CommRing M] (a : K
     y ≫ p = Spec.map (CommRingCat.ofHom a) := by
   rw [← cancel_epi (Spec.map (CommRingCat.ofHom e)), ← Category.assoc, h, ← Spec.map_comp, ← CommRingCat.ofHom_comp]
 
-theorem admissible_of_choice {T ι : Type} (mem : T → ι → Prop) (val : T → ι → ι → ℂ) (h1 : ∀ P j, mem P j → val P j j = 1) (h2 : ∀ P j i, mem P j → val P j i ≠ 0 → mem P i)
+theorem eq_of_proportional_chart_values {T ι : Type} (mem : T → ι → Prop) (val : T → ι → ι → ℂ) (h1 : ∀ P j, mem P j → val P j j = 1) (h2 : ∀ P j i, mem P j → val P j i ≠ 0 → mem P i)
     (h3 : ∀ P i j k, mem P i → mem P j → val P j k = val P j i * val P i k) (h4 : ∀ P Q j, mem P j → mem Q j → (∀ i, val P j i = val Q j i) → P = Q)
     {P Q : T} {i j : ι} (p : mem P i) (q : mem Q j) {a b c : ℂ} (ha : a ≠ 0) (e : a • val P i = c • b • val Q j) : P = Q := by
   have e1 : ∀ k, a * val P i k = c * (b * val Q j k) := congrFun e
@@ -65,7 +65,7 @@ theorem perm_apply_eq_of_fixes_torsion {L ι : Type} [Field L] (e : L →+* ℂ)
 
 variable {g : ℕ}
 
-theorem posDef_succ_smul_sub_of_form_le (Λ : AddSubgroup (Fin g → ℂ)) (d : DiscreteTopology Λ) {H : Matrix (Fin g) (Fin g) ℂ} (h : H.PosSemidef) (k : ∀ v, H *ᵥ v = 0 → v ∈ Λ) :
+theorem posDef_of_posSemidef_ker_subset_lattice (Λ : AddSubgroup (Fin g → ℂ)) (d : DiscreteTopology Λ) {H : Matrix (Fin g) (Fin g) ℂ} (h : H.PosSemidef) (k : ∀ v, H *ᵥ v = 0 → v ∈ Λ) :
     H.PosDef := by
   refine PosDef.of_dotProduct_mulVec_pos h.1 fun v n => (h.dotProduct_mulVec_nonneg v).lt_of_ne' fun z => n ?_
   have h1 := h.dotProduct_mulVec_zero_iff.1 z
@@ -74,7 +74,7 @@ theorem posDef_succ_smul_sub_of_form_le (Λ : AddSubgroup (Fin g → ℂ)) (d : 
   have h3 := congrArg Subtype.val (PreconnectedSpace.constant inferInstance h2 (x := 1) (y := 0))
   simpa [f] using h3
 
-theorem exists_real_period_pair {N : Matrix (Fin g) (Fin g) ℂ} (h : N.det ≠ 0) (w : Fin g → ℂ) : ∃ z, N *ᵥ z = w :=
+theorem exists_mulVec_eq_of_det_ne_zero {N : Matrix (Fin g) (Fin g) ℂ} (h : N.det ≠ 0) (w : Fin g → ℂ) : ∃ z, N *ᵥ z = w :=
   ⟨N⁻¹ *ᵥ w, by rw [mulVec_mulVec, mul_nonsing_inv _ h.isUnit, one_mulVec]⟩
 
 theorem localShiftPoint {N : Matrix (Fin g) (Fin g) ℂ} (h : N.det ≠ 0) (Λ Λ' : AddSubgroup (Fin g → ℂ)) (m : ∀ z, z ∈ Λ' ↔ N *ᵥ z ∈ Λ)
@@ -85,15 +85,15 @@ theorem localShiftPoint {N : Matrix (Fin g) (Fin g) ℂ} (h : N.det ≠ 0) (Λ �
     fun a b e => Subtype.ext ((i _).symm.trans ((congrArg (fun z : Λ => N⁻¹ *ᵥ z.1) e).trans (i _))), top_le_iff.1 fun z _ => ?_⟩
   have h1 : Submodule.span ℝ (Λ : Set (Fin g → ℂ)) ≤ (Submodule.span ℝ (Λ' : Set (Fin g → ℂ))).comap (N⁻¹.mulVecLin.restrictScalars ℝ) := by
     refine Submodule.span_le.2 fun w hw => ?_
-    obtain ⟨y, rfl⟩ := exists_real_period_pair h w
+    obtain ⟨y, rfl⟩ := exists_mulVec_eq_of_det_ne_zero h w
     exact Submodule.subset_span (show N⁻¹ *ᵥ (N *ᵥ y) ∈ Λ' by rw [i]; exact (m y).2 hw)
   have h2 : N⁻¹ *ᵥ (N *ᵥ z) ∈ Submodule.span ℝ (Λ' : Set (Fin g → ℂ)) := h1 (k.2.ge trivial)
   rwa [i] at h2
 
-theorem left_supplement_of_base (H N : Matrix (Fin g) (Fin g) ℂ) (z y : Fin g → ℂ) : star y ⬝ᵥ (Nᴴ * H * N) *ᵥ z = star (N *ᵥ y) ⬝ᵥ H *ᵥ (N *ᵥ z) := by
+theorem star_dotProduct_conjTranspose_mul_mul (H N : Matrix (Fin g) (Fin g) ℂ) (z y : Fin g → ℂ) : star y ⬝ᵥ (Nᴴ * H * N) *ᵥ z = star (N *ᵥ y) ⬝ᵥ H *ᵥ (N *ᵥ z) := by
   rw [star_mulVec, ← dotProduct_mulVec, mulVec_mulVec, mulVec_mulVec]
 
-theorem biquadratic_eval_difference_bounds {ι : Type} [Fintype ι] (N : Matrix (Fin g) (Fin g) ℂ) {f : (Fin g → ℂ) → ι → ℂ} (h : Differentiable ℂ f) : Differentiable ℂ fun z => f (N *ᵥ z) :=
+theorem differentiable_comp_mulVec2 {ι : Type} [Fintype ι] (N : Matrix (Fin g) (Fin g) ℂ) {f : (Fin g → ℂ) → ι → ℂ} (h : Differentiable ℂ f) : Differentiable ℂ fun z => f (N *ᵥ z) :=
   h.comp (LinearMap.toContinuousLinearMap N.mulVecLin).differentiable
 
 theorem eventually_ne_zero_of_coord_one {E ι : Type} [TopologicalSpace E] {W : Set E} (h : IsOpen W) {q : E → ι → ℂ} {j : ι} (k : ∀ z ∈ W, q z j = 1) : ∀ z ∈ W, ∃ᶠ y in 𝓝 z, q y ≠ 0 :=

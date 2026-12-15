@@ -12,7 +12,7 @@ public import P.Auxiliary.P.PrefixSumsAndMonomialLossWeights
 
 @[expose] public section
 
-namespace AuxiliaryTheory.SignedSumProduct.SubringCounting
+namespace AuxiliaryTheory.SignedSumProduct.AdjointCharts2
 open Finset FiniteConstructions Classical
 open TensorRestrictions (BinaryVector)
 open W (F)
@@ -64,9 +64,9 @@ structure SignedClauseFamily (C R : Type) (r v m : ℕ) where
   var : C → Fin r
   sg : C → (R → F) → SignType
   nb : C → (R → F) → Fin v → F
-  hSign4 : ∀ c, hasPlainSizeBound 1 fun x => (sg c x : LaurentPoly)
-  hNeighborIndicator : ∀ c k, hasPlainSizeBound 1 fun x : R ⊕ Unit → F => indicator2 (x (.inr ()) = nb c (fun t => x (.inl t)) k)
-  count_le_of_surjective_on : ∀ c x, binaryEncode (nb c x) ≤ m
+  signSize : ∀ c, hasPlainSizeBound 1 fun x => (sg c x : LaurentPoly)
+  neighborIndicatorSize : ∀ c k, hasPlainSizeBound 1 fun x : R ⊕ Unit → F => indicator2 (x (.inr ()) = nb c (fun t => x (.inl t)) k)
+  neighborBound : ∀ c x, binaryEncode (nb c x) ≤ m
 
 lemma exists_signed_loss_weight_rep (hH : H r = H 0) (h0 : H 0 = h₀ * 2 ^ T + 1) (hw : 0 < w) (hm : 2 ^ T * (card C * m) < 2 ^ w)
     (hD : D ≤ m) (K : SignedClauseFamily C R (r + 1) v m) (arg : C → R → BinaryVector T × ι) (ad : Fin T → ι) :
@@ -74,9 +74,9 @@ lemma exists_signed_loss_weight_rep (hH : H r = H 0) (h0 : H 0 = h₀ * 2 ^ T + 
       ∀ x, (∀ g i, x g (ad i) = g i) →
         Θ x = (((∏ g, ∏ c, (K.sg c fun t => x (g + (arg c t).1) (arg c t).2 : ℤ)) *
           prefixWeight2 H D K.var fun g c => binaryEncode (K.nb c fun t => x (g + (arg c t).1) (arg c t).2) : ℤ) : LaurentPoly) := by
-  have hLiftArgs := translated_product_of_local (prod_uniform fun c => reindex_vars (K.hSign4 c).lift (arg c))
+  have hLiftArgs := translated_product_of_local (prod_uniform fun c => reindex_vars (K.signSize c).lift (arg c))
   have hPairFamily := invariant_size_forall_translates (indicator_forall fun p : C × Fin v => reindex_vars (κ := BinaryVector T × (ι ⊕ C × Fin v))
-    (K.hNeighborIndicator p.1 p.2).lift (Sum.elim (fun t => ((arg p.1 t).1, .inl (arg p.1 t).2)) fun _ => (0, .inr p)))
+    (K.neighborIndicatorSize p.1 p.2).lift (Sum.elim (fun t => ((arg p.1 t).1, .inl (arg p.1 t).2)) fun _ => (0, .inr p)))
   obtain ⟨Θ, hΘ, e⟩ := exists_loss_weight_rep (ι := ι ⊕ C × Fin v) hH h0 hw hm hD K.var (y := fun x c i => x (.inr (c, i)))
     (ad := fun x i => x (.inl (ad i))) (fun _ _ => DependsOnOneCoord.coord3 _) fun _ => DependsOnOneCoord.coord3 _
   refine ⟨_, local_rules.mono (translated_mul hLiftArgs (translated_sum_aux (translated_mul hPairFamily hΘ))) ?_, fun x hx => ?_⟩
@@ -89,12 +89,12 @@ lemma exists_signed_loss_weight_rep (hH : H r = H 0) (h0 : H 0 = h₀ * 2 ^ T + 
   push_cast
   refine congrArg₂ (· * ·) (by simp) ?_
   refine (sum_congr rfl fun b _ => congrArg (· * _) (bool_indicator_congr (hExtIff b))).trans ((sum_indicator_eq_mul_right _ _).trans ?_)
-  exact e _ (fun g => funext (hx g)) fun g c => K.count_le_of_surjective_on c fun t => x (g + (arg c t).1) (arg c t).2
+  exact e _ (fun g => funext (hx g)) fun g c => K.neighborBound c fun t => x (g + (arg c t).1) (arg c t).2
 
 omit [Val] [Fintype C] in
 def SignedClauseFamily.comap2 {C' : Type} (K : SignedClauseFamily C R r v m) (f : C' → C) : SignedClauseFamily C' R r v m :=
-  ⟨fun c => K.var (f c), fun c => K.sg (f c), fun c => K.nb (f c), fun _ => K.hSign4 _, fun _ => K.hNeighborIndicator _,
-    fun _ => K.count_le_of_surjective_on _⟩
+  ⟨fun c => K.var (f c), fun c => K.sg (f c), fun c => K.nb (f c), fun _ => K.signSize _, fun _ => K.neighborIndicatorSize _,
+    fun _ => K.neighborBound _⟩
 
 omit [Val] in
 theorem exists_integer_family_with_advice {V : Val} {s α : ℕ} {I : Type} {Φ : I → (BinaryVector T → ι → F) → LaurentPoly} (hH : H r = H 0)
@@ -132,4 +132,4 @@ theorem exists_integer_family_with_advice {V : Val} {s α : ℕ} {I : Type} {Φ 
     exact (scaled_monomial_count_eq_loss_weight hH _ _ _).symm
 
 end
-end AuxiliaryTheory.SignedSumProduct.SubringCounting
+end AuxiliaryTheory.SignedSumProduct.AdjointCharts2

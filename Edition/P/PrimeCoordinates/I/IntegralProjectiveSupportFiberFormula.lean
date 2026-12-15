@@ -63,7 +63,7 @@ theorem setup_exists (C : Finset (OnePoint (ZMod p))) {b : OnePoint (ZMod p) →
   · simpa [chartMatrix, hb.eq_iff, Subtype.val_inj, eq_comm] using h
 
 theorem supportFiberLimit_even_weights {S : SL2GradedModel M} {m : ℕ} (hS : S.toIntegerGrading.boundedStepSet m) (C : Finset (OnePoint (ZMod p)))
-    {n : OnePoint (ZMod p) → ℕ} {f g : (ZMod p)[X]} (hWeighted3 : IsMaximizingPair (fun v => 2 * n v) C f g)
+    {n : OnePoint (ZMod p) → ℕ} {f g : (ZMod p)[X]} (hWeightRelation2 : IsMaximizingPair (fun v => 2 * n v) C f g)
     {z z' : OnePoint K → TriBits M} (int : ∀ v ∈ C, ∃ R, IsIntegerStep (z (embed2 p v)) R)
     (hy : ∀ v ∈ C, ∀ a, S.BoundedTensorSublattice ((z (embed2 p v)).step a))
     (hz : ∀ v ∈ C, z' (embed2 p v) = ((2 * n v : ℕ) : ℝ≥0) • S.pointFiltration (embed2 p v) ⊞₂ z (embed2 p v)) (s : OnePoint (ZMod p)) :
@@ -73,7 +73,7 @@ theorem supportFiberLimit_even_weights {S : SL2GradedModel M} {m : ℕ} (hS : S.
   obtain ⟨γ, b, hb⟩ := exists_affine_chart_for_finite_field (algebraMap (ZMod p) K)
   have inj : Function.Injective b := fun v w h => (embed2 (K := K) p).injective (by
     rw [← show γ • (b v : OnePoint K) = embed2 p v from hb v, h]; exact hb w)
-  obtain ⟨F, G, co, hCoeff, val, max⟩ := exists_maximizing_pair_in_chart (algebraMap (ZMod p) K) hWeighted3 γ (fun v => b v) hb
+  obtain ⟨F, G, co, hCoeff, val, max⟩ := exists_maximizing_pair_in_chart (algebraMap (ZMod p) K) hWeightRelation2 γ (fun v => b v) hb
   obtain ⟨D, hg, hD⟩ := setup_exists p C inj z int
   obtain ⟨D', hg', hD'⟩ := setup_exists p C inj z' fun v hv => by
     obtain ⟨R, hR⟩ := int v hv

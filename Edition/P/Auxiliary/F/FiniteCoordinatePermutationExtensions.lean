@@ -117,16 +117,16 @@ theorem exists_disjoint_copy_involution (J A : Finset CoordSlot) : ∃ σ : Equi
     omega
   have inj : Set.InjOn f J := fun m _ n _ e =>
     Prod.ext (congrArg Prod.fst e :) (Nat.add_right_cancel (congrArg Prod.snd e :))
-  obtain ⟨σ, keep, pairing_involutive, hPermOnImage, fix⟩ := exists_label_preserving_involution (fun n : CoordSlot => n.1) inj
+  obtain ⟨σ, keep, hInvol3, hDisjointImage, fix⟩ := exists_label_preserving_involution (fun n : CoordSlot => n.1) inj
     (remove_basic_tensor.mono_right Finset.subset_union_right) fun _ _ => rfl
-  have image : J.image σ = J.image f := Finset.image_congr hPermOnImage
-  exact ⟨σ, keep, pairing_involutive, image ▸ remove_basic_tensor, image ▸ fix⟩
+  have image : J.image σ = J.image f := Finset.image_congr hDisjointImage
+  exact ⟨σ, keep, hInvol3, image ▸ remove_basic_tensor, image ▸ fix⟩
 
 theorem exists_finite_perm_extending_inj (I : Finset CoordSlot) (f : CoordSlot → CoordSlot) (hf : Set.InjOn f I)
     (hl : ∀ n ∈ I, (f n).1 = n.1) : ∃ (σ : Equiv.Perm CoordSlot) (S : Finset CoordSlot), (∀ n, (σ n).1 = n.1) ∧
       (∀ n ∈ I, σ n = f n) ∧ ∀ n ∉ S, σ n = n := by
-  obtain ⟨σ, keep, pairing_involutive, remove_basic_tensor, fix⟩ := exists_disjoint_copy_involution I (I.image f)
-  have back (n) : σ (σ n) = n := congrArg (fun e : Equiv.Perm CoordSlot => e n) pairing_involutive
+  obtain ⟨σ, keep, hInvol3, remove_basic_tensor, fix⟩ := exists_disjoint_copy_involution I (I.image f)
+  have back (n) : σ (σ n) = n := congrArg (fun e : Equiv.Perm CoordSlot => e n) hInvol3
   have image : (I.image σ).image (f ∘ σ) = I.image f := by
     rw [Finset.image_image]
     exact Finset.image_congr fun n _ => congrArg f (back n)
@@ -136,14 +136,14 @@ theorem exists_finite_perm_extending_inj (I : Finset CoordSlot) (f : CoordSlot �
     obtain ⟨n, hn', rfl⟩ := Finset.mem_image.1 hn
     simp only [Function.comp_apply, back] at e
     rw [hf hm' hn' e]
-  obtain ⟨τ, hTau, -, hPermOnImage, fix'⟩ := exists_label_preserving_involution (fun n : CoordSlot => n.1) inj
+  obtain ⟨τ, hTau, -, hDisjointImage, fix'⟩ := exists_label_preserving_involution (fun n : CoordSlot => n.1) inj
     (image ▸ (remove_basic_tensor.mono_right Finset.subset_union_left).symm) fun n hn => by
       obtain ⟨n, hn', rfl⟩ := Finset.mem_image.1 hn
       rw [Function.comp_apply, back, hl n hn', keep]
   refine ⟨τ * σ, (I ∪ I.image σ) ∪ (I.image σ ∪ (I.image σ).image (f ∘ σ)), fun n => ?_, fun n hn => ?_,
     fun n hn => ?_⟩
   · exact (hTau _).trans (keep n)
-  · rw [Equiv.Perm.mul_apply, hPermOnImage _ (Finset.mem_image_of_mem σ hn), Function.comp_apply, back]
+  · rw [Equiv.Perm.mul_apply, hDisjointImage _ (Finset.mem_image_of_mem σ hn), Function.comp_apply, back]
   · rw [Finset.notMem_union] at hn
     rw [Equiv.Perm.mul_apply, fix n hn.1, fix' n hn.2]
 

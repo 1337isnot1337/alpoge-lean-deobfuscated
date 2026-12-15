@@ -78,7 +78,7 @@ lemma local_checks_iff_eq_boxes (hk : card J ≤ 2 ^ k) (h : EncodesPermutation 
     (m : J → Bool × MaskPayloadIndex R w → F) : (∀ j, ValidBox e₁ e₂ e₃ (Fintype.equivFin J j) (c j) (fun p => y ((j, p.1), p.2))
       (C.u k j) (m j)) ↔ y = batchedBoxCoord e₁ e₂ e₃ c (C.u k) m := by
   refine ⟨fun n => funext fun p => (n p.1.1).1 (p.1.2, p.2), fun e j => ⟨fun p => congrFun e _, ?_, fun t p => ?_⟩⟩
-  · simpa [funext (C.decode_certificate_labels hk _ _)] using (C.component2 C.a).2 rfl (π⁻¹ j)
+  · simpa [funext (C.decode_certificate_labels hk _ _)] using (C.links_iff_eq C.a).2 rfl (π⁻¹ j)
   · simp [CycleLabelDecomposition.u, (Equiv.symm_apply_eq π).2 (h.idle j t).symm]
 
 theorem change_support_weight_bound (hk : card J ≤ 2 ^ k) (h2 : RespectsMask A) (h : EncodesPermutation c π) (C : CycleLabelDecomposition π) (x y) :

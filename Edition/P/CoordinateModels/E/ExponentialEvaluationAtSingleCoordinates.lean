@@ -10,7 +10,7 @@ public import P.CoordinateModels.D.DifferentialOperatorStructureConstants
 @[expose] public section
 
 noncomputable section
-namespace AuxiliaryTheory.CoordinateModels.WittPolynomials.GradedSLTwoRepresentation
+namespace AuxiliaryTheory.CoordinateModels.WittPolynomials.Reduction12
 open MvPolynomial WittAuxiliary.WittVanishing
 
 variable {p : ℕ} [Fact p.Prime] {ι : Type} [DecidableEq ι] {dep : ι → ℕ} {A : Type} [CommRing A]
@@ -93,4 +93,4 @@ theorem ev_singleWittPoint_top {S : Type} [CommRing S] [Algebra A S] (l : ι) (�
       exact u.2.ne h
   rw [this, ev_zero]
 
-end AuxiliaryTheory.CoordinateModels.WittPolynomials.GradedSLTwoRepresentation
+end AuxiliaryTheory.CoordinateModels.WittPolynomials.Reduction12

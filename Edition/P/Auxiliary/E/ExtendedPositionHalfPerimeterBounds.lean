@@ -14,7 +14,7 @@ noncomputable section
 namespace AuxiliaryTheory.PlanarValuation.PlanarGrowthTensors
 variable {B V : Type} {D : PlanarGrowthData B}
 
-def indexPosition (D : PlanarGrowthData B) : Q D → EuclideanPlane := Sum.elim D.pos (Sum.elim (fun j => D.pos (D.selectedPoint j)) D.monomialOf)
+def indexPosition (D : PlanarGrowthData B) : Q D → EuclideanPlane := Sum.elim D.pos (Sum.elim (fun j => D.pos (D.selectedPoint j)) D.position2)
 
 open Classical in
 def indexSet (V : Type) [Fintype V] (r : Q D → Prop) : Finset (V ⊕ Q D) := {p | ∃ q, p = .inr q ∧ r q}

@@ -67,7 +67,7 @@ theorem weightedDigitVector_le_of_weights_le (h : ∀ i μ, γ i μ ≤ γ' i μ
   · exact ((nondegenerate_family_iff (E := fun α ω => E' ω α)).1 (nondegenerate_snd_of_pair hE)).1 _
   · exact (indep_of_nondegenerate_pair hE).mono (fun _ _ e => congrFun e _) fun _ _ e => congrFun e _
 
-theorem stabilizerProj_weightedDigitVector_box {ϱ : ℝ≥0} (h0 : ϱ ≠ 0) (hRhoBound : ∀ i μ, γ i μ ≤ ϱ) (hE : Uniform2 (pair2 E E')) :
+theorem stabilizerProj_weightedDigitVector_box {ϱ : ℝ≥0} (h0 : ϱ ≠ 0) (hGammaLe10 : ∀ i μ, γ i μ ≤ ϱ) (hE : Uniform2 (pair2 E E')) :
     stabilizerProj E (weightedDigitVector D γ E' ⊞₂ weightedDigitVector D γ' fun ω => E ω + E' ω) = weightedDigitVector D (γ' ⊓ γ) E := by
   have hMinProp : ∀ i, isAdmissibleWeight p ((γ' ⊓ γ) i) := fun i => (hγ' i).min (hγ i).1
   have pa : ∀ i, isAdmissibleWeight p ((ϱ⁻¹ • (γ - γ')) i) := fun i => ((hγ i).sub2 (hγ' i).1).smul ϱ⁻¹
@@ -78,7 +78,7 @@ theorem stabilizerProj_weightedDigitVector_box {ϱ : ℝ≥0} (h0 : ϱ ≠ 0) (h
     refine add_tsub_cancel_of_le ?_
     change ϱ⁻¹ * (γ i μ - γ' i μ) ≤ 1
     rw [inv_mul_le_iff₀ (pos_iff_ne_zero.2 h0), mul_one]
-    exact tsub_le_self.trans (hRhoBound i μ)
+    exact tsub_le_self.trans (hGammaLe10 i μ)
   have xa : γ' ⊓ γ + ϱ • ϱ⁻¹ • (γ - γ') = γ := by
     rw [smul_inv_smul₀ h0]
     funext i μ

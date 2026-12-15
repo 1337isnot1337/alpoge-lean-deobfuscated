@@ -39,14 +39,14 @@ open NumberField.InfinitePlace NumberField.mixedEmbedding
 theorem exists_ideal_element_place_bounds {F : Type} [Field F] [NumberField F]
     (I : Ideal (𝓞 F)) (hI : I ≠ ⊥) (t : InfinitePlace F → ℝ) (ht : ∀ w, 0 < t w)
     (hN : (Ideal.absNorm I : ℝ) ≤ ∏ w, t w ^ w.mult) :
-    ∃ u ∈ I, u ≠ 0 ∧ ∀ w : InfinitePlace F, w (u : F) ≤ Real.exp (ArithmeticCore.HeightElimination.lD2 F) * t w := by
+    ∃ u ∈ I, u ≠ 0 ∧ ∀ w : InfinitePlace F, w (u : F) ≤ Real.exp (ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F) * t w := by
   set D : ℝ := |(discr F : ℝ)| with hDDef2
-  set E : ℝ := Real.exp (ArithmeticCore.HeightElimination.lD2 F) with hEEq2
+  set E : ℝ := Real.exp (ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F) with hEEq2
   have hD : 1 ≤ D := by
     rw [hDDef2, ← Int.cast_abs]
     exact_mod_cast Int.one_le_abs (discr_ne_zero F)
   have hE : E = Real.exp 1 * D :=
-      by rw [hEEq2, ArithmeticCore.HeightElimination.lD2, Real.exp_add, Real.exp_log (by linarith)]
+      by rw [hEEq2, ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant, Real.exp_add, Real.exp_log (by linarith)]
   have hAbsNormPos : (0 : ℝ) < Ideal.absNorm I := by
     exact_mod_cast Nat.pos_of_ne_zero (mt Ideal.absNorm_eq_zero_iff.1 hI)
   have hd : finrank ℚ F ≠ 0 := finrank_pos.ne'

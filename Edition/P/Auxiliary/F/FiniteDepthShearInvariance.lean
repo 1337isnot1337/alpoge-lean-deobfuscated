@@ -55,7 +55,7 @@ theorem proj_update_tripleForm (hn : 0 < R.n) {𝔭 : Place2} (h : 𝔭.withinBo
   | inf u => exact PairSplit.valuation_inf_transvect W hn h hDataZ hNonzero hP hw
 
 private theorem proj_shear_fin_aux (hn : 0 < R.n) {u : ℕ → ℕ} (h : (Place2.fin u).withinBounds R) (hd : 0 < (Place2.fin u).depth R) {σ : Type}
-    [Fintype σ] [DecidableEq σ] {V : σ → IntegerProcess} {v} (hV : R.JointBoxLaw V v) {α γ ξ : σ} (hAlphaNeGamma : α ≠ γ) (hAlphaNeXi : α ≠ ξ)
+    [Fintype σ] [DecidableEq σ] {V : σ → IntegerProcess} {v} (hV : R.JointBoxLaw V v) {α γ ξ : σ} (alpha_ne_gamma : α ≠ γ) (hAlphaNeXi : α ≠ ξ)
     (hXiNeGamma : ξ ≠ γ) (hξ : v ξ = fun i => v γ i + 2 * Real.log (R.J i))
     (h1 : ∀ᶠ i in (R.U : Filter ℕ), Real.log (u i) + Real.log (R.J i) ≤ v γ i)
     (h2 : ∀ᶠ i in (R.U : Filter ℕ), v γ i + Real.log (u i) + 5 * Real.log (R.J i) ≤ v α i)
@@ -69,7 +69,7 @@ private theorem proj_shear_fin_aux (hn : 0 < R.n) {u : ℕ → ℕ} (h : (Place2
   have levels : ∀ l, level2 (fun j => w (α, j)) l ≤ level2 (fun j => w (ξ, j)) l := fun l => by simp only [target_matches, le_rfl]
   have one : ∀ᶠ i in (R.U : Filter ℕ), (1 : IntegerSequence) i ≠ 0 := by simp
   have hNegTransform := PairSplit.nondeg_transvect hV hAlphaNeXi (χ := -1) (by simpa [hξ] using hNegRel)
-  have hLiftTransform := PairSplit.nondeg_transvect hV hAlphaNeGamma (χ := constantLift u) (by simpa using hLiftRel)
+  have hLiftTransform := PairSplit.nondeg_transvect hV alpha_ne_gamma (χ := constantLift u) (by simpa using hLiftRel)
   set V₁ := Function.update V α (V α + (-1 : IntegerSequence) • V ξ) with hV₁
   set V₂ := Function.update V α (V α + constantLift u • V γ) with hV₂
   have size₁ : R.BoxLaw ((1 : IntegerSequence) • V α + (-1 : IntegerSequence) • V ξ) (v α) := by simpa [hV₁] using hNegTransform.coordinate2 α
@@ -79,9 +79,9 @@ private theorem proj_shear_fin_aux (hn : 0 < R.n) {u : ℕ → ℕ} (h : (Place2
   rw [one_smul] at weightedColumnBlocks
   set V₃ := Function.update V₁ ξ (V₁ ξ + constantLift u • V₁ γ) with hV₃
   have sum : (1 : IntegerSequence) • V₃ α + (1 : IntegerSequence) • V₃ ξ = V α + constantLift u • V γ := by
-    simp [hV₃, hV₁, hAlphaNeXi, hAlphaNeXi.symm, hAlphaNeGamma.symm]
+    simp [hV₃, hV₁, hAlphaNeXi, hAlphaNeXi.symm, alpha_ne_gamma.symm]
   have last : Function.update V₃ α (V α + constantLift u • V γ) = Function.update V₂ ξ (V₂ ξ + constantLift u • V₂ γ) := by
-    simp [hV₃, hV₁, hV₂, hAlphaNeXi.symm, hAlphaNeGamma.symm, Function.update_comm hAlphaNeXi]
+    simp [hV₃, hV₁, hV₂, hAlphaNeXi.symm, alpha_ne_gamma.symm, Function.update_comm hAlphaNeXi]
   have hNegStep := W.combination_update_elementary V α ξ 1 (-1) w hAlphaNeXi (StructuralData.of_joint_box_law hV).1 hV.prime_power_equidistribution (GrowthScale.exponential_bound_const 1)
     (GrowthScale.exponential_bound_const (-1)) one ⟨_, size₁⟩ levels
   have hPosStep := W.combination_update_elementary V₃ α ξ 1 1 w hAlphaNeXi weightedColumnBlocks.1 weightedColumnBlocks.2 (GrowthScale.exponential_bound_const 1) (GrowthScale.exponential_bound_const 1) one

@@ -60,8 +60,8 @@ private lemma kernelApprox.weighted_sum_reindex {Frame2 : Frame} {h i k c m : �
 private lemma Box.mono_of_same_span [Val] [Fintype ι] {Frame2 : Frame} {h i : ℕ} {p q : BoxBudget} {f : (BinaryVector T → ι → F) → LaurentPoly}
     (H : Box Frame2 h i p f) (h0 : p.f670928 = q.f670928) (e : p.Le q) : Box Frame2 h i q f := by
   obtain ⟨S, _, B, hS, hB, hn, hR⟩ := H
-  obtain ⟨-, e1, e2, e3, hEstimate12⟩ := e
-  refine ⟨S, _, B, hS.trans hEstimate12, hB.mono e2 e3 fun _ _ => rfl,
+  obtain ⟨-, e1, e2, hExpEqPow2, hPenaltyBound⟩ := e
+  refine ⟨S, _, B, hS.trans hPenaltyBound, hB.mono e2 hExpEqPow2 fun _ _ => rfl,
     fun x => ⟨(hn x).1.trans (two_pow_mul_two_pow_mono e1), h0 ▸ (hn x).2⟩, fun c hc => h0 ▸ hR c ?_⟩
   have := Nat.mul_le_mul_right (2 ^ T) e1
   omega
@@ -71,8 +71,8 @@ variable [V : Val] [Fintype ι] [Fintype κ] [Fintype κ'] {Frame2 : Frame} {i c
   {f : (BinaryVector T → ι → F) → LaurentPoly} {g : (BinaryVector T → κ → F) → LaurentPoly} {k : (BinaryVector T → κ' → F) → LaurentPoly}
 lemma FrameReduction.mono (H : FrameReduction Frame2 i c p f g) (hc : c' ≤ c) (h0 : p.f670928 = q.f670928) (h : p.Le q) : FrameReduction Frame2 i c' q f g := by
   obtain ⟨A, _, L, r, hA, hL, hn, hr, hR⟩ := H
-  obtain ⟨-, e1, e2, e3, hEstimate12⟩ := h
-  exact ⟨A, _, L, r, hA.trans hEstimate12, hL.mono e2 e3 fun _ _ => rfl,
+  obtain ⟨-, e1, e2, hExpEqPow2, hPenaltyBound⟩ := h
+  exact ⟨A, _, L, r, hA.trans hPenaltyBound, hL.mono e2 hExpEqPow2 fun _ _ => rfl,
     fun x => ⟨(hn x).1.trans (two_pow_mul_two_pow_mono e1), h0 ▸ (hn x).2⟩, hr, fun h => h0 ▸ (hR h).mono hc⟩
 
 lemma FrameReduction.of_dist_le2 (H : ExactReduction s α a f g) : FrameReduction Frame2 i c ⟨0, 0, s, α, a⟩ f g := by

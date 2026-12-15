@@ -60,9 +60,9 @@ private theorem volume_strip_inter_preimage (hΔ : 0 ≤ P.Δ) {g : ℝ × ℝ �
     volume (P.sumStrip ∩ {ω : logT B | (fun β => g (ω β)) ∈ G}) = ENNReal.ofReal (P.Δ ^ Fintype.card B) * volume G := by
   have hmp := (volume_measurePreserving_arrowProdEquivProdArrow ℝ ℝ B).comp
     (measurePreserving_pi (fun _ : B => volume) (fun _ : B => volume) fun _ => hg)
-  have hProduct3 : MeasurableSet (Set.univ.pi fun _ : B => Set.Ico P.A (P.A + P.Δ)) :=
+  have hMeasurable2 : MeasurableSet (Set.univ.pi fun _ : B => Set.Ico P.A (P.A + P.Δ)) :=
     MeasurableSet.univ_pi fun _ => measurableSet_Ico
-  have hvol := hmp.measure_preimage (hProduct3.prod h).nullMeasurableSet
+  have hvol := hmp.measure_preimage (hMeasurable2.prod h).nullMeasurableSet
   rw [Measure.volume_eq_prod (B → ℝ), Measure.prod_prod, Real.volume_pi_Ico] at hvol
   simp only [add_sub_cancel_left, Finset.prod_const, Finset.card_univ, ← ENNReal.ofReal_pow hΔ] at hvol
   rw [← hvol]
@@ -87,7 +87,7 @@ private theorem flat (j : B → ℕ) {κ : ℝ} (hκ : 0 < κ) (hε : 0 < P.ε)
     (hN : P.N ^ 2 ≤ P.ε ^ 2 * κ) (hr : P.r = (GaussianDensities.productWeight j κ fun _ => (P.A, 0)) * P.Δ ^ Fintype.card B)
     {G : Set (B → ℝ)} (hG : ∀ x ∈ G, ∀ β, 0 ≤ x β ∧ x β ≤ 4 * P.N) {S : Set (logT B)} (hS : MeasurableSet S)
     (hvol : volume S = ENNReal.ofReal (P.Δ ^ Fintype.card B) * volume G)
-    (hProduct3 : ∀ ω ∈ S, ∀ β, |(ω β).1 - P.A| ≤ 4 * P.N ∧ |(ω β).2| ≤ 4 * P.N) :
+    (hMeasurable2 : ∀ ω ∈ S, ∀ β, |(ω β).1 - P.A| ≤ 4 * P.N ∧ |(ω β).2| ≤ 4 * P.N) :
     |(coordinateFamily j κ).real S - P.r * volume.real G| ≤ 10 * Fintype.card B * P.ε * (P.r * volume.real G) := by
   have hVolumeGNeTop : volume G ≠ ⊤ :=
     ne_top_of_le_ne_top (isCompact_Icc (a := 0) (b := fun _ => 4 * P.N)).measure_ne_top
@@ -95,7 +95,7 @@ private theorem flat (j : B → ℕ) {κ : ℝ} (hκ : 0 < κ) (hε : 0 < P.ε)
   have hfin : volume S ≠ ⊤ := hvol ▸ ENNReal.mul_ne_top ENNReal.ofReal_ne_top hVolumeGNeTop
   have hVolumeScale : volume.real S = P.Δ ^ Fintype.card B * volume.real G := by
     rw [Measure.real, hvol, ENNReal.toReal_mul, ENNReal.toReal_ofReal (pow_nonneg hΔ _), Measure.real]
-  have h := GaussianDensities.measure_real_near_const_density j hκ hS hfin fun ω hω => GaussianDensities.product_density_near_bound j hκ hε hε' hA hAN hN (hProduct3 ω hω)
+  have h := GaussianDensities.measure_real_near_const_density j hκ hS hfin fun ω hω => GaussianDensities.product_density_near_bound j hκ hε hε' hA hAN hN (hMeasurable2 ω hω)
   rw [hVolumeScale] at h
   simpa only [hr, mul_assoc] using h
 end Orthogonal2
@@ -161,9 +161,9 @@ theorem exists_scaled_parameters (j : B → ℕ) {ε : ℝ} (hε : 0 < ε) (hε'
     (show (ν * σ) ^ 2 ≤ ε ^ 2 * σ ^ 2 by rw [mul_pow]; gcongr) rfl
   refine ⟨P, rfl, rfl, rfl, rfl, ?_, ?_⟩
   · refine
-      { ε_pos := hε, epsilon_le_one_div_hundred := hε', deltaEq := rfl, hAPos2 := mul_pos hA hσ
+      { ε_pos := hε, epsilon_le_one_div_hundred := hε', delta_eq_eps_mul_N := rfl, A_pos := mul_pos hA hσ
         hundred_le_lam := show 8 ≤ ε * (ε * (ν * σ)) by linarith
-        hRGe := show 5 * (ν * σ) ≤ ρ * σ by nlinarith
+        five_mul_N_le_R := show 5 * (ν * σ) ≤ ρ * σ by nlinarith
         r_pos := hr₀
         hBoxMeasLo := fun G hG hG' => hFlat hG' (P.measurableSet_second_slice hG) (P.volume_second_slice hΔ.le hG) ?_
         hBoxMeasHi := fun G hG hG' => hFlat hG' (P.measurableSet_y_slice hG) (P.volume_y_slice hΔ.le hG) ?_

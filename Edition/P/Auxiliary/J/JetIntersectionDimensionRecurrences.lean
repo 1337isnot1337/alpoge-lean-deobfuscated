@@ -56,11 +56,11 @@ theorem jet_intersection_dim_succ_of_top (hg : g.det ≠ 0) {q : ℕ} {X : ℕ �
     refine forall_congr' fun i => ?_
     rw [dite_eq_left (i.2.trans q.lt_succ_self)]
     rfl
-  have proveFueterPolyaFromIntegerStatement := FiniteRankModel.dim_eq_map_add_ker (trunc K q (q + 1)) (𝔟.jets g (q + 1))
-  rw [𝔟.map_trunc_jets hg q.le_succ, 𝔟.val_jet hg, 𝔟.val_jet hg] at proveFueterPolyaFromIntegerStatement
+  have hTruncDimension := FiniteRankModel.dim_eq_map_add_ker (trunc K q (q + 1)) (𝔟.jets g (q + 1))
+  rw [𝔟.map_trunc_jets hg q.le_succ, 𝔟.val_jet hg, 𝔟.val_jet hg] at hTruncDimension
   rw [jetIntersectionDim, jetIntersectionDim, FiniteRankModel.dim_eq_map_add_ker (trunc K q (q + 1)), pre, map_inf_comap, 𝔟.map_trunc_jets hg q.le_succ, inf_assoc,
     inf_eq_right.2 (Sub.comap_mono2 _ bot_le)]
-  push_cast at proveFueterPolyaFromIntegerStatement
+  push_cast at hTruncDimension
   linarith
 
 theorem jet_intersection_dim_succ_of_bot (hg : g.det ≠ 0) {q : ℕ} {X : ℕ → M.Sub Unit} (h : X 0 = ⊥) :

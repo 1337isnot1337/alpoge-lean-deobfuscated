@@ -160,9 +160,9 @@ theorem finrank_reversedWeightBelow_eq_dual (N : ℝ) : Module.finrank K (dualWe
   exact Module.finrank_eq_nat_card_basis (basisRestrictSupport K _)
 
 theorem ker_eq_of_map_top_map_bot (π : CoordPolynomial K dep →ₗ[K] TruncatedDual p dep K N) (hlt : (dualWeightLT p dep K 1 N).map π = ⊤)
-    (hControl4 : (dualWeightGE p dep K 1 N).map π = ⊥) : LinearMap.ker π = dualWeightGE p dep K 1 N := by
+    (hNegOne2 : (dualWeightGE p dep K 1 N).map π = ⊥) : LinearMap.ker π = dualWeightGE p dep K 1 N := by
   classical
-  have hle : dualWeightGE p dep K 1 N ≤ LinearMap.ker π := LinearMap.le_ker_iff_map.2 hControl4
+  have hle : dualWeightGE p dep K 1 N ≤ LinearMap.ker π := LinearMap.le_ker_iff_map.2 hNegOne2
   refine le_antisymm (fun φ hφ => ?_) hle
   have := finite_reversedWeightBelow (p := p) (dep := dep) (K := K) N
   have hinj : Function.Injective (π.domRestrict (dualWeightLT p dep K 1 N)) := by

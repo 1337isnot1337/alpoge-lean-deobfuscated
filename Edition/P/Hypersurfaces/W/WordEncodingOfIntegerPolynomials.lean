@@ -17,7 +17,7 @@ lemma wordExponent_cons (o : Option ι) (w : Fin b → Option ι) :
     ex (Fin.cons o w : Fin (b + 1) → Option ι) = (o.elim 0 fun i => Finsupp.single i 1) + ex w := by
   simp [ex, Fin.sum_univ_succ]
 
-lemma generated_app (c : ℤ) (w : Fin b → Option ι) : (C c * ∏ j, (w j).elim 1 X : MvPolynomial ι ℤ) = monomial (ex w) c := by
+lemma const_mul_word_prod_eq_monomial (c : ℤ) (w : Fin b → Option ι) : (C c * ∏ j, (w j).elim 1 X : MvPolynomial ι ℤ) = monomial (ex w) c := by
   rw [ex, monomial_sum_index]
   congr 1
   refine Finset.prod_congr rfl fun j _ => ?_
@@ -64,7 +64,7 @@ lemma small (P : MvPolynomial ι ℤ) (d : P.totalDegree ≤ b) (c : ∀ α, (P.
     · rw [Finset.sum_eq_zero fun w _ => if_neg fun e => h ⟨w, e⟩]
       exact by_contra fun n => h (exists_word_of_degree_le b α ((le_totalDegree (mem_support_iff.2 n)).trans d))
 
-lemma exists_power_series_correction (a : (Fin b → Option ι) → ℤ) (h : ∀ w, (a w).natAbs ≤ b) : ∃ a' : (Fin (b + 1) → Option ι) → ℤ,
+lemma exists_succ_word_representation (a : (Fin b → Option ι) → ℤ) (h : ∀ w, (a w).natAbs ≤ b) : ∃ a' : (Fin (b + 1) → Option ι) → ℤ,
     (∀ w, (a' w).natAbs ≤ b + 1) ∧ (∑ w, monomial (ex w) (a w) : MvPolynomial ι ℤ) = ∑ w, monomial (ex w) (a' w) := by
   classical
   refine ⟨fun w => if w 0 = none then a (Fin.tail w) else 0, fun w => ?_,
@@ -83,7 +83,7 @@ lemma exists_power_series_correction (a : (Fin b → Option ι) → ℤ) (h : �
 lemma indexWeight (a : (Fin b → Option ι) → ℤ) : (∑ w, monomial (ex w) (a w) : MvPolynomial ι ℤ).totalDegree ≤ b :=
   totalDegree_finsetSum_le fun w _ => (totalDegree_monomial_le _ _).trans (wordExponent_degree_le w)
 
-lemma residueCount (a : (Fin b → Option ι) → ℤ) (h : ∀ w, (a w).natAbs ≤ b) (s : Finset (ι →₀ ℕ)) :
+lemma sum_nat_abs_coeff_word_monomials_le (a : (Fin b → Option ι) → ℤ) (h : ∀ w, (a w).natAbs ≤ b) (s : Finset (ι →₀ ℕ)) :
     ∑ α ∈ s, ((∑ w, monomial (ex w) (a w) : MvPolynomial ι ℤ).coeff α).natAbs ≤ b * (Fintype.card ι + 1) ^ b := by
   classical
   simp only [coeff_sum, coeff_monomial]

@@ -28,7 +28,7 @@ variable {H D G₁ G : Type} [Fintype H] [Fintype D] [Fintype G₁] [Fintype G]
 
 theorem finish [Nonempty G₁] [Nonempty G] (port : D × Bool ↪ H) (g : G₁ ⊕ G → Equiv.Perm H) (c : ℕ) :
     ∃ c', ∀ (𝒜 : ExpansionContext) (X X' R Λ : Type) [Fintype X] [Fintype X'] [Fintype R] [Fintype Λ]
-    (π' : D → Equiv.Perm X') (ε : X' × H ≃ X) (component2 : R → Option (ℕ × Bool)) (V : (R → F) → (𝒜.BoxInputIndex → 𝒜.W) → LaurentPoly)
+    (π' : D → Equiv.Perm X') (ε : X' × H ≃ X) (component2 : R → Option (ℕ × Bool)) (V : (R → F) → (𝒜.ExtraInput → 𝒜.W) → LaurentPoly)
     (ne : D → X' → (R → F) → ℕ) (ce : D → Bool → Fin 𝒜.z → Λ) (be : X' → (R → F) → H × (G₁ ⊕ G) → ℕ)
     (card_fin_fun_le_pow_self : H → (H × (G₁ ⊕ G)) × Fin 𝒜.z → Λ) (K N GateInput : ℕ) (Ψ : ℝ), boundedProductExpansion 𝒜.P 𝒜.k 𝒜.f component2 V →
     (∀ k o, IsCheapDecodable 𝒜.Γ c (ne k o)) → (∀ o p, IsCheapDecodable 𝒜.Γ c (be o · p)) →
@@ -39,9 +39,9 @@ theorem finish [Nonempty G₁] [Nonempty G] (port : D × Bool ↪ H) (g : G₁ �
     (∀ ω, Good 𝒜.σ₁ component2 ω → ∑ k, ∑ o, ne k o ω + ∑ o, ∑ p, be o ω p ≤ GateInput) →
     (∀ ω, Good 𝒜.σ₁ component2 ω → ((∑ k, ∑ o, ne k o ω ^ 2 + ∑ o, (card G₁ * ∑ u, ∑ i, be o ω (u, .inl i) ^ 2 +
       card G * ∑ u, ∑ i, be o ω (u, .inr i) ^ 2) : ℕ) : ℝ) ≤ Ψ) →
-    ∃ (pm : productIndex G₁ G → H → Equiv.Perm X') (hProjection : productIndex G₁ G → Equiv.Perm H),
+    ∃ (pm : productIndex G₁ G → H → Equiv.Perm X') (outerPerm : productIndex G₁ G → Equiv.Perm H),
       (∀ k u, pm k u = 1 ∨ ∃ i, pm k u = π' i) ∧
-      HasBoundedEqualityExpansion 𝒜 c' (card R) (N + 6 * GateInput) (normalize_permutation_endpoints fun k => fiberPerm ε (pm k) (hProjection k)) (c' * (K + 1))
+      HasBoundedEqualityExpansion 𝒜 c' (card R) (N + 6 * GateInput) (normalize_permutation_endpoints fun k => fiberPerm ε (pm k) (outerPerm k)) (c' * (K + 1))
         (2 * (Ψ / (card G₁ * card G)) + c' * card X) := by
   obtain ⟨c', hn⟩ := norm (Option (G₁ ⊕ G)) Unit (productMultiplicity G₁ G)
     (by rintro (_ | _ | _) <;> simp [productMultiplicity, Fintype.card_pos]) c one_pos

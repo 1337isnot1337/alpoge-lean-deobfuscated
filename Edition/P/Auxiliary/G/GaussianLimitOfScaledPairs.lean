@@ -70,8 +70,8 @@ theorem gaussianSequence_radius_tendsto : VanishingRadius atTop (gaussianSequenc
     rw [scaledCoord, abs_mul, abs_of_pos (variance_pos j)]
     linarith [sqrtVariance_pos j]
 
-theorem points_scaledCoord_affine (j : ℕ) (ξ combined : EuclideanSpace ℝ (Fin q)) (θ : ℝ) :
-    horizontalPoints (scaledCoord e j ((1 - θ) • ξ + θ • combined)) = (1 - θ) • horizontalPoints (scaledCoord e j ξ) + θ • horizontalPoints (scaledCoord e j combined) := by
+theorem points_scaledCoord_affine (j : ℕ) (ξ compositeMap : EuclideanSpace ℝ (Fin q)) (θ : ℝ) :
+    horizontalPoints (scaledCoord e j ((1 - θ) • ξ + θ • compositeMap)) = (1 - θ) • horizontalPoints (scaledCoord e j ξ) + θ • horizontalPoints (scaledCoord e j compositeMap) := by
   funext r
   ext i
   fin_cases i
@@ -79,15 +79,15 @@ theorem points_scaledCoord_affine (j : ℕ) (ξ combined : EuclideanSpace ℝ (F
     ring
   · simp [horizontalPoints]
 
-theorem ratioScalar_affine (j : ℕ) (ξ combined : EuclideanSpace ℝ (Fin q)) (θ : ℝ) :
-    ratio_scalar_descends n e j ((1 - θ) • ξ + θ • combined) = (1 - θ) * ratio_scalar_descends n e j ξ + θ * ratio_scalar_descends n e j combined := by
+theorem ratioScalar_affine (j : ℕ) (ξ compositeMap : EuclideanSpace ℝ (Fin q)) (θ : ℝ) :
+    ratio_scalar_descends n e j ((1 - θ) • ξ + θ • compositeMap) = (1 - θ) * ratio_scalar_descends n e j ξ + θ * ratio_scalar_descends n e j compositeMap := by
   simp only [ratio_scalar_descends, mul_sum, ← sum_add_distrib, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
   exact sum_congr rfl fun r _ => by ring
 
-theorem gaussianSequence_affine_up (j : ℕ) (ξ combined : EuclideanSpace ℝ (Fin q)) (h h' θ : ℝ) :
-    (gaussianSequence n e ((1 - θ) • ξ + θ • combined) j).up ((1 - θ) * h + θ * h') =
-      tupleCompatibility (n j) (integerLogHeight (agreeOff j)) ((1 - θ) • horizontalPoints (scaledCoord e j ξ) + θ • horizontalPoints (scaledCoord e j combined))
-        ((1 - θ) * ((gaussianSequence n e ξ j).up h).w0 + θ * ((gaussianSequence n e combined j).up h').w0) := by
+theorem gaussianSequence_affine_up (j : ℕ) (ξ compositeMap : EuclideanSpace ℝ (Fin q)) (h h' θ : ℝ) :
+    (gaussianSequence n e ((1 - θ) • ξ + θ • compositeMap) j).up ((1 - θ) * h + θ * h') =
+      tupleCompatibility (n j) (integerLogHeight (agreeOff j)) ((1 - θ) • horizontalPoints (scaledCoord e j ξ) + θ • horizontalPoints (scaledCoord e j compositeMap))
+        ((1 - θ) * ((gaussianSequence n e ξ j).up h).w0 + θ * ((gaussianSequence n e compositeMap j).up h').w0) := by
   rw [gaussianSequence_up, gaussianSequence_up, gaussianSequence_up, points_scaledCoord_affine, ratioScalar_affine]
   congr 1
   simp only [tupleCompatibility]
@@ -101,16 +101,16 @@ theorem isConvexCombo_self (θ : ℝ) (a : Tag (EuclideanSpace ℝ (Fin q))) : i
 
 theorem norm_log_convex {𝒰 : Filter ℕ} [𝒰.NeBot] {r : TaggedMatrixRank _ _} (hr : ConvergesToForm F 𝒰 1 (gaussianSequence n e) (gaussianSequence n e) r)
     {ι κ : Type} [Fintype ι] [Fintype κ] (m : Matrix κ ι ℚ) {θ : ℝ} (hθ : θ ∈ Set.Icc (0 : ℝ) 1)
-    {b b' hThetaBound2 : κ → Tag _} {a a' thetaTerm : ι → Tag _} (hb : ∀ k, isConvexCombo θ (b k) (b' k) (hThetaBound2 k))
-    (ha : ∀ i, isConvexCombo θ (a i) (a' i) (thetaTerm i)) :
-    (r.N hThetaBound2 thetaTerm m : ℝ) ≤ (r.N b a m : ℝ) ^ (1 - θ) * (r.N b' a' m : ℝ) ^ θ := by
-  refine le_of_tendsto_of_tendsto' (hr hThetaBound2 thetaTerm m) (((hr b a m).rpow_const (.inr (sub_nonneg.2 hθ.2))).mul
+    {b b' hThetaBound2 : κ → Tag _} {a a' aTheta : ι → Tag _} (hb : ∀ k, isConvexCombo θ (b k) (b' k) (hThetaBound2 k))
+    (ha : ∀ i, isConvexCombo θ (a i) (a' i) (aTheta i)) :
+    (r.N hThetaBound2 aTheta m : ℝ) ≤ (r.N b a m : ℝ) ^ (1 - θ) * (r.N b' a' m : ℝ) ^ θ := by
+  refine le_of_tendsto_of_tendsto' (hr hThetaBound2 aTheta m) (((hr b a m).rpow_const (.inr (sub_nonneg.2 hθ.2))).mul
     ((hr b' a' m).rpow_const (.inr hθ.1))) fun j => ?_
   have hFunEq := funext fun k => (congrArg₂ (fun ζ h => (gaussianSequence n e ζ j).up h) (congrArg Tag.c (hb k))
     (show -(1 * (hThetaBound2 k).h) = (1 - θ) * -(1 * (b k).h) + θ * -(1 * (b' k).h) by rw [hb k]; ring)).trans
     (gaussianSequence_affine_up n e j _ _ _ _ θ)
   have hcol := funext fun i => (congrArg₂ (fun ξ h => (gaussianSequence n e ξ j).up h) (congrArg Tag.c (ha i))
-    (show 1 * (thetaTerm i).h = (1 - θ) * (1 * (a i).h) + θ * (1 * (a' i).h) by rw [ha i]; ring)).trans
+    (show 1 * (aTheta i).h = (1 - θ) * (1 * (a i).h) + θ * (1 * (a' i).h) by rw [ha i]; ring)).trans
     (gaussianSequence_affine_up n e j _ _ _ _ θ)
   rw [hFunEq, hcol]
   exact ex_matrix_pair_log_convex F 1 m _ _ _ _ _ _ _ _ _ hθ one_pos

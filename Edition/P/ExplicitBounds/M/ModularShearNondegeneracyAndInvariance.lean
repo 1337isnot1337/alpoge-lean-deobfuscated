@@ -50,10 +50,10 @@ private theorem scaledShearHom_surjective (u c : ι → ZMod N) (hu : ∀ l, IsU
   · change u (G.SignedDigitExpansion.slot β) * (_ * w (β, true)) = w (β, true)
     rw [← mul_assoc, (hu _).mul_val_inv, one_mul]
 
-private theorem scaledShiftMod_eq_scaledShearHom (weights5 : ι → ℕ) (z : ι → ℤ)
+private theorem scaledShiftMod_eq_scaledShearHom (exponents2 : ι → ℕ) (z : ι → ℤ)
     (E : IsPlaneNorm dep → SampleDomain → ZMod N) (ω : SampleDomain) :
-    (fun α => shearAndScaleResidues q weights5 z E α ω) =
-      scaledShearHom (fun l => (q : ZMod N) ^ weights5 l) (fun l => (z l : ZMod N)) (E · ω) := by
+    (fun α => shearAndScaleResidues q exponents2 z E α ω) =
+      scaledShearHom (fun l => (q : ZMod N) ^ exponents2 l) (fun l => (z l : ZMod N)) (E · ω) := by
   funext ⟨β, b⟩; cases b <;> rfl
 
 end PointDifferenceCriterion
@@ -96,24 +96,24 @@ theorem approx_inv_action_of_shift_close {A : ArithmeticModel} {d : DegreeTheory
 section Frame
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {dep : ι → ℕ} {N q : ℕ} [NeZero N]
 
-theorem nondegenerate_scaledShiftMod (weights5 : ι → ℕ) (z : ι → ℤ) (E : IsPlaneNorm dep → SampleDomain → ZMod N)
+theorem nondegenerate_scaledShiftMod (exponents2 : ι → ℕ) (z : ι → ℤ) (E : IsPlaneNorm dep → SampleDomain → ZMod N)
     (hq : IsUnit (q : ZMod N)) (hE : Uniform2 fun ω α => E α ω) :
-    Uniform2 fun ω α => shearAndScaleResidues q weights5 z E α ω := by
-  have hs := scaledShearHom_surjective (dep := dep) (fun l => (q : ZMod N) ^ weights5 l)
+    Uniform2 fun ω α => shearAndScaleResidues q exponents2 z E α ω := by
+  have hs := scaledShearHom_surjective (dep := dep) (fun l => (q : ZMod N) ^ exponents2 l)
     (fun l => (z l : ZMod N)) fun l => hq.pow _
   convert hE.comp (PrimeCoordinates.uniform_fibers_surjective_add_hom _ hs) using 1
   funext ω
-  exact scaledShiftMod_eq_scaledShearHom weights5 z E ω
+  exact scaledShiftMod_eq_scaledShearHom exponents2 z E ω
 
 omit [DecidableEq ι] [Fintype ι] in
-theorem survives_scaledShiftMod_zero (weights5 : ι → ℕ) (z : ι → ℤ) (E : IsPlaneNorm dep → SampleDomain → ZMod N)
-    (hq : IsUnit (q : ZMod N)) (y : ι → ZMod N) (hy : ∀ l, (q : ZMod N) ^ weights5 l * y l = z l) :
-    G.survives dep y (shearAndScaleResidues q weights5 0 E) = shearAndScaleResidues q weights5 z E := by
+theorem survives_scaledShiftMod_zero (exponents2 : ι → ℕ) (z : ι → ℤ) (E : IsPlaneNorm dep → SampleDomain → ZMod N)
+    (hq : IsUnit (q : ZMod N)) (y : ι → ZMod N) (hy : ∀ l, (q : ZMod N) ^ exponents2 l * y l = z l) :
+    G.survives dep y (shearAndScaleResidues q exponents2 0 E) = shearAndScaleResidues q exponents2 z E := by
   funext ⟨β, b⟩
   cases b
   · funext ω
     change E (β, false) ω + ((0 : ι → ℤ) (G.SignedDigitExpansion.slot β) : ZMod N) * E (β, true) ω +
-        y (G.SignedDigitExpansion.slot β) * ((q : ZMod N) ^ weights5 (G.SignedDigitExpansion.slot β) * E (β, true) ω) =
+        y (G.SignedDigitExpansion.slot β) * ((q : ZMod N) ^ exponents2 (G.SignedDigitExpansion.slot β) * E (β, true) ω) =
       E (β, false) ω + (z (G.SignedDigitExpansion.slot β) : ZMod N) * E (β, true) ω
     rw [← hy]
     simp only [Pi.zero_apply, Int.cast_zero, zero_mul, add_zero]
@@ -128,8 +128,8 @@ variable {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} {ι : Type} [Finty
 
 theorem stabilizer_invariant_targetStep (z : ι → ℤ) (s t : SignedDigitExpansion dep → ℝ≥0) (b : ℝ) :
     a.invariantUnderFrameStabilizer (a.residueStep z s t b) := by
-  intro P hP hPrimeBound E hE h hh
-  have hF := nondegenerate_scaledShiftMod a.exponent2 z E (isUnit_prime_zmod_pow2 hPrimeBound n) hE
+  intro P hP hPowLe23 E hE h hh
+  have hF := nondegenerate_scaledShiftMod a.exponent2 z E (isUnit_prime_zmod_pow2 hPowLe23 n) hE
   obtain ⟨_, _, hz⟩ := (K.level.isExact P hP).zeta
   have hfix : (fun α => rename2 h (shearAndScaleResidues a.q a.exponent2 z E α)) =
       shearAndScaleResidues a.q a.exponent2 z E := by
@@ -148,9 +148,9 @@ theorem stabilizer_invariant_targetStep (z : ι → ℤ) (s t : SignedDigitExpan
 theorem stabilizer_invariant_eval {α : Type} (U : α → ResidueSubobjectFamily A n (IsPlaneNorm dep)) (x : LatticeExpression α)
     (hU : ∀ i, a.invariantUnderFrameStabilizer (U i)) :
     a.invariantUnderFrameStabilizer fun P E => x.eval fun i => U i P E := by
-  intro P hP hPrimeBound E hE h hh
+  intro P hP hPowLe23 E hE h hh
   induction x with
-  | atom i => exact hU i P hP hPrimeBound E hE h hh
+  | atom i => exact hU i P hP hPowLe23 E hE h hh
   | sup x y ihx ihy => exact (SubmoduleModel.Hom.app_sup _ _ _).trans (congrArg₂ (· ⊔ ·) ihx ihy)
   | inf x y ihx ihy => exact (SubmoduleModel.Hom.app_inf _ _ _).trans (congrArg₂ (· ⊓ ·) ihx ihy)
 

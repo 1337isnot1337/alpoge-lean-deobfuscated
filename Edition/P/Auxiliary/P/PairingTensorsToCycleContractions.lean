@@ -129,7 +129,7 @@ theorem cycle_approx_of_signed_dyadic_approx (hQ : Fintype.card Q = 2 ^ L) {θ a
     (h : SignedDyadicApprox θ acc J (scale2 l (input_bound_double_exp (Q := Q) 0 2 1 3)) (scale2 l (sigmaTensor (propSplitEquiv (Q := Q))))) :
     HasCycleApproximation (Fin l → Q) (L * l) (J * 2 ^ l) θ acc := by
   obtain ⟨T, e, Z, h⟩ := h
-  choose f hf hVal2 using fun (j : Fin J) (ω : Fin l → Bool) =>
+  choose f hf hValEq14 using fun (j : Fin J) (ω : Fin l → Bool) =>
     exists_cycle_contraction_of_pairings hQ ω fun v x y => T j v x fun k => ⟨ω k, y k⟩
   refine ⟨Fin J × (Fin l → Bool), inferInstance, fun i => f i.1 i.2, fun i => e i.1, Z, by simp,
     fun i => hf _ _, fun x => ?_⟩
@@ -138,7 +138,7 @@ theorem cycle_approx_of_signed_dyadic_approx (hQ : Fintype.card Q = 2 ^ L) {θ a
     split_ifs <;> simp
   have hs : ∀ j, signedLocalApply (T j) (scale2 l (sigmaTensor (propSplitEquiv (Q := Q)))) x = ∑ ω, (f j ω x : ℚ) := fun j => by
     rw [signedLocalApply, local_apply_tensor_pow_sigma, Finset.sum_apply]
-    exact sum_congr rfl fun ω _ => hVal2 j ω x
+    exact sum_congr rfl fun ω _ => hValEq14 j ω x
   simpa only [hc, hs, Fintype.sum_prod_type, Rat.cast_sum, Rat.cast_intCast, sum_div] using h x
 
 end AuxiliaryTheory.FourPointObstruction.FourCycleApproximation

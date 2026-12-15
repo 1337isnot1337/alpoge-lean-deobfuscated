@@ -97,7 +97,7 @@ private theorem tagged_value_le_shifted (φ : WeightedValuationBounds V) (h0 : T
   have hσ := counts_eq_of_slice_ne_zero hz
   set τ : ∀ v, X v → ℕ := fun v => left_independent_input_proof Prod.fst (z v)
   set n₁ := #(truePositions (b o) fun i => (z o i).1) with hn₁
-  obtain ⟨enc, _, hRep2⟩ := exists_finset_encoder_decoder m₀ n n₁
+  obtain ⟨enc, _, hDecodeEncode⟩ := exists_finset_encoder_decoder m₀ n n₁
   have hFiberAtX (x : ∀ v, Fin n → X v × M) (hx : ∀ v, left_independent_input_proof (fun a => a) (x v) = σ v) :
       coordinateSubmodule (fun _ a => a) T n τ (fun v i => (x v i).1) = scale2 n T fun v i => (x v i).1 :=
     slice_eq_pow_of_counts_eq _ _ fun v => count_eq_of_identity_count_eq Prod.fst ((hx v).trans (hσ v).symm)
@@ -117,7 +117,7 @@ private theorem tagged_value_le_shifted (φ : WeightedValuationBounds V) (h0 : T
       have hcard : #(truePositions (b o) fun i => (x o i).1) = n₁ := by
         rw [hn₁, card_selected_eq_true_count, card_selected_eq_true_count]
         exact congrFun (count_eq_of_identity_count_eq (fun a : X o × M => b o a.1) ((hx o).1.trans (hσ o).symm)) true
-      simp only [diagonalIndicator, hm, (hRep2 _ hcard).1]
+      simp only [diagonalIndicator, hm, (hDecodeEncode _ hcard).1]
       exact ite_eq_of_iff (and_iff_left fun v => hm v ▸ (hx v).2)
     · by_contra hNonzero
       have h1 := pow_ne_zero_of_slice_ne_zero hNonzero
@@ -141,7 +141,7 @@ private theorem shifted_value_le_tagged (φ : WeightedValuationBounds V) (h0 : T
   obtain ⟨z, hz⟩ := Function.ne_iff.1 hp
   have hτ := counts_eq_of_slice_ne_zero hz
   set n₁ := #(truePositions (b o) (z o)) with hn₁
-  obtain ⟨_, dec, hRep2⟩ := exists_finset_encoder_decoder m₀ n n₁
+  obtain ⟨_, dec, hDecodeEncode⟩ := exists_finset_encoder_decoder m₀ n n₁
   have h1 := φ.unit (M := Fin n₁ → M) S hp
   have h2 := φ.masked_pullback_le_weighted_value (T := taggedTensor b o S m₀ T) (wt := fun v a => wt v a.1) (w := frequencyWeight wt τ)
     (R := tensor2 (coordinateSubmodule (fun _ a => a) T n τ) (diagonalIndicator (A := Fin n₁ → M) S))
@@ -157,8 +157,8 @@ private theorem shifted_value_le_tagged (φ : WeightedValuationBounds V) (h0 : T
     have hcard : #(truePositions (b o) (x o).1) = n₁ := by
       refine Eq.trans ?_ hn₁.symm
       rw [card_selected_eq_true_count, card_selected_eq_true_count, count_eq_of_identity_count_eq (b o) ((hx o).trans (hτ o).symm)]
-    simp only [diagonalIndicator, hm, (hRep2 _ hcard).2.1]
-    exact ite_eq_of_iff (and_iff_left fun v => (hRep2 _ hcard).2.2 _).symm
+    simp only [diagonalIndicator, hm, (hDecodeEncode _ hcard).2.1]
+    exact ite_eq_of_iff (and_iff_left fun v => (hDecodeEncode _ hcard).2.2 _).symm
 
 theorem tagged_value_eq_shifted (φ : WeightedValuationBounds V) (h0 : T ≠ 0) (hb : ∀ x, T x ≠ 0 → ∀ v, b v (x v) = b o (x o))
     (wt : ∀ v, X v → ℝ) :

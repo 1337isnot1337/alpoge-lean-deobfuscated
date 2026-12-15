@@ -20,7 +20,7 @@ universe u
 namespace FiniteRankModel
 variable {R : Type} [CommRing R] {M N P : FiniteRankModel.{u} R}
 open MetricCone
-section Estimates
+section DimensionPreservingMaps
 variable (φ : M.toSubmoduleModel.Hom N.toSubmoduleModel) (h : ∀ A : M.Sub Unit, size2 (M := N) (φ.app Unit A) = size2 A)
 @[simp] theorem isoTransfer_step (x : M.F) (a : ℝ) : (mapFiltration φ h x).step a = φ.app Unit (x.step a) := rfl
 theorem isometry_isoTransfer : Isometry (mapFiltration φ h) := .of_dist_eq (Filtration2.dist_map_of_preserves_inf _ _ _ φ.app_inf)
@@ -33,7 +33,7 @@ theorem isoTransfer_preserves_total (x : M.F) : (mapFiltration φ h x).extendedG
 theorem isoTransfer_truncate (A : ℝ≥0) (x : M.F) : mapFiltration φ h (x.truncate2 A) = (mapFiltration φ h x).truncate2 A := Filtration2.map_truncate _ _ _ A x
 theorem isoTransfer_equiv {x x' : M.F} (e : Filtration2.IsOpposite x x') : Filtration2.IsOpposite (mapFiltration φ h x) (mapFiltration φ h x') :=
   e.map2 _ _ _ ((isometry_isoTransfer φ h).dist_eq x x')
-end Estimates
+end DimensionPreservingMaps
 
 structure GroupAction2 (G : Type) [Group G] (M : FiniteRankModel.{u} R) extends SubmoduleModel.GroupAction2 G M.toSubmoduleModel where
   size2 : ∀ g ι [Fintype ι] (S : M.Sub ι), FiniteRankModel.size2 (M := M) ((hom g).app ι S) = FiniteRankModel.size2 S

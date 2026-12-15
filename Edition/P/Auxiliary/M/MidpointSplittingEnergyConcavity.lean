@@ -124,34 +124,34 @@ def energy (Λ : ℝ) (y : A.M.F) : ℝ := -d.adjustedD ν y - Λ / 2 * norm2 y.
 
 theorem mass_eq_one (A : ArithmeticModel) : mass2 (A.M.Sub Unit) = 1 := A.mass
 
-theorem evenHalf_integral {δ : ℝ} (hδ : 0 < δ) {w : A.M.F} (encodedMonomial : A.isFiniteBasic w) : A.isFiniteBasic (evenHalf hδ w) :=
-  (encodedMonomial.smul _).discretize 0 hδ
+theorem evenHalf_integral {δ : ℝ} (hδ : 0 < δ) {w : A.M.F} (hFiniteBasic3 : A.isFiniteBasic w) : A.isFiniteBasic (evenHalf hδ w) :=
+  (hFiniteBasic3.smul _).discretize 0 hδ
 
-theorem oddHalf_integral {δ : ℝ} (hδ : 0 < δ) {w : A.M.F} (encodedMonomial : A.isFiniteBasic w) : A.isFiniteBasic (oddHalf hδ w) :=
-  ((encodedMonomial.smul _).translate2 _).discretize 0 hδ
+theorem oddHalf_integral {δ : ℝ} (hδ : 0 < δ) {w : A.M.F} (hFiniteBasic3 : A.isFiniteBasic w) : A.isFiniteBasic (oddHalf hδ w) :=
+  ((hFiniteBasic3.smul _).translate2 _).discretize 0 hδ
 
-theorem height_evenHalf_add_oddHalf {δ : ℝ} (hδ : 0 < δ) {r : ℕ} {w : A.M.F} (encodedMonomial : A.isFiniteBasic w) (hw : GridBounded w δ (r * δ + r * δ)) :
+theorem height_evenHalf_add_oddHalf {δ : ℝ} (hδ : 0 < δ) {r : ℕ} {w : A.M.F} (hFiniteBasic3 : A.isFiniteBasic w) (hw : GridBounded w δ (r * δ + r * δ)) :
     d.adjustedD ν (evenHalf hδ w) + d.adjustedD ν (oddHalf hδ w) = d.adjustedD ν w := by
-  rw [d.adjustedD_eq_neg_integral ν encodedMonomial, d.adjustedD_eq_neg_integral ν (evenHalf_integral hδ encodedMonomial), d.adjustedD_eq_neg_integral ν (oddHalf_integral hδ encodedMonomial),
+  rw [d.adjustedD_eq_neg_integral ν hFiniteBasic3, d.adjustedD_eq_neg_integral ν (evenHalf_integral hδ hFiniteBasic3), d.adjustedD_eq_neg_integral ν (oddHalf_integral hδ hFiniteBasic3),
     ← integral_evenHalf_add_oddHalf hδ hw (d.adjustedDegree2 ν) (d.adjustedDegree_bot ν) (d.adjustedDegree_top ν), neg_add]
 
 theorem exists_midpoint_energy_bound {C δ Λ : ℝ} (hC : d.BoxDefectLowerBound C) (hδ : 0 < δ) (hΛ : 0 ≤ Λ) {r : ℕ} (hr : δ ≤ r * δ)
     {y z : A.M.F} (hy : y ∈ ExtendedGridPoint A δ (r * δ)) (hz : z ∈ ExtendedGridPoint A δ (r * δ)) :
     ∃ u ∈ ExtendedGridPoint A δ (r * δ), (energy d ν Λ y + energy d ν Λ z) / 2 + Λ * dist y.center2 z.center2 ^ 2 / 8 -
       (C * (r * δ) * Real.log (2 * (r * δ) / δ) / 2 + 3 / 2 * Λ * (r * δ) * δ) ≤ energy d ν Λ u := by
-  have encodedMonomial := hy.1.box hz.1
+  have hFiniteBasic3 := hy.1.box hz.1
   have hw := GridBounded.box hδ hy.2 hz.2
   have box := d.adjustedD_boxplus_le ν hC hδ hr hy.1 hz.1 hy.2 hz.2
-  have exists_balanced_address_split := height_evenHalf_add_oddHalf d ν hδ encodedMonomial hw
+  have exists_balanced_address_split := height_evenHalf_add_oddHalf d ν hδ hFiniteBasic3 hw
   have even := mul_le_mul_of_nonneg_left
     (sq_norm_le_parallelogram (mass_eq_one A) hδ hr hy.2 hz.2 (norm_evenHalf_box_le (mass_eq_one A) hδ y z)) hΛ
   have odd := mul_le_mul_of_nonneg_left
     (sq_norm_le_parallelogram (mass_eq_one A) hδ hr hy.2 hz.2 (norm_oddHalf_box_le (mass_eq_one A) hδ y z)) hΛ
   rcases le_total (d.adjustedD ν (evenHalf hδ (y ⊞₂ z))) (d.adjustedD ν (oddHalf hδ (y ⊞₂ z))) with le | le
-  · refine ⟨_, ⟨evenHalf_integral hδ encodedMonomial, evenHalf_bounded hδ hw⟩, ?_⟩
+  · refine ⟨_, ⟨evenHalf_integral hδ hFiniteBasic3, evenHalf_bounded hδ hw⟩, ?_⟩
     simp only [energy]
     linarith
-  · refine ⟨_, ⟨oddHalf_integral hδ encodedMonomial, oddHalf_bounded hδ hw⟩, ?_⟩
+  · refine ⟨_, ⟨oddHalf_integral hδ hFiniteBasic3, oddHalf_bounded hδ hw⟩, ?_⟩
     simp only [energy]
     linarith
 

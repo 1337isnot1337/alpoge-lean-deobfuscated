@@ -49,30 +49,30 @@ lemma MetricClass.two_mul_dist_le_of_geodesics (h : S Y d) {a c b b' e e'} (h1 :
   obtain ⟨K, hK⟩ := I.exists_uniform_weighted_dist_bound h a c b b' e e'
   rw [h1, h2, ← h3] at hK
   obtain ⟨θ, hθ⟩ : ∃ θ, θ = (d b e' - d b' e) / (2 * d b b') := ⟨_, rfl⟩
-  have hPos14 : 0 ≤ θ := hθ ▸ div_nonneg (by linarith) (by linarith)
-  have hThetaProp : θ ≤ 1 := hθ ▸ (div_le_one (by linarith)).2 (by linarith)
-  have hSelfAdj : θ * (2 * d b b') = d b e' - d b' e := by rw [hθ]; field_simp
+  have hThetaNonneg : 0 ≤ θ := hθ ▸ div_nonneg (by linarith) (by linarith)
+  have hThetaLeOne : θ ≤ 1 := hθ ▸ (div_le_one (by linarith)).2 (by linarith)
+  have hThetaMulDist : θ * (2 * d b b') = d b e' - d b' e := by rw [hθ]; field_simp
   by_contra hc
   obtain ⟨m, hm⟩ := exists_nat_gt ((2 * K + 2 * d b b') / (2 * d b e - (d b' e + d b e')))
   rw [div_lt_iff₀ (by linarith)] at hm
   have m0 : (0:ℝ) ≤ m := Nat.cast_nonneg m
   obtain ⟨l, hl⟩ := hK m ⌊θ * m⌋₊ (Nat.floor_le_of_le (by nlinarith))
-  have f1 := mul_le_mul_of_nonneg_right (Nat.floor_le (mul_nonneg hPos14 m0)) h0.le
+  have f1 := mul_le_mul_of_nonneg_right (Nat.floor_le (mul_nonneg hThetaNonneg m0)) h0.le
   have f2 := mul_le_mul_of_nonneg_right (Nat.lt_floor_add_one (θ * m)).le h0.le
-  have hCombined3 := congrArg (· * (m:ℝ)) hSelfAdj
+  have hMulMEq := congrArg (· * (m:ℝ)) hThetaMulDist
   rcases le_max_iff.1 (sub_le_iff_le_add'.2 hl) with k | k <;> nlinarith
 
 lemma MetricClass.dist_eq_zero_of_is_between_at (h : S Y d) {x y r c c'} (h1 : IsBetweenAt d x y r c) (h2 : IsBetweenAt d x y r c') : d c c' = 0 := by
-  obtain ⟨Z, e, i, m, hDataZ, hi, m1, rho_inv_mul_rho, -⟩ := I.sat h
+  obtain ⟨Z, e, i, m, hDataZ, hi, m1, hComparisonLe, -⟩ := I.sat h
   obtain ⟨ρ, hρ⟩ : ∃ ρ, ρ = (1 - r) * d x y := ⟨_, rfl⟩
   have key : ∀ M : ℕ, 0 < M → d c c' ^ 2 ≤ (ρ / M) ^ 2 * (2 * M) := by
     intro M hM
     have M0 : (0:ℝ) < M := by exact_mod_cast hM
-    have hMem01 : ∀ j : ℕ, j ≤ M → (j:ℝ) / M ∈ Icc (0:ℝ) 1 := fun j hj =>
+    have hRatioMemUnit : ∀ j : ℕ, j ≤ M → (j:ℝ) / M ∈ Icc (0:ℝ) 1 := fun j hj =>
       ⟨by positivity, (div_le_one M0).2 (by exact_mod_cast hj)⟩
     have A : ∀ c, IsBetweenAt d x y r c → ∀ j : ℕ, j ≤ M → e (i y) (m y c (j / M)) = j * (ρ / M) ∧
         e (m y c (j / M)) (i c) = ρ - j * (ρ / M) := fun c hc j hj => by
-      have := m1 y c _ (hMem01 j hj)
+      have := m1 y c _ (hRatioMemUnit j hj)
       rw [IsBetweenAt, hi, I.comm h y c, hc.2, ← hρ] at this
       exact ⟨by rw [this.1]; ring, by rw [this.2]; ring⟩
     have B : ∀ c, IsBetweenAt d x y r c → ∀ j : ℕ, j + 1 ≤ M →
@@ -80,7 +80,7 @@ lemma MetricClass.dist_eq_zero_of_is_between_at (h : S Y d) {x y r c c'} (h1 : I
         e (i x) (m y c ((j + 1 : ℕ) / M)) + e (m y c ((j + 1 : ℕ) / M)) (m y c (j / M)) +
           e (m y c (j / M)) (i y) = e (i x) (i y) := fun c hc j hj => by
       have a1 := A c hc j (by omega); have a2 := A c hc _ hj
-      have a3 := rho_inv_mul_rho y c _ (hMem01 _ hj) _ (hMem01 j (by omega))
+      have a3 := hComparisonLe y c _ (hRatioMemUnit _ hj) _ (hRatioMemUnit j (by omega))
       rw [I.comm h y c, hc.2, ← hρ, show ((j + 1 : ℕ) : ℝ) / M - j / M = 1 / M by push_cast; ring,
         abs_of_pos (by positivity), one_div_mul_eq_div] at a3
       generalize m y c ((j + 1 : ℕ) / M) = u at *
@@ -107,8 +107,8 @@ lemma MetricClass.dist_eq_zero_of_is_between_at (h : S Y d) {x y r c c'} (h1 : I
       · refine t.trans ?_
         simp only [Nat.cast_zero]; nlinarith [mul_nonneg (sq_nonneg (ρ / M)) (Nat.cast_nonneg (α := ℝ) (a + 1))]
       have w := I.two_mul_dist_le_of_geodesics hDataZ (B c h1 a ha).2 (B c' h2 b hb).2 ((B c h1 a ha).1.trans (B c' h2 b hb).1.symm)
-      have one_le_I_two := ih _ (by omega) a (b + 1) rfl (by omega) hb
-      have alpha_add_three_le_two_pow_I_two := ih _ (by omega) (a + 1) b rfl ha (by omega)
+      have hIhSuccB := ih _ (by omega) a (b + 1) rfl (by omega) hb
+      have hIhSuccA := ih _ (by omega) (a + 1) b rfl ha (by omega)
       have w := pow_le_pow_left₀ (by linarith) w 2
       generalize e (m y c ((a + 1 : ℕ) / M)) (m y c' ((b + 1 : ℕ) / M)) = f at *
       generalize e (m y c (a / M)) (m y c' ((b + 1 : ℕ) / M)) = f1 at *
@@ -133,10 +133,10 @@ lemma MetricClass.dist_eq_zero_of_is_between_at (h : S Y d) {x y r c c'} (h1 : I
 
 lemma MetricClass.conv (h : S Y d) {x y x' y' r c c'} (hr : r ∈ Icc (0:ℝ) 1) (h1 : IsBetweenAt d x y r c)
     (h2 : IsBetweenAt d x' y' r c') : d c c' ≤ (1 - r) * d x x' + r * d y y' := by
-  obtain ⟨Z, e, i, m, hDataZ, hi, m1, -, hBound2_2⟩ := I.sat h
+  obtain ⟨Z, e, i, m, hDataZ, hi, m1, -, hSegmentConclusion⟩ := I.sat h
   have a1 := I.dist_eq_zero_of_is_between_at hDataZ (c := i c) (by simpa only [IsBetweenAt, hi] using h1) (m1 x y r hr)
   have a2 := I.dist_eq_zero_of_is_between_at hDataZ (c' := i c') (m1 x' y' r hr) (by simpa only [IsBetweenAt, hi] using h2)
-  linarith [hi c c', I.degree_blockSum_ge hDataZ (i c) (m x y r) (i c'), I.degree_blockSum_ge hDataZ (m x y r) (m x' y' r) (i c'), hBound2_2 x y x' y' r hr]
+  linarith [hi c c', I.degree_blockSum_ge hDataZ (i c) (m x y r) (i c'), I.degree_blockSum_ge hDataZ (m x y r) (m x' y' r) (i c'), hSegmentConclusion x y x' y' r hr]
 
 lemma MetricClass.isBetweenAt_self (h : S Y d) (x r) : IsBetweenAt d x x r x := by simp [IsBetweenAt, I.self h]
 
@@ -269,139 +269,139 @@ lemma IsGeodesicProfile.distance_bounds {L} (hL : IsGeodesicProfile S L) : ∃ w
     ∀ a ∈ Ico (-1:ℝ) 2, w (1 + a, 0) (1, 1) ≤ L a := by
   obtain ⟨β, hβ⟩ := hL.exists_right_derivative I
   have profile_le_add_abs := fun s t => hL.profile_le_add_abs I (s := s) (t := t)
-  obtain ⟨approxPoint, d0, hEstimate14, hGammaNe, h0, hStepAux5, hL⟩ := hL
-  obtain ⟨Y, d, i, P, h, hi, p1, p2, hStep16⟩ := I.exists_iterated_extension h0 3
-  obtain ⟨γ, A, g, hL, hSubLeft, hAll2⟩ : ∃ (γ : ℝ → Y) (A : Y), GeometricPoint2 d γ ∧ (∀ s, d (γ s) A = L s) ∧ (∀ s, P 0 (γ s)) ∧ ∀ k, P k A :=
-    ⟨i ∘ hGammaNe, i hEstimate14, fun s hs t ht => (hi ..).trans (hStepAux5 s hs t ht), fun s => (hi ..).trans (hL s).symm,
+  obtain ⟨approxPoint, d0, hApproxBound, hApproxRelation, h0, hStepAux5, hL⟩ := hL
+  obtain ⟨Y, d, i, P, h, hi, p1, p2, hPConclusion⟩ := I.exists_iterated_extension h0 3
+  obtain ⟨γ, A, g, hL, hGammaInBase, hAAllLevels⟩ : ∃ (γ : ℝ → Y) (A : Y), GeometricPoint2 d γ ∧ (∀ s, d (γ s) A = L s) ∧ (∀ s, P 0 (γ s)) ∧ ∀ k, P k A :=
+    ⟨i ∘ hApproxRelation, i hApproxBound, fun s hs t ht => (hi ..).trans (hStepAux5 s hs t ht), fun s => (hi ..).trans (hL s).symm,
       fun _ => p1 .., fun _ => p1 ..⟩
   have : Nonempty Y := ⟨A⟩
-  choose! m m1 rho_inv_mul_rho using hStep16
-  obtain ⟨w, hw, hWidthBound, two_mul_dist_le_of_geodesics, hMul7⟩ := I.cone2 h (γ 0)
+  choose! m m1 hComparisonLe using hPConclusion
+  obtain ⟨w, hw, hConeBase, two_mul_dist_le_of_geodesics, hConeComparison⟩ := I.cone2 h (γ 0)
   have t0 : Tendsto (fun e : ℝ => e) (𝓝[>] 0) (𝓝 0) := tendsto_id.mono_left nhdsWithin_le_nhds
   have scaleChain : ∀ s, 0 ≤ s → ∀ᶠ e in 𝓝[>] (0:ℝ), e * s ∈ Icc (0:ℝ) 1 := fun s hs => by
     filter_upwards [(t0.mul_const s).eventually (gt_mem_nhds (by simp : 0 * s < 1)), self_mem_nhdsWithin] with e a b
     exact ⟨mul_nonneg (le_of_lt b) hs, a.le⟩
-  have hbStep : ∀ {x : ℝ}, x ∈ Icc (0:ℝ) 1 → x ∈ Icc (-1:ℝ) 2 := fun h => ⟨by linarith [h.1], by linarith [h.2]⟩
-  have hAtomTight : ∀ s, 0 ≤ s → Tendsto (fun e => L (e * s)) (𝓝[>] 0) (𝓝 (L 0)) := fun s hs => by
+  have hUnitSubsetExtended : ∀ {x : ℝ}, x ∈ Icc (0:ℝ) 1 → x ∈ Icc (-1:ℝ) 2 := fun h => ⟨by linarith [h.1], by linarith [h.2]⟩
+  have hScaledLTendsto : ∀ s, 0 ≤ s → Tendsto (fun e => L (e * s)) (𝓝[>] 0) (𝓝 (L 0)) := fun s hs => by
     have := (t0.mul (hβ s hs)).add_const (L 0)
     rw [zero_mul, zero_add] at this
     refine this.congr' ?_
     filter_upwards [self_mem_nhdsWithin] with e he
     rw [mul_div_cancel₀ _ (ne_of_gt he)]; ring
-  have hRescale2 : ∀ s, 0 ≤ s → Control d (γ 0) fun e => γ (e * s) := fun s hs => ⟨s, (scaleChain s hs).mono fun e he => by
-    rw [g _ (by norm_num) _ (hbStep he), zero_sub, abs_neg, abs_of_nonneg he.1]⟩
+  have hScaledGamma : ∀ s, 0 ≤ s → Control d (γ 0) fun e => γ (e * s) := fun s hs => ⟨s, (scaleChain s hs).mono fun e he => by
+    rw [g _ (by norm_num) _ (hUnitSubsetExtended he), zero_sub, abs_neg, abs_of_nonneg he.1]⟩
   obtain ⟨G, hG⟩ : ∃ G : ℝ × ℝ → {z // Control d (γ 0) z}, ∀ x, 0 ≤ x → ∀ᶠ e in 𝓝[>] (0:ℝ),
       P 1 ((G x).1 e) ∧ IsBetweenAt d (γ (e * x.1)) A (e * x.2) ((G x).1 e) := by
     refine Classical.axiomOfChoice (r := fun (x : ℝ × ℝ) (z : {z // Control d (γ 0) z}) => 0 ≤ x → ∀ᶠ e in 𝓝[>] (0:ℝ),
       P 1 (z.1 e) ∧ IsBetweenAt d (γ (e * x.1)) A (e * x.2) (z.1 e)) fun x => ?_
     by_cases hx : 0 ≤ x
-    · have k := (scaleChain x.2 hx.2).mono fun e he => And.intro (m1 0 (by omega) _ _ _ (hSubLeft (e * x.1)) (hAll2 0) he)
-        (rho_inv_mul_rho 0 (by omega) _ _ _ (hSubLeft (e * x.1)) (hAll2 0) he)
-      exact ⟨⟨_, (hRescale2 x.1 hx.1).of_dist_le2 I h ((hAtomTight x.1 hx.1).const_mul x.2) (k.mono fun e he => by
+    · have k := (scaleChain x.2 hx.2).mono fun e he => And.intro (m1 0 (by omega) _ _ _ (hGammaInBase (e * x.1)) (hAAllLevels 0) he)
+        (hComparisonLe 0 (by omega) _ _ _ (hGammaInBase (e * x.1)) (hAAllLevels 0) he)
+      exact ⟨⟨_, (hScaledGamma x.1 hx.1).of_dist_le2 I h ((hScaledLTendsto x.1 hx.1).const_mul x.2) (k.mono fun e he => by
         rw [he.2.1, hL, mul_assoc])⟩, fun _ => k⟩
-    · exact ⟨⟨_, hRescale2 0 le_rfl⟩, fun h => absurd h hx⟩
+    · exact ⟨⟨_, hScaledGamma 0 le_rfl⟩, fun h => absurd h hx⟩
   have mid : ∀ s t (hs : 0 ≤ s), 0 ≤ t → ∀ (z : {z // Control d (γ 0) z}) (g1 g2 : ℝ → ℝ),
       Tendsto g1 (𝓝[>] 0) (𝓝 (t * L 0)) → Tendsto g2 (𝓝[>] 0) (𝓝 (t * L 0)) →
       (∀ᶠ e in 𝓝[>] (0:ℝ), P 2 (z.1 e) ∧ d (γ (e * s)) (z.1 e) ≤ e * g1 e ∧ d (z.1 e) A ≤ L (e * s) - e * g2 e) →
-      ∃ y, IsBetweenAt w ⟨_, hRescale2 s hs⟩ y (1 / 2) z ∧ ∀ᶠ e in 𝓝[>] (0:ℝ), IsBetweenAt d (z.1 e) A (e * t) (y.1 e) := by
+      ∃ y, IsBetweenAt w ⟨_, hScaledGamma s hs⟩ y (1 / 2) z ∧ ∀ᶠ e in 𝓝[>] (0:ℝ), IsBetweenAt d (z.1 e) A (e * t) (y.1 e) := by
     intro s t hs ht z g1 g2 a1 a2 H
-    have k := (H.and (scaleChain t ht)).mono fun e he => rho_inv_mul_rho 2 (by omega) _ _ _ he.1.1 (hAll2 2) he.2
-    have k1_2 := ((hAtomTight s hs).sub (t0.mul a2)).const_mul t
+    have k := (H.and (scaleChain t ht)).mono fun e he => hComparisonLe 2 (by omega) _ _ _ he.1.1 (hAAllLevels 2) he.2
+    have k1_2 := ((hScaledLTendsto s hs).sub (t0.mul a2)).const_mul t
     have k2 : ∀ᶠ e in 𝓝[>] (0:ℝ), d (z.1 e) (m 2 (z.1 e) A (e * t)) ≤ e * (t * (L (e * s) - e * g2 e)) := by
       filter_upwards [k, H, scaleChain t ht] with e a b c
       rw [a.1, ← mul_assoc]; exact mul_le_mul_of_nonneg_left b.2.2 c.1
     refine ⟨⟨_, z.2.of_dist_le2 I h k1_2 k2⟩, ?_, k⟩
-    have b1 := hWidthBound ⟨_, hRescale2 s hs⟩ z _ _ a1 (H.mono fun _ h => h.2.1)
-    have b2 := hWidthBound z ⟨_, z.2.of_dist_le2 I h k1_2 k2⟩ _ _ k1_2 k2
-    have first_index_card_le_two_pow_T := two_mul_dist_le_of_geodesics ⟨_, hRescale2 s hs⟩ ⟨_, z.2.of_dist_le2 I h k1_2 k2⟩ _ _ (((hAtomTight s hs).const_mul t).add
+    have b1 := hConeBase ⟨_, hScaledGamma s hs⟩ z _ _ a1 (H.mono fun _ h => h.2.1)
+    have b2 := hConeBase z ⟨_, z.2.of_dist_le2 I h k1_2 k2⟩ _ _ k1_2 k2
+    have hGeodesicBound := two_mul_dist_le_of_geodesics ⟨_, hScaledGamma s hs⟩ ⟨_, z.2.of_dist_le2 I h k1_2 k2⟩ _ _ (((hScaledLTendsto s hs).const_mul t).add
       (((t0.mul_const t).const_sub 1).mul a2)) (by
       filter_upwards [k, H, scaleChain t ht] with e a b c
       have := I.degree_blockSum_ge h (γ (e * s)) (m 2 (z.1 e) A (e * t)) A
       rw [a.2, hL] at this
       nlinarith [mul_le_mul_of_nonneg_left b.2.2 (sub_nonneg.2 c.2)])
-    have first_construction_cost_le_size := I.degree_blockSum_ge hw ⟨_, hRescale2 s hs⟩ z ⟨_, z.2.of_dist_le2 I h k1_2 k2⟩
+    have hConeRelation := I.degree_blockSum_ge hw ⟨_, hScaledGamma s hs⟩ z ⟨_, z.2.of_dist_le2 I h k1_2 k2⟩
     constructor <;> linarith
   have hStepAux5 : ∀ s, 0 ≤ s → ∀ᶠ e in 𝓝[>] (0:ℝ), d (γ (e * s)) ((G (s, 0)).1 e) = 0 := fun s hs =>
     (hG (s, 0) ⟨hs, le_rfl⟩).mono fun e he => by simpa using he.2.1
   have hSegment : ∀ x y, 0 ≤ x → 0 ≤ y → ∀ r ∈ Icc (0:ℝ) 1, IsBetweenAt w (G x) (G y) r (G ((1 - r) • x + r • y)) := by
     intro x y hx hy r hr
-    obtain ⟨v, hWitness⟩ : ∃ v, v = (1 - r) • x + r • y := ⟨_, rfl⟩
-    have v0 : 0 ≤ v := hWitness ▸ ⟨add_nonneg (mul_nonneg (sub_nonneg.2 hr.2) hx.1) (mul_nonneg hr.1 hy.1),
+    obtain ⟨v, hVEqCombination⟩ : ∃ v, v = (1 - r) • x + r • y := ⟨_, rfl⟩
+    have v0 : 0 ≤ v := hVEqCombination ▸ ⟨add_nonneg (mul_nonneg (sub_nonneg.2 hr.2) hx.1) (mul_nonneg hr.1 hy.1),
       add_nonneg (mul_nonneg (sub_nonneg.2 hr.2) hx.2) (mul_nonneg hr.1 hy.2)⟩
-    have v1 : v.1 = (1 - r) * x.1 + r * y.1 := by simp [hWitness]
-    have v2 : v.2 = (1 - r) * x.2 + r * y.2 := by simp [hWitness]
-    rw [← hWitness]
+    have v1 : v.1 = (1 - r) * x.1 + r * y.1 := by simp [hVEqCombination]
+    have v2 : v.2 = (1 - r) * x.2 + r * y.2 := by simp [hVEqCombination]
+    rw [← hVEqCombination]
     have k := ((hG x hx).and (hG y hy)).mono fun e he => And.intro (m1 1 (by omega) _ _ _ he.1.1 he.2.1 hr)
-      (rho_inv_mul_rho 1 (by omega) _ _ _ he.1.1 he.2.1 hr)
-    have k1_2 := (((hAtomTight _ hx.1).const_mul x.2).const_mul (1 - r)).add (((hAtomTight _ hy.1).const_mul y.2).const_mul r)
+      (hComparisonLe 1 (by omega) _ _ _ he.1.1 he.2.1 hr)
+    have k1_2 := (((hScaledLTendsto _ hx.1).const_mul x.2).const_mul (1 - r)).add (((hScaledLTendsto _ hy.1).const_mul y.2).const_mul r)
     rw [show (1 - r) * (x.2 * L 0) + r * (y.2 * L 0) = v.2 * L 0 by rw [v2]; ring] at k1_2
     have k2 : ∀ᶠ e in 𝓝[>] (0:ℝ), d (γ (e * v.1)) (m 1 ((G x).1 e) ((G y).1 e) r) ≤
         e * ((1 - r) * (x.2 * L (e * x.1)) + r * (y.2 * L (e * y.1))) := by
       filter_upwards [k, hG x hx, hG y hy, scaleChain _ hx.1, scaleChain _ hy.1] with e a b c b' c'
-      refine (I.conv h hr (g.isBetweenAt_of_affine (hbStep b') (hbStep c') hr (by rw [v1]; ring)) a.2).trans_eq ?_
+      refine (I.conv h hr (g.isBetweenAt_of_affine (hUnitSubsetExtended b') (hUnitSubsetExtended c') hr (by rw [v1]; ring)) a.2).trans_eq ?_
       rw [b.2.1, c.2.1, hL, hL]; ring
     have hLower8 := k1_2.add ((hβ _ v0.1).sub (((hβ _ hx.1).const_mul (1 - r)).add ((hβ _ hy.1).const_mul r)))
     rw [show v.2 * L 0 + (β * v.1 - ((1 - r) * (β * x.1) + r * (β * y.1))) = v.2 * L 0 by rw [v1]; ring] at hLower8
     obtain ⟨u, hu⟩ : ∃ u : {z // Control d (γ 0) z}, ∀ e, m 1 ((G x).1 e) ((G y).1 e) r = u.1 e :=
-      ⟨⟨_, (hRescale2 _ v0.1).of_dist_le2 I h k1_2 k2⟩, fun _ => rfl⟩
+      ⟨⟨_, (hScaledGamma _ v0.1).of_dist_le2 I h k1_2 k2⟩, fun _ => rfl⟩
     simp only [hu] at k k2
-    obtain ⟨one_le_y, a1, a2⟩ := mid _ _ v0.1 v0.2 u _ _ k1_2 hLower8 (by
+    obtain ⟨midpoint, a1, a2⟩ := mid _ _ v0.1 v0.2 u _ _ k1_2 hLower8 (by
       filter_upwards [k, k2, hG x hx, hG y hy, self_mem_nhdsWithin] with e a a' b c e0
       refine ⟨a.1, a', (I.conv h hr a.2 (I.isBetweenAt_self h A r)).trans_eq ?_⟩
       have : e ≠ 0 := ne_of_gt e0
       rw [b.2.2, c.2.2, hL, hL]; field_simp; ring)
-    obtain ⟨y2, b1, b2⟩ := mid _ _ v0.1 v0.2 (G v) _ _ ((hAtomTight _ v0.1).const_mul v.2) ((hAtomTight _ v0.1).const_mul v.2)
+    obtain ⟨y2, b1, b2⟩ := mid _ _ v0.1 v0.2 (G v) _ _ ((hScaledLTendsto _ v0.1).const_mul v.2) ((hScaledLTendsto _ v0.1).const_mul v.2)
       ((hG v v0).mono fun e he => ⟨p2 _ _ he.1, by rw [he.2.1, hL, mul_assoc], by rw [he.2.2, hL]; linarith⟩)
     have c1 := I.conv hw (by norm_num) a1 b1
-    have c2 := (hMul7 one_le_y y2 u (G v) (by
+    have c2 := (hConeComparison midpoint y2 u (G v) (by
       filter_upwards [a2, b2, scaleChain _ v0.2] with e a b c
       have := I.conv h c a b
       rw [I.self h] at this
       nlinarith [mul_nonneg c.1 (I.o153732 h (u.1 e) ((G v).1 e))])).1
     rw [I.self hw] at c1
-    have finiteness_branch_of_auxiliary_results := (hMul7 (G x) u (G x) (G y) (k.mono fun e he => he.2.1.trans_le
+    have hLeftComparison := (hConeComparison (G x) u (G x) (G y) (k.mono fun e he => he.2.1.trans_le
       (mul_le_of_le_one_left (I.o153732 h ..) hr.2))).2 _ (k.mono fun e he => he.2.1)
-    have slotLabels := (hMul7 u (G y) (G x) (G y) (k.mono fun e he => he.2.2.trans_le
+    have hRightComparison := (hConeComparison u (G y) (G x) (G y) (k.mono fun e he => he.2.2.trans_le
       (mul_le_of_le_one_left (I.o153732 h ..) (by linarith [hr.1])))).2 _ (k.mono fun e he => he.2.2)
     have := I.degree_blockSum_ge hw (G x) u (G v); have := I.degree_blockSum_ge hw (G v) u (G y); have := I.comm hw u (G v)
     have := I.degree_blockSum_ge hw (G x) (G v) (G y)
     constructor <;> linarith
-  have hVertical : ∀ s t, 0 ≤ s → 0 ≤ t → w (G (s, 0)) (G (s, t)) = t * L 0 := fun s t hs ht => by
+  have hVerticalDist2 : ∀ s t, 0 ≤ s → 0 ≤ t → w (G (s, 0)) (G (s, t)) = t * L 0 := fun s t hs ht => by
     have k : ∀ᶠ e in 𝓝[>] (0:ℝ), d ((G (s, 0)).1 e) ((G (s, t)).1 e) = e * (t * L (e * s)) := by
       filter_upwards [hStepAux5 s hs, hG (s, t) ⟨hs, ht⟩] with e a b
       have := b.2.1
       rw [hL] at this
       linarith [I.degree_blockSum_ge h ((G (s, 0)).1 e) (γ (e * s)) ((G (s, t)).1 e), I.comm h (γ (e * s)) ((G (s, 0)).1 e),
         I.degree_blockSum_ge h (γ (e * s)) ((G (s, 0)).1 e) ((G (s, t)).1 e)]
-    exact le_antisymm (hWidthBound _ _ _ _ ((hAtomTight s hs).const_mul t) (k.mono fun _ => le_of_eq))
-      (two_mul_dist_le_of_geodesics _ _ _ _ ((hAtomTight s hs).const_mul t) (k.mono fun _ => ge_of_eq))
+    exact le_antisymm (hConeBase _ _ _ _ ((hScaledLTendsto s hs).const_mul t) (k.mono fun _ => le_of_eq))
+      (two_mul_dist_le_of_geodesics _ _ _ _ ((hScaledLTendsto s hs).const_mul t) (k.mono fun _ => ge_of_eq))
   refine ⟨_, I.pull hw G, hSegment, fun s t t' hs ht ht' => ?_, fun s s' t hs hs' ht => ?_, fun s s' hs hs' => ?_,
     fun a ha => ?_⟩
   · rcases ht'.eq_or_lt with rfl | k
     · simp [I.self hw]
     have p : 0 < t' := by linarith
     have := (hSegment (s, 0) (s, t') ⟨hs, le_rfl⟩ ⟨hs, p.le⟩ (t / t') ⟨by positivity, (div_le_one p).2 ht'⟩).2
-    rw [hVertical s t' hs p.le, show (1 - t / t') • (s, (0:ℝ)) + (t / t') • (s, t') = (s, t) by
+    rw [hVerticalDist2 s t' hs p.le, show (1 - t / t') • (s, (0:ℝ)) + (t / t') • (s, t') = (s, t) by
       ext <;> simp [p.ne']; ring] at this
     rw [this]; field_simp
-  · refine hWidthBound _ _ _ _ tendsto_const_nhds ?_
+  · refine hConeBase _ _ _ _ tendsto_const_nhds ?_
     filter_upwards [hG (s, t) ⟨hs, ht⟩, hG (s', t) ⟨hs', ht⟩, scaleChain s hs, scaleChain s' hs', scaleChain t ht, self_mem_nhdsWithin]
       with e a b c c' k e0
     have := I.conv h k a.2 b.2
-    rw [I.self h, g _ (hbStep c) _ (hbStep c'), ← mul_sub, abs_mul, abs_of_pos e0] at this
+    rw [I.self h, g _ (hUnitSubsetExtended c) _ (hUnitSubsetExtended c'), ← mul_sub, abs_mul, abs_of_pos e0] at this
     nlinarith [mul_nonneg k.1 (mul_nonneg (le_of_lt e0) (abs_nonneg (s - s')))]
   · refine two_mul_dist_le_of_geodesics _ _ _ _ tendsto_const_nhds ?_
     filter_upwards [hStepAux5 s hs, hStepAux5 s' hs', scaleChain s hs, scaleChain s' hs', self_mem_nhdsWithin] with e a b c c' e0
-    have := g _ (hbStep c) _ (hbStep c')
+    have := g _ (hUnitSubsetExtended c) _ (hUnitSubsetExtended c')
     rw [← mul_sub, abs_mul, abs_of_pos e0] at this
     linarith [I.degree_blockSum_ge h (γ (e * s)) ((G (s, 0)).1 e) (γ (e * s')), I.comm h (γ (e * s')) ((G (s', 0)).1 e),
       I.degree_blockSum_ge h ((G (s, 0)).1 e) ((G (s', 0)).1 e) (γ (e * s'))]
-  · refine hWidthBound _ _ _ _ (by simpa using t0.const_add (L a)) ?_
+  · refine hConeBase _ _ _ _ (by simpa using t0.const_add (L a)) ?_
     filter_upwards [hStepAux5 (1 + a) (by linarith [ha.1]), hG (1, 1) ⟨zero_le_one, zero_le_one⟩, scaleChain 1 zero_le_one,
       t0.eventually (gt_mem_nhds (sub_pos.2 ha.2))] with e a1 b c k
     simp only [mul_one] at b c
     have m : e + a ∈ Icc (-1:ℝ) 2 := ⟨by linarith [c.1, ha.1], by linarith⟩
-    have k1_2 := I.conv h c (g.isBetweenAt_of_affine (u := e * (1 + a)) (hbStep c) m c (by ring)) b.2
+    have k1_2 := I.conv h c (g.isBetweenAt_of_affine (u := e * (1 + a)) (hUnitSubsetExtended c) m c (by ring)) b.2
     have k2 := profile_le_add_abs _ _ m ⟨ha.1, ha.2.le⟩
     rw [add_sub_cancel_right, abs_of_nonneg c.1] at k2
     rw [I.self h, hL] at k1_2
@@ -409,18 +409,18 @@ lemma IsGeodesicProfile.distance_bounds {L} (hL : IsGeodesicProfile S L) : ∃ w
       I.comm h (γ (e * (1 + a))) ((G (1 + a, 0)).1 e), mul_le_mul_of_nonneg_left k2 c.1]
 
 lemma IsGeodesicProfile.flat {L} (hL : IsGeodesicProfile S L) : ∃ N, IsPlaneNorm S N ∧ N (0, -1) = L 0 ∧ ∀ a ∈ Ico (-1:ℝ) 2, N (a, -1) ≤ L a := by
-  obtain ⟨w, h, hSegment, hVertical, hOrderCond, hLipschitz, top⟩ := hL.distance_bounds I
-  have rowSchedule : ∀ x y, 0 ≤ x → 0 ≤ y → w x y ≤ |x.1 - y.1| + |x.2 - y.2| * L 0 := by
+  obtain ⟨w, h, hSegment, hVerticalDist2, hQuadricBound, hQuadricRelation, top⟩ := hL.distance_bounds I
+  have hWCoordUpper : ∀ x y, 0 ≤ x → 0 ≤ y → w x y ≤ |x.1 - y.1| + |x.2 - y.2| * L 0 := by
     rintro ⟨s, t⟩ ⟨s', t'⟩ hx hy
-    refine (I.degree_blockSum_ge h _ (s', t) _).trans (add_le_add (hOrderCond _ _ _ hx.1 hy.1 hx.2) (le_of_eq ?_))
+    refine (I.degree_blockSum_ge h _ (s', t) _).trans (add_le_add (hQuadricBound _ _ _ hx.1 hy.1 hx.2) (le_of_eq ?_))
     rcases le_total t t' with k | k
-    · rw [hVertical _ _ _ hy.1 hx.2 k, abs_sub_comm, abs_of_nonneg (sub_nonneg.2 k)]
-    · rw [I.comm h, hVertical _ _ _ hy.1 hy.2 k, abs_of_nonneg (sub_nonneg.2 k)]
+    · rw [hVerticalDist2 _ _ _ hy.1 hx.2 k, abs_sub_comm, abs_of_nonneg (sub_nonneg.2 k)]
+    · rw [I.comm h, hVerticalDist2 _ _ _ hy.1 hy.2 k, abs_of_nonneg (sub_nonneg.2 k)]
   have t0 : Tendsto (fun e : ℝ => e) (𝓝[>] 0) (𝓝 0) := tendsto_id.mono_left nhdsWithin_le_nhds
   have scaleChain : ∀ᶠ r in 𝓝[>] (0:ℝ), 0 < r ∧ r ∈ Icc (0:ℝ) 1 := by
     filter_upwards [t0.eventually (gt_mem_nhds zero_lt_one), self_mem_nhdsWithin] with e a b
     exact ⟨b, le_of_lt b, a.le⟩
-  have eventually_low_gap_top : ∀ x z : ℝ × ℝ, 0 ≤ x → 0 ≤ z → ∀ r : ℝ, 0 < r ∧ r ∈ Icc (0:ℝ) 1 →
+  have hWSegmentBound : ∀ x z : ℝ × ℝ, 0 ≤ x → 0 ≤ z → ∀ r : ℝ, 0 < r ∧ r ∈ Icc (0:ℝ) 1 →
       0 ≤ x + r⁻¹ • z ∧ IsBetweenAt w x (x + r⁻¹ • z) r (x + z) := fun x z hx hz r hr => by
     have k : 0 ≤ x + r⁻¹ • z := ⟨add_nonneg hx.1 (mul_nonneg (inv_pos.2 hr.1).le hz.1),
       add_nonneg hx.2 (mul_nonneg (inv_pos.2 hr.1).le hz.2)⟩
@@ -431,18 +431,18 @@ lemma IsGeodesicProfile.flat {L} (hL : IsGeodesicProfile S L) : ∃ N, IsPlaneNo
     have := ((t0.const_sub 1).mul_const (w x y)).add (t0.mul_const (|x.1 - y.1| + |x.2 - y.2| * L 0))
     simp only [sub_zero, one_mul, zero_mul, add_zero] at this
     refine ge_of_tendsto this (scaleChain.mono fun r hr => ?_)
-    refine (I.conv h hr.2 (eventually_low_gap_top x z hx hz r hr).2 (eventually_low_gap_top y z hy hz r hr).2).trans (add_le_add_right
+    refine (I.conv h hr.2 (hWSegmentBound x z hx hz r hr).2 (hWSegmentBound y z hy hz r hr).2).trans (add_le_add_right
       (mul_le_mul_of_nonneg_left ?_ hr.1.le) _)
-    simpa using rowSchedule _ _ (eventually_low_gap_top x z hx hz r hr).1 (eventually_low_gap_top y z hy hz r hr).1
+    simpa using hWCoordUpper _ _ (hWSegmentBound x z hx hz r hr).1 (hWSegmentBound y z hy hz r hr).1
   let N : ℝ × ℝ → ℝ := fun v => sInf {c | ∃ x, 0 ≤ x ∧ 0 ≤ v + x ∧ w (v + x) x = c}
-  have hNPos4 : ∀ v x, 0 ≤ x → 0 ≤ v + x → N v ≤ w (v + x) x := fun v x a b =>
+  have hNLeW : ∀ v x, 0 ≤ x → 0 ≤ v + x → N v ≤ w (v + x) x := fun v x a b =>
     csInf_le ⟨0, by rintro _ ⟨x, -, -, rfl⟩; exact I.o153732 h ..⟩ ⟨x, a, b, rfl⟩
   have ev : ∀ x : ℝ × ℝ, ∀ᶠ z in atTop, 0 ≤ x + z := fun x =>
     (eventually_ge_atTop (-x)).mono fun z hz => ⟨neg_le_iff_add_nonneg'.1 hz.1, neg_le_iff_add_nonneg'.1 hz.2⟩
   have N2 : ∀ u v, Tendsto (fun z => w (u + z) (v + z)) atTop (𝓝 (N (u - v))) := fun u v => by
     refine tendsto_order.2 ⟨fun c hc => ?_, fun c hc => ?_⟩
     · filter_upwards [ev u, ev v] with z a b
-      have := hNPos4 (u - v) (v + z) b
+      have := hNLeW (u - v) (v + z) b
       rw [show u - v + (v + z) = u + z by abel] at this; linarith [this a]
     · obtain ⟨x, hx⟩ := ((ev 0).and (ev (u - v))).exists
       obtain ⟨_, ⟨x, a, b, rfl⟩, k⟩ := exists_lt_of_csInf_lt (by exact ⟨_, x, by simpa using hx.1, hx.2, rfl⟩) hc
@@ -450,13 +450,13 @@ lemma IsGeodesicProfile.flat {L} (hL : IsGeodesicProfile S L) : ∃ N, IsPlaneNo
       have := mono _ _ _ b a hz
       rw [show u - v + x + (v - x + z) = u + z by abel, show x + (v - x + z) = v + z by abel] at this
       linarith
-  have zeroOneInfinity : ∀ v c, (∀ z, 0 ≤ z → 0 ≤ v + z → w (v + z) z = c) → N v = c := fun v c H => by
+  have hNEqOfConstant : ∀ v c, (∀ z, 0 ≤ z → 0 ≤ v + z → w (v + z) z = c) → N v = c := fun v c H => by
     have := N2 v 0
     rw [sub_zero] at this
     refine tendsto_nhds_unique_of_eventuallyEq this tendsto_const_nhds ?_
     filter_upwards [ev 0, ev v] with z a b
     rw [zero_add] at *; exact H z a b
-  have hSmulUnit : ∀ r ∈ Icc (0:ℝ) 1, ∀ v, N (r • v) = r * N v := fun r hr v => by
+  have hNUnitSmul : ∀ r ∈ Icc (0:ℝ) 1, ∀ v, N (r • v) = r * N v := fun r hr v => by
     have a := N2 (r • v) 0; have b := (N2 v 0).const_mul r
     rw [sub_zero] at a b
     refine tendsto_nhds_unique_of_eventuallyEq a b ?_
@@ -464,30 +464,30 @@ lemma IsGeodesicProfile.flat {L} (hL : IsGeodesicProfile S L) : ∃ N, IsPlaneNo
     rw [zero_add] at *
     rw [I.comm h, I.comm h (v + z), ← (hSegment _ _ a b r hr).1]
     congr 1; module
-  refine ⟨N, ⟨I.lim atTop _ (fun z => I.pull h (· + z)) N2, fun r hr v => ?_, zeroOneInfinity _ _ ?_⟩, zeroOneInfinity _ _ ?_, fun a ha => ?_⟩
+  refine ⟨N, ⟨I.lim atTop _ (fun z => I.pull h (· + z)) N2, fun r hr v => ?_, hNEqOfConstant _ _ ?_⟩, hNEqOfConstant _ _ ?_, fun a ha => ?_⟩
   · rcases le_total r 1 with k | k
-    · exact hSmulUnit r ⟨hr, k⟩ v
+    · exact hNUnitSmul r ⟨hr, k⟩ v
     · have p : 0 < r := by linarith
-      have := hSmulUnit r⁻¹ ⟨by positivity, inv_le_one_of_one_le₀ k⟩ (r • v)
+      have := hNUnitSmul r⁻¹ ⟨by positivity, inv_le_one_of_one_le₀ k⟩ (r • v)
       rw [inv_smul_smul₀ p.ne'] at this
       rw [this]; field_simp
   · rintro ⟨s, t⟩ a b
-    refine le_antisymm (by simpa using rowSchedule _ _ b a) ?_
+    refine le_antisymm (by simpa using hWCoordUpper _ _ b a) ?_
     have := (t0.mul_const (2 * t * L 0)).const_sub 1
     rw [zero_mul, sub_zero] at this
     refine le_of_tendsto this (scaleChain.mono fun r hr => ?_)
-    obtain ⟨k1_2, k2, -⟩ := eventually_low_gap_top (s, t) (1, 0) a ⟨zero_le_one, le_rfl⟩ r hr
+    obtain ⟨k1_2, k2, -⟩ := hWSegmentBound (s, t) (1, 0) a ⟨zero_le_one, le_rfl⟩ r hr
     rw [I.comm h, add_comm, k2]
     simp only [Prod.smul_mk, Prod.mk_add_mk, smul_eq_mul, mul_one, mul_zero, add_zero] at k1_2 ⊢
-    have e1 := hLipschitz s (s + r⁻¹) a.1 k1_2.1
+    have e1 := hQuadricRelation s (s + r⁻¹) a.1 k1_2.1
     rw [sub_add_cancel_left, abs_neg, abs_of_pos (inv_pos.2 hr.1)] at e1
     have : r⁻¹ - 2 * t * L 0 ≤ w (s, t) (s + r⁻¹, t) := by
-      linarith [hVertical s 0 t a.1 le_rfl a.2, hVertical _ 0 t k1_2.1 le_rfl a.2, I.degree_blockSum_ge h (s, 0) (s, t) (s + r⁻¹, 0),
+      linarith [hVerticalDist2 s 0 t a.1 le_rfl a.2, hVerticalDist2 _ 0 t k1_2.1 le_rfl a.2, I.degree_blockSum_ge h (s, 0) (s, t) (s + r⁻¹, 0),
         I.degree_blockSum_ge h (s, t) (s + r⁻¹, t) (s + r⁻¹, 0), I.comm h (s + r⁻¹, t) (s + r⁻¹, 0)]
     have := mul_le_mul_of_nonneg_left this hr.1.le
     rwa [mul_sub, mul_inv_cancel₀ hr.1.ne'] at this
   · rintro ⟨s, t⟩ a b
-    simpa using hVertical s (-1 + t) t a.1 b.2 (by linarith)
-  · refine (hNPos4 _ (1, 1) ⟨zero_le_one, zero_le_one⟩ ⟨by simp; linarith [ha.1], by simp⟩).trans ?_
+    simpa using hVerticalDist2 s (-1 + t) t a.1 b.2 (by linarith)
+  · refine (hNLeW _ (1, 1) ⟨zero_le_one, zero_le_one⟩ ⟨by simp; linarith [ha.1], by simp⟩).trans ?_
     simpa [add_comm] using top a ha
 end Place2.M

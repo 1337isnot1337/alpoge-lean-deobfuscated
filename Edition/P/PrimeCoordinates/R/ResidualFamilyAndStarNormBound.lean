@@ -26,7 +26,7 @@ def Place2 (v : CoordSpace p) : N.F := c.toDimensionPreservingMap.toFiltration3 
 variable {c b'}
 theorem action_residual (hb' : ∀ g, a'.toFiltration3 g b' = b') (g : finitaryGL p) {v : CoordSpace p} (hWitness : v ≠ 0) :
     a'.toFiltration3 g (Place2 Φ c b' v) = Place2 Φ c b' (g.1 v) := by
-  rw [Place2, action_box, hb', Place2, ← Φ.actionEq g v hWitness]
+  rw [Place2, action_box, hb', Place2, ← Φ.G_equivariant g v hWitness]
   exact congrArg (· ⊞₂ b') (c.toFiltration_equivariant g _).symm
 theorem gram_residual_projective_eq (hb' : ∀ g, a'.toFiltration3 g b' = b') {s t : OnePoint (ZMod p)} (h : s ≠ t) :
     pairing2 (Place2 Φ c b' (projectiveVector s)) (Place2 Φ c b' (projectiveVector t)) = pairing2 (Place2 Φ c b' (e p 0)) (Place2 Φ c b' (e p 1)) := by

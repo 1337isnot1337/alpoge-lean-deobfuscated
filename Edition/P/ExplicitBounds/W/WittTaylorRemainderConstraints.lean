@@ -18,7 +18,7 @@ open AuxiliaryTheory.CoordinateModels (LatticeExpression)
 open AuxiliaryTheory.CoordinateModels.WittPolynomials.WeightBounds (relax_weight_bound mem_weightAtMost_of_filtration translate_mem_weightAtLeast_of_filtration mem_weightAbove_of_atLeast
   indicatorWeight_univ indicatorWeight_nonneg)
 
-section Estimates6
+section PrimeParameters
 variable {p : ℕ} [Fact p.Prime] {σ : Type} {m : ℕ}
   {L : Type} [DecidableEq L] {dep : L → ℕ} {K : Type} [CommRing K] {γ : ℝ}
 
@@ -79,7 +79,7 @@ theorem eval_monomial_translated_weight_gt [Finite σ] (hn : ∀ l, dep l ≤ m 
   rw [scaled_slot_sum_eq_indexWeight, Int.cast_one, one_mul] at h'
   exact mem_weightAbove_of_atLeast hI h'
 
-end Estimates6
+end PrimeParameters
 
 private theorem mem_expressionSubmodule_fold {L V : Type} [DecidableEq L] {p : ℕ}
     [Fact p.Prime] {dep : L → ℕ} {N : ℝ} {y : V → L → ℤ} {q : truncatedSpace p dep (PrimeCoordinates.PrimeFieldClosure p) N}
@@ -210,7 +210,7 @@ theorem taylor_remainder_constraint : TaylorRemainderConstraint := by
   set term : WittMultiIndex (fun _ : ι => m + 1) → CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (defectDepth ι κ φ (m + 1) s) := fun J =>
     embedStage (κ := κ) (φ := φ) p i (D p (PrimeCoordinates.PrimeFieldClosure p) J C) *
       ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => m + 1) (stageDifference (κ := κ) (φ := φ) (n := m + 1) p i)
-        (monomial J 1) with hPointwise
+        (monomial J 1) with hValLe7
   set S := (wittAdditionPullback p (fun _ : ι => m + 1) (PrimeCoordinates.PrimeFieldClosure p) C).support
   have hEqSumTerms : embedBase (κ := κ) (φ := φ) (s := s) p (m + 1) C = ∑ J ∈ S, term J := by
     rw [← eval_baseVariables_eq_embedBase (κ := κ) (φ := φ) (m := m) (s := s) (p := p),
@@ -253,7 +253,7 @@ theorem taylor_remainder_constraint : TaylorRemainderConstraint := by
     have e : term J * A = ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => m + 1)
         (stageDifference (κ := κ) (φ := φ) (n := m + 1) p i) (monomial J 1) *
           (embedStage (κ := κ) (φ := φ) p i (D p (PrimeCoordinates.PrimeFieldClosure p) J C) * A) := by
-      simp only [hPointwise]
+      simp only [hValLe7]
       ring
     rw [e]
     exact mul_mem_vanishing_space (indicatorWeight_nonneg _) hI _

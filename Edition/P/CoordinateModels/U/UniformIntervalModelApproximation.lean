@@ -38,7 +38,7 @@ theorem exists_uniform_interval_model_bound (j : B → ℕ) (c : ℕ) {η : ℝ}
     EmbeddedRealization.scaled_embedding_nonempty C.𝕄 (Fintype.card (BoundedWittIndex p j s) : ℝ≥0)⁻¹ (inv_ne_zero (Nat.cast_ne_zero.2 (card_boundedIndex_pos j s).ne'))
   obtain ⟨a, ha⟩ := EmbeddedRealization.exists_compatible_lift C Z
   refine ⟨{ N := Z.N, a := a, lift := Z.lift, lift_inf := Z.lift_inf3, lift_top := Z.lift_top3
-            lengthLe S := ?_, dim_le_mul_growthRate S := ?_, graded_piece_le_lift := ha.graded_piece_le_lift bound, lift_graded_le := ha.lift_graded_le bound, move := ha.move }⟩
+            lowerBound5 S := ?_, upperBound5 S := ?_, graded_piece_le_lift := ha.graded_piece_le_lift bound, lift_graded_le := ha.lift_graded_le bound, move := ha.move }⟩
   ·
     let incl : BoundedWittIndex p j s → BoundedWittIndex p j fun β => s β + c * p ^ j β := fun I => ⟨I.1, fun β => (I.2 β).trans le_self_add⟩
     have inj : Function.Injective incl := fun _ _ e => Subtype.ext (Subtype.mk.inj e)

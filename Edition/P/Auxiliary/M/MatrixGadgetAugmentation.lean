@@ -23,7 +23,7 @@ open Classical in
   d p := (a p.1).d p.2
   wt p o := o.elim 0 ((a p.1).wt p.2)
   blank _ := none
-  wt_blank _ := rfl
+  weight_blank _ := rfl
 
 @[reducible] def matrixGadget (a : ι → Compatibility A) (v : Matrix ρ ι ℚ) : Condition (combinedLabels a) (ρ × A) where
   O := ι

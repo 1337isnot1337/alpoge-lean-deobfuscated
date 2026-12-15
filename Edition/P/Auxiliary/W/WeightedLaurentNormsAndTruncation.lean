@@ -115,9 +115,9 @@ lemma stage_sequence_length_le {c : ℕ} (hD : 0 < D) (h : norm2 D w ≤ 2 ^ c) 
   exact_mod_cast h2
 
 private lemma supportedIn_single {e : ExponentVector} (z : ℤ) (h : ∀ j ∈ e.support, lo ≤ j ∧ j < hi) :
-    VarsInRange lo hi (AddMonoidAlgebra.single e z) := fun e' heBound2 => by
-  rw [AddMonoidAlgebra.coeff_single] at heBound2
-  rwa [mem_singleton.1 (Finsupp.support_single_subset heBound2)]
+    VarsInRange lo hi (AddMonoidAlgebra.single e z) := fun e' hOneLeE4 => by
+  rw [AddMonoidAlgebra.coeff_single] at hOneLeE4
+  rwa [mem_singleton.1 (Finsupp.support_single_subset hOneLeE4)]
 lemma VarsInRange.mono (h : VarsInRange lo hi w) (h1 : lo' ≤ lo) (h2 : hi ≤ hi') : VarsInRange lo' hi' w :=
   fun e he j hj => ⟨h1.trans (h e he j hj).1, (h e he j hj).2.trans_le h2⟩
 lemma VarsInRange.topPath : VarsInRange lo hi 0 := fun e he => by simp at he
@@ -164,8 +164,8 @@ private lemma weightedEval_mul_of_invariant (hP : ∀ e, ∀ e' ∈ b.coeff.supp
   rw [weightedEval_eq_sum (w := a), ev, weightedEval_eq_sum (w := b), sum_mul_sum, weightedEval_sum]
   refine sum_congr rfl fun e _ => ?_
   rw [weightedEval_sum]
-  refine sum_congr rfl fun e' heBound2 => ?_
-  rw [AddMonoidAlgebra.single_mul_single, weightedEval_single, ite_eq_left trivial, if_congr (hP e e' heBound2) rfl rfl]
+  refine sum_congr rfl fun e' hOneLeE4 => ?_
+  rw [AddMonoidAlgebra.single_mul_single, weightedEval_single, ite_eq_left trivial, if_congr (hP e e' hOneLeE4) rfl rfl]
   split_ifs
   · rw [totalExp_add, neg_add, zpow_add₀ two_ne_zero, Int.cast_mul, mul_mul_mul_comm]
   · rw [zero_mul]
@@ -176,9 +176,9 @@ lemma ev_intCast (z : ℤ) : ev (z : LaurentPoly) = z := by
   simp [ev, intCast_eq_single, weightedEval_single, totalExp_zero]
 lemma weightedEval_mul_of_supported (hP : ∀ e h, P (e + Finsupp.single i h) ↔ P e) (hb : VarsInRange i (i + 1) b) :
     evalOn P (a * b) = evalOn P a * ev b := by
-  refine weightedEval_mul_of_invariant fun e e' heBound2 => ?_
+  refine weightedEval_mul_of_invariant fun e e' hOneLeE4 => ?_
   have hs : e'.support ⊆ {i} := fun j hj => by
-    have := hb e' heBound2 j hj
+    have := hb e' hOneLeE4 j hj
     exact mem_singleton.2 (by omega)
   rw [Finsupp.support_subset_singleton.1 hs]
   exact hP e _

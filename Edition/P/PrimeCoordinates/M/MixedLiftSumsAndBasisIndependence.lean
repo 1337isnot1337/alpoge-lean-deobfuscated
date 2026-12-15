@@ -81,7 +81,7 @@ theorem mixed_lift_mono (hc : c → c') : Le (point2 G c) (point2 G c') := by
     exact hG.prepend_digit_flat h
   by_cases h₂ : c'
   · rw [mixed_lift_of_false G h₁, mixed_lift_of_true G h₂]
-    exact hG.hLeSup
+    exact hG.up_le
   · rw [mixed_lift_of_false G h₁, mixed_lift_of_false G h₂]
     exact (hG.up_properties h j.le_succ).2.1
 theorem mixed_lift_le_partition : Le (point2 G c) (partitionValue W) := by
@@ -98,17 +98,17 @@ theorem mixed_lift_polar_and_fixed (hL : Uniform2 L) : InFixedPolar (point2 G c 
 theorem row_add_preserves_joint_and_sum {σ : Type} [Fintype σ] [DecidableEq σ] (s : Finset σ) {E : σ → SampleDomain → ZMod (p ^ (j + 1))}
     (hE : Uniform2 fun ω α => E α ω) {a b : σ} (hab : a ≠ b) (m : ZMod (p ^ (j + 1)))
     (e : point2 G (a ∈ s) (fun ω => E a ω + m * E b ω) ⊞₂ point2 G (b ∈ s) (E b) = point2 G (a ∈ s) (E a) ⊞₂ point2 G (b ∈ s) (E b))
-    {E' : σ → SampleDomain → ZMod (p ^ (j + 1))} (hEPrime : E' = Function.update E a fun ω => E a ω + m * E b ω) :
+    {E' : σ → SampleDomain → ZMod (p ^ (j + 1))} (hRenamed : E' = Function.update E a fun ω => E a ω + m * E b ω) :
     Uniform2 (fun ω α => E' α ω) ∧
       coneSum Finset.univ (fun α => point2 G (α ∈ s) (E' α)) = coneSum Finset.univ fun α => point2 G (α ∈ s) (E α) := by
   have u : Uniform2 fun ω α => E' α ω :=
-    hEPrime ▸ nondegenerate_update_of_injective hE a (fun v => v a + m * v b) fun v w off e => by simpa [off b hab.symm] using e
+    hRenamed ▸ nondegenerate_update_of_injective hE a (fun v => v a + m * v b) fun v w off e => by simpa [off b hab.symm] using e
   have flat : ∀ {E : σ → SampleDomain → ZMod (p ^ (j + 1))}, Uniform2 (fun ω α => E α ω) →
       HasCommonFlatCone Finset.univ fun α => point2 G (α ∈ s) (E α) := fun hE =>
     hasCommonFlatCone_of_indep (independent_of_joint_nondegenerate hE) fun α _ => mixed_lift_polar_and_fixed h hG ((nondegenerate_family_iff.1 hE).1 α)
   refine ⟨u, ?_⟩
   rw [(flat u).eq_box_pair_erase (Finset.mem_univ a) (Finset.mem_univ b) hab,
-    (flat hE).eq_box_pair_erase (Finset.mem_univ a) (Finset.mem_univ b) hab, hEPrime, Function.update_self,
+    (flat hE).eq_box_pair_erase (Finset.mem_univ a) (Finset.mem_univ b) hab, hRenamed, Function.update_self,
     Function.update_of_ne hab.symm, e]
   refine congrArg _ (finsetBoxSum_congr fun α hα => ?_)
   rw [Function.update_of_ne (Finset.ne_of_mem_erase (Finset.mem_of_mem_erase hα))]
@@ -173,7 +173,7 @@ end MixedLift
 open MixedLift
 
 variable [W.IsDense] {D : WeightedSupportSystem W} {η l : ℝ} (h : Orthogonal2 p η l) {G : LevelFunction W j} (hG : Good D η l j G)
-  {ExpansionTermIndex subspace : Submodule (ZMod p) (CoordSpace p)} {d : ℕ}
+  {ExpansionTermIndex auxSpace : Submodule (ZMod p) (CoordSpace p)} {d : ℕ}
 include h hG
 theorem submodule_value_eq_generator_sum {g : LinearGroup p j} {s} (ha : IsAdaptedBasis g s d ExpansionTermIndex) : subspaceLiftSum G ExpansionTermIndex d = mixedLiftSum G g s d := by
   have ex : ∃ equalityExponent : LinearGroup p j × Finset ℕ, IsAdaptedBasis equalityExponent.1 equalityExponent.2 d ExpansionTermIndex := ⟨(g, s), ha⟩

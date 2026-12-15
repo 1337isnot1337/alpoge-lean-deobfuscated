@@ -149,25 +149,25 @@ private theorem exists_controlledApprox_digitSum (hp : 3 ≤ p) (a : σ × Λ ×
       have d₁ : slotCompression p 0 (1 : ZMod (p ^ (m + 1))) = 1 := by simp [slotCompression, ZMod.val_one]
       funext ω
       simp [digitLinearCombination, ratio_scalar_descends, Matrix.one_apply, apply_ite (slotCompression p 0), d₀, d₁]
-    have weight3 : ∀ α i, isAdmissibleWeight p (∑ q : Λ × Fin (m + 1), if i ≤ (q.2 : ℕ) then a (α, q) • windowIndicator η q.1 else 0) :=
+    have hTailSum : ∀ α i, isAdmissibleWeight p (∑ q : Λ × Fin (m + 1), if i ≤ (q.2 : ℕ) then a (α, q) • windowIndicator η q.1 else 0) :=
       fun α i => admissible_sum fun q _ => by
         split_ifs
         exacts [(window_indicator_admissible _ _).smul _, zero_weight_admissible]
-    have := chart2 hE 1 isUnit_one _ weight3 (fun α => weightedGeneratorSum T (fun q => a (α, q)) (E α))
+    have := chart2 hE 1 isUnit_one _ hTailSum (fun α => weightedGeneratorSum T (fun q => a (α, q)) (E α))
       (fun α => by rw [one]; exact (weightedGeneratorSum_symmetric T h _).eqv.perm_apply_eq_of_fixes_torsion (exists_uniform_multiplier_of_lifts α))
       (fun α => by rw [one]; exact weightedGeneratorSum_controlled T (exists_uniform_multiplier_of_lifts α) h _) hp
     simp only [hSlotComp] at this
-    exact ⟨_, _, weight3, this⟩
+    exact ⟨_, _, hTailSum, this⟩
 
 theorem combination_hasGaussianMoments (hp : 3 ≤ p) (a : σ × Λ × Fin n → ℝ≥0) : HasGaussianMoments (trivial_of_quartic_vanish T E a) := by
-  obtain ⟨Ξ, γ, hγ, controlled_approx_of_same_point⟩ := exists_controlledApprox_digitSum T h hE hp a
+  obtain ⟨Ξ, γ, hγ, hXiSpec⟩ := exists_controlledApprox_digitSum T h hE hp a
   have digits := nondegenerate_digit_family hE
   obtain ⟨𝒦, flat, mem, -⟩ := D.flat (E := fun q : σ × Fin n => slotCompression p q.2 ∘ E q.1) digits
   have sub := D.gaussian_moments_and_box hp (E := fun q : σ × Fin n => slotCompression p q.2 ∘ E q.1) digits (fun q => γ q.1 q.2) fun q => hγ _ _
   rw [flat.finsetBoxSum_prod fun q => mem _ q (hγ _ _)] at sub
   rw [finsetBoxSum_congr (u := fun α => weighted_digit_sum_mem D n (γ α) (E α)) fun α _ =>
-    flat.finsetBoxSum_range fun i hi => mem _ (α, ⟨i, hi⟩) (hγ α i)] at controlled_approx_of_same_point
-  rwa [HasGaussianMoments, controlled_approx_of_same_point.extendedGroupLaw.1, controlled_approx_of_same_point.extendedGroupLaw.2.1]
+    flat.finsetBoxSum_range fun i hi => mem _ (α, ⟨i, hi⟩) (hγ α i)] at hXiSpec
+  rwa [HasGaussianMoments, hXiSpec.extendedGroupLaw.1, hXiSpec.extendedGroupLaw.2.1]
 
 end DigitCombination
 end AuxiliaryTheory.PrimeCoordinates

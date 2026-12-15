@@ -21,7 +21,7 @@ namespace LocalModels
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K}
 
 section EvaluationDefects
-variable {g : Matrix (Fin 2) (Fin 2) K} (hg : g.det ≠ 0) (𝔟 other2 : SaturatedFamily M) (c c' : SaturatedFiltration M)
+variable {g : Matrix (Fin 2) (Fin 2) K} (hg : g.det ≠ 0) (𝔟 otherFamily2 : SaturatedFamily M) (c c' : SaturatedFiltration M)
 include hg
 variable [Infinite K]
 omit hg in
@@ -53,7 +53,7 @@ theorem SaturatedFiltration.exists_limit_gram_generic_fiber (z : M.F) :
 theorem SaturatedFiltration.local_pairing_add_limit_le (z z' : M.F) {r : ℝ}
     (hr : Tendsto (fun s : OnePoint K => pairing2 z' (c.eval2 (point2 s))) cofinite (𝓝 r)) :
     c.localPairing g z + r ≤ c.localPairing g (z ⊞₂ z') := by
-  refine le_sub_iff_add_le'.1 (SecantLimit.le_of_normalized_limits (SecantLimit.tendsto_mul_div r) (c.tendsto_jetGramDiff_div hg z _) fun q => ?_)
+  refine le_sub_iff_add_le'.1 (Scaling.le_of_normalized_limits (Scaling.tendsto_mul_div r) (c.tendsto_jetGramDiff_div hg z _) fun q => ?_)
   have := inner_box_left_of_compatible (c.jets g hg q) (shiftedJetFiltration z q) (coordinateFiltration fun _ => z')
   rw [SaturatedFiltration.jetGramDiff, shiftedJetFiltration_box, inner_comm, inner_comm (shiftedJetFiltration z q)]
   linarith [c.mul_limit_le_gram_jets hg hr q]
@@ -70,16 +70,16 @@ theorem SaturatedFiltration.local_pairing_le_fiber_gram (z : M.F) : c.localPairi
   exact c.stepIntegral_mono ((const _).trans bot) bot (const _) fun a => (c.step a).local_pairing_le_fiber_gram hg z
 theorem SaturatedFiltration.local_pairing_mixed_diff_le (z z' : M.F) :
     (c.localPairing g z - c.localPairing g z') - (c'.localPairing g z - c'.localPairing g z') ≤ dist z z' * c.genericDist c' := by
-  refine SecantLimit.le_of_normalized_limits (u := fun q => c.jetGramDiff hg z' z q - c'.jetGramDiff hg z' z q) ?_ (SecantLimit.tendsto_mul_div _) fun q => ?_
+  refine Scaling.le_of_normalized_limits (u := fun q => c.jetGramDiff hg z' z q - c'.jetGramDiff hg z' z q) ?_ (Scaling.tendsto_mul_div _) fun q => ?_
   · simpa only [sub_div] using (c.tendsto_jetGramDiff_div hg z' z).sub (c'.tendsto_jetGramDiff_div hg z' z)
   have := (inner_four_point_le (shiftedJetFiltration z q) (shiftedJetFiltration z' q) _ _).trans
     (mul_le_mul_of_nonneg_left (SaturatedFiltration.jet_dist_le_sqrt_mul_generic_dist hg c c' q) dist_nonneg)
-  rw [dist_shiftedJetFiltration, SecantLimit.sqrt_mul_mul_sqrt_mul] at this
+  rw [dist_shiftedJetFiltration, Scaling.sqrt_mul_mul_sqrt_mul] at this
   rw [SaturatedFiltration.jetGramDiff, SaturatedFiltration.jetGramDiff]
   linarith
 theorem SaturatedFiltration.local_pairing_sub_le_dist_mul_norm (z z' : M.F) : c.localPairing g z - c.localPairing g z' ≤ dist z z' * √(c.genericInner c) := by
-  refine SecantLimit.le_of_normalized_limits (c.tendsto_jetGramDiff_div hg z' z) (SecantLimit.tendsto_mul_div _) fun q => ?_
-  rw [SaturatedFiltration.jetGramDiff, inner_comm, inner_comm (shiftedJetFiltration z' q), ← SecantLimit.sqrt_mul_mul_sqrt_mul, ← dist_shiftedJetFiltration, ← c.jet_norm_eq_sqrt_mul hg, mul_comm]
+  refine Scaling.le_of_normalized_limits (c.tendsto_jetGramDiff_div hg z' z) (Scaling.tendsto_mul_div _) fun q => ?_
+  rw [SaturatedFiltration.jetGramDiff, inner_comm, inner_comm (shiftedJetFiltration z' q), ← Scaling.sqrt_mul_mul_sqrt_mul, ← dist_shiftedJetFiltration, ← c.jet_norm_eq_sqrt_mul hg, mul_comm]
   exact inner_sub_le_norm_mul_dist _ _ _
 set_option linter.unusedSectionVars false in
 theorem SaturatedFiltration.local_pairing_concave : isGeodesicConcave (c.localPairing g) := fun z z' t ht => by
@@ -95,28 +95,28 @@ theorem SaturatedFiltration.local_pairing_diff_lower_bound (z z' : M.F) :
     (c'.tendsto_jetGramDiff_div hg z z') ?_
   filter_upwards [eventually_gt_atTop 0] with q hq
   have pos : (0 : ℝ) < q := by exact_mod_cast hq
-  have upperRay := SecantLimit.gram_sub_sqrt_mul_norm_le_gram_sub (shiftedJetFiltration z q) (shiftedJetFiltration z' q) (c.jets g hg q) (c'.jets g hg q)
+  have hJetsRel := Scaling.gram_sub_sqrt_mul_norm_le_gram_sub (shiftedJetFiltration z q) (shiftedJetFiltration z' q) (c.jets g hg q) (c'.jets g hg q)
   have root : dist (shiftedJetFiltration z q) (shiftedJetFiltration z' q) ^ 2 + norm2 (c.jets g hg q) ^ 2 - 2 * c.jetGramDiff hg z z' q =
       q * (dist z z' ^ 2 + c.genericInner c - 2 * (c.jetGramDiff hg z z' q / q)) := by
     rw [dist_shiftedJetFiltration_sq, c.jet_norm_sq_eq_mul_generic_self hg]
     field_simp
-  rw [← SaturatedFiltration.jetGramDiff, ← SaturatedFiltration.jetGramDiff, root, Real.sqrt_mul pos.le, c'.jet_norm_eq_sqrt_mul hg, SecantLimit.sqrt_mul_mul_sqrt_mul] at upperRay
+  rw [← SaturatedFiltration.jetGramDiff, ← SaturatedFiltration.jetGramDiff, root, Real.sqrt_mul pos.le, c'.jet_norm_eq_sqrt_mul hg, Scaling.sqrt_mul_mul_sqrt_mul] at hJetsRel
   rw [le_div_iff₀' pos]
   linarith [SaturatedFiltration.mul_generic_inner_le_jet_gram hg c c' q]
 set_option linter.unusedSectionVars false in
 set_option linter.unusedVariables false in
-theorem SaturatedFamily.extension_sub_le (h : 𝔟.HasFiniteDegree) (h' : other2.HasFiniteDegree) (z : M.F) :
-    𝔟.localPairing g z - other2.localPairing g z ≤ norm2 z * √(𝔟.growthRate + other2.growthRate - 2 * (𝔟.inf2 other2).growthRate) := by
-  refine SecantLimit.le_of_normalized_limits (u := fun q => 𝔟.jetPairing g z q - other2.jetPairing g z q) ?_ (SecantLimit.tendsto_mul_div _) fun q => ?_
-  · simpa only [sub_div] using (𝔟.tendsto_jetPairing_div hg z).sub (other2.tendsto_jetPairing_div hg z)
-  have controlled_approx_of_same_point : dist (Filtration2.indicator2 (𝔟.jets g q)) (Filtration2.indicator2 (other2.jets g q)) ≤ √q * √(𝔟.growthRate + other2.growthRate - 2 * (𝔟.inf2 other2).growthRate) := by
+theorem SaturatedFamily.extension_sub_le (h : 𝔟.HasFiniteDegree) (h' : otherFamily2.HasFiniteDegree) (z : M.F) :
+    𝔟.localPairing g z - otherFamily2.localPairing g z ≤ norm2 z * √(𝔟.growthRate + otherFamily2.growthRate - 2 * (𝔟.inf2 otherFamily2).growthRate) := by
+  refine Scaling.le_of_normalized_limits (u := fun q => 𝔟.jetPairing g z q - otherFamily2.jetPairing g z q) ?_ (Scaling.tendsto_mul_div _) fun q => ?_
+  · simpa only [sub_div] using (𝔟.tendsto_jetPairing_div hg z).sub (otherFamily2.tendsto_jetPairing_div hg z)
+  have hDistJetsLe : dist (Filtration2.indicator2 (𝔟.jets g q)) (Filtration2.indicator2 (otherFamily2.jets g q)) ≤ √q * √(𝔟.growthRate + otherFamily2.growthRate - 2 * (𝔟.inf2 otherFamily2).growthRate) := by
     rw [← Real.sqrt_mul q.cast_nonneg]
     refine Real.le_sqrt_of_sq_le ?_
     rw [dist_sq_eq_norm_sq_sub_inner, Filtration2.norm_indicator_sq, Filtration2.norm_indicator_sq, Filtration2.inner_indicator_indicator, (jet_rankScalingMap hg q).val_eq,
       (jet_rankScalingMap hg q).val_eq]
-    linarith [(jet_rankScalingMap hg q).scaled_inter_rank_le_val_inf 𝔟 other2]
-  have := (inner_four_point_le (shiftedJetFiltration z q) (shiftedJetFiltration 0 q) _ _).trans (mul_le_mul_of_nonneg_left controlled_approx_of_same_point dist_nonneg)
-  rw [dist_shiftedJetFiltration, SecantLimit.sqrt_mul_mul_sqrt_mul] at this
+    linarith [(jet_rankScalingMap hg q).scaled_inter_rank_le_val_inf 𝔟 otherFamily2]
+  have := (inner_four_point_le (shiftedJetFiltration z q) (shiftedJetFiltration 0 q) _ _).trans (mul_le_mul_of_nonneg_left hDistJetsLe dist_nonneg)
+  rw [dist_shiftedJetFiltration, Scaling.sqrt_mul_mul_sqrt_mul] at this
   rw [SaturatedFamily.jetPairing, SaturatedFamily.jetPairing, norm2]
   linarith
 theorem truncated_local_pairing_bounds (c : SaturatedFiltration M) (z : M.F) (R : ℕ) (hz : IsIntegerStep z R) :

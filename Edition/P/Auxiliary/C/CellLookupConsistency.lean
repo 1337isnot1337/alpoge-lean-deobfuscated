@@ -20,7 +20,7 @@ set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
 noncomputable section
 
-def LayeredLayout.evaluate (𝓛 : LayeredLayout) (w : BinaryVector 𝓛.T × (𝓛.Cell2 ⊕ Fin 𝓛.auxWidth) → LatticeExpression (𝓛.l + 1))
+def LayeredLayout.evaluate (𝓛 : LayeredLayout) (w : BinaryVector 𝓛.T × (𝓛.Cell2 ⊕ Fin 𝓛.layoutScale) → LatticeExpression (𝓛.l + 1))
     (y : BinaryVector 𝓛.T × Fin 𝓛.firstRadius → LatticeExpression (𝓛.l + 1)) (n : 𝓛.IsPlaneNorm) : LatticeExpression (𝓛.l + 1) :=
   n.2.elim (fun q => w (n.1, .inl q)) (Sum.elim (fun r => y (n.1, r.1)) fun a => w (n.1, .inr a))
 
@@ -28,15 +28,15 @@ lemma cond_decide_eq_one (s : F) {α : Type} (f : F → α) : cond (decide (s = 
   rcases (by decide : ∀ s : F, s = 0 ∨ s = 1) s with rfl | rfl <;> simp
 
 namespace Wiring
-variable {𝓛 : LayeredLayout} (p : Wiring 𝓛) (w : BinaryVector 𝓛.T × (𝓛.Cell2 ⊕ Fin 𝓛.auxWidth) → LatticeExpression (𝓛.l + 1))
+variable {𝓛 : LayeredLayout} (p : Wiring 𝓛) (w : BinaryVector 𝓛.T × (𝓛.Cell2 ⊕ Fin 𝓛.layoutScale) → LatticeExpression (𝓛.l + 1))
   (y : BinaryVector 𝓛.T × Fin 𝓛.firstRadius → LatticeExpression (𝓛.l + 1))
 
-def cellLabel (j : BinaryVector (𝓛.l + 1)) : BinaryVector 𝓛.T × (𝓛.Cell2 ⊕ Fin 𝓛.inWidth) → F :=
+def cellLabel (j : BinaryVector (𝓛.l + 1)) : BinaryVector 𝓛.T × (𝓛.Cell2 ⊕ Fin 𝓛.baseScale2) → F :=
   maskedPushforward (fun _ => 1) (𝓛.ψ p.change_support_weight_bound) fun o => w (o.1, .inl o.2) j
 def slice2 (s : F) : 𝓛.CellAssignment := fun g k => p.cellLabel w (Fin.cons s k.2) (g, .inl k.1)
 def auxAssignment (g : BinaryVector 𝓛.T) (k : 𝓛.AuxIndex × BinaryVector (𝓛.l + 1)) : F :=
   k.1.elim (fun r => p.cellLabel w k.2 (g, .inr r)) (Sum.elim (fun r => y (g, r) k.2) fun a => w (g, .inr a) k.2)
-def joinShiftedUnit (j : 𝓛.GateIndex) : 𝓛.GateInput → F := Sum.elim (p.gateValues j) fun s => (p.src j s.1).elim 0 (𝓛.evaluate w y) s.2
+def joinShiftedUnit (j : 𝓛.GateIndex) : 𝓛.GateInput → F := Sum.elim (p.gateCoeffs j) fun s => (p.src j s.1).elim 0 (𝓛.evaluate w y) s.2
 
 variable {p w y} {c : Fin (𝓛.H + 1)} {γ : 𝓛.ControlAssignment}
 
@@ -88,26 +88,26 @@ lemma aux_space_eval (hp : p.withinBounds) (hψ : p.IsInjectiveLayerRouting) (h�
     (Φ : (BinaryVector 𝓛.T → 𝓛.BlockIndex × 𝓛.GateInput → F) → LaurentPoly) :
     𝓛.leadingCoefficientSpace Φ (p.layerInput c (γ, (𝓛.splitCellAssignment c (p.slice2 w 0)).1, (𝓛.splitCellAssignment c (p.slice2 w 1)).1)) =
       Φ fun g k => p.joinShiftedUnit w y (g, c, k.1) k.2 := by
-  let coeffMatrix2 : BinaryVector 𝓛.T → (𝓛.BlockIndex × 𝓛.BoxRow) × BinaryVector (𝓛.l + 1) → F :=
+  let slice : BinaryVector 𝓛.T → (𝓛.BlockIndex × 𝓛.BoxRow) × BinaryVector (𝓛.l + 1) → F :=
     fun g k => (p.src (g, c, k.1.1) k.1.2).elim 0 (𝓛.evaluate w y) k.2
-  have hsAux7 : ∀ sl : BinaryVector 𝓛.T → (𝓛.BlockIndex × 𝓛.BoxRow) × BinaryVector (𝓛.l + 1) → F,
+  have hSliceAux : ∀ sl : BinaryVector 𝓛.T → (𝓛.BlockIndex × 𝓛.BoxRow) × BinaryVector (𝓛.l + 1) → F,
       ((∀ g s j, p.layerGateVars c g (.inr (.inl s, .inl true)) = 0 → sl g (s, j) = 0) ∧
-        ∀ g s n, p.src (g, c, s.1) s.2 = some n → (fun j => sl g (s, j)) = 𝓛.evaluate w y n) ↔ sl = coeffMatrix2 := fun sl => by
+        ∀ g s n, p.src (g, c, s.1) s.2 = some n → (fun j => sl g (s, j)) = 𝓛.evaluate w y n) ↔ sl = slice := fun sl => by
     constructor
     · rintro ⟨h0, h1⟩
       funext g ⟨s, j⟩
-      rcases hs : p.src (g, c, s.1) s.2 with _ | n <;> simp only [coeffMatrix2, hs]
+      rcases hs : p.src (g, c, s.1) s.2 with _ | n <;> simp only [slice, hs]
       · exact h0 g s j (by simp [layerGateVars, occurrence_source, hs])
       · exact congrFun (h1 g s n hs) j
     · rintro rfl
-      refine ⟨fun g s j h => ?_, fun g s n hs => by simp only [coeffMatrix2, hs]; rfl⟩
+      refine ⟨fun g s j h => ?_, fun g s n hs => by simp only [slice, hs]; rfl⟩
       rcases hs : p.src (g, c, s.1) s.2 with _ | n
-      · simp only [coeffMatrix2, hs]; rfl
+      · simp only [slice, hs]; rfl
       · simp [layerGateVars, occurrence_source, hs] at h
   unfold LayeredLayout.leadingCoefficientSpace
-  refine (sum_congr rfl fun sl _ => ?_).trans (sum_indicator_eq_mul_right coeffMatrix2 fun sl => Φ fun g k =>
-    k.2.elim (p.gateValues (g, c, k.1)) fun s => sl g ((k.1, s.1), s.2))
-  rw [consistency_indicator_eq hp hψ hγ sl rfl, ← mul_assoc, indicator_mul, ← bool_indicator_congr (hsAux7 sl)]
+  refine (sum_congr rfl fun sl _ => ?_).trans (sum_indicator_eq_mul_right slice fun sl => Φ fun g k =>
+    k.2.elim (p.gateCoeffs (g, c, k.1)) fun s => sl g ((k.1, s.1), s.2))
+  rw [consistency_indicator_eq hp hψ hγ sl rfl, ← mul_assoc, indicator_mul, ← bool_indicator_congr (hSliceAux sl)]
   rfl
 end Wiring
 

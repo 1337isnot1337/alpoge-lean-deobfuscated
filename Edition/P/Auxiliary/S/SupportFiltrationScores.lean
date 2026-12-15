@@ -113,15 +113,15 @@ theorem familyScore_generatedFamily_eq_inner (e : ℕ) {p : K × K} (hp : p ≠ 
   rw [D.inner_generatedFamily_eq e hp, growthRate_generatedFamily]
   push_cast
   linarith
-theorem familyScore_add_le_join_inf {𝔟 other2 : SaturatedFamily M} (h : 𝔟.HasFiniteDegree) (h' : other2.HasFiniteDegree) :
-    D.familyScore 𝔟 + D.familyScore other2 ≤ D.familyScore (𝔟.join2 other2) + D.familyScore (𝔟.inf2 other2) := by
+theorem familyScore_add_le_join_inf {𝔟 otherFamily2 : SaturatedFamily M} (h : 𝔟.HasFiniteDegree) (h' : otherFamily2.HasFiniteDegree) :
+    D.familyScore 𝔟 + D.familyScore otherFamily2 ≤ D.familyScore (𝔟.join2 otherFamily2) + D.familyScore (𝔟.inf2 otherFamily2) := by
   refine le_of_tendsto_of_tendsto' ((D.tendsto_familyScore h).add (D.tendsto_familyScore h'))
     ((D.tendsto_familyScore (h.join2 h')).add (D.tendsto_familyScore (h.inf2 h'))) fun e => ?_
-  have hDimSupInf := FiniteRankModel.dim_sup_add_dim_inf (M := M) (𝔟.b e ⊓ D.product_le_sections e) (other2.b e ⊓ D.product_le_sections e)
-  have join : FiniteRankModel.size2 (M := M) (𝔟.b e ⊓ D.product_le_sections e ⊔ other2.b e ⊓ D.product_le_sections e) ≤
-      FiniteRankModel.size2 (M := M) ((𝔟.join2 other2).b e ⊓ D.product_le_sections e) := FiniteRankModel.dim_strictMono.monotone
+  have hDimSupInf := FiniteRankModel.dim_sup_add_dim_inf (M := M) (𝔟.b e ⊓ D.product_le_sections e) (otherFamily2.b e ⊓ D.product_le_sections e)
+  have join : FiniteRankModel.size2 (M := M) (𝔟.b e ⊓ D.product_le_sections e ⊔ otherFamily2.b e ⊓ D.product_le_sections e) ≤
+      FiniteRankModel.size2 (M := M) ((𝔟.join2 otherFamily2).b e ⊓ D.product_le_sections e) := FiniteRankModel.dim_strictMono.monotone
     (sup_le (inf_le_inf_right _ (SaturatedFamily.le_join_left2 e)) (inf_le_inf_right _ (SaturatedFamily.le_join_right e)))
-  have meet : 𝔟.b e ⊓ D.product_le_sections e ⊓ (other2.b e ⊓ D.product_le_sections e) = (𝔟.inf2 other2).b e ⊓ D.product_le_sections e := (inf_inf_distrib_right ..).symm
+  have meet : 𝔟.b e ⊓ D.product_le_sections e ⊓ (otherFamily2.b e ⊓ D.product_le_sections e) = (𝔟.inf2 otherFamily2).b e ⊓ D.product_le_sections e := (inf_inf_distrib_right ..).symm
   rw [meet] at hDimSupInf
   linear_combination join - hDimSupInf + (e - D.degree2) * SaturatedFamily.growthRate_join_add_inf h h'
 theorem familyScore_le_pushforward {N : FiniteRankModel.{0} K} (d : FiniteRankModel.DimensionPreservingMap M N) (D' : Data2 N k) (hg : D'.g = D.g) (hR : D'.R = D.R)

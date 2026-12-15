@@ -39,9 +39,9 @@ theorem exists_nondegenerate_family (p : ℕ) [Fact p.Prime] (σ : Type) [Fintyp
     ∃ E : σ → SampleDomain → ZMod p, Uniform2 fun ω α => E α ω :=
   ⟨_, nondegenerate_coord_family (Fact.out : p.Prime).two_le ((Fintype.equivFin σ).toEmbedding.trans Fin.valEmbedding)⟩
 
-theorem Uniform2.exists_renaming_of_fiberCount_eq {E' : σ → SampleDomain → Γ} (hE : Uniform2 fun ω α => E α ω) (hEPrime : Uniform2 fun ω α => E' α ω) :
+theorem Uniform2.exists_renaming_of_fiberCount_eq {E' : σ → SampleDomain → Γ} (hE : Uniform2 fun ω α => E α ω) (hRenamed : Uniform2 fun ω α => E' α ω) :
     ∃ g : RenamingGroup, ∀ α, PrimeCoordinates.rename2 g (E α) = E' α :=
-  (conj' hE.1 hEPrime.1 fun c => (hE.2 c).trans (hEPrime.2 c).symm).imp fun _ hg α =>
+  (conj' hE.1 hRenamed.1 fun c => (hE.2 c).trans (hRenamed.2 c).symm).imp fun _ hg α =>
     funext fun ω => congrFun (congrFun hg ω) α
 end Uniform2
 
@@ -53,7 +53,7 @@ theorem rep_finset_box_sum {L : Type} [CompleteValuedLattice L] {Ω : Type} [Mea
   | nil => exact Φ.topPath
   | cons a l ih => exact Φ.add (h a) ih
 
-section Estimates
+section DimensionPreservingMaps
 variable {K : Type} [Field K] {M N : FiniteRankModel.{0} K} (φ : M.toSubmoduleModel.Hom N.toSubmoduleModel)
   (hφ : ∀ S : M.Sub Unit, FiniteRankModel.size2 (M := N) (φ.app Unit S) = FiniteRankModel.size2 S)
 
@@ -74,7 +74,7 @@ theorem map_compatible_opposite_pairs {J : Type} {x x' : J → M.F} (h : Filtrat
     Filtration2.CompatibleOppositePairs (fun j => FiniteRankModel.mapFiltration φ hφ (x j)) fun j => FiniteRankModel.mapFiltration φ hφ (x' j) :=
   ⟨fun j => (FiniteRankModel.isOpposite_mapFiltration_iff φ hφ).2 (h.of_equiv2 j), fun i j =>
     ⟨FiniteRankModel.mapFiltration_cancelsOnSteps_iff φ hφ (h.of_equiv2 i) (h.eval_pairing_cancels i j).1, FiniteRankModel.mapFiltration_cancelsOnSteps_iff φ hφ (h.of_equiv2 i) (h.eval_pairing_cancels i j).2⟩⟩
-end Estimates
+end DimensionPreservingMaps
 
 section Model
 variable {K : Type} [Field K] {W : EquivariantModel K} {Γ Δ : Type}
@@ -162,8 +162,8 @@ theorem gram_weighted_support_eq_zero (hγ : isAdmissibleWeight p γ) (hE : Unif
 theorem exists_flat_coordinate_representation (hE : Uniform2 fun ω α => E α ω) {J : Type} [Fintype J] (a : J → σ) (γ : J → ℝ → ℝ≥0)
     (hγ : ∀ j, isAdmissibleWeight p (γ j)) : ∃ (ν : Measure (J → ℝ)) (_ : IsFiniteMeasure ν) (Φ : Filtration2.Flat (W.M.Sub Unit) ν),
       ∀ j, Φ.Rep (fun ω => ω j) (D.fibre_interp_indicator_eq_box_add (γ j) (E (a j))) := by
-  obtain ⟨E', hEPrime⟩ := exists_nondegenerate_family p (Σ _ : σ, Fin 1)
-  obtain ⟨M₀, φ, ψ, hφ, hψ, x, x', comm, hx⟩ := D.power2 (fun _ => 1) (fun _ => one_pos) hE hEPrime
+  obtain ⟨E', hRenamed⟩ := exists_nondegenerate_family p (Σ _ : σ, Fin 1)
+  obtain ⟨M₀, φ, ψ, hφ, hψ, x, x', comm, hx⟩ := D.power2 (fun _ => 1) (fun _ => one_pos) hE hRenamed
   have all := map_compatible_opposite_pairs φ hφ comm
   have sub : Filtration2.CompatibleOppositePairs (fun j => FiniteRankModel.mapFiltration φ hφ (x (a j, ⟨γ j, hγ j⟩)))
       fun j => FiniteRankModel.mapFiltration φ hφ (x' (a j, ⟨γ j, hγ j⟩)) := ⟨fun _ => all.of_equiv2 _, fun _ _ => all.eval_pairing_cancels _ _⟩
@@ -173,30 +173,30 @@ theorem exists_flat_coordinate_representation (hE : Uniform2 fun ω α => E α �
 variable {Ω : Type} [MeasurableSpace Ω] {ν : Measure Ω} [IsFiniteMeasure ν] {Φ : Filtration2.Flat (W.M.Sub Unit) ν}
 
 theorem integral_weighted_rep_mul_eq_zero (hγ : isAdmissibleWeight p γ) (he : Uniform2 e) {Δ : Type} {Z : SampleDomain → Δ} (hDataZ : Loc Z) {y z : W.M.F}
-    (compatibility_of_successive_data : Invariant2 Z y) (hFixedPair : Invariant2 Z z) (hySpec : pairing2 (D.fibre_interp_indicator_eq_box_add γ e) y = 0) (coreSides : pairing2 (D.fibre_interp_indicator_eq_box_add γ e) z = 0) {f g h : Ω → ℝ}
-    (hRep4 : Φ.Rep f (D.fibre_interp_indicator_eq_box_add γ e)) (ry : Φ.Rep g y) (hControl5 : Φ.Rep h z) {F : ℝ × ℝ → ℝ} (hF : Measurable F)
+    (compatibility_of_successive_data : Invariant2 Z y) (hFixedPair : Invariant2 Z z) (hGramYZero : pairing2 (D.fibre_interp_indicator_eq_box_add γ e) y = 0) (hGramZZero : pairing2 (D.fibre_interp_indicator_eq_box_add γ e) z = 0) {f g h : Ω → ℝ}
+    (hRepWeightedSupport : Φ.Rep f (D.fibre_interp_indicator_eq_box_add γ e)) (ry : Φ.Rep g y) (hRepZ : Φ.Rep h z) {F : ℝ × ℝ → ℝ} (hF : Measurable F)
     (int : Integrable (fun ω => f ω * F (g ω, h ω)) ν) : ∫ ω, f ω * F (g ω, h ω) ∂ν = 0 := by
   have pos : ∀ u : W.M.F, Invariant2 Z u → 0 ≤ pairing2 u (D.fibre_interp_indicator_eq_box_add γ e) := fun u hu =>
     (gram_nonneg_of_le_self (D.symmetric2 hγ) (D.le hγ hγ fun _ _ => le_rfl) he (hu.fixed_by_finite_coord_stabilizer hDataZ)).trans_eq (inner_comm _ _)
   have steps : ∀ u : W.M.F, Invariant2 Z u → pairing2 (D.fibre_interp_indicator_eq_box_add γ e) u = 0 → ∀ a, pairing2 (Filtration2.indicator2 (u.step a)) (D.fibre_interp_indicator_eq_box_add γ e) = 0 :=
     fun u hu h0 => Filtration2.gram_step_eq_zero_of_gram_eq_zero ((D.symmetric2 hγ).outputNode e he).mean2
       (fun a => by simpa using pos _ (hu.fixed_step_inf_sup_indicators hu a a).1) ((inner_comm _ _).trans h0)
-  exact Filtration2.Flat.integral_weighted_rep_mul_eq_zero hRep4 ry hControl5 (fun a b => pos _ (compatibility_of_successive_data.fixed_step_inf_sup_indicators hFixedPair a b).1)
-    (fun a b => pos _ (compatibility_of_successive_data.fixed_step_inf_sup_indicators hFixedPair a b).2) (steps y compatibility_of_successive_data hySpec) (steps z hFixedPair coreSides) hF int
+  exact Filtration2.Flat.integral_weighted_rep_mul_eq_zero hRepWeightedSupport ry hRepZ (fun a b => pos _ (compatibility_of_successive_data.fixed_step_inf_sup_indicators hFixedPair a b).1)
+    (fun a b => pos _ (compatibility_of_successive_data.fixed_step_inf_sup_indicators hFixedPair a b).2) (steps y compatibility_of_successive_data hGramYZero) (steps z hFixedPair hGramZZero) hF int
 
 theorem tail_second_moment_weighted_box (hγ : isAdmissibleWeight p γ) (he : Uniform2 e) {Δ : Type} {Z : SampleDomain → Δ} (hDataZ : Loc Z) {y z : W.M.F}
-    (compatibility_of_successive_data : Invariant2 Z y) (hFixedPair : Invariant2 Z z) (hySpec : pairing2 (D.fibre_interp_indicator_eq_box_add γ e) y = 0) (coreSides : pairing2 (D.fibre_interp_indicator_eq_box_add γ e) z = 0) {f g h : Ω → ℝ}
-    (hRep4 : Φ.Rep f (D.fibre_interp_indicator_eq_box_add γ e)) (ry : Φ.Rep g y) (hControl5 : Φ.Rep h z) (a : ℝ) :
+    (compatibility_of_successive_data : Invariant2 Z y) (hFixedPair : Invariant2 Z z) (hGramYZero : pairing2 (D.fibre_interp_indicator_eq_box_add γ e) y = 0) (hGramZZero : pairing2 (D.fibre_interp_indicator_eq_box_add γ e) z = 0) {f g h : Ω → ℝ}
+    (hRepWeightedSupport : Φ.Rep f (D.fibre_interp_indicator_eq_box_add γ e)) (ry : Φ.Rep g y) (hRepZ : Φ.Rep h z) (a : ℝ) :
     Filtration2.tailSecondMoment (D.fibre_interp_indicator_eq_box_add γ e ⊞₂ y) z a = Filtration2.tailSecondMoment (D.fibre_interp_indicator_eq_box_add γ e) z a + Filtration2.tailSecondMoment y z a := by
-  have hA : MeasurableSet (h ⁻¹' Set.Ici a) := Φ.measurable_coe_real hControl5 measurableSet_Ici
+  have hA : MeasurableSet (h ⁻¹' Set.Ici a) := Φ.measurable_coe_real hRepZ measurableSet_Ici
   have cut : ∀ ω, f ω * (Set.univ ×ˢ Set.Ici a).indicator Prod.fst (g ω, h ω) =
       (h ⁻¹' Set.Ici a).indicator (fun ω => f ω * g ω) ω := fun ω => by
     by_cases hω : a ≤ h ω <;> simp [hω]
-  have := D.integral_weighted_rep_mul_eq_zero hγ he hDataZ compatibility_of_successive_data hFixedPair hySpec coreSides hRep4 ry hControl5
+  have := D.integral_weighted_rep_mul_eq_zero hγ he hDataZ compatibility_of_successive_data hFixedPair hGramYZero hGramZZero hRepWeightedSupport ry hRepZ
     (measurable_fst.indicator (MeasurableSet.univ.prod measurableSet_Ici (t := Set.Ici a)))
-    (by simp only [cut]; exact ((Φ.memLp hRep4).integrable_mul (Φ.memLp ry)).indicator hA)
+    (by simp only [cut]; exact ((Φ.memLp hRepWeightedSupport).integrable_mul (Φ.memLp ry)).indicator hA)
   simp only [cut] at this
-  exact Filtration2.Flat.tail_second_moment_weighted_box hRep4 ry hControl5 a ((integral_indicator hA).symm.trans this)
+  exact Filtration2.Flat.tail_second_moment_weighted_box hRepWeightedSupport ry hRepZ a ((integral_indicator hA).symm.trans this)
 
 theorem integrable_weighted_support_abs_pow (hγ : isAdmissibleWeight p γ) (he : Uniform2 e) (n : ℕ) :
     Integrable (fun t => |t| ^ n) (D.fibre_interp_indicator_eq_box_add γ e).extendedGroupLaw := by
@@ -220,8 +220,8 @@ theorem integrable_weighted_support_abs_pow (hγ : isAdmissibleWeight p γ) (he 
     simpa using gram_nonneg_of_le_self (D.symmetric2 hc) (D.le hc hc fun _ _ => le_rfl) he ((fix.fixed_step_inf_sup_indicators fix a a).1.fixed_by_finite_coord_stabilizer he.1)
 
 omit [IsFiniteMeasure ν] in
-theorem weighted_support_rep_has_all_moments (hγ : isAdmissibleWeight p γ) (he : Uniform2 e) {f : Ω → ℝ} (hRep4 : Φ.Rep f (D.fibre_interp_indicator_eq_box_add γ e)) : HasAllMoments ν f :=
-  ⟨Φ.measurable_coe_real hRep4, fun n => (Filtration2.Flat.integrable_law_iff hRep4 (by fun_prop)).1 (D.integrable_weighted_support_abs_pow hγ he n)⟩
+theorem weighted_support_rep_has_all_moments (hγ : isAdmissibleWeight p γ) (he : Uniform2 e) {f : Ω → ℝ} (hRepWeightedSupport : Φ.Rep f (D.fibre_interp_indicator_eq_box_add γ e)) : HasAllMoments ν f :=
+  ⟨Φ.measurable_coe_real hRepWeightedSupport, fun n => (Filtration2.Flat.integrable_law_iff hRepWeightedSupport (by fun_prop)).1 (D.integrable_weighted_support_abs_pow hγ he n)⟩
 end WeightedSupportSystem
 
 end AuxiliaryTheory.PrimeCoordinates

@@ -60,7 +60,7 @@ variable {M : FiniteRankModel.{0} (PrimeFieldClosure p)} {κ : ℝ} {ζ : Condit
 include h
 
 theorem norm_plane_box_slopeBlock_sq (s) : norm2 (ζ (importedPlaneHeightTheorem g) ⊞₂ ζ (skewLattice g s)) ^ 2 = (8 * m + 5) * κ := by
-  rw [normOf_box_sq, h.normSq_zeta (coordinatePlane_fg g), h.normSq_zeta (slopeBlock_fg2 g s), h.gramInf _ _ (coordinatePlane_fg g) (slopeBlock_fg2 g s),
+  rw [normOf_box_sq, h.normSq_zeta (coordinatePlane_fg g), h.normSq_zeta (slopeBlock_fg2 g s), h.gram_fg_fg _ _ (coordinatePlane_fg g) (slopeBlock_fg2 g s),
     inf_eq_right.2 (slopeBlock_le_coordinatePlane g s), logIndex_coordinatePlane_bot, logIndex_slopeBlock_bot]
   ring
 theorem secondLine_eq_hyp_box_plane : ζ (.span _ {PrimeCoordinates.survives g 1}) = ζ (hyp g 0) ⊞₂ ζ (importedPlaneHeightTheorem g) := by

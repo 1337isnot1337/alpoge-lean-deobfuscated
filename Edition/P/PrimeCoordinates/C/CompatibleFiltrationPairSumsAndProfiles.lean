@@ -35,8 +35,8 @@ include ht hδ
 theorem filtrationPairAxioms_embed (X : EquivariantFiltrationPair a) (l : L) :
     FiltrationPairAxioms (a.comp δ) (fun d => X.F (embedVector (t l) d)) fun φ => X.H (embedForm (t l) φ) :=
   { reindex_axioms X (t l) with
-    actionEqLeft g d hd := by rw [GroupAction2.induced_comp, X.actionEqLeft _ _ (embedVector_ne_zero hd), (hδ g).1 l (Finset.mem_univ l)]
-    actionEq g φ hφ := (X.actionEq _ _ (hφ.embedForm _)).trans (congrArg X.H (hδ.dualAction ht g l φ)) }
+    F_equivariant g d hd := by rw [GroupAction2.induced_comp, X.F_equivariant _ _ (embedVector_ne_zero hd), (hδ g).1 l (Finset.mem_univ l)]
+    G_equivariant g φ hφ := (X.G_equivariant _ _ (hφ.embedForm _)).trans (congrArg X.H (hδ.dualAction ht g l φ)) }
 def glue2 (X : EquivariantFiltrationPair a) (l : L) : EquivariantFiltrationPair (a.comp δ) := (filtrationPairAxioms_embed ht hδ X l).final_consequence
 theorem glue_f (X : EquivariantFiltrationPair a) (l : L) (i : ℕ) : (glue2 ht hδ X l).f i = X.f (t l i) := reindex_f X (t l) i
 theorem glue_h (X : EquivariantFiltrationPair a) (l : L) (i : ℕ) : (glue2 ht hδ X l).h i = X.h (t l i) := reindex_h X (t l) i
@@ -56,12 +56,12 @@ variable {X : Type} [MetricSpace X] [MetricCone X] [CompleteCATZeroSpace X] {m :
   (supp : m (Set.Ico 1 (p : ℝ))ᶜ = 0) {f : BoundedProfile (p := p) → X}
   (hf : ∀ γ γ', pairing2 (f γ) (f γ') = ∫ μ, (γ.1 μ * γ'.1 μ : ℝ) ∂m)
 include supp hf
-theorem map_add_of_gram_integral {γ γ' gammaSum : BoundedProfile} (h : ∀ μ, gammaSum.1 μ = γ.1 μ + γ'.1 μ) : f gammaSum = f γ ⊞₂ f γ' := by
-  have add : ∀ η, pairing2 (f η) (f gammaSum) = pairing2 (f η) (f γ) + pairing2 (f η) (f γ') := fun η => by
+theorem map_add_of_gram_integral {γ γ' sumProfile : BoundedProfile} (h : ∀ μ, sumProfile.1 μ = γ.1 μ + γ'.1 μ) : f sumProfile = f γ ⊞₂ f γ' := by
+  have add : ∀ η, pairing2 (f η) (f sumProfile) = pairing2 (f η) (f γ) + pairing2 (f η) (f γ') := fun η => by
     rw [hf, hf, hf, ← integral_add (integrable_mul_comp supp η.2 γ.2) (integrable_mul_comp supp η.2 γ'.2)]
     simp only [h, NNReal.coe_add, mul_add]
-  have sq : norm2 (f γ ⊞₂ f γ') ^ 2 = norm2 (f gammaSum) ^ 2 := by
-    rw [normOf_box_sq, ← inner_self, ← inner_self, ← inner_self, add, inner_comm (f gammaSum), inner_comm (f gammaSum), add, add,
+  have sq : norm2 (f γ ⊞₂ f γ') ^ 2 = norm2 (f sumProfile) ^ 2 := by
+    rw [normOf_box_sq, ← inner_self, ← inner_self, ← inner_self, add, inner_comm (f sumProfile), inner_comm (f sumProfile), add, add,
       inner_comm (f γ') (f γ)]
     ring
   exact eq_add_of_norm_le ((sq_le_sq₀ (normOf_nonneg _) (normOf_nonneg _)).1 sq.ge) (by rw [sq, ← inner_self, add])
@@ -79,10 +79,10 @@ variable [Infinite K] [CharP K p] [PerfectRing K p] [Algebra (ZMod p) K]
 def profileRealizationOfIntegralPairing (P : BoundedProfile (p := p) → EquivariantFiltrationPair a) (m : Measure ℝ) [fin : IsFiniteMeasure m]
     (supp : m (Set.Ico 1 (p : ℝ))ᶜ = 0) (hc : ∀ γ γ', Compatible3 (P γ) (P γ'))
     (hip : ∀ γ γ', pairing4 (P γ) (P γ') = ∫ μ, (γ.1 μ * γ'.1 μ : ℝ) ∂m)
-    (compat6 : ∀ (I : Set ℝ) (γ : BoundedProfile), (∀ μ, γ.1 μ = I.indicator Real.toNNReal μ) → (P γ).IsExtremal) :
+    (hPreservesExtremal : ∀ (I : Set ℝ) (γ : BoundedProfile), (∀ μ, γ.1 μ = I.indicator Real.toNNReal μ) → (P γ).IsExtremal) :
     ProfileRealization (P (.const 1)) :=
   have hChain := fun γ γ' => ((hc γ γ').gram_H_H_same (admissible_coordForm 0)).trans (hip γ γ')
-  { m := m, fin := fin, supp := supp, weight3 := P, inner_eq_integral_mul := hip, one := ⟨rfl, rfl⟩, mapIco := compat6
+  { m := m, fin := fin, supp := supp, weight3 := P, inner_eq_integral_mul := hip, one := ⟨rfl, rfl⟩, indicator_profile := hPreservesExtremal
     add γ γ' _ h := ⟨hc γ γ', map_add_of_gram_integral supp hip h, map_add_of_gram_integral supp hChain h⟩
     smul _ _ _ h := ⟨map_smul_of_gram_integral hip h, map_smul_of_gram_integral hChain h⟩ }
 
@@ -103,7 +103,7 @@ private theorem exists_compatible_list_box_sum (hM : M.mass2 = 1) (X₀ : Equiva
     obtain ⟨hYEq, hYSpec⟩ := hV (Y i) fun j => hc j i
     have sum := is_sum_box hYEq.symm
     refine ⟨(Y i).box Z hYEq.symm, fun d => congrArg ((Y i).F d ⊞₂ ·) (hF d), fun φ => congrArg ((Y i).H φ ⊞₂ ·) (hH φ),
-      fun V h => ⟨sum.realizations_compatible (h i) (hV V h).1, ?_⟩, fun otherSet compat6 => IsExtremal.sum2 hM sum ?_ (compat6 i) (hU otherSet compat6)⟩
+      fun V h => ⟨sum.realizations_compatible (h i) (hV V h).1, ?_⟩, fun otherSet hPreservesExtremal => IsExtremal.sum2 hM sum ?_ (hPreservesExtremal i) (hU otherSet hPreservesExtremal)⟩
     · rw [sum.pairing4 (h i) (hV V h).1, (hV V h).2, List.map_cons, List.sum_cons]
     · rw [pairing4, inner_comm]
       refine hYSpec.trans (List.sum_eq_zero fun x hx => ?_)

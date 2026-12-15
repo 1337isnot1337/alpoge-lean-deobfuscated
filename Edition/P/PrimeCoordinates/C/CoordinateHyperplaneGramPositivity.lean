@@ -59,10 +59,10 @@ theorem gram_basis_dual_nonneg_of_ne_one {n : ℕ} (hn : n ≠ 1) : 0 ≤ pairin
   have move : ∀ x, pairing2 x (i.toFiltration3 (a.toFiltration3 g⁻¹ z)) = pairing2 (i.toFiltration3 z) (a₂.toFiltration3 g x) := fun x => by
     rw [← gram_action2 a₂ g, back, inner_comm]
   have h := hΦ.1 (a.toFiltration3 g⁻¹ z) (((isOpposite_f_h X 0).compatible_iff_inner_add_eq_zero _).2 ?_)
-  · rw [move, Φ.actionEq _ _ (e_ne_zero2 0), swapCoords_e, Equiv.swap_apply_left, Finset.sum_eq_zero] at h
+  · rw [move, Φ.G_equivariant _ _ (e_ne_zero2 0), swapCoords_e, Equiv.swap_apply_left, Finset.sum_eq_zero] at h
     · simpa using h
     · intro s _
-      rw [move, X.actionEqLeft _ _ (projectiveVector_ne_zero s)]
+      rw [move, X.F_equivariant _ _ (projectiveVector_ne_zero s)]
       exact hz _ (by simpa using projectiveVector_ne_zero s) (coord_two_reindexed_swap_eq_zero hn s)
   · rw [inner_comm, move, inner_comm _ (X.h 0), move, action_reindexSucc_f_zero, action_reindexSucc_h_zero, h₀, hz _ (e_ne_zero2 0) (by simp), add_zero]
 theorem gram_shifted_vertex_nonneg : 0 ≤ pairing2 (i.toFiltration3 z) Φ.shiftedVertexProduct := by

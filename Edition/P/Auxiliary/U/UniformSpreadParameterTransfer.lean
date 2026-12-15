@@ -57,12 +57,12 @@ theorem squareThickening {x c c₂ C : ℕ} (h1 : 2 ≤ c) (h2 : c ^ 8 ≤ x) (h
     rw [← pow_add, ← pow_add]
     exact Nat.pow_le_pow_right two_pos (by omega)
   obtain ⟨y, hy⟩ : ∃ y, y = K * v * size2 (x ^ L * w) := ⟨_, rfl⟩
-  have hvLe : v ≤ y := hy ▸ (Nat.le_mul_of_pos_left _ K0).trans (Nat.le_mul_of_pos_right _ (FlaggedBoxInduction.dim_pos2 _))
+  have hLe8 : v ≤ y := hy ▸ (Nat.le_mul_of_pos_left _ K0).trans (Nat.le_mul_of_pos_right _ (FlaggedBoxInduction.dim_pos2 _))
   have all := FlaggedBoxInduction.basic_companion (M := A * y) H E hx (by omega) (by omega) ((Nat.le_self_pow two_ne_zero c₂).trans h3)
     ((Nat.mul_le_mul_right _ (by omega)).trans hv₀) ((Nat.mul_le_mul_right _ (by omega)).trans hT)
     (B := k + 2 * C + 5) (by omega) (Nat.le_add_left _ τ) tags addr hn
     ((Nat.mul_le_mul_left _ (by omega)).trans (hMulSLe 48 (by omega))) many
-    (hy ▸ Nat.mul_le_mul_right _ (by omega)) (Nat.mul_le_mul (by omega) hvLe) L i W N k τ hi hi' hN
+    (hy ▸ Nat.mul_le_mul_right _ (by omega)) (Nat.mul_le_mul (by omega) hLe8) L i W N k τ hi hi' hN
     (by have := Nat.lt_pow_succ_log_self one_lt_two k; rw [hL]; omega) (by omega) (by omega) le_rfl hW
   have endpointCutWeight : (L + 1) * (A * y) ≤ C' * K * L * v * size2 (x ^ L * w) :=
     calc (L + 1) * (A * y) ≤ 2 * L * (A * y) := Nat.mul_le_mul_right _ (by omega)
@@ -108,7 +108,7 @@ theorem log_stage_bound_of_uniform_spread {x C C' : ℕ} (h1 : 2 ≤ x) (H : Has
     (((Nat.mul_le_mul_right _ (by omega)).trans hv₀).trans (by omega))
     (by rw [← mul_assoc]; exact small _ (by omega))
   have out := red _ (hF.sub2 hi (by omega) (show i + 3 * l ≤ i₁ by omega)) (FlaggedBoxInduction.flagged_box_params_antitone inner le_rfl le_rfl le_rfl hwDvd)
-  have hvLe : v ≤ K * L * v * size2 u :=
+  have hLe8 : v ≤ K * L * v * size2 u :=
     (Nat.le_mul_of_pos_left _ (Nat.mul_pos K0 (by omega))).trans (Nat.le_mul_of_pos_right _ (FlaggedBoxInduction.dim_pos2 u))
   have endpointCutWeight : C' * K * l * (49152 * v) * size2 (x ^ l * w) + 10 ^ 19 * v ≤ C'' * K * L * v * size2 u + 0 :=
     calc C' * K * l * (49152 * v) * size2 (x ^ l * w) + 10 ^ 19 * v

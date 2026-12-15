@@ -12,7 +12,7 @@ public import P.PrimeCoordinates.P.PlaneCurveFiltrationData
 open scoped BigOperators
 noncomputable section
 namespace AuxiliaryTheory.PrimeCoordinates
-namespace TernaryPolynomial
+namespace GradedReduction
 open LocalModels MvPolynomial
 variable {K : Type} [Field K] {n : ℕ}
 
@@ -208,5 +208,5 @@ theorem IsPermutedBlock.symPow_action_slice (hg : IsPermutedBlock g σ τ h) {d 
   · rw [e, ite_eq_left (slice_two ..), slice_zero, slice_one]
     rfl
 
-end TernaryPolynomial
+end GradedReduction
 end AuxiliaryTheory.PrimeCoordinates

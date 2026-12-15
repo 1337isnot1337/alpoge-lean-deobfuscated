@@ -14,7 +14,7 @@ open scoped BigOperators
 noncomputable section
 namespace AuxiliaryTheory.PrimeCoordinates.DiagonalPairOptimization
 
-section MainBounds
+section Homogenize2
 variable {k : Type} [Field k] {a : OnePoint k → ℕ} {N : Finset (OnePoint k)} {f g f' g' : k[X]}
 
 theorem two_mul_half_eq_of_even {ι : Type} {a : ι → ℕ} (ha : ∀ v, Even (a v)) : (fun v => 2 * (a v / 2)) = a :=
@@ -87,7 +87,7 @@ theorem diagonalPairScore_le_sum_weights (a : OnePoint k → ℕ) (N : Finset (O
     · exact min_le_left _ _
   unfold diagonalPairScore pairScore
   omega
-end MainBounds
+end Homogenize2
 
 section Expand
 variable {k : Type} [Field k]

@@ -30,7 +30,7 @@ theorem nonempty_lift_int {k : ℕ} {c : Fin k → K} (hc : Function.Injective c
     ∃ H : Filtration2 L.S, (∀ s, L.evalAt s H = (inducedGrading hM hc U).eval2 (s, 1)) ∧ L.totalDegree2 H ≤ ENNReal.ofReal (inducedGrading hM hc U).degree4 ∧
       ∀ (ξ : Filtration2 L.S) (R : ℝ), 0 ≤ R → IsBoundedBy ξ R → L.totalDegree2 ξ ≠ ∞ →
         ∑ v, pairing2 (Filtration2.indicator2 (U v)) (L.evalAt (c v) ξ) - (L.totalDegree2 ξ).toReal ≤ pairing2 ξ H := by
-  obtain ⟨H, homogeneousEvaluation, third_joint_of_generation_and_bounds, hdeg⟩ := L.hn (chartData3 c hc U)
+  obtain ⟨H, homogeneousEvaluation, third_joint_of_generation_and_bounds, hIndexWeightEq⟩ := L.hn (chartData3 c hc U)
   have ev : ∀ s, L.evalAt s H = (inducedGrading hM hc U).eval2 (s, 1) := fun s => Filtration2.ext (funext (homogeneousEvaluation s))
   refine ⟨H, ev, third_joint_of_generation_and_bounds, fun ξ R hR hξ fin => ?_⟩
   have mean : H.mean2 = ∑ v, val (U v) := by rw [← firstMoment_evalAt L 0, ev, chart_fiber_firstMoment]
@@ -46,7 +46,7 @@ theorem nonempty_lift_int {k : ℕ} {c : Fin k → K} (hc : Function.Injective c
     rcases eq_or_ne (L.dg (ξ.step a)) ∞ with h | h
     · rw [h]; exact le_top
     refine ENNReal.ofReal_le_of_le_toReal ?_
-    have := hdeg U c (fun _ => rfl) (fun _ => rfl) _ h
+    have := hIndexWeightEq U c (fun _ => rfl) (fun _ => rfl) _ h
     simp only [Filtration2.inner_indicator_indicator, inf_comm _ (U _)]
     exact sub_le_comm.1 this
   rw [intervalIntegral.integral_sub hGramSumIntegrable hInnerIntegrable, intervalIntegral.integral_finsetSum fun v _ => hEvalInnerIntegrable v] at key
@@ -59,14 +59,14 @@ variable {L} {ι : Type} [Fintype ι] [Nonempty ι] {ν : ι → K} {ϑ : ℝ≥
 def sampledPenalizedCorrelation (L : EvaluationTransfer M hM) (ν : ι → K) (ϑ : ℝ≥0) (r : ℕ) (z : ι → M.F) (ξ : Filtration2 L.S) (σ : Fin (2 * r) → ι) : ℝ :=
   -(r * ϑ) * ξ.mean2 + ϑ * (∑ v, pairing2 (Filtration2.indicator2 (component2 ϑ r z σ v)) (L.evalAt (ν (σ v)) ξ) - (L.totalDegree2 ξ).toReal)
 
-theorem expect_sampledPenalizedCorrelation (hComparisonStep : 0 < ϑ) (hz : ∀ i, IsDiscreteBounded (z i) ϑ (r * ϑ)) (ξ : Filtration2 L.S) :
+theorem expect_sampledPenalizedCorrelation (hTheta13 : 0 < ϑ) (hz : ∀ i, IsDiscreteBounded (z i) ϑ (r * ϑ)) (ξ : Filtration2 L.S) :
     (𝔼 σ : Fin (2 * r) → ι, sampledPenalizedCorrelation L ν ϑ r z ξ σ) = L.penalizedCorrelation ν ϑ z ξ := by
   have coord : ∀ v, (𝔼 σ : Fin (2 * r) → ι, pairing2 (Filtration2.indicator2 (component2 ϑ r z σ v)) (L.evalAt (ν (σ v)) ξ)) =
       𝔼 i, pairing2 (Filtration2.indicator2 (stepWindow ϑ r (z i) v)) (L.evalAt (ν i) ξ) := fun v =>
     expect_coordinate_eq_expect (fun i => pairing2 (Filtration2.indicator2 (stepWindow ϑ r (z i) v)) (L.evalAt (ν i) ξ)) v
   have hGramExpansion : ∀ i, pairing2 (z i) (L.evalAt (ν i) ξ) =
       -(r * ϑ) * ξ.mean2 + ϑ * ∑ v, pairing2 (Filtration2.indicator2 (stepWindow ϑ r (z i) v)) (L.evalAt (ν i) ξ) := fun i => by
-    rw [gram_eq_sum_of_discrete_bounded hComparisonStep (hz i), firstMoment_evalAt]
+    rw [gram_eq_sum_of_discrete_bounded hTheta13 (hz i), firstMoment_evalAt]
     rfl
   simp only [sampledPenalizedCorrelation, EvaluationTransfer.penalizedCorrelation, hGramExpansion, expect_add_distrib, expect_sub_distrib, ← mul_expect, Fintype.expect_const,
     expect_sum_comm, coord]
@@ -76,8 +76,8 @@ omit [Fintype ι] [Nonempty ι] in
 theorem sampledPenalizedCorrelation_le (hξ : IsBoundedBy ξ (r * ϑ)) (σ : Fin (2 * r) → ι) : sampledPenalizedCorrelation L ν ϑ r z ξ σ ≤ 3 * (r * ϑ) ^ 2 := by
   have hm : mass2 (M.Sub Unit) = 1 := hM
   have h₀ : (0 : ℝ) ≤ r * ϑ := by positivity
-  have norm2 := norm_le_of_bounded2 L.mass_eq_one2 h₀ hξ
-  have mean := (abs_le.1 ((abs_degree_le L.mass_eq_one2 ξ).trans norm2)).1
+  have norm2 := norm_le_of_bounded2 L.massOne h₀ hξ
+  have mean := (abs_le.1 ((abs_degree_le L.massOne ξ).trans norm2)).1
   have hGramSumLeCardMul := sum_le_card_nsmul univ (fun v => pairing2 (Filtration2.indicator2 (component2 ϑ r z σ v)) (L.evalAt (ν (σ v)) ξ)) (r * ϑ)
     fun v _ => (le_abs_self _).trans ((abs_gram_indicator_le_norm hm _ _).trans ((L.norm_evalAt _ ξ).trans_le norm2))
   rw [card_fin, nsmul_eq_mul] at hGramSumLeCardMul
@@ -87,9 +87,9 @@ theorem sampledPenalizedCorrelation_le (hξ : IsBoundedBy ξ (r * ϑ)) (σ : Fin
   rw [sampledPenalizedCorrelation]
   linarith
 
-theorem strictMinimizer_bounded (hComparisonStep : 0 < ϑ) (hν : HasBoundedFibers ν π) (hπ : 2 * r * π ≤ 1) (hz : ∀ i, IsBoundedBy (z i) (r * ϑ))
+theorem strictMinimizer_bounded (hTheta13 : 0 < ϑ) (hν : HasBoundedFibers ν π) (hπ : 2 * r * π ≤ 1) (hz : ∀ i, IsBoundedBy (z i) (r * ϑ))
     (hξ : L.IsStrictMinimizer ν ϑ z ξ) : IsBoundedBy ξ (r * ϑ) := by
-  obtain ⟨approxFamily, h', range⟩ := L.exists_strict_minimizer hν (show (0 : ℝ) < ϑ from hComparisonStep) (R := r * ϑ) (by positivity)
+  obtain ⟨approxFamily, h', range⟩ := L.exists_strict_minimizer hν (show (0 : ℝ) < ϑ from hTheta13) (R := r * ϑ) (by positivity)
     (by nlinarith [ϑ.coe_nonneg]) z hz
   have : dist ξ approxFamily ≤ 0 := by simpa using hξ.distBound2 h'
   rwa [dist_le_zero.1 this]
@@ -97,7 +97,7 @@ theorem strictMinimizer_bounded (hComparisonStep : 0 < ϑ) (hν : HasBoundedFibe
 theorem exists_genericFiber_lift_dist_sq_le (hξ : L.IsStrictMinimizer ν ϑ z ξ) (range : IsBoundedBy ξ (r * ϑ)) {σ : Fin (2 * r) → ι}
     (h : Function.Injective (ν ∘ σ)) : ∃ Ξ : Filtration2 L.S, (∀ s, L.evalAt s Ξ = genericFiberPoint hM ν ϑ r z σ s) ∧
       dist Ξ ξ ^ 2 ≤ symmetricTowerExcess hM ν ϑ r z σ + norm2 ξ ^ 2 - sampledPenalizedCorrelation L ν ϑ r z ξ σ := by
-  obtain ⟨H, homogeneousEvaluation, third_joint_of_generation_and_bounds, hdeg⟩ := nonempty_lift_int L h (component2 ϑ r z σ)
+  obtain ⟨H, homogeneousEvaluation, third_joint_of_generation_and_bounds, hIndexWeightEq⟩ := nonempty_lift_int L h (component2 ϑ r z σ)
   have ev : ∀ s, L.evalAt s ((ϑ • H).translate2 (-(r * ϑ))) = genericFiberPoint hM ν ϑ r z σ s := fun s => by
     rw [L.evalAt_translate, L.evalAt_smul, homogeneousEvaluation, genericFiberPoint_of_injective hM h]
   refine ⟨_, ev, ?_⟩
@@ -105,7 +105,7 @@ theorem exists_genericFiber_lift_dist_sq_le (hξ : L.IsStrictMinimizer ν ϑ z �
   have hTranslateScale : L.totalDegree2 ((ϑ • H).translate2 (-(r * ϑ))) = ϑ * L.totalDegree2 H := by rw [L.totalDegree_translate, L.totalDegree_smul]
   have up := hξ.correlation_le_gram (ζ := (ϑ • H).translate2 (-(r * ϑ))) (hTranslateScale ▸ ENNReal.mul_ne_top ENNReal.coe_ne_top gradedPencilPoint)
   have dg := mul_le_mul_of_nonneg_left (ENNReal.toReal_le_of_le_ofReal (saturatedFiltration_degree_nonneg _) third_joint_of_generation_and_bounds) (sq_nonneg (ϑ : ℝ))
-  have low := mul_le_mul_of_nonneg_left (hdeg ξ _ (by positivity) range hξ.1) ϑ.coe_nonneg
+  have low := mul_le_mul_of_nonneg_left (hIndexWeightEq ξ _ (by positivity) range hξ.1) ϑ.coe_nonneg
   have prod : pairing2 ((ϑ • H).translate2 (-(r * ϑ))) ξ = ϑ * pairing2 ξ H + -(r * ϑ) * ξ.mean2 := by
     rw [Filtration2.inner_translate_left, inner_smul_left2, inner_comm]
   simp only [EvaluationTransfer.penalizedCorrelation, ev, hTranslateScale, ENNReal.toReal_mul, ENNReal.coe_toReal] at up
@@ -113,11 +113,11 @@ theorem exists_genericFiber_lift_dist_sq_le (hξ : L.IsStrictMinimizer ν ϑ z �
   rw [dist_sq_eq_norm_sq_sub_inner, symmetricTowerExcess, ← ev 0, L.norm_evalAt, chartDegreeWeight_of_injective hM h, sampledPenalizedCorrelation]
   linarith
 
-theorem exists_uniform_sample_error_bound (hComparisonStep : 0 < ϑ) (hν : HasBoundedFibers ν π) (hπ : 2 * r * π ≤ 1) (hz : ∀ i, IsDiscreteBounded (z i) ϑ (r * ϑ))
+theorem exists_uniform_sample_error_bound (hTheta13 : 0 < ϑ) (hν : HasBoundedFibers ν π) (hπ : 2 * r * π ≤ 1) (hz : ∀ i, IsDiscreteBounded (z i) ϑ (r * ϑ))
     (hξ : L.IsStrictMinimizer ν ϑ z ξ) : ∃ err : (Fin (2 * r) → ι) → ℝ, (∀ σ, 0 ≤ err σ) ∧
       (𝔼 σ, err σ) ≤ 4 * r * ϑ ^ 2 + 14 * r ^ 4 * π * ϑ ^ 2 ∧
       ∀ σ, Function.Injective (ν ∘ σ) → ∀ s, dist (genericFiberPoint hM ν ϑ r z σ s) (L.evalAt s ξ) ^ 2 ≤ err σ := by
-  have range := strictMinimizer_bounded hComparisonStep hν hπ (fun i => (hz i).2) hξ
+  have range := strictMinimizer_bounded hTheta13 hν hπ (fun i => (hz i).2) hξ
   have hDistSqBound : ∀ σ, Function.Injective (ν ∘ σ) → ∀ s, dist (genericFiberPoint hM ν ϑ r z σ s) (L.evalAt s ξ) ^ 2 ≤
       symmetricTowerExcess hM ν ϑ r z σ + norm2 ξ ^ 2 - sampledPenalizedCorrelation L ν ϑ r z ξ σ := fun σ h s => by
     obtain ⟨Ξ, ev, hLiftBound⟩ := exists_genericFiber_lift_dist_sq_le hξ range h
@@ -130,9 +130,9 @@ theorem exists_uniform_sample_error_bound (hComparisonStep : 0 < ϑ) (hν : HasB
     · have := sampledPenalizedCorrelation_le (ν := ν) (z := z) range σ
       simp only [badLocus, h, ite_false, sample_score_zero_of_not_injective hM h]
       linarith [sq_nonneg (norm2 ξ)]
-  · simp only [expect_add_distrib, expect_sub_distrib, ← mul_expect, Fintype.expect_const, expect_sampledPenalizedCorrelation hComparisonStep hz,
+  · simp only [expect_add_distrib, expect_sub_distrib, ← mul_expect, Fintype.expect_const, expect_sampledPenalizedCorrelation hTheta13 hz,
       hξ.correlation_eq_norm_sq]
-    have h₁ := expect_sample_score_le hM hComparisonStep hν hz
+    have h₁ := expect_sample_score_le hM hTheta13 hν hz
     have h₂ := mul_le_mul_of_nonneg_left (expect_badLocus_le (r := r) hν) (show (0 : ℝ) ≤ 3 * (r * ϑ) ^ 2 by positivity)
     linarith
   · simpa [badLocus, h] using hDistSqBound σ h s

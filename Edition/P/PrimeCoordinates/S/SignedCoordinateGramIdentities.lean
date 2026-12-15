@@ -97,25 +97,25 @@ theorem map_remainder_box_neg_one (i : ℕ) : O.inducedMap (tailComplementSum D 
   have hf := lift_polar_fixed h hG ha
   have hC := correction_polar_fixed h hG ha
   obtain ⟨-, hN, hon, -⟩ := composeLeft ⟨hf.1, adapted_of_fixed_coord hf.2⟩ ⟨hC.1, adapted_of_fixed_coord hC.2⟩ (successor_box_remainder_eq_top h hG 1 i)
-  have hGEq := gram_up_remainder_box_neg h hG 1 i
+  have hWeightBound14 := gram_up_remainder_box_neg h hG 1 i
   have hEvEq : ∀ᶠ n in atTop, pairing2 (truncatedSum G n) (tailComplementSum D η l j (evenLinearForm (survives 1 i)) ⊞₂ (coordinateExpansion evenEmbedding (1 : LinearGroup p j) i).neg2 W) =
       -(j * dyadicScale η) := by
     filter_upwards [eventually_gram_neg_and_box_neg h hG 1 i, eventually_gram_remainder_zero h hG 1 i] with n e₁ e₂
     rw [e₁.2 _ (adapted_of_fixed_coord hC.2), e₂, zero_sub]
-  have hMapEq13 : functionalElement D η l G (Finsupp.lapply i) =
+  have hFunctionalEq2 : functionalElement D η l G (Finsupp.lapply i) =
       G.up (j + 1) (evenLinearForm (survives 1 i)) ⊞₂ (tailComplementSum D η l j (evenLinearForm (survives 1 i)) ⊞₂ (coordinateExpansion evenEmbedding (1 : LinearGroup p j) i).neg2 W) := liftFunctional_lapply h hG i
   generalize tailComplementSum D η l j (evenLinearForm (survives 1 i)) ⊞₂ (coordinateExpansion evenEmbedding (1 : LinearGroup p j) i).neg2 W = v at *
   obtain ⟨iso, add⟩ := O.T.transfer_dist_box_of_additivity (u := G.up (j + 1) (evenLinearForm (survives 1 i))) (u' := v) (by
     filter_upwards [eventually_gram_liftFunctional_zero h hG (coordinate_form_admissible i), gram_up_eventually h hG ha, hEvEq] with n e₁ e₂ e₃
-    rw [← hMapEq13, e₁, e₂, e₃, add_neg_cancel])
+    rw [← hFunctionalEq2, e₁, e₂, e₃, add_neg_cancel])
   have of_equiv2 := O.opposite_growth_lower_sum_except h hG 1 i
   have h₁ : pairing2 (O.inducedMap v) (O.G' (survives 1 i)) = -(j * dyadicScale η) := by
     rw [inner_comm, pairing2, O.norm_graph_map, O.norm_graph_map, iso]
-    exact hGEq
+    exact hWeightBound14
   have h₂ : j * dyadicScale η ≤ pairing2 (O.inducedMap v) (O.lowerSumExcept 1 i) := O.le_gram_lower_sum_except h hG 1 i (hEvEq.mono fun n hn => by
     rw [hn, inner_comm, gram_eq_zero_of_on_adapted hN hon (isAdapted_erase_sum h hG 1 i _), zero_sub, neg_neg])
   have par : MetricCone.Orthogonal2 (O.G' (survives 1 i)) (O.lowerSumExcept 1 i) (O.inducedMap v) := le_antisymm (of_equiv2.inner_add_inner_nonpos _) (by linarith)
-  rw [O.hGraphFiltration _ (coordinate_form_admissible i), hMapEq13, add, box_comm _ (O.T.inducedMap.toFiltration3 v)]
+  rw [O.functional_eq _ (coordinate_form_admissible i), hFunctionalEq2, add, box_comm _ (O.T.inducedMap.toFiltration3 v)]
   exact (Orthogonal2.field_point_ext_of_base_change of_equiv2 par).symm
 
 include hγ
@@ -134,13 +134,13 @@ theorem mass_eq_one (i i' : ℕ) :
     split_ifs with e
     · simp [e, O.Z.gram_F_F_same hγ one hd]
     · exact O.Z.gram_F_F_indep hγ one (linear_independent_basis_pair (Ne.symm e))
-  have hMapEq13 : pairing2 (O.Z.F γ (Finsupp.single i' 1)) (O.Z.H 1 (Finsupp.lapply i)) =
+  have hFunctionalEq2 : pairing2 (O.Z.F γ (Finsupp.single i' 1)) (O.Z.H 1 (Finsupp.lapply i)) =
       -if i = i' then ∫ μ, (γ μ : ℝ) ∂O.Z.m else 0 := by
     split_ifs with e
     · rw [O.Z.gram_F_H_of_ne_zero hγ one (coordinate_form_admissible i) (by simp [e])]
       simp
     · rw [O.Z.gram_F_H_of_eq_zero hγ one (coordinate_form_admissible i) hd (by simp [e]), neg_zero]
-  have hGEq := ((O.cancelled_growth_of_reduce_ne_zero h hG ha).weight3 hγ).1 _ hd
+  have hWeightBound14 := ((O.cancelled_growth_of_reduce_ne_zero h hG ha).weight3 hγ).1 _ hd
   have hSliceSecond := (O.lowElement_cancels_and_orthogonal h hG hγ 1 i hd).2
   have hMain := O.gram_F_graph_nonneg_of_vanishing h hG hγ (adapted_of_fixed_coord (correction_polar_fixed h hG ha).2) (hSurv.mono fun _ hn ExpansionTermIndex hB => (hn ExpansionTermIndex hB).1) hd
   have pf := O.gram_F_graph_nonneg_of_vanishing h hG hγ ((on_closed_subcone _).1.box _ (adapted_of_fixed_coord (lift_polar_fixed h hG ha).2) _ (SignedDigitExpansion.on_top _).2)
@@ -149,7 +149,7 @@ theorem mass_eq_one (i i' : ℕ) :
   have top := O.split_top h hG 1 i
   have neg := O.split_neg h hG 1 i
   rw [O.map_remainder_box_neg_one h hG] at neg
-  rw [inner_comm] at hGEq hSliceSecond
+  rw [inner_comm] at hWeightBound14 hSliceSecond
   generalize O.Z.F γ (Finsupp.single i' 1) = z at *
   have t₁ := inner_box_left_of_compatible z (O.G' (survives 1 i)) (O.Z.F 1 (reduceCoeffs (survives (1 : LinearGroup p j) i)))
   have t₂ := (inner_box_left_of_compatible z _ _).trans_eq (congrArg (pairing2 z) top.symm)

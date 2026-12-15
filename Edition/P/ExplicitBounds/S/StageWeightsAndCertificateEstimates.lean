@@ -45,20 +45,20 @@ section ImportedGeneralCase
 variable {ι V : Type} [Fintype ι] [DecidableEq ι] {p : ℕ} [Fact p.Prime] {dep : ι → ℕ}
 
 theorem eval_eq_zero_of_translated_modEq {y y' : ι → ℤ} {T : Finset ι} {x : ℝ} {F : CoordPolynomial (PrimeFieldClosure p) dep} (hx : 0 ≤ x)
-    (hLiftCongr : ∀ l ∈ T, y l ≡ y' l [ZMOD (p : ℤ) ^ dep l])
+    (hCongr4 : ∀ l ∈ T, y l ≡ y' l [ZMOD (p : ℤ) ^ dep l])
     (hF : F ∈ translatedWeightAbove dep (PrimeFieldClosure p) (integerWittPoint p (PrimeFieldClosure p) y) (indicatorWeight2 T) x) :
     ev (PrimeFieldClosure p) dep (integerWittPoint p (PrimeFieldClosure p) y') F = 0 := by
-  have h := mem_vanishing_iff_ev_diff_eq_zero.1 (translated_weight_congruence p dep y y' T T x hLiftCongr subset_rfl hF) 0
+  have h := mem_vanishing_iff_ev_diff_eq_zero.1 (translated_weight_congruence p dep y y' T T x hCongr4 subset_rfl hF) 0
       (by simpa [indexWeight] using hx)
   rwa [D_zero, Module.End.one_apply] at h
 
 theorem length_t_atoms_le_of_modEq {N e : ℝ} {k : ℕ} {y : V → ι → ℤ} {len : LatticeExpression (Constraint ι V) → LatticeExpression (Constraint ι V) → ℝ}
     (additionLawsExistIff : AdmissibleLength p dep N e k y len) (hN : 0 ≤ N) {z w : V} {T T' : Finset ι} {a c : ℝ}
     (hT : T.Nonempty)
-    (sub : T ⊆ T') (hc : a + 2 * e ≤ c) (hLiftCongr : ∀ l ∈ T, y w l ≡ y z l [ZMOD (p : ℤ) ^ dep l]) :
+    (sub : T ⊆ T') (hc : a + 2 * e ≤ c) (hCongr4 : ∀ l ∈ T, y w l ≡ y z l [ZMOD (p : ℤ) ^ dep l]) :
     len (.atom (.t z T' a)) (.atom (.t w T c)) ≤ 1 / k :=
   additionLawsExistIff.upper z w [] T T' a c hT sub fun _ _ h =>
-    eval_eq_zero_of_translated_modEq (mul_nonneg (by linarith) hN) hLiftCongr (h w List.mem_cons_self)
+    eval_eq_zero_of_translated_modEq (mul_nonneg (by linarith) hN) hCongr4 (h w List.mem_cons_self)
 end ImportedGeneralCase
 
 def vertexWeight {ι : Type} {s B : ℕ} (e : ℝ) : PointBounds2 ι s B → ℝ
@@ -175,8 +175,8 @@ theorem grid_extension_length_estimate (span : FiltrationTransfer) (hL : SizeCon
         (8 * (k : ℝ) ^ 4 + 2) ^ s * (32 * k ^ 4 + 1 + 1 / baseMargin k s) ≤ Size2.sz k)
     (additionLawsExistIff : AdmissibleLength p (defectDepth ι κ φ n s) N e (Size2.sz k) y' len) {x : ParameterTuple ι φ s k}
     {dp : PointBounds2 ι s (PrimeDefectBounds.tupleGridBound ι n s k) → PrimeDefects ι κ φ s → ℝ} {dq : Fin s → φ → ℝ}
-    (hDeg5 : ∀ (i : Fin s) (f : φ), dp (.inr (.inl i)) (.inr (.inr (.inl (i, f)))) = dq i f)
-    (hGapLe : tupleSumBounds x dq)
+    (hDp : ∀ (i : Fin s) (f : φ), dp (.inr (.inl i)) (.inr (.inr (.inl (i, f)))) = dq i f)
+    (hGap2 : tupleSumBounds x dq)
     (hR : satisfiesRuleBounds (tupleRuleSystem ι κ φ n s k x) (vertexWeight e) len dp (2 * e) (1 / (Size2.sz k : ℕ)))
     (i : Fin s) :
     len (.atom (.t (.inr (.inl i)) (stageSlots κ i)
@@ -252,12 +252,12 @@ theorem grid_extension_length_estimate (span : FiltrationTransfer) (hL : SizeCon
         dp (stageRule κ n x i (prefixExpression κ n x i)).z f.ϖ * f.g).sum =
         ∑ f ∈ Finset.univ.filter (fun f => x.2.2.2 i f = true),
             dq i f * weightGain k s (i + 1) (x.2.2.1 i f) := by
-      simp only [stageRule, List.map_map, Function.comp_def, hDeg5]
+      simp only [stageRule, List.map_map, Function.comp_def, hDp]
       exact sum_filter_univ_list_eq_finset _ _
     have hListBound := (hR _ (List.mem_map.2 ⟨i, List.mem_finRange i, rfl⟩)).trans (add_le_add
       (weighted_list_sum_le _ _ _ (∑ j ∈ Finset.range i, r j + 3 * η + η) fun f hf => by
         obtain ⟨f₀, hf₀, rfl⟩ := List.mem_map.1 hf
-        refine ⟨mul_nonneg ((hGapLe.1 i f₀ (List.mem_filter.1 hf₀).2).trans_eq (hDeg5 i f₀).symm)
+        refine ⟨mul_nonneg ((hGap2.1 i f₀ (List.mem_filter.1 hf₀).2).trans_eq (hDp i f₀).symm)
             (le_max_left _ _),
           add_le_add hD ?_⟩
         rw [hη]
@@ -268,8 +268,8 @@ theorem grid_extension_length_estimate (span : FiltrationTransfer) (hL : SizeCon
     erw [hsum] at hListBound
     change (_ - stageWeightThreshold k s (i + 1) (tupleGamma x i) - 2 * e) * len (S i)
         (stageExpression κ n x i) ≤ _ at hListBound
-    have hGapFirst := hGapLe.2.1 i
-    have hGapSecond := hGapLe.2.2 i
+    have hGapFirst := hGap2.2.1 i
+    have hGapSecond := hGap2.2.2 i
     have hc1 : stageScale k s 1 * errorScale k = 20 * (k : ℝ) ^ 2 * baseMargin k s := by
       unfold baseMargin; field_simp
     have hc : 20 * baseMargin k s ≤ stageScale k s (i + 1) * errorScale k :=

@@ -69,7 +69,7 @@ theorem extendZeroCriterionToAllDimensions : GridVanishingOfCoeffSlices := by
       obtain ⟨a, ha⟩ := (MvPolynomial.ne_zero_iff).1 hQNonneg
       exact ⟨a, MvPolynomial.mem_support_iff.2 ha, by simp⟩
     | insert l S hl ih =>
-      obtain ⟨z, hNotMem, hzOff, a, ha, haS⟩ := ih
+      obtain ⟨z, hMem27, hzOff, a, ha, haS⟩ := ih
       have hd : (0 : ℝ) < d := by exact_mod_cast l.pos
       set P := translateWitt _ K (integerWittPoint p K z) Q with hP
       set b : WittMultiIndex (constantDepth d n) := a.filter (fun v => v.1.1 ≠ l) with hb
@@ -136,7 +136,7 @@ theorem extendZeroCriterionToAllDimensions : GridVanishingOfCoeffSlices := by
         · rw [hIL, Pi.add_apply, Pi.single_eq_same, hzOff l hl, zero_add, ← hB₁]
           exact hω 0
         · rw [Pi.add_apply, Pi.single_eq_of_ne hIL, add_zero]
-          exact hNotMem i
+          exact hMem27 i
       · rw [Finset.mem_insert, not_or] at hi
         rw [Pi.add_apply, Pi.single_eq_of_ne hi.1, add_zero, hzOff i hi.2]
       · have e : integerWittPoint p K (z + Pi.single l (ω 0)) = integerWittPoint p K (Pi.single l (ω 0)) + integerWittPoint p K z := by
@@ -154,8 +154,8 @@ theorem extendZeroCriterionToAllDimensions : GridVanishingOfCoeffSlices := by
           simp only [hSlotDegreeAdd, hOtherDegreeZero _ l' hSlotNe, add_zero] at e
           rw [hOtherDegreeZero _ l' hSlotNe, add_zero, ← e]
           exact haS l' h
-  obtain ⟨z, hNotMem, -, a, ha, haS⟩ := key Finset.univ
-  have h2 : θ < indexWeight p 1 a := mem_weight_gt_iff.1 (hWeight z hNotMem) a ha
+  obtain ⟨z, hMem27, -, a, ha, haS⟩ := key Finset.univ
+  have h2 : θ < indexWeight p 1 a := mem_weight_gt_iff.1 (hWeight z hMem27) a ha
   rw [index_weight_eq_sum_slot_degrees] at h2
   have h3 : ∑ l, (slotDegree p a l : ℝ) * p / (p : ℝ) ^ n ≤ ∑ _l : Fin d, θ / d :=
     Finset.sum_le_sum fun l _ => haS l (Finset.mem_univ l)

@@ -2,14 +2,14 @@
 
 This independent reading edition gives the Alpöge–Anonymous–Claude proofs descriptive names, mathematical explanations and a trail back to the original Lean declarations.
 
-> **Work in progress.** **1 of 41 statements** has a standalone proof draft. **0 of 41** have a complete, checked reading edition. The rational abc library draft covers all 2,511 source files and remains uncompiled. The [contributor’s build](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/pull/5) of the teaching draft retains three explicit hypotheses. [MIT’s verification](https://math.mit.edu/~drew/alpoge-anon-claude/) covers the original projects.
+> **Work in progress.** [Complete source trees for 5 of 41 statements](Edition/STATUS.md) are available as reading drafts. **0 of 41** have a full Lean build and mathematical review here. The [rational abc teaching draft](RationalAbc.lean) builds with [three hypotheses](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/pull/5). [MIT’s checks](https://math.mit.edu/~drew/alpoge-anon-claude/) cover the original projects.
 
-**All-source goal** · [100,481 Lean files across 15 projects](PROGRESS.md) · 39,600 distinct file contents · 99 whole-file drafts · 0 checked
+**All-source goal** · [100,481 Lean files across 15 projects](PROGRESS.md) · 39,600 distinct file contents · 99 whole-file drafts in the teaching materials
 
 <!-- edition-coverage -->
-**[Proof library drafts](Edition/)** · 28,029 of 100,481 original paths (27.89%) · 2,801 reading modules · 67,015 proposed names
+**[Proof library drafts](Edition/)** · 32,384 of 100,481 original paths (32.23%) · 4,491 reading modules · 124,915 proposed names
 
-![27.89% of archived paths recoverable from the reading drafts](.github/edition-progress.svg)
+![32.23% of archived paths recoverable from the reading drafts](.github/edition-progress.svg)
 
 Coverage measures byte-for-byte source recovery. It includes the 41 unchanged statement files. Lean checks and mathematical review are tracked separately.
 <!-- /edition-coverage -->

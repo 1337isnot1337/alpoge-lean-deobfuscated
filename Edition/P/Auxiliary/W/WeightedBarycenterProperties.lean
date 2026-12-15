@@ -17,7 +17,7 @@ noncomputable section
 namespace AuxiliaryTheory.CompleteCATZeroSpace.MetricProjection
 variable {X : Type*} [MetricSpace X] [CompleteCATZeroSpace X]
 
-section ColumnDimension
+section WeightedSums
 variable [Nonempty X] {ι : Type*} (s : Finset ι) (w : ι → ℝ) (x : ι → X) (h0 : ∀ i ∈ s, 0 ≤ w i)
   (h1 : ∑ i ∈ s, w i = 1)
 include h0 h1
@@ -70,6 +70,6 @@ theorem barycenter_reindex {κ : Type*} (t : Finset κ) (e : κ ≃ ι) (he : �
   rwa [hsum fun i => w i * dist (weightedBarycenter s w x) (x i) ^ 2,
     hsum fun i => w i * dist (weightedBarycenter t (fun k => w (e k)) fun k => x (e k)) (x i) ^ 2] at h
 
-end ColumnDimension
+end WeightedSums
 
 end AuxiliaryTheory.CompleteCATZeroSpace.MetricProjection

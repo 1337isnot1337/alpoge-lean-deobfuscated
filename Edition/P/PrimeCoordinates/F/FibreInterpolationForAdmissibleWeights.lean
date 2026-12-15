@@ -49,11 +49,11 @@ theorem interpField_smul_indicator {I : Set ℝ} (hγ : isAdmissibleWeight p γ)
 theorem dist_interpField_le (hγ : isAdmissibleWeight p γ) (hγ' : isAdmissibleWeight p γ') {ε : ℝ} (hε : 0 ≤ ε)
     (h : ∀ μ ∈ Set.Ico 1 (p : ℝ), |(γ μ : ℝ) - γ' μ| ≤ ε) : dist (ratIndicator B N s γ) (ratIndicator B N s γ') ≤
       (2 + Fintype.card (OnePoint (ZMod p))) * (N.card * ε * √(B.m.real Set.univ)) := by
-  have profile_le_add_abs : ∀ f, ZeroPreservingLipschitz N.card f → ∀ μ ∈ Set.Ico 1 (p : ℝ), |(hom f γ μ : ℝ) - hom f γ' μ| ≤ N.card * ε :=
+  have hHomDiff : ∀ f, ZeroPreservingLipschitz N.card f → ∀ μ ∈ Set.Ico 1 (p : ℝ), |(hom f γ μ : ℝ) - hom f γ' μ| ≤ N.card * ε :=
     fun f hf μ hμ => (hf.hom_lipschitz_of_pos (zero_lt_one.trans_le hμ.1)).trans
       (mul_le_mul_of_nonneg_left (h μ hμ) (Nat.cast_nonneg _))
-  exact (admissibleScale_weightTarget N s hγ).dist_field_le B (admissibleScale_weightTarget N s hγ') (by positivity) (profile_le_add_abs _ (baseCoeff_lipschitz N))
-    fun t => profile_le_add_abs _ (pointCoeff_lipschitz N s t)
+  exact (admissibleScale_weightTarget N s hγ).dist_field_le B (admissibleScale_weightTarget N s hγ') (by positivity) (hHomDiff _ (baseCoeff_lipschitz N))
+    fun t => hHomDiff _ (pointCoeff_lipschitz N s t)
 
 variable {y : OnePoint (ZMod p) → M.F} (hy : ∀ v ∈ N, B.isCancelledAll (y v))
 def HasInterpolationFormula (y : OnePoint (ZMod p) → M.F) (γ : ℝ → ℝ≥0) : Prop :=
@@ -68,17 +68,17 @@ theorem interpolationFormula_zero : HasInterpolationFormula B N s y 0 := by
 include hy
 theorem HasInterpolationFormula.add_disjoint_smul_indicator {I : Set ℝ} (hγ : isAdmissibleWeight p γ) (hI : γ = I.indicator Real.toNNReal) (ω : ℝ≥0)
     (hγ' : isAdmissibleWeight p γ') (h0 : ∀ μ, γ' μ * γ μ = 0) (h : HasInterpolationFormula B N s y γ') : HasInterpolationFormula B N s y (ω • γ + γ') := by
-  have hAtZero : ∀ μ, (ω • γ) μ * γ' μ = 0 := fun μ => by
+  have hDisjointProd : ∀ μ, (ω • γ) μ * γ' μ = 0 := fun μ => by
     rw [Pi.smul_apply, smul_eq_mul, mul_assoc, mul_comm (γ μ), h0, mul_zero]
-  have to_classWord : ∀ v ∈ N, ratio_scalar_descends B (ω • γ + γ') v ⊞₂ y v = ω • ratio_scalar_descends B γ v ⊞₂ (ratio_scalar_descends B γ' v ⊞₂ y v) := fun v hWitness => by
+  have hRatioAdd : ∀ v ∈ N, ratio_scalar_descends B (ω • γ + γ') v ⊞₂ y v = ω • ratio_scalar_descends B γ v ⊞₂ (ratio_scalar_descends B γ' v ⊞₂ y v) := fun v hWitness => by
     have mem : ∀ β, isAdmissibleWeight p β → ratio_scalar_descends B β v ∈ orthogonalCore (projectivePairs B fun _ => v) := fun β hβ =>
       (projectivePairs_compatible B _).mem_hom_iff_intertwines (.inr ⟨β, v, hβ, fun _ _ => rfl, rfl⟩)
     rw [ratio_scalar_descends, B.F_add_weight (hγ.smul ω) hγ' (projectiveVector_ne_zero v), ← B.F_smul_weight hγ ω (projectiveVector_ne_zero v)]
     exact orthogonalCore.box_assoc2 (mem _ (hγ.smul ω)) (orthogonalCore.admissibleMultiplicityFamilies (mem _ hγ')) (defectBound_of_cancelled (hy v hWitness) _)
-  have parts := admissibleScales_of_disjoint N s (hγ.smul ω) hγ' hAtZero
-  rw [HasInterpolationFormula, projective_op_congr N s to_classWord,
+  have parts := admissibleScales_of_disjoint N s (hγ.smul ω) hγ' hDisjointProd
+  rw [HasInterpolationFormula, projective_op_congr N s hRatioAdd,
     fibreInterp_scaled_indicator_add hγ hI ω N fun v hWitness => (nonneg_grams_point_of_disjoint hγ' hγ h0 v).box (nonneg_grams_of_cancelled hγ (hy v hWitness)), h,
-    interpField_add_of_disjoint B N s (hγ.smul ω) hγ' hAtZero, ← base_proof, ← interpField_smul_indicator B N s hγ hI]
+    interpField_add_of_disjoint B N s (hγ.smul ω) hγ' hDisjointProd, ← base_proof, ← interpField_smul_indicator B N s hγ hI]
   exact (orthogonalCore.box_assoc2 (parts.1.mem_hom_iff_intertwines B) (orthogonalCore.admissibleMultiplicityFamilies (parts.2.mem_hom_iff_intertwines B))
     (defectBound_of_cancelled (B.isFibreClosedCone_cancelled.fib N y s hy) _)).symm
 theorem interpolationFormula_simple_weight {κ : ℝ → ℕ} (hκ : Measurable κ) (c : ℕ → ℝ≥0) (n : ℕ) :
@@ -121,7 +121,7 @@ theorem exists_measurable_weight_approx (hγ : isAdmissibleWeight p γ) {δ : �
 theorem interpolationFormula_of_admissible (hγ : isAdmissibleWeight p γ) : HasInterpolationFormula B N s y γ := by
   set R := √(B.m.real Set.univ)
   set C : ℝ := (3 + Fintype.card (OnePoint (ZMod p))) * (N.card * p * R)
-  have controlled_approx_of_same_point : ∀ δ : ℝ≥0, 0 < δ →
+  have hDistBound : ∀ δ : ℝ≥0, 0 < δ →
       dist (fibreInterp p N (fun v => ratio_scalar_descends B γ v ⊞₂ y v) s) (ratIndicator B N s γ ⊞₂ fibreInterp p N y s) ≤ δ * C := fun δ hδ => by
     obtain ⟨κ, n, hκ, h⟩ := exists_measurable_weight_approx hγ hδ
     obtain ⟨hγ', e⟩ := interpolationFormula_simple_weight B N s hy hκ (fun j => j * δ) n
@@ -143,7 +143,7 @@ theorem interpolationFormula_of_admissible (hγ : isAdmissibleWeight p γ) : Has
     ring
   have lim : Tendsto (fun δ : ℝ≥0 => (δ : ℝ) * C) (𝓝[>] 0) (𝓝 0) := by
     simpa using ((NNReal.continuous_coe.mul_const C).tendsto 0).mono_left nhdsWithin_le_nhds
-  exact dist_le_zero.1 (ge_of_tendsto lim (eventually_nhdsWithin_of_forall controlled_approx_of_same_point))
+  exact dist_le_zero.1 (ge_of_tendsto lim (eventually_nhdsWithin_of_forall hDistBound))
 
 omit hy in
 theorem fibreInterp_eq_interpField (hγ : isAdmissibleWeight p γ) : fibreInterp p N (ratio_scalar_descends B γ) s = ratIndicator B N s γ := by
@@ -158,9 +158,9 @@ theorem exists_renaming_transport {d d' : CoordSpace p} (hd : LinearIndependent 
   let B' : TransportedFamily p M :=
     { B with φ := B.φ.comp (B.a.hom g), size2 := fun ι _ S => (B.size2 ι _).trans (B.a.size2 g ι S) }
   have hF : ∀ γ, isAdmissibleWeight p γ → ∀ v ≠ 0, B'.F γ v = B.F γ (g.1 v) := fun γ hγ v hWitness => by
-    rw [F_eq_step_path B' hγ, F_eq_step_path B hγ, ← EquivariantFiltrationPair.actionEqLeft _ g v hWitness]; rfl
+    rw [F_eq_step_path B' hγ, F_eq_step_path B hγ, ← EquivariantFiltrationPair.F_equivariant _ g v hWitness]; rfl
   have hH : ∀ γ, isAdmissibleWeight p γ → ∀ ψ, IsAdmissibleForm p ψ → B'.H γ ψ = B.H γ (dualAction g ψ) := fun γ hγ ψ hψ => by
-    rw [H_eq_map_weight B' hγ, H_eq_map_weight B hγ, ← EquivariantFiltrationPair.actionEq _ g ψ hψ]; rfl
+    rw [H_eq_map_weight B' hγ, H_eq_map_weight B hγ, ← EquivariantFiltrationPair.G_equivariant _ g ψ hψ]; rfl
   refine ⟨B', rfl, fun y hy v ψ hψ hWitness => ?_, fun γ hγ v => ?_⟩
   · rw [hF 1 (.const 1) v fun e => hWitness (by simp [e]), hH 1 (.const 1) ψ hψ]
     exact hy _ _ (hψ.dualAction g) (by simpa using hWitness)

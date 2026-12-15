@@ -46,7 +46,7 @@ theorem ext (δ : Derivation k K L) {y : ι → L} (h : AlgebraicIndependent K y
   exact ⟨D, p, fun i => (q ⟨_, s ⟨i, rfl⟩⟩).trans (h.injective.extend_apply _ _ i)⟩
 open Polynomial in
 omit [IsScalarTower k K L] in
-theorem transfer_coefficient_sum_vanishing (D : Derivation k K L) {S : Set K} (h : ∀ s ∈ S, D s = 0) {t : K} (a : IsAlgebraic (adjoin k S) t) : D t = 0 := by
+theorem derivation_eq_zero_of_is_algebraic_adjoin (D : Derivation k K L) {S : Set K} (h : ∀ s ∈ S, D s = 0) {t : K} (a : IsAlgebraic (adjoin k S) t) : D t = 0 := by
   let A := Algebra.adjoin k S
   have : CharZero A := charZero_of_injective_algebraMap (algebraMap k _).injective
   let D' : Derivation A K L := .mk' ⟨D.toLinearMap.toAddHom, fun c x => by
@@ -60,20 +60,20 @@ theorem transfer_coefficient_sum_vanishing (D : Derivation k K L) {S : Set K} (h
     rw [eq_C_of_natDegree_eq_zero o] at z ⊢
     rw [aeval_C, FaithfulSMul.algebraMap_eq_zero_iff] at z
     rw [z, C_0]
-theorem curve_valuation_ratio_cases {S : Set L} {y : L} (h : ∀ D : Derivation k L L, (∀ s ∈ S, D s = 0) → D y = 0) : IsAlgebraic (adjoin k S) y := by_contra fun n =>
+theorem is_algebraic_adjoin_of_derivations_eq_zero {S : Set L} {y : L} (h : ∀ D : Derivation k L L, (∀ s ∈ S, D s = 0) → D y = 0) : IsAlgebraic (adjoin k S) y := by_contra fun n =>
   let ⟨D, p, q⟩ := ext (0 : Derivation k (adjoin k S) L) ((algebraicIndependent_unique_type_iff (x := fun _ : Unit => y)).2 n) 1
   one_ne_zero ((q ()).symm.trans (h D fun s m => p ⟨s, subset_adjoin k S m⟩))
-theorem dualValuation {p : ℕ} {τ : Fin p → L} (h : AlgebraicIndependent k τ) : ∃ δ : Fin p → Derivation k L L, ∀ a b, δ a (τ b) = if a = b then 1 else 0 := by
+theorem exists_dual_derivations2 {p : ℕ} {τ : Fin p → L} (h : AlgebraicIndependent k τ) : ∃ δ : Fin p → Derivation k L L, ∀ a b, δ a (τ b) = if a = b then 1 else 0 := by
   choose δ _ e using fun a => ext (0 : Derivation k k L) h fun b => if a = b then 1 else 0
   exact ⟨δ, e⟩
 theorem up (D : Derivation k K K) : ∃ D' : Derivation k L L, ∀ x, D' (algebraMap K L x) = algebraMap K L (D x) :=
   (ext ((Algebra.linearMap K L).compDer D) (y := Empty.elim) algebraicIndependent_empty_type 0).imp fun _ h => h.1
-theorem sum2 {p : ℕ} {τ : Fin p → K} {δ : Fin p → Derivation k K K} (b : IsTranscendenceBasis k τ) (h : ∀ a b, δ a (τ b) = if a = b then 1 else 0) (D : Derivation k L L) (x : K) :
+theorem derivation_eq_sum_transcendence_basis {p : ℕ} {τ : Fin p → K} {δ : Fin p → Derivation k K K} (b : IsTranscendenceBasis k τ) (h : ∀ a b, δ a (τ b) = if a = b then 1 else 0) (D : Derivation k L L) (x : K) :
     D (algebraMap K L x) = ∑ a, algebraMap K L (δ a x) * D (algebraMap K L (τ a)) := by
   have e : ∀ x, (D.compAlgebraMap K - ∑ a, D (algebraMap K L (τ a)) • (Algebra.linearMap K L).compDer (δ a)) x =
       D (algebraMap K L x) - ∑ a, algebraMap K L (δ a x) * D (algebraMap K L (τ a)) := fun x => by
     rw [Derivation.sub_apply]
     exact congrArg _ ((congrFun (map_sum (Derivation.coeFnAddMonoidHom : Derivation k K L →+ K → L) _ _) x).trans ((Finset.sum_apply _ _ _).trans (Finset.sum_congr rfl fun a _ => mul_comm _ _)))
-  refine sub_eq_zero.1 ((e x).symm.trans (transfer_coefficient_sum_vanishing _ (Set.forall_mem_range.2 fun a => ?_) (b.isAlgebraic_field.1 x)))
+  refine sub_eq_zero.1 ((e x).symm.trans (derivation_eq_zero_of_is_algebraic_adjoin _ (Set.forall_mem_range.2 fun a => ?_) (b.isAlgebraic_field.1 x)))
   simp [e, h]
 end SmoothHypersurfaces2.hFamily7

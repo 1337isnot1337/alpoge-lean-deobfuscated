@@ -86,14 +86,14 @@ end Calculus
 
 structure MatrixPresentation (A ι : Type) : Type 1 where
   (ρ κ μ : Type)
-  [rho3 : Fintype ρ]
-  [hFunProp : Fintype κ]
-  [instFiniteDimensional : Fintype μ]
+  [matrixIndex : Fintype ρ]
+  [fintypeKappa : Fintype κ]
+  [fintypeMu2 : Fintype μ]
   v : Matrix ρ κ ℤ
   a : κ → A
   k : Matrix μ ρ ℤ
   p : Matrix ι ρ ℤ
-attribute [instance] MatrixPresentation.rho3 MatrixPresentation.hFunProp MatrixPresentation.instFiniteDimensional
+attribute [instance] MatrixPresentation.matrixIndex MatrixPresentation.fintypeKappa MatrixPresentation.fintypeMu2
 
 namespace MatrixPresentation
 variable {A ι κ : Type} [Fintype ι] [Fintype κ] {R : Type} [CommRing R] {M : SubmoduleModel.{u} R}

@@ -136,7 +136,7 @@ open Classical in
 def ext (a : WeightedTensor) (μ : S → ℚ) (φ : S → ∀ v, a.X v) (component2 : S → M) (q : Q → EuclideanPlane) : WeightedTensor where
   V := a.V ⊕ Q
   X := Sum.rec a.X fun _ => M
-  hFiniteSupport := Sum.rec a.hFiniteSupport fun _ => inferInstance
+  coordinateInstance := Sum.rec a.coordinateInstance fun _ => inferInstance
   T x := ∑ s, haveI := Classical.propDecidable (x = Sum.rec (φ s) fun _ => component2 s)
     if x = Sum.rec (φ s) (fun _ => component2 s) then μ s else 0
   y := Sum.elim a.y q

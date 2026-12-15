@@ -14,7 +14,7 @@ import Q.AdditionalResults.S.ShiftedTeichmullerExpansions
 namespace ArithmeticCore.AuxiliaryPolynomials
 def certificateDepth (l : ℕ) : ℕ := 2 ^ (l - 3)
 def ambientDegree (l : ℕ) : ℕ := (16 * l + 34) * (certificateDepth l + 1) ^ 2
-def certificateDegreeBound2 (l : ℕ) : ℕ := PolynomialElimination.certificateDegreeBound 2 (certificateDepth l) (ambientDegree l)
+def certificateDegreeAtLevel (l : ℕ) : ℕ := PolynomialElimination.certificateDegreeBound 2 (certificateDepth l) (ambientDegree l)
 end ArithmeticCore.AuxiliaryPolynomials
 
 open MvPolynomial
@@ -35,16 +35,16 @@ def chartOrderBound (e g : ℕ) (Q : CoordPolynomial K (constantDepth 2 (m + 1))
   ∀ a ∈ (chart2 p K m e Q).support, g + slotDegree p a 0 ≤ (e + 1) * a ⟨(0, 0), Nat.succ_pos m⟩
 end Defs
 
-def logWeight (p m : ℕ) (a : WittMultiIndex (constantDepth 2 (m + 1))) : ℕ :=
+def levelWeightedDegree (p m : ℕ) (a : WittMultiIndex (constantDepth 2 (m + 1))) : ℕ :=
   Finsupp.weight (fun v : CoordIndex (constantDepth 2 (m + 1)) => v.1.2 * p ^ v.1.2) a
 
-def frameSubstPreservesDegree : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (m : ℕ) (B' : Matrix (Fin 2) (Fin 2) (WittVector p K))
+def FrameSubstitutionWeightBounds : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (m : ℕ) (B' : Matrix (Fin 2) (Fin 2) (WittVector p K))
   (a : WittMultiIndex (constantDepth 2 (m + 1))), ∀ b ∈ (wittMatrixSubstitution p K m B' (monomial a 1)).support,
-    slotDegree p b 0 + slotDegree p b 1 = slotDegree p a 0 + slotDegree p a 1 ∧ logWeight p m b ≤ logWeight p m a
+    slotDegree p b 0 + slotDegree p b 1 = slotDegree p a 0 + slotDegree p a 1 ∧ levelWeightedDegree p m b ≤ levelWeightedDegree p m a
 
-def chartPreservesDegree : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (m : ℕ) (e : ℕ) (a : WittMultiIndex (constantDepth 2 (m + 1))),
+def ChartSubstitutionWeightBounds : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (m : ℕ) (e : ℕ) (a : WittMultiIndex (constantDepth 2 (m + 1))),
   (∀ b ∈ (chart2 p K m e (monomial a 1)).support, b ⟨(0, 0), Nat.succ_pos m⟩ = slotDegree p a 0 ∧ slotDegree p b 1 = slotDegree p a 1 ∧
-    logWeight p m b ≤ logWeight p m a) ∧ chartOrderBound p K m 1 0 (monomial a 1)
+    levelWeightedDegree p m b ≤ levelWeightedDegree p m a) ∧ chartOrderBound p K m 1 0 (monomial a 1)
 
 def existsVanishingPolynomial : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (m : ℕ) (q D i N : ℕ) (T : ℝ)
   (B' : Fin q → Matrix (Fin 2) (Fin 2) (WittVector p K)), 2 ≤ q → 0 < T → 1 ≤ m → 1 ≤ i → HarmonicDegreeBound q m D i N T →
@@ -64,15 +64,15 @@ def AuxiliaryPolynomialExistence : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Typ
     (∀ j : Fin 2, P ∈ weightAtMost p _ K (indicatorWeight2 {j}) (N - D - i)) ∧
     ∀ (v : Fin 3) (e : ℕ), ¬ p ∣ e → P ∈ vanishingConditions p K m v e ((e - 1) * D)
 
-def vanishingPolynomialReduction : Prop := countingInequality → frameSubstPreservesDegree → chartPreservesDegree → existsVanishingPolynomial
+def vanishingPolynomialReduction : Prop := countingInequality → FrameSubstitutionWeightBounds → ChartSubstitutionWeightBounds → existsVanishingPolynomial
 def auxiliaryPolynomialReduction : Prop := existsVanishingPolynomial → chartOrderDivisibility → derivativeDivisibility → AuxiliaryPolynomialExistence
-def certificateReduction : Prop := harmonicBalanceInstance → AuxiliaryPolynomialExistence → PolynomialElimination.Elimination → CertificateFamily 4 certificateDepth certificateDegreeBound2
+def certificateReduction : Prop := harmonicBalanceInstance → AuxiliaryPolynomialExistence → PolynomialElimination.Elimination → CertificateFamily 4 certificateDepth certificateDegreeAtLevel
 
-theorem assembleGridAndElimination (mean : meanWeightEstimate) (tail : tailWeightEstimate) (pole : tailToPoleReduction) (count : countingReduction)
-    (width_params_exist : harmonicBalanceInstance) (frame : frameSubstPreservesDegree) (chart2 : chartPreservesDegree) (ex : vanishingPolynomialReduction) (wittSubstFamily : chartOrderDivisibility)
+theorem assemble_auxiliary_polynomial_and_certificates (mean : meanWeightEstimate) (tail : tailWeightEstimate) (pole : tailToPoleReduction) (count : countingReduction)
+    (hExplicitHarmonicBound : harmonicBalanceInstance) (frame : FrameSubstitutionWeightBounds) (chart2 : ChartSubstitutionWeightBounds) (ex : vanishingPolynomialReduction) (wittSubstFamily : chartOrderDivisibility)
     (deriv : derivativeDivisibility) (aux : auxiliaryPolynomialReduction) (cert : certificateReduction) :
-    AuxiliaryPolynomialExistence ∧ (PolynomialElimination.Elimination → CertificateFamily 4 certificateDepth certificateDegreeBound2) :=
+    AuxiliaryPolynomialExistence ∧ (PolynomialElimination.Elimination → CertificateFamily 4 certificateDepth certificateDegreeAtLevel) :=
   have h := aux (ex (count mean (pole tail)) frame chart2) wittSubstFamily deriv
-  ⟨h, cert width_params_exist h⟩
+  ⟨h, cert hExplicitHarmonicBound h⟩
 
 end ArithmeticCore.AuxiliaryPolynomials

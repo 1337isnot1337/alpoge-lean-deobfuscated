@@ -149,17 +149,17 @@ theorem Indep.box_assoc2 {Z₁ : SampleDomain → Γ} {Z₂ : SampleDomain → �
 theorem Indep.shearMatrix [Fintype Γ] {E : SampleDomain → Γ} {Z : SampleDomain → Δ} (hE : Uniform2 E) (h : Indep E Z) (e : Δ → Γ ≃ Γ) :
     Uniform2 (fun ω => e (Z ω) (E ω)) ∧ Indep (fun ω => e (Z ω) (E ω)) Z := by
   have loc : Loc fun ω => e (Z ω) (E ω) := (h.1.pair2 h.2.1).comp fun x => e x.2 x.1
-  have combinedPresentationMatrix : ∀ c z, prob (fun ω => e (Z ω) (E ω) = c ∧ Z ω = z) = 1 / Fintype.card Γ * prob fun ω => Z ω = z := by
+  have hJointEq : ∀ c z, prob (fun ω => e (Z ω) (E ω) = c ∧ Z ω = z) = 1 / Fintype.card Γ * prob fun ω => Z ω = z := by
     intro c z
     rw [← hE.2 ((e z).symm c), ← h.2.2]
     exact Locality.prob_congr fun ω => and_congr_left fun hz => by rw [hz, Equiv.eq_symm_apply]
-  have exists_uniform_multiplier_of_lifts : Uniform2 fun ω => e (Z ω) (E ω) := by
+  have hNondeg : Uniform2 fun ω => e (Z ω) (E ω) := by
     refine ⟨loc, fun c => ?_⟩
     obtain ⟨s, hs⟩ := Locality.exists_finset_range h.2.1
     rw [← Locality.sum_prob_eq_and_eq_prob h.2.1 (A := fun ω => e (Z ω) (E ω) = c) (loc.comp (· = c)) fun ω _ => hs ω,
-      Finset.sum_congr rfl fun z _ => (Locality.prob_congr fun ω => and_comm).trans (combinedPresentationMatrix c z),
+      Finset.sum_congr rfl fun z _ => (Locality.prob_congr fun ω => and_comm).trans (hJointEq c z),
       ← Finset.mul_sum, Locality.sum_projections_eq_self h.2.1 hs, mul_one]
-  exact ⟨exists_uniform_multiplier_of_lifts, loc, h.2.1, fun c z => by rw [combinedPresentationMatrix, exists_uniform_multiplier_of_lifts.2]⟩
+  exact ⟨hNondeg, loc, h.2.1, fun c z => by rw [hJointEq, hNondeg.2]⟩
 
 namespace Locality
 theorem joint_indep_of_disjoint_supports {σ : Type} [Fintype σ] {Γ : σ → Type} {Z : ∀ α, SampleDomain → Γ α} {I : σ → Finset CoordSlot}

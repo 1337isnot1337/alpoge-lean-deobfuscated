@@ -1,6 +1,6 @@
 /- Reading edition
 Verifies the numeric parameter conditions for the main setup, using harmonic sums bounded
-by log₂ n + 2, comparisons between exponentials and powers of two, and a tail parameter
+by log2 n + 2, comparisons between exponentials and powers of two, and a tail parameter
 exponential bound.
 -/
 
@@ -113,14 +113,14 @@ theorem explicitHeightBounds : parameterBounds := by
     have hANe := hAPos.ne'
     have hNNe := hnpos.ne'
     have hENe := hEpos.ne'
-    set K : ℝ := ((1 / (E : ℝ) / (2 * (B : ℝ))) ^ 2 / ((n : ℝ) * (A : ℝ))) ^ 2 with hKDef
+    set K : ℝ := ((1 / (E : ℝ) / (2 * (B : ℝ))) ^ 2 / ((n : ℝ) * (A : ℝ))) ^ 2 with hKEq
     have hK : ∀ j : ℕ, j + 1 ≤ n → 1 / (Q : ℝ) ≤ K / (8 * ((j : ℝ) + 1)) := by
       intro j hj
       have hj' : (j : ℝ) + 1 ≤ n := by exact_mod_cast hj
       have hBLeCN : (B : ℝ) ≤ c * n := by exact_mod_cast hB
       have hD : K / (8 * ((j : ℝ) + 1)) =
           1 / (128 * (B : ℝ) ^ 4 * (E : ℝ) ^ 4 * (n : ℝ) ^ 2 * (A : ℝ) ^ 2 * ((j : ℝ) + 1)) := by
-        rw [hKDef]
+        rw [hKEq]
         field_simp
         ring
       rw [hD]
@@ -176,7 +176,7 @@ theorem explicitHeightBounds : parameterBounds := by
         Real.exp (∑ β : CoordIndex dep, -((n : ℝ) * A) ^ 2 / (2 * (β.1.2 + 1))) *
           (∏ β : CoordIndex dep, K / (8 * ((β.1.2 : ℝ) + 1))) / 2 := by
       unfold gaussianMassConstant
-      rw [← hBDef, ← hKDef, Real.exp_sum, ← Finset.prod_mul_distrib]
+      rw [← hBDef, ← hKEq, Real.exp_sum, ← Finset.prod_mul_distrib]
       congr 1
       refine Finset.prod_congr rfl fun β _ => ?_
       ring

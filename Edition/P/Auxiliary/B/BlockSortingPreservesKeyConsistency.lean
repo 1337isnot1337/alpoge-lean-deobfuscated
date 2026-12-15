@@ -138,8 +138,8 @@ lemma lineDiagonalTensor : ∃ src : Control G (2 ^ h + B) → Fin (β + 1) → 
     (∀ u i, a u i (.inr none) = 1 → a u i = x.curry (src u i)) ∧
     ∀ u i v j, a u i (.inr none) = 1 → a v j (.inr none) = 1 → decodeEntry r (a u i) = decodeEntry r (a v j) →
       toLex (u, i) < toLex (v, j) → src u i < src v j := by
-  choose! hbStep stateLabels k using fun g b i => P.to_combined_input (g := g) (b := b) (i := i)
-  refine ⟨fun u i => toLex (toLex (u.1, hbStep u.1 u.2 i), stateLabels u.1 u.2 i), fun u i o => ?_, fun u i v j a1 a2 e l => ?_⟩
+  choose! hbStep formSign k using fun g b i => P.to_combined_input (g := g) (b := b) (i := i)
+  refine ⟨fun u i => toLex (toLex (u.1, hbStep u.1 u.2 i), formSign u.1 u.2 i), fun u i o => ?_, fun u i v j a1 a2 e l => ?_⟩
   · exact (P.ha ..).trans ((congrArg _ (k _ _ _ o)).trans (funext fun t => extended_apply_low ..))
   obtain ⟨⟨γ, u⟩, rfl⟩ := toLex.surjective u
   obtain ⟨⟨γ', v⟩, rfl⟩ := toLex.surjective v

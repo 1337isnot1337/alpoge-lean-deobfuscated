@@ -31,14 +31,14 @@ private theorem exists_combination_realization {σ : Type} [Fintype σ] {Z : σ 
   rw [← hc]
   exact ⟨_, c', Set.range_subset_iff.2 fun t => ⟨_, (h₁ t).symm⟩, h₂ none, fun l => h₂ (some l)⟩
 
-theorem dist_map_le_of_orthogonal_shifts {𝔭 : Place2} (hPrime : 𝔭.withinBounds R) (x x' : W.X) (e N : ℝ)
+theorem dist_map_le_of_orthogonal_shifts {𝔭 : Place2} (hWithinBounds3 : 𝔭.withinBounds R) (x x' : W.X) (e N : ℝ)
     (h : ∀ m : ℕ, ∃ (σ : Type) (_ : Fintype σ) (Z Z' : σ → IntegerProcess) (a a' : σ × Fin R.n → ℝ≥0)
       (b b' : Fin m → σ × Fin R.n → ℝ≥0), StructuralData R Z ∧ StructuralData R Z' ∧ W.DefectVanishesOn 𝔭 (Set.range (W.K Z)) ∧
       W.DefectVanishesOn 𝔭 (Set.range (W.K Z')) ∧ W.K Z a = x ∧ W.K Z' a' = x' ∧ (∀ l, W.K Z (b l) = W.K Z' (b' l)) ∧
       (∀ l, norm2 (W.K Z (b l)) ≤ N) ∧ Pairwise (fun l l' => pairing2 (W.K Z (b l)) (W.K Z (b l')) = 0) ∧
       ∀ l, dist (W.ν 𝔭 (W.K Z (a + b l))) (W.ν 𝔭 (W.K Z' (a' + b' l))) ≤ e) :
     dist (W.ν 𝔭 x) (W.ν 𝔭 x') ≤ e := by
-  refine W.dist_proj_le_of_flat_approx hPrime x x' e N fun m => ?_
+  refine W.dist_proj_le_of_flat_approx hWithinBounds3 x x' e N fun m => ?_
   obtain ⟨σ, _, Z, Z', a, a', b, b', hDataZ, hZ', hc, hc', rfl, rfl, hb, hN, ho, he⟩ := h m
   obtain ⟨Γ, c, s, ha, hy⟩ := W.exists_combination_realization hDataZ a b
   obtain ⟨Γ', c', s', ha', hy'⟩ := W.exists_combination_realization hZ' a' b'
@@ -118,7 +118,7 @@ private theorem comb_endpointWeights {r m : ℕ} {Z : Fin 2 ⊕ Fin m × Fin r �
     W.K Z (endpointWeights R.n r m) = W.K (Z ∘ .inl) (pairWeights R.n r) :=
   W.combination_comp_embedding Z Function.Embedding.inl _ h.1 h.2 (by rintro ⟨α | q, j⟩ hp <;> simp_all [endpointWeights])
 
-private theorem map_pairWeights_shift_eq {𝔭 : Place2} (hPrime : 𝔭.withinBounds R) {𝔖} (hc : W.DefectFreeFamilies 𝔭 𝔖) {r z} (hr : 0 < r)
+private theorem map_pairWeights_shift_eq {𝔭 : Place2} (hWithinBounds3 : 𝔭.withinBounds R) {𝔖} (hc : W.DefectFreeFamilies 𝔭 𝔖) {r z} (hr : 0 < r)
     (hl : W.ForwardChain 𝔭 𝔖 r z) {Z Y : IntegerProcess} (h : R.JointBoxLaw ![Z, Y] ![z 0, z r]) :
     R.JointBoxLaw ![Z + (𝔭.convolveMatrix ^ r) • Y, Y] ![z 0, z r] ∧
     W.ν 𝔭 (W.K ![Z, Y] (pairWeights R.n r)) = W.ν 𝔭 (W.K ![Z + (𝔭.convolveMatrix ^ r) • Y, Y] (pairWeights R.n r)) := by
@@ -132,7 +132,7 @@ private theorem map_pairWeights_shift_eq {𝔭 : Place2} (hPrime : 𝔭.withinBo
   constructor
   · obtain ⟨V, hV⟩ := hExistsProc 1
     exact hProcProp V ▸ (W.cancels_on_branch_chain hr hl 0 _ hV).1.comp Function.Embedding.inl
-  refine dist_le_zero.1 (W.dist_map_le_of_orthogonal_shifts hPrime _ _ 0 √(∑ k : Fin r, ∑ j : Fin R.n, ∑ j' : Fin R.n,
+  refine dist_le_zero.1 (W.dist_map_le_of_orthogonal_shifts hWithinBounds3 _ _ 0 √(∑ k : Fin r, ∑ j : Fin R.n, ∑ j' : Fin R.n,
     (wt R.n (r - k) j : ℝ) * wt R.n (r - k) j' * ((min (j : ℕ) j' + 1) * W.κ)) fun m => ?_)
   obtain ⟨V, hV⟩ := hExistsProc (m + 1)
   have hV' := (W.cancels_on_branch_chain hr hl 0 _ hV).1
@@ -150,12 +150,12 @@ private theorem map_pairWeights_shift_eq {𝔭 : Place2} (hPrime : 𝔭.withinBo
   · exact (W.gram_branchWeights hF _ _).trans (ite_eq_right fun e => hNonzero (Fin.succ_injective _ e))
   · rw [(W.cancels_on_branch_chain hr hl l.succ _ hV).2, dist_self]
 
-theorem dist_map_zeta_shift_le {𝔭 : Place2} (hPrime : 𝔭.withinBounds R) {𝔖} (hc : W.DefectFreeFamilies 𝔭 𝔖) {r z} (hr : 0 < r) (hl : W.ForwardChain 𝔭 𝔖 r z)
+theorem dist_map_zeta_shift_le {𝔭 : Place2} (hWithinBounds3 : 𝔭.withinBounds R) {𝔖} (hc : W.DefectFreeFamilies 𝔭 𝔖) {r z} (hr : 0 < r) (hl : W.ForwardChain 𝔭 𝔖 r z)
     {Z Y : IntegerProcess} (h : R.JointBoxLaw ![Z, Y] ![z 0, z r]) :
     dist (W.ν 𝔭 (W.ζ r Z)) (W.ν 𝔭 (W.ζ r (Z + (𝔭.convolveMatrix ^ r) • Y))) ≤ 2 * R.n * √W.topGram := by
-  obtain ⟨h', e⟩ := W.map_pairWeights_shift_eq hPrime hc hr hl h
-  have d := (W.dist_le3 𝔭 _ _ hPrime).trans (W.dist_pairWeights_zeta_le h r)
-  have d' := (W.dist_le3 𝔭 _ _ hPrime).trans (W.dist_pairWeights_zeta_le h' r)
+  obtain ⟨h', e⟩ := W.map_pairWeights_shift_eq hWithinBounds3 hc hr hl h
+  have d := (W.dist_le3 𝔭 _ _ hWithinBounds3).trans (W.dist_pairWeights_zeta_le h r)
+  have d' := (W.dist_le3 𝔭 _ _ hWithinBounds3).trans (W.dist_pairWeights_zeta_le h' r)
   rw [← e] at d'
   linarith [dist_triangle_left (W.ν 𝔭 (W.ζ r Z)) (W.ν 𝔭 (W.ζ r (Z + (𝔭.convolveMatrix ^ r) • Y)))
     (W.ν 𝔭 (W.K ![Z, Y] (pairWeights R.n r)))]
@@ -175,7 +175,7 @@ private theorem joint_law_of_indep {X Y : IntegerProcess} {x y} (hX : R.BoxLaw X
   have := (JointBoxLaw.option hX hY h).comp ⟨![some (), none], by decide⟩
   convert this using 1 <;> funext a <;> fin_cases a <;> rfl
 
-theorem dist_map_zeta_indep_perturbation_le {𝔭 : Place2} (hPrime : 𝔭.withinBounds R) {𝔖} (hc : W.DefectFreeFamilies 𝔭 𝔖) {r z} (hl : W.ForwardChain 𝔭 𝔖 r z) {Z Y : IntegerProcess}
+theorem dist_map_zeta_indep_perturbation_le {𝔭 : Place2} (hWithinBounds3 : 𝔭.withinBounds R) {𝔖} (hc : W.DefectFreeFamilies 𝔭 𝔖) {r z} (hl : W.ForwardChain 𝔭 𝔖 r z) {Z Y : IntegerProcess}
     (hDataZ : R.BoxLaw Z (z 0)) (hY : ∀ i, Loc (Y i))
     (hi : R.IsInverseScaleError fun i => totalVariationDistance (pairConsistencyIndicator.map fun ω => (Z i ω, Y i ω)) ((pairConsistencyIndicator.map (Z i)).prod (pairConsistencyIndicator.map (Y i))))
     (hb : R.ImportedBelow Y fun i => Real.exp (z r i) / R.J i) :
@@ -202,8 +202,8 @@ theorem dist_map_zeta_indep_perturbation_le {𝔭 : Place2} (hPrime : 𝔭.withi
     joint_law_of_indep hDataZ hT' (hTAux.comp (hT'.1 ()) l fun _ _ x => x 0)
   have c₂ : R.JointBoxLaw ![Z + (𝔭.convolveMatrix ^ r) • Y, T] ![z 0, z r] :=
     joint_law_of_indep hZ' hT (hTi.comp (hT.1 ()) l fun _ i x => x 0 + (𝔭.convolveMatrix ^ r) i * x 1)
-  have d₁ := W.dist_map_zeta_shift_le hPrime hc hr hl c₁
-  have d₂ := W.dist_map_zeta_shift_le hPrime hc hr hl c₂
+  have d₁ := W.dist_map_zeta_shift_le hWithinBounds3 hc hr hl c₁
+  have d₂ := W.dist_map_zeta_shift_le hWithinBounds3 hc hr hl c₂
   rw [smul_add, ← add_assoc, add_right_comm] at d₁
   linarith [dist_triangle_right (W.ν 𝔭 (W.ζ r Z)) (W.ν 𝔭 (W.ζ r (Z + (𝔭.convolveMatrix ^ r) • Y)))
     (W.ν 𝔭 (W.ζ r (Z + (𝔭.convolveMatrix ^ r) • Y + (𝔭.convolveMatrix ^ r) • T)))]

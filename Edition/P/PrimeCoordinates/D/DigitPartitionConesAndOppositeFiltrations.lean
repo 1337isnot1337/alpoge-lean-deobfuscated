@@ -58,8 +58,8 @@ theorem exists_digit_flat_subcone (D : WeightedSupportSystem W) (hE : Uniform2 f
   have hd := nondegenerate_digit_family hE
   obtain ⟨𝒦, flat, fibre_interp_indicator_eq_box_add, mem, -⟩ := D.flat (E := fun a : σ × Fin n => slotCompression p a.2 ∘ E a.1) hd
   refine ⟨𝒦, flat, fun hγ α i hi => fibre_interp_indicator_eq_box_add _ (α, ⟨i, hi⟩) hγ, fun x hx => (mem x hx).1,
-    fun x hx => (mem x hx).2.mono fun ω ω' e => funext fun a => congrArg (slotCompression p a.2) (congrFun e a.1), fun Z P hDataZ => ?_⟩
-  rw [partitionElement_eq_boxSum hd (Finset.univ.filter fun a => P a.1 a.2) fun ω ω' => (hDataZ ω ω').trans
+    fun x hx => (mem x hx).2.mono fun ω ω' e => funext fun a => congrArg (slotCompression p a.2) (congrFun e a.1), fun Z P hZAux => ?_⟩
+  rw [partitionElement_eq_boxSum hd (Finset.univ.filter fun a => P a.1 a.2) fun ω ω' => (hZAux ω ω').trans
     ⟨fun e a ha => e _ _ a.2.2 (Finset.mem_filter.1 ha).2, fun e α i hi hP => e (α, ⟨i, hi⟩) (by simpa using hP)⟩]
   refine flat.finsetBoxSum_mem fun a _ => ?_
   rw [← D.one _ ((nondegenerate_family_iff.1 hd).1 a)]
@@ -110,22 +110,22 @@ theorem opposite_of_add_eq_smul_top {B : SignedDigitExpansion} {x indexedWittVar
   have of_equiv2 : ϱ • B.neg2 W ⊞₂ ϱ • B.top W = 0 := smul_box_eq_zero ((box_comm _ _).trans B.of_equiv2) ϱ
   have par : ∀ u : W.M.F, B.On2 u → MetricCone.Orthogonal2 (ϱ • B.neg2 W) (ϱ • B.top W) u := fun u hu =>
     (MetricCone.Orthogonal2.symm ((B.of_equiv2.compatible_iff_inner_add_eq_zero u).1 (SignedDigitExpansion.cancelsOnSteps_of_on hu))).smul_left2 ϱ
-  have opposite_box_map_eq_zero : Filtration2.IsOpposite x (indexedWittVariables ⊞₂ ϱ • B.neg2 W) := by
+  have hFiltrationAux : Filtration2.IsOpposite x (indexedWittVariables ⊞₂ ϱ • B.neg2 W) := by
     rw [Filtration2.IsOpposite, ← MetricCone.Orthogonal2.box_assoc2 of_equiv2 (par x hx) (par indexedWittVariables hxc.2), h, box_comm]
     exact of_equiv2
-  refine ⟨opposite_box_map_eq_zero, (polar_box_smul_opposites B.of_equiv2 ⟨B.outputNode.1, B.on_top.1.finitely_supported⟩ ⟨B.outputNode.2, B.on_top.2.finitely_supported⟩ hxc.1
+  refine ⟨hFiltrationAux, (polar_box_smul_opposites B.of_equiv2 ⟨B.outputNode.1, B.on_top.1.finitely_supported⟩ ⟨B.outputNode.2, B.on_top.2.finitely_supported⟩ hxc.1
     (SignedDigitExpansion.cancelsOnSteps_of_on hxc.2) ϱ).2, (on_closed_subcone B).1.box _ hxc.2 _ ((on_closed_subcone B).1.smul _ _ B.on_top.2), fun u hu e => ?_⟩
   have h₁ := inner_box_left_of_compatible u x indexedWittVariables
   have h₂ : pairing2 u (ϱ • B.neg2 W) + pairing2 u (ϱ • B.top W) = 0 := par u hu
   rw [h] at h₁
-  rw [opposite_box_map_eq_zero.compatible_iff_inner_add_eq_zero, MetricCone.Orthogonal2.inner_box_left_of_compatible of_equiv2 (par indexedWittVariables hxc.2) (par u hu)]
+  rw [hFiltrationAux.compatible_iff_inner_add_eq_zero, MetricCone.Orthogonal2.inner_box_left_of_compatible of_equiv2 (par indexedWittVariables hxc.2) (par u hu)]
   rw [inner_smul_right2 _ u (B.top W)] at h₁ h₂
   linarith
 
 theorem exists_opposite_family_residue_sum (hE : Uniform2 fun ω α => E α ω) {B : SignedDigitExpansion} (hB : B.Is fun ω α => E α ω) :
-    ∃ stepLevel, Filtration2.IsOpposite (familyPrefixPartitionSum W n E) stepLevel ∧ (InFixedPolar (familyPrefixPartitionSum W n E) ∧ B.On2 (familyPrefixPartitionSum W n E)) ∧
-      (InFixedPolar stepLevel ∧ B.On2 stepLevel) ∧ (∀ y, B.IsAdapted W y → Filtration2.CancelsOnSteps (familyPrefixPartitionSum W n E) stepLevel y) ∧
-      ∀ i < n, ∀ y, Invariant2 (fun ω α => slotCompression p i (E α ω)) y → Filtration2.CancelsOnSteps (familyPrefixPartitionSum W n E) stepLevel y := by
+    ∃ targetFiltration, Filtration2.IsOpposite (familyPrefixPartitionSum W n E) targetFiltration ∧ (InFixedPolar (familyPrefixPartitionSum W n E) ∧ B.On2 (familyPrefixPartitionSum W n E)) ∧
+      (InFixedPolar targetFiltration ∧ B.On2 targetFiltration) ∧ (∀ y, B.IsAdapted W y → Filtration2.CancelsOnSteps (familyPrefixPartitionSum W n E) targetFiltration y) ∧
+      ∀ i < n, ∀ y, Invariant2 (fun ω α => slotCompression p i (E α ω)) y → Filtration2.CancelsOnSteps (familyPrefixPartitionSum W n E) targetFiltration y := by
   obtain ⟨D⟩ := exists_pow_two_decay_bound (W := W)
   obtain ⟨𝒦, h⟩ := exists_digit_flat_subcone D hE
   have le : ∀ i ∈ Finset.range n, i ≤ n := fun i hi => (Finset.mem_range.1 hi).le
@@ -135,10 +135,10 @@ theorem exists_opposite_family_residue_sum (hE : Uniform2 fun ω α => E α ω) 
     rw [family_sum_eq_low_partition_sum hE, ← h.flat.finsetBoxSum_box (fun i hi => h.low (le i hi)) fun i _ => h.high i,
       finsetBoxSum_congr fun i hi => (partitionElement_pair_of_indep (indep_lowResidues_highDigits hE (le i hi))).1.symm.trans (partition_low_high_eq_full (le i hi)),
       cone_sum_const, Finset.card_range, hB.top]
-  obtain ⟨of_equiv2, outputNode, hGenerated, eval_pairing_cancels⟩ := opposite_of_add_eq_smul_top (on _ high) (on _ h.family_residue_sum_mem).2 sum
-  refine ⟨_, of_equiv2, on _ h.family_residue_sum_mem, ⟨outputNode, hGenerated⟩, fun y hy => (cancellation_and_gram_of_adapted of_equiv2 (on _ h.family_residue_sum_mem) ⟨outputNode, hGenerated⟩ hy).1, fun i hi y hy => ?_⟩
-  refine eval_pairing_cancels y ((hy.mono fun ω ω' e => funext fun α => congrArg _ (congrFun e α)).on hB.ge) ?_
-  have hSumEstimate4 : ∀ k ∈ Finset.range n, pairing2 y (B.top W) = pairing2 y (partitionValue W (lowResidues k E)) + pairing2 y (partitionValue W (highDigits k E)) := by
+  obtain ⟨of_equiv2, outputNode, hSumAux, hSumSpec⟩ := opposite_of_add_eq_smul_top (on _ high) (on _ h.family_residue_sum_mem).2 sum
+  refine ⟨_, of_equiv2, on _ h.family_residue_sum_mem, ⟨outputNode, hSumAux⟩, fun y hy => (cancellation_and_gram_of_adapted of_equiv2 (on _ h.family_residue_sum_mem) ⟨outputNode, hSumAux⟩ hy).1, fun i hi y hy => ?_⟩
+  refine hSumSpec y ((hy.mono fun ω ω' e => funext fun α => congrArg _ (congrFun e α)).on hB.ge) ?_
+  have hGramSplit : ∀ k ∈ Finset.range n, pairing2 y (B.top W) = pairing2 y (partitionValue W (lowResidues k E)) + pairing2 y (partitionValue W (highDigits k E)) := by
     intro k hk
     have ind := indep_lowResidues_highDigits hE (le k hk)
     rw [hB.top, ← partition_low_high_eq_full (le k hk)]
@@ -151,7 +151,7 @@ theorem exists_opposite_family_residue_sum (hE : Uniform2 fun ω α => E α ω) 
       exact congrArg _ (partitionElement_eq_of_refines (fun _ _ e => congrArg Prod.swap e) fun _ _ e => congrArg Prod.swap e)
   rw [family_sum_eq_low_partition_sum hE]
   refine le_trans (le_of_eq ?_) (add_le_add (sum_inner_le_inner_finset_box_sum y _ _) (sum_inner_le_inner_finset_box_sum y _ _))
-  rw [← Finset.sum_add_distrib, ← Finset.sum_congr rfl hSumEstimate4]
+  rw [← Finset.sum_add_distrib, ← Finset.sum_congr rfl hGramSplit]
   simp
 
 end AuxiliaryTheory.PrimeCoordinates

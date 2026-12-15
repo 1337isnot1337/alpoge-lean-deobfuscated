@@ -16,7 +16,7 @@ noncomputable section
 namespace AuxiliaryTheory.CoordinateModels.MeasureLatticeStability
 open AuxiliaryTheory.PrimeCoordinates
 
-section Bounds6
+section Measurable2
 variable {X β : Type} [MeasurableSpace X] {f : X → β}
 
 omit [MeasurableSpace X] in
@@ -75,7 +75,7 @@ theorem tendsto_val_compl_cell_preimage (hm : ∀ k, MeasurableSet (f ⁻¹' {k}
   have lim := (CompleteValuedLattice.tendsto_val_iSup mono).const_sub (C.ν.real Set.univ)
   rw [top, C.valCell _ .univ, sub_self] at lim
   exact lim.congr fun s => by rw [C.valCell _ (measurable_coe_real _), C.valCell _ (measurable_coe_real _).compl, measureReal_compl (measurable_coe_real _)]
-end Bounds6
+end Measurable2
 
 theorem measurableSet_induction_closed_rays {P : Set ℝ → Prop} (Ici : ∀ a, P (Set.Ici a)) (Iic : ∀ a, P (Set.Iic a))
     (empty : P ∅) (univ : P Set.univ)

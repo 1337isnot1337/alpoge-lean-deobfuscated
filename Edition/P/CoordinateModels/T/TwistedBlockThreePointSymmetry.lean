@@ -45,7 +45,7 @@ theorem basis_limit_eq_finCoord_add_up (s : OnePoint (PrimeFieldClosure p)) : ba
 
 theorem basis_limit_one : basisThreePointLimit X a b (1 : PrimeFieldClosure p) = constrainedValue X a b 1 ⊞₂ (pairGrading X a b).up := by
   obtain ⟨g, h₀, h₁⟩ := exists_basis_images_zero_one (p := p) (m := m) h
-  have fib := X.additionLawsExistIff.fiberLaw g 1
+  have fib := X.additionLawsExistIff.fibre_property g 1
   rw [skewLattice_eq_twistedBlock h₀ h₁, skewLattice_eq_twistedBlock h₀ h₁, h₀, h₁, ZMod.val_one, Nat.cast_one, box_comm, ← pairGrading_up X h] at fib
   have one : embed2 (K := PrimeFieldClosure p) p ((1 : ZMod p) : OnePoint (ZMod p)) = (1 : PrimeFieldClosure p) :=
     congrArg OnePoint.some (map_one (algebraMap (ZMod p) (PrimeFieldClosure p)))

@@ -81,7 +81,7 @@ private theorem isFiltration_upperRay_image (hx : Q x) : IsFiltration (L := r.M.
   · exact (memLp_map_measure_iff (by fun_prop) hMeasurableNormMul.aemeasurable).2
       ((ProbabilityTheory.memLp_id_gaussianReal 2).const_mul _)
   · obtain ⟨pure, rk⟩ := R.upper_ray_saturated_and_growth hQ h.additionLawsExistIff h.pair hx b
-    rw [FiniteRankModel.val_eq_dim, r.hDimEq _ pure.1 pure.2.1, rk, map_measureReal_apply hMeasurableNormMul measurableSet_Ici]
+    rw [FiniteRankModel.val_eq_dim, r.dim_reduction _ pure.1 pure.2.1, rk, map_measureReal_apply hMeasurableNormMul measurableSet_Ici]
     rfl
   · rw [FiniteRankModel.lattice_unitDim_eq, r.mass, map_measureReal_apply hMeasurableNormMul .univ, Set.preimage_univ, probReal_univ]
 
@@ -97,13 +97,13 @@ theorem Realization.exists_measurable_rep (R : Realization Q J) (hQ : ChainClosu
   · rw [step hQ.zero, R.upper_ray_top_path hQ h.additionLawsExistIff h.pair, Filtration2.zero_step]
     split_ifs
     · rw [← SubmoduleModel.Sub.pow_unit R.T.o, r.reduce_origin_pow_eq_top]
-    · exact CompleteValuedLattice.eq_bot_of_val_nonpos ((r.hDimEq _ Closed2.saturated_bot_growth_rate.1.1 bot_le).trans Closed2.saturated_bot_growth_rate.2).le
+    · exact CompleteValuedLattice.eq_bot_of_val_nonpos ((r.dim_reduction _ Closed2.saturated_bot_growth_rate.1.1 bot_le).trans Closed2.saturated_bot_growth_rate.2).le
   · have pure := fun i b => (R.upper_ray_saturated_and_growth hQ h.additionLawsExistIff h.pair (hs.1 i) b).1
     rw [integrated_column_dimension_eq_integral, integratedStepDimension, R.scheme_value_eq_integral_growthRate hQ h hs]
     refine integral_congr_ae (.of_forall fun b => ?_)
     simp only [normalizedStepDimension, columnSpan_eq_span_cast, step (hs.1 _)]
     rw [← r.reduce_matrix_span _ fun i => ⟨(pure i _).1, (pure i _).2.1⟩,
-      ← r.hDimEq _ (R.spanStep_mem hQ h.additionLawsExistIff h.pair hs b) (R.spanStep_le_pow hQ h.additionLawsExistIff h.pair hs b)]
+      ← r.dim_reduction _ (R.spanStep_mem hQ h.additionLawsExistIff h.pair hs b) (R.spanStep_le_pow hQ h.additionLawsExistIff h.pair hs b)]
     rfl
 theorem importedIsModel.exists_measurable_rep (hQ : ChainClosure Q) (h : importedIsModel Q J Δ) :
     ∃ (M : FiniteRankModel.{0} ℚ) (F : PartitionPath N → M.F), DegreeCompatible Q J M F ∧

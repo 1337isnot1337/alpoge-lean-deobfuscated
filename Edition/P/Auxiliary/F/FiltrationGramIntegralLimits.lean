@@ -80,7 +80,7 @@ theorem tendsto_scaled_step_integral {ι : Type*} {l : Filter ι} {x : Filtratio
   exact hR.integrable_and_integral_le_of_nonneg R.coe_nonneg hx (fun S => |χ i S|) (by simp [h₀]) (by simp [h₁]) fun a =>
     Finset.single_le_sum (f := fun S => |χ i S|) (fun _ _ => abs_nonneg _) (hx.mem_toFinset.2 (mem_range_self a))
 
-section Independence2
+section MonotoneMap
 variable {L' : Type*} [CompleteValuedLattice L'] {ι : Type*} {l : Filter ι} (f : ι → L →o L') (hWitness : ∀ i a, val (f i a) = val a)
   (ht : ∀ i, f i ⊤ = ⊤) (lim : ∀ S T, Tendsto (fun i => val (f i S ⊓ f i T)) l (𝓝 (val (S ⊓ T))))
 include lim
@@ -128,7 +128,7 @@ theorem tendsto_gram_map (x y : Filtration2 L) :
   rw [Real.dist_eq, abs_lt] at hi ⊢
   rw [abs_le] at h₁ h₂ h₃ h₄
   constructor <;> linarith [dist_nonneg (x := x) (y := x'), dist_nonneg (x := y) (y := y')]
-end Independence2
+end MonotoneMap
 
 end Filtration2
 end AuxiliaryTheory

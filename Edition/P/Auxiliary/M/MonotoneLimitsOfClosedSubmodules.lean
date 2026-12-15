@@ -120,6 +120,6 @@ theorem mem_lattice_of_rel_unit_ne_top (hS : S ∈ T.C ι) (h : T.rel (T.o.pow �
     (fun n n' hn => joinShiftedUnit_antitone (Nat.cast_le.2 hn) S) (ENNReal.add_ne_top.2 ⟨(T.fin _ (lowSup_mem (0 : ℕ) hS)).1, h⟩)
     fun n => (T.rel_triangle _ (T.o.pow ι) _).trans
       (add_le_add_right (T.toMeasuredSystem.rel_anti_right _ (height_le_append_identity n S)) _)
-  rwa [le_antisymm (le_of_rel_tendsto_zero lim (fun n => height_le_append_identity n S) fun _ => le_rfl) (le_of_le_joinShiftedUnit (T.baseLe ι hB) hS le)]
+  rwa [le_antisymm (le_of_rel_tendsto_zero lim (fun n => height_le_append_identity n S) fun _ => le_rfl) (le_of_le_joinShiftedUnit (T.closure3 ι hB) hS le)]
 
 end AuxiliaryTheory.ClosedSubmoduleTheory

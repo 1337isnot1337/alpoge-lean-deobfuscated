@@ -47,7 +47,7 @@ private theorem gaussian_strip_mass_lower (hWitness : v ≠ 0) {A Δ R : ℝ} (h
       q.1 + q.2 < A + Δ ∧ 0 ≤ q.2 ∧ q.2 < R ∧ Δ + 6 ≤ A + Δ - q.1 ∧ A + Δ - q.1 < 2 * Δ} := by
     measurability
   rw [Measure.prod_apply hS]
-  have hSection : ∀ z ∈ Set.Ioc (A - Δ) (A - 6),
+  have hGaussianSectionBound : ∀ z ∈ Set.Ioc (A - Δ) (A - 6),
       ENNReal.ofReal (Δ * gaussianPDFReal 0 v (2 * Δ)) ≤ gaussianReal 0 v (Prod.mk z ⁻¹'
         {q : ℝ × ℝ | A ≤ q.1 + q.2 ∧ q.1 + q.2 < A + Δ ∧ 0 ≤ q.2 ∧ q.2 < R ∧
           Δ + 6 ≤ A + Δ - q.1 ∧ A + Δ - q.1 < 2 * Δ}) := by
@@ -80,7 +80,7 @@ private theorem gaussian_strip_mass_lower (hWitness : v ≠ 0) {A Δ R : ℝ} (h
           gaussianReal 0 v (Set.Ioc (A - Δ) (A - 6)) := by gcongr
     _ = ∫⁻ _ in Set.Ioc (A - Δ) (A - 6), ENNReal.ofReal (Δ * gaussianPDFReal 0 v (2 * Δ))
           ∂gaussianReal 0 v := (setLIntegral_const _ _).symm
-    _ ≤ _ := setLIntegral_mono' measurableSet_Ioc hSection
+    _ ≤ _ := setLIntegral_mono' measurableSet_Ioc hGaussianSectionBound
     _ ≤ _ := setLIntegral_le_lintegral _ _
 
 private theorem shifted_gaussian_strip_mass_upper (hWitness : v ≠ 0) {A Δ R k : ℝ} (hΔ : 0 ≤ Δ) (hc : 0 ≤ A - Δ - 6 - k) :
@@ -92,7 +92,7 @@ private theorem shifted_gaussian_strip_mass_upper (hWitness : v ≠ 0) {A Δ R k
       q.1 + q.2 < A + Δ ∧ 0 ≤ q.2 ∧ q.2 < R ∧ A + Δ - q.1 - k ∈ Set.Icc Δ (2 * Δ + 6)} := by
     measurability
   rw [Measure.prod_apply hS]
-  have hSection : ∀ z, gaussianReal 0 v (Prod.mk z ⁻¹' {q : ℝ × ℝ | A ≤ q.1 + q.2 ∧
+  have hGaussianSectionBound : ∀ z, gaussianReal 0 v (Prod.mk z ⁻¹' {q : ℝ × ℝ | A ≤ q.1 + q.2 ∧
       q.1 + q.2 < A + Δ ∧ 0 ≤ q.2 ∧ q.2 < R ∧ A + Δ - q.1 - k ∈ Set.Icc Δ (2 * Δ + 6)}) ≤
       (Set.Icc (A - Δ - 6 - k) (A - k)).indicator
         (fun _ => ENNReal.ofReal (Δ * gaussianPDFReal 0 v 0)) z := by
@@ -124,7 +124,7 @@ private theorem shifted_gaussian_strip_mass_upper (hWitness : v ≠ 0) {A Δ R k
     ring
   calc _ ≤ ∫⁻ z, (Set.Icc (A - Δ - 6 - k) (A - k)).indicator
           (fun _ => ENNReal.ofReal (Δ * gaussianPDFReal 0 v 0)) z ∂gaussianReal 0 v :=
-        lintegral_mono hSection
+        lintegral_mono hGaussianSectionBound
     _ = ENNReal.ofReal (Δ * gaussianPDFReal 0 v 0) *
           gaussianReal 0 v (Set.Icc (A - Δ - 6 - k) (A - k)) :=
         lintegral_indicator_const measurableSet_Icc _
@@ -134,7 +134,7 @@ private theorem shifted_gaussian_strip_mass_upper (hWitness : v ≠ 0) {A Δ R k
         rw [← ENNReal.ofReal_mul (by have := gaussianPDFReal_nonneg 0 v 0; positivity), mul_comm]
 
 private theorem strip_density_ratio_bound {A N Δ b : ℝ} (hb : 1 ≤ b) (hWitness : 0 < (v : ℝ))
-    (h80 : 80 * b ≤ Δ) (hDeltaAux3 : Δ ≤ N) (hAN : 8 * b * (A * N) ≤ v) :
+    (h80 : 80 * b ≤ Δ) (hDeltaLeN : Δ ≤ N) (hAN : 8 * b * (A * N) ≤ v) :
     (Δ + 6) * gaussianPDFReal 0 v (A - 2 * N) * (Δ * gaussianPDFReal 0 v 0) ≤
       Real.exp (1 / (2 * b)) *
         ((Δ - 6) * gaussianPDFReal 0 v A * (Δ * gaussianPDFReal 0 v (2 * Δ))) := by
@@ -150,7 +150,7 @@ private theorem strip_density_ratio_bound {A N Δ b : ℝ} (hb : 1 ≤ b) (hWitn
   have h₂ : Real.exp (-(A - 2 * N) ^ 2 / (2 * v)) ≤ Real.exp (1 / (4 * b)) *
       (Real.exp (-A ^ 2 / (2 * v)) * Real.exp (-(2 * Δ) ^ 2 / (2 * v))) := by
     rw [← Real.exp_add, ← Real.exp_add, Real.exp_le_exp]
-    have hsq : Δ ^ 2 ≤ N ^ 2 := pow_le_pow_left₀ hΔ hDeltaAux3 2
+    have hsq : Δ ^ 2 ≤ N ^ 2 := pow_le_pow_left₀ hΔ hDeltaLeN 2
     have key : (4 * (A * N) - 4 * N ^ 2 + 4 * Δ ^ 2) / (2 * v) ≤ 1 / (4 * b) := by
       rw [div_le_div_iff₀ (by positivity) (by positivity)]
       nlinarith [mul_le_mul_of_nonneg_left hsq (by linarith : (0 : ℝ) ≤ b)]
@@ -256,7 +256,7 @@ theorem boxMeasureBounds : scaleToStripMass := by
     have hbPos : (0 : ℝ) < b := by linarith
     have hnPos : (0 : ℝ) < n := by linarith
     have ha0 : 0 < a := by linarith
-    have := hPolyWitness.exists_cubic_dominant
+    have := hPolyWitness.hLogLarge
     have : 0 < 320 * (b : ℝ) ^ 3 * n * a / e ^ 2 := by positivity
     linarith
   have hA : P.A = n * a * σ := by subst hP; rfl

@@ -73,8 +73,8 @@ theorem dist_proj_le_of_lift (a c : ℕ) (ha : 1 ≤ a) : ∀ᶠ s : Sc in scale
 omit hA h₀ in
 set_option linter.unusedVariables false in
 theorem norm_proj_sq_le {q q' : ℕ} [NeZero q] [NeZero q'] (B : Box q q') (hq : 2 ≤ q) (hq' : 2 ≤ q') {y G z₀ u : A.M.F}
-    {ϱ : ℝ≥0} {κ ε m : ℝ} (hy : y.mean2 = 0) (hG : G.mean2 = 0) (hKey3 : dist y (stabilizerProj B.X y) ≤ κ)
-    (hGEvalZero : dist G (stabilizerProj B.Y G) ≤ ε) (off : ∃ I, SupportedOn I G ∧ digitIndex q B.hXLoc ∉ I) (hz : dist z₀ (y ⊞₂ ϱ • G) ≤ κ)
+    {ϱ : ℝ≥0} {κ ε m : ℝ} (hy : y.mean2 = 0) (hG : G.mean2 = 0) (hYProjDist : dist y (stabilizerProj B.X y) ≤ κ)
+    (hGProjDist : dist G (stabilizerProj B.Y G) ≤ ε) (off : ∃ I, SupportedOn I G ∧ digitIndex q B.firstIndex ∉ I) (hz : dist z₀ (y ⊞₂ ϱ • G) ≤ κ)
     (pos : pairing2 z₀ (stabilizerProj B.Y G) ≤ pairing2 u (stabilizerProj B.Y G)) (hu : |u.mean2| ≤ κ) (hκ : κ ≤ 1) (hm : norm2 y + ϱ * norm2 G + 1 ≤ m) :
     norm2 (stabilizerProj B.X u) ^ 2 ≤ norm2 y ^ 2 - (norm2 z₀ ^ 2 - norm2 u ^ 2) + ϱ ^ 2 * ε ^ 2 + 20 * κ * m := by
   have indep : Indep B.X B.Y := (nondegenerate_pair_iff.1 (B.exists_uniform_multiplier_of_lifts hq hq')).2.2
@@ -83,11 +83,11 @@ theorem norm_proj_sq_le {q q' : ℕ} [NeZero q] [NeZero q'] (B : Box q q') (hq :
   obtain ⟨hXClosed, hSpanMem⟩ := stabilizer_fixed_closed_subcone (X := A.M.F) B.X
   obtain ⟨hYClosed, hBoxLow⟩ := stabilizer_fixed_closed_subcone (X := A.M.F) B.Y
   have hTraceZero : ∀ x : A.M.F, pairing2 x (stabilizerProj B.X y) = 0 → |pairing2 x y| ≤ norm2 x * κ := fun x hx => by
-    simpa [hx] using (abs_inner_sub_le_norm_mul_dist x y (stabilizerProj B.X y)).trans (mul_le_mul_of_nonneg_left hKey3 (normOf_nonneg x))
+    simpa [hx] using (abs_inner_sub_le_norm_mul_dist x y (stabilizerProj B.X y)).trans (mul_le_mul_of_nonneg_left hYProjDist (normOf_nonneg x))
   have hGramLe : |pairing2 G y| ≤ norm2 G * κ := by
     obtain ⟨I, hI, hX⟩ := off
     exact hTraceZero G (gram_eq_zero_of_disjoint_support (Finset.disjoint_singleton_right.2 hX) (polar_of_firstMoment_eq_zero hG) hI
-      (stabilizer_proj_supported_on (coord_dependsOn_singleton q B.hXLoc) y))
+      (stabilizer_proj_supported_on (coord_dependsOn_singleton q B.firstIndex) y))
   have hTraceZero2 := hTraceZero _ (gram_eq_zero_of_indep indep.symm (polar_of_firstMoment_eq_zero (firstMoment_stabilizerProj_eq_zero B.Y hG)) (fixed_proj _ _) (fixed_proj _ _))
   have hNormSqEq : norm2 (stabilizerProj B.Y G) ^ 2 = norm2 G ^ 2 - dist G (stabilizerProj B.Y G) ^ 2 := norm_proj_sq_eq_sub_dist_sq hYClosed hBoxLow G
   have short : norm2 (stabilizerProj B.Y G) ≤ norm2 G := norm_proj_le hYClosed hBoxLow G
@@ -111,7 +111,7 @@ theorem norm_proj_sq_le {q q' : ℕ} [NeZero q] [NeZero q'] (B : Box q q') (hq :
   rw [inner_smul_right2, inner_comm y] at hNormBoxSq
   have up : norm2 z₀ ^ 2 ≤ (norm2 (y ⊞₂ ϱ • G) + κ) ^ 2 :=
     pow_le_pow_left₀ (normOf_nonneg _) ((norm_le_norm_add_dist _ _).trans (add_le_add_right hz _)) 2
-  have hε : dist G (stabilizerProj B.Y G) ^ 2 ≤ ε ^ 2 := pow_le_pow_left₀ dist_nonneg hGEvalZero 2
+  have hε : dist G (stabilizerProj B.Y G) ^ 2 ≤ ε ^ 2 := pow_le_pow_left₀ dist_nonneg hGProjDist 2
   have y₀ := normOf_nonneg y
   have G₀ : 0 ≤ ϱ * norm2 G := mul_nonneg hRhoNonneg (normOf_nonneg G)
   have e₁ : κ * (ϱ * norm2 (stabilizerProj B.Y G)) ≤ κ * m := by gcongr; nlinarith
@@ -257,7 +257,7 @@ private theorem norm_sq_decrement (a c : ℕ) (ha : 1 ≤ a) : ∀ᶠ s : Sc in 
   have total : norm2 y + upperScaleNN s.etaOfScale s.lam * norm2 G + 1 ≤ 7 * s.t * s.lam := by
     have := mul_le_mul ϱ hNormLe (normOf_nonneg G) (by positivity)
     nlinarith
-  have hMean := norm_proj_sq_le B (s.two_le_budget ..) (s.two_le_budget ..) hy.rat.mean hG.rat.mean hy.hDist2 (offCoordinateLift_of_bounded_lifts 𝒮 j hj B G hG)
+  have hMean := norm_proj_sq_le B (s.two_le_budget ..) (s.two_le_budget ..) hy.rat.mean hG.rat.mean hy.hDistLeInvLamSq (offCoordinateLift_of_bounded_lifts 𝒮 j hj B G hG)
     hG.off (hz.controlled_approx_of_same_point.trans clippedFloor) pos (by rw [mean]; linarith [hz.mean]) (anti.2.2.2 (Nat.zero_le 2)) total
   have e₁ : 20 * s.invLambdaPow 2 * (7 * s.t * s.lam) ≤ 1 :=
     calc 20 * s.invLambdaPow 2 * (7 * s.t * s.lam) = s.invLambdaPow 2 * s.lam * (140 * s.t ^ 1) := by ring
@@ -292,7 +292,7 @@ theorem exists_energy_decrement (a' : ℕ) : ∃ a : ℕ, ∀ c : ℕ, ∃ C' : 
   filter_upwards [label, proj, exists_shadow_approx2 (d := d) (n := n) h₀ a', exists_injective_selection (A := A) h₀, orbit_interpolation_degree_reduction hA h₀,
     norm_sq_decrement (n := n) hA h₀ (a' + 1) c (by omega), eventually_forward_sample_bounds h₀, eventually_le_log 2, eventually_mul_log_pow_le_lambda 4 1, eventually_le_lambda 10, eventually_mul_lambda_pow_le_J 3 (C₁ + 42),
     eventually_le_J 2, eventually_invPowers_pos_antitone, eventually_log_power_absorption 40 0 a', eventually_one_le_invLogPow_mul_lambda (a' + 1), eventually_invLambda_le_invLogPow 4 (a' + 1)]
-    with s label proj exists_shadow_approx nodes hReduction7 drop sizes ht hl hl' hIndexJ hJ' anti invLogPow one invLambdaPow
+    with s label proj exists_shadow_approx nodes hNodeBounds drop sizes ht hl hl' hIndexJ hJ' anti invLogPow one invLambdaPow
       𝒮 j hj B G y R D ε hG hy hR hD hε hn
   have l₀ : 0 < s.lam := by linarith
   have l₁ : 1 ≤ s.lam := by linarith
@@ -316,7 +316,7 @@ theorem exists_energy_decrement (a' : ℕ) : ∃ a : ℕ, ∀ c : ℕ, ∃ C' : 
   have c₁ := hLamMono (show C₁ ≤ C₁ + 42 by omega)
   have c₂ := hLamMono (show 42 ≤ C₁ + 42 by omega)
   have J₂ : s.J * 2 ≤ s.J ^ 2 := by rw [sq]; gcongr
-  obtain ⟨fin, height, red⟩ := hReduction7 r z₀ (fun i => B.g (i + 1)) σ hz.fin hz.clippedFloor hr'
+  obtain ⟨fin, height, red⟩ := hNodeBounds r z₀ (fun i => B.g (i + 1)) σ hz.fin hz.clippedFloor hr'
     (by linarith [hz.ht, pow_nonneg l₀.le (C₁ + 42)]) inj
   have psi := orbit_interpolation_estimate (W := A.toEquivariantModel) (castSuccIndex ℚ) (s.exceptionRateNNReal 16) r (fun i => B.g (i + 1)) z₀ σ
   set ξ := genericFiberPoint A.mass (castSuccIndex ℚ) (s.exceptionRateNNReal 16) r (fun i => B.g (i + 1) • z₀) σ
@@ -352,7 +352,7 @@ theorem exists_energy_decrement (a' : ℕ) : ∃ a : ℕ, ∀ c : ℕ, ∃ C' : 
   ·
     have product : pairing2 z₀ (stabilizerProj B.Y G) ≤ pairing2 (ξ 0) (stabilizerProj B.Y G) :=
       gram_le_sample_of_step_gram_eq A.mass pos inj z₀ _ hz.clippedFloor (fun i a => by
-        rw [indicator_step_smul, ← inner_smul_smul2 (B.g (i + 1)) (Filtration2.indicator2 (z₀.step a)), fixed_proj B.Y G _ (B.fixCoord _)]) 0
+        rw [indicator_step_smul, ← inner_smul_smul2 (B.g (i + 1)) (Filtration2.indicator2 (z₀.step a)), fixed_proj B.Y G _ (B.rename_invariant _)]) 0
     refine (drop 𝒮 j hj B G y z₀ (ξ 0) y' R D _ ε _ r hG hy hz hn ((range.norm_le_of_boundedBy A.mass).1.trans hr') mean product
       controlled_approx_of_same_point (psi.trans_le (by linarith))).trans ?_
     linarith [mul_le_mul_of_nonneg_right invLogPow (sq_nonneg s.lam)]

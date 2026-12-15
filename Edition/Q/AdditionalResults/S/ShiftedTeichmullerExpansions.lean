@@ -91,8 +91,8 @@ theorem Z.mul [CharP S p] {i l : ℕ} {x y : WittVector p S} (hx : Z i x) (hy : 
     Z (i + l) (x * y) := by
   intro j hj
   have ex := WittVector.eq_iterate_verschiebung hx
-  have hScale8 := WittVector.eq_iterate_verschiebung hy
-  rw [ex, hScale8, WittVector.iterate_verschiebung_mul]
+  have hYVerschiebung := WittVector.eq_iterate_verschiebung hy
+  rw [ex, hYVerschiebung, WittVector.iterate_verschiebung_mul]
   exact WittVector.iterate_verschiebung_coeff_eq_zero _ hj
 
 theorem pow_p_pow_sub_one_vanishes [CharP S p] (h : a.coeff 0 = 1) (k : ℕ) : Z (k + 1) (a ^ p ^ k - 1) := by

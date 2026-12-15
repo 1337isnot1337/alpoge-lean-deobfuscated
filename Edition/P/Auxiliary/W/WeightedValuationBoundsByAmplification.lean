@@ -131,10 +131,10 @@ theorem val_add_le_mul_weighted_value (hR : WeightedDegeneration R (fun _ => w) 
     φ.val R + w ≤ n * φ.weightedValue T wt := (φ.weighted_value_has_log_slice_bound T wt).le hR h0
 
 theorem masked_pullback_le_weighted_value (f : ∀ v, Y v → Fin n → X v) (p : ∀ v, Y v → Prop)
-    (hR : ∀ x, (∀ v, p v (x v)) → R x = scale2 n T fun v => f v (x v)) (hRBound : ∀ x, ¬(∀ v, p v (x v)) → R x = 0)
+    (hR : ∀ x, (∀ v, p v (x v)) → R x = scale2 n T fun v => f v (x v)) (hSizePos2 : ∀ x, ¬(∀ v, p v (x v)) → R x = 0)
     (hw : ∀ x : ∀ v, Y v, (∀ v, p v (x v)) → w ≤ ∑ v, ∑ i, wt v (f v (x v) i)) (h0 : R ≠ 0) :
     φ.val R + w ≤ n * φ.weightedValue T wt :=
-  φ.val_add_le_mul_weighted_value ((WeightedDegeneration.refl2 _ _).comap2 f p hR hRBound hw) h0
+  φ.val_add_le_mul_weighted_value ((WeightedDegeneration.refl2 _ _).comap2 f p hR hSizePos2 hw) h0
 
 theorem weighted_value_le (h0 : T ≠ 0) (h : ∀ n τ, coordinateSubmodule (fun _ a => a) T n τ ≠ 0 →
     φ.val (coordinateSubmodule (fun _ a => a) T n τ) + frequencyWeight wt τ ≤ n * s) : φ.weightedValue T wt ≤ s := by
@@ -146,8 +146,8 @@ theorem weighted_value_le (h0 : T ≠ 0) (h : ∀ n τ, coordinateSubmodule (fun
     exact (div_le_iff₀' (by exact_mod_cast hn)).2 (h n τ hp)
 
 theorem _root_.AuxiliaryTheory.PlanarValuation.WeightedDegeneration.coordinateSubmodule {Λ : V → Type} [∀ v, Fintype (Λ v)] (c : ∀ v, X v → Λ v) (β : ∀ v, Λ v → ℝ)
-    {τ : ∀ v, Λ v → ℕ} {U : (∀ v, Y v) → ℚ} {wt2 : (∀ v, Y v) → ℝ} (h : WeightedDegeneration (scale2 n T) (fun z => ∑ v, ∑ i, β v (c v (z v i))) U wt2) :
-    WeightedDegeneration (coordinateSubmodule c T n τ) (fun _ => frequencyWeight β τ) U wt2 :=
+    {τ : ∀ v, Λ v → ℕ} {U : (∀ v, Y v) → ℚ} {realWeight : (∀ v, Y v) → ℝ} (h : WeightedDegeneration (scale2 n T) (fun z => ∑ v, ∑ i, β v (c v (z v i))) U realWeight) :
+    WeightedDegeneration (coordinateSubmodule c T n τ) (fun _ => frequencyWeight β τ) U realWeight :=
   h.comap2 (fun _ a => a) (fun v a => left_independent_input_proof (c v) a = τ v) (fun _ => slice_eq_pow_of_counts_eq c T)
     (fun _ => slice_eq_zero_of_counts_ne c T) fun _ hx => (frequency_weight_eq_sum β hx).le
 

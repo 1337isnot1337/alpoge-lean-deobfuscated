@@ -24,10 +24,10 @@ theorem residue_zero_iff_exists_nsmul {j : ℕ} (hj : j < n) (a' : ℕ) :
     ∃ a : ℕ, ∀ c : ℕ, ∃ C' : ℕ, ExplicitAbc d n C₀ j a c → HasUniformCoordinateApproximation d n C₀ j a' C' := by
   obtain ⟨r, a₁, hloc⟩ := exists_scales_for_nondegenerate_pair n h₀ (a' + 1)
   refine ⟨a₁ + a' + 2 + r, fun c => ?_⟩
-  obtain ⟨C', hInf⟩ := exists_rat_stabilizerProj_approx (n := n) hA h₀ r 3 c (by omega)
+  obtain ⟨C', hInfLeRight⟩ := exists_rat_stabilizerProj_approx (n := n) hA h₀ r 3 c (by omega)
   refine ⟨C', fun h => ?_⟩
-  filter_upwards [eventually_scale_bounds, h, hloc, hInf, wittAdditionPullback (n := n) hA h₀ 4, eventually_next_budget_bound n h₀, eventually_small_budget n h₀, eventually_mul_lambda_pow_le_J 1 C',
-    eventually_one_le_invLogPow_mul_lambda (a₁ + a' + 2), eventually_invLambda_le_invLogPow 3 (a' + 1)] with s hs h hloc hInf hcop hper small hIndexJ one invLambdaPow 𝒮
+  filter_upwards [eventually_scale_bounds, h, hloc, hInfLeRight, wittAdditionPullback (n := n) hA h₀ 4, eventually_next_budget_bound n h₀, eventually_small_budget n h₀, eventually_mul_lambda_pow_le_J 1 C',
+    eventually_one_le_invLogPow_mul_lambda (a₁ + a' + 2), eventually_invLambda_le_invLogPow 3 (a' + 1)] with s hs h hloc hInfLeRight hcop hper small hIndexJ one invLambdaPow 𝒮
   obtain ⟨l, y, hy, shadow⟩ := h 𝒮
   obtain ⟨yo, shadow⟩ := mostPrimes_choice shadow
   have hl := hs.eventually_lam_pos
@@ -37,10 +37,10 @@ theorem residue_zero_iff_exists_nsmul {j : ℕ} (hj : j < n) (a' : ℕ) :
   obtain ⟨hX, hY, ind⟩ := nondegenerate_pair_iff.1 hXY
   have hW : Uniform2 (shift2 B.X (lift2 B.Y)) :=
     nondegenerate_shift_of_indep hX (ind.mono (fun _ _ e => e) fun _ _ e => congrArg (fun x => (x.val : ℤ)) e)
-  obtain ⟨w, hw, hwBound⟩ := hInf 𝒮 B.Y _ y (fun p => yo p B.X) hY.1 hW (small _ (ex_add_one_le n j)) hy
+  obtain ⟨w, hw, hwBound⟩ := hInfLeRight 𝒮 B.Y _ y (fun p => yo p B.X) hY.1 hW (small _ (ex_add_one_le n j)) hy
   have wittAdditionPullback := hcop 𝒮 w _ _ (fun p => stabilizerProj B.Y (s.rho2 r • yo p B.X ⊞₂ s.lambdaNNReal • partitionValue (𝒮 p).W (shift2 B.X (lift2 B.Y)))) hw le_rfl
     (by linarith [hs.J_le_twice_sq])
-  refine ⟨B.hYAux2, w, hw, ((shadow.conj2 hwBound).conj2 wittAdditionPullback).mono ?_ ?_⟩
+  refine ⟨B.secondIndex, w, hw, ((shadow.conj2 hwBound).conj2 wittAdditionPullback).mono ?_ ?_⟩
   · linarith [hs.hundred_mul_errorBound_succ_le a', hs.errorBound_antitone (show a' + 1 ≤ a₁ + a' + 2 + r by omega), hs.errorBound_pos (a' + 1),
       hs.exceptionRate_antitone (show 1 ≤ 4 by omega)]
   rintro p ⟨⟨⟨sh, hShare, controlled_approx_of_same_point⟩, hp₁⟩, hp₂⟩
@@ -75,7 +75,7 @@ theorem exists_transfer_parameters {j : ℕ} (hj : j < n) (a' : ℕ) :
   have hq := s.two_le_budget n C₀ (ex n (j + 1) + 1)
   obtain ⟨l', ne⟩ := exists_digitIndex_ne_pair (s.budget n C₀ 1) (digitIndex (s.budget n C₀ (ex n (j + 1) + 1)) l)
   obtain ⟨B, rfl, -⟩ := exists_box_of_distinct_indices hq (s.two_le_budget n C₀ _) ne
-  obtain ⟨G, hG, lift⟩ := h' 𝒮 (lift2 B.Y) (eventually_sizeParams_of_large_radius 1 B.hYAux2 le_rfl)
+  obtain ⟨G, hG, lift⟩ := h' 𝒮 (lift2 B.Y) (eventually_sizeParams_of_large_radius 1 B.secondIndex le_rfl)
     fun ω => (abs_integerLift_le_modulus _ ω).trans (by exact_mod_cast budget_mono2 base (one_le_ex n j))
   have hSmul := hG.smul hA s.lambdaNNReal
   rw [hs.lambdaNNReal, ← pow_succ'] at hSmul
@@ -97,17 +97,17 @@ theorem exists_transfer_parameters {j : ℕ} (hj : j < n) (a' : ℕ) :
     by_cases mid : TowerSandwichBounds (𝒮 p).T j δ (yh p)
     · exact (hloc p (𝒮 p).W (𝒮 p).T j hj B δ _ mid).imp fun _ h => ⟨h.1, fun _ => h.2⟩
     · exact ⟨0, fixedByStabilizer_zero _, fun h => absurd h mid⟩
-  choose localLift fix hzEq using hExists
+  choose localLift fix hCloseAndLast using hExists
   obtain ⟨w, hw, -, -, hwBound⟩ := hQ 𝒮 B z _ localLift hq (s.two_le_budget n C₀ _) (small _ (ex_add_one_le n _)) (small _ (by omega))
     (hz.mono le_rfl height)
     (by linarith [hs.hundred_mul_lam_pow_le_of_lt (show 4 < 5 by omega), hs.one_le_lam_pow 4]) fix
-  refine ⟨B.hXLoc, w, hw, ForMostGoodPrimes.mono (((shadow.conj2 lift).conj2 hzDist).conj2 hwBound) ?_ ?_⟩
+  refine ⟨B.firstIndex, w, hw, ForMostGoodPrimes.mono (((shadow.conj2 lift).conj2 hzDist).conj2 hwBound) ?_ ?_⟩
   · linarith [hs.hundred_mul_errorBound_succ_le a', hs.errorBound_antitone (show a' + 1 ≤ a₁ + a' + 2 by omega), hs.errorBound_pos (a' + 1),
       hs.exceptionRate_antitone (show 1 ≤ 4 by omega)]
   rintro p ⟨⟨⟨⟨mid, controlled_approx_of_same_point⟩, lift⟩, hp₁⟩, hp₂, hp₃, hp₄⟩ E hE
-  obtain ⟨close, last⟩ := hzEq p mid
-  obtain ⟨E₁, hEOne⟩ := hat _ B.hXLoc (Nat.le_add_left 1 _) p
-  obtain ⟨E₂, hETwo⟩ := hat 1 B.hYAux2 le_rfl p
+  obtain ⟨close, last⟩ := hCloseAndLast p mid
+  obtain ⟨E₁, hEOne⟩ := hat _ B.firstIndex (Nat.le_add_left 1 _) p
+  obtain ⟨E₂, hETwo⟩ := hat 1 B.secondIndex le_rfl p
   have hz₀ : dist (A.restrictValue p.1 z) ((𝒮 p).shiftIncrement (localLift p)) ≤ 8 * δ := by
     have h₁ := close E₁ E₂ hEOne hETwo
     rw [← (𝒮 p).dist_pushforward, ImportedHeightTransferSite.pushforward_add, ImportedHeightTransferSite.pushforward_smul, dist_comm] at h₁
@@ -121,7 +121,7 @@ theorem exists_transfer_parameters {j : ℕ} (hj : j < n) (a' : ℕ) :
   have hRightEstimate := mul_le_mul_of_nonneg_right (hs.hundred_mul_errorBound_le_of_lt (show a' + 1 < a₁ + a' + 2 by omega)) hl.le
   have hEtaBound2 := mul_le_mul_of_nonneg_right (hs.hundred_mul_errorBound_succ_le a') hl.le
   have := last (by linarith) (by linarith) (by linarith) _ (hE.rename2 (loc_integerLift (nondegenerate_coord2 hq _).1) (B.g 6))
-  rw [← ((𝒮 p).T.q_symmetric j hj).eqv _ _ hE.1, ← (𝒮 p).dist_pushforward, ImportedHeightTransferSite.pushforward_group_smul] at this
+  rw [← ((𝒮 p).T.q_equivariant j hj).eqv _ _ hE.1, ← (𝒮 p).dist_pushforward, ImportedHeightTransferSite.pushforward_group_smul] at this
   rw [← dist_smul (B.g 6)]
   exact (dist_triangle _ _ _).trans ((add_le_add hp₂ this).trans (by linarith))
 
@@ -129,21 +129,21 @@ theorem is_unit_of_componentwise_is_unit {j : ℕ} (hj : j < n) (a' : ℕ) :
     ∃ a : ℕ, ∀ c : ℕ, ∃ C' : ℕ, FourPointHypotheses d n C₀ j a c → HasBoundedInputLifts d n C₀ (j + 1) a' C' := by
   obtain ⟨r, hloc⟩ := exists_projection_approx_next_level n h₀ (a' + 1)
   refine ⟨a' + 1 + r, fun c => ?_⟩
-  obtain ⟨C', hInf⟩ := exists_rat_stabilizerProj_approx (n := n) hA h₀ r 5 c (by omega)
+  obtain ⟨C', hInfLeRight⟩ := exists_rat_stabilizerProj_approx (n := n) hA h₀ r 5 c (by omega)
   refine ⟨C', fun h => ?_⟩
-  filter_upwards [eventually_scale_bounds, h, hloc, hInf, eventually_approx_bounded_radius (n := n) hA h₀ 1, eventually_small_budget n h₀, eventually_tower_norm_le_one n,
-    eventually_one_le_invLogPow_mul_lambda (a' + 1), eventually_invLambda_le_invLogPow 2 (a' + 1)] with s hs h hloc hInf hDistBound2 small hG one invLambdaPow 𝒮 V eventually_sizeParams_of_large_radius hV
+  filter_upwards [eventually_scale_bounds, h, hloc, hInfLeRight, eventually_approx_bounded_radius (n := n) hA h₀ 1, eventually_small_budget n h₀, eventually_tower_norm_le_one n,
+    eventually_one_le_invLogPow_mul_lambda (a' + 1), eventually_invLambda_le_invLogPow 2 (a' + 1)] with s hs h hloc hInfLeRight hDistBound2 small hG one invLambdaPow 𝒮 V eventually_sizeParams_of_large_radius hV
   obtain ⟨l, y, hy, lift⟩ := h 𝒮
   have hl := hs.eventually_lam_pos
   have hq := s.two_le_budget n C₀ (ex n (j + 1) + 1)
   obtain ⟨I, hI⟩ := eventually_sizeParams_of_large_radius.1
   obtain ⟨g, l', hgl, move⟩ := exists_rename_coord_outside (s.budget n C₀ (ex n (j + 1) + 1)) l I
-  have lift' := lift.g (fun p => ((𝒮 p).T.q_symmetric j hj).eqv) (loc_integerLift (nondegenerate_coord2 hq l).1) g
+  have lift' := lift.g (fun p => ((𝒮 p).T.q_equivariant j hj).eqv) (loc_integerLift (nondegenerate_coord2 hq l).1) g
   rw [show rename2 g (lift2 (coord2 _ l)) = lift2 (coord2 _ l') from congrArg lift2 move] at lift'
   have hX := nondegenerate_coord2 hq l'
   have ind := indep_of_disjoint_supports (coord_dependsOn_singleton _ l') hI (Finset.disjoint_singleton_left.2 hgl)
-  choose E₀ hEZero last using fun p => hloc p (𝒮 p).W (𝒮 p).T j hj _ V hX ind eventually_sizeParams_of_large_radius hV
-  obtain ⟨w, hw, hwBound⟩ := hInf 𝒮 V _ _ (fun p => (𝒮 p).T.q j (E₀ p)) eventually_sizeParams_of_large_radius.1 (nondegenerate_shift_of_indep hX ind) (small _ (ex_add_one_le n _))
+  choose E₀ hApproximation7 last using fun p => hloc p (𝒮 p).W (𝒮 p).T j hj _ V hX ind eventually_sizeParams_of_large_radius hV
+  obtain ⟨w, hw, hwBound⟩ := hInfLeRight 𝒮 V _ _ (fun p => (𝒮 p).T.q j (E₀ p)) eventually_sizeParams_of_large_radius.1 (nondegenerate_shift_of_indep hX ind) (small _ (ex_add_one_le n _))
     (hy.g hA g)
   have hLambdaNe : s.lambdaNNReal ≠ 0 := fun e => hl.ne' (by rw [← hs.lambdaNNReal, e, NNReal.coe_zero])
   have hScaled : GoodApprox 𝒮 (2 * s.invLogPow (a' + 1)) (5 * s.invLogPow (a' + 1)) (s.lambdaNNReal⁻¹ • w) (fun p => (𝒮 p).T.G (j + 1)) V := by
@@ -151,7 +151,7 @@ theorem is_unit_of_componentwise_is_unit {j : ℕ} (hj : j < n) (a' : ℕ) :
     rintro p ⟨hp₁, hp₂⟩ E hE
     have weight : s.t ^ r * dist (A.restrictValue p.1 (g • y)) ((𝒮 p).shiftIncrement ((𝒮 p).T.q j (E₀ p))) ≤ s.invLogPow (a' + 1) * s.lam := by
       rw [← hs.t_pow_mul_errorBound_add r, mul_assoc]
-      exact mul_le_mul_of_nonneg_left (hp₁ _ (hEZero p)) (pow_pos hs.t_pos r).le
+      exact mul_le_mul_of_nonneg_left (hp₁ _ (hApproximation7 p)) (pow_pos hs.t_pos r).le
     have h₁ := last p E hE
     rw [← (𝒮 p).dist_pushforward, ImportedHeightTransferSite.pushforward_smul] at h₁
     have h₂ := (dist_triangle _ _ _).trans (add_le_add hp₂ h₁)
@@ -159,7 +159,7 @@ theorem is_unit_of_componentwise_is_unit {j : ℕ} (hj : j < n) (a' : ℕ) :
     rw [ArithmeticModel.reduce_smul, smul_smul, mul_inv_cancel₀ hLambdaNe, one_smul, hs.lambdaNNReal, ← ArithmeticModel.reduce_smul] at h₃
     exact le_of_mul_le_mul_left (h₃.ge.trans (by linarith)) hl
   have hScalePos := hs.hundred_mul_errorBound_le_one a'.succ_pos
-  obtain ⟨G, hGIndep, hGSpec⟩ := hDistBound2 𝒮 _ _ _ _ _ _ V (fun p E hE => ⟨((𝒮 p).T.G_norm_sq_and_moments _ hj E hE).2,
+  obtain ⟨G, hGIndep, hGSpec⟩ := hDistBound2 𝒮 _ _ _ _ _ _ V (fun p E hE => ⟨((𝒮 p).T.G_norm_sq_and_gaussian_moments _ hj E hE).2,
     hG (𝒮 p).T _ hj E hE, (((𝒮 p).T.up_symmetric _ hj).outputNode E hE).mean2⟩) eventually_sizeParams_of_large_radius (by linarith) (by linarith)
     (hw.smul hA s.lambdaNNReal⁻¹) hScaled
   refine ⟨G, hGIndep.mono le_rfl ?_, hGSpec.mono ?_ ?_⟩

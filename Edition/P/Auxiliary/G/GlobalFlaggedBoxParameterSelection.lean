@@ -22,11 +22,11 @@ lemma exists_dyadic_global_box_reduction (hT : 10 ^ 8 ≤ T) (hN : N ≤ N') (h1
     (hWitness : N' * u ≤ v) (hv' : v ≤ 2 ^ T) : ∃ W k, k ≤ T / 4 + 4 ∧ W * 2 ^ k ≤ 24576 * N' ∧ ∀ p : BoxBudget,
       Frame2.Flat i (i + p.f670928) h → FlaggedBoxBound Frame2 T h i p W (2 ^ k) k u →
       GlobalFlaggedBoxBound Frame2 T h i (p + ⟨0, 10 ^ 19 * v, 10 ^ 19 * v, N' * (τ + T) ^ 11, 0⟩) N τ u := by
-  have hPos13 : 0 < N' := (pow_pos two_pos _).trans_le h1
+  have hNPrimePos : 0 < N' := (pow_pos two_pos _).trans_le h1
   obtain ⟨m, hm⟩ : ∃ m, m = Nat.clog 2 (16 * N') := ⟨_, rfl⟩
   have m1 : 16 * N' ≤ 2 ^ m := hm ▸ Nat.le_pow_clog one_lt_two _
-  have rho_inv_mul_rho : m ≤ T := hm ▸ (Nat.clog_le_iff_le_pow one_lt_two).2 h2
-  have hBound2_2 : 2 ^ m ≤ 32 * N' := hm ▸ (pow_two_clog_le_double (by omega)).trans (by omega)
+  have hMLeT : m ≤ T := hm ▸ (Nat.clog_le_iff_le_pow one_lt_two).2 h2
+  have hTwoPowMUpper : 2 ^ m ≤ 32 * N' := hm ▸ (pow_two_clog_le_double (by omega)).trans (by omega)
   obtain ⟨η, hη⟩ : ∃ η, η = (m + 1) / 2 := ⟨_, rfl⟩
   obtain ⟨θ, hθ⟩ : ∃ θ, θ = (η + 3) / 2 := ⟨_, rfl⟩
   have e1 : 2 ^ (2 * η) ≤ 64 * N' :=
@@ -42,7 +42,7 @@ lemma exists_dyadic_global_box_reduction (hT : 10 ^ 8 ≤ T) (hN : N ≤ N') (h1
       _ ≤ (τ + T) ^ 10 := Nat.pow_le_pow_left (by omega) 10
       _ ≤ (τ + T) ^ 12 := Nat.pow_le_pow_right (by omega) (by norm_num)
       _ ≤ u := hu
-  have baseMultiplicity : 3 * T ≤ T * T := Nat.mul_le_mul_right _ (by omega)
+  have hThreeTLeSq : 3 * T ≤ T * T := Nat.mul_le_mul_right _ (by omega)
   refine ⟨3 * (2 * 2 ^ η) * (2 * 2 ^ θ), θ + 2, by omega, ?_, fun p hF H => ?_⟩
   · calc 3 * (2 * 2 ^ η) * (2 * 2 ^ θ) * 2 ^ (θ + 2) = 8 * (3 * (2 * 2 ^ η) * 2 ^ (2 * θ)) := by ring
       _ ≤ 24576 * N' := by omega
@@ -65,22 +65,22 @@ lemma exists_dyadic_global_box_reduction (hT : 10 ^ 8 ≤ T) (hN : N ≤ N') (h1
 
 lemma exists_dvd_scaled_width {x C n L : ℕ} (hx : 0 < x) (hT : 2 ≤ T) (n0 : 0 < n) (hn : n ≤ T) (hL : L ≤ Nat.log 2 T + 1)
     (hu : T ^ (2 * x + C + 10) ≤ u) : ∃ w, n ∣ w ∧ u ≤ x ^ L * w ∧ x ^ L * w ≤ 2 * u ∧ C * (2 * T) ^ 5 ≤ w := by
-  have hxPowPos : 0 < x ^ L := pow_pos hx L
-  have hPowBound8 : x ^ L ≤ T ^ (2 * x) :=
+  have hXPowPos : 0 < x ^ L := pow_pos hx L
+  have hXPowLeTPow : x ^ L ≤ T ^ (2 * x) :=
     calc x ^ L ≤ (2 ^ x) ^ (Nat.log 2 T + 1) :=
           (Nat.pow_le_pow_left Nat.lt_two_pow_self.le L).trans (Nat.pow_le_pow_right (by positivity) hL)
       _ = (2 ^ Nat.log 2 T * 2) ^ x := by rw [← pow_succ, ← pow_mul, ← pow_mul, mul_comm]
       _ ≤ (T * T) ^ x := Nat.pow_le_pow_left (Nat.mul_le_mul (Nat.pow_log_le_self 2 (by omega)) hT) x
       _ = T ^ (2 * x) := by rw [pow_mul, sq]
-  have width_params_exist : ∀ r ≤ T ^ (C + 10), x ^ L * r ≤ u := fun r hr =>
-    (Nat.mul_le_mul hPowBound8 hr).trans (by rwa [← pow_add, ← add_assoc])
-  have d0 : 0 < x ^ L * n := Nat.mul_pos hxPowPos n0
-  have hd : x ^ L * n ≤ u := width_params_exist n (hn.trans (Nat.le_self_pow (by omega) T))
+  have hXPowMulLeU : ∀ r ≤ T ^ (C + 10), x ^ L * r ≤ u := fun r hr =>
+    (Nat.mul_le_mul hXPowLeTPow hr).trans (by rwa [← pow_add, ← add_assoc])
+  have d0 : 0 < x ^ L * n := Nat.mul_pos hXPowPos n0
+  have hd : x ^ L * n ≤ u := hXPowMulLeU n (hn.trans (Nat.le_self_pow (by omega) T))
   have e : x ^ L * ((u / (x ^ L * n) + 1) * n) = u / (x ^ L * n) * (x ^ L * n) + x ^ L * n := by ring
   have lo := Nat.lt_div_mul_add (a := u) d0
   have up := Nat.div_mul_le_self u (x ^ L * n)
   refine ⟨(u / (x ^ L * n) + 1) * n, Dvd.intro_left _ rfl, by omega, by omega, ?_⟩
-  refine Nat.le_of_mul_le_mul_left ((width_params_exist _ ?_).trans (by omega)) hxPowPos
+  refine Nat.le_of_mul_le_mul_left ((hXPowMulLeU _ ?_).trans (by omega)) hXPowPos
   calc C * (2 * T) ^ 5 ≤ T ^ C * (T * T) ^ 5 :=
         Nat.mul_le_mul (Nat.lt_pow_self (by omega)).le (Nat.pow_le_pow_left (Nat.mul_le_mul_right _ hT) 5)
     _ = T ^ (C + 10) := by ring

@@ -24,8 +24,8 @@ def approx (p : ℕ) [Fact p.Prime] (ι : ℕ ↪ ℕ) : ℕ → finitaryGL p :=
 structure ConjugationLimitExt (ι : ℕ ↪ ℕ) (S T : admissibleDefect K (finitaryGL p)) where
   E : Ext S T
   E' : Ext S (T.upper_companion (reindexHom p ι))
-  srcGramOfEventuallyEq : ∀ x y t, (∀ᶠ n in atTop, pairing2 (S.src.a.toFiltration3 (approx p ι n) x) y = t) → pairing2 (E'.i.toFiltration3 x) (E.i.toFiltration3 y) = t
-  tgtGramOfEventuallyEq : ∀ x y t, (∀ᶠ n in atTop, pairing2 (S.tgt.a.toFiltration3 (approx p ι n) x) y = t) → pairing2 (E'.i'.toFiltration3 x) (E.i'.toFiltration3 y) = t
+  src_gram_eq_of_eventually : ∀ x y t, (∀ᶠ n in atTop, pairing2 (S.src.a.toFiltration3 (approx p ι n) x) y = t) → pairing2 (E'.i.toFiltration3 x) (E.i.toFiltration3 y) = t
+  tgt_gram_eq_of_eventually : ∀ x y t, (∀ᶠ n in atTop, pairing2 (S.tgt.a.toFiltration3 (approx p ι n) x) y = t) → pairing2 (E'.i'.toFiltration3 x) (E.i'.toFiltration3 y) = t
 private theorem approx_eventually_apply (ι : ℕ ↪ ℕ) (v) : ∀ᶠ n in atTop, (approx p ι n).1 v = embedVector ι v :=
   (exists_eventually_reindex_sequence ι).choose_spec.1 v
 private theorem approx_eventually_dual (ι : ℕ ↪ ℕ) {φ} (h : IsAdmissibleForm p φ) : ∀ᶠ n in atTop, dualAction (approx p ι n) φ = embedForm ι φ :=
@@ -47,7 +47,7 @@ theorem exists_shift_weighted_dist_le (ι : ℕ ↪ ℕ) (S : admissibleDefect K
   · rw [(hj' x).2, E.target_embedding_eq_lim_const]
     exact tendsto_nhds_unique (E.U'.tendsto_scaled_inner (fun _ => S.tgt.one) (hj' x).1 (IsFlatAt.const y))
       (tendsto_const_nhds.congr' (Nat.hyperfilter_le_atTop (h.mono fun _ e => e.symm)))
-section Auxiliary5
+section Embeddings2
 variable {ι : ℕ ↪ ℕ} {O P : AdmissibleData K (finitaryGL p)} (i : EquivariantEmbedding O.a P.a) (j : EquivariantEmbedding O.a (P.a.comp (reindexHom p ι)))
   (h : ∀ x y t, (∀ᶠ n in atTop, pairing2 (O.a.toFiltration3 (approx p ι n) x) y = t) → pairing2 (j.toFiltration3 x) (i.toFiltration3 y) = t)
 include h
@@ -61,10 +61,10 @@ private theorem map_eq_of_eventually {x y} (e : ∀ᶠ n in atTop, O.a.toFiltrat
 private theorem transport_eqv_twist (X : EquivariantFiltrationPair O.a) : (X.transfer3 j).Eqv ((X.transfer3 i).upper_companion ι) := by
   constructor
   · refine map_eq_of_eventually i j h ((approx_eventually_apply ι (e p 0)).mono fun n hn => ?_)
-    rw [X.actionEqLeft _ _ (e_ne_zero2 0), hn]
+    rw [X.F_equivariant _ _ (e_ne_zero2 0), hn]
   · refine map_eq_of_eventually i j h ((approx_eventually_dual ι (admissible_coordForm (p := p) 0)).mono fun n hn => ?_)
-    exact (X.actionEq _ _ (admissible_coordForm 0)).trans (congrArg X.H hn)
-end Auxiliary5
+    exact (X.G_equivariant _ _ (admissible_coordForm 0)).trans (congrArg X.H hn)
+end Embeddings2
 private theorem gram_action_inv {M : FiniteRankModel.{0} K} (a : GroupAction2 G M) (g : G) (x y : M.F) :
     pairing2 (a.toFiltration3 g x) y = pairing2 x (a.toFiltration3 g⁻¹ y) := by
   conv_lhs => rw [← GroupAction2.act_one (a := a) y, ← mul_inv_cancel g, GroupAction2.act_mul]
@@ -72,9 +72,9 @@ private theorem gram_action_inv {M : FiniteRankModel.{0} K} (a : GroupAction2 G 
 namespace ConjugationLimitExt
 variable {ι : ℕ ↪ ℕ} {S T : admissibleDefect K (finitaryGL p)} (σ : ConjugationLimitExt ι S T)
 theorem torsion_eq_iff_mod_eq (X : EquivariantFiltrationPair S.src.a) : (X.transfer3 σ.E'.i).Eqv ((X.transfer3 σ.E.i).upper_companion ι) :=
-  transport_eqv_twist σ.E.i σ.E'.i σ.srcGramOfEventuallyEq X
+  transport_eqv_twist σ.E.i σ.E'.i σ.src_gram_eq_of_eventually X
 theorem tgt_transport_eqv (X : EquivariantFiltrationPair S.tgt.a) : (X.transfer3 σ.E'.i').Eqv ((X.transfer3 σ.E.i').upper_companion ι) :=
-  transport_eqv_twist σ.E.i' σ.E'.i' σ.tgtGramOfEventuallyEq X
+  transport_eqv_twist σ.E.i' σ.E'.i' σ.tgt_gram_eq_of_eventually X
 theorem cellSplit_transport (X : EquivariantFiltrationPair S.src.a) (n : ℕ) (A : S.src.M.Sub Unit)
     (h : ∀ v ψ, coordForm2 p n v = 0 → IsAdmissibleForm p ψ → ψ v ≠ 0 → Filtration2.IsCellSplit (X.F v) (X.H ψ) A) (v ψ)
     (hWitness : coordForm2 p (ι n) v = 0) (hψ : IsAdmissibleForm p ψ) (h' : ψ v ≠ 0) :
@@ -83,14 +83,14 @@ theorem cellSplit_transport (X : EquivariantFiltrationPair S.src.a) (n : ℕ) (A
   have zero : ∀ᶠ m in atTop, pairing2 (S.src.a.toFiltration3 (approx p ι m) (Filtration2.indicator2 A)) (X.F v) = 0 ∧
       pairing2 (S.src.a.toFiltration3 (approx p ι m) (Filtration2.indicator2 A)) (X.H ψ) = 0 := by
     filter_upwards [approx_eventually_dual ι (admissible_coordForm (p := p) n)] with m hm
-    rw [gram_action_inv, gram_action_inv, X.actionEqLeft _ _ ne, X.actionEq _ _ hψ]
+    rw [gram_action_inv, gram_action_inv, X.F_equivariant _ _ ne, X.G_equivariant _ _ hψ]
     refine X.gram_indicator_zero_of_cellSplit (.inr (admissible_coordForm n)) h ?_ (hψ.dualAction _) ?_
     · rw [← embedForm_coordForm, ← hm] at hWitness
       exact hWitness
     · exact fun e => h' ((congrArg ψ (LinearEquiv.symm_apply_apply _ v)).symm.trans e)
   rw [Filtration2.IsCellSplit, ← mapFiltration_indicator _ (σ.E'.i.size2 Unit), EquivariantFiltrationPair.transfer_F, EquivariantFiltrationPair.transfer_H]
-  exact (congrArg₂ (· + ·) (σ.srcGramOfEventuallyEq _ _ 0 (zero.mono fun _ e => e.1))
-    (σ.srcGramOfEventuallyEq _ _ 0 (zero.mono fun _ e => e.2))).trans (add_zero 0)
+  exact (congrArg₂ (· + ·) (σ.src_gram_eq_of_eventually _ _ 0 (zero.mono fun _ e => e.1))
+    (σ.src_gram_eq_of_eventually _ _ 0 (zero.mono fun _ e => e.2))).trans (add_zero 0)
 end ConjugationLimitExt
 def EquivariantEmbedding.twistTransfer {M N : FiniteRankModel.{0} K} {a : GroupAction2 (finitaryGL p) M} {b : GroupAction2 (finitaryGL p) N} (i : EquivariantEmbedding (a.comp (tau2 p)) b) :
     EquivariantEmbedding a (b.comp (tau2 p)) where

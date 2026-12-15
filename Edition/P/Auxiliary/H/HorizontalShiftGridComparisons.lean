@@ -193,7 +193,7 @@ theorem extended_ex_le_shifted [Nonempty (CoordinateIndex n)] {δ : ℝ} (hδ : 
   let χ := fun k => projectedLiftMap n δ (z k) (d k - e)
   let ψ := fun i => projectedLiftMap n δ (x i) (c i - e)
   let χ₀ := fun k => tupleEncoding (n := n) 0 (horizontalPoints (z k)) (d k)
-  let liftMap := fun i => tupleEncoding (n := n) 0 (horizontalPoints (x i)) (c i)
+  let encodedPoints := fun i => tupleEncoding (n := n) 0 (horizontalPoints (x i)) (c i)
   have hM := matrix_pair_representation 1 m (χ := χ) (ψ := ψ) (fun _ => (deterministic_tuple_compatibility _ _ _).extend_labels2 _ _ _)
     fun _ => (deterministic_tuple_compatibility _ _ _).extend_labels2 _ _ _
   refine ((extension_representation _ _).ex_le hM ?_ (fun σ => ?_) F hG).trans (mul_le_mul_of_nonneg_left
@@ -211,8 +211,8 @@ theorem extended_ex_le_shifted [Nonempty (CoordinateIndex n)] {δ : ℝ} (hδ : 
     · intro σ σ' h
       have hi : σ.1.2 = σ'.1.2 := h (.inr none) rfl
       have hω : σ.2 = σ'.2 := funext fun r => (block_encoding_eq_imp_index_and_value (ψ := ψ) (h (.inr (some ⟨σ.1.2, .inr r⟩)) rfl)).2
-      exact embedCoord_congr liftMap hi hω (some ⟨i, none⟩)
-    · exact fun _ _ h => block_encoding_eq_of_fiber_imp (ψ := liftMap) (ψ' := ψ) (l := some r) (l' := .inl (some r)) (fun _ _ h => h)
+      exact embedCoord_congr encodedPoints hi hω (some ⟨i, none⟩)
+    · exact fun _ _ h => block_encoding_eq_of_fiber_imp (ψ := encodedPoints) (ψ' := ψ) (l := some r) (l' := .inl (some r)) (fun _ _ h => h)
         (h (.inr (some ⟨i, .inl (some r)⟩)) rfl)
     · fin_cases u
       · exact fun σ _ h => (block_encoding_eq_imp_index_and_value (ψ := ψ) (h (.inr (some ⟨σ.1.2, .inl none⟩)) rfl)).2
@@ -226,7 +226,7 @@ theorem shifted_ex_le_extended {δ : ℝ} (hδ : 0 ≤ δ) (e : ℝ) {G : ℝ} (
         Real.exp (δ * Real.log (Fintype.card (Option ι)) / G) *
           Real.exp (δ * Real.log (Fintype.card (Option κ)) / G)) := by
   let χ₀ := fun k => tupleEncoding (n := n) 0 (horizontalPoints (z k)) (d k)
-  let liftMap := fun i => tupleEncoding (n := n) 0 (horizontalPoints (x i)) (c i)
+  let encodedPoints := fun i => tupleEncoding (n := n) 0 (horizontalPoints (x i)) (c i)
   let χ := fun k => tupleEncoding (n := n) (integerLogHeight δ) (horizontalPoints (z k)) (d k - e)
   let ψ := fun i => tupleEncoding (n := n) (integerLogHeight δ) (horizontalPoints (x i)) (c i - e)
   have h₁ := extension_representation (μ := fun σ => m σ.1.1 σ.1.2) (φ := gridAssignment2 n m 0 z d x c) Prod.snd (shiftedEdge δ)
@@ -251,7 +251,7 @@ theorem shifted_ex_le_extended {δ : ℝ} (hδ : 0 ≤ δ) (e : ℝ) {G : ℝ} (
     · have hi : σ.1.2 = σ'.1.2 := Option.some.inj (h (.inl (.inr ())) (add_zero _))
       have hω : σ.2 = σ'.2 := h (.inl (.inl (.inr 0))) rfl
       exact embedCoord_congr ψ hi hω (some ⟨i, none⟩)
-    · exact block_encoding_eq_of_fiber_imp (ψ := ψ) (ψ' := liftMap) (l := some r) (l' := some r) (fun _ _ h => h)
+    · exact block_encoding_eq_of_fiber_imp (ψ := ψ) (ψ' := encodedPoints) (l := some r) (l' := some r) (fun _ _ h => h)
         (h (.inl (.inl (.inl (.inr (some ⟨i, some r⟩))))) rfl)
   · rw [upper_stack_extension_encoding, upper_stack_extension_encoding, upper_stack_extension_encoding, gridConfig_weight, gridConfig_weight]
     linarith

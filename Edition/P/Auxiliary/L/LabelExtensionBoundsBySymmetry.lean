@@ -50,12 +50,12 @@ theorem HasWeightedRepresentation.ex_extension_le [Nonempty M] (ha : HasWeighted
   have hSpec3 := WeightedTensor.ex_copy_label_le F a₁ T c hNext (hmem u₀) q hG
   rw [halfSupport_congr_range _ y₀ hrange, halfSupport_congr_range _ (Sum.elim y₀ q)
     (by rw [Set.Sum.elim_range, Set.Sum.elim_range, hrange])] at hSpec3
-  have hCompat : (ext a μ φ component2 q).Reaches (a₁.diagonalColorTensor (.inr u₀) (c (.inr u₀)) q) := by
+  have hExtensionRelation : (ext a μ φ component2 q).Reaches (a₁.diagonalColorTensor (.inr u₀) (c (.inr u₀)) q) := by
     refine (extension_representation component2 q).commutant_bound_of_pow_sub (h₁.diagonalColorTensor _ _ q) ?_ fun s =>
       ((upper_stack_extension_encoding component2 q s).trans ((upper_stack_attach_copies _ _ q s).trans (upper_stack_extension_encoding component2 y₀ s)).symm).le
     rintro (v | p) s s' h
     exacts [h (.inl (.inl v)) rfl, h (.inr p) rfl]
-  exact (hCompat.ex_le F hG).trans (hSpec3.trans (mul_le_mul_of_nonneg_right hle (Real.exp_nonneg _)))
+  exact (hExtensionRelation.ex_le F hG).trans (hSpec3.trans (mul_le_mul_of_nonneg_right hle (Real.exp_nonneg _)))
 
 section action
 variable {Γ I : Type} [Group Γ] [MulAction Γ M]
@@ -105,7 +105,7 @@ theorem HasWeightedRepresentation.le_ex_extension_of_transitive_action [MulActio
   have hφ₁ : ∀ v (g : Γ) s s', φ₁ s v = φ₁ s' v → φ₁ (s.1, g • s.2) v = φ₁ (s'.1, g • s'.2) v := by
     rintro (v | u) g s s' h
     exacts [hφ v g s s' h, congrArg (g • · : M → M) h]
-  choose ρ hρ hRhoBound2 using fun v => exists_perm_action_of_stable_fibers (fun s => φ₁ s v) (hφ₁ v)
+  choose ρ hρ hRhoLeLam using fun v => exists_perm_action_of_stable_fibers (fun s => φ₁ s v) (hφ₁ v)
   have hT : ∀ g x, a₁.T (fun v => ρ v g (x v)) = a₁.T x := fun g x => by
     rw [h₁, h₁, ← ((Equiv.refl I).prodCongr (MulAction.toPerm g)).sum_comp]
     refine sum_congr rfl fun s _ => congrArg (fun p => @ite ℚ p (Classical.propDecidable p) (μ s.1) 0) (propext ?_)
@@ -117,7 +117,7 @@ theorem HasWeightedRepresentation.le_ex_extension_of_transitive_action [MulActio
       rw [hρ]
       rcases v with v | u
       exacts [hw v g s, rfl]
-    · rw [hRhoBound2 v g x (not_exists.1 hx)]
+    · rw [hRhoLeLam v g x (not_exists.1 hx)]
   have hC := WeightedTensor.le_ex_copy_label_of_transitive F a₁ ρ hT hwt (.inr ()) (fun m : M => m) (fun g m => hρ (.inr ()) g (i₀, m)) q hG
   have hrange : Set.range a₁.y = Set.range a.y := by
     refine (Set.Sum.elim_range _ _).trans (Set.union_eq_left.2 ?_)
@@ -125,12 +125,12 @@ theorem HasWeightedRepresentation.le_ex_extension_of_transitive_action [MulActio
     exact ⟨v₀, rfl⟩
   rw [halfSupport_congr_range a₁.y a.y hrange, halfSupport_congr_range (Sum.elim a₁.y q) (Sum.elim a.y q)
     (by rw [Set.Sum.elim_range, Set.Sum.elim_range, hrange])] at hC
-  have hCompat : (a₁.diagonalColorTensor (.inr ()) (fun m : M => m) q).Reaches (ext a (fun s => μ s.1) φ Prod.snd q) := by
+  have hExtensionRelation : (a₁.diagonalColorTensor (.inr ()) (fun m : M => m) q).Reaches (ext a (fun s => μ s.1) φ Prod.snd q) := by
     refine (h₁.diagonalColorTensor _ _ q).commutant_bound_of_pow_sub (extension_representation _ q) ?_ fun s =>
       (((upper_stack_attach_copies _ _ q s).trans (upper_stack_extension_encoding _ y₀ s)).trans (upper_stack_extension_encoding _ q s).symm).le
     rintro ((v | u) | p)
     exacts [(determines_coordinate v).ext _ _, hk.ext _ _, extension_determines_label _ q p]
-  exact (mul_le_mul_of_nonneg_right hle (Real.exp_nonneg _)).trans (hC.trans (hCompat.ex_le F hG))
+  exact (mul_le_mul_of_nonneg_right hle (Real.exp_nonneg _)).trans (hC.trans (hExtensionRelation.ex_le F hG))
 
 end action
 end AuxiliaryTheory.PlanarValuation.GaussianLimit

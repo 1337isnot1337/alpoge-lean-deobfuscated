@@ -37,7 +37,7 @@ theorem AbcCriteria.integral_diff_ball_lt (hp : AbcCriteria K p) (hK : IsBounded
     have hd : r ≤ dist q p := not_lt.1 hq.2
     have : η * r ^ 2 ≤ η * dist q p ^ 2 := by gcongr
     linarith [hmax q hq.1]
-  have hGapLe : 0 < η * r ^ 2 := by positivity
+  have hGap2 : 0 < η * r ^ 2 := by positivity
   have hRhoPos : 0 < ρ := by
     refine hρ.lt_of_ne ?_
     rintro rfl
@@ -47,7 +47,7 @@ theorem AbcCriteria.integral_diff_ball_lt (hp : AbcCriteria K p) (hK : IsBounded
   have hle : supportFunction (K \ Metric.ball p r) θ ≤ directionalProjection θ p - η * r ^ 2 / ρ := PlanarSupport.support_le_of_projection_le hNonzero fun q hq => by
     rw [le_sub_iff_add_le', ← le_sub_iff_add_le, div_le_iff₀ hRhoPos]
     linarith [hProjectionGap q hq]
-  linarith [PlanarSupport.projection_le_support hK hPMemK θ, div_pos hGapLe hRhoPos]
+  linarith [PlanarSupport.projection_le_support hK hPMemK θ, div_pos hGap2 hRhoPos]
 
 private theorem exists_scaled_direction (a b : ℝ) : ∃ ρ θ : ℝ, 0 ≤ ρ ∧ ∀ q : EuclideanPlane, ρ * directionalProjection θ q = a * q 0 + b * q 1 := by
   let z : ℂ := ⟨a, b⟩
@@ -84,23 +84,23 @@ theorem exists_exposed_approximation (hK : IsCompact K) (hNonzero : K.Nonempty) 
     rw [div_mul_cancel₀ _ (by positivity)] at h2
     linarith
   have hE : IsBounded {p | AbcCriteria K p} := hK.isBounded.subset fun p hp => hp.1
-  have hSumAux2 : halfSupportIntegral2 K ≤ halfSupportIntegral2 {p | AbcCriteria K p} + Real.pi * δ := PlanarSupport.half_support_le_of_projection_error hK.isBounded hE 0 δ fun θ => by
+  have hSupportIntegralLe : halfSupportIntegral2 K ≤ halfSupportIntegral2 {p | AbcCriteria K p} + Real.pi * δ := PlanarSupport.half_support_le_of_projection_error hK.isBounded hE 0 δ fun θ => by
     obtain ⟨p, hp, hle⟩ := hmax θ
     rw [PlanarSupport.directional_projection_zero]
     linarith [PlanarSupport.projection_le_support hE hp θ]
   obtain ⟨P, hPFinite, hP, hPCover⟩ := exists_finite_approx2 hE ⟨_, (hmax 0).choose_spec.1⟩ (half_pos hε)
-  rw [hδ, mul_div_cancel₀ _ hπ.ne'] at hSumAux2
+  rw [hδ, mul_div_cancel₀ _ hπ.ne'] at hSupportIntegralLe
   exact ⟨P, hPFinite, fun p hp => hP hp, by linarith⟩
 
 variable {B : Type} [Fintype B]
 
 structure SeparatedApproximation (K : B → Set EuclideanPlane) (ε : ℝ) (P : B → Finset EuclideanPlane) (r γ₀ : ℝ) : Prop where
   r_pos : 0 < r
-  hPos5 : 0 < γ₀
+  gammaZero_pos : 0 < γ₀
   mem : ∀ b, (P b : Set EuclideanPlane) ⊆ K b
   point : ∀ b, (K b).Subsingleton → P b = ∅
   full : ∀ b, ¬(K b).Subsingleton → (P b).Nonempty ∧ halfSupportIntegral2 (K b) - ε ≤ halfSupportIntegral2 (P b)
-  pairwise_first_rows_independent : ∀ b, ∀ p ∈ P b, ∀ q ∈ P b, p ≠ q → 2 * r ≤ dist p q
+  separated3 : ∀ b, ∀ p ∈ P b, ∀ q ∈ P b, p ≠ q → 2 * r ≤ dist p q
   out : ∀ b, ∀ p ∈ P b, (K b \ Metric.ball p r).Nonempty
   importedHeightGapProof : ∀ b, ∀ p ∈ P b, 2 * γ₀ ≤ halfSupportIntegral2 (K b) - halfSupportIntegral2 (K b \ Metric.ball p r)
   small : (∑ b, ((P b).card : ℝ)) * (Real.pi * r) ≤ ε
@@ -112,7 +112,7 @@ private theorem eventually_mul_le_at_zero_right (c : ℝ) {d : ℝ} (hd : 0 < d)
 theorem exists_separated_approximation (K : B → Set EuclideanPlane) (hK : ∀ b, (K b).Nonempty ∧ IsCompact (K b)) {ε : ℝ} (hε : 0 < ε) :
     ∃ P r γ₀, SeparatedApproximation K ε P r γ₀ := by
   classical
-  choose P₀ hNonzero hAdditionEstimate hSumAux2 using fun b => exists_exposed_approximation (hK b).2 (hK b).1 hε
+  choose P₀ hNonzero hAdditionEstimate hSupportIntegralLe using fun b => exists_exposed_approximation (hK b).2 (hK b).1 hε
   let P : B → Finset EuclideanPlane := fun b => if (K b).Subsingleton then ∅ else P₀ b
   have hP : ∀ b, ∀ p ∈ P b, ¬(K b).Subsingleton ∧ AbcCriteria (K b) p := fun b p hp => by
     by_cases hb : (K b).Subsingleton
@@ -129,22 +129,22 @@ theorem exists_separated_approximation (K : B → Set EuclideanPlane) (hK : ∀ 
     exact ⟨q, hq, by simpa using hr⟩
   obtain ⟨r, ⟨hr1, hOutside, hRadiusAux⟩, hr⟩ := ((hEventuallySeparated.and (hout.and
     (eventually_mul_le_at_zero_right ((∑ b, ((P b).card : ℝ)) * Real.pi) hε))).and self_mem_nhdsWithin).exists
-  have hGapLe : ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ b, ∀ p ∈ P b, 2 * γ ≤ halfSupportIntegral2 (K b) - halfSupportIntegral2 (K b \ Metric.ball p r) := by
+  have hGap2 : ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ b, ∀ p ∈ P b, 2 * γ ≤ halfSupportIntegral2 (K b) - halfSupportIntegral2 (K b \ Metric.ball p r) := by
     simp only [eventually_all, eventually_all_finset]
     exact fun b p hp =>
       eventually_mul_le_at_zero_right 2 (sub_pos.2 ((hP b p hp).2.integral_diff_ball_lt (hK b).2.isBounded hr (hOutside b p hp)))
-  obtain ⟨γ₀, hγ, hGammaMem⟩ := (hGapLe.and self_mem_nhdsWithin).exists
+  obtain ⟨γ₀, hγ, hGammaMem⟩ := (hGap2.and self_mem_nhdsWithin).exists
   refine ⟨P, r, γ₀, hr, hGammaMem, fun b p hp => (hP b p hp).2.1, fun b hb => ite_eq_left hb, fun b hb => ?_, hr1, hOutside, hγ,
     by rwa [← mul_assoc]⟩
   simp only [P, ite_eq_right hb]
-  exact ⟨hNonzero b, hSumAux2 b⟩
+  exact ⟨hNonzero b, hSupportIntegralLe b⟩
 
 theorem SeparatedApproximation.exists_finite_enlargement {K : B → Set EuclideanPlane} {ε r γ₀ : ℝ} {P : B → Finset EuclideanPlane} (h : SeparatedApproximation K ε P r γ₀)
     (hK : ∀ b, (K b).Nonempty ∧ IsCompact (K b)) (S : B → Finset EuclideanPlane) (hS : ∀ b, (S b : Set EuclideanPlane) ⊆ K b) (b : B) :
     ∃ V : Finset EuclideanPlane, V.Nonempty ∧ S b ⊆ V ∧ P b ⊆ V ∧ (V : Set EuclideanPlane) ⊆ K b ∧ halfSupportIntegral2 (K b) - γ₀ ≤ halfSupportIntegral2 V ∧
       ∀ p ∈ P b, ∃ q ∈ V, q ∉ Metric.ball p r := by
   classical
-  obtain ⟨N, hNFinite, hN, hNCover⟩ := exists_finite_approx2 (hK b).2.isBounded (hK b).1 h.hPos5
+  obtain ⟨N, hNFinite, hN, hNCover⟩ := exists_finite_approx2 (hK b).2.isBounded (hK b).1 h.gammaZero_pos
   choose! o ho using h.out b
   refine ⟨N ∪ S b ∪ P b ∪ (P b).image o, hNFinite.mono fun q hq => by simp [hq], fun q hq => by simp [hq],
     fun q hq => by simp [hq], ?_, hNCover.trans (halfPerimeter_mono (fun q hq => by simp [mem_coe.1 hq])

@@ -1,0 +1,27 @@
+/- Reading edition
+Derives all five field-counting bounds, including class-group torsion, from a single core
+counting hypothesis using an explicit conductor-dependent parameter function.
+-/
+
+import P.ExplicitBounds.U.UniformFieldCountReductions
+import P.ExplicitBounds.T.TorsionFromLocalPowerCounts
+import P.ExplicitBounds.I.InertiaIndexAssembly
+import P.ExplicitBounds.I.InertiaIndexDividesDiscriminant
+import P.ExplicitBounds.R.RamifiedPrimeInertiaWitness
+
+section
+
+namespace ArithBounds.CountingFieldsBounds2.UniformCountConsequences
+open CountingFields2
+
+theorem counting_bounds_of_core {C : ℕ → ℕ} (core : DiscriminantSupportCountBound C) :
+    UnramifiedOutsideWith2 (shiftedCubicConstant C) ∧ DiscriminantMultiplicityWith2 (shiftedCubicConstant C) ∧
+      NearlyLinearWith2 (shiftedCubicConstant C) ∧ MalleUpperWith2 (shiftedCubicConstant C) ∧
+      ClassGroupTorsionWith2 (scaledQuadraticConstant (shiftedCubicConstant C)) :=
+  have h := unramified_outside_of_core core
+  ⟨h, multiplicity_of_unramified_outside2 h, nearly_linear_of_unramified_outside h, malle_upper_of_unramified_outside2
+      (FieldCounting.DiscriminantTools.inertia_implies_index_holds FieldCounting.DiscriminantTools.ramified_has_inertia_holds
+          FieldCounting.DiscriminantTools.inertia_index_dvd_discr_holds) h,
+    torsion_bound_of_local_power_count (local_power_count_of_unramified h)⟩
+
+end ArithBounds.CountingFieldsBounds2.UniformCountConsequences

@@ -25,11 +25,11 @@ private theorem lam_sq_le_log {u : ℕ → ℕ} (h : (Place2.inf u).withinBounds
   have pos : 0 < R.budget fun i => Real.log (u i) := h.2.2 u rfl
   refine ⟨2 / R.budget fun i => Real.log (u i), ?_⟩
   filter_upwards [S.eventually_lam_sq_le_J_rpow, (GrowthScale.ExpBounded.tendsto_log_div h.2.1).1.eventually_const_lt (half_lt_self pos),
-    GrowthScale.tendsto_scale_atTop.eventually_gt_atTop 0] with i hi hlog hIndexJ
+    GrowthScale.tendsto_scale_atTop.eventually_gt_atTop 0] with i hi hLogBound28 hIndexJ
   refine (hi.1.trans hi.2).trans ?_
-  rw [lt_div_iff₀ hIndexJ] at hlog
+  rw [lt_div_iff₀ hIndexJ] at hLogBound28
   rw [div_mul_eq_mul_div, le_div_iff₀ pos]
-  simp only [Place2.u] at hlog
+  simp only [Place2.u] at hLogBound28
   linarith
 
 theorem exists_inf_coneData (u : ℕ → ℕ) : ∃ v : S.CATZeroModel, (Place2.inf u).withinBounds R → v.BoxEstimates ∧ LaurentAndBoxEstimates u v := by

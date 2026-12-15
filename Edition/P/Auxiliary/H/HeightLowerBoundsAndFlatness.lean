@@ -101,7 +101,7 @@ theorem sum_weighted_inner_le_height (hn : 0 < R.n) {σ : Type} [Fintype σ] {Z 
       t := fun α => t α, t_pos := fun k => k.2, hFiberLaw := hFiberLaw
       card := fun k => (Finset.card_le_one.2 fun α hα β hβ =>
         (Finset.mem_filter.1 hα).2.trans (Finset.mem_filter.1 hβ).2.symm).trans one_le_two
-      pos2 := fun α => α.2.trans_le (ht α).2
+      lowerLt := fun α => α.2.trans_le (ht α).2
       exists_uniform_multiplier_of_lifts := fun Q h1 hQ => hu.comp (fun α => (h α).1 ()) (Function.Embedding.subtype _) Q h1
         (fun k => (hQ k).1) fun k => Or.inr (hQ k).2 }
   refine le_trans (le_of_eq ?_) (W.weightedInner_le_height hn d x)

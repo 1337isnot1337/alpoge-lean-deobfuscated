@@ -16,7 +16,7 @@ import P.PrimeCoordinates.E.EvaluationTransferConstruction
 open Filter Topology MeasureTheory
 open scoped NNReal ENNReal BigOperators
 noncomputable section
-namespace AuxiliaryTheory.PrimeCoordinates.IteratedContraction
+namespace AuxiliaryTheory.PrimeCoordinates.EventMeasure
 open MetricCone
 
 section PrimePowerApproximation
@@ -33,8 +33,8 @@ theorem exists_invariant_box_approximation {s : Sc} (B : Box q q') {E₀ : Sampl
   have hEDeterminedByPair : determinedBy E (pair2 B.Y (restrictTo U)) := fun _ _ e => hDetermined _ _ <| by
     simp only [pair2, project2, lift2, (Prod.mk.inj e).1, (Prod.mk.inj e).2]
   refine ⟨E, ⟨hE, controlled_approx_of_same_point.trans h₀.2⟩, ?_, fun v => rename_eq_of_determinedBy hEDeterminedByPair (funext fun ω => Prod.ext
-    (congrFun (B.fixCoord v) ω) (congrFun (Renaming.rename_eq_of_disjoint (B.reindex2 v) hd (restrict_dependsOn U)) ω))⟩
-  refine (indep_of_disjoint_supports (Z' := pair2 B.Y (restrictTo U)) (I' := insert (digitIndex q' B.hYAux2) U) (coord_dependsOn_singleton _ _)
+    (congrFun (B.rename_invariant v) ω) (congrFun (Renaming.rename_eq_of_disjoint (B.reindex2 v) hd (restrict_dependsOn U)) ω))⟩
+  refine (indep_of_disjoint_supports (Z' := pair2 B.Y (restrictTo U)) (I' := insert (digitIndex q' B.secondIndex) U) (coord_dependsOn_singleton _ _)
     (fun ω ω' h => Prod.ext (coord_dependsOn_singleton _ _ fun n hn => h n ?_) (restrict_dependsOn U fun n hn => h n ?_)) ?_).mono
     factors_through_self (pair_determinedBy_restrict_union fst_factors_through_pair hEDeterminedByPair)
   · simp [show n = _ by simpa using hn]
@@ -84,7 +84,7 @@ theorem eventually_tower_dist_le_one (n C₀ : ℕ) : ∀ᶠ s : Sc in scaleFilt
   have hInvCubeLeHalf : s.J⁻¹ ^ 3 ≤ 1 / 2 :=
     calc s.J⁻¹ ^ 3 ≤ 2⁻¹ ^ 3 := by gcongr
       _ ≤ 1 / 2 := by norm_num
-  have controlled_approx_of_same_point := dist_le_of_close_partitions (T.q_symmetric j hj).eqv (app_le_app_iff.1 (T.q_le_integrated_column_dimension j hj)) hL hL' h hInvCubeLeHalf
+  have controlled_approx_of_same_point := dist_le_of_close_partitions (T.q_equivariant j hj).eqv (app_le_app_iff.1 (T.q_le_integrated_column_dimension j hj)) hL hL' h hInvCubeLeHalf
   have hLogBound := conditionalEntropy_le_error_bound _ _ (by positivity) le_rfl (log p)
   have small : s.invLambdaPow 2 ≤ 1 := pow_le_one₀ (by positivity) (inv_le_one_of_one_le₀ (by linarith))
   rw [ZMod.card, mul_zero, zero_add] at controlled_approx_of_same_point
@@ -101,14 +101,14 @@ theorem eventually_constrained_trunc_error_le (n C₀ : ℕ) : ∀ᶠ s : Sc in 
   obtain ⟨h₁, h₂, -⟩ := nondegenerate_pair_iff.1 hL
   have hG : norm2 (T.G j E₂) ≤ √(n + 1) := Real.le_sqrt_of_sq_le <| by
     have : (j : ℝ) ≤ n := by exact_mod_cast hj.le
-    rw [(T.G_norm_sq_and_moments j hj.le E₂ h₂).1]
+    rw [(T.G_norm_sq_and_gaussian_moments j hj.le E₂ h₂).1]
     nlinarith [j.cast_nonneg (α := ℝ)]
   have hΦ : norm2 (constrainedValue T j E₁ E₂ c) ≤ 4 * s.lam * √(n + 1) := by
     have := mul_le_mul hi hG (normOf_nonneg _) (by linarith)
     linarith [norm_box_le_add (T.q j (linearCombo E₁ E₂ c)) (upperScaleNN s.etaOfScale s.lam • T.G j E₂), normOf_smul (upperScaleNN s.etaOfScale s.lam) (T.G j E₂),
       T.q_norm_le j hj _ h₁]
   have root : 40 * √(n + 1) ≤ √s.t := Real.le_sqrt_of_sq_le (by rw [mul_pow, Real.sq_sqrt (by positivity)]; linarith)
-  refine clip _ a (T.q_add_smul_G_gaussian j hj _ _ hL) ha' (le_trans ?_ ha)
+  refine clip _ a (T.q_join_G_gaussian_moments j hj _ _ hL) ha' (le_trans ?_ ha)
   calc _ ≤ 10 * √s.t * (4 * s.lam * √(n + 1)) := by gcongr
     _ = s.lam * (√s.t * (40 * √(n + 1))) := by ring
     _ ≤ s.lam * (√s.t * √s.t) := by gcongr; linarith
@@ -121,16 +121,16 @@ theorem eventually_gaussian_trunc_error_le : ∀ᶠ s : Sc in scaleFilter, ∀ {
     (abs_le_of_sq_le_sq' (by rw [mul_pow, mul_pow, Real.sq_sqrt (by linarith)]; linarith) a.coe_nonneg).2
   exact (mul_le_mul hi controlled_approx_of_same_point dist_nonneg (by linarith)).trans (by simpa using invLambdaPow)
 
-theorem chain_of_normal {p : ℕ} [Fact p.Prime] [NeZero p] {ambient : ResidueClosureModel p} {n : ℕ} {lam η : ℝ} (S : ImportedHeightTransferSite ambient n lam η)
+theorem chain_of_normal {p : ℕ} [Fact p.Prime] [NeZero p] {target3 : ResidueClosureModel p} {n : ℕ} {lam η : ℝ} (S : ImportedHeightTransferSite target3 n lam η)
     (L : EvaluationTransfer S.W.M S.W.mass) {ι : Type} [Fintype ι] [Nonempty ι] {ν : ι → AlgebraicClosure (ZMod p)} {ϑ : ℝ≥0}
-    {r : ℕ} {π R : ℝ} (hComparisonStep : 0 < ϑ) (hν : HasBoundedFibers ν π) (hπ₀ : 0 ≤ π) (hπ : 80 * r ^ 3 * π ≤ 1) (hR : 0 ≤ R)
-    (hr : R + ϑ ≤ r * ϑ) (g : ι → RenamingGroup) {w : S.W.M.F} (hw : IsBoundedBy w R) {anchor : ambient.M.F} (hz : IsDiscreteBounded anchor ϑ (r * ϑ))
+    {r : ℕ} {π R : ℝ} (hTheta13 : 0 < ϑ) (hν : HasBoundedFibers ν π) (hπ₀ : 0 ≤ π) (hπ : 80 * r ^ 3 * π ≤ 1) (hR : 0 ≤ R)
+    (hr : R + ϑ ≤ r * ϑ) (g : ι → RenamingGroup) {w : S.W.M.F} (hw : IsBoundedBy w R) {anchor : target3.M.F} (hz : IsDiscreteBounded anchor ϑ (r * ϑ))
     {ξ : Filtration2 L.S} (hξ : L.IsStrictMinimizer ν ϑ (fun i => g i • w) ξ) :
     ∃ err : (Fin (2 * r) → ι) → ℝ, (∀ σ, 0 ≤ err σ) ∧ (𝔼 σ, err σ) ≤ 5 * r * (ϑ : ℝ) ^ 2 ∧
-      ∀ σ, Function.Injective (ν ∘ σ) → dist (genericFiberPoint ambient.mass ν ϑ r (fun i => g i • anchor) σ 0) (S.shiftIncrement (L.evalAt 0 ξ)) ≤
+      ∀ σ, Function.Injective (ν ∘ σ) → dist (genericFiberPoint target3.mass ν ϑ r (fun i => g i • anchor) σ 0) (S.shiftIncrement (L.evalAt 0 ξ)) ≤
         √(err σ) + dist anchor (S.shiftIncrement w) + 9 * √r * ϑ := by
-  obtain ⟨L'⟩ := nonempty_evaluationTransfer ambient.M ambient.mass
-  have pos : (0 : ℝ) < ϑ := hComparisonStep
+  obtain ⟨L'⟩ := nonempty_evaluationTransfer target3.M target3.mass
+  have pos : (0 : ℝ) < ϑ := hTheta13
   have hr₁ : (1 : ℝ) ≤ r := le_of_mul_le_mul_right (by linarith) pos
   have width : 2 * (r * ϑ) * π ≤ ϑ := by
     have : r * π ≤ r ^ 3 * π := by gcongr; exact le_self_pow₀ hr₁ (by norm_num)
@@ -142,13 +142,13 @@ theorem chain_of_normal {p : ℕ} [Fact p.Prime] [NeZero p] {ambient : ResidueCl
       (congrArg (S.φ.app Unit) ((range i).2 a ha)).trans (map_bot _)⟩ (by linarith)
   obtain ⟨ξ₁, h₁, -⟩ := L'.exists_strict_minimizer hν pos (by positivity) width _ fun i => (hSmulCondition i).2
   obtain ⟨ξ₂, h₂, -⟩ := L'.exists_strict_minimizer hν pos (by positivity) width _ range'
-  obtain ⟨err, e₀, e₁, e₂⟩ := exists_sample_error_bound ambient.mass L' hComparisonStep hν hπ hSmulCondition h₁
+  obtain ⟨err, e₀, e₁, e₂⟩ := exists_sample_error_bound target3.mass L' hTheta13 hν hπ hSmulCondition h₁
   refine ⟨err, e₀, e₁, fun σ hσ => ?_⟩
   have distBound2 : dist ξ₁ ξ₂ ≤ dist anchor (S.shiftIncrement w) := (h₁.distBound2 h₂).trans <|
     Finset.expect_le Finset.univ_nonempty fun i _ => by rw [S.pushforward_group_smul, _root_.dist_smul]
   have compare : dist (S.shiftIncrement (L.evalAt 0 ξ)) (L'.evalAt 0 ξ₂) ≤ 9 * √r * ϑ :=
-    evaluation_transfer_map_bound S.W.mass ambient.mass S.φ S.size2 L L' hComparisonStep hν hπ hR hr range hξ h₂ 0
-  linarith [dist_triangle4_right (genericFiberPoint ambient.mass ν ϑ r (fun i => g i • anchor) σ 0) (S.shiftIncrement (L.evalAt 0 ξ)) (L'.evalAt 0 ξ₁)
+    evaluation_transfer_map_bound S.W.mass target3.mass S.φ S.size2 L L' hTheta13 hν hπ hR hr range hξ h₂ 0
+  linarith [dist_triangle4_right (genericFiberPoint target3.mass ν ϑ r (fun i => g i • anchor) σ 0) (S.shiftIncrement (L.evalAt 0 ξ)) (L'.evalAt 0 ξ₁)
     (L'.evalAt 0 ξ₂), Real.le_sqrt_of_sq_le (e₂ σ hσ 0), L'.dist_evalAt_le 0 ξ₁ ξ₂]
 
-end AuxiliaryTheory.PrimeCoordinates.IteratedContraction
+end AuxiliaryTheory.PrimeCoordinates.EventMeasure

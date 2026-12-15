@@ -75,14 +75,14 @@ theorem vectorJet_gram_sum_error_le : |pairing2 (c.pushforward2.toFiltration3 Φ
   obtain ⟨f₀, h₀⟩ := h.eval_pairing_cancels 0 zero_le_one
   obtain ⟨f₁, h₁⟩ := h.eval_pairing_cancels 1 le_rfl
   have of_equiv2 : Filtration2.IsOpposite (X.f 1) (X.h 1) := X.filtration_compatible (admissible_coordForm 1) (by simp)
-  obtain ⟨lo, hi⟩ := abs_le.1 Φ.leftEstimate
+  obtain ⟨lo, hi⟩ := abs_le.1 Φ.compatibility
   rw [abs_le]
   constructor <;> linarith [gram_le_pushforward_gram c f₀ Φ.H₀, gram_le_pushforward_gram c f₁ Φ.H₀, pushforward_gram_le_add_defect c h₀ Φ.H₀ X.of_equiv2,
     pushforward_gram_le_add_defect c h₁ Φ.H₀ of_equiv2, Φ.admissibleMultiplicityFamilies 0 (by omega), Φ.admissibleMultiplicityFamilies 1 (by omega)]
 omit h in
 theorem line_defect_and_norm_bounds (s) : sectionMassDefect (X.f 0) (X.h 0) (Φ.H (projectiveVector s)) ≤ η ∧ norm2 (Φ.H (projectiveVector s)) ≤ norm2 X.vectorStarAtInfinity + η := by
   obtain ⟨g, hg⟩ := exists_map_basis_zero_standard_line s
-  rw [← hg, ← Φ.actionEq g _ (e_ne_zero2 0)]
+  rw [← hg, ← Φ.G_equivariant g _ (e_ne_zero2 0)]
   refine ⟨?_, by rw [GroupAction2.toFiltration3, norm_mapFiltration]; linarith [(abs_le.1 Φ.norm).2]⟩
   rw [← shift_action_f_zero X g, ← shift_action_h_zero X g]
   simpa only [sectionMassDefect, GroupAction2.toFiltration3, gram_mapFiltration] using Φ.admissibleMultiplicityFamilies 0 (by omega)

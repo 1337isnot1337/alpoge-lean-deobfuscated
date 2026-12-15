@@ -29,9 +29,9 @@ private theorem small_power_sum_le_self {u : ℝ} (hu0 : 0 < u) (hu : u ≤ 1 / 
   nlinarith [mul_le_mul_of_nonneg_left sum hu0.le]
 
 private theorem scaled_gap_term_le {u M D X ν : ℝ} (hu0 : 0 < u) (hu : u ≤ 1 / 1000) (hM : 0 ≤ M) (hD0 : 0 ≤ D)
-    (hD : D ≤ (1 + u ^ 4) * M) (upperBound2 : 0 < ν - 1) (ratio : X - (ν - 1) ≤ 4 * u ^ 7 * (ν - 1)) :
+    (hD : D ≤ (1 + u ^ 4) * M) (hNuSubOnePos : 0 < ν - 1) (ratio : X - (ν - 1) ≤ 4 * u ^ 7 * (ν - 1)) :
     X * (D / (ν - 1)) ≤ (1 + u) * M := by
-  have h1 : X / (ν - 1) ≤ 1 + 4 * u ^ 7 := by rw [div_le_iff₀ upperBound2]; linarith
+  have h1 : X / (ν - 1) ≤ 1 + 4 * u ^ 7 := by rw [div_le_iff₀ hNuSubOnePos]; linarith
   have h4 := mul_le_mul_of_nonneg_left (small_power_sum_le_self hu0 hu) hM
   calc X * (D / (ν - 1)) = D * (X / (ν - 1)) := by ring
     _ ≤ D * (1 + 4 * u ^ 7) := mul_le_mul_of_nonneg_left h1 hD0
@@ -51,10 +51,10 @@ private theorem scaled_linear_error_le {u L M X e : ℝ} (hu0 : 0 < u) (hu : u �
     _ ≤ u / 2 * (L ^ 2 * u ^ 4 / 2) := by linarith
     _ ≤ u / 2 * M := h3
 
-private theorem scaled_quadratic_error_le {u L M X ν K e : ℝ} (hu0 : 0 < u) (hu : u ≤ 1 / 1000) (hNeTwo : 0 < ν)
+private theorem scaled_quadratic_error_le {u L M X ν K e : ℝ} (hu0 : 0 < u) (hu : u ≤ 1 / 1000) (hNuPos2 : 0 < ν)
     (hX : X ≤ 2 * ν) (hK0 : 0 ≤ K) (hK : K * u ^ 14 ≤ 2) (he0 : 0 ≤ e) (he : e ≤ 3 * L * u ^ 10)
     (hM : L ^ 2 * u ^ 4 / 2 ≤ M) : X * (K * e ^ 2 / ν) ≤ u / 4 * M := by
-  have h1 : X / ν ≤ 2 := by rw [div_le_iff₀ hNeTwo]; linarith
+  have h1 : X / ν ≤ 2 := by rw [div_le_iff₀ hNuPos2]; linarith
   have h2 : e ^ 2 ≤ (3 * L * u ^ 10) ^ 2 := pow_le_pow_left₀ he0 he 2
   have h3 : K * e ^ 2 ≤ 18 * L ^ 2 * u ^ 6 :=
     calc K * e ^ 2 ≤ K * (3 * L * u ^ 10) ^ 2 := mul_le_mul_of_nonneg_left h2 hK0
@@ -84,18 +84,18 @@ private theorem scaled_node_error_le {u L M X K : ℝ} (hu0 : 0 < u) (hu : u ≤
     _ ≤ u / 4 * M * u ^ 14 := by linarith
 
 private theorem combined_scaled_defect_bound {u L w ν e K D : ℝ} (hu0 : 0 < u) (hu : u ≤ 1 / 1000) (hL : 1 ≤ 2 * L * u ^ 40)
-    (hw : u ^ 4 / 2 ≤ w) (hD0 : 0 ≤ D) (hD : D ≤ (1 + u ^ 4) * (L ^ 2 * w)) (hLower3 : L * u ^ 2 / 2 ≤ ν)
-    (hNuSq : ν ≤ 2 * L * u) (he0 : 0 ≤ e) (he : e ≤ 2 * L * u ^ 10 + 6) (hK0 : 0 ≤ K) (hK : K * u ^ 14 ≤ 2) :
+    (hw : u ^ 4 / 2 ≤ w) (hD0 : 0 ≤ D) (hD : D ≤ (1 + u ^ 4) * (L ^ 2 * w)) (hLineNormLower : L * u ^ 2 / 2 ≤ ν)
+    (hLineNormUpper : ν ≤ 2 * L * u) (he0 : 0 ≤ e) (he : e ≤ 2 * L * u ^ 10 + 6) (hK0 : 0 ≤ K) (hK : K * u ^ 14 ≤ 2) :
     10 ≤ ν ∧ e ≤ ν / 5 ∧
       (ν + e + 14) * (D / (ν - 1) + 4 * e + K * e ^ 2 / ν + 9 * (K + 2)) ≤ (1 + 3 * u) * (L ^ 2 * w) := by
   have u1 : u ≤ 1 := hu.trans (by norm_num)
   have hundred_le_lam := large_scale_mul_pow_thirty hu0 hu hL
-  have hNonneg2 : 0 ≤ L := by
+  have hLNonneg7 : 0 ≤ L := by
     by_contra h
     have : L * u ^ 30 < 0 := mul_neg_of_neg_of_pos (not_le.mp h) (by positivity)
     linarith
   have lower (k : ℕ) (hk : k ≤ 30) : 10 ^ 9 ≤ L * u ^ k :=
-    hundred_le_lam.trans (mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one hu0.le u1 hk) hNonneg2)
+    hundred_le_lam.trans (mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one hu0.le u1 hk) hLNonneg7)
   have shift (k m : ℕ) : L * u ^ (k + m) ≤ L * u ^ k * (1 / 1000) ^ m := by
     rw [pow_add, ← mul_assoc]
     exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hu0.le hu m) (by positivity)
@@ -119,14 +119,14 @@ private theorem combined_scaled_defect_bound {u L w ν e K D : ℝ} (hu0 : 0 < u
   have hULSqWNonneg : 0 ≤ u * (L ^ 2 * w) := mul_nonneg hu0.le hLSqWNonneg
   have hSumLe : ν + e + 14 ≤ 3 * L * u := by linarith
   have ratio : ν + e + 14 - (ν - 1) ≤ 4 * u ^ 7 * (ν - 1) := by
-    have h1 := mul_le_mul_of_nonneg_left hLower3 (by positivity : (0 : ℝ) ≤ 4 * u ^ 7)
+    have h1 := mul_le_mul_of_nonneg_left hLineNormLower (by positivity : (0 : ℝ) ≤ 4 * u ^ 7)
     have hPowSevenLeOne : u ^ 7 ≤ 1 := pow_le_one₀ hu0.le u1
     have h2 : 4 * u ^ 7 * (L * u ^ 2 / 2) = 2 * (L * u ^ 9) := by ring
     linarith
   have termA := scaled_gap_term_le hu0 hu hLSqWNonneg hD0 hD (by linarith) ratio
-  have termB := scaled_linear_error_le hu0 hu hNonneg2 hSumLe he0 hELe M0
+  have termB := scaled_linear_error_le hu0 hu hLNonneg7 hSumLe he0 hELe M0
   have termC := scaled_quadratic_error_le (ν := ν) (X := ν + e + 14) hu0 hu (by linarith) (by linarith) hK0 hK he0 hELe M0
-  have termD := scaled_node_error_le (X := ν + e + 14) hu0 hu hNonneg2 hSumLe hK0 hK (by linarith) M0
+  have termD := scaled_node_error_le (X := ν + e + 14) hu0 hu hLNonneg7 hSumLe hK0 hK (by linarith) M0
   have split : (ν + e + 14) * (D / (ν - 1) + 4 * e + K * e ^ 2 / ν + 9 * (K + 2)) =
       (ν + e + 14) * (D / (ν - 1)) + (ν + e + 14) * (4 * e) + (ν + e + 14) * (K * e ^ 2 / ν) +
         (ν + e + 14) * (9 * (K + 2)) := by ring
@@ -153,7 +153,7 @@ private theorem le_one_add_mul_sq_mul_dyadic_scale {η l : ℝ} (h0 : 0 < η) (h
   have base_specialization : 0 < 1 - η / 4 := by linarith
   have hw := (variance_bounds_of_small_width h0 h1).1
   refine le_of_mul_le_mul_right ?_ base_specialization
-  have hNonneg2 : 0 ≤ lo η l := by unfold lo; positivity
+  have hLNonneg7 : 0 ≤ lo η l := by unfold lo; positivity
   have h2 := mul_le_mul_of_nonneg_left hw (sq_nonneg (lo η l))
   have h3 : 0 ≤ lo η l ^ 2 * dyadicScale η * (η / 4 - η ^ 2 / 4) := by
     have w0 : 0 ≤ dyadicScale η := by nlinarith
@@ -175,18 +175,18 @@ theorem line_norm_bounds : LineNormBounds := by
   have us : u * s = 1 := by rw [hu]; exact inv_mul_cancel₀ s0.ne'
   have hULe : u ≤ 1 / 1000 := by nlinarith [mul_le_mul_of_nonneg_left hThousandLeS u0.le]
   have hη : η = u ^ 4 := by rw [hWidth.width, ← s2, hu]; ring
-  have hEtaPos := hWidth.par.hEtaPos
-  have hParAux := hWidth.par.hEtaLt
+  have hEtaNonneg3 := hWidth.par.hEtaNonneg3
+  have hParAux := hWidth.par.eta_lt_quarter
   have hl : 0 ≤ l := by linarith [hWidth.par.routing_lower_bound]
-  have hNonneg2 : 0 ≤ lo η l := by unfold lo; nlinarith
+  have hLNonneg7 : 0 ≤ lo η l := by unfold lo; nlinarith
   have L2 : l / 2 ≤ lo η l := by unfold lo; nlinarith
   have hTUPowEq : t ^ 20 * u ^ 40 = 1 := by rw [← s2, ← pow_mul, ← mul_pow, mul_comm, us]; norm_num
   have hL : 1 ≤ 2 * lo η l * u ^ 40 := by
     have := mul_le_mul_of_nonneg_right hWidth.pow (by positivity : (0 : ℝ) ≤ u ^ 40)
     nlinarith [mul_le_mul_of_nonneg_right L2 (by positivity : (0 : ℝ) ≤ u ^ 40)]
-  obtain ⟨hw1, hDyadicBound⟩ := variance_bounds_of_small_width hEtaPos hParAux
+  obtain ⟨hw1, hDyadicBound⟩ := variance_bounds_of_small_width hEtaNonneg3 hParAux
   have hw : u ^ 4 / 2 ≤ dyadicScale η := by rw [← hη]; nlinarith
-  have hD := le_one_add_mul_sq_mul_dyadic_scale hEtaPos hParAux hl
+  have hD := le_one_add_mul_sq_mul_dyadic_scale hEtaNonneg3 hParAux hl
   have hOnePlusEta : 1 + η = 1 + u ^ 4 := by rw [hη]
   rw [hOnePlusEta] at hD
   have hD0 : 0 ≤ scaleGapProduct η l := by
@@ -211,18 +211,18 @@ theorem line_norm_bounds : LineNormBounds := by
       rw [hη, ← s2, mul_assoc, e, us]
       ring
     nlinarith
-  have hLower3 : lo η l * u ^ 2 / 2 ≤ lineNorm η l j := by
-    unfold lineNorm; nlinarith [mul_le_mul_of_nonneg_left hSqrtLower hNonneg2]
-  have hNuSq : lineNorm η l j ≤ 2 * lo η l * u := by
-    unfold lineNorm; nlinarith [mul_le_mul_of_nonneg_left hSqrtUpper hNonneg2]
+  have hLineNormLower : lo η l * u ^ 2 / 2 ≤ lineNorm η l j := by
+    unfold lineNorm; nlinarith [mul_le_mul_of_nonneg_left hSqrtLower hLNonneg7]
+  have hLineNormUpper : lineNorm η l j ≤ 2 * lo η l * u := by
+    unfold lineNorm; nlinarith [mul_le_mul_of_nonneg_left hSqrtUpper hLNonneg7]
   have hε : ε ≤ 2 * u ^ 10 := by rw [← s2] at hBoundCond; rw [hu]; convert hBoundCond using 1; ring
-  have he : lo η l * ε + 6 ≤ 2 * lo η l * u ^ 10 + 6 := by nlinarith [mul_le_mul_of_nonneg_left hε hNonneg2]
+  have he : lo η l * ε + 6 ≤ 2 * lo η l * u ^ 10 + 6 := by nlinarith [mul_le_mul_of_nonneg_left hε hLNonneg7]
   have hK : (ceilSeventhPower t : ℝ) * u ^ 14 ≤ 2 := by
     have h1 : (ceilSeventhPower t : ℝ) < t ^ 7 + 1 := Nat.ceil_lt_add_one (by positivity)
     have h2 : t ^ 7 * u ^ 14 = 1 := by rw [← s2, ← pow_mul, ← mul_pow, mul_comm, us]; norm_num
     have h3 : u ^ 14 ≤ 1 := pow_le_one₀ u0.le (hULe.trans (by norm_num))
     nlinarith [mul_le_mul_of_nonneg_right h1.le (by positivity : (0 : ℝ) ≤ u ^ 14)]
-  have key := combined_scaled_defect_bound u0 hULe hL hw hD0 hD hLower3 hNuSq (by positivity) he (by positivity) hK
+  have key := combined_scaled_defect_bound u0 hULe hL hw hD0 hD hLineNormLower hLineNormUpper (by positivity) he (by positivity) hK
   refine ⟨key.1, key.2.1, ?_⟩
   have h3 : 3 / √t = 3 * u := by rw [← hs, hu]; ring
   have hLineNormSubPos : 0 < lineNorm η l j - 1 := by linarith [key.1]

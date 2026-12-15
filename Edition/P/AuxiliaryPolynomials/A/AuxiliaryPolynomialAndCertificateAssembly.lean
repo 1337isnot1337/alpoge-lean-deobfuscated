@@ -19,14 +19,14 @@ import P.AuxiliaryPolynomials.C.CertificateCriterionByLevel
 namespace ArithmeticCore.AuxiliaryPolynomials
 
 private theorem auxiliary_polynomial_and_certificates :
-    AuxiliaryPolynomialExistence ∧ (PolynomialElimination.Elimination → CertificateFamily 4 certificateDepth certificateDegreeBound2) :=
-  assembleGridAndElimination weightedMeanLowerBound tailEstimate tailToExcessBound weightedDimensionCount explicitHarmonicInequality linearChangeWeights substitutionSupport
+    AuxiliaryPolynomialExistence ∧ (PolynomialElimination.Elimination → CertificateFamily 4 certificateDepth certificateDegreeAtLevel) :=
+  assemble_auxiliary_polynomial_and_certificates weightedMeanLowerBound tailEstimate tailToExcessBound weightedDimensionCount explicitHarmonicInequality linearChangeWeights substitutionSupport
     existsPolynomialWithSupport supportToDivisibility derivativeDivisibilityLoss supportToVanishing eliminationToCertificates
 
 theorem auxiliary_polynomial : AuxiliaryPolynomialExistence :=
   auxiliary_polynomial_and_certificates.1
 
-theorem certificates_of_elimination : PolynomialElimination.Elimination → CertificateFamily 4 certificateDepth certificateDegreeBound2 :=
+theorem certificate_family_of_elimination : PolynomialElimination.Elimination → CertificateFamily 4 certificateDepth certificateDegreeAtLevel :=
   auxiliary_polynomial_and_certificates.2
 
 end ArithmeticCore.AuxiliaryPolynomials

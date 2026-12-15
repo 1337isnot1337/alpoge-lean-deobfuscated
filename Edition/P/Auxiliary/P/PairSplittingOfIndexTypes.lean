@@ -41,7 +41,7 @@ theorem sum_elim_split_eq_update {β : Type} (hNonzero : α ≠ γ) (p q : β) (
 theorem sum_update_pair_mul (hNonzero : α ≠ γ) (s m : σ → ℝ) (d : ℝ) (hs : s α = s γ) :
     ∑ δ, Function.update (Function.update s γ (s γ - d)) α (s γ + d) δ * m δ =
       ∑ δ, m δ * s δ + d * (m α - m γ) := by
-  have hSumEstimate4 : ∀ δ, Function.update (Function.update s γ (s γ - d)) α (s γ + d) δ * m δ =
+  have hUpdateMul : ∀ δ, Function.update (Function.update s γ (s γ - d)) α (s γ + d) δ * m δ =
       m δ * s δ + ((if δ = α then d * m α else 0) - if δ = γ then d * m γ else 0) := fun δ => by
     by_cases h : δ = α
     · simp only [h, Function.update_self, hNonzero, hs, ite_true, ite_false]
@@ -51,7 +51,7 @@ theorem sum_update_pair_mul (hNonzero : α ≠ γ) (s m : σ → ℝ) (d : ℝ) 
         ring
       · simp only [Function.update_of_ne h, Function.update_of_ne h', h, h', ite_false]
         ring
-  simp only [hSumEstimate4, Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+  simp only [hUpdateMul, Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
   ring
 
 theorem pair_hypotheses_of_gap (hDataZ : R.JointBoxLaw Z z) (hNonzero : α ≠ γ) {u : ℕ → ℕ} (hu : ∀ᶠ i in (R.U : Filter ℕ), 2 ≤ u i)

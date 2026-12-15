@@ -23,7 +23,7 @@ variable [Val]
 variable {ι κ : Type} {s s' : ℕ}
 
 lemma circuit_comp_coords {K : Type} [Fintype K] {g : (ι → F) → K → F} (hg : ∀ k, DependsOnOneCoord (g · k)) (Φ : (K → F) → LaurentPoly)
-    (hΦ : ∀ x, IsSign (Φ x) := by witt_simp) : hasSizeBound (8 * 2 ^ card K) fun x => Φ (g x) := (representable_sign_table K Φ hΦ).comp hg
+    (hΦ : ∀ x, IsSign (Φ x) := by solve_witt_identities) : hasSizeBound (8 * 2 ^ card K) fun x => Φ (g x) := (representable_sign_table K Φ hΦ).comp hg
 lemma circuit_indicator_eq {K : Type} [Fintype K] {f g : (ι → F) → K → F} (hf : ∀ k, DependsOnOneCoord (f · k)) (hg : ∀ k, DependsOnOneCoord (g · k)) :
     hasSizeBound (card K) fun x => indicator2 (f x = g x) :=
   (indicator_forall fun k => atom_relation (hf k) (hg k) (hf k) fun a b _ => a = b).mono (by simp) fun x => by
@@ -174,7 +174,7 @@ lemma circuit_ite {Φ Ψ : (ι → F) → LaurentPoly} {b : (ι → F) → F} (h
 
 lemma ite_indicator_eq (c : Prop) {_ : Decidable c} (p q : Prop) :
     (if c then indicator2 p else indicator2 q : LaurentPoly) = indicator2 ((c → p) ∧ (¬ c → q)) := by by_cases c <;> simp [*]
-lemma circuit_of_bounded_formula {A : ℕ} {Φ : (ι → F) → LaurentPoly} (h : DependsOnAtMost A Φ) (hΦ : ∀ x, IsSign (Φ x) := by witt_simp) :
+lemma circuit_of_bounded_formula {A : ℕ} {Φ : (ι → F) → LaurentPoly} (h : DependsOnAtMost A Φ) (hΦ : ∀ x, IsSign (Φ x) := by solve_witt_identities) :
     hasSizeBound (8 * 2 ^ A) Φ := by
   obtain ⟨s, a, b⟩ := h
   exact of_size_le (congr_fun2 (circuit_comp_coords (K := s) (fun k => .coord3 k.1)

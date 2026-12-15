@@ -117,9 +117,9 @@ theorem Good.eliminate_unused (hG : Good c G) (hHG : H ⊆ G) (hd : ∀ g ∈ G,
     · obtain ⟨g, hg, hmax⟩ := (G \ H).exists_max_image CoordinateGenerator.depth hNonzero
       obtain ⟨hg, hgNotMem⟩ := Finset.mem_sdiff.1 hg
       have hDepthLe : ∀ k ∈ G, k.depth ≤ g.depth := fun k hk => by
-        by_cases hkAux : k ∈ H
-        · exact hd g hg hgNotMem k hkAux
-        · exact hmax k (Finset.mem_sdiff.2 ⟨hk, hkAux⟩)
+        by_cases hKLeH : k ∈ H
+        · exact hd g hg hgNotMem k hKLeH
+        · exact hmax k (Finset.mem_sdiff.2 ⟨hk, hKLeH⟩)
       have hsub := Finset.erase_subset g G
       have hErase : Good c (G.erase g) := hG.of_depth_closed_subset hsub fun k hk hn l hl => by
         obtain rfl : k = g := by_contra fun hNonzero => hn (Finset.mem_erase.2 ⟨hNonzero, hk⟩)

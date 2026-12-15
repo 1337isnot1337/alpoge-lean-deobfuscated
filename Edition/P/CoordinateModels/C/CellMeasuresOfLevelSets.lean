@@ -34,7 +34,7 @@ theorem isFixedCell.indicator_iUnion {B : Type} [Fintype B] {E : B → Set Ω} (
     fun β _ => h β
 end Fixed
 
-section ComparisonEstimates
+section OrthogonalSetup
 variable {B : Type} [Fintype B] [DecidableEq B]
 theorem ratio_single_single_eq_lower_unit (β : B) (ω : logT B) : ratio_scalar_descends (Pi.single β 1) (Pi.single β 1) ω = lowerUnit ω β := by
   rw [ratio_scalar_descends, Finset.sum_eq_single β (fun β' _ h => by simp [h]) (by simp)]
@@ -126,6 +126,6 @@ theorem dim_second_level_gap_le (t : B → ℝ≥0) (γ : ℝ) : size2 (X.M P �
   rw [measureReal_union hDisjoint (P.measurableSet_second_slice (measurableSet_weightedSimplex _ _ _))] at add
   rw [dim_shifted_level_set_eq_measure, GeometricPoint2.relativeMass, ValuedLattice.rel, inf_eq_right.2 le, val_eq_dim, val_eq_dim, GeometricPoint2.M, measure_interval_projection_sub_low X P.measurableSet_lower_region]
   linarith
-end ComparisonEstimates
+end OrthogonalSetup
 
 end AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate.WeightedRegionComparison

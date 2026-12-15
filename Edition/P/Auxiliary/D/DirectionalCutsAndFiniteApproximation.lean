@@ -146,7 +146,7 @@ theorem inf_opposite_cut_sups_le_base (e : E) {b b' : ℝ} (hb : b' < b) (a : ι
     (.of_forall fun _ => inf_le_inf_right _ le_sup_right) (.of_forall fun _ => le_rfl))
 
 theorem cut_inf_start_le_cut (e : E) (b : ℝ) (a a' : Tag E) : ρ.coordinateSubmodule e b a ⊓ (ρ.U a' ⊔ ρ.K ⟨0, 0⟩) ≤ ρ.coordinateSubmodule e b a' := by
-  refine (ρ.isGLB_ray_cut_of_smaller_slopes h.stackedShiftMatrix _ _ _ _).2 ?_
+  refine (ρ.isGLB_ray_cut_of_smaller_slopes h.symmetry2 _ _ _ _).2 ?_
   rintro _ ⟨b₀, hb₀, rfl⟩
   refine ρ.M.le_of_rel_small fun ε hε => ?_
   obtain ⟨u, v, hu, huv, hWitness, hε'⟩ :=
@@ -200,7 +200,7 @@ theorem rel_cut_base_scale (e : E) (b c : ℝ) : ρ.M.rel (ρ.coordinateSubmodul
   simp only [span2, univ_eq_empty, sup_empty, bot_inf_eq, SubmoduleModel.Sub.map_bot2, bot_sup_eq, SubmoduleModel.Sub.pow_unit,
     RankRealization.low_unit_eq_K] at hBasic
   have hrel := RankRealization.CorrespondingSubmodules.rel_eq_of_mem_graphClosure (c := ⟨Real.exp c, (Real.exp_pos c).le⟩)
-    (fun b a m => NNReal.eq (h.stackedShiftMatrix.col b a m c)) (ρ.ray_cuts_correspond ρ' ⟨0, 0⟩ (upperRay 0 e) 0 b) hBasic
+    (fun b a m => NNReal.eq (h.symmetry2.col b a m c)) (ρ.ray_cuts_correspond ρ' ⟨0, 0⟩ (upperRay 0 e) 0 b) hBasic
   rw [hCutEq] at hrel
   rw [ENNReal.ofReal_eq_coe_nnreal (Real.exp_pos c).le]
   exact hrel

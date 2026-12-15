@@ -42,7 +42,7 @@ private theorem pair_bound_error_sum_le (h : K.NumericalBounds3) :
       K.J * (2 * K.levelLambdaDivPow 60 + 1 + 2 * K.levelLambdaDivPow 10) + 2 * K.levelLambdaDivPow 4 * K.J ≤
         K.levelLambdaDivPow 2 * K.J := by
   have hIndexJ := h.eventually_one_le_J
-  have hScaleSixty := h.one_le_scaled_lambda (i := 60) le_rfl
+  have hScaleAux := h.one_le_scaled_lambda (i := 60) le_rfl
   have h₁ := h.hundred_mul_scaled_lambda_le (i := 2) (j := 3) (by norm_num)
   have h₂ := h.hundred_mul_scaled_lambda_le (i := 3) (j := 4) (by norm_num)
   have h₃ := h.hundred_mul_scaled_lambda_le (i := 4) (j := 10) (by norm_num)
@@ -51,20 +51,20 @@ private theorem pair_bound_error_sum_le (h : K.NumericalBounds3) :
       K.levelLambdaDivPow 2 := by
     linarith [h.scaled_lambda_pos 60]
   nlinarith [mul_le_mul_of_nonneg_right hsum (zero_le_one.trans hIndexJ),
-    mul_nonneg (sub_nonneg.2 hScaleSixty) (zero_le_one.trans hIndexJ)]
+    mul_nonneg (sub_nonneg.2 hScaleAux) (zero_le_one.trans hIndexJ)]
 
 theorem pair_bound_of_filtration_step (h : K.NumericalBounds3) (hs : DepthWeightBounds K dep τ) (z : ι → ℤ) (ω : ι → ℝ≥0)
-    (γ : ℝ) (x x' : LatticeExpression (G.StageDatum dep (ι → ℤ))) (hz : a.IsBounded2 z) (hCountSlice : a.hasStableSupportingPoint ω)
-    (hω : ∀ l, ω l ≤ 1) (hOmegaMem2 : ∀ l, ω l ≠ τ l → z l = 0) (hx : x.everyAtom a.admissibleStage)
+    (γ : ℝ) (x x' : LatticeExpression (G.StageDatum dep (ι → ℤ))) (hz : a.IsBounded2 z) (hStableSupportingPoint : a.hasStableSupportingPoint ω)
+    (hω : ∀ l, ω l ≤ 1) (hZeroOfWeightNe : ∀ l, ω l ≠ τ l → z l = 0) (hx : x.everyAtom a.admissibleStage)
     (hx' : x'.everyAtom a.admissibleStage) (hw : atomCount x + atomCount x' ≤ K.Q)
-    (hNonvanishing : ∀ β, x.eval V.stageSubobject ≤ V.stageSubobject ⟨0, 0, Pi.single β 1, 0⟩)
-    (hInf : (x.eval V.stageSubobject ⊔ x'.eval V.stageSubobject) ⊓
+    (hEvalLeSingle : ∀ β, x.eval V.stageSubobject ≤ V.stageSubobject ⟨0, 0, Pi.single β 1, 0⟩)
+    (hInfLeRight : (x.eval V.stageSubobject ⊔ x'.eval V.stageSubobject) ⊓
       V.stageSubobject ⟨0, 0, fun β => ω (G.SignedDigitExpansion.slot β), γ⟩ ≤ x'.eval V.stageSubobject) :
     LocalDegreeBounds.joinDefectAway A a.q (x.eval V.stageSubobject) (x'.eval V.stageSubobject) ≤
       γ * K.levelScale * K.J * ValuedLattice.rel (x.eval V.stageSubobject) (x'.eval V.stageSubobject) -
         a.adjustedDegree3 z (x.eval V.stageSubobject) - a.adjustedDegree3 0 (x'.eval V.stageSubobject) +
         K.levelLambdaDivPow 2 * K.J := by
-  obtain ⟨p, hpValid, hPrime5, hSpec8⟩ := hCountSlice
+  obtain ⟨p, hPSpec, hPrime5, hSpec8⟩ := hStableSupportingPoint
   set S := x.eval V.stageSubobject
   set T := x'.eval V.stageSubobject
   set c : SignedDigitExpansion dep → ℝ≥0 := fun β => ω (G.SignedDigitExpansion.slot β)
@@ -75,37 +75,37 @@ theorem pair_bound_of_filtration_step (h : K.NumericalBounds3) (hs : DepthWeight
   set y := V.rep 0 c
   have hS : A.Generated S := (V.eval_stage_generated_and_bounds h hs x hx (le_of_add_le_left hw)).1
   have hT : A.Generated T := (V.eval_stage_generated_and_bounds h hs x' hx' (le_of_add_le_right hw)).1
-  have hLow4 : ∀ U, LocalDegreeBounds.adjustedDegree3 d a.q a.Λ U + K.J * pairing2 (Filtration2.indicator2 U).center2 y.center2 - K.levelLambdaDivPow
+  have hAdjustedDegreeAux : ∀ U, LocalDegreeBounds.adjustedDegree3 d a.q a.Λ U + K.J * pairing2 (Filtration2.indicator2 U).center2 y.center2 - K.levelLambdaDivPow
       10 * K.J ≤
       LocalDegreeBounds.adjustedDegree3 d a.q p U := by
     intro U
-    have hRay := (hPrime5 _ (hrep.mono h (h.scaled_lambda_antitone (by norm_num)) (by norm_num)
+    have hRepMonoAux := (hPrime5 _ (hrep.mono h (h.scaled_lambda_antitone (by norm_num)) (by norm_num)
       (h.one_le_q_pow_nat 10))).2 (Filtration2.indicator2 U)
     have hΛ := (LocalDegreeBounds.local_degree_estimates.boxSum A d a.q a.Λ a.volume3).1 U 1
-    have hp := (LocalDegreeBounds.local_degree_estimates.boxSum A d a.q p hpValid).1 U 1
+    have hp := (LocalDegreeBounds.local_degree_estimates.boxSum A d a.q p hPSpec).1 U 1
     simp only [LocalDegreeBounds.adjustedFiltrationDegree, one_smul, NNReal.coe_one, one_mul] at hΛ hp
     have hn := mul_le_mul_of_nonneg_left (normFromZero_boolIndicator_le_one A a.q U)
       (mul_nonneg (h.scaled_lambda_pos 10).le hIndexJ)
     linarith
-  have hInd2 : ∀ U, U = S ⊔ T ∨ U = S ⊓ T →
+  have hJoinMeetDegreeBound : ∀ U, U = S ⊔ T ∨ U = S ⊓ T →
       LocalDegreeBounds.adjustedDegree3 d a.q p U ≤ K.J * pairing2 (Filtration2.indicator2 U).center2 y.center2 + K.levelLambdaDivPow 3 * K.J := by
     rintro U (rfl | rfl)
-    · exact V.eval_defect_le_gram_add_err h hs ω p (x ⊔ x') hω hpValid hPrime5 ⟨hx, hx'⟩ hw
-    · exact V.eval_defect_le_gram_add_err h hs ω p (x ⊓ x') hω hpValid hPrime5 ⟨hx, hx'⟩ hw
+    · exact V.eval_defect_le_gram_add_err h hs ω p (x ⊔ x') hω hPSpec hPrime5 ⟨hx, hx'⟩ hw
+    · exact V.eval_defect_le_gram_add_err h hs ω p (x ⊓ x') hω hPSpec hPrime5 ⟨hx, hx'⟩ hw
   have hgy : dist (a.move z • y) y ≤ 2 * K.levelLambdaDivPow 60 + 1 := by
-    have hMoved := (hrep.smul h (a.move z) a.hCoordFamily.1).change_frame h (a.move_agreeOff_digit_image z hz)
+    have hMovedRepAux := (hrep.smul h (a.move z) a.hCoordFamily.1).change_frame h (a.move_agreeOff_digit_image z hz)
     have hframe : K.representsWeights a.frame (G.wt dep 0 c) (a.move z • y) (K.levelLambdaDivPow 60) 99 1 := by
       have := (ScaleParameters.approxFiltration_survives_iff (K := K) a.frame z 0 c 1 (a.move z • y)
         (K.levelLambdaDivPow 60) 99 1 fun β => Or.inl zero_le).1
         (by rwa [one_smul])
       rwa [one_smul] at this
-    have hFrameCond := (ScaleParameters.frame_conditions_of_size_bounds h (Z' := a.frame) 1 a.hCoordFamily (fun α => (a.size α).2)
+    have hFrameBound3 := (ScaleParameters.frame_conditions_of_size_bounds h (Z' := a.frame) 1 a.hCoordFamily (fun α => (a.size α).2)
       (card_indexTypes_le_pow h hs).2.2).2.1
     have hQ : 1 + 1 ≤ K.Q ^ 59 := by
       have := h.hundred_mul_q_pow_le_nat (i := 0) (j := 59) (by norm_num)
       rw [pow_zero] at this
       omega
-    have hd := hframe.distance_gram_and_norm_bounds h hFrameCond hrep (by norm_num) (by norm_num) hQ
+    have hd := hframe.distance_gram_and_norm_bounds h hFrameBound3 hrep (by norm_num) (by norm_num) hQ
     rw [hd.2.2.2.2, sub_zero] at hd
     linarith [(abs_le.1 hd.1).2]
   have hInfLe2 : (S ⊔ T) ⊓ y.step (V.level 0 c γ) ≤ T := by
@@ -113,23 +113,23 @@ theorem pair_bound_of_filtration_step (h : K.NumericalBounds3) (hs : DepthWeight
       simp only [stageSubobject, a.move_zero]
       exact A.act.one Unit _
     rw [← e]
-    exact hInf
-  have hIB := ArithBounds.InfiniteDepthScaling.pair_bound_of_filtration_step d hS hT hpValid hIndexJ hInfLe2 (hsub _ hNonvanishing) hInd2 hLow4
-    (hSpec8 z hz hOmegaMem2)
+    exact hInfLeRight
+  have hIB := ArithBounds.InfiniteDepthScaling.pair_bound_of_filtration_step d hS hT hPSpec hIndexJ hInfLe2 (hsub _ hEvalLeSingle) hJoinMeetDegreeBound hAdjustedDegreeAux
+    (hSpec8 z hz hZeroOfWeightNe)
   obtain ⟨hr0, hr1⟩ := rel_nonneg_and_le_one A a.q S T
-  have hAtZero2 : a.adjustedDegree3 0 T = LocalDegreeBounds.adjustedDegree3 d a.q a.Λ T :=
+  have hDegreeZeroEq : a.adjustedDegree3 0 T = LocalDegreeBounds.adjustedDegree3 d a.q a.Λ T :=
       by simp [adjustedDegree3, a.move_zero]
-  have hPolyZero : a.adjustedDegree3 z S = LocalDegreeBounds.adjustedDegree3 d a.q (a.move z • a.Λ) S := rfl
-  have hComp2 := (V.levelBounds 0 c γ).2
+  have hDegreeMoveEq : a.adjustedDegree3 z S = LocalDegreeBounds.adjustedDegree3 d a.q (a.move z • a.Λ) S := rfl
+  have hLevelAux := (V.levelBounds 0 c γ).2
   have hA : K.J * (V.level 0 c γ : ℝ) * ValuedLattice.rel S T ≤
       γ * K.levelScale * K.J * ValuedLattice.rel S T + 2 * K.levelLambdaDivPow 4 * K.J := by
-    have h₁ := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hComp2 hIndexJ) hr0
+    have h₁ := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hLevelAux hIndexJ) hr0
     have h₂ := mul_le_of_le_one_right
       (mul_nonneg (mul_nonneg zero_le_two (h.scaled_lambda_pos 4).le) hIndexJ) hr1
     nlinarith
   have hB := mul_le_mul_of_nonneg_left
     (add_le_add hgy (mul_le_mul_of_nonneg_left hyy' zero_le_two)) hIndexJ
-  rw [hAtZero2, hPolyZero]
+  rw [hDegreeZeroEq, hDegreeMoveEq]
   linarith [pair_bound_error_sum_le h, hIB]
 
 private theorem primeBlockPartition_list_all (S : PrimeFrameData d n) {α : Type} (sz : α → ℕ) (c : ℝ)
@@ -153,7 +153,7 @@ private theorem primeBlockPartition_list_all (S : PrimeFrameData d n) {α : Type
 
 theorem exists_prime_approx_eval_vals (h : K.NumericalBounds3) (hs : DepthWeightBounds K dep τ)
     (𝒲 : List (LatticeExpression (G.StageDatum dep (ι → ℤ)))) (M : ℤ) (imported_bound_spec : ∀ x ∈ 𝒲, x.everyAtom a.admissibleStage)
-    (hw : (𝒲.map atomCount).sum ≤ K.Q) (hM : M ≠ 0) (hSizeBound : |(M : ℝ)| ≤ Real.exp (K.Q * K.J)) :
+    (hw : (𝒲.map atomCount).sum ≤ K.Q) (hM : M ≠ 0) (hAbsMLeExp : |(M : ℝ)| ≤ Real.exp (K.Q * K.J)) :
     ∃ P ∈ K.level.primeDivisors, P ≠ a.q ∧ ¬ ((P : ℕ) : ℤ) ∣ M ∧
       ∃ E : IsPlaneNorm dep → SampleDomain → ZMod ((P : ℕ) ^ n), Uniform2 (fun ω α => E α ω) ∧ ∀ x ∈ 𝒲,
         |ValuedLattice.val (x.eval V.stageSubobject) -
@@ -161,7 +161,7 @@ theorem exists_prime_approx_eval_vals (h : K.NumericalBounds3) (hs : DepthWeight
             atomCount x * (6 / (K.Q : ℝ) ^ 4) := by
   obtain ⟨-, -, -, -, -, -, -, hmono, hand, -, hex, -, -, hdvd, -⟩ := height_prime_laws_hold
   have hμ : 0 ≤ K.μ := h.mu_nonneg
-  have hGenerated2 : ∀ x ∈ 𝒲, K.level.PrimeBlockPartition (atomCount x * (4 * K.μ)) fun P => P ≠ a.q ∧
+  have hPrimeBlocks : ∀ x ∈ 𝒲, K.level.PrimeBlockPartition (atomCount x * (4 * K.μ)) fun P => P ≠ a.q ∧
       ∀ E, NondegenerateModApprox ((P : ℕ) ^ n) a.frame E (90 * K.π) →
         ValuedLattice.dist2 (A.red P (x.eval V.stageSubobject))
           (x.eval fun i => a.residueStep i.y i.s i.t (i.β * K.levelScale) P E) ≤
@@ -169,15 +169,15 @@ theorem exists_prime_approx_eval_vals (h : K.NumericalBounds3) (hs : DepthWeight
     intro x hx
     have hle : atomCount x ≤ K.Q :=
       (List.le_sum_of_mem (List.mem_map_of_mem hx)).trans hw
-    have hGrowth := h.hundred_mul_q_pow_le_nat (i := 1) (j := 9) (by norm_num)
-    have hAtomCount2 : atomCount x * (3 + 1) ≤ K.Q ^ 9 := by rw [pow_one] at hGrowth; omega
-    have hStepError := PrimeFrame.approximatesResidues.eval h hs V.stageSubobject
+    have hHundredQLe := h.hundred_mul_q_pow_le_nat (i := 1) (j := 9) (by norm_num)
+    have hAtomCountMulLe : atomCount x * (3 + 1) ≤ K.Q ^ 9 := by rw [pow_one] at hHundredQLe; omega
+    have hEvalEstimate := PrimeFrame.approximatesResidues.eval h hs V.stageSubobject
       (fun i => a.residueStep i.y i.s i.t (i.β * K.levelScale)) (5 / (K.Q : ℝ) ^ 4) 3 x
-      ((imported_bound_spec x hx).mono fun i hi => (V.stage_approximation_bounds h hs i hi).2) hAtomCount2
-    exact hmono K.level _ _ _ _ hStepError.2.2 (le_of_eq (by push_cast; ring)) fun P _ hP => hP
-  have hFrameCond := (ScaleParameters.frame_conditions_of_size_bounds h (Z' := a.frame) 1 a.hCoordFamily (fun α => (a.size α).2)
+      ((imported_bound_spec x hx).mono fun i hi => (V.stage_approximation_bounds h hs i hi).2) hAtomCountMulLe
+    exact hmono K.level _ _ _ _ hEvalEstimate.2.2 (le_of_eq (by push_cast; ring)) fun P _ hP => hP
+  have hFrameBound3 := (ScaleParameters.frame_conditions_of_size_bounds h (Z' := a.frame) 1 a.hCoordFamily (fun α => (a.size α).2)
     (card_indexTypes_le_pow h hs).2.2).1
-  have hNonzero : K.level.PrimeBlockPartition 1
+  have hExcludeQ : K.level.PrimeBlockPartition 1
       fun P => P ≠ a.q := ⟨{a.q}, by simp, fun P _ hP => by simpa using hP⟩
   have hcard : ((𝒲.map atomCount).sum : ℝ) * (4 * K.μ) + 2 * (K.Q * K.J) + 1 + 0 <
       K.level.primeDivisors.card := by
@@ -194,19 +194,19 @@ theorem exists_prime_approx_eval_vals (h : K.NumericalBounds3) (hs : DepthWeight
     have h₄ : (4 * (K.Q : ℝ) + 3) * K.μ ≤ (K.Q : ℝ) ^ 60 * K.μ :=
       mul_le_mul_of_nonneg_right (by linarith [h.hundred_le_q_real]) hμ
     linarith [h.one_le_mu]
-  obtain ⟨P, hPBound2, ⟨⟨hPLower2, hTwoPLe⟩, hPrimeBound⟩, E, hE⟩ := hex K.level _ _
+  obtain ⟨P, hPBound, ⟨⟨hPLower, hTwoPLe⟩, hPrimeBound⟩, E, hE⟩ := hex K.level _ _
     (hand K.level _ _ _ _ (hand K.level _ _ _ _
-      (hand K.level _ _ _ _ (primeBlockPartition_list_all K.level atomCount (4 * K.μ) _ 𝒲 hGenerated2)
-        (hdvd K.level M (K.Q * K.J) hM hSizeBound)) hNonzero) hFrameCond) hcard
-  refine ⟨P, hPBound2, hPrimeBound, hTwoPLe.1, E, hE.1, fun x hx => ?_⟩
-  have hd := (hPLower2 x hx).2 E ⟨hE.1, hE.2.trans (by linarith [h.hProb2.1])⟩
+      (hand K.level _ _ _ _ (primeBlockPartition_list_all K.level atomCount (4 * K.μ) _ 𝒲 hPrimeBlocks)
+        (hdvd K.level M (K.Q * K.J) hM hAbsMLeExp)) hExcludeQ) hFrameBound3) hcard
+  refine ⟨P, hPBound, hPrimeBound, hTwoPLe.1, E, hE.1, fun x hx => ?_⟩
+  have hd := (hPLower x hx).2 E ⟨hE.1, hE.2.trans (by linarith [h.pi_lower_bounds.1])⟩
   have hQ : 1 / (K.Q : ℝ) ^ 60 ≤ 1 / (K.Q : ℝ) ^ 4 :=
     one_div_le_one_div_of_le (h.q_pow_pos 4) (h.q_pow_mono (by norm_num))
-  have hVal2 : ValuedLattice.val (A.red P (x.eval V.stageSubobject)) = ValuedLattice.val (x.eval V.stageSubobject) :=
+  have hRedValEq : ValuedLattice.val (A.red P (x.eval V.stageSubobject)) = ValuedLattice.val (x.eval V.stageSubobject) :=
     A.dim_red P _
-  rw [← hVal2]
+  rw [← hRedValEq]
   refine (ValuedLattice.abs_val_sub_le_valDist _ _).trans (hd.trans ?_)
-  have h6 : (6 : ℝ) / (K.Q : ℝ) ^ 4 = 5 / (K.Q : ℝ) ^ 4 + 1 / (K.Q : ℝ) ^ 4 := by ring
+  have hErrorSplit : (6 : ℝ) / (K.Q : ℝ) ^ 4 = 5 / (K.Q : ℝ) ^ 4 + 1 / (K.Q : ℝ) ^ 4 := by ring
   exact mul_le_mul_of_nonneg_left (by linarith) (Nat.cast_nonneg _)
 
 end PrimeFrame.StageRepresentatives

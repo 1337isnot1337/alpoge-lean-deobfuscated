@@ -22,8 +22,8 @@ variable {Q : Type} [Fintype Q] [DecidableEq Q] {m h k q j ϱ ρ : ℕ} {ε e b 
 
 noncomputable def secondaryExponentRate (ε : ℝ) (m q ϱ : ℕ) : ℝ := 8 * m * (ϱ - 1) + 10 * ε * m * ϱ + 8 * √2 * ϱ * q
 
-theorem secondaryExponentRate_nonneg (hε : 0 ≤ ε) (hRhoBound : 1 ≤ ϱ) : 0 ≤ secondaryExponentRate ε m q ϱ := by
-  have : (0 : ℝ) ≤ ϱ - 1 := sub_nonneg.2 (by exact_mod_cast hRhoBound)
+theorem secondaryExponentRate_nonneg (hε : 0 ≤ ε) (hRhoPos5 : 1 ≤ ϱ) : 0 ≤ secondaryExponentRate ε m q ϱ := by
+  have : (0 : ℝ) ≤ ϱ - 1 := sub_nonneg.2 (by exact_mod_cast hRhoPos5)
   unfold secondaryExponentRate
   positivity
 
@@ -48,17 +48,17 @@ theorem sum_secondary_coefficients (hh : 0 < h) {ω : Fin j → StepBounds (2 * 
   field_simp
   ring
 
-theorem combined_error_le_geometric (hL : Split2 L e b) (hSumLe : 3 ^ (ρ + 2) * e ^ ρ * b ^ 2 ≤ 1 / 2) {M N : ℕ} (hN : N = (ρ + 2) * M) :
+theorem combined_error_le_geometric (hL : Split2 L e b) (hSmallProduct2 : 3 ^ (ρ + 2) * e ^ ρ * b ^ 2 ≤ 1 / 2) {M N : ℕ} (hN : N = (ρ + 2) * M) :
     1 / 2 ^ M + 3 ^ N * e ^ (ρ * M) * b ^ (N - ρ * M) ≤ 2 / 2 ^ M := by
   have he : 0 ≤ e := (sum_nonneg fun _ _ => abs_nonneg _).trans hL.small
   have h2 : N - ρ * M = 2 * M := by rw [hN, add_mul, Nat.add_sub_cancel_left]
   rw [h2, hN, pow_mul, pow_mul, pow_mul, ← mul_pow, ← mul_pow]
-  have := pow_le_pow_left₀ (by positivity) hSumLe M
+  have := pow_le_pow_left₀ (by positivity) hSmallProduct2 M
   rw [div_pow, one_pow] at this
   have h3 : (2 : ℝ) / 2 ^ M = 1 / 2 ^ M + 1 / 2 ^ M := by ring
   linarith
 
-theorem eventually_tensorPower_estimate (hL : Split2 L e b) (hSumLe : 3 ^ (ρ + 2) * e ^ ρ * b ^ 2 ≤ 1 / 2) (hB : ImportedBelow ε q L T₁ T₂)
+theorem eventually_tensorPower_estimate (hL : Split2 L e b) (hSmallProduct2 : 3 ^ (ρ + 2) * e ^ ρ * b ^ 2 ≤ 1 / 2) (hB : ImportedBelow ε q L T₁ T₂)
     (h₁ : Integral T₁ ∧ T₁ ≠ 0) (h₂ : Integral T₂ ∧ T₂ ≠ 0) (hε : 0 ≤ ε) (hm : 0 < m) (hh : 0 < h) (k : ℕ) :
     ∃ r : ℝ, ∀ᶠ j : ℕ in atTop, ∀ α β : ℕ, (2 * m * (h * k * j : ℕ) + j : ℝ) ≤ α →
       secondaryExponentRate ε m q (ρ + 2) * (h * k * j : ℕ) + j ≤ β → ∀ θ : ℝ,
@@ -72,7 +72,7 @@ theorem eventually_tensorPower_estimate (hL : Split2 L e b) (hSumLe : 3 ^ (ρ + 
   set M := j * k * (2 * m * h) ^ 2 with hM
   obtain ⟨θ₁, Z, hThetaProp⟩ := exists_approx_sum_multiplicity (m := m) (h := h) (k := k * (ρ + 2)) (q := q) (j := j) hL M (ρ * M) θ
   have hN : j * (k * (ρ + 2)) * (2 * m * h) ^ 2 = (ρ + 2) * M := by rw [hM]; ring
-  refine (boundedExpansion_of_sum_decomp (J := Real.exp j) _ _ (fun τ hτ => ?_) θ₁ Z hThetaProp).mono (combined_error_le_geometric hL hSumLe hN) ?_ le_rfl
+  refine (boundedExpansion_of_sum_decomp (J := Real.exp j) _ _ (fun τ hτ => ?_) θ₁ Z hThetaProp).mono (combined_error_le_geometric hL hSmallProduct2 hN) ?_ le_rfl
   · obtain ⟨ω, hFixOmega, hω⟩ := exists_step_bounds_extension (M := M) hτ (by rw [hN]; exact le_of_eq (by ring))
     simpa only [hFixOmega] using hj ω α β (by rwa [sum_normalized_cone_weights hm hh hω]) (by rwa [sum_secondary_coefficients hh hω])
   · rw [add_mul, one_mul, Real.exp_add, ← Nat.cast_mul]
@@ -90,21 +90,21 @@ theorem div_succ_rounding_bounds {w : ℕ} (hw : 2 ≤ w) (n : ℕ) :
   rw [mul_add, mul_add]
   omega
 
-theorem asympRestricts_of_cone_bounds [Nonempty Q] (hL : Split2 L e b) (hSumLe : 3 ^ (ρ + 2) * e ^ ρ * b ^ 2 ≤ 1 / 2)
+theorem asympRestricts_of_cone_bounds [Nonempty Q] (hL : Split2 L e b) (hSmallProduct2 : 3 ^ (ρ + 2) * e ^ ρ * b ^ 2 ≤ 1 / 2)
     (hB : ImportedBelow ε q L T₁ T₂) (h₁ : Integral T₁ ∧ T₁ ≠ 0) (h₂ : Integral T₂ ∧ T₂ ≠ 0) (hε : 0 ≤ ε) (hm : 0 < m)
     {β : ℕ} (hβ : secondaryExponentRate ε m q (ρ + 2) + 1 ≤ β) :
     AsympRestricts GrowthClass.allFunctions (lineDiagonalTensor m (Fin (ρ + 2) → Q) (Fin ((ρ + 2) * q) → Q)) (tensor2 (scale2 (2 * m + 1) T₁) (scale2 β T₂)) := by
   refine asympRestricts_of_bounded_expansion ((h₁.1.scale2 _).tensor2 (h₂.1.scale2 _)) fun η hη C hC => ?_
   obtain ⟨h, hh, hTwoCLeH⟩ : ∃ h : ℕ, 0 < h ∧ 2 * C ≤ h := ⟨⌈2 * C⌉₊, Nat.ceil_pos.2 (by linarith), Nat.le_ceil _⟩
   obtain ⟨k, hk, hΛ⟩ := exists_log_le_linear (3 * (2 * m * h : ℕ) ^ 2) (ρ + 2) (half_pos hη)
-  obtain ⟨r, hr⟩ := eventually_tensorPower_estimate hL hSumLe hB h₁ h₂ hε hm hh k
+  obtain ⟨r, hr⟩ := eventually_tensorPower_estimate hL hSmallProduct2 hB h₁ h₂ hε hm hh k
   have hw : 2 ≤ h * k := hk.trans (Nat.le_mul_of_pos_left k hh)
   have hR : 0 ≤ secondaryExponentRate ε m q (ρ + 2) := secondaryExponentRate_nonneg hε (by omega)
   have hj : Tendsto (fun n : ℕ => n / (h * k) + 1) atTop atTop :=
     (tendsto_add_atTop_nat 1).comp (Nat.tendsto_div_const_atTop (by omega))
   filter_upwards [hj.eventually hr, eventually_linear_le_exp (|r| * (1 + (2 * m + 1) + β)) hη,
     tendsto_natCast_atTop_atTop.eventually_ge_atTop (2 * ((2 * m + secondaryExponentRate ε m q (ρ + 2)) * (h * k : ℕ) + 1)),
-    eventually_ge_atTop (h * k)] with n hn hHeightBound4 hEstimate4 hUpper13 θ
+    eventually_ge_atTop (h * k)] with n hn hFieldEstimate2 hEventualBound hEventualEstimate θ
   obtain ⟨hn₁, hn₂, hn₃⟩ := div_succ_rounding_bounds hw n
   generalize n / (h * k) + 1 = j at hn hn₁ hn₂ hn₃
   have hn₂' : ((h * k * j : ℕ) : ℝ) ≤ n + (h * k : ℕ) := by exact_mod_cast hn₂
@@ -139,7 +139,7 @@ theorem asympRestricts_of_cone_bounds [Nonempty Q] (hL : Split2 L e b) (hSumLe :
   ·
     have hjn : (j : ℝ) ≤ n := by exact_mod_cast (by omega : j ≤ n)
     rw [mul_one]
-    refine Real.exp_le_exp.2 (((mul_le_mul_of_nonneg_right (le_abs_self r) (by positivity)).trans ?_).trans hHeightBound4)
+    refine Real.exp_le_exp.2 (((mul_le_mul_of_nonneg_right (le_abs_self r) (by positivity)).trans ?_).trans hFieldEstimate2)
     rw [mul_assoc]
     refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg r)
     push_cast

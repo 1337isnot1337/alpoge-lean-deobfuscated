@@ -233,7 +233,7 @@ private def valuationData (p n : ℕ) [Fact p.Prime] : CoordinateLinearActions.N
   sec c := c.val
   sec_zero := by simp
   sec_one := by rw [ZMod.val_one, Nat.cast_one]
-  algebraMapEqAeval c := by rw [map_natCast, ZMod.natCast_zmod_val]
+  baseChange5 c := by rw [map_natCast, ZMod.natCast_zmod_val]
   π := p
   nil := ⟨n + 1, by rw [← Nat.cast_pow, ZMod.natCast_self]⟩
   dvd x h := dvd_of_digit_zero_eq_zero ((digit_zero_eq_residueHom x).trans h)

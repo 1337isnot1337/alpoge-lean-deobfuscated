@@ -212,8 +212,8 @@ structure SubFamily (φ : FiniteTensor K V → ℝ) : Prop extends AsympRestrict
 theorem AsympRestriction.toFamily2 (h : AsympRestriction ψ) (h1 : ψ 1 = 1) (R : Set (ℝ × FiniteTensor K V × ℝ × FiniteTensor K V))
     (hR : ∀ r ∈ R, ∀ U, r.1 * ψ (r.2.1 * U) ≤ r.2.2.1 * ψ (r.2.2.2 * U)) :
     ∃ φ, SubFamily φ ∧ ∀ r ∈ R, r.1 * φ r.2.1 ≤ r.2.2.1 * φ r.2.2.2 := by
-  obtain ⟨g, hg, g1, hgZero2⟩ := (asympRestriction_cone.cut2 R).convolveMatrix (f := ψ) ⟨h, hR⟩ h1
-  exact ⟨g, ⟨hg.1, g1, hgZero2⟩, fun r hr => by simpa [hgZero2, g1] using hg.2 r hr 1⟩
+  obtain ⟨g, hg, g1, hGProperty⟩ := (asympRestriction_cone.cut2 R).convolveMatrix (f := ψ) ⟨h, hR⟩ h1
+  exact ⟨g, ⟨hg.1, g1, hGProperty⟩, fun r hr => by simpa [hGProperty, g1] using hg.2 r hr 1⟩
 
 lemma SubFamily.mul' (h : SubFamily φ) (S : (V → X) → K) (T : (V → Y) → K) :
     φ (ofFunction (tensor2 S T)) = φ (ofFunction S) * φ (ofFunction T) := h.mul (ofFunction S) (ofFunction T)

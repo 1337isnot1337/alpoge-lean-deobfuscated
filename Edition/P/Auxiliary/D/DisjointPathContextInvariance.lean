@@ -41,7 +41,7 @@ private theorem add_top_path_eq_self (x : PartitionPath BinaryIndex) : x.add Par
 
 private theorem BoundedValuationFamily.subset_growth_eq_half_support (Φ : BoundedValuationFamily F I E) (p : ℕ × ℕ) : HasPlanarSupportWeights (Φ.Φ p) p.2 p.1 := fun S hS =>
   have : Nonempty S := ⟨⟨_, hS⟩⟩
-  (Φ.g_eq p S).trans (F.g_eq_half_support_integral _)
+  (Φ.labelRestriction p S).trans (F.g_eq_half_support_integral _)
 
 private theorem BoundedValuationFamily.tendsto_context_score_sub_zero {I₁ I₂ : Finset BinaryIndex} (hd : Disjoint I₁ I₂) (Φ : BoundedValuationFamily F (I₁ ∪ I₂) E)
     {s : Scheme2 BinaryIndex ρ κ} {s' : Scheme2 BinaryIndex ρ' κ'} (hs : s.IsStandard (Local2 (I₁ ∪ I₂) E)) (hs' : s'.IsStandard (Local2 (I₁ ∪ I₂) E))

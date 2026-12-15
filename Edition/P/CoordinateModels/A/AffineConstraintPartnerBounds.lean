@@ -30,7 +30,7 @@ theorem mapVector_le_slice_of_image_le {t C₀} (h : S.GeneralPosition2 t C₀) 
     (S.leadingCoefficientSpace t).mapVector (S.h.bas.equivFun (S.h.π S.P.N φ)) ≤ S.blockRelationSpace t Z := by
   set v := S.h.bas.equivFun (S.h.π S.P.N φ)
   have hProjectionSumEq : S.h.π S.P.N (∑ a, v a • MvPolynomial.monomial a.1 1) = S.h.π S.P.N φ := by
-    simp only [map_sum, map_smul, ← S.h.basisEq]
+    simp only [map_sum, map_smul, ← S.h.basisMonomial]
     exact S.h.bas.sum_equivFun _
   have eventually_low_gap_top : φ - ∑ a, v a • MvPolynomial.monomial a.1 1 ∈ WeightedRegionComparison.polysMappingInto S t (S.m.lift (S.X.CoordPolynomial S.P)) := by
     refine WeightedRegionComparison.low_degree_le_maps_into_core h ((S.h.dist.ker _ S.size_le_prime).le ?_)
@@ -45,7 +45,7 @@ private theorem partner_map_le_slice {t C₀} (h : S.GeneralPosition2 t C₀) {U
   exact S.mapVector_le_slice_of_image_le h φ hDataZ (hU hφ)
 theorem shifted_partner_le_slice {t C₀} (h : S.GeneralPosition2 t C₀) (z : ι → ℤ) (T : Finset ι) (θ : ℝ) :
     S.partner t (S.translatedWeightAnnihilator z T (θ - 3 * Fintype.card (WittPolynomials.CoordIndex dep) * S.P.Δ)) ≤ S.blockRelationSpace t (S.translatedThresholdSub z T θ) := by
-  rw [translatedWeightAnnihilator, ← S.h.dist.hMoveBound _ S.size_le_prime]
+  rw [translatedWeightAnnihilator, ← S.h.dist.projMap2 _ S.size_le_prime]
   exact S.partner_map_le_slice h (S.shift_constraint_bounds z T θ).1 (WeightedRegionComparison.shifted_low_weight_le_maps_into h z T θ)
 theorem weighted_partner_le_slice {t C₀} (h : S.GeneralPosition2 t C₀) (ω : ι → ℝ≥0) (γ : ℝ) : S.partner t (S.lowerWeightAnnihilator ω γ) ≤ S.blockRelationSpace t (S.weightedThresholdSub ω γ) := by
   rw [lowerWeightAnnihilator, ← S.h.dist.eventually_low_gap_top _ S.size_le_prime _ fun l => (ω l).coe_nonneg]
@@ -61,14 +61,14 @@ theorem uniform_shift_partner_dist (dep : ι → ℕ) (C₀ : ℝ) : UniformForS
     ValuedLattice.dist2 (S.blockRelationSpace t (S.translatedThresholdSub z T θ)) (S.partner t (S.translatedWeightAnnihilator z T θ)) ≤ C * S.P.ε * S.X.relativeMass S.P := by
   obtain ⟨C₁, ε₀, hC₁, hε₀, blockRelationSpace⟩ := uniform_slice_dim_error dep C₀
   obtain ⟨C₂, hC₂, hCTwoBound⟩ := WeightedRegionComparison.exists_enlarged_region_mass_le dep
-  obtain ⟨C₃, hC3, count⟩ := WeightedRegionComparison.exists_count_mul_dim_le_mass dep C₀
+  obtain ⟨C₃, hCThreePos, count⟩ := WeightedRegionComparison.exists_count_mul_dim_le_mass dep C₀
   refine ⟨C₁ + 20 * Fintype.card (WittPolynomials.CoordIndex dep) + C₂ + C₃ + 4 * |C₀|, ε₀, by positivity, hε₀,
     fun S hε t h z T θ hT => ?_⟩
   have hτ := WeightedRegionComparison.admissible_indicator_of_nonempty hT
   have wide : (Fintype.card (WittPolynomials.CoordIndex dep) : ℝ) * 1 ≤ Fintype.card (WittPolynomials.CoordIndex dep) * S.P.Δ :=
     mul_le_mul_of_nonneg_left (by linarith [S.eight_le_delta]) (Nat.cast_nonneg _)
   have nonneg : (0 : ℝ) ≤ Fintype.card (WittPolynomials.CoordIndex dep) := Nat.cast_nonneg _
-  set θ' := θ - 3 * Fintype.card (WittPolynomials.CoordIndex dep) * S.P.Δ with hInt2
+  set θ' := θ - 3 * Fintype.card (WittPolynomials.CoordIndex dep) * S.P.Δ with hThetaCondition
   have below := S.shifted_partner_le_slice h z T θ
   have hThetaComparison := WeightedRegionComparison.partner_mono S t (WeightedRegionComparison.weighted_dual_mono S z T (show θ' ≤ θ by linarith))
   have hPartnerComparison := ValuedLattice.valDist_triangle (S.blockRelationSpace t (S.translatedThresholdSub z T θ)) (S.partner t (S.translatedWeightAnnihilator z T θ')) (S.partner t (S.translatedWeightAnnihilator z T θ))
@@ -87,7 +87,7 @@ theorem uniform_weight_partner_dist (dep : ι → ℕ) (C₀ : ℝ) : UniformFor
     ValuedLattice.dist2 (S.blockRelationSpace t (S.weightedThresholdSub ω γ)) (S.partner t (S.lowerWeightAnnihilator ω γ)) ≤ C * S.P.ε * S.X.relativeMass S.P := by
   obtain ⟨C₁, ε₁, hC₁, hε₁, blockRelationSpace⟩ := uniform_slice_dim_error dep C₀
   obtain ⟨C₂, ε₂, hC₂, hε₂, all⟩ := total_layout_size_le dep C₀
-  obtain ⟨C₃, hC3, count⟩ := WeightedRegionComparison.exists_count_mul_dim_le_mass dep C₀
+  obtain ⟨C₃, hCThreePos, count⟩ := WeightedRegionComparison.exists_count_mul_dim_le_mass dep C₀
   refine ⟨C₁ + 20 * Fintype.card (WittPolynomials.CoordIndex dep) + C₂ + C₃, min ε₁ ε₂, by positivity, lt_min hε₁ hε₂,
     fun S hε t h ω γ hω hGamma => ?_⟩
   have hτ : WeightedRegionComparison.LaurentPoly fun β : WittPolynomials.CoordIndex dep => (ω β.1.1 : ℝ) :=

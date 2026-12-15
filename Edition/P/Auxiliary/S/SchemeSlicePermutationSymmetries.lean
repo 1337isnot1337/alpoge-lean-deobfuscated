@@ -98,11 +98,11 @@ theorem scheme_labels_eq_scaled_labels (E : Finset ℝ) (j : ℕ) (L : ℝ) : sc
   funext v
   rcases v with (_ | _) | _ <;> rfl
 
-theorem scheme_slice_symmetry_of_monotone (hmono : ∀ i, Monotone (s.x i)) {M : ℝ} (hMBound : 0 ≤ M) (hM : ∀ e ∈ E, 0 ≤ e ∧ e ≤ M)
+theorem scheme_slice_symmetry_of_monotone (hmono : ∀ i, Monotone (s.x i)) {M : ℝ} (hMNonneg5 : 0 ≤ M) (hM : ∀ e ∈ E, 0 ≤ e ∧ e ≤ M)
     (h : typeModel s I E j n τ ≠ 0) : ChainedSymmetricConfig (typeModel s I E j n τ) (fun e : E => e * dyadicScale j) (M * dyadicScale j)
       (tensorStabilizer (typeModel s I E j n τ)) (stabilizerProjection _) where
   ne := h
-  hYNonneg3 := mul_nonneg hMBound (dyadic_scale_pos j).le
+  hYNonneg3 := mul_nonneg hMNonneg5 (dyadic_scale_pos j).le
   range e := ⟨mul_nonneg (hM e e.2).1 (dyadic_scale_pos j).le, mul_le_mul_of_nonneg_right (hM e e.2).2 (dyadic_scale_pos j).le⟩
   reindex_pullback x x' hx hx' ho e := by
     obtain ⟨r, i, ω, -, rfl⟩ := exists_admissible_of_apply_ne_zero hx

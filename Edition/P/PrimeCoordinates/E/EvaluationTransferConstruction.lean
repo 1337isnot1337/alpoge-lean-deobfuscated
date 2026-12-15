@@ -68,12 +68,12 @@ private theorem sum_val_sub_degree_le_gram {k : ℕ} (D : Data2 M k) (U : Fin k 
 theorem nonempty_evaluationTransfer {K : Type} [Field K] [Infinite K] (M : FiniteRankModel.{0} K) (hM : M.mass2 = 1) :
     Nonempty (EvaluationTransfer M hM) :=
   ⟨{ S := ApproximableFamily (FrobeniusData.one2 K) M
-     mass_eq_one2 := ApproximableFamily.lattice_unitDim_eq.trans hM
+     massOne := ApproximableFamily.lattice_unitDim_eq.trans hM
      ev := fun s => ApproximableFamily.ev (s : OnePoint K)
      val_apply2 := fun s => ApproximableFamily.val_apply2 (s : OnePoint K)
-     evTop := fun s => ApproximableFamily.top_apply2 (s : OnePoint K)
+     evalTop := fun s => ApproximableFamily.top_apply2 (s : OnePoint K)
      constantLift := ApproximableFamily.constHom _ M
-     ev_constantLift := fun _ _ => rfl
+     evalConstantLift := fun _ _ => rfl
      dg := ApproximableFamily.degree4
      energy_basic_eq_zero := ApproximableFamily.energy_basic_eq_zero
      energy_le_of_tendsto := ApproximableFamily.energy_le_of_tendsto

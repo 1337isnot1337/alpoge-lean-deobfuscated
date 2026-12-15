@@ -61,7 +61,7 @@ theorem _root_.ArithBounds.Abc.ExplicitConstants.valuation_pairing_holds {C : �
 
 theorem _root_.ArithBounds.Abc.ExplicitConstants.four_point_of_components {C₁ C₂ C₃ C : ℝ} (star :
     d.DisjointPrimeEvaluationBound C₁)
-    (hC₁ : 0 ≤ C₁) (indicatorWeight : d.AdjustedSectionDegreeBound C₂) (hC₂ : 0 ≤ C₂) (hC3 : 0 ≤ C₃)
+    (hC₁ : 0 ≤ C₁) (indicatorWeight : d.AdjustedSectionDegreeBound C₂) (hC₂ : 0 ≤ C₂) (hCThreeNonneg : 0 ≤ C₃)
     (hTower : ∀ (z : A.M.F) (R : ℕ) (x : ℚ), A.isFiniteBasic z → LocalModels.IsIntegerStep z R → 1 ≤ |x| →
       d.rationalVolume (ArithmeticModel.stepTensor z R) (laurentEvaluation x R) ≤ z.mean2 * Real.log |(x : ℝ)| + C₃ * R ^ 2 *
           Real.log (2 * R)) (hC : C₁ + 8 * C₂ + 2 * C₃ + 329 ≤ C) : d.FourPointAbcBound C := by
@@ -123,7 +123,7 @@ theorem _root_.ArithBounds.Abc.ExplicitConstants.four_point_holds {C : ℝ} (hC 
       (le_refl (200 :
           ℝ))) (hC₁ := by norm_num) (indicatorWeight := ArithBounds.Abc.ExplicitConstants.adjusted_section_bound_holds d
                                         (le_refl (90 : ℝ)))
-      (hC₂ := by norm_num) (hC3 := by norm_num)
+      (hC₂ := by norm_num) (hCThreeNonneg := by norm_num)
     (hTower := fun _ _ _ hfin hz hx => DegreeEstimates2.degree_tower_le d hfin hz hx) hC
 
 end DegreeTheory

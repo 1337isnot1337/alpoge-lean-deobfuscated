@@ -36,10 +36,10 @@ private theorem val_red_sup_sub_le (P : Nat.Primes) {U U' : S.A.M.Sub Unit} (h :
   have cast : ∀ (K : Type) [CommRing K],
       intMatrixCast K (Matrix.fromCols (1 : Matrix Unit Unit ℤ) (1 : Matrix Unit Unit ℤ)) = Matrix.fromCols 1 1 :=
     fun K _ => by ext i (j | j) <;> simp
-  obtain ⟨le, index⟩ := S.A.composed_map_le P (Matrix.fromCols (1 : Matrix Unit Unit ℤ) 1) (ArithmeticModel.blockSum2 U U')
+  obtain ⟨le, index⟩ := S.A.red_shift_bounds P (Matrix.fromCols (1 : Matrix Unit Unit ℤ) 1) (ArithmeticModel.blockSum2 U U')
   have bound := ENNReal.toReal_mono fin index
   rw [FiniteRankModel.rel_toReal_eq_dim_sub le, ← ArithmeticModel.localDefect_eq_toReal, ← ArithmeticModel.joinDefect_eq_localDefect] at bound
-  simpa only [ArithmeticModel.blockSum2, cast, S.A.composed_sum, SubmoduleModel.Sub.map_blockSum_fromCols, SubmoduleModel.Sub.map_one2, FiniteRankModel.val_eq_dim] using bound
+  simpa only [ArithmeticModel.blockSum2, cast, S.A.red_add, SubmoduleModel.Sub.map_blockSum_fromCols, SubmoduleModel.Sub.map_one2, FiniteRankModel.val_eq_dim] using bound
 
 theorem dist_red_sup_inf_le (P : Nat.Primes) {U U' : S.A.M.Sub Unit} (h : S.A.Generated U) (h' : S.A.Generated U') :
     dist2 (S.A.red P (U ⊔ U')) (S.A.red P U ⊔ S.A.red P U') ≤ S.A.localJoinDefect P U U' ∧
@@ -55,7 +55,7 @@ theorem dist_red_sup_inf_le (P : Nat.Primes) {U U' : S.A.M.Sub Unit} (h : S.A.Ge
 private theorem AdmissibleSubspaceSequence.sum_defect_mul_log_le (h : S.AdmissibleSubspaceSequence T) (h' : S.AdmissibleSubspaceSequence T') : ∀ᶠ i in (R.U : Filter ℕ),
     ∀ s : Finset Nat.Primes, ∑ P ∈ s, S.A.localJoinDefect P (T i) (T' i) * Real.log P ≤ R.J i ^ 4 := by
   filter_upwards [(h.tendsto_normalized_join_defect h').eventually_le_const (lt_add_one _), FiltrationApproximation.eventually_one_le_lam S, FiltrationApproximation.eventually_one_le_J R,
-    R.hU S.eventually_lam_le, (R.hIndexJ.mono_left R.hU).eventually_ge_atTop (S.joinDefect T T' + 1)] with i hi one hIndexJ range hundred_le_lam s
+    R.hU S.eventualGrowthBound, (R.hIndexJ.mono_left R.hU).eventually_ge_atTop (S.joinDefect T T' + 1)] with i hi one hIndexJ range hundred_le_lam s
   have lam : (S.lam i : ℝ) ≤ R.J i :=
     le_trans range ((Real.rpow_le_rpow_of_exponent_le hIndexJ (by norm_num)).trans_eq (Real.rpow_one _))
   rw [div_le_iff₀ (by positivity)] at hi

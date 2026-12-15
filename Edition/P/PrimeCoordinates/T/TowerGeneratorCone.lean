@@ -63,10 +63,10 @@ private theorem gram_digit_le_generator (l : Λ) {j : ℕ} (hj : j ≤ n) {x y :
   | top => rw [gram_lowWindow_top hE (h.par l l.2) hj, inner_comm, ((T l).gram_partition_generator j hj E hE).1]
   | @jets l' j' hj' =>
     rcases eq_or_ne l l' with rfl | e
-    · rcases le_total j j' with hJ3 | hJ3
-      · exact (gram_lowWindow_nested hE (h.par l l.2) hJ3 hj').trans_le (gram_generators_lower_bound T hE l hJ3 hj')
+    · rcases le_total j j' with hLe12 | hLe12
+      · exact (gram_lowWindow_nested hE (h.par l l.2) hLe12 hj').trans_le (gram_generators_lower_bound T hE l hLe12 hj')
       · rw [inner_comm, inner_comm ((T l).G j E)]
-        exact (gram_lowWindow_nested hE (h.par l l.2) hJ3 hj).trans_le (gram_generators_lower_bound T hE l hJ3 hj)
+        exact (gram_lowWindow_nested hE (h.par l l.2) hLe12 hj).trans_le (gram_generators_lower_bound T hE l hLe12 hj)
     · exact (gram_translated_images hE h.hDisjoint7 l.2 l'.2 (Subtype.coe_ne_coe.2 e) hj j').trans_le (gram_generator_nonneg T hE l hj fix)
 
 private theorem gram_rel_mono {x y x' y' : W.M.F} (hx : GeneralPosition2 T E x y) (hx' : GeneralPosition2 T E x' y') : pairing2 y y' ≤ pairing2 x x' := by
@@ -84,8 +84,8 @@ private theorem gram_rel_mono {x y x' y' : W.M.F} (hx : GeneralPosition2 T E x y
     | top => exact le_rfl
 
 variable (T) in
-theorem exists_controlled_span_data : ∃ stepLevel, ControlledSpanData (prefixPartitionSum W n E) stepLevel (digitSumSet D E) (GeneralPosition2 T E) ∧
-    ∀ u : W.M.F, GloballyFixed u → Filtration2.CancelsOnSteps (prefixPartitionSum W n E) stepLevel u ∧ pairing2 (prefixPartitionSum W n E) u = 0 := by
+theorem exists_controlled_span_data : ∃ targetFiltration, ControlledSpanData (prefixPartitionSum W n E) targetFiltration (digitSumSet D E) (GeneralPosition2 T E) ∧
+    ∀ u : W.M.F, GloballyFixed u → Filtration2.CancelsOnSteps (prefixPartitionSum W n E) targetFiltration u ∧ pairing2 (prefixPartitionSum W n E) u = 0 := by
   obtain ⟨E', -, ind⟩ := exists_nondegenerate_indep Unit hE.1
   obtain ⟨B, hB, -⟩ := hE.exists_representative_of_blocks ind.symm
   obtain ⟨of_equiv2, hOpposite, hCancel, eval_pairing_cancels, -⟩ := digit_sums_opposite_and_cancel (D := D) hE hB
@@ -123,9 +123,9 @@ theorem gram_generators_eq (l l' : Λ) {j j' : ℕ} (hj : j ≤ n) (hj' : j' ≤
   rw [G.gram_eq (.gen (.jets l hj)) (.gen (.jets l' hj'))]
   split_ifs with e
   · subst e
-    rcases le_total j j' with hJ3 | hJ3
-    · rw [gram_lowWindow_nested hE (h.par l l.2) hJ3 hj', min_eq_left hJ3]
-    · rw [inner_comm, gram_lowWindow_nested hE (h.par l l.2) hJ3 hj, min_eq_right hJ3]
+    rcases le_total j j' with hLe12 | hLe12
+    · rw [gram_lowWindow_nested hE (h.par l l.2) hLe12 hj', min_eq_left hLe12]
+    · rw [inner_comm, gram_lowWindow_nested hE (h.par l l.2) hLe12 hj, min_eq_right hLe12]
   · exact gram_translated_images hE h.hDisjoint7 l.2 l'.2 (Subtype.coe_ne_coe.2 e) hj j'
 theorem box_generators_complement_eq_top : coneSum Finset.univ (fun l => (T l).G n E) ⊞₂ complementWindowLevel D n η Λ E = partitionValue W E := by
   obtain ⟨_, G, -⟩ := exists_controlled_span_data T hE h
@@ -198,6 +198,6 @@ theorem weightedGeneratorSum_congr_mod (a : Λ × Fin n → ℝ≥0) {E E' : Sam
   finsetBoxSum_congr fun q _ => by
     rcases eq_or_ne (a q) 0 with h0 | h0
     · rw [h0, MetricCone.zero_smul2, MetricCone.zero_smul2]
-    · rw [(T q.1).congrMod _ q.2.2 E E' (e q.1 q.2 h0)]
+    · rw [(T q.1).G_eq_of_congr _ q.2.2 E E' (e q.1 q.2 h0)]
 
 end AuxiliaryTheory.PrimeCoordinates.DigitCombination

@@ -28,9 +28,9 @@ theorem map_box_smul_of_cancels_on_steps {M N : FiniteRankModel.{0} K} {a : Grou
 
 variable [Infinite K] [CharP K p] [PerfectRing K p] [Algebra (ZMod p) K] [IsAlgClosed K]
 structure WeightedStepFiberCompatibility (σ : AffineWeightedSystem K p) (l : ℝ≥0) (Φ : EquivariantFamilyData (l • σ.X) 0) (u : σ.S.src.M.F) : Prop where
-  hLevel2 : IsRegularRoundingLevel p σ.B.m l
+  levelCondition : IsRegularRoundingLevel p σ.B.m l
   shiftedVertexProduct : σ.S.d.toFiltration3 Φ.shiftedVertexProduct = σ.B.level2 (BoundedProfile.const l).roundingDeficit (BoundedProfile.const l).roundingExcess 0
-  hFiltrationEq2 : σ.S.d.toFiltration3 u = σ.B.level2 (BoundedProfile.const l).roundingExcess (BoundedProfile.const l).roundingDeficit 0
+  primeIndex : σ.S.d.toFiltration3 u = σ.B.level2 (BoundedProfile.const l).roundingExcess (BoundedProfile.const l).roundingDeficit 0
   fixed : ∀ g, σ.S.src.a.toFiltration3 (reindexHom p succEmbedding g) u = u
   admissibleMultiplicityFamilies : σ.X.cancelsAt 0 u
 def oppositeCandidate {σ : AffineWeightedSystem K p} (l : ℝ≥0) (u : σ.S.src.M.F) : σ.S.src.M.F := u ⊞₂ (((p : ℝ≥0) + 1) / 2) • (l • σ.X).h 0
@@ -40,7 +40,7 @@ namespace WeightedStepFiberCompatibility
 variable {σ : AffineWeightedSystem K p} {l : ℝ≥0} {Φ : EquivariantFamilyData (l • σ.X) 0} {u : σ.S.src.M.F} (h : WeightedStepFiberCompatibility σ l Φ u)
 include h
 theorem mapped_vertex_opposite_mapped_input : Filtration2.IsOpposite (σ.S.d.toFiltration3 Φ.shiftedVertexProduct) (σ.S.d.toFiltration3 u) := by
-  rw [h.shiftedVertexProduct, h.hFiltrationEq2]
+  rw [h.shiftedVertexProduct, h.primeIndex]
   exact σ.B.profile_difference_opposite_swap _ _ 0
 theorem scaled_pair_cancels_input : (l • σ.X).cancelsAt 0 u := (isOpposite_f_h σ.X 0).compatible_smul_pair h.admissibleMultiplicityFamilies l
 omit h in
@@ -59,12 +59,12 @@ theorem mapped_pair_cancels_weight (δ : BoundedProfile) : Filtration2.CancelsOn
   have exists_nonzero_common_multiplier := (σ.has_const_smul l).exists_nonzero_common_multiplier
   have kf : ∀ γ, (σ.B.weight3 δ).cancelsAt 1 ((σ.B.weight3 γ).f 0) := fun γ =>
     (σ.B.realizations_compatible γ δ).cancelsOnSteps_F (admissible_coordForm 1) (by simp) (e_ne_zero2 0) (.inl (by simp))
-  have kTwo : ∀ γ, (σ.B.weight3 δ).cancelsAt 1 ((σ.B.weight3 γ).h 0) := fun γ => (σ.B.realizations_compatible γ δ).cancelsAt_h_of_ne _ zero_ne_one
+  have hWeightCondition2 : ∀ γ, (σ.B.weight3 δ).cancelsAt 1 ((σ.B.weight3 γ).h 0) := fun γ => (σ.B.realizations_compatible γ δ).cancelsAt_h_of_ne _ zero_ne_one
   refine (cancelsOnSteps_swap_opposite_pairs h.mapped_base_opposite_candidate o ?_ ?_).1
   · rw [← Φ.shifted_add_half_f0_eq_b, map_box_smul_of_cancels_on_steps _ exists_nonzero_common_multiplier.eval_pairing_cancels (scaled_pair_cancels_shifted_vertex Φ), h.shiftedVertexProduct, ← exists_nonzero_common_multiplier.1]
-    exact o.compatible_box (o.compatible_box (kf _) (kTwo _)) (o.compatible_smul (kf _) _)
-  · rw [oppositeCandidate, map_box_smul_of_cancels_on_steps _ exists_nonzero_common_multiplier.eval_pairing_cancels.symm h.scaled_pair_cancels_input.symm, h.hFiltrationEq2, ← exists_nonzero_common_multiplier.2]
-    exact o.compatible_box (o.compatible_box (kf _) (kTwo _)) (o.compatible_smul (kTwo _) _)
+    exact o.compatible_box (o.compatible_box (kf _) (hWeightCondition2 _)) (o.compatible_smul (kf _) _)
+  · rw [oppositeCandidate, map_box_smul_of_cancels_on_steps _ exists_nonzero_common_multiplier.eval_pairing_cancels.symm h.scaled_pair_cancels_input.symm, h.primeIndex, ← exists_nonzero_common_multiplier.2]
+    exact o.compatible_box (o.compatible_box (kf _) (hWeightCondition2 _)) (o.compatible_smul (hWeightCondition2 _) _)
 theorem base_pair_cancels_compatible_steps {G : EquivariantFiltrationPair σ.S.src.a} (hc : Compatible3 σ.X G) (hG : Φ.HasDefectBound G 0) (hu : G.cancelsAt 1 u) :
     Filtration2.CancelsOnSteps Φ.b (oppositeCandidate l u) (G.f 1) ∧ Filtration2.CancelsOnSteps Φ.b (oppositeCandidate l u) (G.h 1) := by
   have hc' : Compatible3 (l • σ.X) G := by simpa only [EquivariantFiltrationPair.one_smul3] using hc.smul l 1
@@ -84,7 +84,7 @@ theorem map_H_zero_box_add_eq_weight_f_one {T : admissibleDefect K (finitaryGL p
     (hd : ∀ x, pairing2 (σ.S.d.toFiltration3 x) (σ.S.d.toFiltration3 Φ.b) ≤ pairing2 x Φ.b →
       Filtration2.CancelsOnSteps (σ.S.d.toFiltration3 Φ.b) (σ.S.d.toFiltration3 (oppositeCandidate l u)) (σ.S.d.toFiltration3 x) → T.d.toFiltration3 (c.toFiltration3 x) = E.i'.toFiltration3 (σ.S.d.toFiltration3 x)) :
     T.d.toFiltration3 (c.toFiltration3 Φ.H₀ ⊞₂ E.i.toFiltration3 (oppositeCandidate l u)) = E.i'.toFiltration3 ((σ.B.weight3 (BoundedProfile.const l).roundedProfile).f 1) := by
-  obtain ⟨-, split, prod, -⟩ := σ.constant_weight_fiber_decomposition h.hLevel2 Φ
+  obtain ⟨-, split, prod, -⟩ := σ.constant_weight_fiber_decomposition h.levelCondition Φ
   have o := h.mapped_base_opposite_candidate
   have hConstSpec := h.mapped_pair_cancels_weight (BoundedProfile.const l).roundedProfile
   have hCancels : Filtration2.CancelsOnSteps (σ.S.d.toFiltration3 Φ.b) (σ.S.d.toFiltration3 (oppositeCandidate l u)) (σ.S.d.toFiltration3 Φ.H₀) :=
@@ -107,13 +107,13 @@ theorem exists_rounded_family : ∃ (T : admissibleDefect K (finitaryGL p)) (E :
       0 ≤ pairing2 (E.i.toFiltration3 z) (Q.F (e p 0)) := by
   obtain ⟨T, E, c, hc, hTargetEq, hd⟩ :=
     exists_ext_compat_pair (σ.S.upper_companion (reindexHom p succEmbedding)) Φ.b (oppositeCandidate l u) h.mapped_base_opposite_candidate Φ.action_b_eq h.opposite_candidate_fixed
-  obtain ⟨Q, hQ, -, star, -, hG⟩ := Φ.exists_rounded_family σ.S.src.one (σ.constant_weight_fiber_decomposition h.hLevel2 Φ).1.le c hc fun g => by
+  obtain ⟨Q, hQ, -, star, -, hG⟩ := Φ.exists_rounded_family σ.S.src.one (σ.constant_weight_fiber_decomposition h.levelCondition Φ).1.le c hc fun g => by
     rw [← E.i.toFiltration_equivariant, GroupAction2.induced_comp, h.opposite_candidate_fixed]
   refine ⟨T, E, Q, fun v hv => ?_, star, fun G hc' hK hu => ?_, fun z hf hh h₀ h₁ h₂ => ?_⟩
   · obtain ⟨g, rfl⟩ := exists_move_weighted_copies hv
-    rw [← Q.actionEqLeft g _ (e_ne_zero2 0), T.d.toFiltration_equivariant, hQ, h.map_H_zero_box_add_eq_weight_f_one E hc hd, ← E.i'.toFiltration_equivariant, GroupAction2.induced_comp, action_reindexSucc_f_succ _ g 0]
+    rw [← Q.F_equivariant g _ (e_ne_zero2 0), T.d.toFiltration_equivariant, hQ, h.map_H_zero_box_add_eq_weight_f_one E hc hd, ← E.i'.toFiltration_equivariant, GroupAction2.induced_comp, action_reindexSucc_f_succ _ g 0]
   · obtain ⟨G', exists_nonzero_common_multiplier, admissibleMultiplicityFamilies⟩ := hG G hK
-    obtain ⟨kf, kTwo⟩ := h.base_pair_cancels_compatible_steps hc' hK hu
+    obtain ⟨kf, hWeightCondition2⟩ := h.base_pair_cancels_compatible_steps hc' hK hu
     have hAgreeF : c.toFiltration3 ((G.upper_companion succEmbedding).f 0) = E.i.toFiltration3 ((G.upper_companion succEmbedding).f 0) := hTargetEq _ (by rwa [reindex_f])
     have hAgreeH : c.toFiltration3 ((G.upper_companion succEmbedding).h 0) = E.i.toFiltration3 ((G.upper_companion succEmbedding).h 0) := hTargetEq _ (by rwa [reindex_h])
     rwa [VectorFiltrationSystem.HasDefectBound, cancelsAt, cancelsAt, exists_nonzero_common_multiplier.1, exists_nonzero_common_multiplier.2, hAgreeF, hAgreeH] at admissibleMultiplicityFamilies

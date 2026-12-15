@@ -104,11 +104,11 @@ theorem derivative_vanishingConditions {v : Fin 3} {e : ℕ} {g : ℝ} (h : P �
   refine Submodule.sum_mem _ fun L hL => ?_
   rw [LinearMap.smul_apply, map_smul]
   refine Submodule.smul_mem _ _ (mem_middle_order_ge_of_le (mem_vanishingConditions_iff.1 h L) (le_of_eq ?_))
-  have hSlotAdd : slotDegree p L = slotDegree p J + slotDegree p I := by simpa using hL
-  have hdeg : indexWeight p 1 L = indexWeight p 1 J + indexWeight p 1 I := by
-    simp only [indexWeight_eq_sum, hSlotAdd, Pi.add_apply, Nat.cast_add, ← Finset.sum_add_distrib]
+  have hSlotDegreeEq : slotDegree p L = slotDegree p J + slotDegree p I := by simpa using hL
+  have hIndexWeightEq : indexWeight p 1 L = indexWeight p 1 J + indexWeight p 1 I := by
+    simp only [indexWeight_eq_sum, hSlotDegreeEq, Pi.add_apply, Nat.cast_add, ← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun l _ => by ring
-  rw [hdeg]; ring
+  rw [hIndexWeightEq]; ring
 
 theorem one_mem_auxiliary_space_zero : (1 : CoordPolynomial K (constantDepth 2 (m + 1))) ∈ hasSizeBound p K m r l 0 s := by
   refine mem_auxiliary_space_iff.2 ⟨fun i => ?_, fun v e _ _ => ?_⟩
@@ -130,7 +130,7 @@ theorem diff_mem_auxiliary_space (h : P ∈ hasSizeBound p K m r l T s) {I : Wit
   refine mem_auxiliary_space_iff.2 ⟨fun i => mem_weight_le_of_le (deriv_mem_weightedDegLe I (hd i)) ?_, fun v e he preliminary_input_proof => mem_local_jet_space_of_le (derivative_vanishingConditions (hWitness v e he preliminary_input_proof) I) ?_⟩
   · have : 0 ≤ indexWeight p (indicatorWeight2 {i}) I := indexWeight_nonneg (fun l => by unfold indicatorWeight2; split_ifs <;> norm_num) I
     linarith
-  · have heBound2 : (1 : ℝ) ≤ e := by exact_mod_cast he
+  · have hOneLeE4 : (1 : ℝ) ≤ e := by exact_mod_cast he
     have hm : (0 : ℝ) ≤ m := Nat.cast_nonneg m
     have h1 : (e : ℝ) + m + 1 ≤ 2     * (m + 1) * e := by nlinarith
     have h2 : ((e : ℝ) + m + 1) *     indexWeight p 1 I ≤ 2 * (m + 1) * e * indexWeight p 1 I := mul_le_mul_of_nonneg_right h1 hI0
@@ -140,11 +140,11 @@ theorem diff_mem_auxiliary_space (h : P ∈ hasSizeBound p K m r l T s) {I : Wit
 theorem auxiliary_space_le_of_scale_gap (hl : 0 ≤ l) (hs : 0 ≤ s) (h0 : 0 ≤ T') (hT : T' ≤ T) (hd : (T - T') * l ≤ T) :
     hasSizeBound p K m r l T' s ≤ hasSizeBound p K m r l T (s + 1) := by
   intro P h
-  obtain ⟨hdeg, hWitness⟩ := mem_auxiliary_space_iff.1 h
-  refine mem_auxiliary_space_iff.2 ⟨fun i => mem_weight_le_of_le (hdeg i) ?_, fun v e he preliminary_input_proof => mem_local_jet_space_of_le (hWitness v e he preliminary_input_proof) ?_⟩
+  obtain ⟨hIndexWeightEq, hWitness⟩ := mem_auxiliary_space_iff.1 h
+  refine mem_auxiliary_space_iff.2 ⟨fun i => mem_weight_le_of_le (hIndexWeightEq i) ?_, fun v e he preliminary_input_proof => mem_local_jet_space_of_le (hWitness v e he preliminary_input_proof) ?_⟩
   · have : T' * (l + s) ≤ T * (l + s) := mul_le_mul_of_nonneg_right hT (by linarith)
     linarith
-  · have heBound2 : (1 : ℝ) ≤ e := by exact_mod_cast he
+  · have hOneLeE4 : (1 : ℝ) ≤ e := by exact_mod_cast he
     have h1 : (T - T') * l * (e -     1) ≤ T * (e - 1) := mul_le_mul_of_nonneg_right hd (by linarith)
     have h2 : 0 ≤ (T - T') * s * e    := mul_nonneg (mul_nonneg (by linarith) hs) (by linarith)
     linarith
@@ -214,10 +214,10 @@ private theorem weight_of_mem_jet_diff_support {v : Fin 3} {e : ℕ} {I : WittMu
   classical
   rw [(D p K I P).as_sum, map_sum] at hb
   obtain ⟨a', ha', hb'⟩ := Finset.mem_biUnion.1 (support_sum hb)
-  obtain ⟨a, ha, hSlotAdd⟩ := slot_degree_of_mem_diff_support ha'
+  obtain ⟨a, ha, hSlotDegreeEq⟩ := slot_degree_of_mem_diff_support ha'
   refine ⟨a, ha, ?_⟩
   rw [eval_monomial_outer_weight hb']
-  simp only [indexWeight_eq_sum, hSlotAdd, Pi.add_apply, Pi.one_apply, Fin.sum_univ_two]
+  simp only [indexWeight_eq_sum, hSlotDegreeEq, Pi.add_apply, Pi.one_apply, Fin.sum_univ_two]
   push_cast
   ring
 
@@ -243,8 +243,8 @@ theorem exists_nonzero_homogeneous_auxiliary (h : P ∈ hasSizeBound p K m r l T
   have hsupp : ∀ a ∈ P₁.support, indexWeight p 1 a = indexWeight p 1 a₀ ∧ a ∈ P.support := fun a ha => by
     rw [mem_support_iff, hc] at ha
     simpa using ha
-  have hIndexWeightNe : ∀ a ∈ (P - P₁).support, indexWeight p 1 a ≠ indexWeight p 1 a₀ := fun a ha hdeg => by
-    rw [mem_support_iff, coeff_sub, hc, ite_eq_left hdeg, sub_self] at ha
+  have hIndexWeightNe : ∀ a ∈ (P - P₁).support, indexWeight p 1 a ≠ indexWeight p 1 a₀ := fun a ha hIndexWeightEq => by
+    rw [mem_support_iff, coeff_sub, hc, ite_eq_left hIndexWeightEq, sub_self] at ha
     exact ha rfl
   refine ⟨P₁, indexWeight p 1 a₀, fun hz => ?_, mem_auxiliary_space_iff.2 ⟨fun i => ?_, fun v e he preliminary_input_proof => ?_⟩,
     mem_exactWeight_iff.2 fun a ha => (hsupp a ha).1⟩

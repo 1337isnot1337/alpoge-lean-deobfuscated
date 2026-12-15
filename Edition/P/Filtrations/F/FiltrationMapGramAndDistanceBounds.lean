@@ -17,7 +17,7 @@ namespace AuxiliaryTheory.Filtration2.FiltrationGeometry
 open MetricCone
 variable {L : Type*} [CompleteValuedLattice L]
 
-section Independence2
+section MonotoneMap
 variable {L' : Type*} [CompleteValuedLattice L'] (f : L →o L') (hWitness : ∀ a, val (f a) = val a) (ht : f ⊤ = ⊤)
 
 include hWitness in
@@ -89,11 +89,11 @@ theorem range_map_eq : range (map2 f hWitness ht) = {y | ∀ a, y.step a ∈ ran
     simpa only [hs] using y.top
   · rw [CompleteValuedLattice.map_iInf_directed f.mono hValDiffLe anti.directed_ge, map_bot_of_val_eq f hWitness]
     simpa only [hs] using y.bot
-  · simpa only [hValStepEq] using y.valid3
-  · simpa only [hValStepEq, hMassEq] using y.massEq
-end Independence2
+  · simpa only [hValStepEq] using y.lowerIntegrable
+  · simpa only [hValStepEq, hMassEq] using y.upperIntegrable
+end MonotoneMap
 
-section Measurability
+section OrderMap
 variable {L' : Type*} [CompleteValuedLattice L'] (f : L →o L') (C : ℝ)
   (hWitness : ∀ a b, b ≤ a → val (f a) - val (f b) ≤ C * (val a - val b)) (ht : f ⊤ = ⊤) (hb : f ⊥ = ⊥)
 
@@ -114,6 +114,6 @@ theorem dist_map_bounded_le (x y : Filtration2 L) : dist (mapBounded f C hWitnes
   rw [mul_add]
   exact add_le_add (shiftOverlap_mapBounded_le f C hWitness ht hb x y (le_of_lt hr)) (shiftOverlap_mapBounded_le f C hWitness ht hb y x (le_of_lt hr))
 
-end Measurability
+end OrderMap
 
 end AuxiliaryTheory.Filtration2.FiltrationGeometry

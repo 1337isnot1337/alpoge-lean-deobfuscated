@@ -52,11 +52,11 @@ theorem eval2_smul_of_homogeneous2 {A Ω σ : Type} [CommRing A] [CommRing Ω] (
   simp only [powersHom_apply, toAdd_ofAdd, Pi.one_apply, pow_one] at this
   exact this
 
-theorem ev_map_algHom {A Ω σ : Type} [CommRing A] [CommRing Ω] (e : A →+* Ω) (x : σ → A)
+theorem eval_commutes_with_ring_hom {A Ω σ : Type} [CommRing A] [CommRing Ω] (e : A →+* Ω) (x : σ → A)
     (p : MvPolynomial σ A) : eval₂ e (fun s => e (x s)) p = e (eval x p) :=
   (eval₂_comp_left e (RingHom.id _) x p).symm
 
-theorem exists_slot_decomposition_of_interlace {A Ω σ : Type} [Field A] [Field Ω] (e : A →+* Ω) :
+theorem exists_coefficient_projections {A Ω σ : Type} [Field A] [Field Ω] (e : A →+* Ω) :
     ∃ (B : Type) (l : B → Ω →+ A) (π : B → MvPolynomial σ Ω → MvPolynomial σ A),
       (∀ b a x, l b (e a * x) = a * l b x) ∧ (∀ b p m, (π b p).coeff m = l b (p.coeff m)) ∧
       (∀ b p w, eval w (π b p) = l b (eval (fun s => e (w s)) p)) ∧

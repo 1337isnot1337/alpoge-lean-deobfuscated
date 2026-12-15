@@ -61,7 +61,7 @@ private theorem rel_le_dist3 {L : Type*} [Lattice L] [ValuedLattice L] (a b : L)
 
 variable [Infinite K]
 
-section MainResults
+section FiniteDegree
 variable {𝔞 𝔟 : SaturatedFamily M} (ha : 𝔞.HasFiniteDegree) (hb : 𝔟.HasFiniteDegree) (f : ℕ)
 include ha hb
 
@@ -83,7 +83,7 @@ theorem tendsto_dist_join_at :
     rw [valDist_comm, valDist_of_le (le s), val_at_eq_growthRate]
     linarith [SaturatedFamily.growthRate_join_add_inf ha hb]
   simpa only [e, sub_self] using (tendsto_val_inf_at (Λ := Λ) ha hb f).sub_const (𝔞.inf2 𝔟).growthRate
-end MainResults
+end FiniteDegree
 
 theorem exists_approx_pointwise_inf (x y : ApproximableFamily Λ M) : ∃ m : ApproximableFamily Λ M, Tendsto (fun s => dist2 (m.1 s) (x.1 s ⊓ y.1 s)) cofinite (𝓝 0) :=
   exists_limit_of_approx fun ε hε => by

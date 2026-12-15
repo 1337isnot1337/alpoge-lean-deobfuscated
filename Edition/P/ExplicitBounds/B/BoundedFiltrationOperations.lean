@@ -61,27 +61,27 @@ variable (h : K.NumericalBounds3)
 include h
 
 private theorem box_defect_le_degree_budget :
-    K.level.scaleParameter2 * K.level.absSum * Real.log (2 * K.level.absSum / 1) ≤ K.D₀ := by
-  have c0 : 0 ≤ K.level.scaleParameter2 := K.level.hA8.nonneg
-  have hSizeBound8 : (1 : ℝ) ≤ K.level.absSum := by exact_mod_cast K.level.hOneLeFloor
-  have size2 : Real.log (2 * K.level.absSum / 1) ≤ 2 * K.level.absSum := by
+    K.level.degreeEstimateConstant * K.level.quarterRootScale * Real.log (2 * K.level.quarterRootScale / 1) ≤ K.D₀ := by
+  have c0 : 0 ≤ K.level.degreeEstimateConstant := K.level.hScaleBound29.nonneg
+  have hAbsSumOne : (1 : ℝ) ≤ K.level.quarterRootScale := by exact_mod_cast K.level.hOneLeFloor
+  have hLogLe : Real.log (2 * K.level.quarterRootScale / 1) ≤ 2 * K.level.quarterRootScale := by
     rw [div_one]
     exact (Real.log_le_sub_one_of_pos (by linarith)).trans (by linarith)
-  calc K.level.scaleParameter2 * K.level.absSum * Real.log (2 * K.level.absSum / 1)
-      ≤ K.level.scaleParameter2 * K.level.absSum * (2 * K.level.absSum) := by gcongr
-    _ = 2 * K.level.scaleParameter2 * (K.level.absSum : ℝ) ^ 2 := by ring
+  calc K.level.degreeEstimateConstant * K.level.quarterRootScale * Real.log (2 * K.level.quarterRootScale / 1)
+      ≤ K.level.degreeEstimateConstant * K.level.quarterRootScale * (2 * K.level.quarterRootScale) := by gcongr
+    _ = 2 * K.level.degreeEstimateConstant * (K.level.quarterRootScale : ℝ) ^ 2 := by ring
     _ ≤ K.J / (K.Q : ℝ) ^ 60 := h.exponent_le_vanishing_bound
     _ ≤ K.J := div_le_self h.j_pos.le (h.one_le_q_pow_real 60)
     _ ≤ K.D₀ := h.low.2.2.1
 
 private theorem integer_step_at_level_bound {y : A.M.F} {c : ℕ} (hy : LocalModels.IsIntegerStep y (c * K.ρ))
-    (hc : c ≤ K.Q ^ 60) : LocalModels.IsIntegerStep y K.level.absSum :=
+    (hc : c ≤ K.Q ^ 60) : LocalModels.IsIntegerStep y K.level.quarterRootScale :=
   hy.mono ((Nat.mul_le_mul_right _ hc).trans h.low.1)
 
 private theorem mul_degree_budget_le_pow_mul_rho {c : ℝ} {i : ℕ} (hc : c ≤ (K.Q : ℝ) ^ i) :
     c * K.D₀ ≤ (K.Q : ℝ) ^ i * K.ρ * K.D₀ := by
-  have rho4 : (1 : ℝ) ≤ K.ρ := by exact_mod_cast h.rho_one_le_and_coe
-  exact mul_le_mul_of_nonneg_right (hc.trans (le_mul_of_one_le_right (h.q_pow_pos i).le rho4))
+  have hOneLeRho4 : (1 : ℝ) ≤ K.ρ := by exact_mod_cast h.rho_one_le_and_coe
+  exact mul_le_mul_of_nonneg_right (hc.trans (le_mul_of_one_le_right (h.q_pow_pos i).le hOneLeRho4))
     h.degree_budget_pos.le
 
 private theorem pow_mul_rho_degree_budget_mono {i j : ℕ} (hij : i ≤ j) :
@@ -103,7 +103,7 @@ theorem boundedFiltration.to_test_filtration (h : K.NumericalBounds3) {c : ℕ} 
     hy.2.2.trans (h.mul_degree_budget_le_pow_mul_rho (by exact_mod_cast hc))⟩
 
 theorem testFiltration.low (h : K.NumericalBounds3) {y : A.M.F} (hy : K.testFiltration y) : K.level.IsBoundedFiniteIntegerStep y :=
-  ⟨hy.1, h.integer_step_at_level_bound hy.2.1 (Nat.pow_le_pow_right (by have := h.qLarge; omega) (by norm_num)),
+  ⟨hy.1, h.integer_step_at_level_bound hy.2.1 (Nat.pow_le_pow_right (by have := h.Q_lower_bound; omega) (by norm_num)),
     hy.2.2.trans ((h.pow_mul_rho_degree_budget_mono (by norm_num : 10 ≤ 60)).trans h.low.2.1)⟩
 
 theorem boundedFiltration.mono (h : K.NumericalBounds3) {c c' : ℕ} {y : A.M.F} (hy : K.boundedFiltration c y)
@@ -132,15 +132,15 @@ theorem testFiltration.smul (h : K.NumericalBounds3) (g : finiteRenamingGroup) {
 theorem boundedFiltration.boxSum (h : K.NumericalBounds3) {c c' : ℕ} {y y' : A.M.F} (hy : K.boundedFiltration c y)
     (hy' : K.boundedFiltration c' y') (hc : c + c' ≤ K.Q ^ 60) : K.boundedFiltration (c + c' + 1) (y ⊞₂ y') := by
   obtain ⟨compatibility_of_successive_data, hI, hD⟩ := hy
-  obtain ⟨hEqvMono, hI', hD'⟩ := hy'
-  have hB := degree_box_sum_le K.level.hA8.box K.level.hOneLeFloor compatibility_of_successive_data hEqvMono
+  obtain ⟨hyMem, hI', hD'⟩ := hy'
+  have hB := degree_box_sum_le K.level.hScaleBound29.box K.level.hOneLeFloor compatibility_of_successive_data hyMem
     (h.integer_step_at_level_bound hI ((Nat.le_add_right _ _).trans hc))
     (h.integer_step_at_level_bound hI' ((Nat.le_add_left _ _).trans hc))
   have sizeLogCost := h.box_defect_le_degree_budget
   have hR : c * K.ρ + c' * K.ρ ≤ (c + c' + 1) * K.ρ := by
     rw [← add_mul]
     exact Nat.mul_le_mul_right _ (Nat.le_succ _)
-  refine ⟨compatibility_of_successive_data.box hEqvMono, (hI.box hI').mono hR, ?_⟩
+  refine ⟨compatibility_of_successive_data.box hyMem, (hI.box hI').mono hR, ?_⟩
   push_cast
   linarith
 
@@ -161,14 +161,14 @@ theorem boundedFiltration.exists_power_series_correction (h : K.NumericalBounds3
   ⟨hy.1.2 l, (neg_step_degree_le_degree hy.1 hy.2.1 l).trans hy.2.2⟩
 
 theorem test_indicator_and_box_sum (h : K.NumericalBounds3) (N : ℕ) {T : A.M.Sub Unit} {x : A.M.F}
-    (hT : A.Generated T) (hdeg : -d.deg T ≤ (K.Q : ℝ) ^ 9 * K.D₀) (hN : N ≤ K.ρ) (hx : K.boundedFiltration 1 x) :
+    (hT : A.Generated T) (hIndexWeightEq : -d.deg T ≤ (K.Q : ℝ) ^ 9 * K.D₀) (hN : N ≤ K.ρ) (hx : K.boundedFiltration 1 x) :
     K.testFiltration ((N : ℝ≥0) • Filtration2.indicator2 T) ∧ K.testFiltration (x ⊞₂ (N : ℝ≥0) • Filtration2.indicator2 T) := by
-  obtain ⟨fx, hImPart, hCoeff2⟩ := hx
-  have D_one_pos := h.degree_budget_pos
-  have rho4 : (1 : ℝ) ≤ K.ρ := by exact_mod_cast h.rho_one_le_and_coe
-  have hFixed7 : A.isFiniteBasic ((N : ℝ≥0) • Filtration2.indicator2 T) := (ArithmeticModel.isFiniteBasic.indicator2 hT).smul _
-  have hIndicator2 : LocalModels.IsIntegerStep ((N : ℝ≥0) • Filtration2.indicator2 T : A.M.F) (N * 1) := (is_integer_step_bool_indicator T).smul N
-  have hEst : d.D ((N : ℝ≥0) • Filtration2.indicator2 T) ≤ (K.Q : ℝ) ^ 9 * K.ρ * K.D₀ := by
+  obtain ⟨fx, hfx, hfxSpec⟩ := hx
+  have hDOnePos := h.degree_budget_pos
+  have hOneLeRho4 : (1 : ℝ) ≤ K.ρ := by exact_mod_cast h.rho_one_le_and_coe
+  have hFinite : A.isFiniteBasic ((N : ℝ≥0) • Filtration2.indicator2 T) := (ArithmeticModel.isFiniteBasic.indicator2 hT).smul _
+  have hScaled : LocalModels.IsIntegerStep ((N : ℝ≥0) • Filtration2.indicator2 T : A.M.F) (N * 1) := (is_integer_step_bool_indicator T).smul N
+  have hDBound : d.D ((N : ℝ≥0) • Filtration2.indicator2 T) ≤ (K.Q : ℝ) ^ 9 * K.ρ * K.D₀ := by
     have hN' : (N : ℝ) ≤ K.ρ := by exact_mod_cast hN
     have := h.q_pow_pos 9
     have := neg_nonneg.2 (d.nonpos _ hT)
@@ -178,22 +178,22 @@ theorem test_indicator_and_box_sum (h : K.NumericalBounds3) (N : ℕ) {T : A.M.S
   have hQTen : 2 ≤ K.Q ^ 10 :=
     le_trans (by norm_num) (h.hundred_mul_q_pow_le_nat (i := 0) (j := 10) (by norm_num))
   have hRhoLe : K.ρ ≤ K.Q ^ 10 * K.ρ := Nat.le_mul_of_pos_left _ (by omega)
-  refine ⟨⟨hFixed7, hIndicator2.mono (by rw [mul_one]; exact hN.trans hRhoLe),
-    hEst.trans (h.pow_mul_rho_degree_budget_mono (by norm_num))⟩, ?_⟩
-  have hRhoLe2 : K.ρ ≤ K.level.absSum :=
+  refine ⟨⟨hFinite, hScaled.mono (by rw [mul_one]; exact hN.trans hRhoLe),
+    hDBound.trans (h.pow_mul_rho_degree_budget_mono (by norm_num))⟩, ?_⟩
+  have hRhoLeAbs : K.ρ ≤ K.level.quarterRootScale :=
     (Nat.le_mul_of_pos_left _ (h.one_le_q_pow_nat 60)).trans h.low.1
-  have hB := degree_box_sum_le K.level.hA8.box K.level.hOneLeFloor fx hFixed7
-    (hImPart.mono (by rw [one_mul]; exact hRhoLe2)) (hIndicator2.mono (by rw [mul_one]; exact hN.trans hRhoLe2))
+  have hB := degree_box_sum_le K.level.hScaleBound29.box K.level.hOneLeFloor fx hFinite
+    (hfx.mono (by rw [one_mul]; exact hRhoLeAbs)) (hScaled.mono (by rw [mul_one]; exact hN.trans hRhoLeAbs))
   have two : 2 * K.ρ ≤ K.Q ^ 10 * K.ρ := Nat.mul_le_mul_right _ hQTen
-  refine ⟨fx.box hFixed7, (hImPart.box hIndicator2).mono (by omega), ?_⟩
+  refine ⟨fx.box hFinite, (hfx.box hScaled).mono (by omega), ?_⟩
   have sizeLogCost := h.box_defect_le_degree_budget
-  have hMulBound6 : K.D₀ ≤ (K.Q : ℝ) ^ 9 * K.ρ * K.D₀ :=
-    le_mul_of_one_le_left D_one_pos.le (one_le_mul_of_one_le_of_one_le (h.one_le_q_pow_real 9) rho4)
-  have hHundred2 : 100 * ((K.Q : ℝ) ^ 9 * K.ρ * K.D₀) ≤ (K.Q : ℝ) ^ 10 * K.ρ * K.D₀ := by
+  have hDZeroLe : K.D₀ ≤ (K.Q : ℝ) ^ 9 * K.ρ * K.D₀ :=
+    le_mul_of_one_le_left hDOnePos.le (one_le_mul_of_one_le_of_one_le (h.one_le_q_pow_real 9) hOneLeRho4)
+  have hHundred : 100 * ((K.Q : ℝ) ^ 9 * K.ρ * K.D₀) ≤ (K.Q : ℝ) ^ 10 * K.ρ * K.D₀ := by
     have e := h.hundred_mul_q_pow_le_real (i := 9) (j := 10) (by norm_num)
     calc 100 * ((K.Q : ℝ) ^ 9 * K.ρ * K.D₀) = 100 * (K.Q : ℝ) ^ 9 * K.ρ * K.D₀ := by ring
       _ ≤ (K.Q : ℝ) ^ 10 * K.ρ * K.D₀ := by gcongr
-  rw [Nat.cast_one, one_mul] at hCoeff2
+  rw [Nat.cast_one, one_mul] at hfxSpec
   linarith
 
 theorem bounded_zero2 (h : K.NumericalBounds3) : K.boundedFiltration 0 0 :=

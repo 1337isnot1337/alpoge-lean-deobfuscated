@@ -16,15 +16,15 @@ open scoped NNReal BigOperators
 noncomputable section
 
 namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.ClassWordReduction
-variable {R : GrowthScale} {S : FinitePlace2 R} {k : ℕ} {x z : S.X} {u h w : S.PrimeFiltrationFamily} {δ μ : ℕ × Nat.Primes → ℝ} {hTLeL m : ℝ}
+variable {R : GrowthScale} {S : FinitePlace2 R} {k : ℕ} {x z : S.X} {u h w : S.PrimeFiltrationFamily} {δ μ : ℕ × Nat.Primes → ℝ} {dist3 m : ℝ}
 
 private theorem limit_gram_and_dist_with_error (hk : 0 < k) (hx : S.IntegralChangeOfBasis x u) (hz : S.IntegralChangeOfBasis z w)
     (controlled_approx_of_same_point : ∀ᶠ p in R.indexedPrimeFilter, dist (u p) (h p) ≤ δ p)
-    (hδ : Tendsto (fun p => δ p / S.lam p.1) R.indexedPrimeFilter (𝓝 (k * hTLeL)))
+    (hδ : Tendsto (fun p => δ p / S.lam p.1) R.indexedPrimeFilter (𝓝 (k * dist3)))
     (hμ : Tendsto (fun p => μ p / (S.lam p.1 : ℝ) ^ 2) R.indexedPrimeFilter (𝓝 m))
     (norm : ∀ᶠ p in R.indexedPrimeFilter, MetricCone.norm2 (h p) ≤ k * MetricCone.norm2 (w p)) {ε : ℝ}
     (c2 : ∀ᶠ p in R.indexedPrimeFilter, k * MetricCone.norm2 (w p) ^ 2 - μ p - ε * (S.lam p.1 : ℝ) ^ 2 ≤ MetricCone.pairing2 (h p) (w p)) :
-    k * norm2 z ^ 2 - (m + ε) - k * hTLeL * norm2 z ≤ pairing2 x z ∧ dist ((k : ℝ≥0)⁻¹ • x) z ≤ hTLeL + √(2 * (m + ε) / k) := by
+    k * norm2 z ^ 2 - (m + ε) - k * dist3 * norm2 z ≤ pairing2 x z ∧ dist ((k : ℝ≥0)⁻¹ • x) z ≤ dist3 + √(2 * (m + ε) / k) := by
   have hEventuallyBounds : ∀ᶠ p in R.indexedPrimeFilter, (0 : ℝ) < S.lam p.1 ∧
       k * MetricCone.norm2 (w p) ^ 2 - (μ p + ε * (S.lam p.1 : ℝ) ^ 2) - δ p * MetricCone.norm2 (w p) ≤ MetricCone.pairing2 (u p) (w p) ∧
       dist ((k : ℝ≥0)⁻¹ • u p) (w p) ≤ δ p / k + √(2 * (μ p + ε * (S.lam p.1 : ℝ) ^ 2) / k) := by
@@ -45,21 +45,21 @@ private theorem limit_gram_and_dist_with_error (hk : 0 < k) (hx : S.IntegralChan
     rw [Real.sqrt_div' _ (sq_nonneg _), Real.sqrt_sq pos.le, add_div, div_right_comm]
 
 theorem exists_extension_preserving_asymp (hk : 0 < k) (hx : S.IntegralChangeOfBasis x u) (hz : S.IntegralChangeOfBasis z w) (controlled_approx_of_same_point : ∀ᶠ p in R.indexedPrimeFilter, dist (u p) (h p) ≤ δ p)
-    (hδ : Tendsto (fun p => δ p / S.lam p.1) R.indexedPrimeFilter (𝓝 (k * hTLeL)))
+    (hδ : Tendsto (fun p => δ p / S.lam p.1) R.indexedPrimeFilter (𝓝 (k * dist3)))
     (hμ : Tendsto (fun p => μ p / (S.lam p.1 : ℝ) ^ 2) R.indexedPrimeFilter (𝓝 m))
     (norm : ∀ᶠ p in R.indexedPrimeFilter, MetricCone.norm2 (h p) ≤ k * MetricCone.norm2 (w p))
     (c2 : ∀ ε > 0, ∀ᶠ p in R.indexedPrimeFilter,
       k * MetricCone.norm2 (w p) ^ 2 - μ p - ε * (S.lam p.1 : ℝ) ^ 2 ≤ MetricCone.pairing2 (h p) (w p)) :
-    k * norm2 z ^ 2 - m - k * hTLeL * norm2 z ≤ pairing2 x z ∧ dist ((k : ℝ≥0)⁻¹ • x) z ≤ hTLeL + √(2 * m / k) := by
+    k * norm2 z ^ 2 - m - k * dist3 * norm2 z ≤ pairing2 x z ∧ dist ((k : ℝ≥0)⁻¹ • x) z ≤ dist3 + √(2 * m / k) := by
   have all := fun ε hε => limit_gram_and_dist_with_error hk hx hz controlled_approx_of_same_point hδ hμ norm (c2 ε hε)
   refine ⟨le_of_forall_pos_le_add fun ε hε => by linarith [(all ε hε).1], ?_⟩
-  have cont : Tendsto (fun ε : ℝ => hTLeL + √(2 * (m + ε) / k)) (𝓝 0) (𝓝 (hTLeL + √(2 * m / k))) :=
-    (by fun_prop : Continuous fun ε : ℝ => hTLeL + √(2 * (m + ε) / k)).tendsto' 0 _ (by rw [add_zero])
+  have cont : Tendsto (fun ε : ℝ => dist3 + √(2 * (m + ε) / k)) (𝓝 0) (𝓝 (dist3 + √(2 * m / k))) :=
+    (by fun_prop : Continuous fun ε : ℝ => dist3 + √(2 * (m + ε) / k)).tendsto' 0 _ (by rw [add_zero])
   exact ge_of_tendsto (cont.mono_left (nhdsWithin_le_nhds (s := Set.Ioi 0)))
     (eventually_nhdsWithin_of_forall fun ε hε => (all ε hε).2)
 
 theorem tendsto_mass (S : FinitePlace2 R) (a : Fin R.n → ℝ≥0) :
-    Tendsto (fun p : ℕ × Nat.Primes => mass2 R.n (S.hCeilLe p.1) a / (S.lam p.1 : ℝ) ^ 2) R.indexedPrimeFilter (𝓝 (mass2 R.n S.κ a)) := by
+    Tendsto (fun p : ℕ × Nat.Primes => mass2 R.n (S.numerator p.1) a / (S.lam p.1 : ℝ) ^ 2) R.indexedPrimeFilter (𝓝 (mass2 R.n S.κ a)) := by
   simp only [mass2, Finset.sum_div, mul_div_assoc]
   exact tendsto_finsetSum _ fun j _ => (S.tendstoKappa.comp R.tendsto_fst_primesFilter).const_mul _
 

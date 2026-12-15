@@ -21,11 +21,11 @@ noncomputable section
 attribute [local instance] Val.empty2
 
 namespace WiringConstruction
-variable {𝓛 : LayeredLayout} {BoxInputIndex BoxTagIndex AuxiliaryBounds ι : Type} [Fintype BoxTagIndex] [Fintype AuxiliaryBounds]
+variable {𝓛 : LayeredLayout} {ExtraInput AuxIndex3 AuxiliaryBounds ι : Type} [Fintype AuxIndex3] [Fintype AuxiliaryBounds]
 
-lemma evaluation_preserved_by_row_perm {GateIndex BoxOutputIndex BoxRow : Type} [Fintype GateIndex] {l : ℕ} {E : (BoxOutputIndex ⊕ BoxRow × BinaryVector l → F) → LaurentPoly} {gateValues : GateIndex → BoxOutputIndex → F}
-    {tg : GateIndex → BoxRow → Option (BoxInputIndex ⊕ BoxTagIndex × Bool)} {v : (BoxInputIndex → LatticeExpression l) → LaurentPoly} (h : IsTaggedContraction E gateValues tg v) (τ : Equiv.Perm GateIndex) :
-    IsTaggedContraction E (fun j => gateValues (τ j)) (fun j => tg (τ j)) v := by
+lemma evaluation_preserved_by_row_perm {GateIndex WireIndex BoxRow : Type} [Fintype GateIndex] {l : ℕ} {E : (WireIndex ⊕ BoxRow × BinaryVector l → F) → LaurentPoly} {gateCoeffs : GateIndex → WireIndex → F}
+    {tg : GateIndex → BoxRow → Option (ExtraInput ⊕ AuxIndex3 × Bool)} {v : (ExtraInput → LatticeExpression l) → LaurentPoly} (h : IsTaggedContraction E gateCoeffs tg v) (τ : Equiv.Perm GateIndex) :
+    IsTaggedContraction E (fun j => gateCoeffs (τ j)) (fun j => tg (τ j)) v := by
   have u : ∀ z, (∃! s : GateIndex × BoxRow, tg s.1 s.2 = z) → ∃! s : GateIndex × BoxRow, tg (τ s.1) s.2 = z := fun z =>
     ((τ.prodCongr (Equiv.refl BoxRow)).existsUnique_congr fun _ => Iff.rfl).2
   have n : ∀ t, (∀ b j s, tg (τ j) s ≠ some (.inr (t, b))) ↔ ∀ b j s, tg j s ≠ some (.inr (t, b)) := fun t =>
@@ -34,41 +34,41 @@ lemma evaluation_preserved_by_row_perm {GateIndex BoxOutputIndex BoxRow : Type} 
   rw [h.2.2]
   refine sum_congr rfl fun y _ => ?_
   simp only [n]
-  exact congrArg _ (Equiv.prod_comp τ fun j => E (Sum.elim (gateValues j) fun p =>
+  exact congrArg _ (Equiv.prod_comp τ fun j => E (Sum.elim (gateCoeffs j) fun p =>
     (tg j p.1).elim 0 (Sum.elim x fun t => y t.1) p.2)).symm
 
-lemma right_tag_count_row_perm {GateIndex BoxRow : Type} [Fintype GateIndex] [Fintype BoxRow] (tg : GateIndex → BoxRow → Option (BoxInputIndex ⊕ BoxTagIndex × Bool))
+lemma right_tag_count_row_perm {GateIndex BoxRow : Type} [Fintype GateIndex] [Fintype BoxRow] (tg : GateIndex → BoxRow → Option (ExtraInput ⊕ AuxIndex3 × Bool))
     (τ : Equiv.Perm GateIndex) : #{s : GateIndex × BoxRow | ∃ t, tg (τ s.1) s.2 = some (.inr t)} =
       #{s : GateIndex × BoxRow | ∃ t, tg s.1 s.2 = some (.inr t)} :=
   card_equiv (τ.prodCongr (Equiv.refl BoxRow)) fun s => by simp
 
-variable {ν : BoxInputIndex ≃ Support2 𝓛} {card_fin_fun_le_pow_self : Option BoxTagIndex ↪ (Option AuxiliaryBounds → F)} {TaggedIndex : (ι → F) → Prop}
-  {gateValues : (ι → F) → 𝓛.GateIndex → 𝓛.BoxOutputIndex → F} {tg : (ι → F) → 𝓛.GateIndex → 𝓛.BoxRow → Option (BoxInputIndex ⊕ BoxTagIndex × Bool)}
-  {E : (𝓛.GateInput → F) → LaurentPoly} {v : (ι → F) → (BoxInputIndex → LatticeExpression (𝓛.l + 1)) → LaurentPoly} {s N q σ : ℕ}
+variable {ν : ExtraInput ≃ Support2 𝓛} {card_fin_fun_le_pow_self : Option AuxIndex3 ↪ (Option AuxiliaryBounds → F)} {TaggedIndex : (ι → F) → Prop}
+  {gateCoeffs : (ι → F) → 𝓛.GateIndex → 𝓛.WireIndex → F} {tg : (ι → F) → 𝓛.GateIndex → 𝓛.BoxRow → Option (ExtraInput ⊕ AuxIndex3 × Bool)}
+  {E : (𝓛.GateInput → F) → LaurentPoly} {v : (ι → F) → (ExtraInput → LatticeExpression (𝓛.l + 1)) → LaurentPoly} {s N q σ : ℕ}
 
-lemma exists_balanced_row_permutation (hF : hasGraphSizeBound s fun x => encodeNetwork (externalTagEmbedding ν) card_fin_fun_le_pow_self (gateValues x) (tg x)) (h1 : LayoutSizeBound 𝓛 N) (h2 : 2 * (N * q) ≤ 2 ^ σ)
+lemma exists_balanced_row_permutation (hF : hasGraphSizeBound s fun x => encodeNetwork (externalTagEmbedding ν) card_fin_fun_le_pow_self (gateCoeffs x) (tg x)) (h1 : LayoutSizeBound 𝓛 N) (h2 : 2 * (N * q) ≤ 2 ^ σ)
     (h3 : card AuxiliaryBounds + σ + 2 * 𝓛.T + 10 ^ 5 ≤ q) : ∃ τ : (ι → F) → Equiv.Perm 𝓛.GateIndex,
-    hasGraphSizeBound (s + N * q ^ 50) (fun x => encodeNetwork (externalTagEmbedding ν) card_fin_fun_le_pow_self (fun j => gateValues x (τ x j)) fun j => tg x (τ x j)) ∧
+    hasGraphSizeBound (s + N * q ^ 50) (fun x => encodeNetwork (externalTagEmbedding ν) card_fin_fun_le_pow_self (fun j => gateCoeffs x (τ x j)) fun j => tg x (τ x j)) ∧
     ∀ x c, (𝓛.H + 1) * ∑ a : BinaryVector 𝓛.T × 𝓛.BlockIndex, wt (fun s => isPrimaryTag ν ((tg x (τ x (a.1, c, a.2)) s).bind Sum.getLeft?)) ≤
       ∑ p, wt (fun s => isPrimaryTag ν ((tg x (τ x p) s).bind Sum.getLeft?)) + (𝓛.H + 1) * card 𝓛.BoxRow := by
   have hr := h1.expanded_row_card_le (AuxiliaryBounds := AuxiliaryBounds) (q := q) (by omega)
   obtain ⟨τ, t1, t2⟩ := hasGraphSizeBound.exists_weight_balancing_permutation (q := q ^ 2)
     ((Equiv.prodAssoc (BinaryVector 𝓛.T) 𝓛.BlockIndex (Fin (𝓛.H + 1))).trans ((Equiv.refl _).prodCongr (.prodComm ..)))
-    (OutputIndex := 𝓛.BoxOutputIndex ⊕ 𝓛.BoxRow × ((Bool ⊕ 𝓛.CodeBit) ⊕ Option AuxiliaryBounds ⊕ Unit))
+    (CellLabel := 𝓛.WireIndex ⊕ 𝓛.BoxRow × ((Bool ⊕ 𝓛.CodeBit) ⊕ Option AuxiliaryBounds ⊕ Unit))
     ⟨fun s => .inr (s, .inl (.inl false)), fun _ _ h => by simpa using h⟩ hr h2 (by nlinarith)
-  refine ⟨fun x => τ (encodeNetwork (externalTagEmbedding ν) card_fin_fun_le_pow_self (gateValues x) (tg x)), (hF.comp t2).le ?_ fun x => rfl, fun x c => ?_⟩
+  refine ⟨fun x => τ (encodeNetwork (externalTagEmbedding ν) card_fin_fun_le_pow_self (gateCoeffs x) (tg x)), (hF.comp t2).le ?_ fun x => rfl, fun x c => ?_⟩
   · have : Fact (2 ≤ q) := ⟨by omega⟩
     have : N * q + N * q * (q ^ 2) ^ 20 ≤ N * q ^ 50 := by
       have : N * q ≤ N * q ^ 1 := by simp
       rw [← pow_mul]; nb
     rw [Fintype.card_prod]; omega
-  · have := t1 (encodeNetwork (externalTagEmbedding ν) card_fin_fun_le_pow_self (gateValues x) (tg x)) c
+  · have := t1 (encodeNetwork (externalTagEmbedding ν) card_fin_fun_le_pow_self (gateCoeffs x) (tg x)) c
     rw [Fintype.card_fin] at this
     rw [Equiv.sum_comp (τ _) fun p => wt fun s => isPrimaryTag ν ((tg x p s).bind Sum.getLeft?)]
     exact this
 
 theorem exists_bounded_evaluation_layout (c0 : card_fin_fun_le_pow_self none = 0) (c1 : ∀ t, card_fin_fun_le_pow_self (some t) none = 1)
-    (hF : hasGraphSizeBound s fun x => encodeNetwork (externalTagEmbedding ν) card_fin_fun_le_pow_self (gateValues x) (tg x)) (hw : ∀ x, TaggedIndex x → IsTaggedContraction E (gateValues x) (tg x) (v x))
+    (hF : hasGraphSizeBound s fun x => encodeNetwork (externalTagEmbedding ν) card_fin_fun_le_pow_self (gateCoeffs x) (tg x)) (hw : ∀ x, TaggedIndex x → IsTaggedContraction E (gateCoeffs x) (tg x) (v x))
     (hc : ∀ x, TaggedIndex x → #{p : 𝓛.GateIndex × 𝓛.BoxRow | ∃ t, tg x p.1 p.2 = some (.inr t)} ≤ 𝓛.firstRadius * 2 ^ 𝓛.T)
     (h1 : LayoutSizeBound 𝓛 N) (h2 : 2 * (N * q) ≤ 2 ^ σ) (h3 : card AuxiliaryBounds + σ + 𝓛.b + 4 * 𝓛.T + 10 ^ 5 ≤ q)
     (h4 : card 𝓛.BoxRow ≤ 2 ^ 𝓛.T) : ∃ exists_routing : (ι → F) → Wiring 𝓛,
@@ -111,12 +111,12 @@ lemma weighted_sum_reindex_embedding {P : ProductExpansionParams} {k : ℕ} {R :
   rw [sum_indicator_injective_extend 0 e e.injective fun κ => indicator2 (DecodeBudget.Good P.σ component2 κ) * V κ fun o => 𝓛.wireValue y (layoutOutputEquiv 𝓛 o)]
   exact (Fintype.sum_equiv (Equiv.funUnique Unit _) _ _ fun _ => rfl).symm
 
-lemma volume2 {k u A : ℕ} (hA : 𝓛.k₀ + k + 𝓛.firstRadius + 𝓛.auxWidth +
-    (𝓛.H + 1) * (𝓛.π + card 𝓛.BlockIndex * (u + card 𝓛.BoxOutputIndex + card 𝓛.BoxRow) + 1) = A) :
+lemma volume2 {k u A : ℕ} (hA : 𝓛.k₀ + k + 𝓛.firstRadius + 𝓛.layoutScale +
+    (𝓛.H + 1) * (𝓛.π + card 𝓛.BlockIndex * (u + card 𝓛.WireIndex + card 𝓛.BoxRow) + 1) = A) :
     𝓛.k₀ + k + 1 ≤ A ∧ LayoutSizeBound 𝓛 (A * 2 ^ 𝓛.T) ∧ card 𝓛.GateIndex * u ≤ A * 2 ^ 𝓛.T := by
   have hCardGate : card 𝓛.GateIndex = 2 ^ 𝓛.T * ((𝓛.H + 1) * card 𝓛.BlockIndex) := by simp
-  have e : A = 𝓛.k₀ + k + 𝓛.firstRadius + 𝓛.auxWidth + (𝓛.H + 1) * 𝓛.π + (𝓛.H + 1) * card 𝓛.BlockIndex * u +
-      (𝓛.H + 1) * card 𝓛.BlockIndex * (card 𝓛.BoxOutputIndex + card 𝓛.BoxRow) + (𝓛.H + 1) := by rw [← hA]; ring
+  have e : A = 𝓛.k₀ + k + 𝓛.firstRadius + 𝓛.layoutScale + (𝓛.H + 1) * 𝓛.π + (𝓛.H + 1) * card 𝓛.BlockIndex * u +
+      (𝓛.H + 1) * card 𝓛.BlockIndex * (card 𝓛.WireIndex + card 𝓛.BoxRow) + (𝓛.H + 1) := by rw [← hA]; ring
   refine ⟨by omega, ?_, ?_⟩
   · rw [LayoutSizeBound, hCardGate, mul_assoc, ← mul_add, mul_comm]
     exact Nat.mul_le_mul_right _ (by omega)

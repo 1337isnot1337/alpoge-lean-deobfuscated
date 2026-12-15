@@ -9,7 +9,7 @@ set_option autoImplicit false
 namespace CanonicalHeights2.P.DiagonalIntertwinerBounds
 open Matrix Finset
 variable {K : Type} [Field K] {r r' : ℕ}
-theorem matrixBlock {ι ρ κ : Type} [Fintype ι] [Fintype ρ] [Fintype κ] [DecidableEq ι] [DecidableEq ρ] [DecidableEq κ] {A : Matrix ι ι K} {X P : Matrix ι ρ K} {M : Matrix ρ ρ K}
+theorem det_mul_minor_eq_det_from_cols_mul_det {ι ρ κ : Type} [Fintype ι] [Fintype ρ] [Fintype κ] [DecidableEq ι] [DecidableEq ρ] [DecidableEq κ] {A : Matrix ι ι K} {X P : Matrix ι ρ K} {M : Matrix ρ ρ K}
     (h : A * X = P * M) (e : ρ ⊕ κ ≃ ι) : A.det * (X.submatrix (e ∘ .inl) id).det = (fromCols (P.submatrix e id) (A.submatrix e (e ∘ .inr))).det * M.det := by
   have a : A.submatrix e e * fromBlocks (X.submatrix e id).toRows₁ 0 (X.submatrix e id).toRows₂ 1 = fromCols (P.submatrix e id) (A.submatrix e e).toCols₂ * fromBlocks M 0 0 1 := by
     rw [← fromCols_fromRows_eq_fromBlocks, fromRows_toRows, mul_fromCols, submatrix_mul_equiv, h, fromCols_mul_fromBlocks]
@@ -47,7 +47,7 @@ theorem norm2 {Y : Matrix (Fin r) (Fin r') K} (h : Function.Injective Y.mulVec) 
 variable {w : ℕ → ℝ} (w0 : ∀ n, 0 ≤ w n) (hw : ∀ (ι : Type) [Fintype ι] (f : ι → K) (c : ℝ), 0 ≤ c → (∀ i, v (f i) ≤ c) → v (∑ i, f i) ≤ w (Fintype.card ι) * c)
   {W : ℝ} (hW : r' ≤ r → w r.factorial * w r ^ r' ≤ W)
 include w0 hw hW
-theorem one2 {A : Matrix (Fin r) (Fin r) K} {X Z : Matrix (Fin r) (Fin r') K} {M : Matrix (Fin r') (Fin r') K} {μ : Fin r → K} {n : Fin r → ℝ} {β : ℝ}
+theorem valuation_det_mul_minor_le {A : Matrix (Fin r) (Fin r) K} {X Z : Matrix (Fin r) (Fin r') K} {M : Matrix (Fin r') (Fin r') K} {μ : Fin r → K} {n : Fin r → ℝ} {β : ℝ}
     (hn : ∀ i j, v (A i j) ≤ n i) (h : A * X = diagonal μ * A * (Z * M)) (z : ∀ i j, v (Z i j) ≤ 1) (b : ∀ I : Finset (Fin r), I.card = r' → ∏ i ∈ I, v (μ i) ≤ β)
     {J : Fin r' → Fin r} (d : (X.submatrix J id).det ≠ 0) : v A.det * v (X.submatrix J id).det ≤ W * (β * ∏ i, n i) * v M.det := by
   classical
@@ -63,7 +63,7 @@ theorem one2 {A : Matrix (Fin r) (Fin r) K} {X Z : Matrix (Fin r) (Fin r') K} {M
     refine mul_le_mul_of_nonneg_left ((hw _ _ _ (n0 i) fun j => ?_).trans_eq (by rw [Fintype.card_fin])) (v.nonneg _)
     rw [map_mul]
     exact (mul_le_of_le_one_right (v.nonneg _) (z j a)).trans (hn i j)
-  rw [← map_mul, matrixBlock (h.trans (Matrix.mul_assoc _ Z M).symm) e, map_mul, det_apply']
+  rw [← map_mul, det_mul_minor_eq_det_from_cols_mul_det (h.trans (Matrix.mul_assoc _ Z M).symm) e, map_mul, det_apply']
   refine mul_le_mul_of_nonneg_right ((hw _ _ (w r ^ r' * (β * ∏ i, n i)) (mul_nonneg (pow_nonneg (w0 r) _) hPos13) fun σ => ?_).trans ?_) (v.nonneg _)
   · have s : v ((Equiv.Perm.sign σ : ℤ) : K) = 1 := by rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with q | q <;> simp [q]
     rw [map_mul, s, one_mul, map_prod, Fintype.prod_sum_type, ← (σ.trans e).prod_comp n, Fintype.prod_sum_type, ← mul_assoc, ← mul_assoc]
@@ -73,7 +73,7 @@ theorem one2 {A : Matrix (Fin r) (Fin r) K} {X Z : Matrix (Fin r) (Fin r') K} {M
     exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right (b' (σ.trans e)) (prod_nonneg fun _ _ => n0 _)) (pow_nonneg (w0 r) _)
   · rw [Fintype.card_perm, Fintype.card_congr e, Fintype.card_fin, ← mul_assoc]
     exact mul_le_mul_of_nonneg_right (hW (by simpa using Fintype.card_le_of_injective _ inj)) hPos13
-theorem reduction_main {A A' : Matrix (Fin r) (Fin r) K} {S T : Matrix (Fin r) (Fin r') K} {l l' : Fin r → K} {n n' : Fin r → ℝ} {α α' : ℝ} (hn : ∀ i j, v (A i j) ≤ n i)
+theorem log_sub_log_le_det_defects {A A' : Matrix (Fin r) (Fin r) K} {S T : Matrix (Fin r) (Fin r') K} {l l' : Fin r → K} {n n' : Fin r → ℝ} {α α' : ℝ} (hn : ∀ i j, v (A i j) ≤ n i)
     (hn' : ∀ i j, v (A' i j) ≤ n' i) (d : A.det ≠ 0) (d' : A'.det ≠ 0) (t : Function.Injective T.mulVec) (relativeMass : ∀ i, l i ≠ 0) (h : A * S = diagonal l * A * T)
     (h' : A' * S = diagonal l' * A' * T) (α0 : 0 < α) (b : ∀ I : Finset (Fin r), I.card = r' → α ≤ ∏ i ∈ I, v (l i) ∧ ∏ i ∈ I, v (l' i) ≤ α') :
     Real.log α - Real.log α' ≤ (∑ i, Real.log (n i) - Real.log (v A.det)) + (∑ i, Real.log (n' i) - Real.log (v A'.det)) + 2 * Real.log W := by
@@ -86,10 +86,10 @@ theorem reduction_main {A A' : Matrix (Fin r) (Fin r) K} {S T : Matrix (Fin r) (
     o (det_eq_zero_of_row_eq_zero i fun j => v.eq_zero.1 (((u i j).trans q).antisymm (v.nonneg _)))
   obtain ⟨J, j, Z, e, z⟩ := norm2 v t
   obtain ⟨J', j', Z', e', z'⟩ := norm2 v s
-  have a := one2 v w0 hw hW hn (g.trans (congrArg _ e')) z' (β := α⁻¹) (fun I q => by
+  have a := valuation_det_mul_minor_le v w0 hw hW hn (g.trans (congrArg _ e')) z' (β := α⁻¹) (fun I q => by
     simp only [Pi.inv_apply, map_inv₀, prod_inv_distrib]
     exact inv_anti₀ α0 (b I q).1) j
-  have a' := one2 v w0 hw hW hn' (h'.trans (congrArg _ e)) z (fun I q => (b I q).2) j'
+  have a' := valuation_det_mul_minor_le v w0 hw hW hn' (h'.trans (congrArg _ e)) z (fun I q => (b I q).2) j'
   have N := prod_pos fun i (_ : i ∈ univ) => pos hn d i
   have N' := prod_pos fun i (_ : i ∈ univ) => pos hn' d' i
   have c := mul_pos (v.pos d) (v.pos j)
@@ -104,11 +104,11 @@ theorem reduction_main {A A' : Matrix (Fin r) (Fin r) K} {S T : Matrix (Fin r) (
     Real.log_mul (left_ne_zero_of_mul (right_ne_zero_of_mul o)) N'.ne', Real.log_prod fun i _ => (pos hn' d' i).ne'] at x'
   linarith
 omit w0 hw hW
-theorem pairConsistencyInput (ι : Type) [Fintype ι] (f : ι → K) (c : ℝ) (_ : 0 ≤ c) (h : ∀ i, v (f i) ≤ c) : v (∑ i, f i) ≤ (Fintype.card ι : ℝ) * c :=
+theorem valuation_sum_le_card_mul (ι : Type) [Fintype ι] (f : ι → K) (c : ℝ) (_ : 0 ≤ c) (h : ∀ i, v (f i) ≤ c) : v (∑ i, f i) ≤ (Fintype.card ι : ℝ) * c :=
   (v.sum_le _ _).trans ((sum_le_card_nsmul _ _ c fun i _ => h i).trans_eq (nsmul_eq_mul _ _))
 theorem hAtom (u : IsNonarchimedean v) (ι : Type) [Fintype ι] (f : ι → K) (c : ℝ) (c0 : 0 ≤ c) (h : ∀ i, v (f i) ≤ c) : v (∑ i, f i) ≤ 1 * c :=
   (sum_induction f (v · ≤ c) (fun a b p q => (u a b).trans (max_le p q)) (v.map_zero.trans_le c0) fun i _ => h i).trans_eq (one_mul c).symm
-theorem discriminant_estimates_le_bound (h : r' ≤ r) : r.factorial * r ^ r' ≤ r ^ (2 * r) := by
+theorem factorial_mul_pow_le_pow_two_mul (h : r' ≤ r) : r.factorial * r ^ r' ≤ r ^ (2 * r) := by
   rcases r.eq_zero_or_pos with rfl | p
   · rw [Nat.le_zero.1 h]; rfl
   · rw [two_mul, pow_add]

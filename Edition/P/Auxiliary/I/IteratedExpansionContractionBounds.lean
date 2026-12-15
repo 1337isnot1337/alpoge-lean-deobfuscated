@@ -60,18 +60,18 @@ lemma context_capacity_le {z : ℕ} [Fact (2 ≤ z)] (Γ : ValueContext (Fin z) 
 
 end IterationConstants
 
-structure IterationBounds (𝒜 : ExpansionContext) (C e I nR K hSymm s B : ℕ) (x : ℝ) : Prop where
-  hkLe2 : 𝒜.k + e * I ≤ 𝒜.km
+structure IterationBounds (𝒜 : ExpansionContext) (C e I nR K level4 s B : ℕ) (x : ℝ) : Prop where
+  hLe13 : 𝒜.k + e * I ≤ 𝒜.km
   load : C ^ I * (K + 2) ≤ 𝒜.z
-  first_effective_companion : C ^ I * hSymm < 2 ^ s
+  first_effective_companion : C ^ I * level4 < 2 ^ s
   nodes : x ≤ B
   index : nR + C * I * B * 𝒜.z ≤ 𝒜.nb
   size : C ^ (I + 1) * B * (𝒜.Γ.S + 𝒜.z ^ C) ≤ 𝒜.nb
   activeBoolBitCount : (C * 2 ^ I * (𝒜.z * 𝒜.σ₁) : ℕ) ≤ x
 
 namespace IterationBounds
-variable {𝒜 : ExpansionContext} {c q C e I nR K hSymm s B : ℕ} {x : ℝ} (hc : IterationConstants c q C)
-  (sd : IterationBounds 𝒜 C e (I + 1) nR K hSymm s B x)
+variable {𝒜 : ExpansionContext} {c q C e I nR K level4 s B : ℕ} {x : ℝ} (hc : IterationConstants c q C)
+  (sd : IterationBounds 𝒜 C e (I + 1) nR K level4 s B x)
 include hc sd
 
 omit sd in
@@ -82,7 +82,7 @@ lemma index_budget_step (z : ℕ) : nR + c * ((c + 8) * B) * z + C * I * B * z �
     _ = nR + C * (I + 1) * B * z := by ring
 
 omit sd in
-lemma scaled_parameter_step_le : C ^ I * (c * hSymm) ≤ C ^ (I + 1) * hSymm := by
+lemma scaled_parameter_step_le : C ^ I * (c * level4) ≤ C ^ (I + 1) * level4 := by
   rw [pow_succ, mul_assoc]
   gcongr
   exact (Nat.le_add_right _ _).trans hc.val_add_le
@@ -92,7 +92,7 @@ lemma next_load_le : C ^ I * (c * (K + 1) + 2) ≤ 𝒜.z := by
   rw [pow_succ, mul_assoc]
   exact Nat.mul_le_mul_left _ (hc.load_bound K)
 
-lemma move (s' : ℕ) : StepBudget 𝒜 c nR K hSymm (s + s') ((c + 8) * B) x where
+lemma move (s' : ℕ) : StepBudget 𝒜 c nR K level4 (s + s') ((c + 8) * B) x where
   load := by
     have := Nat.le_mul_of_pos_left (c * (K + 1) + 2) (hc.constant_pow_pos I)
     have := sd.next_load_le hc
@@ -113,8 +113,8 @@ lemma move (s' : ℕ) : StepBudget 𝒜 c nR K hSymm (s + s') ((c + 8) * B) x wh
     refine le_trans (Nat.cast_le.2 (Nat.mul_le_mul_right _ ?_)) sd.activeBoolBitCount
     exact ((Nat.le_add_right _ _).trans hc.val_add_le).trans (Nat.le_mul_of_pos_right _ (by positivity))
 
-lemma exists_power_series_correction : IterationBounds ((𝒜.next e).up q) C e I (nR + c * ((c + 8) * B) * 𝒜.z) (c * (K + 1)) (c * hSymm) s B (x / 2) where
-  hkLe2 := by simpa only [mul_add_one, add_assoc, add_comm e] using sd.hkLe2
+lemma exists_power_series_correction : IterationBounds ((𝒜.next e).up q) C e I (nR + c * ((c + 8) * B) * 𝒜.z) (c * (K + 1)) (c * level4) s B (x / 2) where
+  hLe13 := by simpa only [mul_add_one, add_assoc, add_comm e] using sd.hLe13
   load := next_load_le (𝒜 := 𝒜) hc sd
   first_effective_companion := (scaled_parameter_step_le hc).trans_lt sd.first_effective_companion
   nodes := by
@@ -143,34 +143,34 @@ private lemma quadratic_bound_halving {c : ℕ} {l x : ℝ} (hl : l ≤ 1 / 8) :
     _ = ((c + 8) * (x / 2)) ^ 2 := by ring
 
 lemma transferStep.next_permutation_expansion {c q C e f I : ℕ} {l w : ℝ} (h : transferStep hyp D D e l w 0 c f) (hl : l ≤ 1 / 8) (hw : w ≤ 1 / 2)
-    (hc : IterationConstants c q C) {𝒜 : ExpansionContext} {nR N K hSymm s s' B : ℕ} {x : ℝ} (ok : 𝒜.withinBounds) (hy : 𝒜.satisfiesStageHypotheses hyp)
-    (sd : IterationBounds 𝒜 C e (I + 1) nR K hSymm s B x) (H : HasPermutationExpansion 𝒜 0 D nR N K hSymm (s + s' + f) x (((c + 8) * x) ^ 2)) :
-    HasPermutationExpansion ((𝒜.next e).up q) 0 D (nR + c * ((c + 8) * B) * 𝒜.z) (N + c * ((c + 8) * B)) (c * (K + 1)) (c * hSymm) (s + s')
+    (hc : IterationConstants c q C) {𝒜 : ExpansionContext} {nR N K level4 s s' B : ℕ} {x : ℝ} (ok : 𝒜.withinBounds) (hy : 𝒜.satisfiesStageHypotheses hyp)
+    (sd : IterationBounds 𝒜 C e (I + 1) nR K level4 s B x) (H : HasPermutationExpansion 𝒜 0 D nR N K level4 (s + s' + f) x (((c + 8) * x) ^ 2)) :
+    HasPermutationExpansion ((𝒜.next e).up q) 0 D (nR + c * ((c + 8) * B) * 𝒜.z) (N + c * ((c + 8) * B)) (c * (K + 1)) (c * level4) (s + s')
       (x / 2) (((c + 8) * (x / 2)) ^ 2) := by
   have hx := H.state_weight_nonneg
-  have hkLe2 : 𝒜.k + e ≤ 𝒜.km := le_trans (by rw [mul_add_one]; omega) sd.hkLe2
+  have hLe13 : 𝒜.k + e ≤ 𝒜.km := le_trans (by rw [mul_add_one]; omega) sd.hLe13
   have weight_test_cost_bound : ((c + 8) * x) ^ 2 ≤ ((c + 8) * B : ℕ) ^ 2 := by
     push_cast
     gcongr
     exact sd.nodes
-  have hStep := h 𝒜 nR N K hSymm (s + s') ((c + 8) * B) x _ ok hy hkLe2 (sd.move hc s') weight_test_cost_bound H
+  have hStep := h 𝒜 nR N K level4 (s + s') ((c + 8) * B) x _ ok hy hLe13 (sd.move hc s') weight_test_cost_bound H
   exact (hStep.up (sd.move hc s').load hc.reset).mono le_rfl le_rfl le_rfl le_rfl le_rfl (by nlinarith) (quadratic_bound_halving hl)
 
 lemma transferStep.iterate2 {c q C e f : ℕ} {l w : ℝ} (h : transferStep hyp D D e l w 0 c f) (hl : l ≤ 1 / 8) (hw : w ≤ 1 / 2)
-    (hc : IterationConstants c q C) (I : ℕ) : ∀ (𝒜 : ExpansionContext) (nR N K hSymm s B k' : ℕ) (x : ℝ), 𝒜.withinBounds → 𝒜.satisfiesStageHypotheses hyp →
-    k' = 𝒜.k + e * I → IterationBounds 𝒜 C e I nR K hSymm s B x → HasPermutationExpansion 𝒜 0 D nR N K hSymm (s + f * I) x (((c + 8) * x) ^ 2) →
+    (hc : IterationConstants c q C) (I : ℕ) : ∀ (𝒜 : ExpansionContext) (nR N K level4 s B k' : ℕ) (x : ℝ), 𝒜.withinBounds → 𝒜.satisfiesStageHypotheses hyp →
+    k' = 𝒜.k + e * I → IterationBounds 𝒜 C e I nR K level4 s B x → HasPermutationExpansion 𝒜 0 D nR N K level4 (s + f * I) x (((c + 8) * x) ^ 2) →
     ∃ Γ : ValueContext (Fin 𝒜.z) 𝒜.z, Γ.S ≤ C ^ I * (𝒜.Γ.S + 𝒜.z ^ C) ∧
-      HasPermutationExpansion { 𝒜 with k := k', Γ := Γ } 0 D (nR + C * I * B * 𝒜.z) (N + C * I * B) (𝒜.z - 1) (C ^ I * hSymm) s
+      HasPermutationExpansion { 𝒜 with k := k', Γ := Γ } 0 D (nR + C * I * B * 𝒜.z) (N + C * I * B) (𝒜.z - 1) (C ^ I * level4) s
         (x / 2 ^ I) (((c + 8) * x / 2 ^ I) ^ 2) := by
   induction I with
   | zero =>
-    rintro 𝒜 nR N K hSymm s B _ x _ _ rfl sd H
+    rintro 𝒜 nR N K level4 s B _ x _ _ rfl sd H
     have load := sd.load
     rw [pow_zero, one_mul] at load
     exact ⟨𝒜.Γ, by simp, H.mono le_rfl (Nat.le_add_right _ _) (Nat.le_add_right _ _) (by omega) (by simp) (by simp)
       (by simp)⟩
   | succ I ih =>
-    intro 𝒜 nR N K hSymm s B k' x ok hy hk sd H
+    intro 𝒜 nR N K level4 s B k' x ok hy hk sd H
     obtain ⟨Γ, hΓ, H'⟩ := ih ((𝒜.next e).up q) _ _ _ _ s B k' (x / 2) ok hy
       (by simp only [hk, mul_add_one, add_assoc, add_comm e]) (sd.exists_power_series_correction hc)
       (h.next_permutation_expansion hl hw hc ok hy sd (by rwa [add_assoc]))
@@ -183,12 +183,12 @@ lemma transferStep.iterate2 {c q C e f : ℕ} {l w : ℝ} (h : transferStep hyp 
 lemma transferStep.exists_iterated_contraction {c e f : ℕ} {l w : ℝ} (h : transferStep hyp D D e l w 0 c f) (hl : l ≤ 1 / 8) (hw : w ≤ 1 / 2) :
     ∃ C, IteratedContraction hyp D C f e := by
   obtain ⟨C, hc⟩ : ∃ C, IterationConstants c (2 * c + 412) C := ⟨_, le_rfl, rfl⟩
-  refine ⟨C, fun I 𝒜 nR N K hSymm s B ok hy hkLe2 load first_effective_companion index size activeBoolBitCount H => ?_⟩
+  refine ⟨C, fun I 𝒜 nR N K level4 s B ok hy hLe13 load first_effective_companion index size activeBoolBitCount H => ?_⟩
   have start : (B : ℝ) ^ 2 ≤ ((c + 8) * B) ^ 2 := by
     gcongr
     exact le_mul_of_one_le_left B.cast_nonneg (by linarith [c.cast_nonneg (α := ℝ)])
-  obtain ⟨Γ, hΓ, H'⟩ := h.iterate2 hl hw hc I 𝒜 nR N K hSymm s B _ B ok hy rfl
-    ⟨hkLe2, load, first_effective_companion, le_rfl, index, size, Nat.cast_le.2 activeBoolBitCount⟩
+  obtain ⟨Γ, hΓ, H'⟩ := h.iterate2 hl hw hc I 𝒜 nR N K level4 s B _ B ok hy rfl
+    ⟨hLe13, load, first_effective_companion, le_rfl, index, size, Nat.cast_le.2 activeBoolBitCount⟩
     (H.mono le_rfl le_rfl le_rfl le_rfl le_rfl le_rfl start)
   refine ⟨Γ, hΓ, H'.mono le_rfl le_rfl le_rfl le_rfl le_rfl le_rfl ?_⟩
   gcongr

@@ -88,8 +88,8 @@ theorem eval_pairing_cancels_of_initial_vanish (n : ℕ) (S : M.Sub Unit)
     rw [dualAction, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
     exact projectiveForm_vector_eq_zero_iff.not.2 hst.symm
   obtain ⟨h₁, h₂⟩ := f_zero_and_h_zero_mem_of_cone (B.weight3 γ) (inner_nonneg_closed_convex _).1 (nonneg_gram_smul_mem _) (nonneg_gram_box_mem _) N filtration_pair_mem_of_generators
-  rw [Set.mem_ofPred_eq, move, (B.weight3 γ).actionEqLeft _ _ (e_ne_zero2 0), hg, (B.weight3 γ).F_smul_weight _ _ (inv_ne_zero hd)] at h₁
-  rw [Set.mem_ofPred_eq, move, (B.weight3 γ).actionEq _ _ (admissible_coordForm 0), show _ ∘ₗ _ = φ from hg'] at h₂
+  rw [Set.mem_ofPred_eq, move, (B.weight3 γ).F_equivariant _ _ (e_ne_zero2 0), hg, (B.weight3 γ).F_smul_weight _ _ (inv_ne_zero hd)] at h₁
+  rw [Set.mem_ofPred_eq, move, (B.weight3 γ).G_equivariant _ _ (admissible_coordForm 0), show _ ∘ₗ _ = φ from hg'] at h₂
   have := ((B.weight3 γ).filtration_compatible hφ hd).inner_add_inner_nonpos (Filtration2.indicator2 S)
   constructor <;> linarith
 theorem eval_pairing_cancels (S : M.Sub Unit) (h : ∀ d φ, IsAdmissibleForm p φ → φ d ≠ 0 → Filtration2.IsCellSplit (X.F d) (X.H φ) S) (γ d φ)
@@ -119,6 +119,6 @@ theorem ProfileRealization.exists_factor_of_surjective [IsAlgClosed K] (hM : M.m
   · rw [← B.inner_eq_integral_mul, EquivariantFiltrationPair.pairing4, EquivariantFiltrationPair.pairing4, ← hf, ← hf]
     exact (gram_mapFiltration _ _ _ _).symm
   · exact (EquivariantFiltrationPair.extremal_transfer_iff hM i).1
-      ((B.mapIco I γ e).congr ((mass_eq_of_dimensionMap i.pushforward2.toDimensionPreservingMap).trans hM) (back γ))
+      ((B.indicator_profile I γ e).congr ((mass_eq_of_dimensionMap i.pushforward2.toDimensionPreservingMap).trans hM) (back γ))
 
 end AuxiliaryTheory.PrimeCoordinates

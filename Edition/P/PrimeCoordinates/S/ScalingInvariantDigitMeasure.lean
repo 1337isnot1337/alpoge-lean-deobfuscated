@@ -33,7 +33,7 @@ private theorem exists_shear_matching (D : WeightedSupportSystem W) {σ : Type} 
 set_option linter.unusedSectionVars false in
 theorem WeightedSupportSystem.power2 (D : WeightedSupportSystem W) {σ : Type} [Fintype σ] [DecidableEq σ] (q : σ → ℕ) (hq : ∀ α, 0 < q α)
     {E : σ → SampleDomain → ZMod p} {E' : (Σ α, Fin (q α)) → SampleDomain → ZMod p} (hE : Uniform2 fun ω α => E α ω)
-    (hEPrime : Uniform2 fun ω a => E' a ω) : ∃ (M₀ : FiniteRankModel.{0} (PrimeFieldClosure p)) (φ ψ : M₀.toSubmoduleModel.Hom W.M.toSubmoduleModel)
+    (hRenamed : Uniform2 fun ω a => E' a ω) : ∃ (M₀ : FiniteRankModel.{0} (PrimeFieldClosure p)) (φ ψ : M₀.toSubmoduleModel.Hom W.M.toSubmoduleModel)
       (hφ : ∀ S : M₀.Sub Unit, FiniteRankModel.size2 (M := W.M) (φ.app Unit S) = FiniteRankModel.size2 S)
       (hψ : ∀ S : M₀.Sub Unit, FiniteRankModel.size2 (M := W.M) (ψ.app Unit S) = FiniteRankModel.size2 S)
       (x x' : σ × {γ : ℝ → ℝ≥0 // isAdmissibleWeight p γ} → M₀.F), Filtration2.CompatibleOppositePairs x x' ∧ ∀ α γ,
@@ -43,7 +43,7 @@ theorem WeightedSupportSystem.power2 (D : WeightedSupportSystem W) {σ : Type} [
   obtain ⟨t, ht⟩ := NormalizedScaling.exists_disjoint_embeddings (Σ α, Fin (q α))
   obtain ⟨M₀, φ, ψ, hφ, hψ, x, x', comm, h⟩ := NormalizedScaling.exists_weighted_common_source hq hs ht D
   obtain ⟨g, hg⟩ := exists_shear_matching D hE hs.app_injective2
-  obtain ⟨g', hg'⟩ := exists_shear_matching D hEPrime ht.app_injective2
+  obtain ⟨g', hg'⟩ := exists_shear_matching D hRenamed ht.app_injective2
   refine ⟨M₀, (W.act.hom g).comp φ, (W.act.hom g').comp ψ, fun S => (W.hActDim g Unit _).trans (hφ S),
     fun S => (W.hActDim g' Unit _).trans (hψ S), x, x', comm, fun α γ => ⟨?_, ?_⟩⟩
   · exact (congrArg (g • ·) (h α γ).1).trans (hg _ γ.2 α)

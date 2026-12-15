@@ -11,7 +11,7 @@ open scoped InnerProductSpace
 namespace SmoothHypersurfaces2.GramDeterminantBounds
 variable {V : Type} [NormedAddCommGroup V] [InnerProductSpace ℂ V] {p : ℕ} (x : Fin p → V)
 
-theorem trivial_of_quartic_vanish (g : Matrix (Fin p) (Fin p) ℂ) : (gram ℂ fun a => ∑ b, g a b • x b).det = (‖g.det‖ ^ 2 : ℝ) * (gram ℂ x).det := by
+theorem det_gram_linear_combination (g : Matrix (Fin p) (Fin p) ℂ) : (gram ℂ fun a => ∑ b, g a b • x b).det = (‖g.det‖ ^ 2 : ℝ) * (gram ℂ x).det := by
   have e : gram ℂ (fun a => ∑ b, g a b • x b) = gᵀᴴ * gram ℂ x * gᵀ := by
     ext a b
     simp only [gram_apply, inner_sum, sum_inner, inner_smul_left, inner_smul_right, mul_apply, conjTranspose_apply, transpose_apply, Finset.sum_mul, Finset.mul_sum]

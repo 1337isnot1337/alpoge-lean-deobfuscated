@@ -65,12 +65,12 @@ theorem norm_sq_le_of_extremal (hR : R.IsExtremal) (h : Compatible3 X R) : X.S ^
     2 * ((p + 1) * dist (X.coordinateSetoid OnePoint.infty) (R.coordinateSetoid OnePoint.infty)) ^ 2 := by
   obtain ⟨w, hw, hw'⟩ := exists_self_pairing_filtration hR
   have hp : (1 : ℝ≥0) ≤ p := by exact_mod_cast (Fact.out : p.Prime).one_le
-  have hdeg : ∀ Z : EquivariantFiltrationPair a, indexWeight Z (saturated_of_lift_base R) = (p - 1) * indexWeight Z w := fun Z => by
+  have hIndexWeightEq : ∀ Z : EquivariantFiltrationPair a, indexWeight Z (saturated_of_lift_base R) = (p - 1) * indexWeight Z w := fun Z => by
     have h₁ : indexWeight Z (((p : ℝ≥0) - 1) • w) = ((p : ℝ≥0) - 1 : ℝ≥0) * indexWeight Z w := ProjectiveFiltration.filtrationScore_smul _ _ _ _
     rw [← hw', h₁, NNReal.coe_sub hp]
     simp
   have h₁ := norm_sq_variation_bounds h
-  rw [hdeg, hdeg, hw.compatible_pairing_sum_formula h, hw.compatible_pairing_sum_formula R.compatible_refl, cross_pairing_eq_of_le (Le.refl2 R) R.compatible_refl R.compatible_refl] at h₁
+  rw [hIndexWeightEq, hIndexWeightEq, hw.compatible_pairing_sum_formula h, hw.compatible_pairing_sum_formula R.compatible_refl, cross_pairing_eq_of_le (Le.refl2 R) R.compatible_refl R.compatible_refl] at h₁
   linarith
 
 section ScaledLevelEstimates
@@ -121,7 +121,7 @@ theorem star_eq_add_of_orthogonal_certificates (hL : L.IsExtremal) (h₁ : Le G 
     push_cast
     field_simp
     ring
-  have hdeg : indexWeight G ξ + indexWeight G combined ≤ indexWeight G (ξ ⊞₂ combined) := ProjectiveFiltration.finiteDegree_box_and_score_le _ _ hξ.fin hCombined.fin
+  have hIndexWeightEq : indexWeight G ξ + indexWeight G combined ≤ indexWeight G (ξ ⊞₂ combined) := ProjectiveFiltration.finiteDegree_box_and_score_le _ _ hξ.fin hCombined.fin
   have hip : pairing2 ξ combined ≤ 0 := by
     simpa only [hξ.fib, hCombined.fib, gram_same_coordinate hc, h0, zero_div] using ProjectiveFiltration.gram_le_gram_genericFiber ξ combined (embed2 p s)
   have hWeightComparison := normOf_box_sq ξ combined
@@ -137,7 +137,7 @@ theorem star_eq_add_of_orthogonal_certificates (hL : L.IsExtremal) (h₁ : Le G 
     rw [interpolated_shift_norm_sq]
     linarith)
   have hPairNonneg : 0 ≤ pairing2 ξ combined := by
-    rw [hh, index_weight_model_eq_sq] at hdeg
+    rw [hh, index_weight_model_eq_sq] at hIndexWeightEq
     rw [hh, interpolated_shift_norm_sq] at hWeightComparison
     linarith
   rw [← model_generic_fiber_eq_star, ← hh, ProjectiveFiltration.genericFiber_box_of_gram_le, hξ.fib, hCombined.fib]

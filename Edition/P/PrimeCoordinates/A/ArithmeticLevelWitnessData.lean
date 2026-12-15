@@ -24,12 +24,12 @@ structure _root_.ArithmeticCore.Scales.FinitePlace2 (d : DegreeTheory A) {s : Sc
   X : SampleDomain → ℤ
   Y : SampleDomain → ℤ
   hLocX : Loc X
-  hLocPair : Loc Y
+  hLoc18 : Loc Y
   y₁ : A.M.F
   y₂ : A.M.F
   hRatOne : IsRat d y₁ ((ArithmeticCore.Scales.encoding_of_combined_input s) + 1) D₁
   hRatTwo : IsRat d y₂ ((ArithmeticCore.Scales.encoding_of_combined_input s) + 1) D₂
-  hTransport2 : ArithmeticCore.Scales.GoodApprox 𝒮 ε₁ ε₁ y₁ (fun p => (𝒮 p).T.interpolated j α) X
+  hApproxFirst : ArithmeticCore.Scales.GoodApprox 𝒮 ε₁ ε₁ y₁ (fun p => (𝒮 p).T.interpolated j α) X
   lift₂ : ArithmeticCore.Scales.GoodApprox 𝒮 ε₂ ε₂ y₂ (fun p => (𝒮 p).T.G j) Y
   g : Fin k → RenamingGroup
   E₁ : ∀ p : PowerOfTwoConstraints C₀ s.J, SampleDomain → ZMod ((p.1 : ℕ) ^ n)

@@ -9,9 +9,9 @@ set_option autoImplicit false
 
 namespace CanonicalHeights2.P.GroupIsoAndPrimeIdeals
 open CategoryTheory NumberField IsDedekindDomain
-theorem first_joint_of_inputs {C : Type 1} [Category.{0} C] [CartesianMonoidalCategory C] {G H : Grp C} (e : G ≅ H) : ∃ f : G.X ≅ H.X, IsMonHom f.hom :=
+theorem exists_underlying_iso_isMonHom {C : Type 1} [Category.{0} C] [CartesianMonoidalCategory C] {G H : Grp C} (e : G ≅ H) : ∃ f : G.X ≅ H.X, IsMonHom f.hom :=
   ⟨(Grp.forget C).mapIso e, inferInstanceAs (IsMonHom e.hom.hom.hom)⟩
-theorem branchSelector {K : Type} [Field K] [NumberField K] {S : Finset (HeightOneSpectrum (𝓞 K))} {H : ℝ} (h : ∑ w ∈ S, Real.log (Ideal.absNorm w.asIdeal) ≤ H) {n : ℕ} (l : ⌈Real.exp H⌉₊ ≤ n)
+theorem factorial_mem_prime_of_log_norm_bound {K : Type} [Field K] [NumberField K] {S : Finset (HeightOneSpectrum (𝓞 K))} {H : ℝ} (h : ∑ w ∈ S, Real.log (Ideal.absNorm w.asIdeal) ≤ H) {n : ℕ} (l : ⌈Real.exp H⌉₊ ≤ n)
     {w : HeightOneSpectrum (𝓞 K)} (m : w ∈ S) : (n.factorial : 𝓞 K) ∈ w.asIdeal := by
   have p : 0 < Ideal.absNorm w.asIdeal := Nat.pos_of_ne_zero fun z => w.ne_bot (Ideal.absNorm_eq_zero_iff.1 z)
   have := (Real.log_le_iff_le_exp (Nat.cast_pos.2 p)).1 ((Finset.single_le_sum (f := fun w : HeightOneSpectrum (𝓞 K) => Real.log (Ideal.absNorm w.asIdeal))

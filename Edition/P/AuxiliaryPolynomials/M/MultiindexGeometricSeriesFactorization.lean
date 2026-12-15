@@ -9,7 +9,7 @@ open scoped ENNReal
 
 namespace ArithmeticCore.AuxiliaryPolynomials
 
-theorem geometric_ratio_lt_one {p m : ℕ} {T : ℝ} (hp : 2 ≤ p) (hT : 0 < T) : ratio_const_of_sq_eq p m T < 1 := by
+theorem geometric_ratio_lt_one {p m : ℕ} {T : ℝ} (hp : 2 ≤ p) (hT : 0 < T) : geometricRatio p m T < 1 := by
   have hp0 : (0 : ℝ) < p := by exact_mod_cast (show 0 < p by omega)
   refine ENNReal.ofReal_lt_one.2 (Real.exp_lt_one_iff.2 ?_)
   exact div_neg_of_neg_of_pos (by norm_num) (by positivity)

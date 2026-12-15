@@ -93,10 +93,10 @@ theorem scaled_level_dist_le_half {n : ℕ} {l θ R : ℝ≥0} {t J η : ℝ} {D
   have hi : J⁻¹ ≤ 1 / 16 := by
     rw [inv_eq_one_div]
     exact one_div_le_one_div_of_le (by norm_num) hIndexJ
-  have hiBound3 : 0 ≤ J⁻¹ := inv_nonneg.2 (by linarith)
+  have hInvNonneg4 : 0 ≤ J⁻¹ := inv_nonneg.2 (by linarith)
   have hTwoJInvNonneg : 0 ≤ 2 * J⁻¹ ^ 3 := by positivity
   have hτ2 : 2 * J⁻¹ ^ 3 ≤ 1 / 2 := by
-    have := pow_le_pow_left₀ hiBound3 hi 3
+    have := pow_le_pow_left₀ hInvNonneg4 hi 3
     norm_num at this ⊢
     linarith
   have m := dist_le_entropy_of_approx_le (eqv_smul r.1.eqv (lowerScaleNN η l)) (app_le_app_iff.1 (r.2.2.1.smul (lowerScaleNN η l))) hA hC hτ hτ2
@@ -107,7 +107,7 @@ theorem scaled_level_dist_le_half {n : ℕ} {l θ R : ℝ≥0} {t J η : ℝ} {D
     rw [lowerScaleNN, Real.coe_toNNReal']
     refine max_le ?_ l.2
     unfold lo
-    nlinarith [h.hEtaPos, l.2]
+    nlinarith [h.hEtaNonneg3, l.2]
   have hsq : √(Real.binEntropy (2 * J⁻¹ ^ 3) + 2 * J⁻¹ ^ 3 * Real.log (Fintype.card (ZMod (p ^ n)))) ≤
       √(Real.binEntropy (2 * J⁻¹ ^ 3) + 2 * J⁻¹ ^ 3 * J) :=
     Real.sqrt_le_sqrt (by gcongr)
@@ -135,7 +135,7 @@ theorem shifted_box_estimate : ShearedChainTransferBound := by
   have hfix : ∀ a : Fin n, a ≠ i → rename2 g (c.X a) = c.X a := by
     intro a ha
     by_cases ha' : (a : ℕ) = i + 1
-    · have := (c.box i).fixCoord v
+    · have := (c.box i).rename_invariant v
       rw [hVertexRight] at this
       rcases a with ⟨a, ha2⟩
       simp only at ha'
@@ -147,7 +147,7 @@ theorem shifted_box_estimate : ShearedChainTransferBound := by
       exact ⟨ShearedChainTransferBound.chain_name_ne_of_index_ne c hJ1 hq hTwoLe7 (fun e => ha (Fin.ext e)) a.2.le i.2.le,
         ShearedChainTransferBound.chain_name_ne_of_index_ne c hJ1 hq hTwoLe7 ha' a.2.le hi1⟩
   have hRenameEq : rename2 g (c.X i) = shift2 (c.X i) fun ω => (v : ℤ) * lift2 (c.X (i + 1)) ω := by
-    have := (c.box i).hFixX v
+    have := (c.box i).hRenameShift v
     rw [hVertexLeft, hVertexRight] at this
     exact this
   have hDetermined : ∀ a : ℕ, a ≤ n → determinedBy (c.X a) (restrictTo I) := fun a ha =>
@@ -208,11 +208,11 @@ theorem shifted_box_estimate : ShearedChainTransferBound := by
       exact_mod_cast (by omega : 0 < q i)
     have hqBound := hq i i.2
     have hJPos : 0 < J := by linarith
-    have hiBound3 : 0 ≤ J⁻¹ := inv_nonneg.2 hJPos.le
+    have hInvNonneg4 : 0 ≤ J⁻¹ := inv_nonneg.2 hJPos.le
     have hJInvLeOne : J⁻¹ ≤ 1 := inv_le_one_of_one_le₀ hJ1.le
     have h5 : J⁻¹ ^ 5 ≤ 2 * J⁻¹ ^ 3 := by
-      have := pow_le_pow_of_le_one hiBound3 hJInvLeOne (by norm_num : 3 ≤ 5)
-      have := pow_nonneg hiBound3 3
+      have := pow_le_pow_of_le_one hInvNonneg4 hJInvLeOne (by norm_num : 3 ≤ 5)
+      have := pow_nonneg hInvNonneg4 3
       linarith
     have e : J⁻¹ ^ 5 * ((q (i + 1) : ℝ) * J ^ 45) = q (i + 1) * J ^ 40 := by
       field_simp

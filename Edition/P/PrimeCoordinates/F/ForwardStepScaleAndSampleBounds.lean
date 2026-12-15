@@ -29,7 +29,7 @@ theorem eventually_forward_sample_bounds {C₀ : ℕ} (h₀ : 10 ≤ C₀) : ∀
     (r : ℝ) ≤ s.lam ^ 20 ∧ Real.log (2 * (s.floorJPower C₀ + 1) * (2 * r)) ≤ s.lam ∧ 80 * (r : ℝ) ^ 3 ≤ s.floorJPower C₀ + 1 ∧
       ∀ p : PowerOfTwoConstraints C₀ s.J, 16 * s.lam ^ 52 ≤ (p.1 : ℕ) ∧ 4 * (p.1 : ℕ) ≤ s.floorJPower C₀ + 1 := by
   filter_upwards [eventually_le_lambda 1, eventually_mul_lambda_pow_le_J 80 60, eventually_mul_lambda_pow_le_J 16 52, eventually_mul_lambda_pow_le_J 8 20, eventually_le_J 8, eventually_mul_log_pow_le_lambda (3 * C₀ + 1) 1]
-    with s hl h₁ h₂ h₃ hIndexJ hlog r hr
+    with s hl h₁ h₂ h₃ hIndexJ hLogBound28 r hr
   have pos : 0 < s.lam := one_pos.trans_le hl
   have J₁ : 1 ≤ s.J := by linarith
   have count : (r : ℝ) ≤ s.lam ^ 20 := by
@@ -49,7 +49,7 @@ theorem eventually_forward_sample_bounds {C₀ : ℕ} (h₀ : 10 ≤ C₀) : ∀
     · simpa using pos.le
     refine (Real.log_le_log (by positivity) le).trans ?_
     rw [Real.log_pow]
-    simpa [Sc.t] using hlog
+    simpa [Sc.t] using hLogBound28
   · calc 80 * (r : ℝ) ^ 3 ≤ 80 * (s.lam ^ 20) ^ 3 := by gcongr
       _ = 80 * s.lam ^ 60 := by ring
       _ ≤ s.floorJPower C₀ + 1 := h₁.trans ((self _ (by omega)).trans low)

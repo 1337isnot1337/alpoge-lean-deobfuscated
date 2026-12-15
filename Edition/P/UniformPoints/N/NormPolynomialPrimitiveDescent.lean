@@ -9,7 +9,7 @@ noncomputable section
 namespace UniformPoints2.TranscendenceHeights
 open MvPolynomial Set
 
-theorem exists_scalar_mul_integral_poly {R L τ : Type} [CommRing R] [IsDomain R] [WfDvdMonoid R] [Field L] (φ : R →+* L) (N : MvPolynomial τ L) (hPos13 : N ≠ 0)
+theorem exists_primitive_polynomial_scalar_multiple {R L τ : Type} [CommRing R] [IsDomain R] [WfDvdMonoid R] [Field L] (φ : R →+* L) (N : MvPolynomial τ L) (hPos13 : N ≠ 0)
     (h : ∀ α, ∃ a b, N.coeff α = φ a / φ b) : ∃ c ≠ (0 : L), ∃ P : MvPolynomial τ R, (∀ q, (∀ α, q ∣ P.coeff α) → IsUnit q) ∧ N = C c * map φ P := by
   obtain ⟨b, prodB, P, e⟩ : ∃ b, φ b ≠ 0 ∧ ∃ P, C (φ b) * N = map φ P := by
     rw [N.as_sum]
@@ -63,7 +63,7 @@ theorem norm_poly_primitive_factor {k K ι τ : Type} [Field k] [CharZero k] [Fi
     obtain ⟨x, hx⟩ := a1 α
     rw [range_comp, ← hx]
     exact (IntermediateField.adjoin_map k (range y) (IsScalarTower.toAlgHom k K (AlgebraicClosure K))).le ⟨x, x.2, rfl⟩
-  refine ⟨m, fun g => exists_scalar_mul_integral_poly _ N (mt a2.1 g) fun α => (IntermediateField.mem_adjoin_range_iff k _ _).1 (m α), fun ⟨c, c0, P, p, e'⟩ g => ?_⟩
+  refine ⟨m, fun g => exists_primitive_polynomial_scalar_multiple _ N (mt a2.1 g) fun α => (IntermediateField.mem_adjoin_range_iff k _ _).1 (m α), fun ⟨c, c0, P, p, e'⟩ g => ?_⟩
   rw [a2.2 g, eq_comm, mul_eq_zero, C_eq_zero] at e'
   have : P = 0 := map_injective _ (h.1.map' (f := IsScalarTower.toAlgHom k K (AlgebraicClosure K)) (algebraMap K (AlgebraicClosure K)).injective)
     ((e'.resolve_left c0).trans (map_zero _).symm)

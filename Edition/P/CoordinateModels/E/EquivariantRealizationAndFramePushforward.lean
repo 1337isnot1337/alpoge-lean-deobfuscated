@@ -19,7 +19,7 @@ variable {p m : ℕ} [Fact p.Prime]
 
 theorem exists_equivariant_realization {M : FiniteRankModel.{0} (PrimeFieldClosure p)} {κ : ℝ} {ζ : Condition p m → M.F} (h : IsGaussianEmbedding m κ ζ)
     (inv : FiltrationProfiles.MatrixDimInvariant (fun N : {N : Condition p m // isTame N} => ζ N.1) fun (g : LinearGroup p m) N => ⟨modularAction g N.1, N.2.modularAction g⟩)
-    (slotIndex : ∀ l j, j ≤ m + 1 → ∃ o, Filtration2.IsOpposite (ζ (linearCombo (PrimeCoordinates.survives (1 : LinearGroup p m) l) j)) o ∧
+    (hExistsOpposite : ∀ l j, j ≤ m + 1 → ∃ o, Filtration2.IsOpposite (ζ (linearCombo (PrimeCoordinates.survives (1 : LinearGroup p m) l) j)) o ∧
       ∀ N, (∃ j' ≤ j, N = linearCombo (PrimeCoordinates.survives (1 : LinearGroup p m) l) j') ∨ compatibleAt 1 l N →
         Filtration2.CancelsOnSteps (ζ (linearCombo (PrimeCoordinates.survives (1 : LinearGroup p m) l) j)) o (ζ N)) :
     ∃ (Ω : FiniteRankModel.{0} (PrimeFieldClosure p)) (X : TorusOrbits m Ω κ) (φ : Ω.toSubmoduleModel.Hom M.toSubmoduleModel) (hφ : FiniteRankModel.PreservesDim φ),
@@ -42,7 +42,7 @@ theorem exists_equivariant_realization {M : FiniteRankModel.{0} (PrimeFieldClosu
   have line : ∀ i, modularAction g⁻¹ (linearCombo (PrimeCoordinates.survives g l) i) = linearCombo (PrimeCoordinates.survives (1 : LinearGroup p m) l) i := fun i => by
     rw [act_linePoint, ← inv_mul_cancel g]
     rfl
-  obtain ⟨o, hLinePoint, hOnIndices⟩ := slotIndex l j hj
+  obtain ⟨o, hLinePoint, hOnIndices⟩ := hExistsOpposite l j hj
   refine ⟨M, φ.comp (a.hom g⁻¹), size2, o, by rwa [back _ (.inl (linePoint_fg _ _)), line], fun N hN => ?_⟩
   rw [back _ (.inl (linePoint_fg _ _)), line]
   rcases hN with ⟨i, hi, rfl⟩ | hN
@@ -75,17 +75,17 @@ theorem frame_laws_pushforward {ζ : EffectiveMixedShimuraModelForm.PrimePowerCo
   sub E i a hE h0 := by rw [pushforward_frame_apply, pushforward_frame_apply, h.sub E i a hE h0]
   hEquivariant E a g hE := by rw [pushforward_frame_apply, pushforward_frame_apply, ← c.pushforward_action, h.hEquivariant E a g hE]
   shearMatrix E a α γ β χ ne hβ hE hl := by rw [pushforward_frame_apply, pushforward_frame_apply, h.shearMatrix E a α γ β χ ne hβ hE hl]
-  hApproxShift E Z f a hE hDataZ ha := by
-    rw [pushforward_frame_apply, pushforward_frame_apply, ← pushforward_shifted_step c l hDataZ.2.1, ← c.pushforward_add, ← c.pushforward_add, h.hApproxShift E Z f a hE hDataZ ha]
-  mod E E' a hE hEPrime := by
+  independent_shift E Z f a hE hDataZ ha := by
+    rw [pushforward_frame_apply, pushforward_frame_apply, ← pushforward_shifted_step c l hDataZ.2.1, ← c.pushforward_add, ← c.pushforward_add, h.independent_shift E Z f a hE hDataZ ha]
+  mod E E' a hE hRenamed := by
     rw [pushforward_frame_apply, pushforward_frame_apply, c.isometry_pushforward.dist_eq]
-    exact h.mod E E' a hE hEPrime
-  indep_fiber E Z a hE hDataZ := by
-    rw [pushforward_frame_apply, ← pushforward_shifted_step c 1 (hE.1.pair2 hDataZ.2.1), (c.gram_norm_pushforward _ _).1, h.indep_fiber E Z a hE hDataZ]
-  family_mem E a _ := (c.mem_range_iff_generated _).1 ⟨_, rfl⟩
+    exact h.mod E E' a hE hRenamed
+  independentZeta E Z a hE hDataZ := by
+    rw [pushforward_frame_apply, ← pushforward_shifted_step c 1 (hE.1.pair2 hDataZ.2.1), (c.gram_norm_pushforward _ _).1, h.independentZeta E Z a hE hDataZ]
+  combination_mem E a _ := (c.mem_range_iff_generated _).1 ⟨_, rfl⟩
   prod E Z a b y y' hE hDataZ hy hy' := by
-    obtain ⟨x, hx, rfl⟩ := c.generated_fixed_iff_exists_lift.1 hy
-    obtain ⟨x', hx', rfl⟩ := c.generated_fixed_iff_exists_lift.1 hy'
+    obtain ⟨x, hx, rfl⟩ := c.imageIff.1 hy
+    obtain ⟨x', hx', rfl⟩ := c.imageIff.1 hy'
     rw [pushforward_frame_apply, pushforward_frame_apply, ← c.pushforward_add, ← c.pushforward_add, c.isometry_pushforward.dist_eq, c.isometry_pushforward.dist_eq,
       c.isometry_pushforward.dist_eq, h.prod E Z a b x x' hE hDataZ hx hx']
   mean E a hE := by rw [pushforward_frame_apply, (c.measure_first_moment_pushforward _).2, h.mean E a hE]
@@ -101,8 +101,8 @@ private def pushforwardSpreadWitness {ζ : EffectiveMixedShimuraModelForm.PrimeP
   size2 β := (b.size2 β).comp c.size2
   trace_zero_on_real_span β β' N N' ne hN hN' := by
     rw [map_filtration_core_comp c (b.size2 β), map_filtration_core_comp c (b.size2 β'), (c.gram_norm_pushforward _ _).1, b.trace_zero_on_real_span β β' N N' ne hN hN']
-  digitEq β y i hi := by rw [map_filtration_core_comp c (b.size2 β), b.digitEq β y i hi, pushforward_frame_apply]
-  compat_step β i hi := by rw [map_filtration_core_comp c (b.size2 β), b.compat_step β i hi, pushforward_frame_apply]
+  shiftValue β y i hi := by rw [map_filtration_core_comp c (b.size2 β), b.shiftValue β y i hi, pushforward_frame_apply]
+  unitValue β i hi := by rw [map_filtration_core_comp c (b.size2 β), b.unitValue β i hi, pushforward_frame_apply]
 
 theorem IsAdmissibleZeta.shiftIncrement {ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination c.W' n} {κ : ℝ} (h : IsAdmissibleZeta ζ κ) : IsAdmissibleZeta (pushforwardFrame c ζ) κ where
   pos := h.pos

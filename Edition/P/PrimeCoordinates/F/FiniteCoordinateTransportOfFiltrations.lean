@@ -160,7 +160,7 @@ theorem reindex_smul_H_one (g : finitaryGL p) {φ : CoordDual p} (hφ : IsAdmiss
     (SignedDigitExpansion.neg_eq_of_agreeOff_eq (B := ⟨_, _⟩) (B' := .copySupport _) reindex2.move_coordinate_relations.2).trans (one_smul _ _)
   have val : ∀ ω d, rename2 (NormalizedScaling.reindex2 g) (initialHyperplaneForms all n φ) ω d = tripleForm p all (g.1 d) ω := fun ω d =>
     congrFun (rename_tripleForm_reindex g d) ω
-  rw [D.nonzeroOfVanishAbove all φ n h₁ hφ.1, D.nonzeroOfVanishAbove all _ n h₂ (hφ.dualAction g).1, smul_box2, neg, smul_partitionElement _ ⟨_, initialHyperplaneForms_dependsOn all φ⟩]
+  rw [D.firstH all φ n h₁ hφ.1, D.firstH all _ n h₂ (hφ.dualAction g).1, smul_box2, neg, smul_partitionElement _ ⟨_, initialHyperplaneForms_dependsOn all φ⟩]
   refine congrArg (· ⊞₂ _) (partitionElement_eq_of_refines (fun ω ω' h => funext fun d => ?_) fun ω ω' h => funext fun d => ?_)
   · rw [val, val]
     exact congrFun h ⟨g.1 d, supportBelow_of_supported_action hg d.2.1, by simpa using d.2.2⟩
@@ -185,7 +185,7 @@ theorem eventually_locally_transported_H {φ : CoordDual p} (hφ : IsAdmissibleF
   filter_upwards [eventually_forall_ge_atTop.2 hφ.2] with i hi
   refine ⟨⟨_, PartitionPath.supported_negative_step (dependsOn_iff_kerOn.1 (initialHyperplaneForms_dependsOn all φ)), ?_⟩, fun u u' c => ?_⟩
   · have : embedForm all φ = φ := linearMap_ext_basis fun n => (congrArg _ (embedVector_e all n).symm).trans (embedForm_embedVector all φ _)
-    rw [this, D.nonzeroOfVanishAbove all φ i hi hφ.1, map_negStep_eq_box_indexElement (dependsOn_iff_kerOn.1 (initialHyperplaneForms_dependsOn all φ)), partitionValue]
+    rw [this, D.firstH all φ i hi hφ.1, map_negStep_eq_box_indexElement (dependsOn_iff_kerOn.1 (initialHyperplaneForms_dependsOn all φ)), partitionValue]
   · rw [reindex_smul_H_one D _ (hφ.embedForm u), c.dualAction_embedForm hi]
 
 end AuxiliaryTheory.PrimeCoordinates.NormalizedScaling

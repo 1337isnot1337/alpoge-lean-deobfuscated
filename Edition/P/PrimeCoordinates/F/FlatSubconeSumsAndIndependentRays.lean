@@ -140,16 +140,16 @@ theorem gram_and_box_add_smul_of_indep (h : Indep Z Z') {x y y' : W.M.F} (hN : I
   have := (indep_product_formulas h (hN.smul a) (hN.smul b) (smul_box_smul_same a b x ▸ hN.smul _) ((stabilizer_fixed_closed_subcone Z).1.smul a _ hx)
     ((stabilizer_fixed_closed_subcone Z).1.smul b _ hx) hy hy').2
   rwa [inner_smul_smul, inner_self, smul_box_smul_same] at this
-theorem controlled_approx_box_add_of_indep (h : Indep Z Z') {F Ξ x y : W.M.F} (hN : InFixedPolar F) (hF : Invariant2 Z F) (hXiSpec : Invariant2 Z' Ξ) (hx : Invariant2 Z' x)
+theorem controlled_approx_box_add_of_indep (h : Indep Z Z') {F Ξ x y : W.M.F} (hN : InFixedPolar F) (hF : Invariant2 Z F) (hFiltrationRelation : Invariant2 Z' Ξ) (hx : Invariant2 Z' x)
     (hy : Invariant2 Z' y) (c : ℝ≥0) (hn : ControlledApprox Ξ x y) : ControlledApprox (c • F ⊞₂ Ξ) (F ⊞₂ x) (F ⊞₂ y) := by
   have cone := (stabilizer_fixed_closed_subcone (X := W.M.F) Z').1
   have split : ∀ (t : ℝ≥0) {z : W.M.F}, Invariant2 Z' z →
       (F ⊞₂ z) ⊞₂ t • (c • F ⊞₂ Ξ) = (1 + t * c) • F ⊞₂ (z ⊞₂ t • Ξ) := fun t z hz => by
-    rw [smul_box, ← mul_smul, ← (gram_and_box_add_smul_of_indep h hN hF hz (cone.smul t _ hXiSpec) 1 (t * c)).2, one_smul]
+    rw [smul_box, ← mul_smul, ← (gram_and_box_add_smul_of_indep h hN hF hz (cone.smul t _ hFiltrationRelation) 1 (t * c)).2, one_smul]
   rw [ControlledApprox, asymptoticDist, ← hn, asymptoticDist]
   refine congrArg iInf (funext fun t => ?_)
   rw [split t hx, split t hy]
-  exact (dist_box_and_assoc_of_indep h (hN.smul _) ((stabilizer_fixed_closed_subcone Z).1.smul _ _ hF) (cone.box _ hx _ (cone.smul t _ hXiSpec))
-    (cone.box _ hy _ (cone.smul t _ hXiSpec))).1
+  exact (dist_box_and_assoc_of_indep h (hN.smul _) ((stabilizer_fixed_closed_subcone Z).1.smul _ _ hF) (cone.box _ hx _ (cone.smul t _ hFiltrationRelation))
+    (cone.box _ hy _ (cone.smul t _ hFiltrationRelation))).1
 
 end AuxiliaryTheory.PrimeCoordinates.DigitPartitionGeometry

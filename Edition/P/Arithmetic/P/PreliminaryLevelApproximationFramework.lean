@@ -69,8 +69,8 @@ def EnergyStep : Prop := ∀ [logT] {A : ArithmeticModel} {d : DegreeTheory A} {
   {𝒮 : ArithmeticCore.Scales.StructuralData A n 10 s} (T : PairedLevelSystems a 𝒮) {c : ImportedChain n (size n s)} {I : Finset CoordSlot} {u : A.M.F}
   {uo : ∀ p, (𝒮 p).W.M.F} {R B ς e δ : ℝ}, d.DegreeEstimates C → ScaleAssumptions n a s → SumProductState d T c I u uo R B ς e δ →
   R ≤ 2 * s.lam * encoding_of_combined_input s ^ 2 → B ≤ s.J → norm2 u ≤ 3 / 2 * s.lam * encoding_of_combined_input s → c.name n ∉ I → ∀ i : Fin n,
-  ∃ (Ψ : ℝ) (u' : A.M.F) (witness2 : ∀ p, (𝒮 p).W.M.F),
-    SumProductState d T c (insert (c.name n) I) u' witness2 (R + 4) (B + s.lam ^ 4) (ς + 2 * s.invLambdaPow 3) (e + 5) (δ + 2) ∧
+  ∃ (Ψ : ℝ) (u' : A.M.F) (localValues : ∀ p, (𝒮 p).W.M.F),
+    SumProductState d T c (insert (c.name n) I) u' localValues (R + 4) (B + s.lam ^ 4) (ς + 2 * s.invLambdaPow 3) (e + 5) (δ + 2) ∧
     norm2 u' ^ 2 ≤ norm2 u ^ 2 - Ψ + 23 * s.lam * encoding_of_combined_input s ^ 2 ∧
     ForMostGoodPrimes (ς + 2 * s.invLambdaPow 3) fun p => dist ((c.box i).g p.1 • uo p) (uo p) ≤ 3 * √Ψ + 2 * e + 5
 

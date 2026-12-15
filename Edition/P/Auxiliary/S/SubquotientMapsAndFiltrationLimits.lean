@@ -24,12 +24,12 @@ variable {K : Type} [Field K] {M N : FiniteRankModel.{0} K}
 structure ContractiveSupHom (M N : FiniteRankModel.{0} K) where
   app : ∀ (ι : Type) [Fintype ι], M.Sub ι →o N.Sub ι
   app_sup : ∀ {ι} [Fintype ι] (A B : M.Sub ι), app ι (A ⊔ B) = app ι A ⊔ app ι B
-  mapCompat : ∀ {ι κ} [Fintype ι] [Fintype κ] (t : Matrix κ ι K) (A : M.Sub ι), app κ (A.map t) = (app ι A).map t
+  mapComm : ∀ {ι κ} [Fintype ι] [Fintype κ] (t : Matrix κ ι K) (A : M.Sub ι), app κ (A.map t) = (app ι A).map t
   distBound2 : ∀ {ι} [Fintype ι] {A B : M.Sub ι}, B ≤ A → FiniteRankModel.size2 (app ι A) - FiniteRankModel.size2 (app ι B) ≤ FiniteRankModel.size2 A - FiniteRankModel.size2 B
   app_bot : ∀ ι [Fintype ι], app ι ⊥ = ⊥
 theorem ContractiveSupHom.app_comap_le (π : ContractiveSupHom M N) {ι κ : Type} [Fintype ι] [Fintype κ] (t : Matrix κ ι K) (B : M.Sub κ) :
     π.app ι (B.comap2 t) ≤ (π.app κ B).comap2 t :=
-  SubmoduleModel.Sub.map_le_iff_le_comap2.1 ((π.mapCompat t _).ge.trans ((π.app κ).mono (SubmoduleModel.Sub.map_comap_le2 t B)))
+  SubmoduleModel.Sub.map_le_iff_le_comap2.1 ((π.mapComm t _).ge.trans ((π.app κ).mono (SubmoduleModel.Sub.map_comap_le2 t B)))
 private theorem ContractiveSupHom.app_iSup (π : ContractiveSupHom M N) {ι J : Type} [Fintype ι] [Fintype J] (A : J → M.Sub ι) :
     π.app ι (⨆ j, A j) = ⨆ j, π.app ι (A j) := by
   rw [← Finset.sup_univ_eq_iSup, ← Finset.sup_univ_eq_iSup]
@@ -41,11 +41,11 @@ private theorem ContractiveSupHom.app_data_component_le (π : ContractiveSupHom 
     (hR : D'.R = D.R) (hz : ∀ v a, π.app Unit ((D.z v).step a) ≤ (D'.z v).step a) (e e' : ℕ) :
     π.app _ (D.product_le_saturatedFamily e e') ≤ D'.product_le_saturatedFamily e e' := by
   have hMapSectionsLe : ∀ e, π.app _ (D.product_le_sections e) ≤ D'.product_le_sections e := fun e => le_iInf fun v => by
-    refine ((π.app _).mono (iInf_le _ v)).trans ((π.mapCompat _ _).trans_le ?_)
+    refine ((π.app _).mono (iInf_le _ v)).trans ((π.mapComm _ _).trans_le ?_)
     rw [hg, hR]
     exact SubmoduleModel.Sub.map_mono2 _ (π.app_product_le fun j => hz v _)
   have hMapShiftSpanLe : ∀ e e', π.app _ (D.product_le_shiftSpan e e') ≤ D'.product_le_shiftSpan e e' := fun e e' =>
-    (π.app_iSup _).trans_le (iSup_mono fun i => (π.mapCompat _ _).trans_le (SubmoduleModel.Sub.map_mono2 _ (hMapSectionsLe e)))
+    (π.app_iSup _).trans_le (iSup_mono fun i => (π.mapComm _ _).trans_le (SubmoduleModel.Sub.map_mono2 _ (hMapSectionsLe e)))
   have hTotalRadiusEq : D'.degree2 = D.degree2 := by rw [Data2.degree2, Data2.degree2, hR]
   have hl : D'.productPolynomial_mul = D.productPolynomial_mul := by rw [Data2.productPolynomial_mul, Data2.productPolynomial_mul, hg, hR]
   rw [Data2.product_le_saturatedFamily, Data2.product_le_saturatedFamily, hTotalRadiusEq, hl]
@@ -62,7 +62,7 @@ theorem ContractiveSupHom.app_eval_step_le [Infinite K] (π : ContractiveSupHom 
   obtain ⟨E', hRadiusEPrime, hMonoEPrime, hLeEPrime, hBoundEPrime⟩ := exists_data_with_R D' (R := D.R ⊔ D'.R) fun v => le_sup_right
   have hR : E'.R = E.R := hLeEPrime.trans hRadiusSpec.symm
   have idx : E'.stepIndex a = E.stepIndex a := by rw [Data2.stepIndex, Data2.stepIndex, Data2.degree2, Data2.degree2, hR]
-  rw [← hBoundE, ← hBoundEPrime, Data2.supportFiltration_eval_step, Data2.supportFiltration_eval_step, idx, Data2.eval_generatedFamily_eq_diagonal _ _ hp, Data2.eval_generatedFamily_eq_diagonal _ _ hp, π.mapCompat]
+  rw [← hBoundE, ← hBoundEPrime, Data2.supportFiltration_eval_step, Data2.supportFiltration_eval_step, idx, Data2.eval_generatedFamily_eq_diagonal _ _ hp, Data2.eval_generatedFamily_eq_diagonal _ _ hp, π.mapComm]
   exact SubmoduleModel.Sub.map_mono2 _ (π.app_data_component_le (by rw [hRadius2, hRadiusEPrime, hg]) hR (by rwa [hR6, hMonoEPrime]) _ _)
 
 abbrev exists_lattice_matrix_factorization (A B : M.Sub Unit) (h : B ≤ A) : FiniteRankModel.{0} K := M.toStrictMeasuredSystem.exists_lattice_matrix_factorization A B h (FiniteRankModel.rel_ne_top _ _)
@@ -110,7 +110,7 @@ theorem exists_quotient_contractingHom (B : M.Sub Unit) :
   refine ⟨{
     app := FiniteRankModel.intervalMap le_top
     app_sup S T := FiniteRankModel.quotient_sup_of_le le_top (le_top.trans SubmoduleModel.Sub.pow_top.ge)
-    mapCompat t S := FiniteRankModel.quotient_map_of_le le_top t (le_top.trans SubmoduleModel.Sub.pow_top.ge)
+    mapComm t S := FiniteRankModel.quotient_map_of_le le_top t (le_top.trans SubmoduleModel.Sub.pow_top.ge)
     distBound2 {ι} _ S T l := ?_
     app_bot := FiniteRankModel.interval_map_bot le_top }, fun ι _ => (subquotientMap_eq_canonical ⊤ B le_top ι).symm⟩
   have mono : FiniteRankModel.size2 (M := M) (T ⊓ B.pow ι) ≤ FiniteRankModel.size2 (M := M) (S ⊓ B.pow ι) :=
@@ -128,7 +128,7 @@ theorem exists_inclusion_contractingHom (A : M.Sub Unit) : ∃ π : ContractiveS
   refine ⟨{
     app ι _ := ⟨DimensionConstructions.four_point_height_bound (h := bot_le), fun _ _ => DimensionConstructions.graded_lift_le_iff.2⟩
     app_sup := DimensionConstructions.above_sup
-    mapCompat t S := (DimensionConstructions.interval_lift_map t S).trans (by rw [SubmoduleModel.Sub.pow_bot, sup_bot_eq]; rfl)
+    mapComm t S := (DimensionConstructions.interval_lift_map t S).trans (by rw [SubmoduleModel.Sub.pow_bot, sup_bot_eq]; rfl)
     distBound2 {ι} _ S T _ := (congrArg₂ (· - ·) (len ι S) (len ι T)).le
     app_bot ι _ := ?_ }, fun ι _ S => ?_⟩
   · exact (congrArg DimensionConstructions.four_point_height_bound (FiniteRankModel.interval_map_bot bot_le ι).symm).trans ((above ι ⊥).trans (bot_inf_eq _))

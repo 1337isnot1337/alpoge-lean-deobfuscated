@@ -51,7 +51,7 @@ structure ValueContext (ρ κ : Type) (E : Finset ℝ) : Type 1 where
   φ : WeightedValuationBounds (SchemeVertex E)
   v : Matrix ρ κ ℤ
   P : LabeledTensor2 (SchemeVertex E)
-  baseWeight : P.X → ℝ
+  weight8 : P.X → ℝ
   ne : (∃ r i, v r i ≠ 0) ∨ ∃ u, P.c u ≠ 0
 
 namespace ValueContext
@@ -94,7 +94,7 @@ def combinedTensor (R : RelationFamily κ E Ω) : LabeledTensor2 (SchemeVertex E
   l := C.indeterminateValues2 R
   inj := C.labels_injective R
 
-def wt (R : RelationFamily κ E Ω) (β : κ → ℝ) : (C.combinedTensor R).X → ℝ := Sum.elim (fun a => Sum.elim β 0 a.1) C.baseWeight
+def wt (R : RelationFamily κ E Ω) (β : κ → ℝ) : (C.combinedTensor R).X → ℝ := Sum.elim (fun a => Sum.elim β 0 a.1) C.weight8
 
 def relationValue (R : RelationFamily κ E Ω) (β : κ → ℝ) : ℝ := (C.combinedTensor R).val C.φ (.inl false) (C.wt R β)
 

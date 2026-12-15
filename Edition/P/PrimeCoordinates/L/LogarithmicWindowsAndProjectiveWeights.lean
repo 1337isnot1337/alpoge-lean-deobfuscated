@@ -27,19 +27,19 @@ def upperThreshold (η l : ℝ) : ℝ≥0 := (upperWindow η l).toNNReal
 def energy (η l : ℝ) (μ : ℝ) : ℝ≥0 := (min (upperWindow η l - μ) (2 * μ - 2 * lo η l)).toNNReal
 def windowIndicator (η l : ℝ) : ℝ → ℝ≥0 := (joinShiftedUnit η l).indicator 1
 structure Orthogonal2 (p : ℕ) (η l : ℝ) : Prop where
-  hLarge : 7 ≤ p
-  hEtaPos : 0 < η
-  hEtaLt : η < 1 / 4
+  hScaledBound8 : 7 ≤ p
+  hEtaNonneg3 : 0 < η
+  eta_lt_quarter : η < 1 / 4
   routing_lower_bound : 2 ≤ l
   lp : 2 * l ≤ p
 
 variable {p : ℕ} [Fact p.Prime]
 private theorem Orthogonal2.lower_scale_ge_fifteen_sixteenths {η l : ℝ} (h : Orthogonal2 p η l) : 15 / 16 * l ≤ lo η l := by
-  rw [lo]; nlinarith [h.hEtaLt, h.routing_lower_bound]
+  rw [lo]; nlinarith [h.eta_lt_quarter, h.routing_lower_bound]
 private theorem Orthogonal2.lower_scale_lt_upper_scale {η l : ℝ} (h : Orthogonal2 p η l) : lo η l < upperWindow η l := by
-  rw [lo, upperWindow]; nlinarith [h.hEtaPos, h.routing_lower_bound]
+  rw [lo, upperWindow]; nlinarith [h.hEtaNonneg3, h.routing_lower_bound]
 private theorem Orthogonal2.upper_scale_le_nine_eighths {η l : ℝ} (h : Orthogonal2 p η l) : upperWindow η l ≤ 9 / 8 * l := by
-  rw [upperWindow]; nlinarith [h.hEtaLt, h.routing_lower_bound]
+  rw [upperWindow]; nlinarith [h.eta_lt_quarter, h.routing_lower_bound]
 theorem Orthogonal2.window_subset_Ico {η l : ℝ} (h : Orthogonal2 p η l) : joinShiftedUnit η l ⊆ Set.Ico 1 (p : ℝ) := fun _ hμ =>
   ⟨by linarith [hμ.1, h.lower_scale_ge_fifteen_sixteenths, h.routing_lower_bound], by linarith [hμ.2, h.upper_scale_le_nine_eighths, h.routing_lower_bound, h.lp]⟩
 theorem window_indicator_admissible (η l : ℝ) : isAdmissibleWeight p (windowIndicator η l) := (isAdmissibleWeight.const 1).indicator3 measurableSet_Ioo
@@ -82,20 +82,20 @@ theorem Orthogonal2.energy_bound_and_pos_iff {η l : ℝ} (h : Orthogonal2 p η 
   · have h₁ := min_le_left (upperWindow η l - μ) (2 * μ - 2 * lo η l)
     have h₂ := min_le_right (upperWindow η l - μ) (2 * μ - 2 * lo η l)
     rw [energy, Real.coe_toNNReal']
-    refine max_le ?_ (by nlinarith [h.hEtaPos, h.routing_lower_bound])
+    refine max_le ?_ (by nlinarith [h.hEtaNonneg3, h.routing_lower_bound])
     simp only [upperWindow, lo] at h₁ h₂ ⊢
     linarith
   · rw [energy, Real.toNNReal_pos, lt_min_iff]
     exact ⟨fun e => ⟨by linarith [e.2], by linarith [e.1]⟩, fun e => ⟨by linarith [e.2], by linarith [e.1]⟩⟩
 theorem Orthogonal2.variance_le_two {η l : ℝ} (h : Orthogonal2 p η l) : η / 2 ≤ dyadicScale η ∧ dyadicScale η ≤ η ∧ Real.exp (dyadicScale η) ≤ 1 + η := by
-  have h₀ := h.hEtaPos
-  have h₁ : 0 < 1 - η / 4 := by linarith [h.hEtaLt]
+  have h₀ := h.hEtaNonneg3
+  have h₁ : 0 < 1 - η / 4 := by linarith [h.eta_lt_quarter]
   have pos : 0 < (1 + η / 2) / (1 - η / 4) := by positivity
-  have le : (1 + η / 2) / (1 - η / 4) ≤ 1 + η := by rw [div_le_iff₀ h₁]; nlinarith [h.hEtaLt]
+  have le : (1 + η / 2) / (1 - η / 4) ≤ 1 + η := by rw [div_le_iff₀ h₁]; nlinarith [h.eta_lt_quarter]
   refine ⟨le_trans ?_ (Real.one_sub_inv_le_log_of_pos pos), (Real.log_le_sub_one_of_pos pos).trans (by linarith),
     by rwa [dyadicScale, Real.exp_log pos]⟩
   rw [inv_div, le_sub_comm, div_le_iff₀ (by positivity)]
-  nlinarith [h.hEtaLt]
+  nlinarith [h.eta_lt_quarter]
 private theorem positive_part_sq_le_exp {l x : ℝ} (hl : 0 < l) : (max (l - x) 0) ^ 2 ≤ l ^ 2 * Real.exp (-2 * x / l) := by
   have h₁ : l - x ≤ l * Real.exp (-x / l) := by
     have := mul_le_mul_of_nonneg_left (Real.add_one_le_exp (-x / l)) hl.le
@@ -203,15 +203,15 @@ private theorem Orthogonal2.three_point_weight_identities {η l : ℝ} (h : Orth
   set ω : ℝ≥0 := l.toNNReal / μ.toNNReal
   have hω : μ * ω = l := by rw [WeightedProjectiveInterpolation.coe_div_toNNReal pos.le, Real.coe_toNNReal l hl.le]; field_simp
   have hθ : (doubleLowerThreshold η l : ℝ) = 3 * l - upperWindow η l := by
-    rw [doubleLowerThreshold, Real.coe_toNNReal _ (by nlinarith [h.hEtaLt]), upperWindow]; ring
+    rw [doubleLowerThreshold, Real.coe_toNNReal _ (by nlinarith [h.eta_lt_quarter]), upperWindow]; ring
   have hThetaEq : (doubleLowerThreshold η l : ℝ) = 2 * lo η l := by rw [hθ, upperWindow, lo]; ring
   have ex : (x : ℝ) = (3 * l - μ * uniformLimitDensity (zeroTwoThreePoints p) ω) / 2 := by
-    rw [hx, WeightedProjectiveInterpolation.coe_hom_of_nonneg pos.le, WeightedProjectiveInterpolation.coe_baseCoeff, WeightedProjectiveInterpolation.card_zeroTwoThree h.hLarge]
+    rw [hx, WeightedProjectiveInterpolation.coe_hom_of_nonneg pos.le, WeightedProjectiveInterpolation.coe_baseCoeff, WeightedProjectiveInterpolation.card_zeroTwoThree h.hScaledBound8]
     change μ * (((3 : ℕ) * ω - uniformLimitDensity (zeroTwoThreePoints p) ω) / 2) = _
     push_cast
     linarith
   have eg : (hSixth + g₂ : ℝ) = μ * uniformLimitDensity (zeroTwoThreePoints p) ω := by
-    rw [h₆, h₂, WeightedProjectiveInterpolation.coe_hom_of_nonneg pos.le, WeightedProjectiveInterpolation.coe_hom_of_nonneg pos.le, ← mul_add, ← NNReal.coe_add, (WeightedProjectiveInterpolation.triple_six_coeffs_supported_six_two h.hLarge ω).1]
+    rw [h₆, h₂, WeightedProjectiveInterpolation.coe_hom_of_nonneg pos.le, WeightedProjectiveInterpolation.coe_hom_of_nonneg pos.le, ← mul_add, ← NNReal.coe_add, (WeightedProjectiveInterpolation.triple_six_coeffs_supported_six_two h.hScaledBound8 ω).1]
   have hlo := h.lower_scale_ge_fifteen_sixteenths
   have hhi := h.upper_scale_le_nine_eighths
   have nn : 0 ≤ μ * uniformLimitDensity (zeroTwoThreePoints p) ω := by positivity
@@ -219,9 +219,9 @@ private theorem Orthogonal2.three_point_weight_identities {η l : ℝ} (h : Orth
     NNReal.coe_add]
   refine and_assoc.1 ⟨?_, by linarith⟩
   by_cases joinShiftedUnit : 2 < 3 * (ω : ℝ) ∧ 3 * (ω : ℝ) < 4
-  · have w := WeightedProjectiveInterpolation.parameter_bounds h.hLarge joinShiftedUnit.1 joinShiftedUnit.2 (6 : ZMod p)
+  · have w := WeightedProjectiveInterpolation.parameter_bounds h.hScaledBound8 joinShiftedUnit.1 joinShiftedUnit.2 (6 : ZMod p)
     have e₂ : (g₂ : ℝ) = 0 := by
-      simp [h₂, WeightedProjectiveInterpolation.hom, ω, (WeightedProjectiveInterpolation.pointCoeff_eq_of_target _ _ _ fun _ => w.2).2 _ (WeightedProjectiveInterpolation.projective_six_ne_two h.hLarge).symm]
+      simp [h₂, WeightedProjectiveInterpolation.hom, ω, (WeightedProjectiveInterpolation.pointCoeff_eq_of_target _ _ _ fun _ => w.2).2 _ (WeightedProjectiveInterpolation.projective_six_ne_two h.hScaledBound8).symm]
     have gp : μ * uniformLimitDensity (zeroTwoThreePoints p) ω = min (3 * l - 2 * μ) (4 * μ - 3 * l) := by
       rw [w.1, mul_min_of_nonneg _ _ pos.le, ← hω]
       congr 1 <;> ring
@@ -233,7 +233,7 @@ private theorem Orthogonal2.three_point_weight_identities {η l : ℝ} (h : Orth
     · rw [min_eq_right c] at gp
       rw [min_eq_right (by linarith)]
       linarith
-  · have w := WeightedProjectiveInterpolation.triple_density_bound_outside_middle h.hLarge (ω := ω) (by nlinarith [hμ.2, h.routing_lower_bound, ω.coe_nonneg])
+  · have w := WeightedProjectiveInterpolation.triple_density_bound_outside_middle h.hScaledBound8 (ω := ω) (by nlinarith [hμ.2, h.routing_lower_bound, ω.coe_nonneg])
       (by nlinarith [hμ.1, h.lp, ω.coe_nonneg]) joinShiftedUnit
     have gp : 5 * (μ * uniformLimitDensity (zeroTwoThreePoints p) ω) ≤ 3 * l := by nlinarith
     refine ⟨by linarith [hSixth.coe_nonneg], ?_⟩
@@ -241,12 +241,12 @@ private theorem Orthogonal2.three_point_weight_identities {η l : ℝ} (h : Orth
     rcases not_and_or.1 joinShiftedUnit with c | c
     · exact (min_le_left _ _).trans (by nlinarith [not_lt.1 c])
     · exact (min_le_right _ _).trans (by nlinarith [not_lt.1 c])
-theorem exists_three_point_weight_split {η l : ℝ} (h : Orthogonal2 p η l) : ∃ wtTop wtBot : ℝ → ℝ≥0, isAdmissibleWeight p wtTop ∧ isAdmissibleWeight p wtBot ∧
-    (∀ μ ∈ Set.Ico (1 : ℝ) p, wtBot μ ≤ doubleLowerThreshold η l ∧ wtTop μ - doubleLowerThreshold η l = energy η l μ ∧ (wtTop μ + wtBot μ : ℝ) = 3 * l) ∧
+theorem exists_three_point_weight_split {η l : ℝ} (h : Orthogonal2 p η l) : ∃ leftWeight2 rightWeight3 : ℝ → ℝ≥0, isAdmissibleWeight p leftWeight2 ∧ isAdmissibleWeight p rightWeight3 ∧
+    (∀ μ ∈ Set.Ico (1 : ℝ) p, rightWeight3 μ ≤ doubleLowerThreshold η l ∧ leftWeight2 μ - doubleLowerThreshold η l = energy η l μ ∧ (leftWeight2 μ + rightWeight3 μ : ℝ) = 3 * l) ∧
     ∀ (M : FiniteRankModel.{0} (PrimeFieldClosure p)) (B : TransportedFamily p M) (d d' : CoordSpace p), LinearIndependent (ZMod p) ![d, d'] →
       ∀ S : Set ℝ, MeasurableSet S →
         fibreInterp p (zeroTwoThreePoints p) (fun v => B.F (S.indicator fun _ => l.toNNReal) (pencilLine p d d' v)) (6 : ZMod p) =
-          B.F (S.indicator wtTop) (pencilLine p d d' (6 : ZMod p)) ⊞₂ B.F (S.indicator wtBot) (pencilLine p d d' (2 : ZMod p)) := by
+          B.F (S.indicator leftWeight2) (pencilLine p d d' (6 : ZMod p)) ⊞₂ B.F (S.indicator rightWeight3) (pencilLine p d d' (2 : ZMod p)) := by
   have hc : isAdmissibleWeight p fun _ => l.toNNReal := .const _
   have admissibleScale_weightTarget := WeightedProjectiveInterpolation.admissibleScale_weightTarget (zeroTwoThreePoints p) (6 : ZMod p) hc
   have hp := admissibleScale_weightTarget.base.add (admissibleScale_weightTarget.importedHeightGapProof (6 : ZMod p))
@@ -255,8 +255,8 @@ theorem exists_three_point_weight_split {η l : ℝ} (h : Orthogonal2 p η l) : 
   obtain ⟨B', -, -, e⟩ := WeightedProjectiveInterpolation.exists_renaming_transport B hd
   simp only [e _ (hc.indicator3 hS)]
   rw [e _ (hp.indicator3 hS), e _ (hm.indicator3 hS), WeightedProjectiveInterpolation.fibreInterp_eq_interpField B' _ _ (hc.indicator3 hS), WeightedProjectiveInterpolation.ratIndicator,
-    (WeightedProjectiveInterpolation.admissibleScale_weightTarget _ _ (hc.indicator3 hS)).field_eq_of_two_point_support B' (WeightedProjectiveInterpolation.projective_six_ne_two h.hLarge)
-      fun u h₆ h₂ μ _ => by simp [WeightedProjectiveInterpolation.hom, (WeightedProjectiveInterpolation.triple_six_coeffs_supported_six_two h.hLarge _).2 u h₆ h₂]]
+    (WeightedProjectiveInterpolation.admissibleScale_weightTarget _ _ (hc.indicator3 hS)).field_eq_of_two_point_support B' (WeightedProjectiveInterpolation.projective_six_ne_two h.hScaledBound8)
+      fun u h₆ h₂ μ _ => by simp [WeightedProjectiveInterpolation.hom, (WeightedProjectiveInterpolation.triple_six_coeffs_supported_six_two h.hScaledBound8 _).2 u h₆ h₂]]
   simp only [(WeightedProjectiveInterpolation.baseCoeff_lipschitz _).hom_indicator, (WeightedProjectiveInterpolation.pointCoeff_lipschitz _ _ _).hom_indicator, ← Set.indicator_add']
 
 end AuxiliaryTheory.PrimeCoordinates

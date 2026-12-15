@@ -57,7 +57,7 @@ theorem levelSet_iSup {J : Type} [Fintype J] (S : J → ∀ i, (M i).Sub ι) :
 def ultraLimitClass {C : ℝ} (hC : ∀ i, (M i).mass2 ≤ C) : CompleteValuedLattice.UltraLimit 𝒰 (fun i => (M i).Sub Unit) (N.Sub Unit) where
   cls := (U.levelSetHom Unit).toLatticeHom
   surj := U.quotient_map_surjective
-  valEqUltralimit := U.measure_class_eq_ultralimit
+  regularity2 := U.measure_class_eq_ultralimit
   bdd := ⟨C, .of_forall hC⟩
 end FiniteRankModel.UltraLimit
 

@@ -61,25 +61,25 @@ lemma exists_combined_monomial_table {M : Type} [Fintype M] [Nonempty M] (hM : c
       simp only [Fin.append_left, (e _).injective.extend_apply]
     exact congrArg _ (key _ (by simp only [Fin.append_right, hd]))
 
-def evalGraphClosure {complementDigitSum E : Type} (f : (complementDigitSum → F) → E → F) (y : complementDigitSum ⊕ E → F) : SignType × ℤ :=
+def evalGraphClosure {InputVar E : Type} (f : (InputVar → F) → E → F) (y : InputVar ⊕ E → F) : SignType × ℤ :=
   if (fun k => y (.inr k)) = f fun k => y (.inl k) then (1, 0) else (0, 0)
-lemma graph_table_exponent_zero {complementDigitSum E : Type} (f : (complementDigitSum → F) → E → F) (y : complementDigitSum ⊕ E → F) : (evalGraphClosure f y).2 = 0 := by
+lemma graph_table_exponent_zero {InputVar E : Type} (f : (InputVar → F) → E → F) (y : InputVar ⊕ E → F) : (evalGraphClosure f y).2 = 0 := by
   unfold evalGraphClosure; split_ifs <;> rfl
-lemma mono_graph_table_eq_indicator {complementDigitSum E : Type} (i : ℕ) (f : (complementDigitSum → F) → E → F) (c : complementDigitSum → F) (a : E → F) :
+lemma mono_graph_table_eq_indicator {InputVar E : Type} (i : ℕ) (f : (InputVar → F) → E → F) (c : InputVar → F) (a : E → F) :
     mono i (evalGraphClosure f (Sum.elim c a)) = indicator2 (a = f c) :=
   (mono_if_eq_indicator_mul ..).trans (by rw [mono_zero_exponent]; exact mul_one _)
 
-variable [V : Val] {ι complementDigitSum E Index4 J : Type} {s i : ℕ}
+variable [V : Val] {ι InputVar E StepIndex J : Type} {s i : ℕ}
 
-lemma auxiliary_substitute_graph_table [Nonempty ι] [Fintype Index4] [Fintype E] {f : (complementDigitSum → F) → E → F} (hf : HasUnitMonomialCost V i (evalGraphClosure f))
-    {cd : (ι → F) → Index4 → complementDigitSum → F} (hc : ∀ b k, DependsOnOneCoord (cd · b k)) {Φ : (ι ⊕ Index4 × E → F) → LaurentPoly} (h : hasSizeBound s Φ) :
-    hasSizeBound (card (Index4 × E) + (card Index4 + s)) fun x => Φ (Sum.elim x fun p => f (cd x p.1) p.2) := by
-  have h1 := prod_uniform fun b : Index4 => hf (ι ⊕ Index4 × E)
+lemma auxiliary_substitute_graph_table [Nonempty ι] [Fintype StepIndex] [Fintype E] {f : (InputVar → F) → E → F} (hf : HasUnitMonomialCost V i (evalGraphClosure f))
+    {cd : (ι → F) → StepIndex → InputVar → F} (hc : ∀ b k, DependsOnOneCoord (cd · b k)) {Φ : (ι ⊕ StepIndex × E → F) → LaurentPoly} (h : hasSizeBound s Φ) :
+    hasSizeBound (card (StepIndex × E) + (card StepIndex + s)) fun x => Φ (Sum.elim x fun p => f (cd x p.1) p.2) := by
+  have h1 := prod_uniform fun b : StepIndex => hf (ι ⊕ StepIndex × E)
     (fun x => Sum.elim (cd (fun j => x (.inl j)) b) fun k => x (.inr (b, k)))
     (by rintro (k | k); exacts [(hc b k).reindex2 Sum.inl, DependsOnOneCoord.coord3 _])
   refine congr_fun2 (of_size_le (sum_aux_vars (h1.mul h)) (by simp)) fun x => ?_
   simp only [mono_graph_table_eq_indicator, Sum.elim_inl, Sum.elim_inr, prod_boolIndicator]
-  rw [← sum_indicator_eq_mul_right (fun p : Index4 × E => f (cd x p.1) p.2) fun a => Φ (Sum.elim x a)]
+  rw [← sum_indicator_eq_mul_right (fun p : StepIndex × E => f (cd x p.1) p.2) fun a => Φ (Sum.elim x a)]
   refine sum_congr rfl fun a _ => ?_
   simp only [funext_iff, Prod.forall]
 

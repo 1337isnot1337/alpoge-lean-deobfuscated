@@ -25,7 +25,7 @@ open Classical in
 def breakpointConfig (I : Finset BinaryIndex) (j : ℕ) (x : PartitionPath BinaryIndex) (E : Finset ℝ) : Compatibility (CMFieldProperties2 I j) where
   L := Option E
   X := Option.rec (CMFieldProperties2 I j) fun _ => ClassWord I j
-  hFiniteSupport := Option.rec inferInstance fun _ => inferInstance
+  coordinateInstance := Option.rec inferInstance fun _ => inferInstance
   T ω z := if z none = ω ∧ ∀ e : E, z (some e) = ω.component2 (x e) then 1 else 0
   d o := o.elim 0 fun e => !₂[e * dyadicScale j, 0]
   wt _ _ := 0
@@ -45,7 +45,7 @@ open Classical in
 def productConfig {q : ℕ} (n : Fin q → ℕ) (j : ℕ) (ξ : Fin q → ℝ) : Compatibility (∀ i, Fin (n i)) where
   L := Option (Fin q)
   X := Option.rec (∀ i, Fin (n i)) fun i => Fin (n i)
-  hFiniteSupport := Option.rec inferInstance fun _ => inferInstance
+  coordinateInstance := Option.rec inferInstance fun _ => inferInstance
   T ω z := if z none = ω ∧ ∀ i, z (some i) = ω i then 1 else 0
   d o := o.elim 0 fun i => !₂[ξ i * dyadicScale j, 0]
   wt _ _ := 0
@@ -55,7 +55,7 @@ open Classical in
 def selectionConfig {A : Type} [Fintype A] (c : Compatibility A) (n : ℕ) (δ h : ℝ) : Compatibility A where
   L := Bool ⊕ Fin n × c.L
   X := Sum.rec (fun b => Bool.rec (Fin (n + 1)) (Fin (n + 1) → A) b) fun p => c.X p.2
-  hFiniteSupport := Sum.rec (fun b => Bool.rec inferInstance inferInstance b) fun _ => inferInstance
+  coordinateInstance := Sum.rec (fun b => Bool.rec inferInstance inferInstance b) fun _ => inferInstance
   T ω z :=
     let i : Fin (n + 1) := z (.inl false)
     let top : Fin (n + 1) → A := z (.inl true)

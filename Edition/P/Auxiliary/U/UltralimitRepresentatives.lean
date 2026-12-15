@@ -72,7 +72,7 @@ variable (S) in
 theorem lam_sq_is_big_o :
     (fun i => ((S.lam i ^ 2 : ℕ) : ℝ)) =O[(R.U : Filter ℕ)] fun i => R.J i ^ (1 / 10 : ℝ) := by
   refine .of_bound' ?_
-  filter_upwards [R.hU S.eventually_lam_le, eventually_one_le_J R] with i hi hIndexJ
+  filter_upwards [R.hU S.eventualGrowthBound, eventually_one_le_J R] with i hi hIndexJ
   have square : R.J i ^ (1 / 10 : ℝ) = (R.J i ^ (1 / 20 : ℝ)) ^ 2 := by
     rw [← Real.rpow_natCast, ← Real.rpow_mul (by linarith)]
     norm_num

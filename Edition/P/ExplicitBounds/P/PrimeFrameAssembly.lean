@@ -46,7 +46,7 @@ theorem log_prime_mul_dist_action_point_le (h : K.NumericalBounds3) (hs : DepthW
   have hScaleBound := h.one_le_scaled_lambda (i := 60) (by norm_num)
   have hQ (j : ℕ) : 100 ≤ K.Q ^ (j + 1) := by
     simpa using h.hundred_mul_q_pow_le_nat (i := 0) (j := j + 1) j.succ_pos
-  have hw := R.initial2.boxSum h (R.extend4 ω) (le_trans (by norm_num) (hQ 59))
+  have hw := R.baseRepresents.boxSum h (R.extendRepresents ω) (le_trans (by norm_num) (hQ 59))
   have hSmulEstimate := (hw.smul h g R.hCoordFamily.1).change_frame (i := 99) h hoff
   have hBundleFirst := (ScaleParameters.approxFiltration_multiShear_iff _ _ _ _ _ _ _
     (embed_false_disjoint_pair hs) fun β => ?_).1 hSmulEstimate
@@ -65,7 +65,7 @@ theorem log_prime_mul_dist_action_point_le (h : K.NumericalBounds3) (hs : DepthW
       rw [EquivariantModel.actOn_smul, ← EquivariantModel.smul_eq_actOn, MetricCone.dist_smul_smul, NNReal.coe_natCast]
       exact mul_le_mul_of_nonneg_left hdist m.cast_nonneg
     have hLogQNonneg : 0 ≤ Real.log (q : ℕ) := Real.log_nonneg (by exact_mod_cast q.2.one_lt.le)
-    have hm : m * Real.log (q : ℕ) ≤ K.chainSpacing := hg.hi.trans (sub_le_self _ h.nested_growth_le_nine_iterates.1)
+    have hm : m * Real.log (q : ℕ) ≤ K.chainSpacing := hg.hi.trans (sub_le_self _ h.scaleWidthBound.1)
     have hScaleComparison := h.hundred_mul_scaled_lambda_le (i := 10) (j := 73) (by norm_num)
     calc Real.log (q : ℕ) * dist (g • R.weightedPoint q m ω) (R.weightedPoint q m ω)
         ≤ (m * Real.log (q : ℕ)) * (7 * K.levelLambdaDivPow 60) := by
@@ -80,25 +80,25 @@ theorem log_prime_mul_dist_action_point_le (h : K.NumericalBounds3) (hs : DepthW
 end PrimeStepConditions
 
 theorem ScaleParameters.ScaleHypotheses2.exists_primeFrame_for_weights (h : K.ScaleHypotheses2) (hs : DepthWeightBounds K dep τ)
-    (nonneg_of_cut_nonneg_min_transitive : List (ι → ℝ≥0)) (M : ℤ) (hMPos2 : nonneg_of_cut_nonneg_min_transitive.length ≤ K.Q) (hM : M ≠ 0)
-    (hSizeBound : |(M : ℝ)| ≤ Real.exp (K.Q * K.J)) :
+    (weightList : List (ι → ℝ≥0)) (M : ℤ) (hMPos2 : weightList.length ≤ K.Q) (hM : M ≠ 0)
+    (hAbsLeExp : |(M : ℝ)| ≤ Real.exp (K.Q * K.J)) :
     ∃ a : PrimeFrame K dep τ, ¬ ((a.q : ℕ) : ℤ) ∣ M ∧
-      ∀ ω ∈ nonneg_of_cut_nonneg_min_transitive, (∀ l, ω l = τ l ∨ ω l = 0) → a.hasStableSupportingPoint ω := by
+      ∀ ω ∈ weightList, (∀ l, ω l = τ l ∨ ω l = 0) → a.hasStableSupportingPoint ω := by
   have hu := h.numerical_bounds
   obtain ⟨R⟩ := h.nonempty_chainRealization hs
-  obtain ⟨q, m, hg, hdvd, hActionEstimate⟩ := h.exists_good_prime_and_mult hs R nonneg_of_cut_nonneg_min_transitive M hMPos2 hM hSizeBound
+  obtain ⟨q, m, hg, hdvd, hActionEstimate⟩ := h.exists_good_prime_and_mult hs R weightList M hMPos2 hM hAbsLeExp
   obtain ⟨action, move, hFrame, hoff⟩ := hg.chain_length_bounds_and_exists_renaming hu hs
-  have hHeightGap (β : SignedDigitExpansion dep) : extendedFrameSize K dep (endpointIndex K dep τ (β, true)) + K.xScale ≤
+  have hHeightGap (β : SignedDigitExpansion dep) : extendedFrameSize K dep (endpointIndex K dep τ (β, true)) + K.scaleSq ≤
       extendedFrameSize K dep (endpointIndex K dep τ (β, false)) := by
     have htop := (stepCount_bounds hs (G.SignedDigitExpansion.slot β)).2.1
     have : 0 ≤ (chainLength2 K τ (G.SignedDigitExpansion.slot β) : ℝ) * K.chainSpacing := by
       have := hu.chain_spacing_pos; positivity
     have : 0 ≤ K.J / (K.Q : ℝ) ^ 12 := by have := hu.j_pos; positivity
-    change K.xScale + K.xScale ≤ extendedFrameSize K dep (chainIndex K dep β (chainLength2 K τ (G.SignedDigitExpansion.slot β)))
+    change K.scaleSq + K.scaleSq ≤ extendedFrameSize K dep (chainIndex K dep β (chainLength2 K τ (G.SignedDigitExpansion.slot β)))
     rw [scaleAt_chainIndex β htop]
-    linarith [hu.nested_growth_le_nine_iterates.2.2.2.1]
+    linarith [hu.scaleWidthBound.2.2.2.1]
   refine ⟨⟨q, R.scaledBasePoint q m, R.eventual_base_mem, extendedFrameSize K dep ∘ endpointIndex K dep τ,
-    fun l => m * chainLength2 K τ l, move, hg.mem, ((A.pl q).center_properties _ 0).2.1, R.geodesicProfile,
+    fun l => m * chainLength2 K τ l, move, hg.mem, ((A.pl q).center_properties _ 0).2.1, R.approxUniform,
     fun _ => scaleAt_mem_sizes_and_ge_base hu _, hHeightGap, action, hFrame, fun z hz => (hoff z hz).2, hg.base_point_origin_bound hu hs,
     hg.unitSublattice_top_spec hu hs, hg.unitSublattice_scale_compat hu hs, hg.unitSublattice_small_shifts hu hs⟩, hdvd, fun ω hω hτ =>
     ⟨R.weightedPoint q m ω, ((A.pl q).center_properties _ 0).2.1, hg.liftedPoint_weight_compat hu hs ω hτ (hActionEstimate ω hω),

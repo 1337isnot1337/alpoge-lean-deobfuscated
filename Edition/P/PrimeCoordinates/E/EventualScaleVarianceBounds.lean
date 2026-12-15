@@ -32,8 +32,8 @@ theorem _root_.ArithmeticCore.Scales.eventually_scaled_variance_bounds : ∀ᶠ 
     ArithmeticCore.Scales.eventually_le_lambda 0 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))] with s h ht hl
   have h₁ : 1 ≤ √(ArithmeticCore.Scales.encoding_of_combined_input s) := Real.one_le_sqrt.2 ht
   have h₂ : 3 / √(ArithmeticCore.Scales.encoding_of_combined_input s) ≤ 3 := div_le_self (by norm_num) h₁
-  have h₃ : 0 ≤ lo (ArithmeticCore.Scales.etaOfScale s) s.lam := by linarith [h.lower_scale_ge_fifteen_sixteenths]
-  have h₄ : 0 ≤ dyadicScale (ArithmeticCore.Scales.etaOfScale s) := by linarith [h.bot_le2, h.pos]
+  have h₃ : 0 ≤ lo (ArithmeticCore.Scales.etaOfScale s) s.lam := by linarith [h.lamLower]
+  have h₄ : 0 ≤ dyadicScale (ArithmeticCore.Scales.etaOfScale s) := by linarith [h.hLowerLe, h.pos]
   refine ⟨by positivity, ?_⟩
   calc (1 + 3 / √(ArithmeticCore.Scales.encoding_of_combined_input s)) * lo (ArithmeticCore.Scales.etaOfScale s) s.lam * dyadicScale (ArithmeticCore.Scales.etaOfScale s) ≤ (1 + 3) * s.lam * (1 / 4) := by
         gcongr

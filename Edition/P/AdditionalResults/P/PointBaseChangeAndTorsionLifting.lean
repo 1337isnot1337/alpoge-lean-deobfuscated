@@ -44,7 +44,7 @@ theorem exists_geometric_torsion_lift (h : AlgebraicallyClosedTorsionCard) {A : 
   obtain ⟨Q, hQ⟩ := hf.2 ⟨P, hP⟩
   exact ⟨Q.1, congrArg Subtype.val hQ⟩
 
-theorem exists_copy_index_of_tensor_ne_zero : Nonempty (AlgNumbers →+* ℂ) := by
+theorem nonempty_ringHom_complex : Nonempty (AlgNumbers →+* ℂ) := by
   have : Algebra.IsAlgebraic ℚ AlgNumbers := AlgebraicClosure.isAlgebraic ℚ
   exact ⟨(IsAlgClosed.lift : AlgNumbers →ₐ[ℚ] ℂ)⟩
 
@@ -57,5 +57,5 @@ theorem mem_base_of_galois_fixed [NumberField K] {z : AlgNumbers} (h : ∀ g : a
   obtain ⟨y, rfl⟩ := h1
   exact y.2
 
-variable {A : AbelianVariety3 K} {B : AbelianVariety3 F} {C : AbelianVariety3 M} {a : GaussianRayAgreement A} {b : GaussianRayAgreement B} {c : GaussianRayAgreement C}
+variable {A : AbelianVariety3 K} {B : AbelianVariety3 F} {C : AbelianVariety3 M} {a : CoordinateChart A} {b : CoordinateChart B} {c : CoordinateChart C}
 end Hypotheses

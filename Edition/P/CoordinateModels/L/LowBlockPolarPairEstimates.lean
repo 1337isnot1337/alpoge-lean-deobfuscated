@@ -139,12 +139,12 @@ theorem log_index_mul_pairing_le_gram (h : N ≤ low p m d) : logInner p γ (lam
       Invariant2 (coordForm ι (basisVector l : LevelVector p m)) (lam • combined_hypotheses D (m + 1) (coordForm ι (basisVector l : LevelVector p m))) := fun l =>
     ⟨((Scheme2.complement_digit_sum_symmetric2 (D := D) _).outputNode _ (nondegenerate_basis l)).smul lam,
       (stabilizer_fixed_closed_subcone _).1.smul lam _ ((Scheme2.complement_digit_sum_symmetric2 (D := D) _).eqv.perm_apply_eq_of_fixes_torsion (nondegenerate_basis l))⟩
-  have hExpansion7 : ∀ E, S.G (lam • windowOne p - γ) (m + 1) (m + 1) E ⊞₂ lam • combined_hypotheses D (m + 1) E = S.co γ lam (m + 1) E :=
+  have hCoEq : ∀ E, S.G (lam • windowOne p - γ) (m + 1) (m + 1) E ⊞₂ lam • combined_hypotheses D (m + 1) E = S.co γ lam (m + 1) E :=
     fun E => by rw [S.generator_full_eq_scheme]; rfl
   have split := (finsetBoxSum_polarFixed_of_indep (s := Finset.range d) (Z := fun l => coordForm ι (basisVector l : LevelVector p m)) (mutually_indep_basis_forms _) fun l _ =>
-    ⟨(cone_generators_stepLevel S hγ' (nondegenerate_basis l)).1, (hPolarFamily l).1, hExpansion7 _ ▸ (co_mem S hγ (nondegenerate_basis l) lam).1,
+    ⟨(cone_generators_stepLevel S hγ' (nondegenerate_basis l)).1, (hPolarFamily l).1, hCoEq _ ▸ (co_mem S hγ (nondegenerate_basis l) lam).1,
       (cone_generators_stepLevel S hγ' (nondegenerate_basis l)).2, (hPolarFamily l).2⟩).2.2
-  simp only [hExpansion7] at split
+  simp only [hCoEq] at split
   rw [← split, ← block_element_low_eq_box_sum S hγ', ← S.gram_finiteBlockFiltration_low hγ hγ' h]
   exact (le_add_of_nonneg_right
     (S.gram_nonneg_of_finite_coord_fixed hγ (fg_of_le (low_fg d) h) ⟨_, (box_sum_polar_fixed_initial hPolarFamily d).2⟩)).trans (inner_box_left_of_compatible _ _ _)

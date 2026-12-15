@@ -89,7 +89,7 @@ private lemma sum_log_prime_norm_le_logHeight {y : F} (hy : y ≠ 0) :
           (Finset.sum_nonneg fun v _ ↦ mul_nonneg (Nat.cast_nonneg _) posLog_nonneg)
     _ = logHeight₁ y := logHeight₁_inv y
 
-private lemma quadraticTransform_support_subset {X : F} (hOneAux : 1 + X ≠ 0) :
+private lemma quadraticTransform_support_subset {X : F} (hNeZero18 : 1 + X ≠ 0) :
     {v : HeightOneSpectrum (𝓞 F) |
         v.valuation F (quadraticTransform X) ≠ 1 ∨ v.valuation F (quadraticTransform X - 1) ≠ 1} ⊆
       {v | v.valuation F X ≠ 1 ∨ v.valuation F (X - 1) ≠ 1} ∪
@@ -114,14 +114,14 @@ private lemma quadraticTransform_support_subset {X : F} (hOneAux : 1 + X ≠ 0) 
 
 end Primes
 
-theorem quadraticTransform_radical_le {F : Type} [Field F] [NumberField F] (X : F) (hXZero : X ≠ 0) (hX1 : X ≠ 1)
+theorem quadraticTransform_radical_le {F : Type} [Field F] [NumberField F] (X : F) (hNeZero16 : X ≠ 0) (hX1 : X ≠ 1)
     (hXNegOne : X ≠ -1) : StatementData.logarithmicRadical2 (quadraticTransform X) ≤ StatementData.logarithmicRadical2 X + StatementData.ht X + 2 := by
   have hd : (0 : ℝ) < finrank ℚ F := Nat.cast_pos.mpr finrank_pos
-  have hOneAux : 1 + X ≠ 0 := fun h ↦ hXNegOne (by linear_combination h)
-  have hTwoMulNe : (2 : F) * (1 + X) ≠ 0 := mul_ne_zero two_ne_zero hOneAux
+  have hNeZero18 : 1 + X ≠ 0 := fun h ↦ hXNegOne (by linear_combination h)
+  have hTwoMulNe : (2 : F) * (1 + X) ≠ 0 := mul_ne_zero two_ne_zero hNeZero18
   have hS : {v : IsDedekindDomain.HeightOneSpectrum (𝓞 F) |
       v.valuation F X ≠ 1 ∨ v.valuation F (X - 1) ≠ 1}.Finite :=
-    (finite_valuation_ne_one hXZero).union (finite_valuation_ne_one (sub_ne_zero.mpr hX1))
+    (finite_valuation_ne_one hNeZero16).union (finite_valuation_ne_one (sub_ne_zero.mpr hX1))
   have hT : {v : IsDedekindDomain.HeightOneSpectrum (𝓞 F) |
       v.valuation F (2 * (1 + X)) < 1}.Finite :=
     (finite_valuation_ne_one hTwoMulNe).subset fun _ h ↦ ne_of_lt h
@@ -136,7 +136,7 @@ theorem quadraticTransform_radical_le {F : Type} [Field F] [NumberField F] (X : 
   unfold StatementData.logarithmicRadical2 StatementData.ht
   rw [← add_div, div_add' _ _ _ hd.ne', div_le_div_iff_of_pos_right hd, add_assoc]
   exact (finsum_le_add_of_subset_union (fun _ ↦ Real.log_natCast_nonneg _) hS hT
-    (quadraticTransform_support_subset hOneAux)).trans
+    (quadraticTransform_support_subset hNeZero18)).trans
       (add_le_add le_rfl ((sum_log_prime_norm_le_logHeight hTwoMulNe).trans hLogHeightLe))
 
 end ArithBounds.NumberFieldReduction2

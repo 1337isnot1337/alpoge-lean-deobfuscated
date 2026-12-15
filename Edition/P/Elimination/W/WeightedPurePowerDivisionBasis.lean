@@ -9,7 +9,7 @@ open MvPolynomial Finsupp
 noncomputable section
 namespace ArithmeticCore.PolynomialElimination
 
-section Scale
+section AuxiliaryResults3
 
 variable {φ B : Type} [CommRing B] (u : φ → ℕ)
 
@@ -77,7 +77,7 @@ private lemma mem_of_support_monomials_mem {S : Submodule B (MvPolynomial φ B)}
   rw [hγ']
   exact Submodule.smul_mem _ _ (h γ hγ)
 
-end Scale
+end AuxiliaryResults3
 
 section Box
 

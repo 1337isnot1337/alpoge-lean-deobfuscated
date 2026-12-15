@@ -28,7 +28,7 @@ structure InvariantJetApproximation (X : EquivariantFiltrationPair a) (j : ℕ) 
   inv : ∀ g, a.toFiltration3 (reindexHom p succEmbedding g) c.z = c.z ∧ a.toFiltration3 (reindexHom p succEmbedding g) c.z' = c.z'
   eval_pairing_cancels : ∀ x, X.cancelsAt 0 x → Filtration2.CancelsOnSteps c.z c.z' x
   controlled_approx_of_same_point : dist (((FrobeniusData.iterateFrobenius2 K p).Q j)⁻¹ • c.z) (X.f 0) ≤ η
-  hApproxBound2 : dist (((FrobeniusData.iterateFrobenius2 K p).Q j)⁻¹ • c.z') (X.h 0) ≤ η
+  targetPredicate : dist (((FrobeniusData.iterateFrobenius2 K p).Q j)⁻¹ • c.z') (X.h 0) ≤ η
 
 omit [Infinite K] [CharP K p] [PerfectRing K p] [Algebra (ZMod p) K] in
 theorem chosen_weights_congr {n n' m m' : M.F} (h : Filtration2.IsOpposite n n') (h' : Filtration2.IsOpposite m m') (e : n = m) (e' : n' = m') (j θ ϱ) :
@@ -77,7 +77,7 @@ theorem vectorJet_equivariant (g : finitaryGL p) {v : CoordSpace p} (hWitness : 
   rw [vectorJet, GroupAction2.toFiltration3, graded_jet_space_map _ _ _ _ _ _ c (h.inv g).1.symm (h.inv g).2.symm, vectorJet]
   congr 2
   funext s
-  exact (X.actionEqLeft _ _ (incident_line_ne_zero hWitness s)).trans (congrArg X.F (shift_action_incident_line g v s))
+  exact (X.F_equivariant _ _ (incident_line_ne_zero hWitness s)).trans (congrArg X.F (shift_action_incident_line g v s))
 theorem scaled_adjoint_product_nonneg {Z : M.F} (hDataZ : X.cancelsAt 0 Z) : ∑ s, pairing2 (X.F (projectiveVector s)) Z ≤ pairing2 (vectorJet X j c (e p 0)) Z := by
   rw [vectorJet_basis_zero]; exact sum_gram_le_gram_jet _ _ _ (h.eval_pairing_cancels Z hDataZ)
 theorem vectorJet_gram_V_and_orthogonal : pairing2 (vectorJet X j c (e p 0)) X.V = (p + 1) * norm2 (X.f 0) ^ 2 ∧ Orthogonal2 X.V X.V' (vectorJet X j c (e p 0)) := by
@@ -91,7 +91,7 @@ theorem cancellation_defect_le {y : M.F} (hy : Filtration2.CancelsOnSteps c.z c.
   set δ := ((FrobeniusData.iterateFrobenius2 K p).Q j)⁻¹
   have par : Orthogonal2 (δ • c.z) (δ • c.z') y := Orthogonal2.smul_left2 ((c.of_equiv2.compatible_iff_inner_add_eq_zero y).1 hy) δ
   have h₁ := (inner_sub_le_norm_mul_dist y _ _).trans (mul_le_mul_of_nonneg_left h.controlled_approx_of_same_point (normOf_nonneg y))
-  have h₂ := (inner_sub_le_norm_mul_dist y _ _).trans (mul_le_mul_of_nonneg_left h.hApproxBound2 (normOf_nonneg y))
+  have h₂ := (inner_sub_le_norm_mul_dist y _ _).trans (mul_le_mul_of_nonneg_left h.targetPredicate (normOf_nonneg y))
   rw [Orthogonal2] at par
   rw [sectionMassDefect]; linarith
 theorem vectorJet_defect_zero_le : sectionMassDefect (X.f 0) (X.h 0) (vectorJet X j c (e p 0)) ≤ 2 * η * norm2 X.vectorStarAtInfinity := by
@@ -134,20 +134,20 @@ theorem localPairing_eq_at_zero (Y : EquivariantFiltrationPair a) (s : OnePoint 
       ProjectiveFiltration.localPairing (0 : K) (Y.f 0) (primeFieldInterp fun s => X.F (projectiveVector s)) := by
   classical
   obtain ⟨g, γ, h₀, hg⟩ := exists_move_weighted_copies (a := a) s
-  have saturated_of_lift_base : (primeFieldInterp fun s => X.F (projectiveVector s)).hom (a.hom g) (a.size2 g Unit) =
+  have hHomEval : (primeFieldInterp fun s => X.F (projectiveVector s)).hom (a.hom g) (a.size2 g Unit) =
       (primeFieldInterp fun s => X.F (projectiveVector s)).changeCoordinates (γ.map (algebraMap (ZMod p) K)) := by
     rw [← projective_sum_map, ← projective_sum_change_coordinates]
     exact congrArg primeFieldInterp (funext (hg X))
   have label : FiniteRankModel.mapFiltration (a.hom g) (a.size2 g Unit) (Y.f 0) = Y.F (projectiveVector s) := by
     rw [← h₀, ← hg Y, standard_line_zero, GroupAction2.toFiltration3]
-  rw [← ProjectiveFiltration.local_pairing_hom _ (0 : K) (Y.f 0) (a.hom g) (a.size2 g Unit), saturated_of_lift_base, label, (ProjectiveFiltration.change_coordinates_pairing_formulas _ 0 _ _ _).2.2,
+  rw [← ProjectiveFiltration.local_pairing_hom _ (0 : K) (Y.f 0) (a.hom g) (a.size2 g Unit), hHomEval, label, (ProjectiveFiltration.change_coordinates_pairing_formulas _ 0 _ _ _).2.2,
     ← projective_embedding_zero (p := p), ← projective_embedding_smul, h₀]
 omit [Infinite K] [CharP K p] [PerfectRing K p] [Algebra (ZMod p) K] in
 theorem dist_projective_values_eq_norm {Y : EquivariantFiltrationPair a} (hY : X.cancelsAt 0 (Y.f 0)) (s : OnePoint (ZMod p)) :
     dist (X.F (projectiveVector s)) (Y.F (projectiveVector s)) = norm2 (Y.f 0 ⊞₂ X.h 0) := by
   obtain ⟨g, hg⟩ := exists_map_basis_zero_standard_line s
   have of_equiv2 : X.h 0 ⊞₂ X.f 0 = 0 := (box_comm _ _).trans X.of_equiv2
-  rw [← hg, ← X.actionEqLeft g _ (e_ne_zero2 0), ← Y.actionEqLeft g _ (e_ne_zero2 0), GroupAction2.toFiltration3, GroupAction2.toFiltration3, (isometry_mapFiltration _ _).dist_eq,
+  rw [← hg, ← X.F_equivariant g _ (e_ne_zero2 0), ← Y.F_equivariant g _ (e_ne_zero2 0), GroupAction2.toFiltration3, GroupAction2.toFiltration3, (isometry_mapFiltration _ _).dist_eq,
     ← Orthogonal2.dist_box_eq_of_compatible of_equiv2 (orthogonal_zero_pair_f X 0).symm (Orthogonal2.symm ((X.of_equiv2.compatible_iff_inner_add_eq_zero _).1 hY)), dist_comm,
     show X.F (e p 0) ⊞₂ X.h 0 = 0 from X.of_equiv2, norm2]
 variable {X j c} in
@@ -161,15 +161,15 @@ theorem InvariantJetApproximation.coord3 {η : ℝ} (h : InvariantJetApproximati
   have S := normOf_nonneg X.vectorStarAtInfinity
   have h7 := ξ.localPairing_sub_le_inner_gradedJet j (0 : K) c (Y.f 0)
   rw [pushforward_eq_of_cancels_on_steps c (h.eval_pairing_cancels _ hY), ← vectorJet_basis_zero, inner_comm] at h7
-  have profile_le_add_abs := ξ.local_pairing_sub_le_dist_mul_norm (0 : K) (δ • c.z) (X.f 0)
-  rw [norm_projective_sum, ← norm_at_infty_eq_family_norm] at profile_le_add_abs
-  have hDist3 := inner_sub_le_norm_mul_dist (vectorJet X j c (e p 0)) (Y.f 0 ⊞₂ δ • c.z') (Y.f 0 ⊞₂ X.h 0)
+  have hXiShift := ξ.local_pairing_sub_le_dist_mul_norm (0 : K) (δ • c.z) (X.f 0)
+  rw [norm_projective_sum, ← norm_at_infty_eq_family_norm] at hXiShift
+  have hTranslatedDist := inner_sub_le_norm_mul_dist (vectorJet X j c (e p 0)) (Y.f 0 ⊞₂ δ • c.z') (Y.f 0 ⊞₂ X.h 0)
   have box := dist_box_eq_of_compatible (Y.f 0) (δ • c.z') (Y.f 0) (X.h 0)
   rw [dist_self, zero_add] at box
-  rw [vectorJet_basis_zero_norm] at hDist3
+  rw [vectorJet_basis_zero_norm] at hTranslatedDist
   have con : ProjectiveFiltration.localPairing (0 : K) (Y.f 0) ξ - ProjectiveFiltration.localPairing (0 : K) (X.f 0) ξ ≤
       pairing2 (vectorJet X j c (e p 0)) (Y.f 0 ⊞₂ X.h 0) + 2 * η * norm2 X.vectorStarAtInfinity := by
-    nlinarith [mul_le_mul_of_nonneg_right h.controlled_approx_of_same_point S, mul_le_mul_of_nonneg_left (box.trans h.hApproxBound2) S]
+    nlinarith [mul_le_mul_of_nonneg_right h.controlled_approx_of_same_point S, mul_le_mul_of_nonneg_left (box.trans h.targetPredicate) S]
   have k : (0 : ℝ) ≤ p + 1 := by positivity
   rw [doubleLowerThreshold, doubleLowerThreshold, norm_at_infty_eq_family_norm Y, norm_at_infty_eq_family_norm X] at *
   nlinarith [mul_le_mul_of_nonneg_left con k]

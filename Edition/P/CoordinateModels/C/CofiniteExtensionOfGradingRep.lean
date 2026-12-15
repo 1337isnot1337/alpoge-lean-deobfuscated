@@ -85,7 +85,7 @@ private theorem extendedRep_step_succ (h : basisVector d ∈ C) : S.finiteBlockF
     ((initial_coord_set_succ (ι := ι) (p ^ (m + 1)) d).ge.trans' Finset.subset_union_right)
   rw [tailPart, tailPart, box_assoc_smul_index_element hInf hSupported, box_assoc_smul_index_element (f₁.supported_on_of_depends_on (restrict_dependsOn _)) (f₂.supported_on_of_depends_on (restrict_dependsOn _)),
     inf_low_succ_of_basis_mem h, block_element_span_basis_sup S ok.pf inf_le_right, Finset.range_add_one, flat.insert2 Finset.notMem_range_self,
-    (indep_product_formulas (indep_basis_initial d) hLow.outputNode hLow.hxPrime hLow.box hLow.fix hLow.fix' f₁ f₂).2.2,
+    (indep_product_formulas (indep_basis_initial d) hLow.outputNode hLow.polarRight hLow.box hLow.fix hLow.fix' f₁ f₂).2.2,
     S.generator_box_co_eq_smul_partition ok.pf ok.le (nondegenerate_basis d), partition_basis_eq_pair, box_comm (lam • partitionValue W _), ← box_assoc_smul_index_element hBoxSupp hSmulMono, ← smul_box,
     initial_coord_set_succ, ← indexElement_eq_box_union (initial_disjoint_next_pair _ d)]
 
@@ -198,7 +198,7 @@ theorem extendedRep_valid : IsModularEmbedding m (logInner p γ γ) (S.extendedR
     · exact S.mod_fg_cofinite ok hN hN'
     · rw [box_comm, sup_comm, inf_comm, S.mod_fg_cofinite ok hN' hN]
     · exact S.mod_cofinite ok hN hN'
-  gramInf N N' hN hN' := by rw [S.extendedRep_of_fg hN, S.extendedRep_of_fg hN', S.gram_finiteBlock_eq_inf ok.pf hN hN']
+  gram_fg_fg N N' hN hN' := by rw [S.extendedRep_of_fg hN, S.extendedRep_of_fg hN', S.gram_finiteBlock_eq_inf ok.pf hN hN']
   gram_fg_cofinite N C hN hC := S.gram_fg_cofinite ok hN hC
   gram_cofinite C C' hC hC' := S.gram_cofinite ok hC hC'
 

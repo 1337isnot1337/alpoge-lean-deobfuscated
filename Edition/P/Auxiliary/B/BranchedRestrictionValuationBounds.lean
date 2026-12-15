@@ -57,13 +57,13 @@ theorem placementBound_of_val_le (F : TensorValuation Q) (y : V → Q) (node : A
     if ∀ a, x (.inr a) = m.1 (node a) then C m fun v => x (.inl v) else 0
   have hsum : (T.attachLabels node choices).weightedContraction u θ = ∑ m, S m := funext fun x => by
     rw [branch_restrict_apply, Finset.sum_apply, ← sum_coe_sort]
-  have hPointwise : ∀ m, S m ≠ 0 → F.val (mkLabeled (S m) (Sum.elim y pos)) ≤ s := fun m hm => by
+  have hValLe7 : ∀ m, S m ≠ 0 → F.val (mkLabeled (S m) (Sum.elim y pos)) ≤ s := fun m hm => by
     have hC : C m ≠ 0 := fun hC => hm (funext fun x => by simp [S, hC])
     refine le_trans (F.val_le_of_factorization Sum.inl (S m) (C m)
       (fun p => match p with | .inl _ => fun _ => 1 | .inr a => fun μ => if μ = m.1 (node a) then 1 else 0)
       (fun _ a => a) (fun x => ?_) _) (h _ _ hC)
     simp [S, Fintype.prod_sum_type, Fintype.prod_boole]
-  have hle := F.val_sum_le_log_card S (Sum.elim y pos) hPointwise (hsum ▸ h0)
+  have hle := F.val_sum_le_log_card S (Sum.elim y pos) hValLe7 (hsum ▸ h0)
   rw [← hsum, Fintype.card_coe, Fintype.card_piFinset, Nat.cast_prod, Real.log_prod fun b _ =>
     Nat.cast_ne_zero.2 (nonempty_of_branch_restrict_ne_zero h0 b).card_pos.ne'] at hle
   rw [← mul_sum]
@@ -98,22 +98,22 @@ theorem placementBound_of_component_le (F : TensorValuation Q) (y : V → Q) (no
     (h : ∀ z w, F.val (mkLabeled (T z w) y) ≤ s) : HasLabelCostBound F T y node (c ∘ node)
       (s + F.g (Sum.elim y c) * Real.log (Fintype.card ((B → Z) × (B → W)))) 0 := by
   intro M _ choices u θ h0
-  have hKey2 : Sum.elim y (c ∘ node) = Sum.elim y c ∘ Sum.map id node := by
+  have hSumElimEq : Sum.elim y (c ∘ node) = Sum.elim y c ∘ Sum.map id node := by
     rw [Sum.elim_comp_map, Function.comp_id]
   let S : (B → Z) × (B → W) → (V ⊕ B → ∀ p, sumFamily X (fun _ : A => M) p) → ℚ := fun l ξ =>
     (∏ p, branchFactor node choices u θ l.1 l.2 p (ξ p)) * T l.1 l.2 fun v => ξ (.inl v) (.inl v)
   have hsum : push (Sum.map id node) ((T.attachLabels node choices).weightedContraction u θ) = ∑ l, S l := funext fun ξ => by
     rw [push_branch_restrict_eq_sum, Finset.sum_apply]
-  have hPointwise : ∀ l, S l ≠ 0 → F.val (mkLabeled (S l) (Sum.elim y c)) ≤ s := fun l _ =>
+  have hValLe7 : ∀ l, S l ≠ 0 → F.val (mkLabeled (S l) (Sum.elim y c)) ≤ s := fun l _ =>
     (F.val_le_of_factorization Sum.inl (S l) (T l.1 l.2) _ (fun v a => a (.inl v)) (fun _ => rfl) _).trans (h _ _)
-  have hle := F.val_sum_le_log_card S (Sum.elim y c) hPointwise (hsum ▸ push_ne_zero h0 _)
-  rw [← hsum, F.push', ← hKey2] at hle
+  have hle := F.val_sum_le_log_card S (Sum.elim y c) hValLe7 (hsum ▸ push_ne_zero h0 _)
+  rw [← hsum, F.push', ← hSumElimEq] at hle
   simpa using hle
 
 theorem val_le_g_mul_sum_log_card (F : TensorValuation Q) (S : (∀ v, X v) → ℚ) (y : V → Q) :
     F.val (mkLabeled S y) ≤ F.g y * ∑ v, Real.log (Fintype.card (X v)) := by
   rcases isEmpty_or_nonempty V with hV | ⟨⟨v₀⟩⟩
-  · simp [F.zero_of_forall S y fun u => hV.elim u]
+  · simp [F.preservesRelation2 S y fun u => hV.elim u]
   · exact F.val_le_of_ball (LabeledTensor.bound_self (mkLabeled S y)) (y v₀) (F.g_nonneg2 y) (F.d_le_g y v₀)
 
 theorem exists_tensorPow_placementBound (F : TensorValuation Q) (T : StructuralData B Z W V X) (y : V → Q) (c : B → Q) : ∃ C, 0 ≤ C ∧
@@ -137,7 +137,7 @@ theorem placementBound_convex_comb {F : Flat} {y : V → EuclideanPlane} {node :
   intro M _ choices u θ hTheta
   have hc := (F.convexOn_val ((T.attachLabels node choices).weightedContraction u θ)).2 (Set.mem_univ (Sum.elim y pos))
     (Set.mem_univ (Sum.elim y pos')) (sub_nonneg.2 h1) h0 (sub_add_cancel 1 τ)
-  have hKey2 : (1 - τ) • Sum.elim y pos + τ • Sum.elim y pos' =
+  have hSumElimEq : (1 - τ) • Sum.elim y pos + τ • Sum.elim y pos' =
       Sum.elim y fun a => (1 - τ) • pos a + τ • pos' a := by
     funext p
     rcases p with v | a
@@ -145,7 +145,7 @@ theorem placementBound_convex_comb {F : Flat} {y : V → EuclideanPlane} {node :
     · simp
   have e1 := mul_le_mul_of_nonneg_left (h M choices u θ hTheta) (sub_nonneg.2 h1)
   have e2 := mul_le_mul_of_nonneg_left (h' M choices u θ hTheta) h0
-  simp only [hKey2, smul_eq_mul] at hc
+  simp only [hSumElimEq, smul_eq_mul] at hc
   simp only [add_mul, sum_add_distrib, mul_assoc, ← mul_sum]
   linarith
 

@@ -40,7 +40,7 @@ theorem tendsto_gaussianTail_sub (d b : ℝ) :
 
 theorem eq_of_le_of_integral_ge_on_Ioi {g h : ℝ → ℝ} (hg : IntegrableOn g (Ioi 0)) (hh : IntegrableOn h (Ioi 0))
     (le : ∀ t, g t ≤ h t) (int : ∫ t in Ioi 0, h t ≤ ∫ t in Ioi 0, g t) (anti : Antitone g) (cont : Continuous h)
-    {ϑ : ℝ} (hComparisonStep : 0 ≤ ϑ) : g ϑ = h ϑ := by
+    {ϑ : ℝ} (hTheta13 : 0 ≤ ϑ) : g ϑ = h ϑ := by
   have ae : g =ᵐ[volume.restrict (Ioi 0)] h :=
     (integral_eq_iff_of_ae_le hg hh (.of_forall le)).1 (le_antisymm (integral_mono hg hh le) int)
   have dense : Dense {t | t ∈ Ioi (0 : ℝ) → g t = h t} :=
@@ -49,7 +49,7 @@ theorem eq_of_le_of_integral_ge_on_Ioi {g h : ℝ → ℝ} (hg : IntegrableOn g 
   obtain ⟨u, hu, sub⟩ := mem_nhdsGT_iff_exists_Ioo_subset.1
     (mem_nhdsWithin_of_mem_nhds (cont.continuousAt.eventually (lt_mem_nhds lt)))
   obtain ⟨t, ht, e⟩ := dense.exists_mem_open isOpen_Ioo (nonempty_Ioo.2 hu)
-  exact (lt_of_lt_of_eq (sub e) (ht (hComparisonStep.trans_lt e.1)).symm).not_ge (anti e.1.le)
+  exact (lt_of_lt_of_eq (sub e) (ht (hTheta13.trans_lt e.1)).symm).not_ge (anti e.1.le)
 
 theorem scaled_integral_sub_le_integral_Ioi {E G : ℝ → ℝ} (hE : Continuous E) (hG : IntegrableOn G (Ioi 0)) (pos : ∀ t, 0 ≤ G t)
     {n ξ : ℝ} (hn : 0 < n) (hξ : 0 ≤ ξ) (h : ∀ t, n * E t - 2 ≤ G (n * t)) :
@@ -93,8 +93,8 @@ theorem le_of_mul_sub_const_le_mul {a b C : ℝ} (h : ∀ ξ, 0 < ξ → ξ * a 
   linarith [h ξ hξ]
 
 theorem interval_integral_eq_of_cutoffs {f g e : ℝ → ℝ} {m : ℝ} (hf : Antitone f) (hg : Antitone g)
-    (hIntNu : ∀ δ, Integrable fun t => (if t ≤ δ then m else f t) - e t)
-    (hgIntegrable : ∀ δ, Integrable fun t => (if t ≤ δ then m else g t) - e t)
+    (hIntegrableF : ∀ δ, Integrable fun t => (if t ≤ δ then m else f t) - e t)
+    (hIntegrableG2 : ∀ δ, Integrable fun t => (if t ≤ δ then m else g t) - e t)
     (h : ∀ δ, ∫ t, ((if t ≤ δ then m else f t) - e t) = ∫ t, ((if t ≤ δ then m else g t) - e t)) {a b : ℝ}
     (hab : a ≤ b) : ∫ t in a..b, f t = ∫ t in a..b, g t := by
   have diff : ∀ δ t, ((if t ≤ δ then m else f t) - e t) - ((if t ≤ δ then m else g t) - e t) =
@@ -103,9 +103,9 @@ theorem interval_integral_eq_of_cutoffs {f g e : ℝ → ℝ} {m : ℝ} (hf : An
     · simp [ht]
     · simp [ht, ht.not_ge]
   have int : IntegrableOn (fun t => f t - g t) (Ioi a) :=
-    (integrable_indicator_iff measurableSet_Ioi).1 (((hIntNu a).sub (hgIntegrable a)).congr (.of_forall (diff a)))
+    (integrable_indicator_iff measurableSet_Ioi).1 (((hIntegrableF a).sub (hIntegrableG2 a)).congr (.of_forall (diff a)))
   have zero : ∀ δ, ∫ t in Ioi δ, (f t - g t) = 0 := fun δ => by
-    rw [← integral_indicator measurableSet_Ioi, ← sub_eq_zero.2 (h δ), ← integral_sub (hIntNu δ) (hgIntegrable δ)]
+    rw [← integral_indicator measurableSet_Ioi, ← sub_eq_zero.2 (h δ), ← integral_sub (hIntegrableF δ) (hIntegrableG2 δ)]
     simp only [diff]
   rw [← sub_eq_zero, ← intervalIntegral.integral_sub hf.intervalIntegrable hg.intervalIntegrable,
     ← intervalIntegral.integral_Ioi_sub_Ioi int hab, zero, zero, sub_self]

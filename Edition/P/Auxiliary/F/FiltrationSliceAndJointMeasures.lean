@@ -26,9 +26,9 @@ theorem exists_lt_val_step_lt_add2 (x : Filtration2 L) (a : ℝ) {ε : ℝ} (hε
   have : Nonempty (Iio a) := nonempty_Iio_subtype
   have dir : Directed (· ≥ ·) fun b : Iio a => x.step b :=
     Antitone.directed_ge fun b c h => x.anti (Subtype.coe_le_coe.2 h)
-  have hGlb := isGLB_val_iInf dir
-  rw [iInf_subtype'', ← x.left] at hGlb
-  obtain ⟨_, ⟨b, rfl⟩, -, hb⟩ := hGlb.exists_between (lt_add_of_pos_right _ hε)
+  have hDirInf := isGLB_val_iInf dir
+  rw [iInf_subtype'', ← x.left] at hDirInf
+  obtain ⟨_, ⟨b, rfl⟩, -, hb⟩ := hDirInf.exists_between (lt_add_of_pos_right _ hε)
   exact ⟨b, b.2, hb⟩
 
 theorem continuousWithinAt_val_inf_step_left (S : L) (x : Filtration2 L) (a : ℝ) :

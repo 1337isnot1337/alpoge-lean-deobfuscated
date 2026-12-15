@@ -40,6 +40,6 @@ def coefficientDistance (S : PrimeFrameData d n) (a b : σ × Fin n → ℝ≥0)
 
 def weightedErrorBound (S : PrimeFrameData d n) (z : σ → ℝ) (a : σ × Fin n → ℝ≥0) : ℝ :=
   ∑ x, (a x : ℝ) * ((1 + S.inverseSqrtLogError) * ((x.2 : ℕ) + 1) * S.κ * z x.1 + S.degreeBudget) +
-    Fintype.card (σ × Fin n) * (2 * S.scaleParameter2 * (S.absSum : ℝ) ^ 2)
+    Fintype.card (σ × Fin n) * (2 * S.degreeEstimateConstant * (S.quarterRootScale : ℝ) ^ 2)
 
 end ArithBounds.TowerApproximation2

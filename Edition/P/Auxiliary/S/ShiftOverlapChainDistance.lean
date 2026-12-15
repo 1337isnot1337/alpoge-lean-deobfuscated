@@ -30,7 +30,7 @@ theorem shiftOverlap_add_le (r r' : ℝ) : shiftOverlap F H (r + r') ≤ shiftOv
 theorem shiftOverlap_neg (r : ℝ) : shiftOverlap F G (-r) = shiftOverlap G F r + (F.volume3 - G.volume3) + r * rank L := by
   have h := val_sub_eq_rel_sub F.pt (ShiftValuedLattice.shift (-r) G.pt)
   have back : ShiftValuedLattice.shift r (ShiftValuedLattice.shift (-r) G.pt) = G.pt := by rw [shift_comm, shift_neg_shift2]
-  rw [valShift, ← rel_shift_shift r (ShiftValuedLattice.shift (-r) G.pt), back] at h
+  rw [volumeShift, ← rel_shift_shift r (ShiftValuedLattice.shift (-r) G.pt), back] at h
   simp only [shiftOverlap, volume3]
   linarith
 
@@ -59,7 +59,7 @@ theorem val_shift_inf_submodular {β β' γ γ' : ℝ} (hβ : β ≤ β') (hγ :
 
 theorem val_shift_inf_eq (β γ : ℝ) : val (ShiftValuedLattice.shift β F.pt ⊓ ShiftValuedLattice.shift γ G.pt) =
     F.volume3 + β * rank L - shiftOverlap F G (γ - β) := by
-  rw [shiftOverlap, ← rel_shift_shift β, ← shift_add, add_sub_cancel, rel, valShift, volume3, sub_sub_cancel]
+  rw [shiftOverlap, ← rel_shift_shift β, ← shift_add, add_sub_cancel, rel, volumeShift, volume3, sub_sub_cancel]
 
 theorem convexOn_growth : ConvexOn ℝ univ (shiftOverlap F G) := by
   refine convexOn_univ_of_midpoint_convex (continuous_shiftOverlap F G) fun r h pos => ?_
@@ -73,7 +73,7 @@ theorem integrableOn_comp_mul {φ : ℝ → ℝ} (h : IntegrableOn φ (Ioi 0)) {
 
 theorem integrableOn_shiftOverlap : IntegrableOn (shiftOverlap F G) (Ioi 0) := by
   have hHalfPos : (0:ℝ) < 1 / 2 := one_half_pos
-  refine ((integrableOn_comp_mul F.hClosed hHalfPos).add (integrableOn_comp_mul G.hTrunc hHalfPos)).mono_nonneg
+  refine ((integrableOn_comp_mul F.integrableShift hHalfPos).add (integrableOn_comp_mul G.integrablePt hHalfPos)).mono_nonneg
     (continuous_shiftOverlap F G).aestronglyMeasurable (.of_forall (shiftOverlap_nonneg2 F G)) (.of_forall fun r => ?_)
   have := shiftOverlap_add_le F o G (1 / 2 * r) (1 / 2 * r)
   rwa [← add_mul, add_halves, one_mul] at this

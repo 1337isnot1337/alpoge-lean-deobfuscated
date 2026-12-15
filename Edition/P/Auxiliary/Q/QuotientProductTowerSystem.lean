@@ -149,7 +149,7 @@ theorem isSubmoduleSystem (hP : Antitone P) : IsSubmoduleSystem R (QuotientFamil
   map_mem t := by
     rintro _ ⟨A, hA, rfl⟩
     exact ⟨_, fun _ _ h => map_mono2 t (hA h), towerImage_map P t A⟩
-  comap_mem t _ hT := by
+  closedUnderReindexing t _ hT := by
     obtain ⟨B, hB, rfl⟩ := exists_tower_of_mem hP hT
     exact ⟨_, (hB.comap2 t).anti, towerImage_comap t hB⟩
 

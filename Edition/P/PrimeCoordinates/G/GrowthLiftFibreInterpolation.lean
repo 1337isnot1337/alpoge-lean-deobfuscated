@@ -20,7 +20,7 @@ variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {j : ℕ} {D : Wei
 
 namespace GrowthActionCompatibility
 variable [W.IsDense] {O : GrowthActionCompatibility D η l G} (h : Orthogonal2 p η l) (hG : Good D η l j G)
-variable {ϱ rhoPrime : ℝ≥0} {γ γ' : ℝ → ℝ≥0} {q q' : LevelFunction W (j + 1)}
+variable {ϱ secondWeight : ℝ≥0} {γ γ' : ℝ → ℝ≥0} {q q' : LevelFunction W (j + 1)}
 include h hG
 theorem Lift.matchesGrowth_and_image_eq (hq : O.Lift ϱ γ q) (g : LinearGroup p j) (s) :
     EventuallyMatchesGrowth G g (Finsupp.single 0 (ϱ : ℝ) + Finsupp.single 1 (ϱ : ℝ))

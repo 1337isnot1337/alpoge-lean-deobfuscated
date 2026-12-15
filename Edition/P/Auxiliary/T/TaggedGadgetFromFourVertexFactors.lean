@@ -40,14 +40,14 @@ lemma tagged_vertex_factor_bound [Nonempty ι] (hs : w ≤ s) (c : Fin (x + 1)) 
     BoundedRepresentation D i ((x + 4) * s) fun u => taggedVertexFactor S c b (θ u) (y u) (f₁ u) (t₁ u) (t u) := by
   cases b
   swap
-  · exact (S.auxiliaryComp c 2 (fun _ => hθ _) hy hf ht₁).mono (by nlinarith) fun _ => rfl
+  · exact (S.coordinate_rule c 2 (fun _ => hθ _) hy hf ht₁).mono (by nlinarith) fun _ => rfl
   let κ := (ι ⊕ BlockCoordinate c w) ⊕ BlockCoordinate (x + 1 - c) w
   let r : ι → κ := fun j => .inl (.inl j)
   have v0 : ∀ q : BlockCoordinate c w, DependsOnOneCoord fun u : κ → F => u (.inl (.inr q)) := fun _ => .coord3 _
   have v1 : ∀ q : BlockCoordinate (x + 1 - c) w, DependsOnOneCoord fun u : κ → F => u (.inr q) := fun _ => .coord3 _
-  refine (((S.auxiliaryComp c 0 (fun k => (hθ ((), k)).reindex2 r) (fun k => (hy k).reindex2 r) v0 v1).mul
-    (S.auxiliaryComp c 1 (fun k => (hθ ((), k)).reindex2 r) (fun k => (ht (false, k)).reindex2 r) v0 fun k => (ht₁ k).reindex2 r)).mul
-    (S.auxiliaryComp c 3 (fun k => (hθ ((), k)).reindex2 r) (fun k => (ht (true, k)).reindex2 r) (fun k => (hf k).reindex2 r)
+  refine (((S.coordinate_rule c 0 (fun k => (hθ ((), k)).reindex2 r) (fun k => (hy k).reindex2 r) v0 v1).mul
+    (S.coordinate_rule c 1 (fun k => (hθ ((), k)).reindex2 r) (fun k => (ht (false, k)).reindex2 r) v0 fun k => (ht₁ k).reindex2 r)).mul
+    (S.coordinate_rule c 3 (fun k => (hθ ((), k)).reindex2 r) (fun k => (ht (true, k)).reindex2 r) (fun k => (hf k).reindex2 r)
       v1)).sum2.sum2.mono ?_ fun _ => rfl
   have : (c + (x + 1 - c)) * w ≤ (x + 1) * s := Nat.mul_le_mul (by omega) hs
   simp only [Fintype.card_prod, Fintype.card_fin]

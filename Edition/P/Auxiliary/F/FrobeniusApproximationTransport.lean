@@ -38,7 +38,7 @@ theorem hom_frobeniusLocalPairing (𝔟 : SaturatedFamily M) (f : ℕ) (s : OneP
   rw [SaturatedFamily.normalizedEvalAt, ← FiniteRankModel.isoTransfer_smul, SaturatedFamily.local_pairing_hom (by simp [det_chartMatrix]), SaturatedFamily.normalizedEvalAt]
 end Hom
 
-section ParameterBounds
+section GeneralLinear
 variable [DecidableEq K]
 
 theorem onePoint_map_smul (ψ : K →+* K) (γ : GL (Fin 2) K) (s : OnePoint K) :
@@ -95,7 +95,7 @@ theorem localPairing_changeCoordinates (γ : GL (Fin 2) K) (𝔟 : SaturatedFami
 theorem frobeniusPairing_changeCoordinates (γ : GL (Fin 2) K) (𝔟 : SaturatedFamily M) (f : ℕ) (s : OnePoint K) (z : M.F) :
     (𝔟.changeCoordinates (frobeniusRootMatrix Λ f γ)).normalizedEvalAt Λ f s z = 𝔟.normalizedEvalAt Λ f (γ • s) z := by
   rw [SaturatedFamily.normalizedEvalAt, SaturatedFamily.normalizedEvalAt, localPairing_changeCoordinates, frobeniusRoot_smul]
-end ParameterBounds
+end GeneralLinear
 
 theorem pull_at (𝔟 : SaturatedFamily M) (f : ℕ) (s : OnePoint K) : (𝔟.pull Λ).at Λ f s = 𝔟.at Λ f (Λ.up 1 s) := by
   rw [SaturatedFamily.at, SaturatedFamily.at, SaturatedFamily.generic_fiber_pull _ _ _ (pointToModel_ne_zero _), ← FrobeniusData.pointToModel_up_one, FrobeniusData.down_up_comm]

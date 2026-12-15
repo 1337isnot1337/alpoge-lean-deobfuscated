@@ -92,14 +92,14 @@ theorem inFixedPolar_of_adapted {x : PartitionPath CoordSlot} (h : x.IsAdapted2)
     induction N with
     | zero => exact ⟨.topPath, PartitionPath.supported_zero, W.embed_base_eq_zero.symm⟩
     | succ N ih =>
-      obtain ⟨y, hy, hScale8⟩ := ih
+      obtain ⟨y, hy, evalValues⟩ := ih
       refine ⟨y.add (x.move (g N).1), ?_, ?_⟩
       · rw [Finset.range_add_one, Finset.biUnion_insert, Finset.union_comm]
         exact hy.add (on N) (disjoint_biUnion_range hIndexJ N)
-      · rw [boxSum, hScale8, e, W.add _ _ _ _ hy (on N) (disjoint_biUnion_range hIndexJ N)]
+      · rw [boxSum, evalValues, e, W.add _ _ _ _ hy (on N) (disjoint_biUnion_range hIndexJ N)]
   refine in_fixed_polar_of_orthogonal_orbit g fun N => ?_
-  obtain ⟨y, hy, hScale8⟩ := sum N
-  rw [hScale8, e, W.inner_embed_of_disjoint hy (on N) (disjoint_biUnion_range hIndexJ N)]
+  obtain ⟨y, hy, evalValues⟩ := sum N
+  rw [evalValues, e, W.inner_embed_of_disjoint hy (on N) (disjoint_biUnion_range hIndexJ N)]
 
 theorem gram_eq_zero_of_disjointGenerated {I : Finset CoordSlot} {x : PartitionPath CoordSlot} (h : x.Adapted2 I) {y : W.M.F} (hy : StepsDisjointGenerated W I y) :
     pairing2 (W.F x) y = 0 := by

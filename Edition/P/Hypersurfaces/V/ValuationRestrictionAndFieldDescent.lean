@@ -12,7 +12,7 @@ open MvPolynomial
 
 namespace SmoothHypersurfaces2.CoefficientDerivativeDescent
 
-theorem val_one2 {L : Type} [Field L] (O : ValuationSubring L) (x : L) :
+theorem valuation_eq_one_iff2 {L : Type} [Field L] (O : ValuationSubring L) (x : L) :
     O.valuation x = 1 ↔ x ≠ 0 ∧ x ∈ O ∧ x⁻¹ ∈ O := by
   constructor
   · intro h
@@ -25,12 +25,12 @@ theorem val_one2 {L : Type} [Field L] (O : ValuationSubring L) (x : L) :
 
 theorem valuation_natCast_eq_one2 {k L : Type} [Field k] [CharZero k] [Field L] [Algebra k L] (O : ValuationSubring L)
     (hO : ∀ a : k, algebraMap k L a ∈ O) {d : ℕ} (hd : d ≠ 0) : O.valuation (d : L) = 1 := by
-  rw [val_one2, ← map_natCast (algebraMap k L), ← map_inv₀]
+  rw [valuation_eq_one_iff2, ← map_natCast (algebraMap k L), ← map_inv₀]
   exact ⟨(map_ne_zero _).2 (Nat.cast_ne_zero.2 hd), hO _, hO _⟩
 
 theorem comap_valuation_eq_one2 {E L : Type} [Field E] [Field L] (O : ValuationSubring L) (f : E →+* L) (x : E)
     (h : O.valuation (f x) = 1) : (O.comap f).valuation x = 1 := by
-  rw [val_one2] at h ⊢
+  rw [valuation_eq_one_iff2] at h ⊢
   rw [ValuationSubring.mem_comap, ValuationSubring.mem_comap, map_inv₀]
   exact ⟨(map_ne_zero f).1 h.1, h.2⟩
 
@@ -41,7 +41,7 @@ theorem valuation_map_le_pow_of_comap {E L : Type} [Field E] [Field L] (O : Valu
   refine ⟨⟨f a, a.2⟩, ?_⟩
   rw [← ha, map_mul, map_pow]
 
-theorem exists_basis_eq_derivations {k E ι : Type} [Field k] [Field E] [Algebra k E] {τ : ι → E} (hActive : AlgebraicIndependent k τ)
+theorem isTranscendenceBasis_of_isAlgebraic_adjoin {k E ι : Type} [Field k] [Field E] [Algebra k E] {τ : ι → E} (hActive : AlgebraicIndependent k τ)
     (h : ∀ y : E, IsAlgebraic (IntermediateField.adjoin k (Set.range τ)) y) : IsTranscendenceBasis k τ :=
   hActive.isTranscendenceBasis_iff_isAlgebraic.2 ⟨fun y => IntermediateField.isAlgebraic_adjoin_iff.1 (h y)⟩
 

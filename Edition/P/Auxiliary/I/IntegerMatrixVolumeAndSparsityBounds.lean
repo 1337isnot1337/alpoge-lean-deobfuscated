@@ -101,13 +101,13 @@ theorem volume_le_image_dim_log_add_cost (hS : A.Generated S) {t : Matrix κ ι 
     ext (k | i) <;> simp
   have hmul := volume_mul_add_volume_kernel d hS (projLeft κ ι) g
   rw [proj, volume_eval_scale d hKernelLe, volume_scaled_inclusion d (generated_inf_ker t hS) hq', Int.cast_natCast, Nat.abs_cast] at hmul
-  have hCompat := volume_le_of_scalar_left_inverse d hS hq' left norm
-  have hEstimate := volume_block_map_le_card_log_two d (generated_map (intMatrixCast ℚ g) hS)
+  have hExtensionRelation := volume_le_of_scalar_left_inverse d hS hq' left norm
+  have hCut3 := volume_block_map_le_card_log_two d (generated_map (intMatrixCast ℚ g) hS)
   have hrows := rowLogCost_le_sizeLogCost (g := g) fun _ => ⟨Finset.univ, Finset.card_univ.le, fun i _ => Finset.mem_univ i⟩
   have h₁ := mul_log_le_size_log_cost (m := Fintype.card (κ ⊕ ι)) (x := 1 + Fintype.card ι) (by positivity)
     (by simp [Fintype.card_sum])
   have h₂ := mul_log_two_le_size_log_cost (Fintype.card (κ ⊕ ι))
-  rw [FiniteRankModel.dim_eq_map_add_ker (intMatrixCast ℚ t) S, add_mul] at hCompat
+  rw [FiniteRankModel.dim_eq_map_add_ker (intMatrixCast ℚ t) S, add_mul] at hExtensionRelation
   rw [add_comm (Fintype.card ι), ← Fintype.card_sum]
   linarith
 
@@ -144,17 +144,17 @@ theorem sup_left [DecidableEq ι] (hS : A.Generated S) (hS' : A.Generated S') :
       rintro (i | i) <;> simp +contextual [one_apply, eq_comm]
   have hProjectionEstimate := tau_mul_add_tau_kernel d hX (projLeft ι ι) g
   rw [proj, tau_zero_of_left_inverse split, tau_zero_of_left_inverse split] at hProjectionEstimate
-  have hCompat := volume_le_of_scalar_left_inverse d hX one_ne_zero (split.trans (one_smul _ _).symm) norm
-  rw [volume_eq_add_of_split d split, d.blockSum _ _ hS hS', Nat.cast_one, Real.log_one] at hCompat
-  have hEstimate := d.cut _ (generated_map (intMatrixCast ℚ g) hX)
-  rw [hBlockSupEq, hBlockFlatEqInf, Fintype.card_sum] at hEstimate
+  have hExtensionRelation := volume_le_of_scalar_left_inverse d hX one_ne_zero (split.trans (one_smul _ _).symm) norm
+  rw [volume_eq_add_of_split d split, d.blockSum _ _ hS hS', Nat.cast_one, Real.log_one] at hExtensionRelation
+  have hCut3 := d.cut _ (generated_map (intMatrixCast ℚ g) hX)
+  rw [hBlockSupEq, hBlockFlatEqInf, Fintype.card_sum] at hCut3
   have hLogThreeLeTwiceLogTwo : Real.log (1 + (2 : ℕ)) ≤ 2 * Real.log 2 := by
     rw [← Real.log_rpow two_pos]
     exact Real.log_le_log (by norm_num) (by norm_num)
   have hLogTwoUpper := Real.log_two_lt_d9
   have card : (0 : ℝ) ≤ Fintype.card ι := Nat.cast_nonneg _
   rw [Nat.cast_one, one_add_one_eq_two] at hrows
-  push_cast at hEstimate
+  push_cast at hCut3
   nlinarith
 
 end MatrixAndDegreeTheory

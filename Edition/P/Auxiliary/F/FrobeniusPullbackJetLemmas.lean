@@ -42,7 +42,7 @@ theorem gradedJetSpace_map (hg : g.det ≠ 0) (𝔟 : SaturatedFamily M) (c : Ce
   have int : IsIntegerStep c'.z c.R :=
     ⟨c'.int.1, by rw [step, c.int.2.1, φ.app_top], by rw [step, c.int.2.2, φ.app_bot]⟩
   rw [← gradedJetSpace_congr hg _ (c := c') (c' := ⟨c'.z, c'.z', c.R, c'.of_equiv2, int⟩) rfl rfl, SaturatedFamily.gradedJetSpace, SaturatedFamily.gradedJetSpace, app_iSup]
-  simp only [SaturatedFamily.leadingCoefficientSpace, step, hStepMap, φ.app_inf, φ.app_sup, φ.mapCompat, app_productSub, 𝔟.jets_hom φ hφ]
+  simp only [SaturatedFamily.leadingCoefficientSpace, step, hStepMap, φ.app_inf, φ.app_sup, φ.mapComm, app_productSub, 𝔟.jets_hom φ hφ]
 end Hom
 
 private theorem intStep_smul_le {z : M.F} {R : ℕ} (hz : IsIntegerStep z R) {q : ℕ} (hq : 0 < q) {k a : ℤ}

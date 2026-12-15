@@ -62,21 +62,21 @@ theorem gram_smul_self_box_add (x y : M.F) (c : ℝ≥0) : pairing2 x (c • x �
 
 theorem norm_sq_add_asymptoticDist_sq_le {Ξ : M.F} {x y : ℕ → M.F} {x₀ y₀ : M.F} (hx : Tendsto (transferMap x) atTop (𝓝 x₀))
     (hy : Tendsto (transferMap y) atTop (𝓝 y₀))
-    (h : ∀ N, ∃ auxSet psi2, Filtration2.IsOpposite auxSet psi2 ∧ (∀ i ≤ N, Filtration2.CancelsOnSteps auxSet psi2 (y i) ∧ ControlledApprox auxSet (x i) (y i)) ∧
-      asymptoticDist Ξ x₀ y₀ ≤ asymptoticDist auxSet x₀ y₀) : norm2 x₀ ^ 2 + asymptoticDist Ξ x₀ y₀ ^ 2 ≤ norm2 y₀ ^ 2 := by
+    (h : ∀ N, ∃ filtration5 oppositeFiltration, Filtration2.IsOpposite filtration5 oppositeFiltration ∧ (∀ i ≤ N, Filtration2.CancelsOnSteps filtration5 oppositeFiltration (y i) ∧ ControlledApprox filtration5 (x i) (y i)) ∧
+      asymptoticDist Ξ x₀ y₀ ≤ asymptoticDist filtration5 x₀ y₀) : norm2 x₀ ^ 2 + asymptoticDist Ξ x₀ y₀ ^ 2 ≤ norm2 y₀ ^ 2 := by
   have hNormContinuous : Continuous (norm2 : M.F → ℝ) := by unfold norm2; fun_prop
   have step : ∀ N, norm2 (transferMap x N) ^ 2 + (max (asymptoticDist Ξ x₀ y₀ - dist x₀ (transferMap x N) - dist (transferMap y N) y₀) 0) ^ 2 ≤
       norm2 (transferMap y N) ^ 2 := fun N => by
-    obtain ⟨auxSet, psi2, hThird, hControlled, le⟩ := h N
+    obtain ⟨filtration5, oppositeFiltration, hThird, hControlled, le⟩ := h N
     have d3 := norm_sq_add_asymptotic_dist_sq_le hThird (x := fun i => x (min i N)) (y := fun i => y (min i N))
       (fun i => (hControlled _ (min_le_right i N)).1) (fun i => (hControlled _ (min_le_right i N)).2) N
     have cut : ∀ z : ℕ → M.F, transferMap (fun i => z (min i N)) N = transferMap z N := fun z =>
       uniformBarycenter_congr fun i hi => by rw [min_eq_left hi]
     rw [cut, cut] at d3
-    have t₁ := asymptotic_dist_triangle auxSet x₀ (transferMap x N) y₀
-    have t₂ := asymptotic_dist_triangle auxSet (transferMap x N) (transferMap y N) y₀
-    have l₁ := asymptotic_dist_le_dist auxSet x₀ (transferMap x N)
-    have l₂ := asymptotic_dist_le_dist auxSet (transferMap y N) y₀
+    have t₁ := asymptotic_dist_triangle filtration5 x₀ (transferMap x N) y₀
+    have t₂ := asymptotic_dist_triangle filtration5 (transferMap x N) (transferMap y N) y₀
+    have l₁ := asymptotic_dist_le_dist filtration5 x₀ (transferMap x N)
+    have l₂ := asymptotic_dist_le_dist filtration5 (transferMap y N) y₀
     refine le_trans (add_le_add le_rfl (pow_le_pow_left₀ (le_max_right _ _) (max_le ?_ ?_) 2)) d3
     · linarith
     · exact asymptotic_dist_nonneg _ _ _
@@ -115,17 +115,17 @@ theorem gram_box_add_left_eq_of_indep {Z : SampleDomain → Γ} {Z' : SampleDoma
     (hy : Invariant2 Z' y) (hu : Invariant2 Z' u) : pairing2 (x ⊞₂ y) u = pairing2 y u := by
   simpa using (indep_product_formulas h hN (x' := 0) (fun p _ => (inner_zero_left2 p).le) (by simpa using hN) hx
     (stabilizer_fixed_closed_subcone Z).1.zero hy hu).2.1
-theorem controlled_dist_add_independent {Z : SampleDomain → Γ} {Z' : SampleDomain → Δ} (h : Indep Z' Z) {Ξ stepLevel x y : W.M.F} (hN : InFixedPolar stepLevel) (hXiAux : Invariant2 Z' stepLevel)
-    (hXiSpec : Invariant2 Z Ξ) (hx : Invariant2 Z x) (hy : Invariant2 Z y) : asymptoticDist (Ξ ⊞₂ stepLevel) x y = asymptoticDist Ξ x y := by
+theorem controlled_dist_add_independent {Z : SampleDomain → Γ} {Z' : SampleDomain → Δ} (h : Indep Z' Z) {Ξ targetFiltration x y : W.M.F} (hN : InFixedPolar targetFiltration) (hFixed30 : Invariant2 Z' targetFiltration)
+    (hFiltrationRelation : Invariant2 Z Ξ) (hx : Invariant2 Z x) (hy : Invariant2 Z y) : asymptoticDist (Ξ ⊞₂ targetFiltration) x y = asymptoticDist Ξ x y := by
   refine iInf_congr fun t => ?_
   have cone := (stabilizer_fixed_closed_subcone (X := W.M.F) Z).1
   have hN' := hN.smul t
-  have fix' := (stabilizer_fixed_closed_subcone (X := W.M.F) Z').1.smul t _ hXiAux
-  have assoc : ∀ z, Invariant2 Z z → z ⊞₂ t • (Ξ ⊞₂ stepLevel) = t • stepLevel ⊞₂ (z ⊞₂ t • Ξ) := fun z hz => by
-    rw [smul_box, box_comm z (t • Ξ), (dist_box_and_assoc_of_indep h hN' fix' (cone.smul t _ hXiSpec) hz).2, box_comm z,
+  have fix' := (stabilizer_fixed_closed_subcone (X := W.M.F) Z').1.smul t _ hFixed30
+  have assoc : ∀ z, Invariant2 Z z → z ⊞₂ t • (Ξ ⊞₂ targetFiltration) = t • targetFiltration ⊞₂ (z ⊞₂ t • Ξ) := fun z hz => by
+    rw [smul_box, box_comm z (t • Ξ), (dist_box_and_assoc_of_indep h hN' fix' (cone.smul t _ hFiltrationRelation) hz).2, box_comm z,
       box_comm (t • Ξ)]
   rw [assoc x hx, assoc y hy]
-  exact (dist_box_and_assoc_of_indep h hN' fix' (cone.box _ hx _ (cone.smul t _ hXiSpec)) (cone.box _ hy _ (cone.smul t _ hXiSpec))).1
+  exact (dist_box_and_assoc_of_indep h hN' fix' (cone.box _ hx _ (cone.smul t _ hFiltrationRelation)) (cone.box _ hy _ (cone.smul t _ hFiltrationRelation))).1
 end Model
 
 end AuxiliaryTheory.PrimeCoordinates.WeightedDigitApproximation

@@ -67,7 +67,7 @@ private lemma nonempty_transfer_layout {CodeBit : Type} [Fintype CodeBit] {x k �
     emb _ _ (by simp; omega), fun _ _ => rfl⟩
 
 private lemma transfer_layout_cost_bounds {L : Type} [Fintype L] {x k τ a C w s : ℕ} (hL : card L ≤ x * w) (h2 : 2 * k ≤ τ) (a1 : 1 ≤ a)
-    (hC : C = 10 ^ 5 * (x + 1) * a) (hWidthBound : C + 99 * τ ≤ w) :
+    (hC : C = 10 ^ 5 * (x + 1) * a) (hWLowerBound : C + 99 * τ ≤ w) :
     card (TransferRowIndex x × ((Bool ⊕ Fin (τ + C)) ⊕ Fin w)) + 50 * a * (k + 1 + card (HeightTransfer2.BoxInputIndex (τ + 1 + 1) L) + 1) +
       1000 * (s + card (HeightTransfer2.BoxRow (Bool ⊕ Fin (2 * x + 1)) × HeightTransfer2.BoxColumn (Bool ⊕ Fin (2 * x + 1)) (τ + 1 + 1) w) +
         card (HeightTransfer2.BoxAuxIndex (Bool ⊕ Fin (2 * x + 1)) k w L) + 1) ≤ C * (s + w) ∧
@@ -109,11 +109,11 @@ theorem transfer (x q : ℕ) (hq : 0 < q) : ∃ C, ∀ (V : Val) (D i : ℕ) (p 
   obtain ⟨C, hC⟩ : ∃ C, C = 10 ^ 5 * (x + 1) * a := ⟨_, rfl⟩
   refine ⟨C, fun V D i p x' w s hx ⟨A, A1, A2, hACondition, hAConstraint, hASpec⟩ J CodeBit _ _ N k τ h1 h2 h3 h4 h5 => ?_⟩
   have C1 : 10 ^ 5 * (x + 1) ≤ C := hC ▸ Nat.le_mul_of_pos_right _ a1
-  have hWidthBound : C + 99 * τ ≤ w := by nlinarith
+  have hWLowerBound : C + 99 * τ ≤ w := by nlinarith
   have hk := h1.trans h2
   have hn : card J < 2 ^ (k + 1) := by have := Nat.two_pow_pos k; omega
   have hL : card (BlockCoordinate x' w) ≤ x * w := by simpa using Nat.mul_le_mul_right w hx
-  obtain ⟨E⟩ := nonempty_transfer_layout (x := x) h3 h4 (by omega) hWidthBound
+  obtain ⟨E⟩ := nonempty_transfer_layout (x := x) h3 h4 (by omega) hWLowerBound
   obtain ⟨g₀, hg₀⟩ := hM ▸ exists_hitting_permutations (J := J) Q
   let g : ℕ → Equiv.Perm J := fun r => if h : r < M then g₀ ⟨r, h⟩ else 1
   have hg : ∀ A B : Finset J, card J < Q * #A → card J < Q * #B → ∃ r < M, ∃ a ∈ A, g r a ∈ B := fun A B hA hB =>
@@ -124,7 +124,7 @@ theorem transfer (x q : ℕ) (hq : 0 < q) : ∃ C, ∀ (V : Val) (D i : ℕ) (p 
       simp only [Fintype.card_prod, Fintype.card_fin, Nat.cast_mul]; ring))⟩
   have size : ∀ m, m ≤ C * (s + w) → card J * m ≤ C * N * (s + w) := fun m hm =>
     (Nat.mul_le_mul h1 hm).trans_eq (by ring)
-  obtain ⟨s1, s2⟩ := transfer_layout_cost_bounds (s := s) hL h4 a1 hC hWidthBound
+  obtain ⟨s1, s2⟩ := transfer_layout_cost_bounds (s := s) hL h4 a1 hC hWLowerBound
   refine ⟨E.paddedTensor g M A, of_size_le (HeightTransfer2.paddedTensor_size_bound E g M A1 hk hn) (size _ (ha ▸ s1)), fun z =>
     (HeightTransfer2.paddedTensor_bounds E g M A2 z).imp_right fun h => h.trans (pow_le_pow_right₀ one_le_two (size _ s2)), fun c hCoeff => ?_⟩
   obtain ⟨μ, hμ⟩ := HeightTransfer2.exists_opposite_key_pairing hCoeff

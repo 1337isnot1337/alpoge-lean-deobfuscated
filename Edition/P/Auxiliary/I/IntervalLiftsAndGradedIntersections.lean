@@ -36,7 +36,7 @@ theorem split_replicate {J : Type} [Fintype J] (A : J → M.Sub ι) :
 
 end DimensionPreservingMap
 
-section Approximation
+section SubInterval
 variable {b a : M.Sub Unit} {h : b ≤ a}
 def four_point_height_bound (X : (M.interval b a h).Sub ι) : M.Sub ι := dropUnit (StrictMeasuredSystem.lift X)
 
@@ -70,7 +70,7 @@ theorem dimension_eq_lift_sub_lower (X : (M.interval b a h).Sub ι) : size2 X = 
 
 theorem interval_lift_interval_map (S : M.Sub ι) : four_point_height_bound (intervalMap h ι S) = S ⊓ a.pow ι ⊔ b.pow ι :=
   (congrArg dropUnit (StrictMeasuredSystem.lift_project _)).trans (by rw [drop_unit_sup, drop_unit_inf, drop_unit_comap_insert_unit, drop_unit_power_eq_pow, drop_unit_power_eq_pow])
-end Approximation
+end SubInterval
 
 variable (C : M.DescendingFlag)
 theorem combined_span_mono (j : Fin C.n) : C.c j.succ ≤ C.c j.castSucc := C.anti j.castSucc_le_succ

@@ -119,10 +119,10 @@ theorem finset_box_sum_insert_of_flat {𝒦 : Set X} (h : FlatSubcone 𝒦) {σ 
   RenamingInvariance.foldr_box_eq_of_perm h ((Finset.toList_insert ha).map u) fun x hx => by
     obtain ⟨i, hi, rfl⟩ := List.mem_map.1 hx
     exact hu i (Finset.mem_toList.1 hi)
-theorem eq_zero_of_zsmul_eq_zero {targetSet outerSet innerSet : Set X} (h₀ : IsBoxCone targetSet) (c₀ : IsClosed targetSet) (h₁ : IsBoxCone outerSet) (c₁ : IsClosed outerSet)
-    (h₂ : IsBoxCone innerSet) (c₂ : IsClosed innerSet) (h : ∀ y ∈ innerSet, proj outerSet y ∈ targetSet) (u : X) :
-    norm2 (proj outerSet u) ^ 2 + norm2 (proj innerSet u) ^ 2 ≤ norm2 u ^ 2 + norm2 (proj targetSet u) ^ 2 := by
-  have four := dist_proj_sq_le (h₁.closed_convex_nonempty c₁) u (proj innerSet u)
+theorem eq_zero_of_zsmul_eq_zero {baseSet3 leftSet rightSet : Set X} (h₀ : IsBoxCone baseSet3) (c₀ : IsClosed baseSet3) (h₁ : IsBoxCone leftSet) (c₁ : IsClosed leftSet)
+    (h₂ : IsBoxCone rightSet) (c₂ : IsClosed rightSet) (h : ∀ y ∈ rightSet, proj leftSet y ∈ baseSet3) (u : X) :
+    norm2 (proj leftSet u) ^ 2 + norm2 (proj rightSet u) ^ 2 ≤ norm2 u ^ 2 + norm2 (proj baseSet3 u) ^ 2 := by
+  have four := dist_proj_sq_le (h₁.closed_convex_nonempty c₁) u (proj rightSet u)
   have controlled_approx_of_same_point := pow_le_pow_left₀ dist_nonneg (dist_proj_le (h₀.closed_convex_nonempty c₀) u (h _ (proj_mem (h₂.closed_convex_nonempty c₂) u))) 2
   rw [RenamingInvariance.dist_proj_sq_eq_norm_sq_sub (h₁.closed_convex_nonempty c₁) h₁.smul, RenamingInvariance.dist_proj_sq_eq_norm_sq_sub (h₂.closed_convex_nonempty c₂) h₂.smul] at four
   rw [RenamingInvariance.dist_proj_sq_eq_norm_sq_sub (h₀.closed_convex_nonempty c₀) h₀.smul] at controlled_approx_of_same_point
@@ -268,7 +268,7 @@ theorem is_closed_fixed_polar : IsClosed {x : X | InFixedPolar x} := by
     isClosed_le (continuous_inner2.comp (.prodMk_left p)) continuous_const
 
 structure DisjointSupportSwaps (I I₁ : Finset CoordSlot) (σ : ℕ → RenamingGroup) (J : ℕ → Finset CoordSlot) : Prop where
-  disjoint2 : Disjoint I I₁
+  disjointBase : Disjoint I I₁
   swapSupport : ∀ i, isInvolutiveSwap (σ i) I₁ (J i)
   remove_basic_tensor : ∀ i, Disjoint (J i) (I ∪ I₁)
   hDisjoint7 : Pairwise fun i i' => Disjoint (J i) (J i')
@@ -301,12 +301,12 @@ private theorem support_proj_union_eq_of_disjoint {I I₁ I₂ : Finset CoordSlo
 private theorem DisjointSupportSwaps.smul_equiv {I I₁ σ J} (h : DisjointSupportSwaps I I₁ σ J) {u : X} (hu : SupportedOn (I ∪ I₁) u) :
     RenamingInvariance.IsAdmissible4 (fun i => σ i • u) (supportProj I u) := fun N i => by
   have remove_basic_tensor := fun j => Finset.disjoint_union_right.1 (h.remove_basic_tensor j)
-  have off : ∀ j, Disjoint I (I₁ ∪ J j) := fun j => Finset.disjoint_union_right.2 ⟨h.disjoint2, (remove_basic_tensor j).1.symm⟩
-  have hSupported : ∀ j, SupportedOn (I ∪ J j) (σ j • u) := fun j => hu.swapSupport (h.swapSupport j) (off j)
+  have off : ∀ j, Disjoint I (I₁ ∪ J j) := fun j => Finset.disjoint_union_right.2 ⟨h.disjointBase, (remove_basic_tensor j).1.symm⟩
+  have hSmulSupported : ∀ j, SupportedOn (I ∪ J j) (σ j • u) := fun j => hu.swapSupport (h.swapSupport j) (off j)
   let jUnion := ((Finset.range (N + 1)).erase i).biUnion J
-  refine ⟨_, supported_on_closed_convex (I ∪ jUnion), (supported_on_closed_subcone _).1.smul, fun j hj hji => (hSupported j).mono
+  refine ⟨_, supported_on_closed_convex (I ∪ jUnion), (supported_on_closed_subcone _).1.smul, fun j hj hji => (hSmulSupported j).mono
     (Finset.union_subset_union le_rfl (Finset.subset_biUnion_of_mem J (by simp [hji, hj]))), ?_⟩
-  refine (support_proj_union_eq_of_disjoint (hSupported i) (Finset.disjoint_union_right.2 ⟨(remove_basic_tensor i).1, ?_⟩)).trans
+  refine (support_proj_union_eq_of_disjoint (hSmulSupported i) (Finset.disjoint_union_right.2 ⟨(remove_basic_tensor i).1, ?_⟩)).trans
     (support_proj_smul_of_disjoint (h.swapSupport i).renaming.1 (off i) u)
   exact (Finset.disjoint_biUnion_right _ _ _).2 fun j hj => h.hDisjoint7 (Finset.ne_of_mem_erase hj).symm
 private theorem dist_box_average_sq_le_of_disjoint {x : ℕ → X} {p : X} {r : ℝ} (h : RenamingInvariance.IsAdmissible4 x p) (hr : ∀ i, norm2 (x i) ≤ r) {N : ℕ}
@@ -315,7 +315,7 @@ private theorem dist_box_average_sq_le_of_disjoint {x : ℕ → X} {p : X} {r : 
   rw [box_average_succ_eq_inductive_mean, Nat.cast_succ]
   exact h.mean2 hr n
 theorem support_proj_eq_stabilizer_proj {I I₁ : Finset CoordSlot} (hd : Disjoint I I₁) {Z : SampleDomain → Γ} {Z₁ : SampleDomain → Δ}
-    (hDataZ : DependsOn Z (I : Set CoordSlot)) (hFirst2 : DependsOn Z₁ (I₁ : Set CoordSlot)) {u : X} (hu : Invariant2 (pair2 Z Z₁) u) :
+    (hDataZ : DependsOn Z (I : Set CoordSlot)) (hDependsRight : DependsOn Z₁ (I₁ : Set CoordSlot)) {u : X} (hu : Invariant2 (pair2 Z Z₁) u) :
     supportProj I u = stabilizerProj Z u := by
   refine (proj_eq_of_subset_of_proj_mem (isClosed_fixed Z) (supported_on_closed_convex I) (fun _ hy => Invariant2.supported_on_of_depends_on hy hDataZ) fun g hg => ?_).symm
   obtain ⟨J, hIndexJ⟩ := g.2
@@ -323,13 +323,13 @@ theorem support_proj_eq_stabilizer_proj {I I₁ : Finset CoordSlot} (hd : Disjoi
   simp only [Finset.disjoint_union_right] at remove_basic_tensor
   have off : Disjoint I (I₁ ∪ I₁') := Finset.disjoint_union_right.2 ⟨hd, remove_basic_tensor.2.1.symm⟩
   have hDependsOn : DependsOn (rename2 σ Z₁) (I₁' : Set CoordSlot) := by
-    simpa using hσ.depends_on_rename (Finset.disjoint_empty_left _) (Z := Z₁) (by simpa using hFirst2)
+    simpa using hσ.depends_on_rename (Finset.disjoint_empty_left _) (Z := Z₁) (by simpa using hDependsRight)
   have fixed : g • σ • u = σ • u := hu.smul σ g (by
     rw [RenamingInvariance.rename_pair σ Z, RenamingInvariance.rename_pair g (rename2 σ Z), Renaming.rename_eq_of_disjoint hσ.renaming.1 off.symm hDataZ, hg,
       Renaming.rename_eq_of_disjoint hIndexJ remove_basic_tensor.2.2.symm hDependsOn])
-  have hSupported : SupportedOn (I ∪ I₁') (σ • u) := (hu.supported_on_of_depends_on (RenamingInvariance.pair_dependsOn_support hDataZ hFirst2)).swapSupport hσ off
+  have hSmulSupported : SupportedOn (I ∪ I₁') (σ • u) := (hu.supported_on_of_depends_on (RenamingInvariance.pair_dependsOn_support hDataZ hDependsRight)).swapSupport hσ off
   have e : supportProj I u = supportProj (I ∪ J) (σ • u) := by
-    rw [support_proj_union_eq_of_disjoint hSupported (Finset.disjoint_union_right.2 remove_basic_tensor.2), support_proj_smul_of_disjoint hσ.renaming.1 off]
+    rw [support_proj_union_eq_of_disjoint hSmulSupported (Finset.disjoint_union_right.2 remove_basic_tensor.2), support_proj_smul_of_disjoint hσ.renaming.1 off]
   change g • supportProj I u = supportProj I u
   rw [e, smul_support_proj_of_renaming (hIndexJ.mono Finset.subset_union_right), fixed]
 theorem support_proj_empty_eq_fixed_proj {I₁ : Finset CoordSlot} {u : X} (hu : SupportedOn I₁ u) : supportProj ∅ u = fixedProj u :=

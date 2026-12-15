@@ -110,7 +110,7 @@ theorem exists_disjoint_support_of_generated {I : Finset CoordSlot} {S : W.M.Sub
   | sup _ _ ha hb =>
     exact (two ha hb).imp fun _ h => ⟨h.1, fun g J hg hd => by
       rw [SubmoduleModel.Hom.app_sup, (h.2 g J hg hd).1, (h.2 g J hg hd).2]⟩
-  | map t _ ha => exact ha.imp fun _ h => ⟨h.1, fun g J hg hd => by rw [SubmoduleModel.Hom.mapCompat, h.2 g J hg hd]⟩
+  | map t _ ha => exact ha.imp fun _ h => ⟨h.1, fun g J hg hd => by rw [SubmoduleModel.Hom.mapComm, h.2 g J hg hd]⟩
   | comap t _ ha => exact ha.imp fun _ h => ⟨h.1, fun g J hg hd => by rw [SubmoduleModel.Hom.comapComm, h.2 g J hg hd]⟩
 
 theorem degree_nonpos_of_disjoint_generated {I : Finset CoordSlot} {x : W.M.F} (hN : InFixedPolar x) (hx : SupportedOn I x) {S : W.M.Sub ι}

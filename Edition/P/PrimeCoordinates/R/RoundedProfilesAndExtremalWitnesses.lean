@@ -27,7 +27,7 @@ variable [IsAlgClosed K] (hM : M.mass2 = 1) {X : EquivariantFiltrationPair a} (B
 include hM
 private theorem is_extremal_on_weight_level_subset (γ : BoundedProfile) {A : Set ℝ} (hA : MeasurableSet A) {n : ℤ} (h : A ⊆ γ.weightLevelSet n) :
     (B.weight3 (γ.on hA)).IsExtremal := by
-  have hWeightAux := (B.mapIco A (BoundedProfile.id2.on hA) fun _ => rfl).smul_zpow_p hM n
+  have hWeightAux := (B.indicator_profile A (BoundedProfile.id2.on hA) fun _ => rfl).smul_zpow_p hM n
   refine hWeightAux.congr hM (eqv_symm (B.realize_smul_on_interval fun μ hμ => ?_))
   change A.indicator γ.1 μ = _ * A.indicator Real.toNNReal μ
   by_cases hμA : μ ∈ A
@@ -88,7 +88,7 @@ theorem star_eq_rounding_error_coordinate (γ : BoundedProfile) (s) :
       Le (B.weight3 δ) (c • B.weight3 δ') := fun h => (B.realize_le_of_le_on_interval (γ' := .smul _ _) h).congr (eqv_refl _) (smul _ _)
   have hW := B.add (γ.smul (p + 1)) (γ.roundingExcess.smul 2) (.add _ _) fun _ => rfl
   have hW' : IsCompatibleDecomposition (B.weight3 (γ.roundedProfile.smul 2)) (B.weight3 (γ.roundingDeficit.smul 2)) _ :=
-    B.realize_add_on_interval (gammaSum := (γ.smul (p + 1)).add (γ.roundingExcess.smul 2)) fun _ => γ.rounding_balance_identity
+    B.realize_add_on_interval (sumProfile := (γ.smul (p + 1)).add (γ.roundingExcess.smul 2)) fun _ => γ.rounding_balance_identity
   have hOrthogonal : pairing4 (B.weight3 (γ.roundingDeficit.smul 2)) (B.weight3 (γ.roundingExcess.smul 2)) = 0 := by
     rw [B.inner_eq_integral_mul]
     refine integral_eq_zero_of_ae (.of_forall fun μ => ?_)

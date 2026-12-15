@@ -60,12 +60,12 @@ theorem dist_le_iff_forall (x y : ApproximableFamily Λ M) (ε : ℝ) : ValuedLa
   simp only [ValuedLattice.dist_eq_val_sub_two_inf, val_apply2] at h ⊢
   exact le_of_tendsto' (((tendsto_val_inf_apply x y).const_mul 2).const_sub (val x + val y)) h
 theorem val_gen (f : ℕ) (𝔟 : SaturatedFamily M) (h : 𝔟.HasFiniteDegree) : val (gen Λ f 𝔟 h) = 𝔟.growthRate := FamilyApproximation.val_at_eq_growthRate 𝔟 f _
-theorem gen_inf (f : ℕ) {𝔟 other2 : SaturatedFamily M} (h : 𝔟.HasFiniteDegree) (h' : other2.HasFiniteDegree) :
-    gen Λ f (𝔟.inf2 other2) (h.inf2 h') = gen Λ f 𝔟 h ⊓ gen Λ f other2 h' :=
-  IsGLB.unique (FamilyApproximation.isGLB_of_tendsto_dist_inf (x := gen Λ f 𝔟 h) (y := gen Λ f other2 h') (FamilyApproximation.tendsto_dist_inf_at h h' f)) isGLB_pair
-theorem gen_sup (f : ℕ) {𝔟 other2 : SaturatedFamily M} (h : 𝔟.HasFiniteDegree) (h' : other2.HasFiniteDegree) :
-    gen Λ f (𝔟.join2 other2) (h.join2 h') = gen Λ f 𝔟 h ⊔ gen Λ f other2 h' :=
-  IsLUB.unique (FamilyApproximation.isLUB_of_tendsto_dist_sup (x := gen Λ f 𝔟 h) (y := gen Λ f other2 h') (FamilyApproximation.tendsto_dist_join_at h h' f)) isLUB_pair
+theorem gen_inf (f : ℕ) {𝔟 otherFamily2 : SaturatedFamily M} (h : 𝔟.HasFiniteDegree) (h' : otherFamily2.HasFiniteDegree) :
+    gen Λ f (𝔟.inf2 otherFamily2) (h.inf2 h') = gen Λ f 𝔟 h ⊓ gen Λ f otherFamily2 h' :=
+  IsGLB.unique (FamilyApproximation.isGLB_of_tendsto_dist_inf (x := gen Λ f 𝔟 h) (y := gen Λ f otherFamily2 h') (FamilyApproximation.tendsto_dist_inf_at h h' f)) isGLB_pair
+theorem gen_sup (f : ℕ) {𝔟 otherFamily2 : SaturatedFamily M} (h : 𝔟.HasFiniteDegree) (h' : otherFamily2.HasFiniteDegree) :
+    gen Λ f (𝔟.join2 otherFamily2) (h.join2 h') = gen Λ f 𝔟 h ⊔ gen Λ f otherFamily2 h' :=
+  IsLUB.unique (FamilyApproximation.isLUB_of_tendsto_dist_sup (x := gen Λ f 𝔟 h) (y := gen Λ f otherFamily2 h') (FamilyApproximation.tendsto_dist_join_at h h' f)) isLUB_pair
 set_option linter.unusedSectionVars false in
 theorem gen_succ_pull (f : ℕ) {𝔟 : SaturatedFamily M} (h : 𝔟.HasFiniteDegree) :
     gen Λ (f + 1) (𝔟.pull Λ) ((𝔟.pull_growth_and_degree Λ).2.1.2 h) = gen Λ f 𝔟 h := Subtype.ext (FamilyApproximation.pull_at_succ 𝔟 f)

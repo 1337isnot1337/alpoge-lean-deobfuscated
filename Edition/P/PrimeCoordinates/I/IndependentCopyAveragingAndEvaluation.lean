@@ -13,7 +13,7 @@ public import P.PrimeCoordinates.R.RenamingOrbitsAndStabilizerProjections
 open Filter Topology MeasureTheory
 open scoped NNReal ENNReal BigOperators
 noncomputable section
-namespace AuxiliaryTheory.PrimeCoordinates.IteratedContraction
+namespace AuxiliaryTheory.PrimeCoordinates.EventMeasure
 open MetricCone
 
 variable {K : Type} [Field K] [Infinite K]
@@ -98,10 +98,10 @@ theorem independent_average_dist_sq_le {weightedWittMinor : ℕ → SampleDomain
   rwa [proj_box_eq_of_indep hi (fun _ _ e => e) hN hx hz, stabilizer_proj_eq_of_fixed2 hz] at mean
 
 theorem le_ack_five_factorial_add [Fintype Γ] (L : EvaluationTransfer W.M W.mass) {ι : Type} [Fintype ι] [Nonempty ι] {ν : ι → K}
-    {ϑ π R A τ κ ε : ℝ} {x indexedWittVariables z : ι → W.M.F} {ξ : Filtration2 L.S} (hν : HasBoundedFibers ν π) (hπ : 0 ≤ π) (hComparisonStep : 0 ≤ ϑ) (hR : 0 ≤ R)
+    {ϑ π R A τ κ ε : ℝ} {x indexedWittVariables z : ι → W.M.F} {ξ : Filtration2 L.S} (hν : HasBoundedFibers ν π) (hπ : 0 ≤ π) (hTheta13 : 0 ≤ ϑ) (hR : 0 ≤ R)
     (hE : Uniform2 E) (hi : Indep E Z) (hx : ∀ i, InFixedPolar (x i) ∧ Invariant2 E (x i) ∧ dist (indexedWittVariables i) (x i) ≤ τ) (hz : ∀ i, Invariant2 Z (z i))
     (hA : ∀ i, norm2 (indexedWittVariables i ⊞₂ z i) ≤ A) (h : L.IsStrictMinimizer ν ϑ (fun i => indexedWittVariables i ⊞₂ z i) ξ) (hξ : IsBoundedBy ξ R) {N : ℕ}
-    (hN : 0 < N) (hKappa3 : 0 ≤ κ) (hκ : (A + τ) ^ 2 / N ≤ κ ^ 2) (hε₀ : 0 ≤ ε)
+    (hN : 0 < N) (hKappaNonneg3 : 0 ≤ κ) (hκ : (A + τ) ^ 2 / N ≤ κ ^ 2) (hε₀ : 0 ≤ ε)
     (hε : 4 * π * N ^ 2 * R * (L.totalDegree2 ξ).toReal ≤ ε ^ 2) : ∃ ζ, L.totalDegree2 ζ ≠ ∞ ∧
       L.penalizedEnergy ν ϑ z ζ ≤ L.penalizedEnergy ν ϑ (fun i => indexedWittVariables i ⊞₂ z i) ξ + A * (τ + κ + ε) + (τ + κ + ε) ^ 2 / 2 := by
   obtain ⟨weightedWittMinor, g, rfl, hGSpec⟩ := exists_shift_sequence_of_indep hE hi
@@ -113,11 +113,11 @@ theorem le_ack_five_factorial_add [Fintype Γ] (L : EvaluationTransfer W.M W.mas
     (dist_box_eq_of_compatible _ _ _ _).trans (by simpa [dist_comm] using (hx i).2.2)
   refine ⟨_, fin, ?_⟩
   have hAverageBound : importedHeightGapProof L ν z (boxAverage (fun l => Ψ l ξ) N) ≤ importedHeightGapProof L ν (fun i => indexedWittVariables i ⊞₂ z i) ξ + (τ + κ + ε) := by
-    refine (root_mean_square_le_with_error (add_nonneg hτ hKappa3) (fun _ => dist_nonneg) fun i => ?_).trans
+    refine (root_mean_square_le_with_error (add_nonneg hτ hKappaNonneg3) (fun _ => dist_nonneg) fun i => ?_).trans
       (add_le_add_right (add_le_add_right fib _) _)
     have long : norm2 (x i ⊞₂ z i) ≤ A + τ := by linarith [norm_le_dist_add_norm (x i ⊞₂ z i) (indexedWittVariables i ⊞₂ z i), hShiftDistLeTau i, hA i]
     have hAverageDistLeKappa : dist (boxAverage (fun l => g l • (x i ⊞₂ z i)) N) (z i) ≤ κ := by
-      refine (abs_le_of_sq_le_sq' ((independent_average_dist_sq_le hGSpec hi (hx i).1 (hx i).2.1 (hz i) hN).trans (le_trans ?_ hκ)) hKappa3).2
+      refine (abs_le_of_sq_le_sq' ((independent_average_dist_sq_le hGSpec hi (hx i).1 (hx i).2.1 (hz i) hN).trans (le_trans ?_ hκ)) hKappaNonneg3).2
       gcongr
       exact normOf_nonneg _
     have hReduction7 : dist (boxAverage (fun l => g l • (x i ⊞₂ z i)) N) (boxAverage (fun l => L.evalAt (ν i) (Ψ l ξ)) N) ≤
@@ -129,9 +129,9 @@ theorem le_ack_five_factorial_add [Fintype Γ] (L : EvaluationTransfer W.M W.mas
       (L.evalAt (ν i) (boxAverage (fun l => Ψ l ξ) N)), dist_comm (L.evalAt (ν i) (boxAverage (fun l => Ψ l ξ) N))
       (boxAverage (fun l => L.evalAt (ν i) (Ψ l ξ)) N)]
   have sq := pow_le_pow_left₀ (root_mean_square_nonneg _) hAverageBound 2
-  have cross := mul_le_mul_of_nonneg_right (minimizer_residual_and_height_le h hComparisonStep hA).1 (show 0 ≤ τ + κ + ε by positivity)
-  have hScaledMeasureLe := mul_le_mul_of_nonneg_left hMeasureLe hComparisonStep
+  have cross := mul_le_mul_of_nonneg_right (minimizer_residual_and_height_le h hTheta13 hA).1 (show 0 ≤ τ + κ + ε by positivity)
+  have hScaledMeasureLe := mul_le_mul_of_nonneg_left hMeasureLe hTheta13
   rw [objective_eq_sq_div_two_add_penalty, objective_eq_sq_div_two_add_penalty]
   linarith
 
-end AuxiliaryTheory.PrimeCoordinates.IteratedContraction
+end AuxiliaryTheory.PrimeCoordinates.EventMeasure

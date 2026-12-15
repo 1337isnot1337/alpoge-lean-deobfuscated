@@ -48,12 +48,12 @@ private theorem fiber_estimates_at_good_prime {A : ArithmeticModel} {σ : Type} 
     {Z : σ → IntRandomVariable} {α γ : σ} {y : A.M.F} {ρ k H : ℕ} {N : Fin k → ℤ} {π' : ℝ}
     (F : TranslationFamily Z α γ y ρ k N H π') {d : DegreeTheory A} {n : ℕ} (S : PrimeFrameData d n) (s : ℤ × ℤ)
     (a : σ × Fin n → ℝ≥0) (e p : ℝ) {P : Nat.Primes} (hP : P ∈ S.primeDivisors) (hn : 0 < n) (hαγ : α ≠ γ)
-    (hk : 0 < k) (hTwoK : 2 * k + 8 ≤ S.bound2)
+    (hk : 0 < k) (hSizeLower5 : 2 * k + 8 ≤ S.bound2)
     (hint : InterlacingTails (fun j => a (α, j)) (fun j => a (γ, j)))
-    (hRelationCases : ∀ (g : finiteRenamingGroup) E, NondegenerateModApprox ((P : ℕ) ^ n) (renameFamily g Z) E p →
+    (hReductionDist : ∀ (g : finiteRenamingGroup) E, NondegenerateModApprox ((P : ℕ) ^ n) (renameFamily g Z) E p →
       dist (A.restrictValue P (g • y)) (S.spanningFamily P E a) ≤ e)
     (hnd : ¬ ((P : ℕ) : ℤ) ∣ s.2) (hinj : Function.Injective fun v => (N v : ZMod P))
-    (hReductionBound : dist (A.restrictValue P (F.fiber2 s)) (perfectFieldFiltration (K := AlgebraicClosure (ZMod P)) P
+    (hDistLe17 : dist (A.restrictValue P (F.fiber2 s)) (perfectFieldFiltration (K := AlgebraicClosure (ZMod P)) P
       (fun v => residueProjectivePoint (N v : ZMod P)) (fun v => A.restrictValue P (F.nodeIntegralSupportData.z v))
         (residueProjectivePoint ((s.1 : ZMod P) / s.2))) ≤ √(4 * (k * ρ) * S.η))
     (E : σ → SampleDomain → ZMod ((P : ℕ) ^ n)) (hE : NondegenerateModApprox ((P : ℕ) ^ n) Z E (p - π')) :
@@ -67,33 +67,33 @@ private theorem fiber_estimates_at_good_prime {A : ArithmeticModel} {σ : Type} 
       dist ((k : ℝ≥0)⁻¹ • A.restrictValue P (F.fiber2 s)) (S.spanningFamily P updatedFamily2 a) ≤ δ / k + √(2 * μ / k) ∧
       norm2 (A.restrictValue P (F.fiber2 s)) ≤ k * r + δ := by
   refine coordinate_update_estimates (P : ℕ) (A.res P) n (S.spanningFamily P) S.κ S.κ₁ S.lam α γ a k _ e _ E N s.1 s.2
-    _ _ (S.hDependent P hP) (S.auxiliary_arithmetic_input P hP α γ a k hαγ hint hTwoK) hn hαγ hk hE.1 hinj hnd
-    (fun v => ?_) hReductionBound
+    _ _ (S.hDependent P hP) (S.auxiliary_arithmetic_input P hP α γ a k hαγ hint hSizeLower5) hn hαγ hk hE.1 hinj hnd
+    (fun v => ?_) hDistLe17
   have hApproxE := mod_approx_row_op _ Z E (p - π') α γ 1 (N v) hE hαγ
       (by rw [Int.cast_one]; exact isUnit_one)
-  have hBoundPi := mod_approx_of_coupled _ _ _ _ _ π' hApproxE (coupled_symm _ _ _ (F.hTranslation v))
+  have hBoundPi := mod_approx_of_coupled _ _ _ _ _ π' hApproxE (coupled_symm _ _ _ (F.translation_update v))
   rw [sub_add_cancel] at hBoundPi
-  simpa only [Int.cast_one, one_mul, F.zEq] using hRelationCases (F.translation v) _ hBoundPi
+  simpa only [Int.cast_one, one_mul, F.zEq] using hReductionDist (F.translation v) _ hBoundPi
 
 theorem centered_fiber_norm_bounds : centeredFiberNormBounds := by
   intro A σ _ _ Z α γ y ρ k H N π' F d n S s a e p m T hn hαγ hLoc _ hrep hint hk hTwoKPair hadm hT
     δ μ m'
-  obtain ⟨hTwoK, hKSpec⟩ := hTwoKPair
+  obtain ⟨hSizeLower5, hKSpec⟩ := hTwoKPair
   obtain ⟨B, hB, hGood⟩ := all_but_few_and S _ _ _ _
     (approx_all_renamings S Z _ y e p m hrep (tower_frame_equivariance S a).1 hLoc)
     (fiber_reduction_prime_partition F S s T hadm hKSpec hT)
   have hB' : (B.card : ℝ) ≤ m' := hB.trans (add_assoc _ _ _).symm.le
   refine ⟨⟨B, hB', fun P hP hBControl E' hEPrime => ?_⟩, fun m'' hMLe hcard => ?_⟩
-  · obtain ⟨hRelationCases, hnd, hinj, -, hReductionBound⟩ := hGood P hP hBControl
+  · obtain ⟨hReductionDist, hnd, hinj, -, hDistLe17⟩ := hGood P hP hBControl
     obtain ⟨E, hE, rfl⟩ :=
       mod_approx_row_op_inv _ Z E' (p - π') α γ s.2 s.1 hαγ (is_unit_zmod_prime_pow_of_not_dvd P n
           hnd) hEPrime
     rw [ArithmeticModel.reduce_smul]
-    exact (fiber_estimates_at_good_prime F S s a e p hP hn hαγ hk hTwoK hint hRelationCases hnd hinj hReductionBound E hE).2.1
-  · obtain ⟨P, hP, ⟨hRelationCases, hnd, hinj, -, hReductionBound⟩, E, hE⟩ :=
+    exact (fiber_estimates_at_good_prime F S s a e p hP hn hαγ hk hSizeLower5 hint hReductionDist hnd hinj hDistLe17 E hE).2.1
+  · obtain ⟨P, hP, ⟨hReductionDist, hnd, hinj, -, hDistLe17⟩, E, hE⟩ :=
       exists_of_all_but_few S _ _ (all_but_few_and S _ _ _ _ ⟨B, hB', hGood⟩ hMLe) hcard
     obtain ⟨hLower, -, hUpper⟩ :=
-      fiber_estimates_at_good_prime F S s a e p hP hn hαγ hk hTwoK hint hRelationCases hnd hinj hReductionBound E hE
+      fiber_estimates_at_good_prime F S s a e p hP hn hαγ hk hSizeLower5 hint hReductionDist hnd hinj hDistLe17 E hE
     have hApproxS := (mod_approx_row_op _ Z E (p - π') α γ s.2 s.1 hE hαγ
       (is_unit_zmod_prime_pow_of_not_dvd P n hnd)).1
     generalize Function.update E α (fun ω => (s.2 : ZMod ((P : ℕ) ^ n)) * E α ω +

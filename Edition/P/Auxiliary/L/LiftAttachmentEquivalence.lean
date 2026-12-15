@@ -244,7 +244,7 @@ theorem weight_eq_weight_split (x) (hx : (liftedTensor P Z h s).T x ≠ 0) : (li
     refine (weight_toTensor_assemble (P.liftIndex K ⊞ Z) h s _ _ _ _).trans ?_
     have := weight_toTensor_assemble P h h a b k' y
     simp only [WeightedTensor.UpperStack, add_zero] at this
-    simp [H.wt_blank, this]
+    simp [H.weight_blank, this]
   · rw [split_right, weight_attachedState]
     refine (weight_toTensor_assemble (P.liftIndex K ⊞ Z) h s _ _ _ _).trans ?_
     simp

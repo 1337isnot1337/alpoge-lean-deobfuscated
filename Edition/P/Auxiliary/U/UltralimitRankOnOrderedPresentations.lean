@@ -168,9 +168,9 @@ private theorem compare_self_shift (ϑ : ℝ) (l : StageRepresentative A σ) : r
 variable (d : DegreeTheory A)
 theorem shift_monotone (ϑ : ℝ) : Monotone (shift2 ϑ : StageRepresentative A σ → StageRepresentative A σ) :=
   fun _ _ h => le_iff_zero_cost_comparison.2 ((le_iff_zero_cost_comparison.1 h).smul _)
-theorem shift_shift_equiv_shift_add (ϑ evalMap : ℝ) (l : StageRepresentative A σ) : shift2 evalMap (shift2 ϑ l) ≤ shift2 (ϑ + evalMap) l ∧ shift2 (ϑ + evalMap) l ≤ shift2 evalMap (shift2 ϑ l) :=
-  ⟨le_iff_zero_cost_comparison.2 ((((compare_shift_self evalMap _).trans' (compare_shift_self ϑ l)).trans' (compare_self_shift (ϑ + evalMap) l)).mono (by linarith)),
-    le_iff_zero_cost_comparison.2 ((((compare_shift_self (ϑ + evalMap) l).trans' (compare_self_shift ϑ l)).trans' (compare_self_shift evalMap _)).mono (by linarith))⟩
+theorem shift_shift_equiv_shift_add (ϑ outerShift : ℝ) (l : StageRepresentative A σ) : shift2 outerShift (shift2 ϑ l) ≤ shift2 (ϑ + outerShift) l ∧ shift2 (ϑ + outerShift) l ≤ shift2 outerShift (shift2 ϑ l) :=
+  ⟨le_iff_zero_cost_comparison.2 ((((compare_shift_self outerShift _).trans' (compare_shift_self ϑ l)).trans' (compare_self_shift (ϑ + outerShift) l)).mono (by linarith)),
+    le_iff_zero_cost_comparison.2 ((((compare_shift_self (ϑ + outerShift) l).trans' (compare_self_shift ϑ l)).trans' (compare_self_shift outerShift _)).mono (by linarith))⟩
 theorem shift_zero_le (l : StageRepresentative A σ) : shift2 0 l ≤ l := le_iff_zero_cost_comparison.2 (compare_shift_self 0 l)
 theorem le_shift_of_nonneg (ϑ : ℝ) (h : 0 ≤ ϑ) (l : StageRepresentative A σ) : l ≤ shift2 ϑ l := le_iff_zero_cost_comparison.2 ((compare_self_shift ϑ l).mono (neg_nonpos.2 h))
 
@@ -279,7 +279,7 @@ theorem exists_lifted_group_action : ∃ a : R.C.GroupAction2 (ℕ → finiteRen
     rfl
   · simp only [rankStructure, modularAction, o, sub2, of_dist_le2]
     congr
-    exact funext fun J => ((A.act.hom (g J)).mapCompat _ _).trans (congrArg _ (A.act.hom (g J)).app_top)
+    exact funext fun J => ((A.act.hom (g J)).mapComm _ _).trans (congrArg _ (A.act.hom (g J)).app_top)
 private theorem BoundedBelowByShift.exists_shift_and_top_comparison {l : StageRepresentative A σ} (h : l.BoundedBelowByShift) :
     ∃ φ, shift2 (-φ) o ≤ l ∧ reducesTo 0 (SubFamily.top A σ Unit) (scalarMatrix σ Unit φ) l.toFamily2 l.t :=
   h.imp fun φ hφ => ⟨hφ, (top_compare_shift_origin φ).trans (le_iff_zero_cost_comparison.1 hφ)⟩

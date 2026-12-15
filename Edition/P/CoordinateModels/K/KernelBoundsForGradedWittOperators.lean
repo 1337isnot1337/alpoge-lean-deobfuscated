@@ -32,7 +32,7 @@ private theorem val_inf_le_val_inf_add {L : Type*} [CompleteValuedLattice L] {V 
     ValuedLattice.val_mono (le_inf inf_le_left ((inf_le_inf_right _ hE).trans cut))
   linarith
 
-section Shadow2
+section DimensionTheory3
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K}
 
 private theorem dim_aeval_of_nilpotent_on_sub {g : M.toSubmoduleModel.endomorphismAlgebra} {f : Polynomial K} (hf : f.coeff 0 = 1) {n : ℕ} {A : M.Sub Unit}
@@ -61,7 +61,7 @@ private theorem aeval_image_le_of_pow_image_le {g : M.toSubmoduleModel.endomorph
   · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hi
     rw [pow_add, Sub.mapEnd_mul]
     exact ((Sub.map_end_mono _ ((Sub.gc_mapEnd_comapEnd _).l_le hA)).trans (Sub.endoMap_bot _).le).trans bot_le
-end Shadow2
+end DimensionTheory3
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {dep : ι → ℕ}
 
@@ -75,7 +75,7 @@ private theorem eight_le_N : 8 ≤ S.P.N := by
   have h₂ := S.ok.epsilon_le_one_div_hundred
   have h₃ := S.ok.ε_pos
   have h₄ : (0 : ℝ) ≤ Fintype.card (WittPolynomials.CoordIndex dep) * S.P.ε := by positivity
-  rw [S.ok.deltaEq] at h₁
+  rw [S.ok.delta_eq_eps_mul_N] at h₁
   nlinarith [S.N_pos]
 
 private theorem measurableSet_region_y_le (c : ℝ) :
@@ -154,7 +154,7 @@ theorem dim_lift_cell_inf_lift_le (β : WittPolynomials.CoordIndex dep) :
       (by rw [sup_assoc]; exact sup_le_sup inf_le_left hK)
   rw [S.X.C.valCell T hT, S.X.law] at hInfDimLe
   rw [← S.m.liftEq Y, ← S.m.lift_inf _ _ le_sup_right]
-  refine (S.m.dim_le_mul_growthRate _).trans ?_
+  refine (S.m.upperBound5 _).trans ?_
   have pos : 0 ≤ S.P.ε ^ 2 * (S.P.r * S.P.Δ ^ Fintype.card (WittPolynomials.CoordIndex dep)) := measureReal_nonneg.trans S.ok.tail
   linarith [dim_mono (inf_le_left : E ⊓ (Y ⊓ S.X.M S.P ⊔ S.X.baseKernel S.P) ⊓ S.X.M S.P ≤ _), S.ok.tail,
     dim_nonneg (E ⊓ (Y ⊓ S.X.M S.P ⊔ S.X.baseKernel S.P) ⊓ S.X.baseKernel S.P)]
@@ -182,7 +182,7 @@ private theorem graded_image_coordOperator_pow_le (β : WittPolynomials.CoordInd
 
 private theorem graded_sub_le_lift_bounded_cell : S.m.a.G.sub2 {d | ∀ β', S.relativeDimensionGain d β' ≤ 2 * S.sizeCeiling} ≤
     S.m.lift (S.X.C.cell (S.P.boundedStrip ∩ {ω | ∀ β', S.P.y ω β' ≤ 2 * S.sizeCeiling + 2})) := by
-  refine S.m.a.G.scheme_sub_le_sum_pair fun d hd => (S.m.grade_le_lift_degree_window d).trans (S.m.mono (S.X.C.cell_mono_ae ?_ (S.measurableSet_region_y_le _)
+  refine S.m.a.G.scheme_sub_le_sum_pair fun d hd => (S.m.singleton_le_lift_cell d).trans (S.m.mono (S.X.C.cell_mono_ae ?_ (S.measurableSet_region_y_le _)
     (LE.le.eventuallySubset fun ω h => ⟨h.1, fun β' => ?_⟩)))
   · have := S.P.measurable_y (B := WittPolynomials.CoordIndex dep)
     refine S.P.measurableSet_truncated_strip.inter ?_

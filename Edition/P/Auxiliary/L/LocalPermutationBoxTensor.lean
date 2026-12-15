@@ -73,15 +73,15 @@ lemma comparison_graph_size_bound {ι : Type} {e : ℕ} (he : e < 2 ^ k) (r : Bo
   have lt : ∀ {a b : (ι ⊕ Option (Bool × Bool) → F) → Fin k → F} o, (∀ i, DependsOnOneCoord (a · i)) → (∀ i, DependsOnOneCoord (b · i)) →
       hasSizeBound (5 * k + 1) fun x => indicator2 (x o = indicator2 (binaryEncode (a x) < binaryEncode (b x))) := fun o a b =>
     congr_fun2 (Carry2.binary_lt_with_carry k a b (.const 0) (.coord3 o)) fun x => by simp [eq_indicator_iff_one_iff]
-  have hLabelCoord : ∀ b i j, DependsOnOneCoord fun x : ι ⊕ Option (Bool × Bool) → F => x (.inl (r (b, i, j))) := fun _ _ _ => .coord3 _
+  have hDependsOnCoord : ∀ b i j, DependsOnOneCoord fun x : ι ⊕ Option (Bool × Bool) → F => x (.inl (r (b, i, j))) := fun _ _ _ => .coord3 _
   refine congr_fun2 (indicator_forall ?_) fun x => bool_indicator_congr funext_iff
   rintro (_ | ⟨s, _ | _⟩)
-  exacts [congr_fun2 (lt (b := fun _ => binaryDecode k e) _ (hLabelCoord false 0) fun _ => .const _) fun x => by rw [binaryEncode_binaryDecode he]; rfl,
-    lt _ (hLabelCoord s 2) (hLabelCoord false 1), lt _ (hLabelCoord false 1) (hLabelCoord s 2)]
+  exacts [congr_fun2 (lt (b := fun _ => binaryDecode k e) _ (hDependsOnCoord false 0) fun _ => .const _) fun x => by rw [binaryEncode_binaryDecode he]; rfl,
+    lt _ (hDependsOnCoord s 2) (hDependsOnCoord false 1), lt _ (hDependsOnCoord false 1) (hDependsOnCoord s 2)]
 
-lemma box_coord_check_size_bound {ι : Type} (rc : Option (Bool × Fin τ) → ι) (labelIndex : Bool × Fin 3 × Fin k → ι) (slotIndex : Bool × MaskPayloadIndex R w → ι)
+lemma box_coord_check_size_bound {ι : Type} (rc : Option (Bool × Fin τ) → ι) (tripleCoord : Bool × Fin 3 × Fin k → ι) (pairedCoord : Bool × MaskPayloadIndex R w → ι)
     (hFlatRep : Option (Bool × Bool) → ι) (o : ι) (p : BoxRow R × BoxColumn R τ w) : hasSizeBound 128 fun x : ι → F => indicator2 (x o =
-      boxCoord e₁ e₂ e₃ (fun i => x (rc i)) (fun i => x (labelIndex i)) (fun i => x (slotIndex i)) (fun i => x (hFlatRep i)) p.1 p.2) := by
+      boxCoord e₁ e₂ e₃ (fun i => x (rc i)) (fun i => x (tripleCoord i)) (fun i => x (pairedCoord i)) (fun i => x (hFlatRep i)) p.1 p.2) := by
   have : Nonempty ι := ⟨o⟩
   have c0 : DependsOnOneCoord fun _ : ι → F => (0 : F) := .const _
   have v : ∀ {f : _ → F}, DependsOnOneCoord f → hasSizeBound 128 fun x => indicator2 (x o = f x) := fun h =>
@@ -91,25 +91,25 @@ lemma box_coord_check_size_bound {ι : Type} (rc : Option (Bool × Fin τ) → �
   · exact v (.coord3 _)
   · exact v (.const _)
   · exact v (.coord3 _)
-  · exact v (dependsOnOneCoord_extend e₂ (fun p => labelIndex (b, p)) i)
+  · exact v (dependsOnOneCoord_extend e₂ (fun p => tripleCoord (b, p)) i)
   · exact v (.coord3 _)
   · exact circuit_four_input_pred (.coord3 _) (.coord3 _) (.coord3 _) (by cases t; exacts [.const _, .coord3 _]) fun a b c e => a = (b + c) * e
   · exact v (.const _)
-  · exact circuit_four_input_pred (.coord3 _) (.coord3 _) (dependsOnOneCoord_extend e₁ (fun q => labelIndex (false, cond q.1 1 0, q.2)) i)
-      (dependsOnOneCoord_extend e₁ (fun q => labelIndex (cond q.1 (s, 2, q.2) (false, 0, q.2))) i) fun a b c e => a = if b = 1 then c else e
-  · exact v (by cases t; exacts [dependsOnOneCoord_extend e₃ (fun j => slotIndex (s, .inl j)) i, .coord3 _])
+  · exact circuit_four_input_pred (.coord3 _) (.coord3 _) (dependsOnOneCoord_extend e₁ (fun q => tripleCoord (false, cond q.1 1 0, q.2)) i)
+      (dependsOnOneCoord_extend e₁ (fun q => tripleCoord (cond q.1 (s, 2, q.2) (false, 0, q.2))) i) fun a b c e => a = if b = 1 then c else e
+  · exact v (by cases t; exacts [dependsOnOneCoord_extend e₃ (fun j => pairedCoord (s, .inl j)) i, .coord3 _])
 
-lemma exists_cycle_label_step_indicator {ι : Type} {e : ℕ} (he : e < 2 ^ k) (labelIndex : Bool × Fin 3 × Fin k → ι) (g : ι) :
-    ∃ Φ : (ι → F) → LaurentPoly, hasSizeBound (200 * k + 100) Φ ∧ ∀ x, x g = indicator2 (cycleLabel (fun i => x (labelIndex i)) false 0 < e) →
-      Φ x = indicator2 (CycleLabelStep e (cycleLabel (fun i => x (labelIndex i)) true) (cycleLabel (fun i => x (labelIndex i)) false)) := by
+lemma exists_cycle_label_step_indicator {ι : Type} {e : ℕ} (he : e < 2 ^ k) (tripleCoord : Bool × Fin 3 × Fin k → ι) (g : ι) :
+    ∃ Φ : (ι → F) → LaurentPoly, hasSizeBound (200 * k + 100) Φ ∧ ∀ x, x g = indicator2 (cycleLabel (fun i => x (tripleCoord i)) false 0 < e) →
+      Φ x = indicator2 (CycleLabelStep e (cycleLabel (fun i => x (tripleCoord i)) true) (cycleLabel (fun i => x (tripleCoord i)) false)) := by
   have : Nonempty ι := ⟨g⟩
   have c0 : DependsOnOneCoord fun _ : ι → F => (0 : F) := .const _
-  have hLabelCoord : ∀ b i j, DependsOnOneCoord fun x : ι → F => x (labelIndex (b, i, j)) := fun _ _ _ => .coord3 _
-  refine ⟨_, of_size_le ((circuit_indicator_eq (hLabelCoord false 0) (hLabelCoord true 0)).mul (circuit_ite (.coord3 g)
-    (indicator_and (binary_add_circuit k (hLabelCoord true 1) (fun _ => c0) (hLabelCoord false 1) (.const 1))
-      (binary_add_circuit k (hLabelCoord false 2) (fun _ => c0) (hLabelCoord true 2) (.const 1)))
-    (indicator_and (circuit_indicator_eq (hLabelCoord false 0) fun i => .const (binaryDecode k e i))
-      (indicator_and (circuit_indicator_eq (hLabelCoord false 1) fun _ => c0) (circuit_indicator_eq (hLabelCoord true 2) fun _ => c0))))) (by simp; omega), fun x hx => ?_⟩
+  have hDependsOnCoord : ∀ b i j, DependsOnOneCoord fun x : ι → F => x (tripleCoord (b, i, j)) := fun _ _ _ => .coord3 _
+  refine ⟨_, of_size_le ((circuit_indicator_eq (hDependsOnCoord false 0) (hDependsOnCoord true 0)).mul (circuit_ite (.coord3 g)
+    (indicator_and (binary_add_circuit k (hDependsOnCoord true 1) (fun _ => c0) (hDependsOnCoord false 1) (.const 1))
+      (binary_add_circuit k (hDependsOnCoord false 2) (fun _ => c0) (hDependsOnCoord true 2) (.const 1)))
+    (indicator_and (circuit_indicator_eq (hDependsOnCoord false 0) fun i => .const (binaryDecode k e i))
+      (indicator_and (circuit_indicator_eq (hDependsOnCoord false 1) fun _ => c0) (circuit_indicator_eq (hDependsOnCoord true 2) fun _ => c0))))) (by simp; omega), fun x hx => ?_⟩
   have z : binaryEncode (fun _ : Fin k => (0 : F)) = 0 := by simp [Comp.binaryEncode_eq_sum]
   rw [ite_indicator_eq, indicator_mul, hx]
   refine bool_indicator_congr ?_
@@ -120,12 +120,12 @@ lemma boxTensor_size_bound (hA : ∀ b, hasSizeBound s (A b)) {e : ℕ} (he : e 
     hasSizeBound (1000 * (s + card (BoxRow R × BoxColumn R τ w) + card (BoxAuxIndex R k w L) + 1)) (boxTensor e₁ e₂ e₃ A e) := by
   let ι := (BoxInputIndex τ L ⊕ BoxRow R × BoxColumn R τ w) ⊕ BoxAuxIndex R k w L
   let κ := ι ⊕ Option (Bool × Bool)
-  let labelIndex : Bool × Fin 3 × Fin k → κ := fun p => .inl (.inr (.inl p))
-  obtain ⟨Φ, h1, h2⟩ := exists_cycle_label_step_indicator he labelIndex (.inr none)
-  have slots := indicator_forall fun p => box_coord_check_size_bound e₁ e₂ e₃ (ι := κ) (fun i => .inl (.inl (.inl (.inl i)))) labelIndex
+  let tripleCoord : Bool × Fin 3 × Fin k → κ := fun p => .inl (.inr (.inl p))
+  obtain ⟨Φ, h1, h2⟩ := exists_cycle_label_step_indicator he tripleCoord (.inr none)
+  have slots := indicator_forall fun p => box_coord_check_size_bound e₁ e₂ e₃ (ι := κ) (fun i => .inl (.inl (.inl (.inl i)))) tripleCoord
     (fun p => .inl (.inr (.inr (.inr p)))) .inr (.inl (.inl (.inr p))) p
   have idle := indicator_forall fun p : Fin 3 × Fin k => atom_relation (ι := κ) (.coord3 (.inl (.inl (.inl (.inl none)))))
-    (.coord3 (labelIndex (true, p))) (.coord3 (labelIndex (false, p))) fun a b c => a ≠ 1 → b = c
+    (.coord3 (tripleCoord (true, p))) (.coord3 (tripleCoord (false, p))) fun a b c => a ≠ 1 → b = c
   have hBoolApply := prod_uniform fun s : Bool => orientedFactor_size_bound A (ι := κ) hA (.coord3 (.inr (some (s, true))))
     (.coord3 (.inr (some (s, false)))) (m := fun x j => x (.inl (.inr (.inr (.inr (s, j)))))) (fun _ => .coord3 _)
     (x := fun x p => if p.1 = s then x (.inl (.inl (.inl (.inr p)))) else x (.inl (.inr (.inr (.inl p.2)))))
@@ -135,7 +135,7 @@ lemma boxTensor_size_bound (hA : ∀ b, hasSizeBound s (A b)) {e : ℕ} (he : e 
   simp only [sum_sum_type_fun, boxTensor, branchSpace]
   refine sum_congr rfl fun u _ => sum_congr rfl fun _ _ => sum_congr rfl fun _ _ => ?_
   rw [h2 _ rfl]
-  simp only [Sum.elim_inl, Sum.elim_inr, labelIndex, indicator_mul, ValidBox, and_assoc, forall_comm (β := _ ≠ _)]
+  simp only [Sum.elim_inl, Sum.elim_inr, tripleCoord, indicator_mul, ValidBox, and_assoc, forall_comm (β := _ ≠ _)]
 
 variable {D i : ℕ}
 lemma orientedFactor_bounds (hA : ∀ b y, VarsInRange i (i + 1) (A b y) ∧ norm2 D (A b y) ≤ 2 ^ (2 * s)) (g g' m x) :

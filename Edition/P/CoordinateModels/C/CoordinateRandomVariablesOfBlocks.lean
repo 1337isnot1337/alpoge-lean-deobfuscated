@@ -101,8 +101,8 @@ theorem diagonal_determinedBy_iff (hj : ∀ l, j l ≤ m + 1) :
 theorem rename_coordForm (g : LinearGroup p m) (a : LevelVector p m) : rename2 (rho2 _ ι g) (coordForm ι a) = coordForm ι (g.1 a) := rho_apply_linear_form ι two_le_prime_pow_succ g a
 theorem condIndep_inf (h : N.FG) (h' : N'.FG) : condIndep (restrictedCoords ι N) (restrictedCoords ι N') (restrictedCoords ι (N ⊓ N')) := by
   obtain ⟨d, hd⟩ := fg_iff_le_low.1 (h.sup h')
-  obtain ⟨hShortY1, hShortY2⟩ := sup_le_iff.1 hd
-  rw [restrictedCoords_eq_comp hShortY1, restrictedCoords_eq_comp hShortY2, restrictedCoords_eq_comp (inf_le_left.trans hShortY1)]
-  exact ModularIndependence.condIndep_of_ker_eq_sup (nondegenerate_coord_family two_le_prime_pow_succ (Fin.valEmbedding.trans ι)) _ _ _ (ker_inf_eq_sup hShortY1 hShortY2)
+  obtain ⟨hLeftLe, hRightLe⟩ := sup_le_iff.1 hd
+  rw [restrictedCoords_eq_comp hLeftLe, restrictedCoords_eq_comp hRightLe, restrictedCoords_eq_comp (inf_le_left.trans hLeftLe)]
+  exact ModularIndependence.condIndep_of_ker_eq_sup (nondegenerate_coord_family two_le_prime_pow_succ (Fin.valEmbedding.trans ι)) _ _ _ (ker_inf_eq_sup hLeftLe hRightLe)
 
 end AuxiliaryTheory.CoordinateModels

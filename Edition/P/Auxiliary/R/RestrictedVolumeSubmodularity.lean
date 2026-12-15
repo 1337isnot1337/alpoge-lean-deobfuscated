@@ -28,13 +28,13 @@ theorem restrictedHeight_block_error_le (h₀ : A.Generated S₀) (ht : (S₀.ma
     (hn : entriesBoundedBy t q) : |d.restrictedVolume S₀ t U - (d.rationalVolume S₀ t - d.rationalVolume (blockSum2 S₀ U) (fromCols t (q • 1)) +
       FiniteRankModel.size2 U * Real.log q)| ≤ 3 * sizeLogCost (2 * Fintype.card ι + 1) := by
   classical
-  set K := blockSum2 S₀ U ⊓ SubmoduleModel.Sub.comap2 (fromCols t (q • (1 : Matrix Unit Unit ℚ))) ⊥ with hKDef
+  set K := blockSum2 S₀ U ⊓ SubmoduleModel.Sub.comap2 (fromCols t (q • (1 : Matrix Unit Unit ℚ))) ⊥ with hKEq
   have hK : A.Generated K := generated_inf_kernel (generated_direct_sum h₀ hU) _
   have hq' : (0 : ℝ) < q := Rat.cast_pos.2 hq
   have hMemKIff : ∀ {x}, x ∈ K.1 ↔ ((fun i => x (.inl i)) ∈ S₀.1 ∧ (fun k => x (.inr k)) ∈ U.1) ∧
       act2 A.M.W t (fun i => x (.inl i)) = -q • fun k => x (.inr k) := by
     intro x
-    simp only [hKDef, mem_inf2, mem_prod2, mem_comap2, mem_bot2, arithmeticAction_fromCols, arithmeticAction_smul_apply, arithmeticAction_one_apply, neg_smul,
+    simp only [hKEq, mem_inf2, mem_prod2, mem_comap2, mem_bot2, arithmeticAction_fromCols, arithmeticAction_smul_apply, arithmeticAction_one_apply, neg_smul,
       eq_neg_iff_add_eq_zero]
   have fst : K.map (fromCols (1 : Matrix ι ι ℚ) (0 : Matrix ι Unit ℚ)) ≤ S₀ ⊓ U.comap2 t := by
     rintro _ ⟨x, hx, rfl⟩

@@ -22,7 +22,7 @@ structure ShiftData (T : Type) [Preorder T] where
   o : T
   sh : ℝ → T → T
   shift_monotone : ∀ ϑ, Monotone (sh ϑ)
-  shift_shift_equiv_shift_add : ∀ ϑ evalMap l, sh evalMap (sh ϑ l) ≤ sh (ϑ + evalMap) l ∧ sh (ϑ + evalMap) l ≤ sh evalMap (sh ϑ l)
+  shift_shift_equiv_shift_add : ∀ ϑ outerShift l, sh outerShift (sh ϑ l) ≤ sh (ϑ + outerShift) l ∧ sh (ϑ + outerShift) l ≤ sh outerShift (sh ϑ l)
   shift_zero_le : ∀ l, sh 0 l ≤ l
   le_shift_of_nonneg : ∀ ϑ, 0 ≤ ϑ → ∀ l, l ≤ sh ϑ l
   r : ℝ → ∀ {ρ κ : Type} [Fintype ρ] [Fintype κ], Matrix ρ κ ℤ → (κ → T) → ℝ

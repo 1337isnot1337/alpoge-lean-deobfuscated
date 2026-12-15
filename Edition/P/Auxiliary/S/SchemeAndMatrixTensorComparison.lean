@@ -133,14 +133,14 @@ theorem scheme_ex_le_matrix_ex_mul_exp (hx : ∀ i, (s.x i).IsAdapted2) (hE : �
     (schemeExpression s I E j L).ex F L ≤ (matrixExpression s I j L fun i => minimalBreakpoints (s.x i)).ex F L *
       Real.exp (R * (7 * (Real.log (Fintype.card κ) + Real.log (Fintype.card ρ)) +
         Real.pi * Real.log (Fintype.card κ)) / L) := by
-  choose e hDist piece using fun i => exists_bounded_refinement (I := I) (hx i) (breakpoints_valid_of_adapted (hx i)) hE hR
+  choose e hLeftCompat hRightCompat using fun i => exists_bounded_refinement (I := I) (hx i) (breakpoints_valid_of_adapted (hx i)) hE hR
   have h₁ := WeightedTensor.ex_attach_copies_le F (M := κ) (matrixExpression s I j L fun _ => E) (.inr none) id (fun e : E => !₂[e * dyadicScale j, 0])
     h0 (fun e => (dist_zero_right _).trans_le ((Transfer2.norm_vec_two_eq_abs _).trans_le
       ((abs_of_pos (mul_pos (hE e e.2) (Transfer2.variance_pos j))).trans_le (hR e e.2)))) hL
   have h₂ := ex_le_of_bounded F (s := L) hL h0 (fun _ : ρ => (Compatibility.Reaches.refl2 (Compatibility.basis2 (CMFieldProperties2 I j))).toBoundedAttach R)
-    (fun i => (hDist i).up (s.β i)) (s.v.map (↑))
+    (fun i => (hLeftCompat i).up (s.β i)) (s.v.map (↑))
   have h₃ := ex_le_of_refines F (s := L) hL (fun _ : ρ => (Compatibility.Reaches.refl2 (Compatibility.basis2 (CMFieldProperties2 I j))).toAttachRefinement)
-    (fun i => (piece i).up (s.β i)) (s.v.map (↑))
+    (fun i => (hRightCompat i).up (s.β i)) (s.v.map (↑))
   refine ((scheme_le_extended_matrix s I E j L).ex_le F hL).trans (h₁.trans ((mul_le_mul_of_nonneg_right
     (h₂.trans (mul_le_mul_of_nonneg_right h₃ (Real.exp_pos _).le)) (Real.exp_pos _).le).trans_eq ?_))
   rw [mul_assoc, ← Real.exp_add]

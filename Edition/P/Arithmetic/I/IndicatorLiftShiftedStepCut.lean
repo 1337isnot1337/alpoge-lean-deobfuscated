@@ -22,9 +22,9 @@ theorem exists_lift_cut_shifted_step (O : GrowthActionCompatibility D η l G) (h
         component2 q (fun E => upperThreshold η' l' • G.up (j + 1) E) E₁ E₂ (6 : ZMod p) := by
   obtain ⟨branchWeights, hBranchWeights, hb⟩ := PrimeCoordinates.DigitPartitions.exists_branchWeights h'
   obtain ⟨g, hg⟩ := PrimeCoordinates.DigitPartitions.exists_base (j := j) h
-  let K : CutOutInWeight2.MeasurableCutSet := ⟨S, hS⟩
+  let K : LocalConstruction.MeasurableCutSet := ⟨S, hS⟩
   have hu := CoordinateModels.TaggedMatrixLimits2.saturated_of_lift_base h hG hb hS hx hg
-  obtain ⟨Φ, hΦ⟩ := CutOutInWeight2.exists_limit_of_cauchy (K := K) h hG h' hb hu
+  obtain ⟨Φ, hΦ⟩ := LocalConstruction.exists_limit_of_cauchy (K := K) h hG h' hb hu
   have hq := hΦ.lift h hG h' hu
   refine ⟨_, hq, fun E₁ E₂ hE => ?_⟩
   have hDigitAux := PrimeCoordinates.DigitPartitions.nondegenerate_basis_pair g zero_ne_one

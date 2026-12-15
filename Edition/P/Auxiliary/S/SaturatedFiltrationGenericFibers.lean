@@ -19,7 +19,7 @@ open MetricCone CompleteCATZeroSpace
 namespace LocalModels
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K}
 
-theorem SecantLimit.exists_left_const_of_finite_range {L : Type*} [CompleteValuedLattice L] {x : Filtration2 L} (hx : (Set.range x.step).Finite) (a : ℝ) :
+theorem Scaling.exists_left_const_of_finite_range {L : Type*} [CompleteValuedLattice L] {x : Filtration2 L} (hx : (Set.range x.step).Finite) (a : ℝ) :
     ∃ ε > 0, ∀ s ∈ Set.Ioc (a - ε) a, x.step s = x.step a := by
   have fin : ((val '' Set.range x.step) \ {val (x.step a)}).Finite := (hx.image _).sdiff
   obtain ⟨l, hl, controlled_approx_of_same_point⟩ := (nhdsLT_basis a).eventually_iff.1
@@ -45,7 +45,7 @@ def constOfFiniteRange (y : M.F) (hy : (Set.range y.step).Finite) : SaturatedFil
   fin := (hy.image SaturatedFamily.const).subset (Set.range_subset_iff.2 fun a => ⟨_, ⟨a, rfl⟩, rfl⟩)
   deg _ := (SaturatedFamily.const_finiteDegree_and_degree_zero _).1
   anti _ _ h _ := sigmaTensor_mono fun _ => y.anti h
-  left a := (SecantLimit.exists_left_const_of_finite_range hy a).imp fun _ h => ⟨h.1, fun s hs => congrArg _ (h.2 s hs)⟩
+  left a := (Scaling.exists_left_const_of_finite_range hy a).imp fun _ h => ⟨h.1, fun s hs => congrArg _ (h.2 s hs)⟩
   low := (Filtration2.boundedStep_of_finite_range hy).low.imp fun _ => congrArg _
   high := (Filtration2.boundedStep_of_finite_range hy).high.imp fun _ => congrArg _
 

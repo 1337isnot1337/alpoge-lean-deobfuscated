@@ -31,7 +31,7 @@ theorem DegeneratesWith.tensorPow_eq_sum_localApply (A : ∀ v, X v → Y v → 
 theorem TensorValuation.val_le_of_degenerates_with {P : Type} (F : TensorValuation P) {A : ∀ v, X v → Y v → Polynomial ℚ} {e : ℕ} {S : (∀ v, X v) → ℚ}
     {T : (∀ v, Y v) → ℚ} (h : DegeneratesWith A e S T) (y : V → P) : F.val (mkLabeled S y) ≤ F.val (mkLabeled T y) := by
   rcases isEmpty_or_nonempty V with hV | ⟨⟨o⟩⟩
-  · rw [F.zero_of_forall S y fun u => hV.elim u, F.zero_of_forall T y fun u => hV.elim u]
+  · rw [F.preservesRelation2 S y fun u => hV.elim u, F.preservesRelation2 T y fun u => hV.elim u]
   by_cases hS : S = 0
   · rw [hS, F.zero]
     exact F.nonneg2 _

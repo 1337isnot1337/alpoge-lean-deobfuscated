@@ -115,15 +115,15 @@ theorem rank_from_blocks_eq_expanded {ρ' : Type} [Fintype ρ'] (a : κ → With
 
 def extendedGradedRank : GradedRankFunction ℤ (WithTop T) where
   rk _ a t := ⟨exists_basis_rank_le_card_sq τ 𝓛 φ a t, rank_nonneg2 τ 𝓛 φ a t⟩
-  rk_zero _ a := NNReal.eq (rank_zero2 τ 𝓛 φ a)
-  compose _ b a s t _ h := ⟨rank_mul_right_le2 τ 𝓛 φ b a s t h, rank_mul_left_le2 τ 𝓛 φ a s t⟩
-  tensorBound _ _ a a' t t' w _ _ _ :=
+  rank_zero3 _ a := NNReal.eq (rank_zero2 τ 𝓛 φ a)
+  rank_comp _ b a s t _ h := ⟨rank_mul_right_le2 τ 𝓛 φ b a s t h, rank_mul_left_le2 τ 𝓛 φ a s t⟩
+  rank_add _ _ a a' t t' w _ _ _ :=
     ⟨NNReal.eq ((rank_from_blocks_eq_expanded τ 𝓛 φ a a' t 0 t').trans (τ.rank_blockDiagonal φ _ _ _ _)),
       (τ.add_rank_le_blockTriangular φ _ _ _ _ _).trans (rank_from_blocks_eq_expanded τ 𝓛 φ a a' t w t').ge⟩
 
-theorem rank_eq_original_of_below (hFamilyHyp : 𝓛.Nonempty) {l : κ → T} (hl : ∀ i, ImportedBelow 𝓛 (l i)) (v : Matrix ρ κ ℤ) :
+theorem rank_eq_original_of_below (hFamily15 : 𝓛.Nonempty) {l : κ → T} (hl : ∀ i, ImportedBelow 𝓛 (l i)) (v : Matrix ρ κ ℤ) :
     exists_basis_rank_le_card_sq τ 𝓛 φ (fun i => l i) v = τ.r φ v l := by
-  have : Nonempty 𝓛 := hFamilyHyp.coe_sort
+  have : Nonempty 𝓛 := hFamily15.coe_sort
   rw [exists_basis_rank_le_card_sq, ← r_submatrix_cols_of_surjective τ φ v l (Prod.fst_surjective (β := 𝓛))]
   exact congrArg _ (funext fun p => expanded_label_of_below (hl p.1) p.2)
 

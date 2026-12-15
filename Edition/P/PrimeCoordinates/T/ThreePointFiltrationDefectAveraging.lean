@@ -53,9 +53,9 @@ structure FiltrationConfiguration (M : FiniteRankModel.{0} K) where
   x' : M.F
   x₁ : M.F
   R : ℕ
-  hIntegerStep : IsIntegerStep x₀ R
+  hStepLeft2 : IsIntegerStep x₀ R
   boundedBy_dual : IsIntegerStep x' R
-  hIntFirst : IsIntegerStep x₁ R
+  hStepRight : IsIntegerStep x₁ R
   compl : ∀ m : ℤ, IsCompl (x₀.step m) (x'.step (1 - m))
 
 namespace FiltrationConfiguration
@@ -71,7 +71,7 @@ theorem chart_first_rows_pairwise_distinct : Pairwise fun v w => threeBranchMatr
 
 theorem isIntegerStep_three_point (v : Fin 3) : IsIntegerStep (![T.x₀, T.x', T.x₁] v) T.R := by
   fin_cases v
-  exacts [T.hIntegerStep, T.boundedBy_dual, T.hIntFirst]
+  exacts [T.hStepLeft2, T.boundedBy_dual, T.hStepRight]
 
 def exists_geometric_base_change : Data2 M 3 := ⟨threeBranchMatrices K, det_cycle_matrix_ne_zero, chart_first_rows_pairwise_distinct, ![T.x₀, T.x', T.x₁], fun _ => T.R, T.isIntegerStep_three_point⟩
 def A (i : ℕ) : M.Sub Unit := T.x₀.step (T.R - i)
@@ -91,7 +91,7 @@ theorem inf_eq_bot_of_le_twice_radius {e i : ℕ} (he : e ≤ 2 * T.R) (hi : i <
   linarith
 
 theorem firstMoment_add_eq_zero : T.x₀.mean2 + T.x'.mean2 = 0 := by
-  have h₀ := T.hIntegerStep.state_comparison_of_same_subset
+  have h₀ := T.hStepLeft2.state_comparison_of_same_subset
   have h' := T.boundedBy_dual.state_comparison_of_same_subset
   rw [← Finset.sum_range_reflect] at h'
   have sum : ∑ i ∈ Finset.range (2 * T.R), size2 (T.x₀.step (T.R - i)) +
@@ -186,7 +186,7 @@ theorem sum_sectionDefect_eq_norm_sq_sub_half {q : K × K} (hq : q ≠ 0) :
     exact (congrArg (· + T.x₁.mean2) T.firstMoment_add_eq_zero).trans (zero_add _)
   rw [T.totalRadius_eq_three_mul, hm] at h
   simp only [sectionDefect, Finset.sum_sub_distrib]
-  rw [h, sum_step_dims_eq_moments (T.hIntFirst.mono (by omega : T.R ≤ 3 * T.R))]
+  rw [h, sum_step_dims_eq_moments (T.hStepRight.mono (by omega : T.R ≤ 3 * T.R))]
   ring
 
 theorem exists_window_entry_le_norm_gap {q : K × K} (hq : q ≠ 0) {s₀ W : ℕ} (hW : 0 < W) (hT : s₀ + 2 * W ≤ 4 * T.R) :

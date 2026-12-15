@@ -43,8 +43,8 @@ variable (F : Flat)
   cases F; cases G; congr; exact TensorValuation.ext h
 
 theorem convexOn_val (T : (∀ v, X v) → ℚ) : ConvexOn ℝ Set.univ fun y : V → EuclideanPlane => F.val (mkLabeled T y) := by
-  refine ⟨convex_univ, fun y _ y' _ a r ha hr har => ?_⟩
-  obtain rfl : a = 1 - r := eq_sub_of_add_eq har
+  refine ⟨convex_univ, fun y _ y' _ a r ha hr hSumOne2 => ?_⟩
+  obtain rfl : a = 1 - r := eq_sub_of_add_eq hSumOne2
   refine F.isBetweenAt_of_affine T y y' _ ⟨hr, sub_nonneg.1 ha⟩ fun v => ?_
   rw [F.distEq, F.distEq, F.distEq, Pi.add_apply, Pi.smul_apply, Pi.smul_apply, dist_eq_norm, dist_eq_norm, dist_eq_norm,
     show y v - ((1 - r) • y v + r • y' v) = r • (y v - y' v) by module,
@@ -54,10 +54,10 @@ theorem convexOn_val (T : (∀ v, X v) → ℚ) : ConvexOn ℝ Set.univ fun y : 
 
 theorem val_translate (x : LabeledTensor EuclideanPlane) (c : EuclideanPlane) : F.val { x with y := fun v => x.y v + c } = F.val x := by
   have hconv : ConvexOn ℝ Set.univ fun c : EuclideanPlane => F.val (mkLabeled x.T fun v => x.y v + c) :=
-    ⟨convex_univ, fun p _ q _ a r ha hr har => by
-      have h := (F.convexOn_val x.T).2 (Set.mem_univ fun v => x.y v + p) (Set.mem_univ fun v => x.y v + q) ha hr har
+    ⟨convex_univ, fun p _ q _ a r ha hr hSumOne2 => by
+      have h := (F.convexOn_val x.T).2 (Set.mem_univ fun v => x.y v + p) (Set.mem_univ fun v => x.y v + q) ha hr hSumOne2
       have hy : (a • fun v => x.y v + p) + (r • fun v => x.y v + q) = fun v => x.y v + (a • p + r • q) := by
-        obtain rfl : a = 1 - r := eq_sub_of_add_eq har
+        obtain rfl : a = 1 - r := eq_sub_of_add_eq hSumOne2
         funext v
         simp only [Pi.add_apply, Pi.smul_apply]
         module

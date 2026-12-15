@@ -47,15 +47,15 @@ structure IntegralCoordinateData (F : Type) [Field F] [NumberField F] (d : ℕ) 
   natDegree_eq : f.natDegree = d
   aeval_eq_zero : Polynomial.aeval θ f = 0
   linearIndependent : LinearIndependent ℤ (fun a : Fin d => θ ^ (a : ℕ))
-  exists_bounded_bezout_identity : ∃ A B : Polynomial ℤ, A * f + B * Polynomial.derivative f = Polynomial.C Δ
+  bezout : ∃ A B : Polynomial ℤ, A * f + B * Polynomial.derivative f = Polynomial.C Δ
   ne_zero : Δ ≠ 0
-  deltaHeight : ArithmeticCore.integerLogHeight Δ ≤ coordinateHeightFactor d * ArithmeticCore.HeightElimination.lD2 F
-  coeffHeight3 : ∀ i, ArithmeticCore.integerLogHeight (f.coeff i) ≤ coordinateHeightFactor d * ArithmeticCore.HeightElimination.lD2 F
-  logHouse_le : Real.log (max 1 (house (θ : F))) ≤ coordinateHeightFactor d * ArithmeticCore.HeightElimination.lD2 F
+  deltaHeight : ArithmeticCore.integerLogHeight Δ ≤ coordinateHeightFactor d * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F
+  coeffHeight3 : ∀ i, ArithmeticCore.integerLogHeight (f.coeff i) ≤ coordinateHeightFactor d * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F
+  hLogHouseLe3 : Real.log (max 1 (house (θ : F))) ≤ coordinateHeightFactor d * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F
   mul_eq_sum_proj_mul : ∀ x : 𝓞 F, (Δ : 𝓞 F) * x = ∑ a : Fin d, co x a • θ ^ (a : ℕ)
   power_basis_coordinate_height_le :
     ∀ x a, ArithmeticCore.integerLogHeight (co x a) ≤ Real.log (max 1 (house (x : F))) + coordinateHeightFactor d *
-        ArithmeticCore.HeightElimination.lD2 F
+        ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F
 
 def homogenizeAt {R σ : Type} [CommRing R] (Δ : R) (e : ℕ) (P : MvPolynomial σ R) :
     MvPolynomial σ R :=

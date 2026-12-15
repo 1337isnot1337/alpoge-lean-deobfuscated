@@ -147,7 +147,7 @@ theorem single_ne_zero_cases (h : WeightedTensor.embedBranch i T z ≠ 0) :
 
 end embedBranch
 
-section stageConst_bounds
+section FiniteVertices
 variable {V : Type} [Fintype V]
 
 theorem dist_le_spread (y : V → EuclideanPlane) (u v : V) : dist (y u) (y v) ≤ halfSupportIntegral y := by
@@ -188,5 +188,5 @@ theorem spread_le_add_pi_mul (y : V → EuclideanPlane) {s R : ℝ} (hs : 0 ≤ 
       ext i
       fin_cases i <;> simp [hs'.ne']
 
-end stageConst_bounds
+end FiniteVertices
 end AuxiliaryTheory.PlanarValuation.BlockCalculus

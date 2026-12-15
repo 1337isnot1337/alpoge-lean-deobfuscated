@@ -194,8 +194,8 @@ theorem linearIndependent_derivatives {f : A[X]} (hf : f ≠ 0) (hp : f.natDegre
 
 theorem IsSplitGadget.linearIndependent_iterates (h : IsSplitGadget T) (hT : ∀ f, T^[p] f = derivative f) {f : A[X]} (hf : f ≠ 0)
     (hp : f.natDegree < p) : LinearIndependent A fun i : Fin (f.natDegree + 1) => T^[i] f := by
-  by_contra hOneLe
-  obtain ⟨m, hm, hWitness⟩ := exists_mem_saturation_of_not_linearIndependent (fun i => T^[i] f) hOneLe
+  by_contra hCoordinateDependence
+  obtain ⟨m, hm, hWitness⟩ := exists_mem_saturation_of_not_linearIndependent (fun i => T^[i] f) hCoordinateDependence
   have hd : (T^[p] : A[X] → A[X]) = derivative := funext hT
   refine absurd (card_le_of_mem_saturation (v := fun i : Fin m => T^[i] f) (linearIndependent_derivatives hf hp) fun i => ?_)
     (not_le.2 hm)

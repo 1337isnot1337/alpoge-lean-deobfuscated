@@ -139,10 +139,10 @@ private theorem copy_support_indices_ne_zero {z : List ((LevelVector p m × (ι 
   obtain ⟨q, hq, rfl⟩ := List.mem_map.1 hl
   exact h q hq
 
-theorem packed_stages_of_word_perm {𝔴 wOther : IndexedLevelList p m ι} (h : 𝔴.Perm wOther) : UniformGeometricApprox p (X.orbitPoint 𝔴) (X.orbitPoint wOther) := by
+theorem packed_stages_of_word_perm {𝔴 suffix : IndexedLevelList p m ι} (h : 𝔴.Perm suffix) : UniformGeometricApprox p (X.orbitPoint 𝔴) (X.orbitPoint suffix) := by
   obtain ⟨π, hπ, z, rfl, nd, hz⟩ := exists_proj_list 𝔴
   obtain ⟨z', e, rfl⟩ := exists_perm_lift Prod.fst h z rfl
-  obtain ⟨c, hc⟩ := X.packed_of_perm (𝔞 := indexWeightPairs z) (labelsB := indexWeightPairs z') (map_copy_indices z ▸ nd) (copy_support_indices_ne_zero fun q hq => (hz q hq).1)
+  obtain ⟨c, hc⟩ := X.packed_of_perm (𝔞 := indexWeightPairs z) (otherList := indexWeightPairs z') (map_copy_indices z ▸ nd) (copy_support_indices_ne_zero fun q hq => (hz q hq).1)
     (e.map _)
   exact ⟨c, hc.mono fun D hD i => GradingRep.controlled_approx_of_graded_limits (copied_word_projection_limit X hπ (fun q hq => (hz q hq).2) D i)
     (copied_word_projection_limit X hπ (fun q hq => (hz q (e.mem_iff.2 hq)).2) D i) (hD i)⟩

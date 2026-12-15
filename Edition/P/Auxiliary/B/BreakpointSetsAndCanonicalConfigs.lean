@@ -25,8 +25,8 @@ private theorem breakpoint_set_erase (h : IsBreakpointSet x E) (h' : IsBreakpoin
   by_cases hBounds2 : e < s ∨ t ≤ e
   · exact h.2 s t hs hst fun u hu => if hu' : u = e then hu' ▸ hBounds2 else hE u hu hu'
   obtain ⟨hSLe, het⟩ : s ≤ e ∧ e < t := by simpa [not_or] using hBounds2
-  obtain ⟨e', heBound2, hMin⟩ := exists_min_image ((insert t E').filter (e < ·)) id ⟨t, by simp [het]⟩
-  have hee' : e < e' := (mem_filter.1 heBound2).2
+  obtain ⟨e', hOneLeE4, hMin⟩ := exists_min_image ((insert t E').filter (e < ·)) id ⟨t, by simp [het]⟩
+  have hee' : e < e' := (mem_filter.1 hOneLeE4).2
   have hELeT : e' ≤ t := hMin t (by simp [het])
   have h₁ : x s = x e := h.2 s e hs hSLe fun u hu =>
     if hu' : u = e then .inr hu'.ge else (hE u hu hu').imp_right (het.le.trans ·)
@@ -94,9 +94,9 @@ theorem mul_mem_minimal_breakpoints_scale_iff (hx : x.IsAdapted2) {y : ℝ} (hy 
     rw [PartitionPath.scale_transfer_props, PartitionPath.scale_transfer_props, div_inv_eq_mul, mul_div_cancel_right₀ _ hy.ne']
   rw [hx'] at h₂
   refine ⟨fun h => ?_, fun h => ?_⟩
-  · obtain ⟨e', heBound2, h'⟩ := mem_image.1 (breakpoints_subset h₁ h)
-    exact mul_left_cancel₀ hy.ne' h' ▸ heBound2
-  · obtain ⟨e', heBound2, rfl⟩ := mem_image.1 (breakpoints_subset h₂ h)
+  · obtain ⟨e', hOneLeE4, h'⟩ := mem_image.1 (breakpoints_subset h₁ h)
+    exact mul_left_cancel₀ hy.ne' h' ▸ hOneLeE4
+  · obtain ⟨e', hOneLeE4, rfl⟩ := mem_image.1 (breakpoints_subset h₂ h)
     rwa [mul_inv_cancel_left₀ hy.ne']
 
 theorem scaled_log_count_scale {y : ℝ} (hy : 0 < y) : scaledPathLogCount (x.scale_transfer_props y) I j = y * scaledPathLogCount x I j := by

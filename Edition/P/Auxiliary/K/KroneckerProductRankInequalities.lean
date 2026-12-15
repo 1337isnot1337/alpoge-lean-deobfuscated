@@ -73,13 +73,13 @@ theorem rank_shift_col_eq_exp_mul {r : TaggedMatrixRank C R} (hs : r.IsEigen) (b
   simp [level2, Tag.up]
 
 section join
-variable {c₀ : C} {r₀ : R} {baseY : C'} {r₀' : R'} {a : ι → C} {a' : ι' → C'} (v : Matrix μ ι ℚ) (v' : Matrix μ' ι' ℚ)
+variable {c₀ : C} {r₀ : R} {basePointRight : C'} {r₀' : R'} {a : ι → C} {a' : ι' → C'} (v : Matrix μ ι ℚ) (v' : Matrix μ' ι' ℚ)
   (ρ : RankRealization r)
 
 omit [DecidableEq μ] in
-theorem sigma_kron_le_sup_of_right_dominated (hb' : ∀ u j, r.ColumnDominatedBy (u, a' j) (u, baseY)) (h : ℝ) (k₀ : Tag (R × R')) :
+theorem sigma_kron_le_sup_of_right_dominated (hb' : ∀ u j, r.ColumnDominatedBy (u, a' j) (u, basePointRight)) (h : ℝ) (k₀ : Tag (R × R')) :
     span2 (v ⊗ₖ v') (ρ.U ∘ level2 h fun i => (a i.1, a' i.2)) ≤
-      span2 (v ⊗ₖ (1 : Matrix μ' μ' ℚ)) (ρ.U ∘ level2 h fun i => (a i.1, baseY)) ⊔ pow _ (ρ.K k₀) := by
+      span2 (v ⊗ₖ (1 : Matrix μ' μ' ℚ)) (ρ.U ∘ level2 h fun i => (a i.1, basePointRight)) ⊔ pow _ (ρ.K k₀) := by
   classical
   refine column_sum_le_sup_pow_of_expansion _ _ fun i => ⟨fun j => if j.1 = i.1 then v' j.2 i.2 else 0, fun m => ?_, fun j hj => ?_⟩
   · simp [Fintype.sum_prod_type, Matrix.one_apply]
@@ -96,13 +96,13 @@ theorem sigma_kron_le_sup_of_left_dominated (hb : ∀ i u', r.ColumnDominatedBy 
   · have e : j.2 = i.2 := by by_contra e; exact hj (ite_eq_right e)
     simpa only [Function.comp, level2, e] using U_le_base_sup_K_of_col_dominated ρ (hb i.1 (a' i.2)) h k₀
 
-def kronPaddingCols (c₀ : C) (baseY : C') (a : ι → C) (a' : ι' → C') (μ μ' : Type) : (ι × μ') ⊕ (μ × ι') → C × C' :=
-  Sum.elim (fun i => (a i.1, baseY)) fun i => (c₀, a' i.2)
+def kronPaddingCols (c₀ : C) (basePointRight : C') (a : ι → C) (a' : ι' → C') (μ μ' : Type) : (ι × μ') ⊕ (μ × ι') → C × C' :=
+  Sum.elim (fun i => (a i.1, basePointRight)) fun i => (c₀, a' i.2)
 
 theorem sigma_from_cols_eq_sup (h : ℝ) :
     span2 (Matrix.fromCols (v ⊗ₖ (1 : Matrix μ' μ' ℚ)) ((1 : Matrix μ μ ℚ) ⊗ₖ v'))
-        (ρ.U ∘ level2 h (kronPaddingCols c₀ baseY a a' μ μ')) =
-      span2 (v ⊗ₖ (1 : Matrix μ' μ' ℚ)) (ρ.U ∘ level2 h fun i => (a i.1, baseY)) ⊔
+        (ρ.U ∘ level2 h (kronPaddingCols c₀ basePointRight a a' μ μ')) =
+      span2 (v ⊗ₖ (1 : Matrix μ' μ' ℚ)) (ρ.U ∘ level2 h fun i => (a i.1, basePointRight)) ⊔
         span2 ((1 : Matrix μ μ ℚ) ⊗ₖ v') (ρ.U ∘ level2 h fun i => (c₀, a' i.2)) := by
   rw [← span_fromCols]
   congr 1
@@ -111,11 +111,11 @@ theorem sigma_from_cols_eq_sup (h : ℝ) :
 
 theorem sigma_padded_kron_le_sup (h : ℝ) :
     span2 (Matrix.fromCols v 1 ⊗ₖ Matrix.fromCols v' 1) (ρ.U ∘ fun i =>
-        (Sum.elim (level2 h a) (level2 0 fun _ : μ => c₀) i.1).mul (Sum.elim (level2 h a') (level2 0 fun _ : μ' => baseY) i.2)) ≤
+        (Sum.elim (level2 h a) (level2 0 fun _ : μ => c₀) i.1).mul (Sum.elim (level2 h a') (level2 0 fun _ : μ' => basePointRight) i.2)) ≤
       (span2 (v ⊗ₖ v') (ρ.U ∘ level2 (h + h) fun i => (a i.1, a' i.2)) ⊔
         span2 (Matrix.fromCols (v ⊗ₖ (1 : Matrix μ' μ' ℚ)) ((1 : Matrix μ μ ℚ) ⊗ₖ v'))
-          (ρ.U ∘ level2 h (kronPaddingCols c₀ baseY a a' μ μ'))) ⊔
-        span2 ((1 : Matrix μ μ ℚ) ⊗ₖ (1 : Matrix μ' μ' ℚ)) (ρ.U ∘ level2 0 fun _ => (c₀, baseY)) := by
+          (ρ.U ∘ level2 h (kronPaddingCols c₀ basePointRight a a' μ μ'))) ⊔
+        span2 ((1 : Matrix μ μ ℚ) ⊗ₖ (1 : Matrix μ' μ' ℚ)) (ρ.U ∘ level2 0 fun _ => (c₀, basePointRight)) := by
   rw [sigma_from_cols_eq_sup]
   refine column_sum_le ?_
   rintro ⟨i | i, j | j⟩ <;> simp only [Function.comp, Sum.elim_inl, Sum.elim_inr, level2, Tag.mul, add_zero, zero_add]
@@ -129,11 +129,11 @@ theorem sigma_padded_kron_le_sup (h : ℝ) :
     exact le_rfl
 
 variable {v v'}
-theorem kron_padded_col_rank_bound (hs : r.IsEigen) (hm : IsKroneckerMultiplicative r₁ r₂ r) (hp : ColumnAffinePadding r₁ c₀ r₀ a v) (hp' : ColumnAffinePadding r₂ baseY r₀' a' v')
+theorem kron_padded_col_rank_bound (hs : r.IsEigen) (hm : IsKroneckerMultiplicative r₁ r₂ r) (hp : ColumnAffinePadding r₁ c₀ r₀ a v) (hp' : ColumnAffinePadding r₂ basePointRight r₀' a' v')
     (hu : (r₁.N (level2 0 fun _ => r₀) (level2 0 fun _ => c₀) (1 : Matrix μ μ ℚ) : ℝ) = Fintype.card μ)
-    (hu' : (r₂.N (level2 0 fun _ => r₀') (level2 0 fun _ => baseY) (1 : Matrix μ' μ' ℚ) : ℝ) = Fintype.card μ')
-    (hb : ∀ i u', r.ColumnDominatedBy (a i, u') (c₀, u')) (hb' : ∀ u j, r.ColumnDominatedBy (u, a' j) (u, baseY)) :
-    (r.N (level2 0 fun _ => (r₀, r₀')) (level2 0 (kronPaddingCols c₀ baseY a a' μ μ'))
+    (hu' : (r₂.N (level2 0 fun _ => r₀') (level2 0 fun _ => basePointRight) (1 : Matrix μ' μ' ℚ) : ℝ) = Fintype.card μ')
+    (hb : ∀ i u', r.ColumnDominatedBy (a i, u') (c₀, u')) (hb' : ∀ u j, r.ColumnDominatedBy (u, a' j) (u, basePointRight)) :
+    (r.N (level2 0 fun _ => (r₀, r₀')) (level2 0 (kronPaddingCols c₀ basePointRight a a' μ μ'))
       (Matrix.fromCols (v ⊗ₖ (1 : Matrix μ' μ' ℚ)) ((1 : Matrix μ μ ℚ) ⊗ₖ v')) : ℝ) =
       r₁.N (level2 0 fun _ => r₀) (level2 0 a) v * Fintype.card μ' +
         Fintype.card μ * r₂.N (level2 0 fun _ => r₀') (level2 0 a') v' -
@@ -143,9 +143,9 @@ theorem kron_padded_col_rank_bound (hs : r.IsEigen) (hm : IsKroneckerMultiplicat
       ρ.M.rel (span2 q (ρ.U ∘ t)) (pow _ (ρ.K ⟨(r₀, r₀'), 0⟩)) = r.N (level2 0 fun _ => (r₀, r₀')) t q :=
     fun t q => rel_column_span_pow_eq_rank ρ t _ q
   have hD := hm.level2 (fun _ : μ => r₀) a v (fun _ : μ' => r₀') a' v'
-  have hA := hm.level2 (fun _ : μ => r₀) a v (fun _ : μ' => r₀') (fun _ : μ' => baseY) 1
+  have hA := hm.level2 (fun _ : μ => r₀) a v (fun _ : μ' => r₀') (fun _ : μ' => basePointRight) 1
   have hB := hm.level2 (fun _ : μ => r₀) (fun _ : μ => c₀) 1 (fun _ : μ' => r₀') a' v'
-  have hM := hm.level2 (fun _ : μ => r₀) (fun _ : μ => c₀) 1 (fun _ : μ' => r₀') (fun _ : μ' => baseY) 1
+  have hM := hm.level2 (fun _ : μ => r₀) (fun _ : μ => c₀) 1 (fun _ : μ' => r₀') (fun _ : μ' => basePointRight) 1
   rw [hu'] at hA hM
   rw [hu] at hB hM
   refine le_antisymm ?_ ?_
@@ -163,11 +163,11 @@ theorem kron_padded_col_rank_bound (hs : r.IsEigen) (hm : IsKroneckerMultiplicat
     have h₂ := (sigma_kron_le_sup_of_right_dominated (a := a) v v' ρ hb' c ⟨(r₀, r₀'), 0⟩).trans
       (sup_le_sup_right (le_sup_left.trans (sigma_from_cols_eq_sup (c₀ := c₀) (a' := a') v v' ρ c).ge) _)
     have h₃ := rel_submodular_of_le_sup ρ.M.toMeasuredSystem h₁ h₂
-    have h₄ := (ρ.M.rel_mono_left (sigma_padded_kron_le_sup (c₀ := c₀) (baseY := baseY) (a := a) (a' := a') v v' ρ c)
+    have h₄ := (ρ.M.rel_mono_left (sigma_padded_kron_le_sup (c₀ := c₀) (basePointRight := basePointRight) (a := a) (a' := a') v v' ρ c)
       (pow _ (ρ.K ⟨(r₀, r₀'), 0⟩))).trans (le_self_add.trans (rel_submodular_of_le_sup ρ.M.toMeasuredSystem bot_le bot_le))
     have h := (add_le_add_left h₄ _).trans ((add_right_comm _ _ _).le.trans (add_le_add_left h₃ _))
     have hE := hm (level2 0 fun _ : μ => r₀) (Sum.elim (level2 c a) (level2 0 fun _ : μ => c₀)) (Matrix.fromCols v 1)
-      (level2 0 fun _ : μ' => r₀') (Sum.elim (level2 c a') (level2 0 fun _ : μ' => baseY)) (Matrix.fromCols v' 1)
+      (level2 0 fun _ : μ' => r₀') (Sum.elim (level2 c a') (level2 0 fun _ : μ' => basePointRight)) (Matrix.fromCols v' 1)
     have e : (fun k : μ × μ' => (level2 0 (fun _ => r₀) k.1).mul (level2 0 (fun _ => r₀') k.2)) =
         level2 0 fun _ => (r₀, r₀') := by funext k; simp [level2, Tag.mul]
     rw [e] at hE
@@ -201,17 +201,17 @@ theorem dual_col_dominated_of_row {r : TaggedMatrixRank C R} {τ t₀ : R} (h : 
   rw [r.dual_rank_apply, r.dual_rank_apply, e, e]
   exact h _ _ _ _
 
-theorem kron_padded_row_rank_bound {c₀ : C} {r₀ : R} {baseY : C'} {r₀' : R'} {b : κ → R} {b' : κ' → R'} {p : Matrix κ μ ℚ}
+theorem kron_padded_row_rank_bound {c₀ : C} {r₀ : R} {basePointRight : C'} {r₀' : R'} {b : κ → R} {b' : κ' → R'} {p : Matrix κ μ ℚ}
     {p' : Matrix κ' μ' ℚ} (hs : r.IsEigen) (hm : IsKroneckerMultiplicative r₁ r₂ r) (hp : RowAffinePadding r₁ c₀ r₀ b p)
-    (hp' : RowAffinePadding r₂ baseY r₀' b' p')
+    (hp' : RowAffinePadding r₂ basePointRight r₀' b' p')
     (hu : (r₁.N (level2 0 fun _ => r₀) (level2 0 fun _ => c₀) (1 : Matrix μ μ ℚ) : ℝ) = Fintype.card μ)
-    (hu' : (r₂.N (level2 0 fun _ => r₀') (level2 0 fun _ => baseY) (1 : Matrix μ' μ' ℚ) : ℝ) = Fintype.card μ')
+    (hu' : (r₂.N (level2 0 fun _ => r₀') (level2 0 fun _ => basePointRight) (1 : Matrix μ' μ' ℚ) : ℝ) = Fintype.card μ')
     (hb : ∀ k τ', r.RowDominatedBy (b k, τ') (r₀, τ')) (hb' : ∀ τ k, r.RowDominatedBy (τ, b' k) (τ, r₀')) :
-    (r.N (level2 0 (kronPaddingCols r₀ r₀' b b' μ μ')) (level2 0 fun _ => (c₀, baseY))
+    (r.N (level2 0 (kronPaddingCols r₀ r₀' b b' μ μ')) (level2 0 fun _ => (c₀, basePointRight))
       (Matrix.fromRows (p ⊗ₖ (1 : Matrix μ' μ' ℚ)) ((1 : Matrix μ μ ℚ) ⊗ₖ p')) : ℝ) =
       r₁.N (level2 0 b) (level2 0 fun _ => c₀) p * Fintype.card μ' +
-        Fintype.card μ * r₂.N (level2 0 b') (level2 0 fun _ => baseY) p' -
-        r₁.N (level2 0 b) (level2 0 fun _ => c₀) p * r₂.N (level2 0 b') (level2 0 fun _ => baseY) p' := by
+        Fintype.card μ * r₂.N (level2 0 b') (level2 0 fun _ => basePointRight) p' -
+        r₁.N (level2 0 b) (level2 0 fun _ => c₀) p * r₂.N (level2 0 b') (level2 0 fun _ => basePointRight) p' := by
   have h := kron_padded_col_rank_bound hs.reflect2 hm.reflect2 hp.reflect2 hp'.reflect2 (by rw [dual_rank_tag_zero, Matrix.transpose_one, hu])
     (by rw [dual_rank_tag_zero, Matrix.transpose_one, hu']) (fun k τ' => dual_col_dominated_of_row (hb k τ')) fun τ k => dual_col_dominated_of_row (hb' τ k)
   simpa only [dual_rank_tag_zero, Matrix.transpose_fromCols, ← Matrix.kroneckerMap_transpose, Matrix.transpose_transpose,

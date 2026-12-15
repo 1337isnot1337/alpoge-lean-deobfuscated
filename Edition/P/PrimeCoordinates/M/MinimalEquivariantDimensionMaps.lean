@@ -59,7 +59,7 @@ theorem dim_matrix_column_span_eq_of_hom (c : FiniteRankModel.DimensionPreservin
   | bot => exact of_le (by rw [φ.app_bot]; exact bot_le)
   | inf _ _ x y => exact eqOfLe (by rw [φ.app_inf, x, y]; exact (c.inducedMap _).mono.map_inf_le _ _)
   | sup _ _ x y => exact of_le (by rw [φ.app_sup, x, y]; exact (c.inducedMap _).mono.le_map_sup _ _)
-  | map t _ x => exact of_le (by rw [φ.mapCompat, x]; exact c.map_le t _)
+  | map t _ x => exact of_le (by rw [φ.mapComm, x]; exact c.map_le t _)
   | comap t _ x => exact eqOfLe (by rw [φ.comapComm, x]; exact c.le_comap t _)
 
 theorem exists_hom_of_span_dim_eq (c : FiniteRankModel.DimensionPreservingMap M N) {𝒰 : Set (M.Sub Unit)} (top : ⊤ ∈ 𝒰)

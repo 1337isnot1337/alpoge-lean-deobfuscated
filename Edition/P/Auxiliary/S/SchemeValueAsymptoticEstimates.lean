@@ -52,37 +52,37 @@ variable (Φ : BoundedValuationFamily F I E)
 
 theorem g_univ_eq_G {p : ℕ × ℕ} (hp : 0 < p.1) : (Φ.Φ p).g univ = (Φ.Φ p).G := by
   have : Nonempty (univ : Finset (SchemeVertex E)) := ⟨⟨.inl false, mem_univ _⟩⟩
-  rw [Φ.g_eq, Φ.G_eq_integral p hp, F.g_eq_half_support_integral, halfSupport_eq_halfPerimeter, halfSupport_eq_halfPerimeter]
+  rw [Φ.labelRestriction, Φ.flatOfPos p hp, F.g_eq_half_support_integral, halfSupport_eq_halfPerimeter, halfSupport_eq_halfPerimeter]
   congr 1
   exact Set.ext fun _ => ⟨fun ⟨v, h⟩ => ⟨v, h⟩, fun ⟨v, h⟩ => ⟨⟨v, mem_univ v⟩, h⟩⟩
 
 theorem exists_G_variance_bounds (hE : ∀ e ∈ E, 0 < e) :
     ∃ K : ℝ, ∀ p : ℕ × ℕ, 0 < p.1 → p.1 ≤ (Φ.Φ p).G ∧ (Φ.Φ p).G ≤ p.1 + K * dyadicScale p.2 :=
-  (exists_halfPerimeter_bounds hE).imp fun _ h p hp => Φ.G_eq_integral p hp ▸ h p.2 p.1 p.1.cast_nonneg
+  (exists_halfPerimeter_bounds hE).imp fun _ h p hp => Φ.flatOfPos p hp ▸ h p.2 p.1 p.1.cast_nonneg
 
 theorem exists_g_subset_variance_bound (hE : ∀ e ∈ E, 0 < e) : ∃ K : ℝ, ∀ p : ℕ × ℕ, (Φ.Φ p).g (base_proof E) ≤ K * dyadicScale p.2 := by
   obtain ⟨n, e, he⟩ := exists_lp_isometry_of_opposite_pairs hE
   have : Nonempty (base_proof E) := ⟨⟨_, false_mem_nontrue_vertices⟩⟩
   exact ⟨e (Fin.last n), fun p =>
-    ((Φ.g_eq p _).trans (F.g_eq_half_support_integral _)).trans_le (half_support_nontrue_le hE p.2 (he.nonneg2 _) he.le_last_of_mem)⟩
+    ((Φ.labelRestriction p _).trans (F.g_eq_half_support_integral _)).trans_le (half_support_nontrue_le hE p.2 (he.nonneg2 _) he.le_last_of_mem)⟩
 
 private theorem exp_normalized_term_le {G L K b t c : ℝ} (hL : 0 < L) (hG : L ≤ G) (hK : K ≤ L) (hb : 1 ≤ b) (ht : |t| ≤ K) :
     Real.exp ((t / b + L * (Real.log b + c)) / G) ≤ Real.exp (L * c / G) * (b + t / G + K ^ 2 / (G * L)) := by
-  have hGNonneg : 0 < G := hL.trans_le hG
+  have hGPos3 : 0 < G := hL.trans_le hG
   have hbPos : 0 < b := one_pos.trans_le hb
   have hx : |t / b / G| ≤ 1 := by
-    rw [abs_div, abs_div, abs_of_pos hbPos, abs_of_pos hGNonneg, div_le_one hGNonneg]
+    rw [abs_div, abs_div, abs_of_pos hbPos, abs_of_pos hGPos3, div_le_one hGPos3]
     exact (div_le_self (abs_nonneg t) hb).trans (ht.trans (hK.trans hG))
   have h1 : Real.exp (L * Real.log b / G) ≤ b := by
     refine (Real.exp_le_exp.2 ?_).trans_eq (Real.exp_log hbPos)
-    rw [div_le_iff₀' hGNonneg]
+    rw [div_le_iff₀' hGPos3]
     exact mul_le_mul_of_nonneg_right hG (Real.log_nonneg hb)
   have h2 : b * (t / b / G) ^ 2 ≤ K ^ 2 / (G * L) := by
     have htSqLe : t ^ 2 ≤ K ^ 2 := sq_abs t ▸ pow_le_pow_left₀ (abs_nonneg t) ht 2
     calc b * (t / b / G) ^ 2 = t ^ 2 / (G * (b * G)) := by field_simp
       _ ≤ K ^ 2 / (G * L) := by
         gcongr
-        exact hG.trans (le_mul_of_one_le_left hGNonneg.le hb)
+        exact hG.trans (le_mul_of_one_le_left hGPos3.le hb)
   have h3 : b * Real.exp (t / b / G) ≤ b + t / G + K ^ 2 / (G * L) := by
     have h4 := mul_le_mul_of_nonneg_left (le_of_abs_le (Real.abs_exp_sub_one_sub_id_le hx)) hbPos.le
     have h5 : b * (t / b / G) = t / G := by field_simp
@@ -100,13 +100,13 @@ theorem additive_bound_of_exp_sum {G L K b b' t t' c a : ℝ} (hL : 0 < L) (hG :
       Real.exp ((t' / b' + L * (Real.log b' + c)) / G)) :
     (b + b') * (a - L * (Real.log (b + b') + c)) ≤
       t + t' + (b + b') * Real.log (b + b') * (G - L) + 2 * K ^ 2 / L := by
-  have hGNonneg : 0 < G := hL.trans_le hG
+  have hGPos3 : 0 < G := hL.trans_le hG
   have hB : 0 < b + b' := by linarith
   have h1 := h.trans (add_le_add (exp_normalized_term_le hL hG hK hb ht) (exp_normalized_term_le hL hG hK hb' ht'))
   have h2 := mul_le_mul_of_nonneg_left (Real.add_one_le_exp (a / G - L * c / G - Real.log (b + b'))) hB.le
   rw [Real.exp_sub, Real.exp_sub, Real.exp_log hB, mul_div_cancel₀ _ hB.ne'] at h2
   rw [← mul_add, ← div_le_iff₀' (Real.exp_pos _)] at h1
-  have h3 := mul_le_mul_of_nonneg_left (h2.trans h1) hGNonneg.le
+  have h3 := mul_le_mul_of_nonneg_left (h2.trans h1) hGPos3.le
   have e1 : G * ((b + b') * (a / G - L * c / G - Real.log (b + b') + 1)) =
       (b + b') * (a - L * c - G * Real.log (b + b') + G) := by field_simp
   have e2 : G * (b + t / G + K ^ 2 / (G * L) + (b' + t' / G + K ^ 2 / (G * L))) =

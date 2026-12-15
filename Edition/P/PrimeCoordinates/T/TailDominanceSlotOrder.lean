@@ -134,7 +134,7 @@ theorem tower_taggedSlot {l : ℝ} (T : IntervalDimensionModel D n η l) (i : Fi
   · simpa using (taggedSlot_one_iff_le.2 (T.generator_mono j j' hle hj')).mul ((p : ZMod (p ^ n)) ^ (i : ℕ) * χ)
   · obtain rfl : i = 1 := by omega
     obtain rfl : j = j' + 1 := by omega
-    simpa using TaggedSlotIndex.mul (κ := p) (T.pairProperty j' hj) χ
+    simpa using TaggedSlotIndex.mul (κ := p) (T.shiftAdd j' hj) χ
 
 variable [W.IsDense] (T : ∀ l : Λ, IntervalDimensionModel D n η l) (h : SeparatedWindows p η Λ)
 include h
@@ -155,10 +155,10 @@ theorem weightedGeneratorSum_taggedSlot (i : Fin 2) (χ : ZMod (p ^ n)) {A B : �
   refine tail_dominance_induction (P := fun A B => TaggedSlotIndex ((p : ZMod (p ^ n)) ^ (i : ℕ) * χ) (weightedGeneratorSum T A) (weightedGeneratorSum T B)) i
     (fun A B A' B' s s' E E' hE => ?_) (fun B E E' _ => by rw [digit_combination_zero, digit_combination_zero]) (fun l j t hj => ?_)
     (fun l j j' t hj => ?_) hAB
-  · have hEPrime := nondegenerate_shear2 hE ((p : ZMod (p ^ n)) ^ (i : ℕ) * χ)
+  · have hScaledChar := nondegenerate_shear2 hE ((p : ZMod (p ^ n)) ^ (i : ℕ) * χ)
     have m := convex_combination_mem_Icc T
-    rw [weightedGeneratorSum_add T (nondegenerate_pair_iff.1 hEPrime).1 h, weightedGeneratorSum_add T (nondegenerate_pair_iff.1 hE).1 h,
-      weightedGeneratorSum_add T (nondegenerate_pair_iff.1 hE).2.1 h, box_translation_interchange h hEPrime (m _ _) (m _ _) (m _ _) (m _ _),
+    rw [weightedGeneratorSum_add T (nondegenerate_pair_iff.1 hScaledChar).1 h, weightedGeneratorSum_add T (nondegenerate_pair_iff.1 hE).1 h,
+      weightedGeneratorSum_add T (nondegenerate_pair_iff.1 hE).2.1 h, box_translation_interchange h hScaledChar (m _ _) (m _ _) (m _ _) (m _ _),
       box_translation_interchange h hE (m _ _) (m _ _) (m _ _) (m _ _), s E E' hE, s' E E' hE]
   · exact ((tower_taggedSlot (T l) i χ j.2 n.zero_le (by omega)).smul t).congr (single l j t) fun E _ => by
       rw [digit_combination_zero, (T l).generator_zero_level, MetricCone.smul_zero2]

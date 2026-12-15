@@ -32,7 +32,7 @@ theorem prob_or_le_add {B C : SampleDomain → Prop} {b c : ℝ} (hb : prob B �
   event_measure_le_add_of_imp_or hb hc fun _ hB hC => not_or.2 ⟨hB, hC⟩
 theorem prob_ne_comm (Z Z' : SampleDomain → Γ) : prob (fun ω => Z ω ≠ Z' ω) = prob fun ω => Z' ω ≠ Z ω := prob_congr fun _ => ne_comm
 
-macro "solveDeterminedBy" : tactic =>
+macro "prove_determined_by" : tactic =>
   `(tactic| (intro ω ω' h; simp only [pair2, shift2, lift2, project2, Prod.mk.injEq, Nat.cast_inj] at h ⊢; simp [h]))
 
 theorem factors_through_self (Z : SampleDomain → Γ) : determinedBy Z Z := fun _ _ h => h

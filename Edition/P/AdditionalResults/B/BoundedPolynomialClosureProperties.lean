@@ -112,7 +112,7 @@ private theorem degree_sum_le_of_le {f g : σ →₀ ℕ} (h : f ≤ g) :
   rw [Finsupp.sum_add_index' (fun _ => rfl) (fun _ _ _ => rfl)]
   exact Nat.le_add_right _ _
 
-private theorem le_degree_sum (m : σ →₀ ℕ) (i : σ) : m i ≤ m.sum fun _ e => e := by
+private theorem apply_le_sum_exponents (m : σ →₀ ℕ) (i : σ) : m i ≤ m.sum fun _ e => e := by
   have h := degree_sum_le_of_le (Finsupp.single_le_iff.mpr (le_refl (m i)))
   rwa [Finsupp.sum_single_index rfl] at h
 
@@ -181,7 +181,7 @@ private theorem sumAlgEquiv_coeff_coeff (R : MvPolynomial (σ ⊕ τ) ℤ) (a : 
       simp [key, h1, h2, coeff_monomial]
   | add p q hp hq => simp [hp, hq]
 
-private theorem optionEquiv_rename_some (p : MvPolynomial σ ℤ) :
+private theorem option_equiv_left_rename_some (p : MvPolynomial σ ℤ) :
     optionEquivLeft ℤ σ (rename some p) = Polynomial.C p := by
   induction p using MvPolynomial.induction_on with
   | C a => simp
@@ -192,10 +192,10 @@ private theorem option_expansion (R : MvPolynomial (Option σ) ℤ) {n : ℕ}
     (hn : (optionEquivLeft ℤ σ R).natDegree < n) :
     R = ∑ k ∈ range n, rename some ((optionEquivLeft ℤ σ R).coeff k) * X none ^ k := by
   apply (optionEquivLeft ℤ σ).injective
-  simp only [map_sum, map_mul, map_pow, optionEquiv_rename_some, optionEquivLeft_X_none]
+  simp only [map_sum, map_mul, map_pow, option_equiv_left_rename_some, optionEquivLeft_X_none]
   exact Polynomial.as_sum_range_C_mul_X_pow' _ hn
 
-private theorem le_two_pow (n : ℕ) : n ≤ 2 ^ n := Nat.lt_two_pow_self.le
+private theorem le_two_pow_self2 (n : ℕ) : n ≤ 2 ^ n := Nat.lt_two_pow_self.le
 
 variable {g g' : ℕ} {P Q : MvPolynomial σ ℤ}
 
@@ -226,7 +226,7 @@ private theorem bounded_add2 (hP : Bounded2 g P) (hQ : Bounded2 g Q) : Bounded2 
   rw [pow_succ]
   omega
 
-private theorem laurent_degree_bound_mul (hP : Bounded2 g P) (hQ : Bounded2 g' Q) : Bounded2 (g + g') (P * Q) := by
+private theorem bounded_mul8 (hP : Bounded2 g P) (hQ : Bounded2 g' Q) : Bounded2 (g + g') (P * Q) := by
   rw [bounded_iff] at *
   refine ⟨(totalDegree_mul _ _).trans (Nat.add_le_add hP.1 hQ.1), (coeffAbsSum_mul_le _ _).trans ?_⟩
   rw [pow_add]
@@ -255,12 +255,12 @@ private theorem bounded_pderiv (hP : Bounded2 g P) (i : σ) : Bounded2 (2 * g) (
         ≤ ∑ m ∈ P.support, (P.coeff m).natAbs * g := by
           refine Finset.sum_le_sum fun m hm => ?_
           rw [coeffAbsSum_monomial, Int.natAbs_mul, Int.natAbs_natCast]
-          exact Nat.mul_le_mul_left _ ((le_degree_sum m i).trans ((le_totalDegree hm).trans hP.1))
+          exact Nat.mul_le_mul_left _ ((apply_le_sum_exponents m i).trans ((le_totalDegree hm).trans hP.1))
       _ = coeffAbsSum P * g := by rw [coeffAbsSum, Finset.sum_mul]
-      _ ≤ 2 ^ g * 2 ^ g := Nat.mul_le_mul hP.2 (le_two_pow g)
+      _ ≤ 2 ^ g * 2 ^ g := Nat.mul_le_mul hP.2 (le_two_pow_self2 g)
       _ = 2 ^ (2 * g) := by rw [two_mul, pow_add]
 
-private theorem polynomial_bound_rename (f : σ → τ) (hP : Bounded2 g P) : Bounded2 g (rename f P) := by
+private theorem bounded_rename6 (f : σ → τ) (hP : Bounded2 g P) : Bounded2 g (rename f P) := by
   rw [bounded_iff] at *
   refine ⟨(totalDegree_rename_le f P).trans hP.1, le_trans ?_ hP.2⟩
   conv_lhs => rw [P.as_sum]
@@ -300,7 +300,7 @@ private theorem bounded_finset_sum {ι : Type} (s : Finset ι) (f : ι → MvPol
   obtain ⟨h1, h2⟩ := sum_degree_and_abs_le s f hf
   refine bounded_iff.mpr ⟨h1.trans (Nat.le_add_right _ _), h2.trans ?_⟩
   rw [pow_add, mul_comm (2 ^ g)]
-  exact Nat.mul_le_mul_right _ (le_two_pow _)
+  exact Nat.mul_le_mul_right _ (le_two_pow_self2 _)
 
 private theorem bounded_finset_prod {ι : Type} (s : Finset ι) (f : ι → MvPolynomial σ ℤ)
     (hf : ∀ i ∈ s, Bounded2 g (f i)) : Bounded2 (s.card * g) (∏ i ∈ s, f i) := by
@@ -330,7 +330,7 @@ private theorem bounded_det [Fintype τ] [DecidableEq τ] (M : Matrix τ τ (MvP
   calc n.factorial * 2 ^ (n * g) ≤ 2 ^ (n * n) * 2 ^ (n * g) := by
         refine Nat.mul_le_mul_right _ ((Nat.factorial_le_pow n).trans ?_)
         rw [pow_mul]
-        exact Nat.pow_le_pow_left (le_two_pow n) n
+        exact Nat.pow_le_pow_left (le_two_pow_self2 n) n
     _ = 2 ^ (n * (g + n)) := by rw [← pow_add, mul_add, add_comm]
 
 private theorem bounded_sum_coeff (R : MvPolynomial (σ ⊕ τ) ℤ) (hR : Bounded2 g R)
@@ -348,8 +348,8 @@ private theorem bounded_sum_coeff (R : MvPolynomial (σ ⊕ τ) ℤ) (hR : Bound
     ext i
     simpa using DFunLike.congr_fun h (Sum.inr i)
 
-private theorem univariate_bound_of_option_polynomial (R : MvPolynomial (Option σ) ℤ) (hR : Bounded2 g R) :
-    UnivariateCoefficientBound g (optionEquivLeft ℤ σ R) := by
+private theorem bounded_option_equiv_left (R : MvPolynomial (Option σ) ℤ) (hR : Bounded2 g R) :
+    BoundedPolynomial g (optionEquivLeft ℤ σ R) := by
   rw [bounded_iff] at hR
   refine ⟨?_, fun k => bounded_iff.mpr
     ⟨(totalDegree_coeff_optionEquivLeft_le (p := R) (i := k)).trans hR.1,
@@ -362,7 +362,7 @@ private theorem univariate_bound_of_option_polynomial (R : MvPolynomial (Option 
     simpa using DFunLike.congr_fun h (some i)
 
 private theorem bounded_of_univariate (R : MvPolynomial (Option σ) ℤ)
-    (hq : UnivariateCoefficientBound g (optionEquivLeft ℤ σ R)) : Bounded2 (2 * g + 1) R := by
+    (hq : BoundedPolynomial g (optionEquivLeft ℤ σ R)) : Bounded2 (2 * g + 1) R := by
   rw [option_expansion R (n := g + 1) (Nat.lt_succ_of_le hq.1), bounded_iff]
   have hX : ∀ k, coeffAbsSum (X none ^ k : MvPolynomial (Option σ) ℤ) = 1 := fun k => by
     rw [X_pow_eq_monomial, coeffAbsSum_monomial]
@@ -380,17 +380,17 @@ private theorem bounded_of_univariate (R : MvPolynomial (Option σ) ℤ)
         ≤ ∑ _k ∈ range (g + 1), 2 ^ g := Finset.sum_le_sum fun k _ => by
           refine (coeffAbsSum_mul_le _ _).trans ?_
           rw [hX, mul_one]
-          exact (bounded_iff.mp (polynomial_bound_rename some (hq.2 k))).2
+          exact (bounded_iff.mp (bounded_rename6 some (hq.2 k))).2
       _ = (g + 1) * 2 ^ g := by rw [Finset.sum_const, Finset.card_range, smul_eq_mul]
-      _ ≤ 2 ^ (g + 1) * 2 ^ g := Nat.mul_le_mul_right _ (le_two_pow _)
+      _ ≤ 2 ^ (g + 1) * 2 ^ g := Nat.mul_le_mul_right _ (le_two_pow_self2 _)
       _ = 2 ^ (2 * g + 1) := by rw [← pow_add]; ring_nf
 
-theorem polynomial_bound_properties_hold : PolynomialBoundProperties := by
+theorem polynomial_bound_properties_hold : BoundedPolynomialCalculus := by
   intro σ τ g g' P Q
-  refine ⟨bounded_mono, bounded_zero, bounded_X, bounded_C, bounded_neg2, bounded_add2, laurent_degree_bound_mul,
-    bounded_pow, bounded_pderiv, fun hP f => polynomial_bound_rename f hP,
+  refine ⟨bounded_mono, bounded_zero, bounded_X, bounded_C, bounded_neg2, bounded_add2, bounded_mul8,
+    bounded_pow, bounded_pderiv, fun hP f => bounded_rename6 f hP,
     fun hP => (support_card_le_abs_sum P).trans (bounded_iff.mp hP).2, bounded_aeval,
     fun s f hf => ⟨bounded_finset_sum s f hf, bounded_finset_prod s f hf⟩, fun M hM => bounded_det M hM,
-    bounded_sum_coeff, univariate_bound_of_option_polynomial, bounded_of_univariate⟩
+    bounded_sum_coeff, bounded_option_equiv_left, bounded_of_univariate⟩
 
 end EffectiveAlgebra.Vojta

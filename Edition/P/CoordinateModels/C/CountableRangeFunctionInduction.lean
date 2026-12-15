@@ -33,15 +33,15 @@ theorem indicator_compl2 (hE : MeasurableSet E) (pE : P (E.indicator 1)) : P (E�
   have := h.add _ _ (CountablyValued.const 1) (simp.map ((-1 : K) • ·)) h.one (h.smul (-1) _ simp pE)
   rwa [Set.indicator_compl, sub_eq_add_neg, ← neg_one_smul K]
 
-theorem inter2 (hE : MeasurableSet E) (hF : MeasurableSet F) (pE : P (E.indicator 1)) (hIndicatorF : P (F.indicator 1)) :
+theorem inter2 (hE : MeasurableSet E) (hF : MeasurableSet F) (pE : P (E.indicator 1)) (pF : P (F.indicator 1)) :
     P ((E ∩ F).indicator 1) := by
   rw [Set.inter_indicator_one]
-  exact h.mul _ _ (.indicator3 hE) (.indicator3 hF) pE hIndicatorF
+  exact h.mul _ _ (.indicator3 hE) (.indicator3 hF) pE pF
 
-theorem union2 (hE : MeasurableSet E) (hF : MeasurableSet F) (pE : P (E.indicator 1)) (hIndicatorF : P (F.indicator 1)) :
+theorem union2 (hE : MeasurableSet E) (hF : MeasurableSet F) (pE : P (E.indicator 1)) (pF : P (F.indicator 1)) :
     P ((E ∪ F).indicator 1) := by
   rw [← compl_compl (E ∪ F), Set.compl_union]
-  exact h.indicator_compl2 (hE.compl.inter hF.compl) (h.inter2 hE.compl hF.compl (h.indicator_compl2 hE pE) (h.indicator_compl2 hF hIndicatorF))
+  exact h.indicator_compl2 (hE.compl.inter hF.compl) (h.inter2 hE.compl hF.compl (h.indicator_compl2 hE pE) (h.indicator_compl2 hF pF))
 
 theorem indicator_iUnion {E : ℕ → Set X} (hE : ∀ n, MeasurableSet (E n)) (pE : ∀ n, P ((E n).indicator 1)) :
     P ((⋃ n, E n).indicator 1) := by

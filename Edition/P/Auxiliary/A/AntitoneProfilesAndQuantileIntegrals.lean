@@ -105,22 +105,22 @@ theorem integral_law_eq_integral_comp (p : IsTailProfile E e) (p' : IsTailProfil
   rw [extendedGroupLaw, integral_map (p.quantile_aemeasurable.prodMk p'.quantile_aemeasurable) (by fun_prop),
     intervalIntegral.integral_of_le p.total_nonneg2]
 
-theorem integral_quantile_mul_add_of_min_add (normalize_permutation_endpoints : IsTailProfile E e) (pe' : IsTailProfile E e') (pf : IsTailProfile F f) (pf' : IsTailProfile F f')
-    (hgProfile : IsTailProfile G g) (hgPrimeEq : IsTailProfile G g') (h : ∀ s t, min (g s) (g' t) = min (e s) (e' t) + min (f s) (f' t)) :
+theorem integral_quantile_mul_add_of_min_add (hProfileE : IsTailProfile E e) (pe' : IsTailProfile E e') (pf : IsTailProfile F f) (pf' : IsTailProfile F f')
+    (hProfileG : IsTailProfile G g) (hProfileGPrime : IsTailProfile G g') (h : ∀ s t, min (g s) (g' t) = min (e s) (e' t) + min (f s) (f' t)) :
     ∫ h in (0 : ℝ)..G, quantile g h * quantile g' h =
       (∫ h in (0 : ℝ)..E, quantile e h * quantile e' h) + ∫ h in (0 : ℝ)..F, quantile f h * quantile f' h := by
   have sum : extendedGroupLaw G g g' = extendedGroupLaw E e e' + extendedGroupLaw F f f' := Filtration2.measure_ext_Ici_prod_Ici fun s t => by
-    rw [measureReal_add_apply, hgProfile.joint_measure_upper_rectangle hgPrimeEq, normalize_permutation_endpoints.joint_measure_upper_rectangle pe', pf.joint_measure_upper_rectangle pf', h]
-  rw [← hgProfile.integral_law_eq_integral_comp hgPrimeEq, ← normalize_permutation_endpoints.integral_law_eq_integral_comp pe', ← pf.integral_law_eq_integral_comp pf', sum,
-    integral_add_measure (normalize_permutation_endpoints.integrable_law_iff pe') (pf.integrable_law_iff pf')]
+    rw [measureReal_add_apply, hProfileG.joint_measure_upper_rectangle hProfileGPrime, hProfileE.joint_measure_upper_rectangle pe', pf.joint_measure_upper_rectangle pf', h]
+  rw [← hProfileG.integral_law_eq_integral_comp hProfileGPrime, ← hProfileE.integral_law_eq_integral_comp pe', ← pf.integral_law_eq_integral_comp pf', sum,
+    integral_add_measure (hProfileE.integrable_law_iff pe') (pf.integrable_law_iff pf')]
 
-theorem integral_quantile_sq_add (normalize_permutation_endpoints : IsTailProfile E e) (pf : IsTailProfile F f) (hgProfile : IsTailProfile G g) (h : ∀ t, g t = e t + f t) :
+theorem integral_quantile_sq_add (hProfileE : IsTailProfile E e) (pf : IsTailProfile F f) (hProfileG : IsTailProfile G g) (h : ∀ t, g t = e t + f t) :
     ∫ h in (0 : ℝ)..G, quantile g h * quantile g h =
       (∫ h in (0 : ℝ)..E, quantile e h * quantile e h) + ∫ h in (0 : ℝ)..F, quantile f h * quantile f h := by
-  refine integral_quantile_mul_add_of_min_add normalize_permutation_endpoints normalize_permutation_endpoints pf pf hgProfile hgProfile fun s t => ?_
+  refine integral_quantile_mul_add_of_min_add hProfileE hProfileE pf pf hProfileG hProfileG fun s t => ?_
   rcases le_total s t with st | st
-  · rw [min_eq_right (hgProfile.anti st), min_eq_right (normalize_permutation_endpoints.anti st), min_eq_right (pf.anti st), h]
-  · rw [min_eq_left (hgProfile.anti st), min_eq_left (normalize_permutation_endpoints.anti st), min_eq_left (pf.anti st), h]
+  · rw [min_eq_right (hProfileG.anti st), min_eq_right (hProfileE.anti st), min_eq_right (pf.anti st), h]
+  · rw [min_eq_left (hProfileG.anti st), min_eq_left (hProfileE.anti st), min_eq_left (pf.anti st), h]
 
 theorem profile_of_integral_quantile_sq_zero (p : IsTailProfile E e) (h : ∫ h in (0 : ℝ)..E, quantile e h * quantile e h = 0) :
     (∀ t, 0 < t → e t = 0) ∧ ∀ t ≤ 0, e t = E := by

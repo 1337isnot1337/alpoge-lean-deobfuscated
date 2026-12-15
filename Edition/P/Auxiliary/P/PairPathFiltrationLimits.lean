@@ -160,17 +160,17 @@ theorem gaussian_step_intersections_limit : GaussianStepIntersections PartitionP
       ((tendsto_quantileInner_pull hx' hx' (comparable_self2 hc.2.1)).sub (hLaw.pow 2)).sqrt hf bound
 
 theorem limit_filtration_add_of_disjoint (I I' : Finset CoordSlot) (x x' : PartitionPath CoordSlot) (hx : x.ImportedChain) (hx' : x'.ImportedChain) (on : x.Adapted2 I)
-    (hGenerated : x'.Adapted2 I') (hd : Disjoint I I') : limitFiltration m (x.add x') = limitFiltration m x ⊞₂ limitFiltration m x' := by
-  refine tendsto_nhds_unique (tendsto_filtration_pull m (admissible_chain_closure.add hx hx' on hGenerated hd))
+    (hOnOther : x'.Adapted2 I') (hd : Disjoint I I') : limitFiltration m (x.add x') = limitFiltration m x ⊞₂ limitFiltration m x' := by
+  refine tendsto_nhds_unique (tendsto_filtration_pull m (admissible_chain_closure.add hx hx' on hOnOther hd))
     (((continuous_box.tendsto _).comp ((tendsto_filtration_pull m hx).prodMk_nhds (tendsto_filtration_pull m hx'))).congr fun k => ?_)
   rw [pull_add]
-  exact (m.add _ _ _ _ (imported_chain_pull hx k) (imported_chain_pull hx' k) (pull_chain_and_adapted k hx on).2 (pull_chain_and_adapted k hx' hGenerated).2
+  exact (m.add _ _ _ _ (imported_chain_pull hx k) (imported_chain_pull hx' k) (pull_chain_and_adapted k hx on).2 (pull_chain_and_adapted k hx' hOnOther).2
     (disjoint_binary_index_sets k hd k)).symm
 
 theorem disjoint_dimension_product_limit : DisjointDimensionProduct PartitionPath.ImportedChain (limitFiltration m) := by
   intro I I' hd ι κ _ _ S T hS hT
   obtain ⟨w, rfl, on⟩ := exists_expr_of_generated hS
-  obtain ⟨w', rfl, hGenerated⟩ := exists_expr_of_generated hT
+  obtain ⟨w', rfl, hOnOther⟩ := exists_expr_of_generated hT
   obtain ⟨v, hVSpec⟩ := w.exists_vectorTimesRow w'
   have step : ∀ k {A : Finset CoordSlot} (x : PartitionPath CoordSlot) (a : ℝ), x.ImportedChain → x.Adapted2 A →
       (m.F (x.pull k)).step a ∈ supportedSteps PartitionPath.ImportedChain m.F (CoordSlot.bitIndices k A) :=
@@ -179,6 +179,6 @@ theorem disjoint_dimension_product_limit : DisjointDimensionProduct PartitionPat
   rw [hVSpec m.M.toSubmoduleModel] at lim
   refine tendsto_nhds_unique (lim.congr fun k => ?_) ((tendsto_dim_of_limit m w).mul (tendsto_dim_of_limit m w'))
   rw [hVSpec m.M.toSubmoduleModel]
-  exact m.prod _ _ (disjoint_binary_index_sets k hd k) _ _ (on _ _ _ (step k)) (hGenerated _ _ _ (step k))
+  exact m.prod _ _ (disjoint_binary_index_sets k hd k) _ _ (on _ _ _ (step k)) (hOnOther _ _ _ (step k))
 
 end AuxiliaryTheory.BinaryToPair

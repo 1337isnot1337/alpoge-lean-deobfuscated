@@ -75,7 +75,7 @@ theorem scaled_operator_up (h : j ≤ n) (hy : Eqv y) (c : ℝ≥0) (hE : Unifor
     meet2 W c (y.up n) E = meet2 W c y (reduce2 p j ∘ E) :=
   scaled_operator_comp_surjective (reduceAddHom_surjective h) hy c hE
 theorem stabilizerProj_eq_smul_prepend_up {D : WeightedSupportSystem W} {η l : ℝ} (h : Orthogonal2 p η l) {G : LevelFunction W j} (hG : Good D η l j G) (hn : j + 1 ≤ n)
-    {c ϱ : ℝ≥0} (hRhoBound : c ≤ ϱ) (hE : Uniform2 (pair2 E E')) :
+    {c ϱ : ℝ≥0} (hGammaLe10 : c ≤ ϱ) (hE : Uniform2 (pair2 E E')) :
     stabilizerProj E (c • partitionValue W (fun ω => E ω + p * E' ω) ⊞₂ ϱ • G.up n E') = c • (prependDigit G).up n E := by
   have hj := j.le_succ.trans hn
   have u := nondegenerate_pair_reduce hn hj hE
@@ -94,6 +94,6 @@ theorem stabilizerProj_eq_smul_prepend_up {D : WeightedSupportSystem W} {η l : 
     exact congrFun (reduce_comp_add_prime_mul hn E E') ω
   have drop := stabilizerProj_quotient_shift (reduceAddHom_surjective hn) (reduceAddHom_surjective hj) maps hExistsKernelLift hE c fix
   rw [low] at drop
-  exact drop.trans (hG.scaled_shift_eq_successor h hRhoBound u)
+  exact drop.trans (hG.scaled_shift_eq_successor h hGammaLe10 u)
 
 end AuxiliaryTheory.PrimeCoordinates.RowInterpolation

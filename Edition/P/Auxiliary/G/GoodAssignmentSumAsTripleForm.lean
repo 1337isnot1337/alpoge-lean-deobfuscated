@@ -21,7 +21,7 @@ set_option linter.unusedVariables false
 noncomputable section
 
 theorem sum_good_val_eq_triple_form {𝓛 : LayeredLayout} {x : ℕ} (P : WiringFamily 𝓛 x) (hψ : 𝓛.IsGoodHash) (hb : 𝓛.H + 1 ≤ 2 ^ 𝓛.b) (E : (𝓛.GateInput → F) → LaurentPoly)
-    (w : BinaryVector 𝓛.T × (𝓛.Cell2 ⊕ Fin 𝓛.auxWidth) → LatticeExpression (𝓛.l + 1)) :
+    (w : BinaryVector 𝓛.T × (𝓛.Cell2 ⊕ Fin 𝓛.layoutScale) → LatticeExpression (𝓛.l + 1)) :
     ∑ κ, indicator2 (P.good κ) * (P.exists_routing κ).val E w =
       P.tripleForm (fun a => w (a.1, .inr a.2)) (fun _ z a b => 𝓛.leadingCoefficientSpace (prodGates E) z * indicator2 (a = b))
         (fun g p => w (g, .inl p.1) (Fin.cons 0 p.2)) fun g p => w (g, .inl p.1) (Fin.cons 1 p.2) := by

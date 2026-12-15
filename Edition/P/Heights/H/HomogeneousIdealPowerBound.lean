@@ -38,7 +38,7 @@ theorem all [Fintype ι] {I : Ideal (MvPolynomial ι k)} {c : ℕ} (h : ∀ i, X
   refine I.mem_of_dvd ?_ (h i)
   rw [X_pow_eq_monomial]
   exact monomial_dvd_monomial.2 ⟨.inr (Finsupp.single_le_iff.2 l), one_dvd _⟩
-theorem discriminant_estimates_le_bound {n R x : ℕ} (h : n ≤ R) (l : R + 5 ≤ x) : n * ((n + 2) * (R + 1 + 1) ^ (n + 2)) + 1 ≤ (x ^ x ^ x ^ x ^ x).factorial := by
+theorem ideal_power_bound_le_tower_factorial {n R x : ℕ} (h : n ≤ R) (l : R + 5 ≤ x) : n * ((n + 2) * (R + 1 + 1) ^ (n + 2)) + 1 ≤ (x ^ x ^ x ^ x ^ x).factorial := by
   have x1 : 1 < x := by omega
   refine le_trans (Nat.succ_le_of_lt ?_) (Nat.self_le_factorial _)
   calc _ ≤ x * (x * x ^ (n + 2)) := by gcongr <;> omega

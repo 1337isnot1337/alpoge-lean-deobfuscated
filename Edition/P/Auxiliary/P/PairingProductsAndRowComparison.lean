@@ -72,20 +72,20 @@ theorem ConvergesToForm.mul (hs : 0 < s) {r : TaggedMatrixRank C R} {r' : Tagged
     r₂.N (fun k : κ × κ' => (b k.1).mul (b' k.2)) (fun i : ι × ι' => (a i.1).mul (a' i.2))
       (Matrix.kroneckerMap (· * ·) m m') = r.N b a m * r'.N b' a' m' := by
   obtain ⟨ρ, hρ, h0, ha, hb⟩ := TaggedMatrixLimits.exists_common_vanishing_bound hu ht (fun i => (a i).c) fun k => (b k).c
-  obtain ⟨ρ', hRhoBound2, hAtZero, ha', hb'⟩ := TaggedMatrixLimits.exists_common_vanishing_bound hu' ht' (fun i => (a' i).c) fun k => (b' k).c
+  obtain ⟨ρ', hRhoPrimeAux, hRhoPrimeSpec, ha', hb'⟩ := TaggedMatrixLimits.exists_common_vanishing_bound hu' ht' (fun i => (a' i).c) fun k => (b' k).c
   have hP := h₂ (fun k : κ × κ' => (b k.1).mul (b' k.2)) (fun i : ι × ι' => (a i.1).mul (a' i.2))
     (Matrix.kroneckerMap (· * ·) m m')
   simp only [Tag.mul, mul_add, neg_add, ← TaggedRankDuality.up_mul_up] at hP
   have hQ := (h b a m).mul (h' b' a' m')
   refine NNReal.coe_injective (le_antisymm ?_ ?_)
-  · refine le_of_tendsto_of_tendsto hP (TaggedMatrixLimits.tendsto_mul_exp_of_tendsto_zero (s := s) hQ (by simpa using hρ.add hRhoBound2)
+  · refine le_of_tendsto_of_tendsto hP (TaggedMatrixLimits.tendsto_mul_exp_of_tendsto_zero (s := s) hQ (by simpa using hρ.add hRhoPrimeAux)
       (Real.log (Fintype.card (ι × ι')) + Real.log (Fintype.card (κ × κ')))) ?_
     filter_upwards [hA] with σ ⟨_, _⟩
     exact ControlledTensorSubstitution.kronecker_ex_le_mul_ex_error F (fun k => (t (b k).c σ).up (-(s * (b k).h)))
       (fun i => (u (a i).c σ).up (s * (a i).h)) m (fun k => (t' (b' k).c σ).up (-(s * (b' k).h)))
-      (fun i => (u' (a' i).c σ).up (s * (a' i).h)) m' hs (add_nonneg (h0 σ) (hAtZero σ))
-      (fun k l => (hb σ k l).trans (le_add_of_nonneg_right (hAtZero σ)))
-      (fun i l => (ha σ i l).trans (le_add_of_nonneg_right (hAtZero σ)))
+      (fun i => (u' (a' i).c σ).up (s * (a' i).h)) m' hs (add_nonneg (h0 σ) (hRhoPrimeSpec σ))
+      (fun k l => (hb σ k l).trans (le_add_of_nonneg_right (hRhoPrimeSpec σ)))
+      (fun i l => (ha σ i l).trans (le_add_of_nonneg_right (hRhoPrimeSpec σ)))
       (fun k l => (hb' σ k l).trans (le_add_of_nonneg_left (h0 σ)))
       fun i l => (ha' σ i l).trans (le_add_of_nonneg_left (h0 σ))
   · refine le_of_tendsto_of_tendsto hQ hP ?_

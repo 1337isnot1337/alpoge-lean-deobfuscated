@@ -78,12 +78,12 @@ theorem integrableOn_neg_iff_reflect (v : ℝ → ℝ) :
     simpa using h.comp_neg_Iio.neg
 
 theorem has_vanishing_tail_val_step (x : Filtration2 L) : HasVanishingBaseTail fun a => val (x.step a) := by
-  refine ⟨?_, 0, x.valid3⟩
+  refine ⟨?_, 0, x.lowerIntegrable⟩
   have := tendsto_val_iInf x.anti
   rwa [x.bot, val_bot] at this
 
 theorem has_vanishing_tail_mass_sub_val (x : Filtration2 L) : HasVanishingBaseTail fun a => mass2 L - val (x.step (-a)) := by
-  refine ⟨?_, 0, (integrableOn_neg_iff_reflect _).1 x.massEq⟩
+  refine ⟨?_, 0, (integrableOn_neg_iff_reflect _).1 x.upperIntegrable⟩
   have mono : Monotone fun a => x.step (-a) := fun a b h => x.anti (neg_le_neg h)
   have top : ⨆ a, x.step (-a) = ⊤ := by rw [← x.top]; exact neg_surjective.iSup_comp x.step
   have := (tendsto_val_iSup mono).const_sub (mass2 L)
@@ -100,8 +100,8 @@ theorem is_filtration_of_tail_bounds {s : ℝ → L} (anti : Antitone s) (left :
     refine eq_top_of_total_le (sub_nonpos.1 (ge_of_tendsto hw.lim (lo.mono fun a ha => le_trans ?_ ha)))
     exact sub_le_sub_left (val_mono (le_iSup s (-a))) _
   bot := eq_bot_of_val_nonpos (ge_of_tendsto hu.lim (hi.mono fun a ha => (val_mono (iInf_le s a)).trans ha))
-  valid3 := hu.integrableOn_of_eventually_le (fun _ _ h => val_mono (anti h)) (fun _ => val_nonneg _) hi
-  massEq := (integrableOn_neg_iff_reflect fun a => mass2 L - val (s a)).2 <|
+  lowerIntegrable := hu.integrableOn_of_eventually_le (fun _ _ h => val_mono (anti h)) (fun _ => val_nonneg _) hi
+  upperIntegrable := (integrableOn_neg_iff_reflect fun a => mass2 L - val (s a)).2 <|
     hw.integrableOn_of_eventually_le (fun _ _ h => sub_le_sub_left (val_mono (anti (neg_le_neg h))) _)
       (fun _ => sub_nonneg.2 (val_le_total _)) lo
 

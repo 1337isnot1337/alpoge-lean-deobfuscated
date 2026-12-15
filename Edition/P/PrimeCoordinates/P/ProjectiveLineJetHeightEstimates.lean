@@ -66,7 +66,7 @@ end AdmissibleFamily
 theorem line_norm_eq_of_group_action (g : finitaryGL p) : projectiveStarNorm (fun s => X.F (projectiveCombination (g.1 (e p 0)) (g.1 (e p 1)) s)) = norm2 X.vectorStarAtInfinity := by
   rw [norm_at_infty_eq_family_norm, ← fiber_norm_map (fun s => X.F (projectiveVector s)) (a.hom g) (a.size2 g Unit)]
   refine congrArg projectiveStarNorm (funext fun s => ?_)
-  rw [← map_matrix_pair, ← projective_vector_eq_basis_combination, ← X.actionEqLeft g _ (projectiveVector_ne_zero s), GroupAction2.toFiltration3]
+  rw [← map_matrix_pair, ← projective_vector_eq_basis_combination, ← X.F_equivariant g _ (projectiveVector_ne_zero s), GroupAction2.toFiltration3]
 theorem transverse_line_norm (r r' : ZMod p) : projectiveStarNorm (transverseLine X r r') = norm2 X.vectorStarAtInfinity := by
   obtain ⟨g, h₁, h₂⟩ := exists_map_basis_pair_of_coords (u := e p 1 + r • e p 0) (w := e p 2 + r' • e p 0) (i := 1) (k := 2)
     (by simp) (by simp) (by simp) (by simp)
@@ -105,7 +105,7 @@ theorem norm_jet_sum_le_add_error : norm2 (projectiveStar (fun i => (primeFieldI
   have controlled_approx_of_same_point (i) : dist (H i ⊞₂ t • δ • c.z') (vectorJet X j c (projectiveVector i) ⊞₂ t • X.h 0) ≤ η + t * η := by
     refine (dist_box_eq_of_compatible ..).trans (add_le_add (h.dist_pencil_jet_le i) ?_)
     rw [MetricCone.dist_smul_smul]
-    exact mul_le_mul_of_nonneg_left h.hApproxBound2 t.2
+    exact mul_le_mul_of_nonneg_left h.targetPredicate t.2
   have keep := fiber_add_const_smul H of_equiv2 hScaledFiltration t OnePoint.infty
   rw [ht] at keep
   rw [← keep, ← projectiveStarNorm]

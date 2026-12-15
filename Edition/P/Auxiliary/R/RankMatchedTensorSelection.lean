@@ -96,20 +96,20 @@ lemma sum_rank_matched_product [Fintype Y] [Zero Y] (hS : dist_sq_le_of_segment 
     obtain ⟨j', e⟩ := exists_slotNumber_eq ((rank_lt_card a).trans_le hS)
     exact ⟨j', select_by_rank_eq_some_iff.2 ⟨a, e.symm⟩, fun i q => eq_of_slotNumber_eq ((select_by_rank_eq_some_iff.1 q).2.symm.trans e.symm)⟩
 
-def unselectedFactor (polyMap : (P ⊕ W₀ → F) → LaurentPoly) (a : F) (p : P → F) (w : W₀ → F) : LaurentPoly :=
-  if a = 1 then indicator2 (w = 0) else polyMap (Sum.elim p w)
-def selectedFactor (polyMap : (P ⊕ W₀ → F) → LaurentPoly) (a : F) (p : P → F) (w : W₀ → F) : LaurentPoly :=
-  if a = 1 then polyMap (Sum.elim p w) else indicator2 (p = 0 ∧ w = 0)
+def unselectedFactor (expression : (P ⊕ W₀ → F) → LaurentPoly) (a : F) (p : P → F) (w : W₀ → F) : LaurentPoly :=
+  if a = 1 then indicator2 (w = 0) else expression (Sum.elim p w)
+def selectedFactor (expression : (P ⊕ W₀ → F) → LaurentPoly) (a : F) (p : P → F) (w : W₀ → F) : LaurentPoly :=
+  if a = 1 then expression (Sum.elim p w) else indicator2 (p = 0 ∧ w = 0)
 
 variable [Fintype P] [Fintype W₀] [Fintype W₁] [Fintype CodeBit]
 
-lemma sum_unselectedFactor_mul (polyMap : (P ⊕ W₀ → F) → LaurentPoly) {E : (W₀ → F) → LaurentPoly} (h : E 0 = 1) (s : Prop) [Decidable s]
+lemma sum_unselectedFactor_mul (expression : (P ⊕ W₀ → F) → LaurentPoly) {E : (W₀ → F) → LaurentPoly} (h : E 0 = 1) (s : Prop) [Decidable s]
     (p : P → F) :
-    ∑ w, unselectedFactor polyMap (indicator2 s) p w * E w = if s then 1 else ∑ w, polyMap (Sum.elim p w) * E w := by
+    ∑ w, unselectedFactor expression (indicator2 s) p w * E w = if s then 1 else ∑ w, expression (Sum.elim p w) * E w := by
   by_cases a : s <;> simp [unselectedFactor, a, h]
-lemma sum_selectedFactor_mul (polyMap : (P ⊕ W₀ → F) → LaurentPoly) {E : (W₀ → F) → LaurentPoly} (h : E 0 = 1) (s : Prop) [Decidable s]
+lemma sum_selectedFactor_mul (expression : (P ⊕ W₀ → F) → LaurentPoly) {E : (W₀ → F) → LaurentPoly} (h : E 0 = 1) (s : Prop) [Decidable s]
     (p : P → F) :
-    ∑ w, selectedFactor polyMap (indicator2 s) p w * E w = if s then ∑ w, polyMap (Sum.elim p w) * E w else indicator2 (p = 0) := by
+    ∑ w, selectedFactor expression (indicator2 s) p w * E w = if s then ∑ w, expression (Sum.elim p w) * E w else indicator2 (p = 0) := by
   by_cases a : s
   · simp [selectedFactor, a]
   · by_cases b : p = 0 <;> simp [selectedFactor, a, b, h]

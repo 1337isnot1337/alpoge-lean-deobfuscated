@@ -14,12 +14,12 @@ section
 variable {R R' : Type} [Field R] [Field R'] {Y : Scheme} (P : Spec (.of R) ⟶ Y) {U : Y.Opens}
 def ev (h : ⊤ ≤ P ⁻¹ᵁ U) : Γ(Y, U) →+* R := (P.appLE U ⊤ h ≫ (Scheme.ΓSpecIso (.of R)).hom).hom
 theorem gamma_spec_iso_appLE_eq_ev (h : ⊤ ≤ P ⁻¹ᵁ U) (s : Γ(Y, U)) : (Scheme.ΓSpecIso (.of R)).hom (P.appLE U ⊤ h s) = ev P h s := rfl
-theorem mem_subsystem_iff (x : Spec (.of R)) : ⊤ ≤ P ⁻¹ᵁ U ↔ P x ∈ U :=
+theorem top_le_preimage_iff_mem (x : Spec (.of R)) : ⊤ ≤ P ⁻¹ᵁ U ↔ P x ∈ U :=
   ⟨fun h => h trivial, fun h z _ => (Subsingleton.elim (α := PrimeSpectrum R) x z ▸ h : P z ∈ U)⟩
 theorem mem_map2 (ψ : R →+* R') : ⊤ ≤ (Spec.map (CommRingCat.ofHom ψ) ≫ P) ⁻¹ᵁ U ↔ ⊤ ≤ P ⁻¹ᵁ U := by
   obtain ⟨x⟩ : Nonempty (Spec (.of R')) := ⟨IsLocalRing.closedPoint R'⟩
-  rw [mem_subsystem_iff _ x, Scheme.Hom.comp_apply, ← mem_subsystem_iff]
-theorem ev_map_algHom (ψ : R →+* R') (h : ⊤ ≤ P ⁻¹ᵁ U) (h' : ⊤ ≤ (Spec.map (CommRingCat.ofHom ψ) ≫ P) ⁻¹ᵁ U) (s : Γ(Y, U)) : ev _ h' s = ψ (ev P h s) := by
+  rw [top_le_preimage_iff_mem _ x, Scheme.Hom.comp_apply, ← top_le_preimage_iff_mem]
+theorem eval_commutes_with_ring_hom (ψ : R →+* R') (h : ⊤ ≤ P ⁻¹ᵁ U) (h' : ⊤ ≤ (Spec.map (CommRingCat.ofHom ψ) ≫ P) ⁻¹ᵁ U) (s : Γ(Y, U)) : ev _ h' s = ψ (ev P h s) := by
   have e : (Spec.map (CommRingCat.ofHom ψ) ≫ P).appLE U ⊤ h' ≫ (Scheme.ΓSpecIso (.of R')).hom =
       (P.appLE U ⊤ h ≫ (Scheme.ΓSpecIso (.of R)).hom) ≫ CommRingCat.ofHom ψ := by
     rw [Category.assoc, ← Scheme.ΓSpecIso_naturality, ← Category.assoc, Scheme.Hom.appTop, Scheme.Hom.app_eq_appLE]
@@ -33,9 +33,9 @@ theorem preimage_basic_open_iff_ev_ne_zero (h : ⊤ ≤ P ⁻¹ᵁ U) (s : Γ(Y,
   exact k (x := IsLocalRing.closedPoint R) trivial (z ▸ zero_mem _)
 theorem cast_val_of_dvd {J : Type} {V : J → Y.Opens} (h : ⨆ j, V j = ⊤) : ∃ j, ⊤ ≤ P ⁻¹ᵁ V j := by
   obtain ⟨j, m⟩ := TopologicalSpace.Opens.mem_iSup.1 (show P (IsLocalRing.closedPoint R) ∈ ⨆ j, V j from h ▸ trivial)
-  exact ⟨j, (mem_subsystem_iff P _).2 m⟩
+  exact ⟨j, (top_le_preimage_iff_mem P _).2 m⟩
 theorem mono {V : Y.Opens} (l : U ≤ V) (h : ⊤ ≤ P ⁻¹ᵁ U) : ⊤ ≤ P ⁻¹ᵁ V := fun _ m => l (h m)
-theorem nonempty_of_card_le2 (h : ⊤ ≤ P ⁻¹ᵁ U) : Nonempty U := ⟨⟨P (IsLocalRing.closedPoint R), h trivial⟩⟩
+theorem nonempty_of_top_le_preimage (h : ⊤ ≤ P ⁻¹ᵁ U) : Nonempty U := ⟨⟨P (IsLocalRing.closedPoint R), h trivial⟩⟩
 end
 theorem constantLift {K : Type} [Field K] {Y : Scheme} (π : Y ⟶ Spec (.of K)) (U : Y.Opens) : ∃ κ : K →+* Γ(Y, U), ∀ (R : Type) [Field R] (i : K →+* R) (P : Spec (.of R) ⟶ Y)
     (h : ⊤ ≤ P ⁻¹ᵁ U), P ≫ π = Spec.map (CommRingCat.ofHom i) → ∀ a, ev P h (κ a) = i a := by

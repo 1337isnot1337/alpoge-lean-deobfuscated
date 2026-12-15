@@ -52,15 +52,15 @@ def DyadicBalance : Prop := ∀ h t : ℕ, 1000 ≤ t →
   AuxiliaryPolynomials.HarmonicDegreeBound 3 (2 ^ h) (10 * t * (2 * h + 5)) (5 * t) (2 * (10 * t * (2 * h + 5)) + 77 * t) (20 * t / Real.log 2)
 def AdmissibleParameters : Prop := ∀ j : ℕ, 2 ≤ j → DegreeBalance j (rankParameter j) (depth j) (degreeParameter j) (ambientDegree j) ∧ 1000 ≤ scaleParameter j ∧
   3 * rankParameter j + 5 ≤ size j ∧ depth j + 1 ≤ size j
-def RadicalBoundOfUniformSelection : Prop := DyadicBalance → AdmissibleParameters → CertificateFromBalance → LogBoundFromCertificate →
-  ∀ B, UniformBound PrimeSelectionBound B → ∀ j, 2 ≤ j → LogRadicalAbove j (cutoffAt B j)
+def RadicalBoundOfUniformSelection : Prop := DyadicBalance → AdmissibleParameters → CertificateFromBalance → LogRadicalBoundOfCertificateAndPrimeSelection →
+  ∀ B, UniformBound PrimeSelectionBound B → ∀ j, 2 ≤ j → LogRadicalLowerBoundAboveCutoff j (cutoffAt B j)
 def SizeBound : Prop := ∀ j : ℕ, 2 ≤ j → size j ≤ 2 ^ (48 * j * (depth j + 1))
-def ThresholdReduction : Prop := ∀ n B x : ℕ, B ≤ StatementData.expTower 2 x → LogRadicalAbove (n + 2) B →
+def ThresholdReduction : Prop := ∀ n B x : ℕ, B ≤ StatementData.expTower 2 x → LogRadicalLowerBoundAboveCutoff (n + 2) B →
   StatementData.AbcInequalityAt (1 / (n + 1)) (StatementData.expTower 3 (x + 1) : ℕ)
 def LogGap (A C : ℝ) : Prop := ∀ a b c : ℕ, 0 < a → 0 < b → a.Coprime b → a + b = c → 4 ≤ c →
   C < Real.logb 2 (Real.logb 2 (Real.logb 2 c)) → Real.log c - Real.log (StatementData.abcRadical (a * b * c)) ≤
     A * Real.log c / (Real.logb 2 (Real.logb 2 (Real.logb 2 c)) - C)
-def LogGapReduction : Prop := ∀ A C : ℕ, 0 < A → (∀ j, 2 ≤ j → ∃ B ≤ StatementData.expTower 2 (A * j + C), LogRadicalAbove j B) →
+def LogGapReduction : Prop := ∀ A C : ℕ, 0 < A → (∀ j, 2 ≤ j → ∃ B ≤ StatementData.expTower 2 (A * j + C), LogRadicalLowerBoundAboveCutoff j B) →
   LogGap A (A + C + 1 : ℕ)
 
 end ArithmeticCore.AbcCriteria

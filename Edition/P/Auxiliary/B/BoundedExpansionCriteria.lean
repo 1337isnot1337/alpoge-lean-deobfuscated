@@ -39,7 +39,7 @@ theorem boundedExpansion_of_sum_decomp {κ : Type} (s : Finset κ) (P : κ → (
   choose n R hn hsum hR using fun τ : s => hP τ τ.2
   refine ⟨Σ τ : s, Fin (n τ), inferInstance, fun i => R i.1 i.2, fun _ => θ₁, Z, ?_, fun i => hR i.1 i.2,
     fun x => ?_⟩
-  · have : ∑ τ : s, (n τ : ℝ) ≤ ∑ tau3 : s, J := sum_le_sum fun τ _ => hn τ
+  · have : ∑ τ : s, (n τ : ℝ) ≤ ∑ idx16 : s, J := sum_le_sum fun τ _ => hn τ
     simpa using this
   · have : ∑ i : Σ τ : s, Fin (n τ), θ₁ * (R i.1 i.2 x : ℝ) = θ₁ * ∑ τ ∈ s, (P τ x : ℝ) := by
       rw [← mul_sum, Fintype.sum_sigma, ← sum_coe_sort s]

@@ -25,14 +25,14 @@ theorem convex_tangent_le_endpoints {g : ℝ → ℝ} {m r : ℝ} (hg : ConvexOn
 variable {P : Type} (G : GeodesicValuation P)
 
 theorem d_geodesic_zero_left (a b q : P) : G.d q (G.interp a b 0) = G.d q a := by
-  have h := (G.hSegDist a b 0 (Set.left_mem_Icc.2 zero_le_one)).1
+  have h := (G.interp_distances a b 0 (Set.left_mem_Icc.2 zero_le_one)).1
   have h1 := G.d_triangle q a (G.interp a b 0)
   have h2 := G.d_triangle q (G.interp a b 0) a
   rw [G.d_comm (G.interp a b 0)] at h2
   linarith
 
 theorem d_geodesic_one_right (a b q : P) : G.d q (G.interp a b 1) = G.d q b := by
-  have h := (G.hSegDist a b 1 (Set.right_mem_Icc.2 zero_le_one)).2
+  have h := (G.interp_distances a b 1 (Set.right_mem_Icc.2 zero_le_one)).2
   have h1 := G.d_triangle q b (G.interp a b 1)
   have h2 := G.d_triangle q (G.interp a b 1) b
   rw [G.d_comm b] at h1

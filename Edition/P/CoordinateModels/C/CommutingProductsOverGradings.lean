@@ -42,7 +42,7 @@ theorem _root_.AuxiliaryTheory.CoordinateModels.WittOperatorExpansion.related_in
 
 def _root_.AuxiliaryTheory.CoordinateModels.WittOperatorExpansion.mono (u : WittOperatorExpansion L D c) (h : c ≤ c') : WittOperatorExpansion L D c' :=
   { u with
-    spliceComm := fun ξ ε => (u.spliceComm ξ ε).mono (by gcongr)
+    valBound2 := fun ξ ε => (u.valBound2 ξ ε).mono (by gcongr)
     pt := fun z => (u.pt z).mono (by gcongr) }
 end GroupAction2
 

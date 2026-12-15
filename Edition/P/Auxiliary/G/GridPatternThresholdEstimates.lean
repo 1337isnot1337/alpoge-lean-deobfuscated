@@ -55,7 +55,7 @@ theorem gridContraction_sub_tail_int_multiple (hY : Integral Y) {N : ℕ} (hE : 
   obtain ⟨d, hd⟩ := Nat.exists_eq_add_of_le (show e ≤ ∑ t, (ν - c t) from Nat.cast_le (α := ℝ).1 (by linarith))
   exact ⟨N ^ d * n, by rw [hn, hd]; simp [pow_add, mul_assoc]⟩
 
-theorem abs_patternTail_le {M : ℝ} (hM : ∀ x, |(Y x : ℝ)| + |(E x : ℝ)| ≤ M) (hMBound : 0 ≤ M) (k : ℝ)
+theorem abs_patternTail_le {M : ℝ} (hM : ∀ x, |(Y x : ℝ)| + |(E x : ℝ)| ≤ M) (hMNonneg5 : 0 ≤ M) (k : ℝ)
     (x : ∀ s : GridBoundary V m, Fin ν → X s.1.2) : |(patternTail Y E r θ k x : ℝ)| ≤
       (Fintype.card A : ℝ) ^ m ^ Fintype.card V * ((2 * M) ^ (m + 1) ^ Fintype.card V) ^ ν := by
   have one (c) : |(pattern Y E r θ c x : ℝ)| ≤ (Fintype.card A : ℝ) ^ m ^ Fintype.card V *
@@ -91,7 +91,7 @@ theorem val_patternTail_le (F : Flat) (y : V → EuclideanPlane) {β η : ℝ} (
 
 theorem flat_g_eq_halfSupportIntegral {U : Type} [Fintype U] [DecidableEq U] (F : Flat) (y : U → EuclideanPlane) : F.g y = Flat.halfSupportIntegral y := by
   rcases isEmpty_or_nonempty U with hU | hU
-  · rw [TensorValuation.g, F.zero_of_forall _ _ fun u => hU.elim u, zero_div, Subsingleton.elim y fun _ => 0, halfSupport_const]
+  · rw [TensorValuation.g, F.preservesRelation2 _ _ fun u => hU.elim u, zero_div, Subsingleton.elim y fun _ => 0, halfSupport_const]
   · exact F.g_eq_half_support_integral y
 
 end AuxiliaryTheory.PlanarValuation.PrefixMass

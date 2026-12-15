@@ -38,17 +38,17 @@ private theorem orthogonal_of_cancelsOnSteps {a a' x : W.M.F} (h : Filtration2.I
 private theorem gram_box_smul_of_orthogonal {a a' x p : W.M.F} (h : Filtration2.IsOpposite a a') (hx : Orthogonal2 a a' x) (hp : Orthogonal2 a a' p) (c : ℝ≥0) :
     pairing2 (x ⊞₂ c • a) p = pairing2 x p + c * pairing2 a p := by
   rw [inner_comm, Orthogonal2.inner_box_left_of_compatible (smul_box_eq_zero h c) (hx.smul_left2 c) (hp.smul_left2 c), inner_smul_right2, inner_comm p, inner_comm p]
-theorem ControlledApprox.outputNode {Ξ stepLevel x y : W.M.F} (hXiSpec : Filtration2.IsOpposite Ξ stepLevel) (hy : Filtration2.CancelsOnSteps Ξ stepLevel y) (h : ControlledApprox Ξ x y) (hN : InFixedPolar y)
-    (hk : ∀ p : W.M.F, GloballyFixed p → Filtration2.CancelsOnSteps Ξ stepLevel p ∧ pairing2 Ξ p = 0) (t : ℝ≥0) : InFixedPolar (x ⊞₂ t • Ξ) := fun p hp => by
-  have hYCompatible := orthogonal_of_cancelsOnSteps hXiSpec hy
-  have hShiftCancels : Filtration2.CancelsOnSteps Ξ stepLevel (y ⊞₂ t • Ξ) := (hXiSpec.compatible_iff_inner_add_eq_zero _).2 (Orthogonal2.box hXiSpec hYCompatible ((compatible_self_of_box_eq_zero hXiSpec).smul t))
+theorem ControlledApprox.outputNode {Ξ targetFiltration x y : W.M.F} (hFiltrationRelation : Filtration2.IsOpposite Ξ targetFiltration) (hy : Filtration2.CancelsOnSteps Ξ targetFiltration y) (h : ControlledApprox Ξ x y) (hN : InFixedPolar y)
+    (hk : ∀ p : W.M.F, GloballyFixed p → Filtration2.CancelsOnSteps Ξ targetFiltration p ∧ pairing2 Ξ p = 0) (t : ℝ≥0) : InFixedPolar (x ⊞₂ t • Ξ) := fun p hp => by
+  have hYCompatible := orthogonal_of_cancelsOnSteps hFiltrationRelation hy
+  have hShiftCancels : Filtration2.CancelsOnSteps Ξ targetFiltration (y ⊞₂ t • Ξ) := (hFiltrationRelation.compatible_iff_inner_add_eq_zero _).2 (Orthogonal2.box hFiltrationRelation hYCompatible ((compatible_self_of_box_eq_zero hFiltrationRelation).smul t))
   have hShiftPairZero : asymptoticDist Ξ (x ⊞₂ t • Ξ) (y ⊞₂ t • Ξ) = 0 := by
     have lim := (tendsto_dist_translates Ξ x y).comp (tendsto_atTop_mono (fun s => le_add_self (a := s) (b := t)) tendsto_id)
     rw [h] at lim
     refine tendsto_nhds_unique (tendsto_dist_translates Ξ _ _) ?_
     simpa only [box_smul_assoc, Function.comp_def] using lim
-  have := gram_le_add_asymptotic_dist_mul_norm (x := x ⊞₂ t • Ξ) hXiSpec hShiftCancels (hk p hp).1
-  rw [hShiftPairZero, zero_mul, add_zero, gram_box_smul_of_orthogonal hXiSpec hYCompatible (orthogonal_of_cancelsOnSteps hXiSpec (hk p hp).1), (hk p hp).2, mul_zero,
+  have := gram_le_add_asymptotic_dist_mul_norm (x := x ⊞₂ t • Ξ) hFiltrationRelation hShiftCancels (hk p hp).1
+  rw [hShiftPairZero, zero_mul, add_zero, gram_box_smul_of_orthogonal hFiltrationRelation hYCompatible (orthogonal_of_cancelsOnSteps hFiltrationRelation (hk p hp).1), (hk p hp).2, mul_zero,
     add_zero] at this
   exact this.trans (hN p hp)
 
@@ -101,13 +101,13 @@ theorem invariantPart_and_polar_box_of_indep {Z : SampleDomain → Γ} {Z' : Sam
   let ⟨B, hB, hB'⟩ := h.exists_representative_of_blocks
   ⟨proj_eq_of_inner_eq_on_subcone globally_fixed_closed_subcone.1 globally_fixed_closed_subcone.2 fun _ hp => gram_box_eq_of_adapted hN (hx.on hB) (hy.isStable hB') (GloballyFixed.isStable hp B),
     polar_box_of_adapted hN (hx.on hB) (hy.isStable hB')⟩
-theorem subcone_adapted_product_formulas {B : SignedDigitExpansion} {𝒦 : Set W.M.F} (hKValid : IsBoxCone 𝒦) (hN : ∀ x ∈ 𝒦, InFixedPolar x ∧ B.On2 x) {x x' y y' : W.M.F}
+theorem subcone_adapted_product_formulas {B : SignedDigitExpansion} {𝒦 : Set W.M.F} (hClosed16 : IsBoxCone 𝒦) (hN : ∀ x ∈ 𝒦, InFixedPolar x ∧ B.On2 x) {x x' y y' : W.M.F}
     (hx : x ∈ 𝒦) (hx' : x' ∈ 𝒦) (hy : B.IsAdapted W y) (hy' : B.IsAdapted W y') :
     dist (x ⊞₂ y) (x' ⊞₂ y') ^ 2 = dist x x' ^ 2 + dist y y' ^ 2 ∧
     pairing2 (x ⊞₂ y) (x' ⊞₂ y') = pairing2 x x' + pairing2 y y' ∧ (x ⊞₂ y) ⊞₂ (x' ⊞₂ y') = (x ⊞₂ x') ⊞₂ (y ⊞₂ y') :=
-  orthogonal_subcones_box_identities hKValid B.isCone_and_isClosed_adapted.1 (fun x hx _ hy => gram_eq_zero_of_on_adapted (hN x hx).1 (hN x hx).2 hy) hx hx' hy hy'
+  orthogonal_subcones_box_identities hClosed16 B.isCone_and_isClosed_adapted.1 (fun x hx _ hy => gram_eq_zero_of_on_adapted (hN x hx).1 (hN x hx).2 hy) hx hx' hy hy'
 theorem indep_product_formulas {Z : SampleDomain → Γ} {Z' : SampleDomain → Δ} (h : Indep Z Z') {x x' y y' : W.M.F} (hN : InFixedPolar x) (hN' : InFixedPolar x')
-    (hNPrime : InFixedPolar (x ⊞₂ x')) (hx : Invariant2 Z x) (hx' : Invariant2 Z x') (hy : Invariant2 Z' y) (hy' : Invariant2 Z' y') :
+    (hNondeg15 : InFixedPolar (x ⊞₂ x')) (hx : Invariant2 Z x) (hx' : Invariant2 Z x') (hy : Invariant2 Z' y) (hy' : Invariant2 Z' y') :
     dist (x ⊞₂ y) (x' ⊞₂ y') ^ 2 = dist x x' ^ 2 + dist y y' ^ 2 ∧
     pairing2 (x ⊞₂ y) (x' ⊞₂ y') = pairing2 x x' + pairing2 y y' ∧ (x ⊞₂ y) ⊞₂ (x' ⊞₂ y') = (x ⊞₂ x') ⊞₂ (y ⊞₂ y') := by
   obtain ⟨B, hB, hB'⟩ := h.exists_representative_of_blocks
@@ -115,7 +115,7 @@ theorem indep_product_formulas {Z : SampleDomain → Γ} {Z' : SampleDomain → 
   refine subcone_adapted_product_formulas (B := B) ⟨flat.zero, flat.smul, flat.box⟩ ?_ ⟨1, 0, by simp⟩ ⟨0, 1, by simp⟩ (hy.isStable hB')
     (hy'.isStable hB')
   rintro _ ⟨a, b, rfl⟩
-  exact ⟨polar_weighted_box hN hN' hNPrime (fun p hp => ⟨hN.gram_eq_zero_of_finite_support (hx.finitely_supported h.1) hp, hN'.gram_eq_zero_of_finite_support (hx'.finitely_supported h.1) hp⟩) a b,
+  exact ⟨polar_weighted_box hN hN' hNondeg15 (fun p hp => ⟨hN.gram_eq_zero_of_finite_support (hx.finitely_supported h.1) hp, hN'.gram_eq_zero_of_finite_support (hx'.finitely_supported h.1) hp⟩) a b,
     (on_closed_subcone B).1.box _ ((on_closed_subcone B).1.smul a _ (hx.on hB)) _ ((on_closed_subcone B).1.smul b _ (hx'.on hB))⟩
 
 omit [W.IsDense] in
@@ -155,7 +155,7 @@ private theorem listBoxSum_single {σ : Type} {l : List σ} (hl : l.Nodup) {u : 
     · exact ⟨fun _ => by rw [e, (ih hl).2 hb, box_zero], by simp⟩
     · simpa [e, hu b hNonzero, hNonzero.symm] using ih hl
 
-private theorem listBoxSum_product_formulas {σ : Type} {B : σ → SignedDigitExpansion} {𝒦 : σ → Set W.M.F} (hKValid : ∀ α, IsBoxCone (𝒦 α))
+private theorem listBoxSum_product_formulas {σ : Type} {B : σ → SignedDigitExpansion} {𝒦 : σ → Set W.M.F} (hClosed16 : ∀ α, IsBoxCone (𝒦 α))
     (hN : ∀ α, ∀ x ∈ 𝒦 α, InFixedPolar x ∧ (B α).On2 x) (off : ∀ α β, β ≠ α → ∀ x ∈ 𝒦 β, (B α).IsAdapted W x)
     {x x' : σ → W.M.F} (hx : ∀ α, x α ∈ 𝒦 α) (hx' : ∀ α, x' α ∈ 𝒦 α) {l : List σ} (hl : l.Nodup) :
     InFixedPolar (listBoxSum l x) ∧ dist (listBoxSum l x) (listBoxSum l x') ^ 2 = (l.map fun α => dist (x α) (x' α) ^ 2).sum ∧
@@ -168,37 +168,37 @@ private theorem listBoxSum_product_formulas {σ : Type} {B : σ → SignedDigitE
     obtain ⟨i₁, i₂, i₃, i₄⟩ := ih hl
     have hBoxAux : ∀ u : σ → W.M.F, (∀ α, u α ∈ 𝒦 α) → (B a).IsAdapted W (listBoxSum l u) := fun u hu =>
       listBoxSum_mem (B a).isCone_and_isClosed_adapted.1 fun β hβ => off a β (fun e => ha (e ▸ hβ)) _ (hu β)
-    obtain ⟨p₁, p₂, p₃⟩ := subcone_adapted_product_formulas (hKValid a) (hN a) (hx a) (hx' a) (hBoxAux x hx) (hBoxAux x' hx')
+    obtain ⟨p₁, p₂, p₃⟩ := subcone_adapted_product_formulas (hClosed16 a) (hN a) (hx a) (hx' a) (hBoxAux x hx) (hBoxAux x' hx')
     rw [i₂] at p₁
     rw [i₃] at p₂
     rw [i₄] at p₃
     exact ⟨polar_box_of_adapted (hN a _ (hx a)).1 (hN a _ (hx a)).2 (hBoxAux x hx) i₁, p₁, p₂, p₃⟩
 
 private theorem indep_sum_product_formulas {σ : Type} [Fintype σ] {Γ : σ → Type} {Z : ∀ α, SampleDomain → Γ α} (h : mutuallyIndep Z)
-    {𝒦 : σ → Set W.M.F} (hKValid : ∀ α, IsBoxCone (𝒦 α)) (hN : ∀ α, ∀ x ∈ 𝒦 α, InFixedPolar x ∧ Invariant2 (Z α) x)
+    {𝒦 : σ → Set W.M.F} (hClosed16 : ∀ α, IsBoxCone (𝒦 α)) (hN : ∀ α, ∀ x ∈ 𝒦 α, InFixedPolar x ∧ Invariant2 (Z α) x)
     {x x' : σ → W.M.F} (hx : ∀ α, x α ∈ 𝒦 α) (hx' : ∀ α, x' α ∈ 𝒦 α) :
     InFixedPolar (coneSum Finset.univ x) ∧ dist (coneSum Finset.univ x) (coneSum Finset.univ x') ^ 2 = ∑ α, dist (x α) (x' α) ^ 2 ∧
       pairing2 (coneSum Finset.univ x) (coneSum Finset.univ x') = ∑ α, pairing2 (x α) (x' α) ∧
       coneSum Finset.univ x ⊞₂ coneSum Finset.univ x' = coneSum Finset.univ fun α => x α ⊞₂ x' α := by
   obtain ⟨B, hB⟩ := exists_separating_expansions (W := W) h
   simp only [← Finset.sum_map_toList]
-  exact listBoxSum_product_formulas hKValid (fun α y hy => ⟨(hN α y hy).1, (hB α).1 y (hN α y hy).2⟩)
+  exact listBoxSum_product_formulas hClosed16 (fun α y hy => ⟨(hN α y hy).1, (hB α).1 y (hN α y hy).2⟩)
     (fun α β hβ y hy => let ⟨_, hd, hIndexJ⟩ := (hB α).2 β hβ y (hN β y hy).2; hIndexJ.isStable hd) hx hx'
     (Finset.nodup_toList _)
 
 private theorem isSubcone_indep_sums {σ : Type} [Fintype σ] {Γ : σ → Type} {Z : ∀ α, SampleDomain → Γ α} (h : mutuallyIndep Z)
-    {𝒦 : σ → Set W.M.F} (hKValid : ∀ α, IsBoxCone (𝒦 α)) (hN : ∀ α, ∀ x ∈ 𝒦 α, InFixedPolar x ∧ Invariant2 (Z α) x) :
+    {𝒦 : σ → Set W.M.F} (hClosed16 : ∀ α, IsBoxCone (𝒦 α)) (hN : ∀ α, ∀ x ∈ 𝒦 α, InFixedPolar x ∧ Invariant2 (Z α) x) :
     IsBoxCone {y | ∃ x : σ → W.M.F, (∀ α, x α ∈ 𝒦 α) ∧ y = coneSum Finset.univ x} := by
   have smul : ∀ (c : ℝ≥0) (x : σ → W.M.F), c • coneSum Finset.univ x = coneSum Finset.univ fun α => c • x α :=
     fun c x => smul_listBoxSum _ x c
-  refine ⟨⟨fun _ => 0, fun α => (hKValid α).zero, by simpa using smul 0 fun _ => 0⟩, ?_, ?_⟩
+  refine ⟨⟨fun _ => 0, fun α => (hClosed16 α).zero, by simpa using smul 0 fun _ => 0⟩, ?_, ?_⟩
   · rintro c _ ⟨x, hx, rfl⟩
-    exact ⟨_, fun α => (hKValid α).smul c _ (hx α), smul c x⟩
+    exact ⟨_, fun α => (hClosed16 α).smul c _ (hx α), smul c x⟩
   · rintro _ ⟨x, hx, rfl⟩ _ ⟨x', hx', rfl⟩
-    exact ⟨_, fun α => (hKValid α).box _ (hx α) _ (hx' α), (indep_sum_product_formulas h hKValid hN hx hx').2.2.2⟩
+    exact ⟨_, fun α => (hClosed16 α).box _ (hx α) _ (hx' α), (indep_sum_product_formulas h hClosed16 hN hx hx').2.2.2⟩
 
 theorem indep_sum_with_extra_factor {σ : Type} [Fintype σ] {Γ : σ → Type} {Z : ∀ α, SampleDomain → Γ α} {Z' : SampleDomain → Δ} (h : mutuallyIndep Z)
-    (h' : Indep (fun ω α => Z α ω) Z') {𝒦 : σ → Set W.M.F} (hKValid : ∀ α, IsBoxCone (𝒦 α))
+    (h' : Indep (fun ω α => Z α ω) Z') {𝒦 : σ → Set W.M.F} (hClosed16 : ∀ α, IsBoxCone (𝒦 α))
     (hN : ∀ α, ∀ x ∈ 𝒦 α, InFixedPolar x ∧ Invariant2 (Z α) x) {x x' : σ → W.M.F} (hx : ∀ α, x α ∈ 𝒦 α) (hx' : ∀ α, x' α ∈ 𝒦 α)
     {y y' : W.M.F} (hy : Invariant2 Z' y) (hy' : Invariant2 Z' y') :
     InFixedPolar (coneSum Finset.univ x) ∧
@@ -206,12 +206,12 @@ theorem indep_sum_with_extra_factor {σ : Type} [Fintype σ] {Γ : σ → Type} 
     pairing2 (coneSum Finset.univ x ⊞₂ y) (coneSum Finset.univ x' ⊞₂ y') = ∑ α, pairing2 (x α) (x' α) + pairing2 y y' ∧
     coneSum Finset.univ x ⊞₂ coneSum Finset.univ x' = coneSum Finset.univ fun α => x α ⊞₂ x' α := by
   obtain ⟨B, hB, hB'⟩ := h'.exists_representative_of_blocks
-  obtain ⟨i₁, i₂, i₃, i₄⟩ := indep_sum_product_formulas h hKValid hN hx hx'
+  obtain ⟨i₁, i₂, i₃, i₄⟩ := indep_sum_product_formulas h hClosed16 hN hx hx'
   have on : ∀ z ∈ {y | ∃ x : σ → W.M.F, (∀ α, x α ∈ 𝒦 α) ∧ y = coneSum Finset.univ x}, InFixedPolar z ∧ B.On2 z := by
     rintro _ ⟨u, hu, rfl⟩
-    exact ⟨(indep_sum_product_formulas h hKValid hN hu hu).1, (on_closed_subcone B).1.coneSum fun α _ =>
+    exact ⟨(indep_sum_product_formulas h hClosed16 hN hu hu).1, (on_closed_subcone B).1.coneSum fun α _ =>
       ((hN α _ (hu α)).2.mono (Z' := fun ω α => Z α ω) fun _ _ e => congrFun e α).on hB⟩
-  obtain ⟨p₁, p₂, -⟩ := subcone_adapted_product_formulas (isSubcone_indep_sums h hKValid hN) on ⟨x, hx, rfl⟩ ⟨x', hx', rfl⟩ (hy.isStable hB') (hy'.isStable hB')
+  obtain ⟨p₁, p₂, -⟩ := subcone_adapted_product_formulas (isSubcone_indep_sums h hClosed16 hN) on ⟨x, hx, rfl⟩ ⟨x', hx', rfl⟩ (hy.isStable hB') (hy'.isStable hB')
   exact ⟨i₁, i₂ ▸ p₁, i₃ ▸ p₂, i₄⟩
 theorem exists_flatSubcone_of_indep {σ : Type} [Fintype σ] {Γ : σ → Type} {Z : ∀ α, SampleDomain → Γ α} (h : mutuallyIndep Z) {x : σ → W.M.F}
     (hx : ∀ α, InFixedPolar (x α) ∧ Invariant2 (Z α) (x α)) : ∃ 𝒦 : Set W.M.F, FlatSubcone 𝒦 ∧ (∀ α, x α ∈ 𝒦) ∧ ∀ y ∈ 𝒦, InFixedPolar y := by

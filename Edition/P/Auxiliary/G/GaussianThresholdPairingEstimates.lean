@@ -65,13 +65,13 @@ theorem eventually_gaussian_lower_bound (hF : F.PositivelyHomogeneous) (hx : IsA
   · exact .of_forall fun _ => .of_forall fun _ => hp0.trans (WeightedTensor.ex_nonneg F _ _)
   have hl : 0 < 1 + ε := by positivity
   have hΦ := sub_pos.2 (gaussian_tail_prob_lt_one hσ b)
-  have hlog : Real.log p / (1 + ε) < Real.log (1 - gaussianTail (quantileNorm I x) b) := by
+  have hLogBound28 : Real.log p / (1 + ε) < Real.log (1 - gaussianTail (quantileNorm I x) b) := by
     rw [div_lt_iff₀' hl, ← Real.log_rpow hΦ]
     exact Real.log_lt_log hp0 hp
-  obtain ⟨t, htLower, hSq⟩ := exists_between hlog
+  obtain ⟨t, hLogDivLtT, hTLtUpper⟩ := exists_between hLogBound28
   have hm : Real.log p < (1 + ε) * Real.log (Real.exp t) := by rwa [Real.log_exp, ← div_lt_iff₀' hl]
-  filter_upwards [eventually_boosted_pair_value_ge hF hx.1.1 hσ hWitness hε (Real.exp_pos t) ((Real.lt_log_iff_exp_lt hΦ).1 hSq) hm] with Ξ hXiSpec
-  filter_upwards [hXiSpec, eventually_nonempty_balanced_words I] with j h1 h2
+  filter_upwards [eventually_boosted_pair_value_ge hF hx.1.1 hσ hWitness hε (Real.exp_pos t) ((Real.lt_log_iff_exp_lt hΦ).1 hTLtUpper) hm] with Ξ hXiPos2
+  filter_upwards [hXiPos2, eventually_nonempty_balanced_words I] with j h1 h2
   rw [ex_eq_exp_value F (threshold_pair_tensor_ne_zero exists_identity_tensor_ne_zero 1), div_one, ← Real.log_le_iff_le_exp hp0]
   exact h1.trans (threshold_pair_score_le_scaled hF hδ)
 
@@ -80,24 +80,24 @@ private theorem eventually_threshold_pair_score_le (hF : F.PositivelyHomogeneous
       (pair2 δ ((boostedConfig F I x b ε Ξ j).scale_transfer_props δ) ((canonicalConfig I j x).scale_transfer_props y)).eval3 F ≤ m := by
   obtain ⟨C, hC⟩ := exists_boosted_scaled_value_upper_bound (b := b) hF hx hσ hWitness hε
   have hinv := tendsto_inv_atTop_nhds_zero_nat (𝕜 := ℝ)
-  have hlog := Real.isLittleO_log_id_atTop.tendsto_div_nhds_zero.comp tendsto_natCast_atTop_atTop
-  have hFactor := (((hlog.add (hinv.const_mul (C / ε))).const_add b).const_mul y).eventually_lt_const
+  have hLogBound28 := Real.isLittleO_log_id_atTop.tendsto_div_nhds_zero.comp tendsto_natCast_atTop_atTop
+  have hEventuallyLt := (((hLogBound28.add (hinv.const_mul (C / ε))).const_add b).const_mul y).eventually_lt_const
     (u := m) (by simpa using hm)
-  have hPowLe := (tendsto_natCast_atTop_atTop.const_mul_atTop (mul_pos hδ hε)).eventually_ge_atTop y
-  filter_upwards [hC, hFactor, hPowLe, eventually_gt_atTop 0] with Ξ h1 h2 h3 h4
+  have hEventuallyGeY := (tendsto_natCast_atTop_atTop.const_mul_atTop (mul_pos hδ hε)).eventually_ge_atTop y
+  filter_upwards [hC, hEventuallyLt, hEventuallyGeY, eventually_gt_atTop 0] with Ξ h1 h2 h3 h4
   have hpos : 0 < δ * ε * Ξ := by positivity
   set θ := y / (δ * ε * Ξ) with hθ
-  have hThetaLe : θ ∈ Set.Icc (0 : ℝ) 1 := ⟨by positivity, (div_le_one hpos).2 h3⟩
+  have hThetaMem : θ ∈ Set.Icc (0 : ℝ) 1 := ⟨by positivity, (div_le_one hpos).2 h3⟩
   have hlim := ((tendsto_scaled_pair_value_gaussian hF hx hWitness hδ le_rfl).const_mul (1 - θ)).add_const
     (θ * (δ * (ε * Ξ * b + ε * Real.log Ξ + C)))
-  have hVal2 : θ * (δ * (ε * Ξ * b + ε * Real.log Ξ + C)) = y * (b + (Real.log Ξ / Ξ + C / ε * (Ξ : ℝ)⁻¹)) := by
+  have hThetaMulEq : θ * (δ * (ε * Ξ * b + ε * Real.log Ξ + C)) = y * (b + (Real.log Ξ / Ξ + C / ε * (Ξ : ℝ)⁻¹)) := by
     rw [hθ]
     field_simp
     ring
-  filter_upwards [h1, eventually_nonempty_balanced_words I, hlim.eventually_lt_const (u := m) (by simpa [hVal2] using h2)]
+  filter_upwards [h1, eventually_nonempty_balanced_words I, hlim.eventually_lt_const (u := m) (by simpa [hThetaMulEq] using h2)]
     with j h5 h6 h7
   have conv := pair_value_convex_in_scale F (threshold_pair_tensor_ne_zero (F := F) (x := x) (b := b) (ε := ε) (δ := δ) (Ξ := Ξ)
-    (exists_canonical_config_T_ne_zero (I := I) (j := j) x) 0) δ δ (δ * 0) (δ * (ε * Ξ)) hThetaLe
+    (exists_canonical_config_T_ne_zero (I := I) (j := j) x) 0) δ δ (δ * 0) (δ * (ε * Ξ)) hThetaMem
   have hs : (1 - θ) * δ + θ * δ = δ := by ring
   have ha : (1 - θ) * (δ * 0) + θ * (δ * (ε * Ξ)) = y := by
     rw [hθ]
@@ -107,8 +107,8 @@ private theorem eventually_threshold_pair_score_le (hF : F.PositivelyHomogeneous
   rw [mul_one, scale_scale] at sc
   rw [hs, ha, sc] at conv
   have low := mul_le_mul_of_nonneg_left
-    (threshold_pair_score_le_unit (I := I) (x := x) (b := b) (ε := ε) (Ξ := Ξ) (j := j) hF hδ.le δ (δ * 0)) (sub_nonneg.2 hThetaLe.2)
-  have high := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left h5 hδ.le) hThetaLe.1
+    (threshold_pair_score_le_unit (I := I) (x := x) (b := b) (ε := ε) (Ξ := Ξ) (j := j) hF hδ.le δ (δ * 0)) (sub_nonneg.2 hThetaMem.2)
+  have high := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left h5 hδ.le) hThetaMem.1
   linarith
 
 theorem eventually_threshold_pair_ex_le (hF : F.PositivelyHomogeneous) (hx : IsAdmissible I x) (hσ : 0 < quantileNorm I x) (hWitness : GaussianMomentLimits F I x) (hε : 0 < ε)
@@ -116,23 +116,23 @@ theorem eventually_threshold_pair_ex_le (hF : F.PositivelyHomogeneous) (hx : IsA
     ∀ᶠ Ξ in atTop, ∀ᶠ j in (hyperUltrafilter : Filter ℕ),
       (pair2 1 ((boostedConfig F I x b ε Ξ j).scale_transfer_props δ) (canonicalConfig I j (shift3 x y))).ex F 1 ≤ p := by
   have hp0 := (Real.exp_pos _).trans hp
-  obtain ⟨m, hm1, hHalfBound⟩ := exists_between ((Real.lt_log_iff_exp_lt hp0).2 hp)
+  obtain ⟨m, hm1, hMLtLogP⟩ := exists_between ((Real.lt_log_iff_exp_lt hp0).2 hp)
   set K := y ^ 2 * quantileNorm I x ^ 2 / 2 / δ + 1 with hK
   have hcont : Tendsto (fun θ : ℝ => (1 - θ) * m + θ * K) (𝓝[>] 0) (𝓝 ((1 - 0) * m + 0 * K)) :=
     (Continuous.tendsto (by fun_prop) 0).mono_left nhdsWithin_le_nhds
-  obtain ⟨θ, hThetaLe3, hθ⟩ := ((hcont.eventually_lt_const (u := Real.log p) (by simpa using hHalfBound)).and
+  obtain ⟨θ, hThetaLtLogP, hθ⟩ := ((hcont.eventually_lt_const (u := Real.log p) (by simpa using hMLtLogP)).and
     (Ioc_mem_nhdsGT one_pos)).exists
   set S := δ + (1 - δ) / θ with hS
-  have hDeltaLower : δ ≤ S := le_add_of_nonneg_right (div_nonneg (sub_nonneg.2 hδ.2) hθ.1.le)
-  have hS0 := hδ.1.trans_le hDeltaLower
-  have hIdentity := tendsto_scaled_pair_value_gaussian hF hx.1.1 hWitness hS0 (div_nonneg hy0 hS0.le)
-  rw [mul_div_cancel₀ _ hS0.ne'] at hIdentity
+  have hDeltaLeS : δ ≤ S := le_add_of_nonneg_right (div_nonneg (sub_nonneg.2 hδ.2) hθ.1.le)
+  have hS0 := hδ.1.trans_le hDeltaLeS
+  have hRatioAux := tendsto_scaled_pair_value_gaussian hF hx.1.1 hWitness hS0 (div_nonneg hy0 hS0.le)
+  rw [mul_div_cancel₀ _ hS0.ne'] at hRatioAux
   have hlt : S * ((y / S) ^ 2 * quantileNorm I x ^ 2 / 2) < K := by
     have h1 : S * ((y / S) ^ 2 * quantileNorm I x ^ 2 / 2) = y ^ 2 * quantileNorm I x ^ 2 / 2 / S := by field_simp
-    have h2 := div_le_div_of_nonneg_left (a := y ^ 2 * quantileNorm I x ^ 2 / 2) (by positivity) hδ.1 hDeltaLower
+    have h2 := div_le_div_of_nonneg_left (a := y ^ 2 * quantileNorm I x ^ 2 / 2) (by positivity) hδ.1 hDeltaLeS
     linarith
-  filter_upwards [eventually_threshold_pair_score_le hF hx.1.1 hσ hWitness hε hδ.1 hy0 hm1] with Ξ hXiSpec
-  filter_upwards [hXiSpec, eventually_nonempty_balanced_words I, hIdentity.eventually_lt_const hlt] with j h1 h2 h3
+  filter_upwards [eventually_threshold_pair_score_le hF hx.1.1 hσ hWitness hε hδ.1 hy0 hm1] with Ξ hXiPos2
+  filter_upwards [hXiPos2, eventually_nonempty_balanced_words I, hRatioAux.eventually_lt_const hlt] with j h1 h2 h3
   have conv := pair_value_convex_in_scale F (threshold_pair_tensor_ne_zero (F := F) (x := x) (b := b) (ε := ε) (δ := δ) (Ξ := Ξ)
     (exists_canonical_config_T_ne_zero (I := I) (j := j) x) 0) δ S y y ⟨hθ.1.le, hθ.2⟩
   have hs : (1 - θ) * δ + θ * S = 1 := by
@@ -140,8 +140,8 @@ theorem eventually_threshold_pair_ex_le (hF : F.PositivelyHomogeneous) (hx : IsA
     ring
   have ha : (1 - θ) * y + θ * y = y := by ring
   rw [hs, ha] at conv
-  have controlled_approx_of_same_point := mul_le_mul_of_nonneg_left h1 (sub_nonneg.2 hθ.2)
-  have eventually_low_gap_top := mul_le_mul_of_nonneg_left ((threshold_pair_score_le_unit (b := b) (ε := ε) (Ξ := Ξ) hF hδ.1.le S y).trans h3.le) hθ.1.le
+  have hOneSubThetaMulLe := mul_le_mul_of_nonneg_left h1 (sub_nonneg.2 hθ.2)
+  have hThetaMulLe := mul_le_mul_of_nonneg_left ((threshold_pair_score_le_unit (b := b) (ε := ε) (Ξ := Ξ) hF hδ.1.le S y).trans h3.le) hθ.1.le
   refine (WeightedTensor.Reaches.ex_le F (pair_mono (Compatibility.Reaches.refl2 _) (approx_scaled_path_eqv hx.1.1 hy0).1) one_pos).trans ?_
   rw [ex_eq_exp_value F (threshold_pair_tensor_ne_zero (by exact exists_canonical_config_T_ne_zero x) 1), div_one, ← Real.le_log_iff_exp_le hp0]
   linarith

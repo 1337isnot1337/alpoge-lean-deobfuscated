@@ -69,7 +69,7 @@ private theorem BoundedPairing.exists_uniform_bound_finite (h : BoundedPairing F
   exact ⟨M, fun η hη => eventually_all.2 fun k => eventually_all.2 fun i =>
     (hB (c i) (r k) η hη).mono fun _ hσ => hσ.trans (hM (k, i))⟩
 
-section Constructions3
+section TaggedMatrices
 variable (F u t) {ι κ : Type} [Fintype ι] [Fintype κ] (b : κ → Tag R) (a : ι → Tag C) (m : Matrix κ ι ℚ)
 
 private def val (η : ℝ) (σ : S) : ℝ :=
@@ -80,11 +80,11 @@ variable {F u t}
 private theorem exists_val_bound (hu : BoundedSupport (𝒱 : Filter S) u) (ht : BoundedSupport (𝒱 : Filter S) t)
     (hb : BoundedPairing F (𝒱 : Filter S) u t) :
     ∃ B, ∀ η ∈ Set.Ioc (0 : ℝ) 1, ∀ᶠ σ in (𝒱 : Filter S), val F u t b a m η σ ≤ B := by
-  obtain ⟨baseParam, hEachNondegenerate⟩ := hu.exists_uniform_bound_finite fun i => (a i).c
-  obtain ⟨firstRadius, hGSq2⟩ := ht.exists_uniform_bound_finite fun k => (b k).c
+  obtain ⟨uBound, hUBound⟩ := hu.exists_uniform_bound_finite fun i => (a i).c
+  obtain ⟨tBound, hTBound⟩ := ht.exists_uniform_bound_finite fun k => (b k).c
   obtain ⟨B, hB⟩ := hb.exists_uniform_bound_finite (fun i => (a i).c) fun k => (b k).c
-  exact ⟨_, fun η hη => (hEachNondegenerate.and (hGSq2.and (hB η hη))).mono fun σ ⟨h1, h2, h3⟩ =>
-    ScaledPairConvexity.scaledPair_ex_le_holder F _ _ _ _ m (R := max 0 (max baseParam firstRadius)) hη (le_max_left ..)
+  exact ⟨_, fun η hη => (hUBound.and (hTBound.and (hB η hη))).mono fun σ ⟨h1, h2, h3⟩ =>
+    ScaledPairConvexity.scaledPair_ex_le_holder F _ _ _ _ m (R := max 0 (max uBound tBound)) hη (le_max_left ..)
       (fun k => le_max_of_le_right (le_max_of_le_right (h2 k)))
       (fun i => le_max_of_le_right (le_max_of_le_left (h1 i))) h3⟩
 
@@ -119,7 +119,7 @@ private theorem exists_scaled_limit (hu : BoundedSupport (𝒱 : Filter S) u) (h
   filter_upwards [hη (Ioc_mem_nhdsGT one_pos)] with n hn
   exact (hG _ hn).congr fun σ => (ScaledPairConvexity.scaled_ex_eq_rescaled F _ _ _ _ m hF hs _).symm
 
-end Constructions3
+end TaggedMatrices
 
 include hF in
 theorem exists_limit_relation (hu : BoundedSupport (𝒱 : Filter S) u) (ht : BoundedSupport (𝒱 : Filter S) t)
@@ -127,14 +127,14 @@ theorem exists_limit_relation (hu : BoundedSupport (𝒱 : Filter S) u) (ht : Bo
       ConvergesToForm F (A := fun z : ℕ × S => 𝒜 z.2) (ultrafilterProd hyperUltrafilter 𝒱 : Filter (ℕ × S)) s (scaledSeq u) (scaledSeq t) r := by
   have hδ (n : ℕ) : (1 : ℝ) / (n + 1) ∈ Set.Ioc (0 : ℝ) 1 :=
     ⟨by positivity, div_le_one_of_le₀ (le_add_of_nonneg_left n.cast_nonneg) (by positivity)⟩
-  have hNondeg (c k) : ∃ B : ℝ, ∀ᶠ z in (ultrafilterProd hyperUltrafilter 𝒱 : Filter (ℕ × S)),
+  have hEventuallyBounded (c k) : ∃ B : ℝ, ∀ᶠ z in (ultrafilterProd hyperUltrafilter 𝒱 : Filter (ℕ × S)),
       (pair2 1 (scaledSeq t k z) (scaledSeq u c z)).ex F 1 ≤ B := by
     obtain ⟨B, hB⟩ := hb c k
     refine ⟨B, eventually_ultrafilterProd_iff.2 (.of_forall fun n => ?_)⟩
     filter_upwards [hB _ (hδ n)] with σ hσ
     exact hσ
   obtain ⟨r, hr, hshift⟩ := exists_eigen_rank_ultralimit F (𝒜 := fun z : ℕ × S => 𝒜 z.2) (ultrafilterProd hyperUltrafilter 𝒱) one_pos (scaledSeq u) (scaledSeq t)
-    hu.scaled ht.scaled hNondeg
+    hu.scaled ht.scaled hEventuallyBounded
   refine ⟨r, hshift, fun s hs ι κ _ _ b a m => ?_⟩
   obtain ⟨L, hL⟩ := exists_scaled_limit hF b a m hu ht hb
   rw [tendsto_nhds_unique (hr b a m) (hL 1 one_pos)]

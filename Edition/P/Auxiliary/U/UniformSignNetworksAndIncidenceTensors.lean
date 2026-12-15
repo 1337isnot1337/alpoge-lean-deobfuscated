@@ -12,7 +12,7 @@ public import P.Auxiliary.D.DominationOfRationalTensors
 
 open Finset
 
-namespace AuxiliaryTheory.FourPointObstruction.OneHotPermutationExpansion
+namespace AuxiliaryTheory.FourPointObstruction.ExpansionBounds
 
 open SignedSumProduct
 
@@ -62,11 +62,11 @@ theorem uniform_sign_network_sum {N : Type} [Fintype N] [Nonempty P]
     {t : N → (∀ v, CellSide v) → ℤ} (ht : ∀ c, IsUniformSignNetwork en Y (t c)) : IsUniformSignNetwork en (Y × N) (∑ c, t c) := by
   classical
   choose A hA ht using ht
-  choose edge hHouse using exists_incident_edge hc
+  choose edge hEdge using exists_incident_edge hc
   let B : ∀ v, CellSide v → (P → Y × N) → SignType := fun v x y =>
     if ∀ p, (∃ b, en p b = v) → (y p).2 = (y (edge v)).2 then A (y (edge v)).2 v x fun p => (y p).1 else 0
   refine ⟨B, fun v x y y' hy => ?_, fun x => ?_⟩
-  · have he := hy _ (hHouse v)
+  · have he := hy _ (hEdge v)
     refine if_congr (forall₂_congr fun p hp => by rw [hy p hp, he]) ?_ rfl
     rw [he]
     exact hA _ v x _ _ fun p hp => by rw [hy p hp]
@@ -153,4 +153,4 @@ theorem exists_network_of_signed_local_apply {X : V → Type} {n : ℕ} (A : ∀
     exacts [rfl, imported_bound_spec i p]
   · simp [scale2, incidenceDiagonal]
 
-end AuxiliaryTheory.FourPointObstruction.OneHotPermutationExpansion
+end AuxiliaryTheory.FourPointObstruction.ExpansionBounds

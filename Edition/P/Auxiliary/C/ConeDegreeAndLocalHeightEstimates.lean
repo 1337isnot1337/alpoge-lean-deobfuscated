@@ -171,7 +171,7 @@ structure ConeLimitData (𝒰 : Ultrafilter ℕ) (u lam : ℕ → ℕ) where
   v : IndexSet 𝔏
   cls : (ℕ → A.M.F) → Filtration2 𝔏
   mv : (ℕ → finiteRenamingGroup CoordSlot) →* (v.T.toMeasuredLattice.X ≃ᵢ v.T.toMeasuredLattice.X)
-  mapsTo2 : ∀ g, ∀ n ∈ v.B, mv g n ∈ v.B
+  map_mem_base : ∀ g, ∀ n ∈ v.B, mv g n ∈ v.B
   volumeCompat : ∀ g n, v.volume3 (mv g n) = v.volume3 n
   modularAction_unit : ∀ g, mv g ImportedChain.o = ImportedChain.o
   tendsto_scaled_inner2 : ∀ c y z, A.UniformlyBounded lam c y → A.UniformlyBounded lam c z →

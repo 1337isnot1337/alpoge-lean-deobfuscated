@@ -199,13 +199,13 @@ private theorem exists_divMod_exact_approx (z : ℝ) {u : ℕ} (hu : 1 ≤ u) : 
     rw [Real.exp_sub, Real.exp_log (by exact_mod_cast hu), Int.floor_div_natCast]
   set M := ⌊Real.exp z⌋ with hMDef
   have hq : 0 ≤ M / u := Int.ediv_nonneg h0 hu'.le
-  have hDivEq2 := Int.mul_ediv_add_emod M u
+  have hDivMod := Int.mul_ediv_add_emod M u
   have hr0 := Int.emod_nonneg M hu'.ne'
   have hr1 := Int.emod_lt_of_pos M hu'
-  have hNonzero : (Set.Ico (-(u * (M / u))) (u * (M / u) + u) : Set ℤ).Nonempty :=
+  have hIcoNonempty : (Set.Ico (-(u * (M / u))) (u * (M / u) + u) : Set ℤ).Nonempty :=
     ⟨0, by constructor <;> nlinarith [mul_nonneg hu'.le hq]⟩
   refine ⟨uniformOn (Set.Ico (-(u * (M / u))) (u * (M / u) + u)),
-    isProbabilityMeasure_uniformOn (Set.finite_Ico _ _) hNonzero, ?_, ?_⟩
+    isProbabilityMeasure_uniformOn (Set.finite_Ico _ _) hIcoNonempty, ?_, ?_⟩
   · have hinj : Function.Injective fun x : ℤ => (x / (u : ℤ), x % (u : ℤ)) := fun x y hxy => by
       obtain ⟨h1, h2⟩ := Prod.mk.inj hxy
       rw [← Int.mul_ediv_add_emod x u, ← Int.mul_ediv_add_emod y u, h1, h2]
@@ -226,7 +226,7 @@ private theorem exists_divMod_exact_approx (z : ℝ) {u : ℕ} (hu : 1 ≤ u) : 
       · rw [Int.add_mul_ediv_left _ _ hu'.ne', Int.ediv_eq_zero_of_lt h3 h4, zero_add]
       · rw [Int.add_mul_emod_self_left, Int.emod_eq_of_lt h3 h4]
   · rw [← Int.cast_natCast u]
-    refine tvDist_box_uniformOn_le (Set.finite_Ico _ _) hNonzero ?_ ?_
+    refine tvDist_box_uniformOn_le (Set.finite_Ico _ _) hIcoNonempty ?_ ?_
     · refine ncard_le_of_subset_Ico (a := -M) hu'.le fun x hx => ?_
       simp only [Set.mem_sdiff, Set.mem_Icc, Set.mem_Ico, ← hMDef] at hx ⊢
       omega

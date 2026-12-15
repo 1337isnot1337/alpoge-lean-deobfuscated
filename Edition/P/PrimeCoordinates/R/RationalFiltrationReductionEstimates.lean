@@ -92,11 +92,11 @@ theorem discretize (hA : DegreeEstimates d C) (h : IsRat d y R B) {δ R' : ℝ} 
   · exact (degree_shift _ _).trans_le (hD.trans h.ht)
 end IsRat
 set_option linter.unusedVariables false in
-theorem degree_eq_sum_step_indicators (hA : DegreeEstimates d C) {z : A.M.F} (h : A.isFiniteBasic z) {ϑ : ℝ} (hComparisonStep : 0 < ϑ) {r : ℕ} (hz : IsDiscreteBounded z ϑ (r * ϑ)) :
+theorem degree_eq_sum_step_indicators (hA : DegreeEstimates d C) {z : A.M.F} (h : A.isFiniteBasic z) {ϑ : ℝ} (hTheta13 : 0 < ϑ) {r : ℕ} (hz : IsDiscreteBounded z ϑ (r * ϑ)) :
     (∀ a, A.isFiniteBasic (Filtration2.indicator2 (z.step a))) ∧
     ϑ * ∑ v : Fin (2 * r), d.D (Filtration2.indicator2 (z.step (((v : ℕ) + 1 - r) * ϑ))) = d.D z := by
   refine ⟨fun a => .indicator2 (h.2 a), ?_⟩
-  rw [DegreeTheory.D, GridBounded.integral_eq_sum hComparisonStep hz d.deg d.deg_bot d.deg_top le_rfl, ← mul_neg, ← Finset.sum_neg_distrib]
+  rw [DegreeTheory.D, GridBounded.integral_eq_sum hTheta13 hz d.deg d.deg_bot d.deg_top le_rfl, ← mul_neg, ← Finset.sum_neg_distrib]
   simp only [d.D_boolIndicator]
   refine congrArg _ (Finset.sum_bij (fun v _ => (v : ℕ) + 1 - (r : ℤ)) (fun v _ => ?_) (fun v _ w _ e => ?_)
     (fun i hi => ?_) fun v _ => by push_cast; rfl)

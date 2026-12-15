@@ -25,7 +25,7 @@ structure CycleLabelDecomposition (π : Equiv.Perm J) where
   a : J → Fin 3 → ℕ
   σ : Bool → J → J
   lt : ∀ y i, a y i < card J
-  component2 : ∀ b : J → Fin 3 → ℕ, (∀ y, CycleLabelStep (Fintype.equivFin J (π y)) (b y) (b (π y))) ↔ b = a
+  links_iff_eq : ∀ b : J → Fin 3 → ℕ, (∀ y, CycleLabelStep (Fintype.equivFin J (π y)) (b y) (b (π y))) ↔ b = a
   inj : ∀ y z, a y 0 = a z 0 → a y 1 = a z 1 → y = z
   inv : ∀ s y, σ s (σ s y) = y
   lead : ∀ s y, a (σ s y) 0 = a y 0
@@ -103,7 +103,7 @@ lemma labels_eq_certificate_of_consistent (h : EncodesPermutation c π) (C : Cyc
         exact ((extend_zero_eq_iff e₂ (fun p => u z (false, p)) fun p => u j (true, p)).1 hFirstCostLeSize p).symm
       · simpa [batchedBoxCoord, boxCoord] using hANOneLeTagCapacity (.inl none)
     · rw [h.idle z t]; exact h2 z t p
-  have := congrFun₂ ((C.component2 fun z => cycleLabel (u z) false).1 fun z => by
+  have := congrFun₂ ((C.links_iff_eq fun z => cycleLabel (u z) false).1 fun z => by
     convert h1 (π z) using 1; ext; simp only [cycleLabel, link])
   ext z ⟨_ | _, i, j⟩
   · exact congrFun (eq_binaryDecode_of_encode_eq (this z i)) j

@@ -12,7 +12,7 @@ public import P.Auxiliary.S.SchemeUltralimitsAndPrimeAxioms
 noncomputable section
 namespace AuxiliaryTheory.PlanarValuation.SchemeFunctionalExtension
 
-variable {ρ κ ρ' κ' rhoNext kappaNext : Type} {I : Finset BinaryIndex} {E : Finset ℝ}
+variable {ρ κ ρ' κ' RhoTwo KappaTwo2 : Type} {I : Finset BinaryIndex} {E : Finset ℝ}
 
 theorem is_standard_sum4 [DecidableEq ρ] [DecidableEq ρ'] {Q : PartitionPath BinaryIndex → Prop} {s : Scheme2 BinaryIndex ρ κ} {s' : Scheme2 BinaryIndex ρ' κ'}
     (hs : s.IsStandard Q) (hs' : s'.IsStandard Q) : (s.sum2 s').IsStandard Q := by
@@ -31,8 +31,8 @@ structure PreservesSchemeData (s : Scheme2 BinaryIndex ρ κ) (s' : Scheme2 Bina
   x : ∀ i, s.x i = s'.x (g i)
   β : ∀ i, s.β i = s'.β (g i)
 
-theorem PreservesSchemeData.sum2 {ρ₁ κ₁ targetRows targetCols : Type} {s : Scheme2 BinaryIndex ρ κ} {s' : Scheme2 BinaryIndex ρ' κ'} {t : Scheme2 BinaryIndex ρ₁ κ₁}
-    {t' : Scheme2 BinaryIndex targetRows targetCols} {e : ρ → ρ'} {g : κ → κ'} {e₁ : ρ₁ → targetRows} {g₁ : κ₁ → targetCols} (h : PreservesSchemeData s s' e g)
+theorem PreservesSchemeData.sum2 {ρ₁ κ₁ RhoTwo2 KappaTwo : Type} {s : Scheme2 BinaryIndex ρ κ} {s' : Scheme2 BinaryIndex ρ' κ'} {t : Scheme2 BinaryIndex ρ₁ κ₁}
+    {t' : Scheme2 BinaryIndex RhoTwo2 KappaTwo} {e : ρ → ρ'} {g : κ → κ'} {e₁ : ρ₁ → RhoTwo2} {g₁ : κ₁ → KappaTwo} (h : PreservesSchemeData s s' e g)
     (h₁ : PreservesSchemeData t t' e₁ g₁) : PreservesSchemeData (s.sum2 t) (s'.sum2 t') (Sum.map e e₁) (Sum.map g g₁) where
   v j i := by cases j <;> cases i; exacts [h.v _ _, rfl, rfl, h₁.v _ _]
   x i := by cases i; exacts [h.x _, h₁.x _]
@@ -64,15 +64,15 @@ theorem IsSchemeEquiv.symm {s : Scheme2 BinaryIndex ρ κ} {s' : Scheme2 BinaryI
   obtain ⟨e, g, h⟩ := h
   exact ⟨e.symm, g.symm, fun j i => by simp [h.v], fun i => by simp [h.x], fun i => by simp [h.β]⟩
 
-theorem IsSchemeEquiv.trans {s : Scheme2 BinaryIndex ρ κ} {s' : Scheme2 BinaryIndex ρ' κ'} {s'' : Scheme2 BinaryIndex rhoNext kappaNext} (h : IsSchemeEquiv s s') (h' : IsSchemeEquiv s' s'') :
+theorem IsSchemeEquiv.trans {s : Scheme2 BinaryIndex ρ κ} {s' : Scheme2 BinaryIndex ρ' κ'} {s'' : Scheme2 BinaryIndex RhoTwo KappaTwo2} (h : IsSchemeEquiv s s') (h' : IsSchemeEquiv s' s'') :
     IsSchemeEquiv s s'' := by
   obtain ⟨e, g, h⟩ := h
   obtain ⟨e', g', h'⟩ := h'
   exact ⟨e.trans e', g.trans g', fun j i => (h.v j i).trans (h'.v _ _), fun i => (h.x i).trans (h'.x _),
     fun i => (h.β i).trans (h'.β _)⟩
 
-theorem IsSchemeEquiv.sum2 {ρ₁ κ₁ targetRows targetCols : Type} {s : Scheme2 BinaryIndex ρ κ} {s' : Scheme2 BinaryIndex ρ' κ'} {t : Scheme2 BinaryIndex ρ₁ κ₁}
-    {t' : Scheme2 BinaryIndex targetRows targetCols} (h : IsSchemeEquiv s s') (h₁ : IsSchemeEquiv t t') : IsSchemeEquiv (s.sum2 t) (s'.sum2 t') := by
+theorem IsSchemeEquiv.sum2 {ρ₁ κ₁ RhoTwo2 KappaTwo : Type} {s : Scheme2 BinaryIndex ρ κ} {s' : Scheme2 BinaryIndex ρ' κ'} {t : Scheme2 BinaryIndex ρ₁ κ₁}
+    {t' : Scheme2 BinaryIndex RhoTwo2 KappaTwo} (h : IsSchemeEquiv s s') (h₁ : IsSchemeEquiv t t') : IsSchemeEquiv (s.sum2 t) (s'.sum2 t') := by
   obtain ⟨e, g, h⟩ := h
   obtain ⟨e₁, g₁, h₁⟩ := h₁
   exact ⟨e.sumCongr e₁, g.sumCongr g₁, h.sum2 h₁⟩
@@ -81,7 +81,7 @@ theorem sum_comm_equiv (s : Scheme2 BinaryIndex ρ κ) (s' : Scheme2 BinaryIndex
   ⟨.sumComm _ _, .sumComm _ _, by rintro (j | j) (i | i) <;> rfl, by rintro (i | i) <;> rfl,
     by rintro (i | i) <;> rfl⟩
 
-theorem sum_assoc_equiv (s : Scheme2 BinaryIndex ρ κ) (s' : Scheme2 BinaryIndex ρ' κ') (s'' : Scheme2 BinaryIndex rhoNext kappaNext) :
+theorem sum_assoc_equiv (s : Scheme2 BinaryIndex ρ κ) (s' : Scheme2 BinaryIndex ρ' κ') (s'' : Scheme2 BinaryIndex RhoTwo KappaTwo2) :
     IsSchemeEquiv ((s.sum2 s').sum2 s'') (s.sum2 (s'.sum2 s'')) :=
   ⟨.sumAssoc _ _ _, .sumAssoc _ _ _, by rintro ((j | j) | j) ((i | i) | i) <;> rfl,
     by rintro ((i | i) | i) <;> rfl, by rintro ((i | i) | i) <;> rfl⟩
@@ -105,13 +105,13 @@ variable (I E) in
 structure FiniteLocalScheme : Type 1 where
   {ρ : Type}
   {κ : Type}
-  [instRing3 : Fintype ρ]
-  [instAlgebra3 : DecidableEq ρ]
-  [instField2 : Fintype κ]
+  [fintypeRho : Fintype ρ]
+  [decEqRho : DecidableEq ρ]
+  [fintypeKappa2 : Fintype κ]
   {s : Scheme2 BinaryIndex ρ κ}
   valid : s.IsStandard (Local2 I E)
 
-attribute [instance] FiniteLocalScheme.instRing3 FiniteLocalScheme.instAlgebra3 FiniteLocalScheme.instField2
+attribute [instance] FiniteLocalScheme.fintypeRho FiniteLocalScheme.decEqRho FiniteLocalScheme.fintypeKappa2
 
 instance : Setoid (FiniteLocalScheme I E) := ⟨fun a b => IsSchemeEquiv a.s b.s, fun a => IsSchemeEquiv.refl2 a.s, IsSchemeEquiv.symm, IsSchemeEquiv.trans⟩
 

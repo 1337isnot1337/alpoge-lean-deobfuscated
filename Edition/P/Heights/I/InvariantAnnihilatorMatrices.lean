@@ -11,7 +11,7 @@ namespace CanonicalHeights2.P.UniformizationHoms
 open Matrix Equiv
 variable {α ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
 
-theorem exists_eval_det_ne_zero_of_indep (M : Matrix ι ι K) (i j : ι) : M.adjugate j i =
+theorem adjugate_eq_signed_perm_mul_vec (M : Matrix ι ι K) (i j : ι) : M.adjugate j i =
     ((of fun j (σ : Perm ι) => if σ i = j then ((Perm.sign σ : ℤ) : K) else 0) *ᵥ fun σ => ∏ l, M.updateRow i 1 l (σ l)) j := by
   rw [adjugate_apply, ← det_transpose, det_apply']
   refine Finset.sum_congr rfl fun σ _ => ?_
@@ -64,7 +64,7 @@ theorem exists_normalized_annihilator_matrix (r : α → ι → K) : ∃ G : Mat
   · by_cases c : i ∈ J
     · simp [c]
     simp only [c, ite_false]
-    refine .inr ⟨(e i i c).trans (by simp), _, inv_ne_zero d, M.updateRow i 1, fun l => ?_, congrArg _ (funext (exists_eval_det_ne_zero_of_indep M i))⟩
+    refine .inr ⟨(e i i c).trans (by simp), _, inv_ne_zero d, M.updateRow i 1, fun l => ?_, congrArg _ (funext (adjugate_eq_signed_perm_mul_vec M i))⟩
     by_cases k : l = i
     · simp [k]
     rw [updateRow_ne k]

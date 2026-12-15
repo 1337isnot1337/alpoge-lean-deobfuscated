@@ -47,9 +47,9 @@ theorem orthogonal_core_flat : FlatSubcone (orthogonalCore S) where
   zero := ⟨0, box_zero 0, fun q _ => compatible_zero _ _, fun q _ => compatible_zero _ _, fun z _ => by simp [Orthogonal2]⟩
   smul a _ := fun ⟨x', o, k, k', c⟩ => ⟨a • x', smul_box_eq_zero o a, fun q hq => (k q hq).smul a,
     fun q hq => (k' q hq).smul a, fun z hz => (c z hz).smul_left2 a⟩
-  box x := fun ⟨x', o, k, k', c⟩ y ⟨y', hySpec, equivC, ky', constantFamily2⟩ =>
-    have sum := box_opposite_pairs_compatible hySpec o (constantFamily2 x k) (constantFamily2 x' k')
-    ⟨x' ⊞₂ y', sum.1, h.orthogonal_to_family_box k equivC, h.orthogonal_to_family_box k' ky', fun z hz => sum.2 z (constantFamily2 z hz) (c z hz)⟩
+  box x := fun ⟨x', o, k, k', c⟩ y ⟨y', yOrigin, yIndex, ky', hYCompat⟩ =>
+    have sum := box_opposite_pairs_compatible yOrigin o (hYCompat x k) (hYCompat x' k')
+    ⟨x' ⊞₂ y', sum.1, h.orthogonal_to_family_box k yIndex, h.orthogonal_to_family_box k' ky', fun z hz => sum.2 z (hYCompat z hz) (c z hz)⟩
   add _ hx _ hy _ hz := orthogonalCore.inner_box_left_of_compatible hx (orthogonalCore.admissibleMultiplicityFamilies hy) (orthogonalCore.admissibleMultiplicityFamilies hz)
 theorem gram_zero_slice_subcone (hz : HasDefectBound S z) : PrimeCoordinates.IsBoxCone {x | x ∈ orthogonalCore S ∧ pairing2 z x = 0} where
   zero := ⟨h.orthogonal_core_flat.zero, inner_zero_right2 z⟩

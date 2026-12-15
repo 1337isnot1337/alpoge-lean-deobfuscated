@@ -19,7 +19,7 @@ def up (f : V → W) (T : (V → X) → K) (z : W → X) : K := T fun v => z (f 
 
 lemma SubFamily.ext' (h : SubFamily φ) (f : V → W) (σ : W → V) (hσ : ∀ v, σ (f v) = v) (B : FiniteTensor K W → ℝ)
     (hBOne : B 1 = 1) (CompatibleReduction : ∀ S T, B (S * T) = B S * B T)
-    (wittMat : ∀ (T : FiniteTensor K V) S, RatRestricts (up f T.f) S.f → φ T ≤ B S) :
+    (hLeOfRestricts : ∀ (T : FiniteTensor K V) S, RatRestricts (up f T.f) S.f → φ T ≤ B S) :
     ∃ φ' : FiniteTensor K W → ℝ, SubFamily φ' ∧ (∀ S, 0 < B S → φ' S ≤ B S) ∧
       ∀ T : FiniteTensor K V, φ T ≤ φ' (ofFunction (up f T.f)) := by
   let E : FiniteTensor K W → Set ℝ := fun U =>
@@ -29,7 +29,7 @@ lemma SubFamily.ext' (h : SubFamily φ) (f : V → W) (σ : W → V) (hσ : ∀ 
       rw [← div_le_iff₀ hS]
       refine le_csSup ⟨B U, ?_⟩ ⟨T, S, hS, R, rfl⟩
       rintro _ ⟨T, S, hS, R, rfl⟩
-      rw [div_le_iff₀ hS, ← CompatibleReduction]; exact wittMat T (U * S) R
+      rw [div_le_iff₀ hS, ← CompatibleReduction]; exact hLeOfRestricts T (U * S) R
   have z0 : ∀ U : FiniteTensor K W, RatRestricts (up f (0 : (V → Empty) → K)) (tensor2 U.f (1 : FiniteTensor K W).f) := fun U =>
     ⟨0, fun x => (x default).elim⟩
   have lo : ∀ U b, (∀ (T : FiniteTensor K V) S, 0 < B S → RatRestricts (up f T.f) (tensor2 U.f S.f) → φ T ≤ b * B S) →
@@ -61,7 +61,7 @@ lemma SubFamily.ext' (h : SubFamily φ) (f : V → W) (σ : W → V) (hσ : ∀ 
         simpa [up, hσ, tensor2] using hA fun v => x (σ v))
       rw [this, h.zero, zero_mul]) (nn _)⟩
   obtain ⟨φ', h', H⟩ := hψ.toFamily2 (le_antisymm (lo _ _ fun T S hS R => by
-      simpa [CompatibleReduction, hBOne] using wittMat T (1 * S) R) (by
+      simpa [CompatibleReduction, hBOne] using hLeOfRestricts T (1 * S) R) (by
       simpa [hBOne, h.one] using hi 1 1 1 (by simp [hBOne])
         (RatRestricts.sub' (fun _ _ => ((), ())) fun _ => (mul_one _).symm)))
     ({r | ∃ S, 0 < B S ∧ r = (1, S, B S, 1)} ∪ {r | ∃ T, r = (φ T, 1, 1, ofFunction (up f T.f))}) (by
@@ -91,11 +91,11 @@ def push (σ : W → V) (T : (W → X) → K) (z : V → W → X) : K := T fun w
 lemma RatRestricts.push (σ : W → V) {S : (W → X) → K} {T : (W → Y) → K} (h : RatRestricts S T) :
     RatRestricts (push σ S) (push σ T) := by
   obtain ⟨A, hA⟩ := h
-  rcases isEmpty_or_nonempty Y with e | ⟨⟨hyPos⟩⟩
+  rcases isEmpty_or_nonempty Y with e | ⟨⟨hyNonneg⟩⟩
   · exact ⟨0, fun x => by simp [TensorRestrictions.push, hA]⟩
-  refine ⟨fun v s t => ∏ w, if σ w = v then A w (s w) (t w) else indicator2 (t w = hyPos), fun x => ?_⟩
+  refine ⟨fun v s t => ∏ w, if σ w = v then A w (s w) (t w) else indicator2 (t w = hyNonneg), fun x => ?_⟩
   simp only [TensorRestrictions.push, hA]
-  refine Fintype.sum_of_injective (fun η v w => if σ w = v then η w else hyPos)
+  refine Fintype.sum_of_injective (fun η v w => if σ w = v then η w else hyNonneg)
     (fun a b e => funext fun w => by simpa using congrFun (congrFun e (σ w)) w) _ _
     (fun y hy => by_contra fun hc => hy ⟨fun w => y (σ w) w, funext fun v => funext fun w => ?_⟩)
     fun η => ?_
@@ -104,12 +104,12 @@ lemma RatRestricts.push (σ : W → V) {S : (W → X) → K} {T : (W → Y) → 
     by_cases q : σ w = v
     · simp [q]
     · simp only [q, if_false] at this ⊢
-      exact (by_contra fun e => this (boolIndicator_of_false e) : y v w = hyPos).symm
+      exact (by_contra fun e => this (boolIndicator_of_false e) : y v w = hyNonneg).symm
   · rw [prod_comm]
     simp only [if_true]
     congr 1
     refine prod_congr rfl fun w _ => ?_
-    rw [Fintype.prod_eq_single (σ w) fun v hWitness => by simp [hWitness.symm]]; simp
+    rw [Fintype.prod_eq_single (σ w) fun v hVNeSigmaW => by simp [hVNeSigmaW.symm]]; simp
 
 theorem SubFamily.exists_extension_of_left_inverses (h : SubFamily φ) (f : V → W) {n : ℕ} (hn : 0 < n) (σ : ℕ → W → V)
     (hσ : ∀ ω v, σ ω (f v) = v) : ∃ φ' : FiniteTensor K W → ℝ, SubFamily φ' ∧

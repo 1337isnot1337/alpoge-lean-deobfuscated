@@ -57,7 +57,7 @@ theorem val_agreement_union_le (F : Flat) (y : P → EuclideanPlane) (T : (∀ p
     linarith
 
 theorem val_agreement_family_le (F : Flat) (y : P → EuclideanPlane) (T : (∀ p, X p) → ℚ) (c : B → ∀ p, X p → M) {S S' : B → Finset P}
-    (hS : ∀ b, (S b).Nonempty) (hSBasic : ∀ b, S b ⊆ S' b) (hT : ∀ x, T x ≠ 0 → ∀ b, ConstantOnCoordinates (S b) (c b) x)
+    (hS : ∀ b, (S b).Nonempty) (hTripleNormLimit : ∀ b, S b ⊆ S' b) (hT : ∀ x, T x ≠ 0 → ∀ b, ConstantOnCoordinates (S b) (c b) x)
     (β : Finset B) :
     F.val (mkLabeled (fun x => indicator2 (∀ b ∈ β, ConstantOnCoordinates (S' b) (c b) x) * T x) y) ≤
       F.val (mkLabeled T y) + (∑ b ∈ β, (halfSupportIntegral2 (y '' S' b) - halfSupportIntegral2 (y '' S b))) * Real.log (Fintype.card M) := by
@@ -67,7 +67,7 @@ theorem val_agreement_family_le (F : Flat) (y : P → EuclideanPlane) (T : (∀ 
   | insert b β hb ih =>
     have h := val_agreement_union_le F y (fun x => indicator2 (∀ b ∈ β, ConstantOnCoordinates (S' b) (c b) x) * T x) (c b) (hS b)
       (fun x hx => hT x (right_ne_zero_of_mul hx) b) (S' b)
-    rw [union_eq_left.2 (hSBasic b)] at h
+    rw [union_eq_left.2 (hTripleNormLimit b)] at h
     simp only [forall_mem_insert, boolIndicator_and, mul_assoc, sum_insert hb]
     linarith
 
@@ -81,7 +81,7 @@ theorem agreeThrough_of_product_sum_ne_zero [Fintype H] {w : H → ℚ} {f : ∀
 
 omit [DecidableEq P] [∀ p, Fintype (X p)] [Fintype M] in
 theorem agreement_product_sum_eq [Fintype H] (w : H → ℚ) {f : ∀ p, H → X p → ℚ} {c : B → ∀ p, X p → M} {S S' : B → Finset P}
-    {ζ : B → H → M} (hS : ∀ b, (S b).Nonempty) (hSBasic : ∀ b, S b ⊆ S' b)
+    {ζ : B → H → M} (hS : ∀ b, (S b).Nonempty) (hTripleNormLimit : ∀ b, S b ⊆ S' b)
     (hf : ∀ b, ∀ u ∈ S b, ∀ h x, f u h x ≠ 0 → c b u x = ζ b h) (x : ∀ p, X p) :
     weightedProductSum w (fun p h x => f p h x * indicator2 (∀ b, p ∈ S' b → c b p x = ζ b h)) x =
       indicator2 (∀ b, ConstantOnCoordinates (S' b) (c b) x) * weightedProductSum w f x := by
@@ -92,24 +92,24 @@ theorem agreement_product_sum_eq [Fintype H] (w : H → ℚ) {f : ∀ p, H → X
   have key : (∀ p b, p ∈ S' b → c b p (x p) = ζ b h) ↔ ∀ b, ConstantOnCoordinates (S' b) (c b) x := by
     refine ⟨fun k b u hu v hWitness => (k u b hu).trans (k v b hWitness).symm, fun k p b hp => ?_⟩
     obtain ⟨u, hu⟩ := hS b
-    exact (k b p hp u (hSBasic b hu)).trans (hf b u hu h _ (prod_ne_zero_iff.1 h0 u (mem_univ u)))
+    exact (k b p hp u (hTripleNormLimit b hu)).trans (hf b u hu h _ (prod_ne_zero_iff.1 h0 u (mem_univ u)))
   rw [boolIndicator_congr key]
   ring
 
 theorem val_agreement_product_sum_le [Fintype H] [Fintype B] (F : Flat) (y : P → EuclideanPlane) (w : H → ℚ) {f : ∀ p, H → X p → ℚ}
     (c : B → ∀ p, X p → M) {S S' : B → Finset P} (ζ : B → H → M) (hS : ∀ b, (S b).Nonempty)
-    (hSBasic : ∀ b, S b ⊆ S' b) (hf : ∀ b, ∀ u ∈ S b, ∀ h x, f u h x ≠ 0 → c b u x = ζ b h) :
+    (hTripleNormLimit : ∀ b, S b ⊆ S' b) (hf : ∀ b, ∀ u ∈ S b, ∀ h x, f u h x ≠ 0 → c b u x = ζ b h) :
     F.val (mkLabeled (weightedProductSum w fun p h x => f p h x * indicator2 (∀ b, p ∈ S' b → c b p x = ζ b h)) y) ≤
       F.val (mkLabeled (weightedProductSum w f) y) + (∑ b, (halfSupportIntegral2 (y '' S' b) - halfSupportIntegral2 (y '' S b))) * Real.log (Fintype.card M) := by
-  have h := val_agreement_family_le F y (weightedProductSum w f) c hS hSBasic (fun x hx b => agreeThrough_of_product_sum_ne_zero (hf b) x hx) univ
+  have h := val_agreement_family_le F y (weightedProductSum w f) c hS hTripleNormLimit (fun x hx b => agreeThrough_of_product_sum_ne_zero (hf b) x hx) univ
   simp only [mem_univ, forall_true_left] at h
-  rwa [funext (agreement_product_sum_eq w hS hSBasic hf)]
+  rwa [funext (agreement_product_sum_eq w hS hTripleNormLimit hf)]
 
 omit [DecidableEq P] [∀ p, Fintype (X p)] [Fintype M] in
 theorem ne_zero_of_agreement_sum_ne_zero [Fintype H] {w : H → ℚ} {f : ∀ p, H → X p → ℚ} {c : B → ∀ p, X p → M}
-    {S S' : B → Finset P} {ζ : B → H → M} (hS : ∀ b, (S b).Nonempty) (hSBasic : ∀ b, S b ⊆ S' b)
+    {S S' : B → Finset P} {ζ : B → H → M} (hS : ∀ b, (S b).Nonempty) (hTripleNormLimit : ∀ b, S b ⊆ S' b)
     (hf : ∀ b, ∀ u ∈ S b, ∀ h x, f u h x ≠ 0 → c b u x = ζ b h)
     (h0 : (weightedProductSum w fun p h x => f p h x * indicator2 (∀ b, p ∈ S' b → c b p x = ζ b h)) ≠ 0) : weightedProductSum w f ≠ 0 := fun h =>
-  h0 (funext fun x => by rw [agreement_product_sum_eq w hS hSBasic hf, h]; simp)
+  h0 (funext fun x => by rw [agreement_product_sum_eq w hS hTripleNormLimit hf, h]; simp)
 
 end AuxiliaryTheory.PlanarValuation.PlanarGrowthTensors

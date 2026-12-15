@@ -13,7 +13,7 @@ open scoped Nat
 
 namespace SmoothHypersurfaces2.AnalyticDerivationFlows
 
-theorem topPath {U : Set ℂ} (o : IsOpen U) (c : IsPreconnected U) {s : ℂ} (m : s ∈ U) {S : Set (ℂ → ℂ)}
+theorem eq_zero_of_derivative_closed_family {U : Set ℂ} (o : IsOpen U) (c : IsPreconnected U) {s : ℂ} (m : s ∈ U) {S : Set (ℂ → ℂ)}
     (h : ∀ f ∈ S, f s = 0 ∧ ∃ g ∈ S, ∀ t ∈ U, HasDerivAt f (g t) t) : ∀ f ∈ S, ∀ t ∈ U, f t = 0 := by
   have a : ∀ n, ∀ f ∈ S, iteratedDeriv n f s = 0 := fun n => by
     induction n with
@@ -33,22 +33,22 @@ theorem topPath {U : Set ℂ} (o : IsOpen U) (c : IsPreconnected U) {s : ℂ} (m
 
 variable (k : Type) {A ι : Type} [Field k] [Algebra k ℂ] [CommRing A] [Algebra k A] (y : ι → A)
 
-inductive SizeAtMost2 : ℕ → ℝ → A → Prop
-  | constantLift (c : k) : SizeAtMost2 0 ‖algebraMap k ℂ c‖ (algebraMap k A c)
-  | var (i : ι) {e b a} : SizeAtMost2 e b a → SizeAtMost2 (e + 1) b (y i * a)
-  | add {e b b' a a'} : SizeAtMost2 e b a → SizeAtMost2 e b' a' → SizeAtMost2 e (b + b') (a + a')
-  | mono {e e' b b' a} : SizeAtMost2 e b a → e ≤ e' → b ≤ b' → SizeAtMost2 e' b' a
+inductive HasDegreeAndCoeffBound : ℕ → ℝ → A → Prop
+  | constantLift (c : k) : HasDegreeAndCoeffBound 0 ‖algebraMap k ℂ c‖ (algebraMap k A c)
+  | var (i : ι) {e b a} : HasDegreeAndCoeffBound e b a → HasDegreeAndCoeffBound (e + 1) b (y i * a)
+  | add {e b b' a a'} : HasDegreeAndCoeffBound e b a → HasDegreeAndCoeffBound e b' a' → HasDegreeAndCoeffBound e (b + b') (a + a')
+  | mono {e e' b b' a} : HasDegreeAndCoeffBound e b a → e ≤ e' → b ≤ b' → HasDegreeAndCoeffBound e' b' a
 
 variable {k y} {e e' : ℕ} {b b' : ℝ} {a a' : A}
 
-theorem SizeAtMost2.o153732 (h : SizeAtMost2 k y e b a) : 0 ≤ b := by
+theorem HasDegreeAndCoeffBound.o153732 (h : HasDegreeAndCoeffBound k y e b a) : 0 ≤ b := by
   induction h with
   | constantLift c => exact norm_nonneg _
   | var _ _ p => exact p
   | add _ _ p q => exact add_nonneg p q
   | mono _ _ l p => exact p.trans l
 
-theorem SizeAtMost2.mul (h : SizeAtMost2 k y e b a) (h' : SizeAtMost2 k y e' b' a') : SizeAtMost2 k y (e + e') (b * b') (a * a') := by
+theorem HasDegreeAndCoeffBound.mul (h : HasDegreeAndCoeffBound k y e b a) (h' : HasDegreeAndCoeffBound k y e' b' a') : HasDegreeAndCoeffBound k y (e + e') (b * b') (a * a') := by
   induction h with
   | constantLift c =>
     rw [zero_add]
@@ -61,11 +61,11 @@ theorem SizeAtMost2.mul (h : SizeAtMost2 k y e b a) (h' : SizeAtMost2 k y e' b' 
   | add _ _ p q => rw [add_mul, add_mul]; exact p.add q
   | mono _ l m p => exact p.mono (Nat.add_le_add_right l _) (mul_le_mul_of_nonneg_right m h'.o153732)
 
-theorem ex (t : Algebra.adjoin k (Set.range y) = ⊤) (a : A) : ∃ e b, SizeAtMost2 k y e b a := by
+theorem ex (t : Algebra.adjoin k (Set.range y) = ⊤) (a : A) : ∃ e b, HasDegreeAndCoeffBound k y e b a := by
   induction (t.ge Algebra.mem_top : a ∈ Algebra.adjoin k (Set.range y)) using Algebra.adjoin_induction with
   | mem x h =>
     obtain ⟨i, rfl⟩ := h
-    have := SizeAtMost2.var (y := y) i (.constantLift (1 : k))
+    have := HasDegreeAndCoeffBound.var (y := y) i (.constantLift (1 : k))
     rw [map_one (algebraMap k A), mul_one] at this
     exact ⟨_, _, this⟩
   | algebraMap c => exact ⟨_, _, .constantLift c⟩
@@ -78,7 +78,7 @@ theorem ex (t : Algebra.adjoin k (Set.range y) = ⊤) (a : A) : ∃ e b, SizeAtM
     obtain ⟨e', b', q⟩ := q
     exact ⟨_, _, p.mul q⟩
 
-theorem SizeAtMost2.val (h : SizeAtMost2 k y e b a) (ψ : A →ₐ[k] ℂ) {R : ℝ} (r : 1 ≤ R) (l : ∀ i, ‖ψ (y i)‖ ≤ R) : ‖ψ a‖ ≤ b * R ^ e := by
+theorem HasDegreeAndCoeffBound.val (h : HasDegreeAndCoeffBound k y e b a) (ψ : A →ₐ[k] ℂ) {R : ℝ} (r : 1 ≤ R) (l : ∀ i, ‖ψ (y i)‖ ≤ R) : ‖ψ a‖ ≤ b * R ^ e := by
   induction h with
   | constantLift c => rw [ψ.commutes, pow_zero, mul_one]
   | var i _ p => rw [map_mul, norm_mul, pow_succ', mul_left_comm]; exact mul_le_mul (l i) p (norm_nonneg _) (zero_le_one.trans r)
@@ -87,20 +87,20 @@ theorem SizeAtMost2.val (h : SizeAtMost2 k y e b a) (ψ : A →ₐ[k] ℂ) {R : 
 
 variable {D : Derivation k A A} {c : ℕ} {B : ℝ}
 
-theorem SizeAtMost2.shiftDerivation (importedConstantZero : 0 ≤ B) (d : ∀ i, SizeAtMost2 k y c B (D (y i))) (h : SizeAtMost2 k y e b a) : SizeAtMost2 k y (e + c) (b * (B * e)) (D a) := by
+theorem HasDegreeAndCoeffBound.shiftDerivation (importedConstantZero : 0 ≤ B) (d : ∀ i, HasDegreeAndCoeffBound k y c B (D (y i))) (h : HasDegreeAndCoeffBound k y e b a) : HasDegreeAndCoeffBound k y (e + c) (b * (B * e)) (D a) := by
   induction h with
   | constantLift c =>
     rw [D.map_algebraMap, ← map_zero (algebraMap k A)]
-    exact (SizeAtMost2.constantLift 0).mono (Nat.zero_le _) (by simp)
+    exact (HasDegreeAndCoeffBound.constantLift 0).mono (Nat.zero_le _) (by simp)
   | var i h p =>
     rw [D.leibniz, smul_eq_mul, smul_eq_mul, add_right_comm, Nat.cast_succ, mul_add_one, mul_add]
     exact (p.var i).add ((h.mul (d i)).mono (Nat.le_succ _) le_rfl)
   | add _ _ p q => rw [map_add, add_mul]; exact p.add q
   | mono h l m p => exact p.mono (Nat.add_le_add_right l _) (mul_le_mul m (mul_le_mul_of_nonneg_left (Nat.cast_le.2 l) importedConstantZero) (by positivity) (h.o153732.trans m))
 
-theorem SizeAtMost2.sum2 (importedConstantZero : 0 < B) (d : ∀ i, SizeAtMost2 k y c B (D (y i))) (h : SizeAtMost2 k y e b a) (ψ : A →ₐ[k] ℂ) {R : ℝ} (r : 1 ≤ R) (l : ∀ i, ‖ψ (y i)‖ ≤ R) :
+theorem HasDegreeAndCoeffBound.summable_norm_iterated_derivation (importedConstantZero : 0 < B) (d : ∀ i, HasDegreeAndCoeffBound k y c B (D (y i))) (h : HasDegreeAndCoeffBound k y e b a) (ψ : A →ₐ[k] ℂ) {R : ℝ} (r : 1 ≤ R) (l : ∀ i, ‖ψ (y i)‖ ≤ R) :
     Summable fun n => (2 * B * (c + 1) * R ^ c)⁻¹ ^ n / n ! * ‖ψ ((D.toLinearMap ^ n) a)‖ := by
-  have it : ∀ n, SizeAtMost2 k y (e + n * c) (b * ∏ j ∈ Finset.range n, B * (e + j * c : ℕ)) ((D.toLinearMap ^ n) a) := fun n => by
+  have it : ∀ n, HasDegreeAndCoeffBound k y (e + n * c) (b * ∏ j ∈ Finset.range n, B * (e + j * c : ℕ)) ((D.toLinearMap ^ n) a) := fun n => by
     induction n with
     | zero => simpa using h
     | succ n ih =>
@@ -141,7 +141,7 @@ theorem exists_flow_of_summable_derivatives {ρ : ℝ} (hRhoPositive : 0 < ρ) (
       (eventuallyEq_of_mem (isOpen_ball.mem_nhds m) (sh a))
     refine (((hasDerivAt_pow (n + 1) t).div_const _).mul_const _).congr_deriv ?_
     rw [Nat.factorial_succ, Nat.cast_mul, Nat.add_sub_cancel, mul_div_mul_left _ _ (Nat.cast_ne_zero.2 n.succ_ne_zero)]
-  have zero_add_shift_eq_mixed_add_zero : ∀ a b, ∀ s ∈ ball (0 : ℂ) ρ, F s (a * b) = F s a * F s b := fun a b s m => sub_eq_zero.1 (topPath isOpen_ball pc m0
+  have zero_add_shift_eq_mixed_add_zero : ∀ a b, ∀ s ∈ ball (0 : ℂ) ρ, F s (a * b) = F s a * F s b := fun a b s m => sub_eq_zero.1 (eq_zero_of_derivative_closed_family isOpen_ball pc m0
     (S := AddSubmonoid.closure (Set.range fun (p : A × A) t => F t (p.1 * p.2) - F t p.1 * F t p.2)) (fun f p => by
       induction p using AddSubmonoid.closure_induction with
       | mem _ p =>
@@ -164,13 +164,13 @@ theorem exists_flow_of_summable_derivatives {ρ : ℝ} (hRhoPositive : 0 < ρ) (
   · rw [hΦ s m]
     exact (relativeDimensionGain a s m).congr_of_eventuallyEq (eventuallyEq_of_mem (isOpen_ball.mem_nhds m) fun t v => hΦ t v a)
   · rw [← hAtZero3, ← mul_one e]
-    refine topPath isOpen_ball pc m (S := Set.range fun w t => F t (e * w)) ?_ _ ⟨1, rfl⟩ 0 m0
+    refine eq_zero_of_derivative_closed_family isOpen_ball pc m (S := Set.range fun w t => F t (e * w)) ?_ _ ⟨1, rfl⟩ 0 m0
     rintro _ ⟨w, rfl⟩
     refine ⟨(zero_add_shift_eq_mixed_add_zero e w s m).trans (mul_eq_zero_of_left ((hΦ s m e).symm.trans z) _), _, ⟨D w + w * u, rfl⟩, fun t v => (relativeDimensionGain (e * w) t v).congr_deriv (congrArg (F t) ?_)⟩
     rw [D.leibniz, p, smul_eq_mul, smul_eq_mul]
     ring
 
-theorem all [Finite ι] (D : Derivation k A A) (t : Algebra.adjoin k (Set.range y) = ⊤) : ∃ c B, 0 < B ∧ ∀ i, SizeAtMost2 k y c B (D (y i)) := by
+theorem all [Finite ι] (D : Derivation k A A) (t : Algebra.adjoin k (Set.range y) = ⊤) : ∃ c B, 0 < B ∧ ∀ i, HasDegreeAndCoeffBound k y c B (D (y i)) := by
   choose e b h using fun i => ex t (D (y i))
   obtain ⟨c, hc⟩ := (Set.finite_range e).bddAbove
   obtain ⟨B, hB⟩ := (Set.finite_range b).bddAbove

@@ -58,7 +58,7 @@ lemma sum_liftedPoint (π' : D → Equiv.Perm X') (ε : X' × H ≃ X) (v : D �
 
 lemma lift_state (port : D × Bool ↪ H) {𝒜 : ExpansionContext} {R Λ : Type} [Fintype R] [Fintype Λ] {π : D → Equiv.Perm X}
     {π' : D → Equiv.Perm X'} {ε : X' × H ≃ X} {v : D → X' → H} (hL : Lift π π' ε v) {c c₁ N B : ℕ}
-    {TaggedIndex : (R → F) → Prop} {V : (R → F) → (𝒜.BoxInputIndex → 𝒜.W) → LaurentPoly} {cl : D → Bool → Fin 𝒜.z → Λ}
+    {TaggedIndex : (R → F) → Prop} {V : (R → F) → (𝒜.ExtraInput → 𝒜.W) → LaurentPoly} {cl : D → Bool → Fin 𝒜.z → Λ}
     {n : D → X → (R → F) → ℕ} (ho : ∀ k o, IsCheapDecodable 𝒜.Γ c₁ fun ω f => n k (ε (o, f)) ω)
     (hz : ∀ k o ω, 11 * ∑ f, n k (ε (o, f)) ω ≤ 𝒜.z) (hB : ∀ ω, TaggedIndex ω → ∑ k, ∑ x, n k x ω ≤ B)
     (h : HasLocalProductExpansion 𝒜 c N TaggedIndex V fun ω a => indicator2 (∀ k x (j : Fin 𝒜.z), j < n k x ω →

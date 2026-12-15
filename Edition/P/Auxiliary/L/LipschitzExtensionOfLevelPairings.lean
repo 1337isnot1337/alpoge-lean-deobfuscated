@@ -42,7 +42,7 @@ variable [Infinite K]
 theorem pairing_sub_le_norm_mul_sqrt_dist {f g : ℕ} {𝔞 𝔟 : SaturatedFamily M} (ha : 𝔞.HasFiniteDegree) (hb : 𝔟.HasFiniteDegree) (s : OnePoint K) (z : M.F) :
     𝔞.normalizedEvalAt Λ f s z - 𝔟.normalizedEvalAt Λ g s z ≤ norm2 z * √(dist2 (gen Λ f 𝔞 ha) (gen Λ g 𝔟 hb)) := by
   obtain ⟨liftedA, ha', hLiftA, -, hLiftAProperty⟩ := nonempty_lift_int (Λ := Λ) ha (le_max_left f g)
-  obtain ⟨other2, hb', hLiftB, -, hLiftBProperty⟩ := nonempty_lift_int (Λ := Λ) hb (le_max_right f g)
+  obtain ⟨otherFamily2, hb', hLiftB, -, hLiftBProperty⟩ := nonempty_lift_int (Λ := Λ) hb (le_max_right f g)
   rw [← hLiftA, ← hLiftB, ← hLiftAProperty, ← hLiftBProperty, dist_eq_val_sub_two_inf, ← gen_inf, val_gen, val_gen, val_gen, SaturatedFamily.normalizedEvalAt, SaturatedFamily.normalizedEvalAt, ← sub_div,
     div_le_iff₀' (coe_Q_pos Λ _), ← mul_assoc, ← normOf_smul]
   exact SaturatedFamily.extension_sub_le (chartMatrix_det_ne_zero _) _ _ ha' hb' _
@@ -106,8 +106,8 @@ theorem pairing_shift (z : M.F) (a : ℝ) : 𝔟.normalizedEvalAt Λ f s (z.tran
       mul_div_cancel_left₀ _ hQ])
   rw [SaturatedFamily.normalizedEvalAt, SaturatedFamily.normalizedEvalAt, e, SaturatedFamily.extension_shift (chartMatrix_det_ne_zero _), add_div, mul_assoc, mul_div_cancel_left₀ _ hQ]
 
-theorem pairing_sub_mono {other2 : SaturatedFamily M} (h : other2 ≤ 𝔟) {z z' : M.F} (hz : ∀ a, z.step a ≤ z'.step a) :
-    𝔟.normalizedEvalAt Λ f s z - other2.normalizedEvalAt Λ f s z ≤ 𝔟.normalizedEvalAt Λ f s z' - other2.normalizedEvalAt Λ f s z' := by
+theorem pairing_sub_mono {otherFamily2 : SaturatedFamily M} (h : otherFamily2 ≤ 𝔟) {z z' : M.F} (hz : ∀ a, z.step a ≤ z'.step a) :
+    𝔟.normalizedEvalAt Λ f s z - otherFamily2.normalizedEvalAt Λ f s z ≤ 𝔟.normalizedEvalAt Λ f s z' - otherFamily2.normalizedEvalAt Λ f s z' := by
   simp only [SaturatedFamily.normalizedEvalAt, ← sub_div]
   refine div_le_div_of_nonneg_right (SaturatedFamily.extension_sub_mono (chartMatrix_det_ne_zero _) _ _ h fun a => ?_) (coe_Q_pos Λ f).le
   rw [Filtration2.smul_step_of_ne_zero (Λ.qpow_pos f).ne', Filtration2.smul_step_of_ne_zero (Λ.qpow_pos f).ne']

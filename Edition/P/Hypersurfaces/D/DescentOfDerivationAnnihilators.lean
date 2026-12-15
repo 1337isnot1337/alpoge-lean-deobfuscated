@@ -18,7 +18,7 @@ theorem top_valuation_eq_one {x : L} (hx : x ≠ 0) : (⊤ : ValuationSubring L)
   exact le_antisymm h1 h2
 
 omit [Algebra k K] in
-theorem map_filter_compl (D : Derivation k L L)
+theorem derivation_eq_zero_of_root_of_constants (D : Derivation k L L)
     (h : ∀ y : L, IsAlgebraic (IntermediateField.adjoin k {x | D x = 0}) y → D y = 0) (q : K[X]) (hq : q ≠ 0)
     (hc : ∀ i, D (algebraMap K L (q.coeff i)) = 0) (y : L) (hy : aeval y q = 0) : D y = 0 := by
   apply h
@@ -34,7 +34,7 @@ theorem map_filter_compl (D : Derivation k L L)
   · rw [aeval_def, eval₂_eq_eval_map, hq', eval_map_algebraMap]
     exact hy
 
-theorem adjoin_eq_ev [IsScalarTower k K L] (D : Derivation k L L) (s : Set K) (hs : ∀ x ∈ s, D (algebraMap K L x) = 0) (x : K)
+theorem derivation_eq_zero_of_mem_adjoin [IsScalarTower k K L] (D : Derivation k L L) (s : Set K) (hs : ∀ x ∈ s, D (algebraMap K L x) = 0) (x : K)
     (hx : x ∈ Algebra.adjoin k s) : D (algebraMap K L x) = 0 := by
   induction hx using Algebra.adjoin_induction with
   | mem x hx => exact hs x hx
@@ -42,7 +42,7 @@ theorem adjoin_eq_ev [IsScalarTower k K L] (D : Derivation k L L) (s : Set K) (h
   | add x y _ _ hx hy => rw [map_add, map_add, hx, hy, add_zero]
   | mul x y _ _ hx hy => rw [map_mul, D.leibniz, hx, hy, smul_zero, smul_zero, add_zero]
 
-theorem x_transcendence_basis_of_generators (S : Set K) (hS : S.Finite) : ∃ (p : ℕ) (τ : Fin p → K), AlgebraicIndependent k τ ∧ (∀ a, τ a ∈ S) ∧
+theorem exists_finite_transcendence_basis_in_set (S : Set K) (hS : S.Finite) : ∃ (p : ℕ) (τ : Fin p → K), AlgebraicIndependent k τ ∧ (∀ a, τ a ∈ S) ∧
     ∀ x ∈ S, IsAlgebraic (Algebra.adjoin k (Set.range τ)) x := by
   obtain ⟨s, hs⟩ := (AlgebraicIndependent.matroid k K).exists_isBasis S (Set.subset_univ _)
   rw [AlgebraicIndependent.matroid_isBasis_iff] at hs
@@ -94,19 +94,19 @@ theorem exists_independent_annihilator_tuple [IsScalarTower k K L] [Normal K L] 
     (hG : ∀ D : Derivation k L L, (∀ α ∈ T, D (G α) = 0) → ∀ α ∈ T, ∀ σ : L ≃ₐ[K] L, D (σ (G α)) = 0) :
     ∃ (p : ℕ) (τ : Fin p → K), AlgebraicIndependent k τ ∧
       ∀ D : Derivation k L L, (∀ a, D (algebraMap K L (τ a)) = 0) ↔ ∀ α ∈ T, D (G α) = 0 := by
-  obtain ⟨p, τ, h1, h2, h3⟩ := x_transcendence_basis_of_generators (k := k) (⋃ α ∈ T, ((minpoly K (G α)).coeffs : Set K))
+  obtain ⟨p, τ, h1, h2, h3⟩ := exists_finite_transcendence_basis_in_set (k := k) (⋃ α ∈ T, ((minpoly K (G α)).coeffs : Set K))
     (T.finite_toSet.biUnion fun α _ => Finset.finite_toSet _)
   refine ⟨p, τ, h1, fun D => ⟨fun h α hα => ?_, fun h a => ?_⟩⟩
-  · refine map_filter_compl D (hDerivative D) (minpoly K (G α)) (minpoly.ne_zero (Normal.isIntegral inferInstance _)) (fun i => ?_) _
+  · refine derivation_eq_zero_of_root_of_constants D (hDerivative D) (minpoly K (G α)) (minpoly.ne_zero (Normal.isIntegral inferInstance _)) (fun i => ?_) _
       (minpoly.aeval K _)
     by_cases h0 : (minpoly K (G α)).coeff i = 0
     · rw [h0, map_zero, map_zero]
     obtain ⟨q, hq, hqPos2⟩ := h3 ((minpoly K (G α)).coeff i)
       (Set.mem_biUnion hα (Finset.mem_coe.2 (mem_coeffs_iff.2 ⟨i, mem_support_iff.2 h0, rfl⟩)))
-    refine map_filter_compl D (hDerivative D) (q.map (algebraMap _ K)) ((Polynomial.map_ne_zero_iff Subtype.val_injective).2 hq)
+    refine derivation_eq_zero_of_root_of_constants D (hDerivative D) (q.map (algebraMap _ K)) ((Polynomial.map_ne_zero_iff Subtype.val_injective).2 hq)
       (fun j => ?_) _ ?_
     · rw [coeff_map]
-      exact adjoin_eq_ev D _ (by rintro _ ⟨a, rfl⟩; exact h a) _ (q.coeff j).2
+      exact derivation_eq_zero_of_mem_adjoin D _ (by rintro _ ⟨a, rfl⟩; exact h a) _ (q.coeff j).2
     · rw [aeval_algebraMap_apply, aeval_map_algebraMap, hqPos2, map_zero]
   · obtain ⟨α, hα, ha⟩ := Set.mem_iUnion₂.1 (h2 a)
     obtain ⟨i, -, hi⟩ := mem_coeffs_iff.1 (Finset.mem_coe.1 ha)

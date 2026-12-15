@@ -37,9 +37,9 @@ theorem exists_discretization_bound (F : Flat) (hF : F ∈ admissibleFlats) (L :
     rintro l (rfl | hl)
     exacts [fun _ => by simp [one], hL l hl]
   have : Subsingleton ((one :: L).get ⟨0, L.length.succ_pos⟩).V := inferInstanceAs (Subsingleton Unit)
-  obtain ⟨Λ, _, _, pos, e, π, ϱ, B, he, hπ, hRhoBound, hB, h⟩ := Liouville.exists_finite_planar_restriction_data F hF.1 hF.2 (one :: L).get
+  obtain ⟨Λ, _, _, pos, e, π, ϱ, B, he, hπ, hRhoPos5, hB, h⟩ := Liouville.exists_finite_planar_restriction_data F hF.1 hF.2 (one :: L).get
     (fun i => hball _ (hmem i)) (i₀ := ⟨0, L.length.succ_pos⟩) hOneTNeZero hδ hκ
-  refine ⟨Λ, inferInstance, inferInstance, pos, e, π, ϱ, B, he, hπ, hRhoBound, hB, fun x N v hx h0 hy hN hn hWitness =>
+  refine ⟨Λ, inferInstance, inferInstance, pos, e, π, ϱ, B, he, hπ, hRhoPos5, hB, fun x N v hx h0 hy hN hn hWitness =>
     h x N v hx h0 hy hN hn fun G hG hG' hl => hWitness G ⟨hG, hG'⟩ fun l hl' => ?_⟩
   obtain ⟨i, rfl⟩ := List.get_of_mem (List.mem_cons_of_mem one hl')
   exact hl i
@@ -49,15 +49,15 @@ theorem exists_approx_lower_bound (F : Flat) (hF : F ∈ admissibleFlats) (L : L
       Integral x.T → x.T ≠ 0 → (∀ u, ‖x.y u‖ ≤ 1) → 1 ≤ N → x.logFormatSize ≤ N →
       (∀ G ∈ admissibleFlats, (∀ l ∈ L, G.val l ≤ F.val l + δ) → v ≤ G.val x) →
       F.Approximable x.T x.y s H (C * N) → v - κ * N ≤ s := by
-  obtain ⟨Λ, _, _, pos, e, π, ϱ, B, he, hπ, hRhoBound, hB, H1⟩ := exists_discretization_bound F hF L δ (κ / 3) hL hδ (by positivity)
+  obtain ⟨Λ, _, _, pos, e, π, ϱ, B, he, hπ, hRhoPos5, hB, H1⟩ := exists_discretization_bound F hF L δ (κ / 3) hL hδ (by positivity)
   refine ⟨10 * B + 1, fun x N v s H hx h0 hy hN hn hWitness ha => ?_⟩
   obtain ⟨w, Y, _, b, hw, hb, hle, hY, hb', hw', hWitnessBound⟩ := H1 x N v hx h0 hy hN hn hWitness
-  have hOneLeRho : (1 : ℝ) ≤ ϱ := by exact_mod_cast hRhoBound
+  have hOneLeRho : (1 : ℝ) ≤ ϱ := by exact_mod_cast hRhoPos5
   have hB0 : 0 ≤ B := le_trans (by positivity) hB
   have a1 := ha.move (N := N) (r := κ / 3) hn (pos ∘ π ∘ x.y) (by positivity) fun u => by
     rw [F.distEq]; exact hπ _ (hy u)
   have hε : 0 < min (κ / 3) 1 := by positivity
-  have a2 := (TensorValuation.Approximable.push (π ∘ x.y) (y := pos) a1).scale2 (hx.push _) hRhoBound hε
+  have a2 := (TensorValuation.Approximable.push (π ∘ x.y) (y := pos) a1).scale2 (hx.push _) hRhoPos5 hε
   haveI : Nontrivial (Fin w) := Fin.nontrivial_iff_two_le.2 hw
   have hX : ∑ _p : Λ, Real.log (Fintype.card (Fin ϱ → ∀ u, x.X u)) ≤ B * N := by
     have hCardXNeZero : ∀ u, (Fintype.card (x.X u) : ℝ) ≠ 0 := fun u => by

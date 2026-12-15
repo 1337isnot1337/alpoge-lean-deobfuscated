@@ -24,10 +24,10 @@ structure WeightedSupportSystem (W : ResidueClosureModel p) where
   eqv : ∀ γ, isAdmissibleWeight p γ → Eqv (fibre_interp_indicator_eq_box_add γ)
   m : Measure ℝ
   B : (ℕ ↪ ℕ) → TransportedFamily p W.M
-  mEq : ∀ ι, (B ι).m = m
+  sizeEq : ∀ ι, (B ι).m = m
   link : ∀ ι γ d, isAdmissibleWeight p γ → d ≠ 0 → (B ι).F γ d = fibre_interp_indicator_eq_box_add γ (tripleForm p ι d)
   one : ∀ e, Uniform2 e → fibre_interp_indicator_eq_box_add 1 e = partitionValue W e
-  nonzeroOfVanishAbove : ∀ ι φ i, (∀ l, i ≤ l → φ (Finsupp.single l 1) = 0) → φ ≠ 0 →
+  firstH : ∀ ι φ i, (∀ l, i ≤ l → φ (Finsupp.single l 1) = 0) → φ ≠ 0 →
     (B ι).H 1 φ = partitionValue W (initialHyperplaneForms ι i φ) ⊞₂ indexElement W (initialCoordSet p ι i)
 
 private theorem exists_action_of_nondegenerate {Γ : Type} [Fintype Γ] {E E' : SampleDomain → Γ} (h : Uniform2 E) (h' : Uniform2 E') :
@@ -40,12 +40,12 @@ theorem exists_pow_two_decay_bound [W.IsDense] : Nonempty (WeightedSupportSystem
   eqv _ hγ := (orbit_extension_eqv_and_base (nondegenerate_linear_form (basis_vector_ne_zero 0)) (F_fixed_by_triple_form_stabilizer hγ (basis_vector_ne_zero 0))).1
   m := (coordinateTransport W (.refl ℕ)).m
   B := coordinateTransport W
-  mEq ι := transport_measure_eq W ι _
+  sizeEq ι := transport_measure_eq W ι _
   link ι _ _ hγ hd := F_eq_orbit_extension hγ _ ι hd
   one E hE := by
     obtain ⟨g, rfl⟩ := exists_action_of_nondegenerate (nondegenerate_linear_form (ι := .refl ℕ) (basis_vector_ne_zero 0)) hE
     rw [orbit_extension_apply_smul (F_fixed_by_triple_form_stabilizer is_admissible_weight_one (basis_vector_ne_zero 0)), coordinate_transport_F_one (basis_vector_ne_zero 0), smul_partitionElement g (triple_form_loc _)]
-  nonzeroOfVanishAbove _ _ _ h h₀ := coordinate_transport_H_one h₀ (supported_range_iff.2 h) }⟩
+  firstH _ _ _ h h₀ := coordinate_transport_H_one h₀ (supported_range_iff.2 h) }⟩
 
 namespace WeightedSupportSystem
 variable [W.IsDense] (D : WeightedSupportSystem W) {γ γ' : ℝ → ℝ≥0} (hγ : isAdmissibleWeight p γ) (hγ' : isAdmissibleWeight p γ')
@@ -61,10 +61,10 @@ omit [W.IsDense] in
 private theorem exists_model_for_weighted_support (he : Uniform2 e) : ∃ B : TransportedFamily p W.M, B.m = D.m ∧ ∀ {γ}, isAdmissibleWeight p γ →
     D.fibre_interp_indicator_eq_box_add γ e = B.F γ (AuxiliaryTheory.PrimeCoordinates.e p 0) := by
   obtain ⟨g, rfl⟩ := exists_action_of_nondegenerate (nondegenerate_linear_form (ι := .refl ℕ) (basis_vector_ne_zero 0)) he
-  exact ⟨(D.B _).move g, D.mEq _, fun hγ => (D.moved_support_eq_weighted_support _ g hγ (basis_vector_ne_zero 0)).symm⟩
+  exact ⟨(D.B _).move g, D.sizeEq _, fun hγ => (D.moved_support_eq_weighted_support _ g hγ (basis_vector_ne_zero 0)).symm⟩
 omit [W.IsDense] in
 private theorem H_one_eq_of_supported_in_range {φ : CoordDual p} (h₀ : φ ≠ 0) {n : ℕ} (hn : SupportedIn (Finset.range n) φ) :
-    (D.B ι).H 1 φ = hyperplaneElement2 W ι (Finset.range n) φ := D.nonzeroOfVanishAbove ι φ n (supported_range_iff.1 hn) h₀
+    (D.B ι).H 1 φ = hyperplaneElement2 W ι (Finset.range n) φ := D.firstH ι φ n (supported_range_iff.1 hn) h₀
 
 private theorem cancels_of_disjoint_coordinates {I : Finset CoordSlot} (hI : ∀ l, digitIndex p (ι l) ∉ I) {y : W.M.F} (hy : SupportedOn I y) :
     (D.B ι).isCancelledAll y := by
@@ -82,7 +82,7 @@ private def coordEmbedding {σ : Type} [Fintype σ] (i : σ ↪ ℕ) : (σ → Z
 end importedCharts
 
 private theorem ae_mem_Ico_one_prime : ∀ᵐ μ ∂D.m, μ ∈ Set.Ico (1 : ℝ) p := by
-  rw [← D.mEq (.refl ℕ)]
+  rw [← D.sizeEq (.refl ℕ)]
   exact (D.B _).measure_compl_support_eq_zero
 
 include hγ
@@ -122,10 +122,10 @@ private theorem box_weight_difference (he : Uniform2 e) (h : ∀ μ ∈ Set.Ico 
   rw [← D.add hγ (hγ'.sub2 hγ.1) he]
   exact D.congr (hγ.add (hγ'.sub2 hγ.1)) hγ' he (D.ae_mem_Ico_one_prime.mono fun μ hμ => add_tsub_cancel_of_le (h μ hμ))
 theorem le (h : ∀ μ ∈ Set.Ico (1 : ℝ) p, γ μ ≤ γ' μ) : Le (D.fibre_interp_indicator_eq_box_add γ) (D.fibre_interp_indicator_eq_box_add γ') := by
-  refine app_le_app_iff.2 (approx_le_iff_shift_invariant.2 fun E' hEPrime => ?_)
-  rw [← D.box_weight_difference hγ hγ' hEPrime h]
-  exact ApproxShiftInvariant.box (D.symmetric2 hγ) ((D.eqv γ hγ).perm_apply_eq_of_fixes_torsion hEPrime) ((D.eqv _ (hγ'.sub2 hγ.1)).perm_apply_eq_of_fixes_torsion hEPrime)
-    (approx_le_iff_shift_invariant.1 (app_le_app_iff.1 (D.weighted_support_le_refl hγ)) E' hEPrime)
+  refine app_le_app_iff.2 (approx_le_iff_shift_invariant.2 fun E' hRenamed => ?_)
+  rw [← D.box_weight_difference hγ hγ' hRenamed h]
+  exact ApproxShiftInvariant.box (D.symmetric2 hγ) ((D.eqv γ hγ).perm_apply_eq_of_fixes_torsion hRenamed) ((D.eqv _ (hγ'.sub2 hγ.1)).perm_apply_eq_of_fixes_torsion hRenamed)
+    (approx_le_iff_shift_invariant.1 (app_le_app_iff.1 (D.weighted_support_le_refl hγ)) E' hRenamed)
 end Two
 theorem mass2 (he : Uniform2 e) : pairing2 (partitionValue W e) (D.fibre_interp_indicator_eq_box_add γ e) = ∫ μ, (γ μ : ℝ) ∂D.m := by
   simpa [D.one e he] using D.inner_eq_integral_mul is_admissible_weight_one hγ he
@@ -143,7 +143,7 @@ theorem measure_finite_support_mass : IsFiniteMeasure D.m ∧ D.m (Set.Ico 1 (p 
   have he := nondegenerate_linear_form (ι := .refl ℕ) (basis_vector_ne_zero (p := p) 0)
   have mass := D.mass2 is_admissible_weight_one he
   rw [D.one _ he, inner_self, normFromZero_partitionElement_sq he.1, he.H, ZMod.card] at mass
-  exact ⟨D.mEq (.refl ℕ) ▸ inferInstance, D.ae_mem_Ico_one_prime, by simpa using mass.symm⟩
+  exact ⟨D.sizeEq (.refl ℕ) ▸ inferInstance, D.ae_mem_Ico_one_prime, by simpa using mass.symm⟩
 
 private theorem smul_box_sum {σ : Type} (s : Finset σ) (u : σ → W.M.F) (c : ℝ≥0) :
     c • coneSum s u = coneSum s fun α => c • u α := by
@@ -171,14 +171,14 @@ private theorem weighted_support_range_subcone (he : Uniform2 e) : IsBoxCone {x 
   box := by
     rintro _ ⟨γ, hγ, rfl⟩ _ ⟨γ', hγ', rfl⟩
     exact ⟨_, hγ.add hγ', (D.add hγ hγ' he).symm⟩
-private theorem gram_weighted_support_add (he : Uniform2 e) {γ₀ γ γ'} (hGammaProp : isAdmissibleWeight p γ₀) (hγ : isAdmissibleWeight p γ) (hγ' : isAdmissibleWeight p γ') :
+private theorem gram_weighted_support_add (he : Uniform2 e) {γ₀ γ γ'} (hGammaNonneg2 : isAdmissibleWeight p γ₀) (hγ : isAdmissibleWeight p γ) (hγ' : isAdmissibleWeight p γ') :
     pairing2 (D.fibre_interp_indicator_eq_box_add γ₀ e) (D.fibre_interp_indicator_eq_box_add (γ + γ') e) = pairing2 (D.fibre_interp_indicator_eq_box_add γ₀ e) (D.fibre_interp_indicator_eq_box_add γ e) + pairing2 (D.fibre_interp_indicator_eq_box_add γ₀ e) (D.fibre_interp_indicator_eq_box_add γ' e) := by
   obtain ⟨B, -, hB⟩ := D.exists_model_for_weighted_support he
   obtain ⟨𝒦, flat, mem, -⟩ := B.exists_common_cancellation_set (fun _ : Unit => AuxiliaryTheory.PrimeCoordinates.e p 0) (fun _ => coordForm2 p 0)
     (fun _ => (coord_dual_supported_singleton 0).admissible_of_ne_zero fun h => by simpa [coordForm2] using LinearMap.congr_fun h (Finsupp.single 0 1))
     fun _ _ => by simp [AuxiliaryTheory.PrimeCoordinates.e, coordForm2]
-  rw [D.add hγ hγ' he, hB hGammaProp, hB hγ, hB hγ']
-  exact flat.add _ (mem _ () hγ).1 _ (mem _ () hγ').1 _ (mem _ () hGammaProp).1
+  rw [D.add hγ hγ' he, hB hGammaNonneg2, hB hγ, hB hγ']
+  exact flat.add _ (mem _ () hγ).1 _ (mem _ () hγ').1 _ (mem _ () hGammaNonneg2).1
 
 theorem flat {σ : Type} [Fintype σ] [DecidableEq σ] {E : σ → SampleDomain → ZMod p} (hE : Uniform2 fun ω α => E α ω) :
     ∃ 𝒦 : Set W.M.F, FlatSubcone 𝒦 ∧ (∀ γ α, isAdmissibleWeight p γ → D.fibre_interp_indicator_eq_box_add γ (E α) ∈ 𝒦) ∧
@@ -201,10 +201,10 @@ theorem flat {σ : Type} [Fintype σ] [DecidableEq σ] {E : σ → SampleDomain 
     exact ⟨_, fun α => (hγ α).smul c, by simp only [smul_box_sum, D.smul (hγ _) (exists_uniform_multiplier_of_lifts _)]⟩
   · rintro _ ⟨γ, hγ, rfl⟩ _ ⟨γ', hγ', rfl⟩
     exact ⟨_, fun α => (hγ α).add (hγ' α), box γ γ' hγ hγ'⟩
-  · rintro _ ⟨γ, hγ, rfl⟩ _ ⟨γ', hγ', rfl⟩ _ ⟨γ₀, hGammaProp, rfl⟩
-    rw [box γ γ' hγ hγ', (prod γ₀ _ hGammaProp fun α => (hγ α).add (hγ' α)).2.2.1, (prod γ₀ γ hGammaProp hγ).2.2.1,
-      (prod γ₀ γ' hGammaProp hγ').2.2.1, ← Finset.sum_add_distrib]
-    exact Finset.sum_congr rfl fun α _ => D.gram_weighted_support_add (exists_uniform_multiplier_of_lifts α) (hGammaProp α) (hγ α) (hγ' α)
+  · rintro _ ⟨γ, hγ, rfl⟩ _ ⟨γ', hγ', rfl⟩ _ ⟨γ₀, hGammaNonneg2, rfl⟩
+    rw [box γ γ' hγ hγ', (prod γ₀ _ hGammaNonneg2 fun α => (hγ α).add (hγ' α)).2.2.1, (prod γ₀ γ hGammaNonneg2 hγ).2.2.1,
+      (prod γ₀ γ' hGammaNonneg2 hγ').2.2.1, ← Finset.sum_add_distrib]
+    exact Finset.sum_congr rfl fun α _ => D.gram_weighted_support_add (exists_uniform_multiplier_of_lifts α) (hGammaNonneg2 α) (hγ α) (hγ' α)
   · refine ⟨Pi.single α γ, fun β => ?_, ?_⟩
     · by_cases hβ : β = α
       · rwa [hβ, Pi.single_eq_same]
@@ -279,7 +279,7 @@ theorem exists_model_for_coordinate_family {n : ℕ} {B : SignedDigitExpansion} 
         B.neg2 W := fun φ hn h₀ => by
     rw [TransportedFamily.move_H, D.H_one_eq_of_supported_in_range h₀ (supported_range_iff.2 hn), smul_hyperplane_element, neg]
     exact congrArg (· ⊞₂ _) (hyperplane_partition_eq_fin_sum φ fun ω d => congrFun (hg d.1 d.2.1) ω)
-  refine ⟨(D.B (.refl ℕ)).move g, D.mEq _, hF, hH, fun γ φ hγ hn h₀ => ⟨?_, ?_⟩⟩
+  refine ⟨(D.B (.refl ℕ)).move g, D.sizeEq _, hF, hH, fun γ φ hγ hn h₀ => ⟨?_, ?_⟩⟩
   · rw [TransportedFamily.move_H]
     refine InFixedPolar.g (fun y hy => ?_) g
     rw [inner_comm, ((D.cancels_of_invariant _ hy).weight3 hγ).2.1 φ ((supported_range_iff.2 hn).admissible_of_ne_zero h₀)]
@@ -309,10 +309,10 @@ private theorem basis_projective_direction_ne_zero (v : OnePoint (ZMod p)) : pen
   | infty => exact basis_vector_ne_zero 1
   | coe s => exact fun h => by simpa [pencilLine, AuxiliaryTheory.PrimeCoordinates.e] using DFunLike.congr_fun h 0
 omit [W.IsDense] in
-private theorem approx_equal_joint_laws_pair_of_indep {Γ Δ : Type} [Fintype Γ] {E E' : SampleDomain → Γ} {Z : SampleDomain → Δ} (hE : Uniform2 E) (hEPrime : Uniform2 E')
+private theorem approx_equal_joint_laws_pair_of_indep {Γ Δ : Type} [Fintype Γ] {E E' : SampleDomain → Γ} {Z : SampleDomain → Δ} (hE : Uniform2 E) (hRenamed : Uniform2 E')
     (h : Indep E Z) (h' : Indep E' Z) : ApproxEqualJointLaws (pair2 E Z) (pair2 E' Z) := fun c => by
   simp only [Prod.ext_iff]
-  rw [h.2.2, h'.2.2, hE.2, hEPrime.2]
+  rw [h.2.2, h'.2.2, hE.2, hRenamed.2]
 
 theorem projective_box_split_orthogonal {Δ : Type} {Z : SampleDomain → Δ} (he : Uniform2 (pair2 e e')) (hDataZ : Indep (pair2 e e') Z) {γ} (hγ : isAdmissibleWeight p γ)
     (N : Finset (OnePoint (ZMod p))) (y : OnePoint (ZMod p) → W.M.F) (hy : ∀ v ∈ N, Invariant2 Z (y v)) (s) :

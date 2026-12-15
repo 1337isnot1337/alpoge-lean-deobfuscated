@@ -9,7 +9,7 @@ public import P.Auxiliary.L.LocalCircuitsWithAdvice
 
 @[expose] public section
 
-namespace AuxiliaryTheory.SignedSumProduct.SubringCounting
+namespace AuxiliaryTheory.SignedSumProduct.AdjointCharts2
 open Finset FiniteConstructions Classical
 open TensorRestrictions (BinaryVector)
 open W (F)
@@ -90,4 +90,4 @@ lemma scaled_monomial_count_eq_loss_weight (hH : H r = H 0) (vr : C → Fin (r +
   · simp
 
 end
-end AuxiliaryTheory.SignedSumProduct.SubringCounting
+end AuxiliaryTheory.SignedSumProduct.AdjointCharts2

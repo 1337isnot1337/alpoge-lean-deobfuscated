@@ -64,9 +64,9 @@ lemma exists_weight_class_compression : ∃ c, ∀ (a j k κ : ℕ) (J CodeBit K
       hasGraphSizeBound (c * (j + 1) ^ 2 * 2 ^ j * a * (card CodeBit + card Kv + k + 1))
         fun x => Sum.elim (fun _ : Unit => indicator2 (InThresholdInterval a κ (wt fun i => x (i, act2)))) (Y x) := by
   obtain ⟨c, H⟩ := localPairing
-  refine ⟨60 * c + 300, fun a j k κ J CodeBit Kv _ _ _ hIndexJ hk a0 hκ => ?_⟩
+  refine ⟨60 * c + 300, fun a j k κ J CodeBit Kv _ _ _ hJ hk a0 hκ => ?_⟩
   obtain ⟨i, rfl⟩ := Nat.exists_eq_add_of_le hκ
-  obtain ⟨J₁, _, ν, c1, c2, finiteness_branch_of_auxiliary_results⟩ := H J (ComplexSubfield CodeBit Kv) i (2 ^ κ * a) (κ + k) (hIndexJ.trans_eq (by ring))
+  obtain ⟨J₁, _, ν, c1, c2, hNuSpec⟩ := H J (ComplexSubfield CodeBit Kv) i (2 ^ κ * a) (κ + k) (hJ.trans_eq (by ring))
     (by rw [pow_add]; exact Nat.mul_le_mul_left _ hk)
   refine ⟨J₁, inferInstance, fun x p => if InThresholdInterval a κ (wt fun i => x (i, act2)) then
     maskedPushforward (fun i => x (i, act2)) (ν fun i => x (i, act2)) (fun i => x (i, p.2)) p.1 else 0,
@@ -74,15 +74,15 @@ lemma exists_weight_class_compression : ∃ c, ∀ (a j k κ : ℕ) (J CodeBit K
   · simp only [h, ite_true]
     exact pairConsistency_scatter x (fun _ => rfl) (c2 _ h.le)
   have fl : DependsOnOneCoord fun x : J × ComplexSubfield CodeBit Kv ⊕ Unit ⊕ J₁ × ComplexSubfield CodeBit Kv → F => x (.inr (.inl ())) := .coord3 _
-  refine ((auxSpace_weightClass_indicator (act := fun x i => x (.inl (i, act2))) (fun _ => .coord3 _) fl hIndexJ hk hκ).mul (circuit_ite fl
-    (reindex_vars finiteness_branch_of_auxiliary_results (Sum.elim (fun i => .inl (i, act2)) fun p =>
+  refine ((auxSpace_weightClass_indicator (act := fun x i => x (.inl (i, act2))) (fun _ => .coord3 _) fl hJ hk hκ).mul (circuit_ite fl
+    (reindex_vars hNuSpec (Sum.elim (fun i => .inl (i, act2)) fun p =>
       p.1.elim (fun i => .inl (i, p.2)) fun i => .inr (.inr (i, p.2))))
     (circuit_indicator_eq (f := fun x p => x (.inr (.inr p))) (g := fun _ _ => 0) (fun _ => .coord3 _) fun _ => .const _))).mono
     ?_ fun x => ?_
   · have e : card (ComplexSubfield CodeBit Kv) = 2 + card CodeBit + card Kv := by simp
     rw [Fintype.card_prod, e]
     have hN : 0 < 2 ^ (κ + i) * a := by positivity
-    have hNondegAll : card J₁ ≤ c * (κ + i + 1) * (2 ^ (κ + i) * a)           := c1.trans (by gcongr; omega)
+    have hCardJBound : card J₁ ≤ c * (κ + i + 1) * (2 ^ (κ + i) * a)           := c1.trans (by gcongr; omega)
     rw [show 2 ^ i * (2 ^ κ * a) = 2 ^ (κ + i) * a by ring, mul_assoc      _ (2 ^ _) a]
     generalize 2 ^ (κ + i) * a = N at *
     obtain ⟨M, hM⟩ : ∃ M, M = (κ + i + 1) * (card CodeBit + card Kv + k + 1) := ⟨_, rfl⟩
@@ -91,7 +91,7 @@ lemma exists_weight_class_compression : ∃ c, ∀ (a j k κ : ℕ) (J CodeBit K
     have h1 : 50 * (card J + 1) * (κ + i + k + 2) ≤ 50 * (2 * N) * (3 * M) := by gcongr <;> omega
     have h2 : c * (i + 1) * N * (2 + card CodeBit + card Kv + (κ + k) + i + 1) ≤ c * (κ + i + 1) * N * (3 * M) := by
       gcongr; omega
-    have h3 : card J₁ * (2 + card CodeBit + card Kv) ≤ c * (κ + i + 1) * N * (3 * M) := Nat.mul_le_mul hNondegAll (by omega)
+    have h3 : card J₁ * (2 + card CodeBit + card Kv) ≤ c * (κ + i + 1) * N * (3 * M) := Nat.mul_le_mul hCardJBound (by omega)
     have h4 : N * M ≤ (κ + i + 1) * (N * M) := Nat.le_mul_of_pos_left _ (by omega)
     rw [show (60 * c + 300) * (κ + i + 1) ^ 2 * N * (card CodeBit + card Kv + k + 1) =
       (60 * c + 300) * (κ + i + 1) * N * M by rw [hM]; ring]

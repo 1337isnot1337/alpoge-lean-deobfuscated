@@ -26,7 +26,7 @@ structure SharpApproxMaximizer {F X : Type} [MetricSpace X] (𝓕 : Set F) (π :
   sharp_inequalities_and_all_degrees : ∀ z ∈ 𝓕, Ψ z ≤ Ψ y + 4 * ε - Λ * dist (π y) (π z) ^ 2 / 4
 
 section Metric
-variable {F X : Type} [MetricSpace X] {𝓕 : Set F} {π : F → X} {Λ ε a : ℝ} {Ψ auxMap : F → ℝ} {y y' : F}
+variable {F X : Type} [MetricSpace X] {𝓕 : Set F} {π : F → X} {Λ ε a : ℝ} {Ψ otherObjective : F → ℝ} {y y' : F}
 
 theorem MidpointBound.exists_sharpApproxMaximizer (h : MidpointBound 𝓕 π Λ ε Ψ) (ne : 𝓕.Nonempty) (hε : 0 < ε) :
     ∃ y, SharpApproxMaximizer 𝓕 π Λ ε Ψ y := by
@@ -42,8 +42,8 @@ theorem SharpApproxMaximizer.dist_le_of_equal_value (h : SharpApproxMaximizer �
   have : (dist (π y) (π z) / 4) ^ 2 ≤ ε / Λ := by rw [le_div_iff₀ hΛ]; linarith
   linarith [Real.le_sqrt_of_sq_le this]
 
-theorem SharpApproxMaximizer.dist_le2 (h : SharpApproxMaximizer 𝓕 π Λ ε Ψ y) (h' : SharpApproxMaximizer 𝓕 π Λ ε auxMap y') (hΛ : 0 < Λ) (hε : 0 ≤ ε)
-    (ha : 0 ≤ a) (distBound2 : (Ψ y - auxMap y) - (Ψ y' - auxMap y') ≤ a * dist (π y) (π y')) :
+theorem SharpApproxMaximizer.dist_le2 (h : SharpApproxMaximizer 𝓕 π Λ ε Ψ y) (h' : SharpApproxMaximizer 𝓕 π Λ ε otherObjective y') (hΛ : 0 < Λ) (hε : 0 ≤ ε)
+    (ha : 0 ≤ a) (distBound2 : (Ψ y - otherObjective y) - (Ψ y' - otherObjective y') ≤ a * dist (π y) (π y')) :
     dist (π y) (π y') ≤ 2 * a / Λ + 4 * √(ε / Λ) := by
   have s₁ := h.sharp_inequalities_and_all_degrees y' h'.mem
   have s₂ := h'.sharp_inequalities_and_all_degrees y h.mem
@@ -98,18 +98,18 @@ theorem inf_biUnion_erase_eq_empty {β : Type} [Fintype β] [DecidableEq β] [No
 
 theorem exists_near_maximizer_near_fixedPoint {β : Type} [Fintype β] [DecidableEq β] [Nonempty β] {I : β → Finset CoordSlot}
     (hI : Pairwise fun i j => Disjoint (I i) (I j)) {𝓕 : Set X} (ne : 𝓕.Nonempty) {π : X → X}
-    (smul_mem : ∀ g : finiteRenamingGroup CoordSlot, ∀ y ∈ 𝓕, g • y ∈ 𝓕) (map_smul4 : ∀ (g : finiteRenamingGroup CoordSlot) y, π (g • y) = g • π y)
+    (smul_mem : ∀ g : finiteRenamingGroup CoordSlot, ∀ y ∈ 𝓕, g • y ∈ 𝓕) (hPiEquivariant : ∀ (g : finiteRenamingGroup CoordSlot) y, π (g • y) = g • π y)
     {Λ ε a : ℝ} (hΛ : 0 < Λ) (hε : 0 < ε) (ha : 0 ≤ a) {Ψ : Finset β → X → ℝ}
-    (hInterp : ∀ s, MidpointBound 𝓕 π Λ ε (Ψ s))
+    (hObjective : ∀ s, MidpointBound 𝓕 π Λ ε (Ψ s))
     (inv : ∀ s, ∀ g ∈ diagonal_equalizer_stable (agreeOn (s.biUnion I)), ∀ y ∈ 𝓕, Ψ s (g • y) = Ψ s y)
     (distBound2 : ∀ i, ∀ y ∈ 𝓕, ∀ z ∈ 𝓕, (Ψ .univ y - Ψ (Finset.univ.erase i) y) -
       (Ψ .univ z - Ψ (Finset.univ.erase i) z) ≤ a * dist (π y) (π z)) :
     ∃ y ∈ 𝓕, (∀ z ∈ 𝓕, Ψ .univ z ≤ Ψ .univ y + ε) ∧ ∃ q ∈ MulAction.fixedPoints (finiteRenamingGroup CoordSlot) X,
       dist (π y) q ^ 2 ≤ Fintype.card β * (2 * a / Λ + 8 * √(ε / Λ)) ^ 2 := by
-  choose y hy using fun s => (hInterp s).exists_sharpApproxMaximizer ne hε
+  choose y hy using fun s => (hObjective s).exists_sharpApproxMaximizer ne hε
   have orbit : ∀ s, dist (π (y s)) (proj (renamingFixedPoints X (agreeOn (s.biUnion I))) (π (y s))) ≤ 4 * √(ε / Λ) := fun s =>
     dist_proj_le_of_displacement_le fix _ _ _ fun g hg => by
-      rw [← map_smul4, dist_comm]
+      rw [← hPiEquivariant, dist_comm]
       exact (hy s).dist_le_of_equal_value hΛ (smul_mem g _ (hy s).mem) (inv s g hg _ (hy s).mem)
   refine ⟨y .univ, (hy _).mem, (hy _).le, proj (renamingFixedPoints X (agreeOn ∅)) (π (y .univ)),
     renamingFixedPoints_agreeOn_empty (X := X) ▸ proj_fixedPoints_mem fix _ _, ?_⟩

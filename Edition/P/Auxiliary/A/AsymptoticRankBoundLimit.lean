@@ -15,10 +15,10 @@ open Finset Filter Topology
 noncomputable section
 namespace AuxiliaryTheory.PlanarValuation.BlockCalculus
 
-def bound (h s L p : ℝ) (n : ℕ) (R G bs bp2 : ℝ) : ℝ :=
+def bound (h s L p : ℝ) (n : ℕ) (R G bs normValue : ℝ) : ℝ :=
   (Condition.spreadPenalty R G ^ 2) ^ (n + 1) * (Real.exp (h * Real.log (n + 1) / G) *
     (bs ^ (s / G) + Real.exp (h * Real.log p / G) * Real.exp ((s - h) * L / G)) +
-      2 * (bp2 ^ (h / G) * Real.exp ((s - h) * L / G)))
+      2 * (normValue ^ (h / G) * Real.exp ((s - h) * L / G)))
 
 theorem exp_le_bound_of_family (F : Flat) {A ι ρ : Type} [Fintype A] [Fintype ι] [Fintype ρ] [DecidableEq ρ] [Nonempty A]
     [Nonempty ρ] (a : ι → Compatibility A) (v : Matrix ρ ι ℚ) {h s R G p c c' : ℝ} (hh : 0 < h) (hs : h ≤ s) (hR : 0 ≤ R)
@@ -47,7 +47,7 @@ theorem exp_le_bound_of_family (F : Flat) {A ι ρ : Type} [Fintype A] [Fintype 
   have e2 := ex_eq_exp_mul_ex_matrixGadget h a v F hc hGPos
   rw [WeightedTensor.ex_change_scale F (hh.trans_le hs) hGPos, ← hΛ] at e1
   rw [WeightedTensor.ex_change_scale F hh hGPos, ← hΛ] at e2
-  have e3 := Condition.ex_le_of_subsingleton_Z F (matrixGadget a v) h s s hGPos
+  have hExpEqPow2 := Condition.ex_le_of_subsingleton_Z F (matrixGadget a v) h s s hGPos
   rw [bound, e1, e2]
   have f1 : Real.exp (s * (L + Λ) / G) * Real.exp (-(s * Λ) / G) = Real.exp (s * L / G) := by
     rw [← Real.exp_add]; congr 1; ring
@@ -60,39 +60,39 @@ theorem exp_le_bound_of_family (F : Flat) {A ι ρ : Type} [Fintype A] [Fintype 
   refine (mul_le_mul_of_nonneg_right key (Real.exp_pos _).le).trans ?_
   rw [mul_assoc]
   refine mul_le_mul_of_nonneg_left ?_ (pow_nonneg (sq_nonneg _) _)
-  have hEstimate12 := mul_le_mul_of_nonneg_left e3
+  have hPenaltyBound := mul_le_mul_of_nonneg_left hExpEqPow2
     (mul_pos (Real.exp_pos (h * Real.log (n + 1) / G)) (Real.exp_pos (-(s * Λ) / G))).le
-  linear_combination hEstimate12 + (Real.exp (h * Real.log (n + 1) / G) * Real.exp (h * (Real.log p + Λ) / G) +
+  linear_combination hPenaltyBound + (Real.exp (h * Real.log (n + 1) / G) * Real.exp (h * (Real.log p + Λ) / G) +
     2 * (matrixGadget a v).ex F h h G) * f2
 
 theorem tendsto_bound {S : Type} {𝒰 : Filter S} {h s : ℝ} (hh : 0 < h) (hs : 0 < s) (L p : ℝ) (n : ℕ)
-    {R G bs bp2 : S → ℝ} {baseError bigConst : ℝ} (hR : Tendsto R 𝒰 (𝓝 0)) (hG : Tendsto G 𝒰 (𝓝 s)) (hbs : Tendsto bs 𝒰 (𝓝 baseError))
-    (hBridge : Tendsto bp2 𝒰 (𝓝 bigConst)) :
-    Tendsto (fun σ => bound h s L p n (R σ) (G σ) (bs σ) (bp2 σ)) 𝒰 (𝓝 (bound h s L p n 0 s baseError bigConst)) := by
+    {R G bs normValue : S → ℝ} {bsLimit normLimit : ℝ} (hR : Tendsto R 𝒰 (𝓝 0)) (hG : Tendsto G 𝒰 (𝓝 s)) (hbs : Tendsto bs 𝒰 (𝓝 bsLimit))
+    (hNormTendsto3 : Tendsto normValue 𝒰 (𝓝 normLimit)) :
+    Tendsto (fun σ => bound h s L p n (R σ) (G σ) (bs σ) (normValue σ)) 𝒰 (𝓝 (bound h s L p n 0 s bsLimit normLimit)) := by
   have hTendstoExpDiv : ∀ c : ℝ, Tendsto (fun σ => Real.exp (c / G σ)) 𝒰 (𝓝 (Real.exp (c / s))) := fun c =>
     (tendsto_const_nhds.div hG hs.ne').rexp
   have hTendstoSpreadPenalty : Tendsto (fun σ => Condition.spreadPenalty (R σ) (G σ)) 𝒰 (𝓝 (Condition.spreadPenalty 0 s)) :=
     (((hR.const_mul _).mul_const _).div hG hs.ne').rexp
   have h1 := hbs.rpow (tendsto_const_nhds.div hG hs.ne') (.inr (div_pos hs hs))
-  have h2 := hBridge.rpow (tendsto_const_nhds.div hG hs.ne') (.inr (div_pos hh hs))
+  have h2 := hNormTendsto3.rpow (tendsto_const_nhds.div hG hs.ne') (.inr (div_pos hh hs))
   exact ((hTendstoSpreadPenalty.pow 2).pow _).mul
     (((hTendstoExpDiv _).mul (h1.add ((hTendstoExpDiv _).mul (hTendstoExpDiv _)))).add ((h2.mul (hTendstoExpDiv _)).const_mul 2))
 
-theorem le_of_bound_limit {h s ϱ p baseError bigConst : ℝ} (hh : 0 < h) (hs : 0 < s) (hRhoBound : 0 < ϱ) (hp : 0 < p)
+theorem le_of_bound_limit {h s ϱ p bsLimit normLimit : ℝ} (hh : 0 < h) (hs : 0 < s) (hRhoPos5 : 0 < ϱ) (hp : 0 < p)
     (H : ∀ n : ℕ, Real.exp (h * Real.log (n + 1) / s) * Real.exp (s * Real.log ϱ / s) ≤
-      bound h s (Real.log ϱ) p n 0 s baseError bigConst) : ϱ ≤ baseError + ϱ ^ (1 - h / s) * p ^ (h / s) := by
-  have e1 : Real.exp (s * Real.log ϱ / s) = ϱ := by rw [mul_div_cancel_left₀ _ hs.ne', Real.exp_log hRhoBound]
+      bound h s (Real.log ϱ) p n 0 s bsLimit normLimit) : ϱ ≤ bsLimit + ϱ ^ (1 - h / s) * p ^ (h / s) := by
+  have e1 : Real.exp (s * Real.log ϱ / s) = ϱ := by rw [mul_div_cancel_left₀ _ hs.ne', Real.exp_log hRhoPos5]
   have e2 : Real.exp (h * Real.log p / s) = p ^ (h / s) := by rw [Real.rpow_def_of_pos hp]; congr 1; ring
-  have e3 : Real.exp ((s - h) * Real.log ϱ / s) = ϱ ^ (1 - h / s) := by
-    rw [Real.rpow_def_of_pos hRhoBound]; congr 1; field_simp
-  have hEstimate12 : Condition.spreadPenalty 0 s = 1 := by simp [Condition.spreadPenalty]
-  simp only [bound, e1, e2, e3, hEstimate12, one_pow, one_mul, div_self hs.ne', Real.rpow_one] at H
+  have hExpEqPow2 : Real.exp ((s - h) * Real.log ϱ / s) = ϱ ^ (1 - h / s) := by
+    rw [Real.rpow_def_of_pos hRhoPos5]; congr 1; field_simp
+  have hPenaltyBound : Condition.spreadPenalty 0 s = 1 := by simp [Condition.spreadPenalty]
+  simp only [bound, e1, e2, hExpEqPow2, hPenaltyBound, one_pow, one_mul, div_self hs.ne', Real.rpow_one] at H
   have hx : Tendsto (fun n : ℕ => Real.exp (h * Real.log (n + 1) / s)) atTop atTop :=
     Real.tendsto_exp_atTop.comp (((Real.tendsto_log_atTop.comp
       (tendsto_atTop_add_const_right _ 1 tendsto_natCast_atTop_atTop)).const_mul_atTop hh).atTop_div_const hs)
   by_contra! hlt
   obtain ⟨n, hn⟩ := ((hx.atTop_mul_const (sub_pos.2 hlt)).eventually_gt_atTop
-    (2 * (bigConst ^ (h / s) * ϱ ^ (1 - h / s)))).exists
+    (2 * (normLimit ^ (h / s) * ϱ ^ (1 - h / s)))).exists
   nlinarith [H n]
 
 theorem le_of_forall_gt2 {x y c D e : ℝ} (he : 0 < e) (H : ∀ p, D < p → x ≤ y + c * p ^ e) : x ≤ y + c * D ^ e := by

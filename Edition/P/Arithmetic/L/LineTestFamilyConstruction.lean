@@ -14,7 +14,7 @@ namespace ArithmeticCore.E.PrimeLifting
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone
 open AuxiliaryTheory.PrimeCoordinates.LevelStepLifting (branchSpace)
 
-section Applications
+section Branching
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K} {k : ℕ} {c : Fin k → ℤ}
 
 open Classical in
@@ -51,7 +51,7 @@ private theorem card_node_support : (nodeSupport K c).card = k := by
   classical
   rw [nodeSupport, Finset.card_image_of_injective _ fun _ _ e => hc (OnePoint.coe_injective e), Finset.card_univ,
     Fintype.card_fin]
-end Applications
+end Branching
 
 private theorem int_cast_ne_of_gap_lt_char {K : Type} [Ring K] {p : ℕ} [CharP K p] {a b : ℤ} (h0 : a < b) (hp : b - a < p) :
     (a : K) ≠ b := by

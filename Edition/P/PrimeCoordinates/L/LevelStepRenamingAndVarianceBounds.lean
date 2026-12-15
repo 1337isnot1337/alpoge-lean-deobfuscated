@@ -71,10 +71,10 @@ theorem dist_centered_eq_abs_first_moment {L : Type*} [CompleteValuedLattice L] 
 structure UnitIntervalModel (η l : ℝ) : Prop where
   pos : 0 < η
   small : η < 1 / 4
-  bot_le2 : η / 2 ≤ dyadicScale η
+  hLowerLe : η / 2 ≤ dyadicScale η
   variance_le_two : dyadicScale η ≤ η
   scaled_bound_le : Real.exp (dyadicScale η) ≤ 1 + η
-  lower_scale_ge_fifteen_sixteenths : l / 2 ≤ lo η l
+  lamLower : l / 2 ≤ lo η l
   lo_le : lo η l ≤ l
   len : upperWindow η l - lo η l ≤ (1 + η) * lo η l * dyadicScale η
 
@@ -112,7 +112,7 @@ theorem eventually_sqrt_variance_bounds : ∀ᶠ s : Sc in scaleFilter, s.t⁻¹
   have h0 : 0 < s.t⁻¹ := by positivity
   have e : s.etaOfScale = s.t⁻¹ ^ 2 := rfl
   refine ⟨Real.le_sqrt_of_sq_le ?_, Real.sqrt_le_iff.2 ⟨h0.le, e ▸ h.variance_le_two⟩⟩
-  have := h.bot_le2
+  have := h.hLowerLe
   rw [e] at this ⊢
   nlinarith
 
@@ -121,8 +121,8 @@ theorem eventually_scaled_variance_bounds : ∀ᶠ s : Sc in scaleFilter, 0 ≤ 
   filter_upwards [eventually_unitIntervalModel, eventually_le_log 1, eventually_le_lambda 0] with s h ht hl
   have h₁ : 1 ≤ √s.t := Real.one_le_sqrt.2 ht
   have h₂ : 3 / √s.t ≤ 3 := div_le_self (by norm_num) h₁
-  have h₃ : 0 ≤ lo s.etaOfScale s.lam := by linarith [h.lower_scale_ge_fifteen_sixteenths]
-  have h₄ : 0 ≤ dyadicScale s.etaOfScale := by linarith [h.bot_le2, h.pos]
+  have h₃ : 0 ≤ lo s.etaOfScale s.lam := by linarith [h.lamLower]
+  have h₄ : 0 ≤ dyadicScale s.etaOfScale := by linarith [h.hLowerLe, h.pos]
   refine ⟨by positivity, ?_⟩
   calc (1 + 3 / √s.t) * lo s.etaOfScale s.lam * dyadicScale s.etaOfScale ≤ (1 + 3) * s.lam * (1 / 4) := by
         gcongr
@@ -146,7 +146,7 @@ theorem norm_levelStep_le (hj : j < n) (hα : α ∈ Set.Icc (0 : ℝ) 1) (hw : 
   exact Real.le_sqrt_of_sq_le ((T.growth_geodesic_moments_and_bounds j hj α hα E hE).2.1.trans (by gcongr))
 
 theorem norm_level_le (hj : j ≤ n) (hw : 0 ≤ dyadicScale η) {E} (hE : Uniform2 E) : norm2 (T.G j E) ≤ √(n * dyadicScale η) :=
-  Real.le_sqrt_of_sq_le ((T.G_norm_sq_and_moments j hj E hE).1.trans_le (by gcongr))
+  Real.le_sqrt_of_sq_le ((T.G_norm_sq_and_gaussian_moments j hj E hE).1.trans_le (by gcongr))
 
 theorem dist_levelStep_next (hj : j < n) (hα : α ∈ Set.Icc (0 : ℝ) 1) {E} (hE : Uniform2 E) :
     dist (T.interpolated j α E) (T.G (j + 1) E) = (1 - α) * √(dyadicScale η) := by

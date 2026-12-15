@@ -39,27 +39,27 @@ theorem stab_of_invariant {T : M.Sub Unit} (h : S.BoundedTensorSublattice T) (g 
   induction hg using Subgroup.closure_induction with
   | mem g hg =>
     rcases hg with ⟨α, rfl⟩ | ⟨β, rfl⟩
-    · exact S.rhoUpper α ▸ h.stab_lower_unipotent α
-    · exact S.rhoLower β ▸ h.stab_upper_unipotent β
+    · exact S.rho_lower_unipotent α ▸ h.stab_lower_unipotent α
+    · exact S.rho_upper_unipotent β ▸ h.stab_upper_unipotent β
   | one => simpa using Stab.one2 T
   | mul g g' _ _ hg hg' => simpa using hg.mul hg'
   | inv g _ hg => simpa only [map_inv] using hg.inv2
 theorem projective_filtration_zero : S.pointFiltration (0 : K) = S.toIntegerGrading.filtration :=
-  unitAction_eq_of_stab fun _ => ((S.rhoUpper 0).trans S.upper_signed_family.eval_zero_eq_one).symm ▸ Stab.one2 _
+  unitAction_eq_of_stab fun _ => ((S.rho_lower_unipotent 0).trans S.upper_signed_family.eval_zero_eq_one).symm ▸ Stab.one2 _
 theorem projective_filtration_infty : S.pointFiltration OnePoint.infty = S.toIntegerGrading.w' := by
-  have hu : ∀ α, S.ρ (lowerUnipotent α) = S.upperUnit α := fun α => Units.ext (S.rhoUpper α)
-  have hWitness : ∀ β, S.ρ (upperUnipotent β) = S.lowerUnit β := fun β => Units.ext (S.rhoLower β)
+  have hu : ∀ α, S.ρ (lowerUnipotent α) = S.upperUnit α := fun α => Units.ext (S.rho_lower_unipotent α)
+  have hWitness : ∀ β, S.ρ (upperUnipotent β) = S.lowerUnit β := fun β => Units.ext (S.rho_upper_unipotent β)
   have e : S.ρ (weylOrUnipotent OnePoint.infty) = weylElement S.upperUnit S.lowerUnit 1 := by simp only [projective_rep_infty_eq_product, weylElement, map_mul, hu, hWitness]
   refine Filtration2.ext (funext fun a => ?_)
   rw [pointFiltration, unitAction_step, e]
   exact congrFun (S.weyl_smul_upper_flag one_ne_zero) _
 theorem projective_filtration_one_step (a : ℝ) : (S.pointFiltration (1 : K)).step a = (S.toIntegerGrading.upperTail ⌈a - 1 / 2⌉).mapEnd (S.u 1) := by
-  rw [pointFiltration, unitAction_step, ← S.rhoUpper]
+  rw [pointFiltration, unitAction_step, ← S.rho_lower_unipotent]
   rfl
 theorem unit_action_eq_projective_filtration (g : SpecialLinearGroup (Fin 2) K) : unitAction (S.ρ g) S.toIntegerGrading.filtration = S.pointFiltration (ratio_const_of_sq_eq (g 0 0) (g 1 0)) := by
   obtain ⟨t, β, e⟩ := factor_of_lower_left_eq_zero _ (inv_projective_rep_mul_entry_eq_zero g)
   have fix : unitAction (S.ρ (diagonalTorus t * upperUnipotent β)) S.toIntegerGrading.filtration = S.toIntegerGrading.filtration := unitAction_eq_of_stab fun a => by
-    rw [map_mul, Units.val_mul, S.rhoDiag, S.rhoLower]
+    rw [map_mul, Units.val_mul, S.rho_diagonal_torus, S.rho_upper_unipotent]
     exact (S.toIntegerGrading.diagonal_stab_graded_span _ _).mul ((S.lower_unit_is_unitriangular β).diagonal_equalizer_stable _)
   rw [pointFiltration, ← congrArg (unitAction (S.ρ (weylOrUnipotent _))) fix, ← unitAction_mul, ← map_mul, ← e, mul_inv_cancel_left]
 private theorem exists_sl_map_pair_of_ne {s s' : OnePoint K} (h : s ≠ s') : ∃ g : SpecialLinearGroup (Fin 2) K,

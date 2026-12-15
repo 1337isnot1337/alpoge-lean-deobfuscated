@@ -131,16 +131,16 @@ theorem orbit_interpolation_estimate {K ι : Type} [Field K] [Infinite K] [Finty
   ring
 
 theorem prime_orbit_displacement_le (P : Nat.Primes) {m k : ℕ} (hk : 8 * k ≤ (P : ℕ)) (hm : 4 * (P : ℕ) ≤ m + 1) {g : ℕ → RenamingGroup}
-    (hg : ∀ v v', g (v + v') = g v * g v') (z₀ : A.M.F) (ξ : ℚ → A.M.F) (combined : algClosureZMod P → (A.res P).M.F)
-    (c : Fin k → algClosureZMod P) {δ : ℝ} (h : ∀ x : ℕ, (∀ v, (x : algClosureZMod P) ≠ c v) → dist (A.restrictValue P (ξ x)) (combined x) ≤ δ) :
+    (hg : ∀ v v', g (v + v') = g v * g v') (z₀ : A.M.F) (ξ : ℚ → A.M.F) (compositeMap : algClosureZMod P → (A.res P).M.F)
+    (c : Fin k → algClosureZMod P) {δ : ℝ} (h : ∀ x : ℕ, (∀ v, (x : algClosureZMod P) ≠ c v) → dist (A.restrictValue P (ξ x)) (compositeMap x) ≤ δ) :
     dist (g P • A.restrictValue P z₀) (A.restrictValue P z₀) ≤
       3 * √(𝔼 i : Fin (m + 1), dist (g (i + 1) • z₀) (ξ (castSuccIndex ℚ i)) ^ 2) + 2 * δ := by
   obtain ⟨i, i', off, e, sum⟩ := exists_prime_spaced_pair_rms_le (K := algClosureZMod P) P P.2.pos hk hm c
     fun i => dist (g (i + 1) • z₀) (ξ (castSuccIndex ℚ i))
   have hCastSuccEq : (((i' : ℕ) + 1 : ℕ) : algClosureZMod P) = (((i : ℕ) + 1 : ℕ) : algClosureZMod P) := by
     rw [e, add_right_comm, Nat.cast_add _ (P : ℕ), CharP.cast_eq_zero (algClosureZMod P) P, add_zero]
-  have h₁ : dist (A.restrictValue P (ξ (castSuccIndex ℚ i))) (combined _) ≤ δ := h _ off
-  have h₂ : dist (A.restrictValue P (ξ (castSuccIndex ℚ i'))) (combined _) ≤ δ := h _ (hCastSuccEq ▸ off)
+  have h₁ : dist (A.restrictValue P (ξ (castSuccIndex ℚ i))) (compositeMap _) ≤ δ := h _ off
+  have h₂ : dist (A.restrictValue P (ξ (castSuccIndex ℚ i'))) (compositeMap _) ≤ δ := h _ (hCastSuccEq ▸ off)
   have d₁ := lipschitz_reduce P (ξ (castSuccIndex ℚ i)) (g (i + 1) • z₀)
   have d₂ := lipschitz_reduce P (g (i' + 1) • z₀) (ξ (castSuccIndex ℚ i'))
   have shift : dist (g (i' + 1) • A.restrictValue P z₀) (g (i + 1) • A.restrictValue P z₀) = dist (g P • A.restrictValue P z₀) (A.restrictValue P z₀) := by
@@ -148,9 +148,9 @@ theorem prime_orbit_displacement_le (P : Nat.Primes) {m k : ℕ} (hk : 8 * k ≤
   rw [hCastSuccEq] at h₂
   rw [reduce_smul_action, dist_comm (ξ _)] at d₁
   rw [reduce_smul_action] at d₂
-  have t₁ := dist_triangle4 (g (i' + 1) • A.restrictValue P z₀) (A.restrictValue P (ξ (castSuccIndex ℚ i'))) (combined ((i : ℕ) + 1 : ℕ))
+  have t₁ := dist_triangle4 (g (i' + 1) • A.restrictValue P z₀) (A.restrictValue P (ξ (castSuccIndex ℚ i'))) (compositeMap ((i : ℕ) + 1 : ℕ))
     (g (i + 1) • A.restrictValue P z₀)
-  have t₂ := dist_triangle_left (combined ((i : ℕ) + 1 : ℕ)) (g (i + 1) • A.restrictValue P z₀) (A.restrictValue P (ξ (castSuccIndex ℚ i)))
+  have t₂ := dist_triangle_left (compositeMap ((i : ℕ) + 1 : ℕ)) (g (i + 1) • A.restrictValue P z₀) (A.restrictValue P (ξ (castSuccIndex ℚ i)))
   linarith
 
 end AuxiliaryTheory.PrimeCoordinates.ForwardStep

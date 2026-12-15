@@ -115,7 +115,7 @@ theorem val_add_weight_le_tensor_pow {T : (∀ v, X v) → ℚ} (hT : T ≠ 0) (
     (h1 : ∀ z, (∀ v, p v (z v)) → R z = scale2 n T fun v => g v (z v)) (h0 : ∀ z, R z ≠ 0 → ∀ v, p v (z v)) {w : ℝ}
     (hw : ∀ z, R z ≠ 0 → w ≤ ∑ v, ∑ i, wt v (g v (z v) i)) : φ.val R + w ≤ n * φ.weightedValue T wt := by
   have h2 := φ.weighted_val_masked_comap_le hR p g h1 h0 fun v a => ∑ i, wt v (a i)
-  have h3 := φ.weighted_le_add_of_le hR (wt := 0) (wtPrime := fun v a => ∑ i, wt v (g v a i)) (c := -w) fun z hz => by
+  have h3 := φ.weighted_le_add_of_le hR (wt := 0) (otherWeight2 := fun v a => ∑ i, wt v (g v a i)) (c := -w) fun z hz => by
     simpa using hw z hz
   rw [φ.weighted_zero_eq_val hR] at h3
   rw [φ.weighted_tensorPow hT] at h2

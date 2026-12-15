@@ -22,7 +22,7 @@ noncomputable section
 attribute [local instance] Val.empty2
 
 namespace WiringConstruction
-variable {𝓛 : LayeredLayout} {BoxInputIndex BoxTagIndex AuxiliaryBounds ι κ : Type}
+variable {𝓛 : LayeredLayout} {ExtraInput AuxIndex3 AuxiliaryBounds ι κ : Type}
 
 def optionalNameCode (z : Option 𝓛.IsPlaneNorm) : Option 𝓛.CodeBit → F := z.elim 0 fun n k => k.elim 1 (𝓛.centeredMatrixOfCode n)
 def optionalCellCode (z : Option (Fin (𝓛.H + 1))) : Option (Fin 𝓛.b) → F := z.elim 0 fun c k => k.elim 1 (binaryDecode 𝓛.b c)
@@ -36,18 +36,18 @@ lemma optionalNameCode_injective : (optionalNameCode (𝓛 := 𝓛)).Injective :
   · exact absurd (congrFun h none) one_ne_zero
   · exact congrArg _ (encoding_injective (funext fun k => congrFun h (some k)))
 
-def externalTagEmbedding (ν : BoxInputIndex ≃ Support2 𝓛) : Option BoxInputIndex ↪ (Bool ⊕ 𝓛.CodeBit → F) where
+def externalTagEmbedding (ν : ExtraInput ≃ Support2 𝓛) : Option ExtraInput ↪ (Bool ⊕ 𝓛.CodeBit → F) where
   toFun o k := k.elim (fun b => cond b (optionalNameCode (o.map fun o => outputNode (ν o)) none) (isPrimaryTag ν o))
     fun k => optionalNameCode (o.map fun o => outputNode (ν o)) (some k)
   inj' o o' h := Option.map_injective (outputNode_injective.comp ν.injective) (optionalNameCode_injective (funext fun k => by
     cases k; exacts [congrFun h (.inl true), congrFun h (.inr _)]))
-lemma externalTagEmbedding_none (ν : BoxInputIndex ≃ Support2 𝓛) : externalTagEmbedding ν none = 0 := by
+lemma externalTagEmbedding_none (ν : ExtraInput ≃ Support2 𝓛) : externalTagEmbedding ν none = 0 := by
   funext k; rcases k with (_ | _) | k
   exacts [bool_indicator_of_false (by simp), rfl, rfl]
 
-lemma exists_internal_tag_embedding [Fintype BoxTagIndex] [Fintype AuxiliaryBounds] (h : card BoxTagIndex ≤ 2 ^ card AuxiliaryBounds) :
-    ∃ card_fin_fun_le_pow_self : Option BoxTagIndex ↪ (Option AuxiliaryBounds → F), card_fin_fun_le_pow_self none = 0 ∧ ∀ t, card_fin_fun_le_pow_self (some t) none = 1 := by
-  obtain ⟨e⟩ : Nonempty (BoxTagIndex ↪ (AuxiliaryBounds → F)) := Function.Embedding.nonempty_of_card_le (by simpa using h)
+lemma exists_internal_tag_embedding [Fintype AuxIndex3] [Fintype AuxiliaryBounds] (h : card AuxIndex3 ≤ 2 ^ card AuxiliaryBounds) :
+    ∃ card_fin_fun_le_pow_self : Option AuxIndex3 ↪ (Option AuxiliaryBounds → F), card_fin_fun_le_pow_self none = 0 ∧ ∀ t, card_fin_fun_le_pow_self (some t) none = 1 := by
+  obtain ⟨e⟩ : Nonempty (AuxIndex3 ↪ (AuxiliaryBounds → F)) := Function.Embedding.nonempty_of_card_le (by simpa using h)
   refine ⟨⟨fun o => o.elim 0 fun t k => k.elim 1 (e t), ?_⟩, rfl, fun _ => rfl⟩
   rintro (_ | n) (_ | n') h
   · rfl
@@ -55,24 +55,24 @@ lemma exists_internal_tag_embedding [Fintype BoxTagIndex] [Fintype AuxiliaryBoun
   · exact absurd (congrFun h none) one_ne_zero
   · exact congrArg _ (e.injective (funext fun k => congrFun h (some k)))
 
-def combinedTagCode {InputCodeIndex : Type} (c1_2 : Option BoxInputIndex → InputCodeIndex → F) (card_fin_fun_le_pow_self : Option BoxTagIndex → AuxiliaryBounds → F) (z : Option (BoxInputIndex ⊕ BoxTagIndex × Bool)) :
-    InputCodeIndex ⊕ AuxiliaryBounds ⊕ Unit → F :=
-  Sum.elim (c1_2 (z.bind Sum.getLeft?)) (Sum.elim (card_fin_fun_le_pow_self ((z.bind Sum.getRight?).map Prod.fst)) fun _ =>
+def combinedTagCode {Alpha : Type} (encode3 : Option ExtraInput → Alpha → F) (card_fin_fun_le_pow_self : Option AuxIndex3 → AuxiliaryBounds → F) (z : Option (ExtraInput ⊕ AuxIndex3 × Bool)) :
+    Alpha ⊕ AuxiliaryBounds ⊕ Unit → F :=
+  Sum.elim (encode3 (z.bind Sum.getLeft?)) (Sum.elim (card_fin_fun_le_pow_self ((z.bind Sum.getRight?).map Prod.fst)) fun _ =>
     indicator2 ((z.bind Sum.getRight?).map Prod.snd = some true))
-lemma combinedTagCode_injective {InputCodeIndex : Type} (c1_2 : Option BoxInputIndex ↪ (InputCodeIndex → F)) (card_fin_fun_le_pow_self : Option BoxTagIndex ↪ (AuxiliaryBounds → F)) :
-    (combinedTagCode c1_2 card_fin_fun_le_pow_self).Injective := fun z z' h => by
-  have h1 := c1_2.injective (funext fun k => congrFun h (.inl k))
+lemma combinedTagCode_injective {Alpha : Type} (encode3 : Option ExtraInput ↪ (Alpha → F)) (card_fin_fun_le_pow_self : Option AuxIndex3 ↪ (AuxiliaryBounds → F)) :
+    (combinedTagCode encode3 card_fin_fun_le_pow_self).Injective := fun z z' h => by
+  have h1 := encode3.injective (funext fun k => congrFun h (.inl k))
   have h2 := card_fin_fun_le_pow_self.injective (funext fun k => congrFun h (.inr (.inl k)))
   have h3 := congrFun h (.inr (.inr ()))
   simp only [combinedTagCode, Sum.elim_inr, eq_indicator_iff_one_iff, indicator_eq_one_iff] at h3
   rcases z with _ | o | ⟨t, _ | _⟩ <;> rcases z' with _ | o' | ⟨t', _ | _⟩ <;> simp_all
 
-def internalSlotName (tg : 𝓛.GateIndex → 𝓛.BoxRow → Option (BoxInputIndex ⊕ BoxTagIndex × Bool)) (i : RadiusVectorIndex 𝓛) : Option BoxTagIndex :=
+def internalSlotName (tg : 𝓛.GateIndex → 𝓛.BoxRow → Option (ExtraInput ⊕ AuxIndex3 × Bool)) (i : RadiusVectorIndex 𝓛) : Option AuxIndex3 :=
   (selectByRank (fun s : 𝓛.GateIndex × 𝓛.BoxRow => ((tg s.1 s.2).bind Sum.getRight?).map Prod.snd = some true)
     (Fintype.equivFin _ i)).bind fun s => ((tg s.1 s.2).bind Sum.getRight?).map Prod.fst
 
-lemma valid_internal_slot_enumeration [Fintype BoxTagIndex] {gateValues : 𝓛.GateIndex → 𝓛.BoxOutputIndex → F} {tg : 𝓛.GateIndex → 𝓛.BoxRow → Option (BoxInputIndex ⊕ BoxTagIndex × Bool)}
-    {E : (𝓛.GateInput → F) → LaurentPoly} {v : (BoxInputIndex → LatticeExpression (𝓛.l + 1)) → LaurentPoly} (hw : IsTaggedContraction E gateValues tg v)
+lemma valid_internal_slot_enumeration [Fintype AuxIndex3] {gateCoeffs : 𝓛.GateIndex → 𝓛.WireIndex → F} {tg : 𝓛.GateIndex → 𝓛.BoxRow → Option (ExtraInput ⊕ AuxIndex3 × Bool)}
+    {E : (𝓛.GateInput → F) → LaurentPoly} {v : (ExtraInput → LatticeExpression (𝓛.l + 1)) → LaurentPoly} (hw : IsTaggedContraction E gateCoeffs tg v)
     (h : #{s : 𝓛.GateIndex × 𝓛.BoxRow | ∃ t, tg s.1 s.2 = some (.inr t)} ≤ 𝓛.firstRadius * 2 ^ 𝓛.T) :
     IsTagAssignment tg (internalSlotName tg) := by
   let S := fun s : 𝓛.GateIndex × 𝓛.BoxRow => ((tg s.1 s.2).bind Sum.getRight?).map Prod.snd = some true
@@ -92,10 +92,10 @@ lemma valid_internal_slot_enumeration [Fintype BoxTagIndex] {gateValues : 𝓛.G
       rcases tg p.1 p.2 with _ | o | t' <;> simp
     exact ⟨(Fintype.equivFin _).symm ⟨_, this⟩, (k _ t).2 ⟨(j, s), a, by simp⟩⟩
 
-variable [Fintype BoxTagIndex] [Fintype AuxiliaryBounds] {ν : BoxInputIndex ≃ Support2 𝓛} {card_fin_fun_le_pow_self : Option BoxTagIndex ↪ (Option AuxiliaryBounds → F)} {TaggedIndex : (ι → F) → Prop}
-  {gateValues : (ι → F) → 𝓛.GateIndex → 𝓛.BoxOutputIndex → F} {tg : (ι → F) → 𝓛.GateIndex → 𝓛.BoxRow → Option (BoxInputIndex ⊕ BoxTagIndex × Bool)}
-  {E : (𝓛.GateInput → F) → LaurentPoly} {v : (ι → F) → (BoxInputIndex → LatticeExpression (𝓛.l + 1)) → LaurentPoly} {a : (ι → F) → κ → F} {s N q σ : ℕ}
-  {vertexAtPlace : (ι → F) → RadiusVectorIndex 𝓛 → Option BoxTagIndex}
+variable [Fintype AuxIndex3] [Fintype AuxiliaryBounds] {ν : ExtraInput ≃ Support2 𝓛} {card_fin_fun_le_pow_self : Option AuxIndex3 ↪ (Option AuxiliaryBounds → F)} {TaggedIndex : (ι → F) → Prop}
+  {gateCoeffs : (ι → F) → 𝓛.GateIndex → 𝓛.WireIndex → F} {tg : (ι → F) → 𝓛.GateIndex → 𝓛.BoxRow → Option (ExtraInput ⊕ AuxIndex3 × Bool)}
+  {E : (𝓛.GateInput → F) → LaurentPoly} {v : (ι → F) → (ExtraInput → LatticeExpression (𝓛.l + 1)) → LaurentPoly} {a : (ι → F) → κ → F} {s N q σ : ℕ}
+  {vertexAtPlace : (ι → F) → RadiusVectorIndex 𝓛 → Option AuxIndex3}
 
 lemma extend_by_internal_slot_codes (h : HasGraphOn TaggedIndex s a) (c0 : card_fin_fun_le_pow_self none = 0) (rk : 𝓛.GateIndex × 𝓛.BoxRow → (Bool ⊕ 𝓛.CodeBit) ⊕ Option AuxiliaryBounds ⊕ Unit → κ)
     (hk : ∀ x, TaggedIndex x → ∀ p k, a x (rk p k) = combinedTagCode (externalTagEmbedding ν) card_fin_fun_le_pow_self (tg x p.1 p.2) k)
@@ -110,7 +110,7 @@ lemma extend_by_internal_slot_codes (h : HasGraphOn TaggedIndex s a) (c0 : card_
   · calc _ ≤ s + q * N * q * q ^ 2 := by rw [Fintype.card_option]; gcongr <;> omega
       _ = _ := by ring
 
-variable (hw : ∀ x, TaggedIndex x → IsTaggedContraction E (gateValues x) (tg x) (v x)) (ho : ∀ x, TaggedIndex x → IsTagAssignment (tg x) (vertexAtPlace x))
+variable (hw : ∀ x, TaggedIndex x → IsTaggedContraction E (gateCoeffs x) (tg x) (v x)) (ho : ∀ x, TaggedIndex x → IsTagAssignment (tg x) (vertexAtPlace x))
   (c0 : card_fin_fun_le_pow_self none = 0) (c1 : ∀ t, card_fin_fun_le_pow_self (some t) none = 1) (isAscending : RadiusVectorIndex 𝓛 → Option AuxiliaryBounds → κ)
   (hr : ∀ x, TaggedIndex x → ∀ i k, a x (isAscending i k) = card_fin_fun_le_pow_self (vertexAtPlace x i) k)
 include hw ho c0 c1 hr
@@ -120,7 +120,7 @@ lemma extend_by_source_codes (h : HasGraphOn TaggedIndex s a) (k₀ : κ)
     (hk : ∀ x, TaggedIndex x → ∀ p k, a x (rk p k) = combinedTagCode (externalTagEmbedding ν) card_fin_fun_le_pow_self (tg x p.1 p.2) k)
     (h1 : 2 * (card (𝓛.GateIndex × 𝓛.BoxRow) + card (RadiusVectorIndex 𝓛)) ≤ N) (h2 : N ≤ 2 ^ σ) (h3 : card AuxiliaryBounds + 4 * 𝓛.T + 1000 ≤ q)
     (h4 : σ + 1 ≤ q) : HasGraphOn TaggedIndex (s + N * q ^ 4) fun x => Sum.elim (a x) fun p : (𝓛.GateIndex × 𝓛.BoxRow) × Option 𝓛.CodeBit =>
-      optionalNameCode ((buildWiring ν (vertexAtPlace x) (gateValues x) (tg x)).src p.1.1 p.1.2) p.2 := by
+      optionalNameCode ((buildWiring ν (vertexAtPlace x) (gateCoeffs x) (tg x)).src p.1.1 p.1.2) p.2 := by
   have : Nonempty κ := ⟨k₀⟩
   refine h.extend_by_keyed_lookup (D := 𝓛.GateIndex × 𝓛.BoxRow ⊕ RadiusVectorIndex 𝓛 × Bool) (fun y p k => y (rk p k))
     (fun y => Sum.elim (fun p => Sum.elim (fun k => y (rk p (.inl k))) 0) fun i =>
@@ -155,19 +155,19 @@ lemma extend_by_source_codes (h : HasGraphOn TaggedIndex s a) (k₀ : κ)
     · obtain ⟨i, hi⟩ := (exists_slot_iff_exists_tag (ho x hx) (hw x hx) t b).2 ⟨_, _, e⟩
       exact ⟨.inr (i, b), by simp [hi]⟩
 
-lemma extend_by_cell_codes (h : HasGraphOn TaggedIndex s a) (k₀ : κ) (project2 : 𝓛.GateIndex × 𝓛.BoxRow → Option 𝓛.CodeBit → κ)
-    (hs : ∀ x, TaggedIndex x → ∀ p k, a x (project2 p k) = optionalNameCode ((buildWiring ν (vertexAtPlace x) (gateValues x) (tg x)).src p.1 p.2) k)
+lemma extend_by_cell_codes (h : HasGraphOn TaggedIndex s a) (k₀ : κ) (tag2 : 𝓛.GateIndex × 𝓛.BoxRow → Option 𝓛.CodeBit → κ)
+    (hs : ∀ x, TaggedIndex x → ∀ p k, a x (tag2 p k) = optionalNameCode ((buildWiring ν (vertexAtPlace x) (gateCoeffs x) (tg x)).src p.1 p.2) k)
     (h1 : card 𝓛.IsPlaneNorm + card (𝓛.GateIndex × 𝓛.BoxRow) + 1 ≤ N) (h2 : N ≤ 2 ^ σ) (h3 : 𝓛.b + 2 * 𝓛.T + 1000 ≤ q)
     (h4 : σ + 1 ≤ q) : HasGraphOn TaggedIndex (s + N * q ^ 4) fun x => Sum.elim (a x) fun p : 𝓛.IsPlaneNorm × Option (Fin 𝓛.b) =>
-      optionalCellCode ((buildWiring ν (vertexAtPlace x) (gateValues x) (tg x)).layerOf p.1) p.2 := by
+      optionalCellCode ((buildWiring ν (vertexAtPlace x) (gateCoeffs x) (tg x)).layerOf p.1) p.2 := by
   have : Nonempty κ := ⟨k₀⟩
   refine (h.extend_by_keyed_lookup (D := Option (𝓛.GateIndex × 𝓛.BoxRow)) (σ := σ) (N := N) (q := q)
     (fun y (n : 𝓛.IsPlaneNorm) k => n.2.elim (fun _ => 1) (Sum.elim (fun r => y (isAscending (n.1, r.1) none)) fun _ => 1) *
       optionalNameCode (some n) k)
-    (fun y d => d.elim 0 fun p k => y (project2 p k)) (fun y d => d.elim 0 fun p k => y (project2 p none) * optionalCellCode (some p.1.2.1) k)
-    ?_ ?_ ?_ optionalNameCode_injective (fun x z => optionalCellCode (z.bind (buildWiring ν (vertexAtPlace x) (gateValues x) (tg x)).layerOf))
+    (fun y d => d.elim 0 fun p k => y (tag2 p k)) (fun y d => d.elim 0 fun p k => y (tag2 p none) * optionalCellCode (some p.1.2.1) k)
+    ?_ ?_ ?_ optionalNameCode_injective (fun x z => optionalCellCode (z.bind (buildWiring ν (vertexAtPlace x) (gateCoeffs x) (tg x)).layerOf))
     (fun x n => (nodeTag ν (vertexAtPlace x) n).map fun _ => n)
-    (fun x d => d.bind fun p => (buildWiring ν (vertexAtPlace x) (gateValues x) (tg x)).src p.1 p.2)
+    (fun x d => d.bind fun p => (buildWiring ν (vertexAtPlace x) (gateCoeffs x) (tg x)).src p.1 p.2)
     (fun x hx => ?_) (fun x hx => ?_) (fun x hx n => ?_) (by rw [Fintype.card_option]; omega) h2
     (by simp; omega) h4 (by omega)).le le_rfl fun x hx => congrArg _ (funext fun p => ?_)
   · rintro ⟨g, w | r | c⟩ k
@@ -184,7 +184,7 @@ lemma extend_by_cell_codes (h : HasGraphOn TaggedIndex s a) (k₀ : κ) (project
     · exact ⟨rfl, rfl⟩
     refine ⟨funext (hs x hx p), funext fun k => ?_⟩
     simp only [Option.elim_some, Option.bind_some, hs x hx]
-    rcases e : (buildWiring ν (vertexAtPlace x) (gateValues x) (tg x)).src p.1 p.2 with _ | n
+    rcases e : (buildWiring ν (vertexAtPlace x) (gateCoeffs x) (tg x)).src p.1 p.2 with _ | n
     · simp [optionalNameCode, optionalCellCode]
     · simp [optionalNameCode, layer_of_src_eq_some (ho x hx) (hw x hx) e]
   · rcases e : nodeTag ν (vertexAtPlace x) n with _ | z
@@ -196,11 +196,11 @@ lemma extend_by_cell_codes (h : HasGraphOn TaggedIndex s a) (k₀ : κ) (project
     · rfl
 
 omit ho isAscending hr in
-theorem control (hF : hasGraphSizeBound s fun x => encodeNetwork (externalTagEmbedding ν) card_fin_fun_le_pow_self (gateValues x) (tg x))
+theorem control (hF : hasGraphSizeBound s fun x => encodeNetwork (externalTagEmbedding ν) card_fin_fun_le_pow_self (gateCoeffs x) (tg x))
     (hc : ∀ x, TaggedIndex x → #{p : 𝓛.GateIndex × 𝓛.BoxRow | ∃ t, tg x p.1 p.2 = some (.inr t)} ≤ 𝓛.firstRadius * 2 ^ 𝓛.T)
     (h1 : LayoutSizeBound 𝓛 N) (h2 : 3 * N ≤ 2 ^ σ) (h3 : card AuxiliaryBounds + σ + 𝓛.b + 4 * 𝓛.T + 10 ^ 5 ≤ q) :
     HasGraphOn TaggedIndex (s + N * q ^ 100) fun x (y : BinaryVector 𝓛.T × Option _) =>
-      y.2.elim 1 ((buildWiring ν (internalSlotName (tg x)) (gateValues x) (tg x)).wiringCode y.1) := by
+      y.2.elim 1 ((buildWiring ν (internalSlotName (tg x)) (gateCoeffs x) (tg x)).wiringCode y.1) := by
   have ho := fun x hx => valid_internal_slot_enumeration (hw x hx) (hc x hx)
   have n1 := h1.card_gate_row_add_card_le
   have hDerived := h1.card_planeNorm_succ_le_two_mul

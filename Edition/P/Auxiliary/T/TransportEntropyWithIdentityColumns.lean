@@ -14,11 +14,11 @@ noncomputable section
 namespace AuxiliaryTheory
 namespace SplitMatrixActions
 
-theorem negMulLog_le_log_ratio_add {w m N : ℝ} (hw : 0 ≤ w) (hw2 : w ≤ m) (hN : 0 < N) :
+theorem negMulLog_le_log_ratio_add {w m N : ℝ} (hw : 0 ≤ w) (hwLe3 : w ≤ m) (hN : 0 < N) :
     Real.negMulLog w ≤ w * (Real.log N - Real.log m) + (m / N - w) := by
   rcases hw.eq_or_lt with rfl | hw
-  · simpa using div_nonneg hw2 hN.le
-  · have hm : 0 < m := hw.trans_le hw2
+  · simpa using div_nonneg hwLe3 hN.le
+  · have hm : 0 < m := hw.trans_le hwLe3
     have h := Real.log_le_sub_one_of_pos (show 0 < m / (N * w) by positivity)
     rw [Real.log_div hm.ne' (by positivity), Real.log_mul hN.ne' hw.ne'] at h
     have h' := mul_le_mul_of_nonneg_left h hw.le

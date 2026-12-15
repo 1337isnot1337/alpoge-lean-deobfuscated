@@ -37,15 +37,15 @@ theorem dim_top (A : ArithmeticModel) (ρ : Type) [Fintype ρ] : FiniteRankModel
 
 theorem reducesTo.volume_le_with_scale_error (h : reducesTo a X' t' X t) (full : Full2 X' t') :
     AsymptoticLE σ (volume3 d X' t') fun J => volume3 d X t J + Fintype.card ρ * a * σ.u J := by
-  have fullS := h.intervalModel full
+  have hFullPrime := h.intervalModel full
   obtain ⟨g, n, h⟩ := h
   refine .of_const_mul_error (K := Fintype.card ρ + 3) (by positivity) fun ε hε => ?_
-  filter_upwards [h, full, fullS, n ε hε, (X.rank_bound_fin.add X'.rank_bound_fin).eventually_error_le_mul_scale hε] with J h full fullS n sizeLogCost
+  filter_upwards [h, full, hFullPrime, n ε hε, (X.hCardBound4.add X'.hCardBound4).eventually_error_le_mul_scale hε] with J h full hFullPrime n sizeLogCost
   have := d.degree_le_of_bounded_shear (X.word J) (X'.word J) (Real.exp_pos _) n (t := t J) (t' := t' J)
     (map_le_iff_le_comap3.2 fun x hx => (h x hx).1)
     (fun x hx => by rw [SubmoduleModel.Sub.mem_comap2, SubmoduleModel.Sub.mem_bot2, arithmeticAction_sub_apply, arithmeticAction_mul_apply, (h x hx).2, sub_self])
-    (full.trans fullS.symm)
-  rw [fullS, dim_top, Real.log_exp] at this
+    (full.trans hFullPrime.symm)
+  rw [hFullPrime, dim_top, Real.log_exp] at this
   unfold volume3
   linarith
 
@@ -57,11 +57,11 @@ theorem reducesTo.normalized_volume_limit_le (h : reducesTo a X' t' X t) (full :
 theorem reducesTo.volume_le_of_zero_error (h : reducesTo 0 X' t' X t) (full : Full2 X' t') : AsymptoticLE σ (volume3 d X' t') (volume3 d X t) := by
   simpa only [mul_zero, zero_mul, add_zero] using h.volume_le_with_scale_error d full
 
-theorem volume_add_le_upper_block_volume {s : X'.MatrixFamily ρ'} (w : X'.MatrixFamily ρ) (full : Full2 X t) (fullS : Full2 X' s) :
+theorem volume_add_le_upper_block_volume {s : X'.MatrixFamily ρ'} (w : X'.MatrixFamily ρ) (full : Full2 X t) (hFullPrime : Full2 X' s) :
     AsymptoticLE σ (fun J => volume3 d X t J + volume3 d X' s J) (volume3 d (X.append2 X') fun J => fromBlocks (t J) (w J) 0 (s J)) := by
   intro ε hε
-  filter_upwards [full, fullS, (X.rank_bound_fin.add X'.rank_bound_fin).eventually_error_le_mul_scale hε] with J full fullS sizeLogCost
-  have := d.degree_blockSum_ge (X.word J) (X'.word J) (w J) full fullS
+  filter_upwards [full, hFullPrime, (X.hCardBound4.add X'.hCardBound4).eventually_error_le_mul_scale hε] with J full hFullPrime sizeLogCost
+  have := d.degree_blockSum_ge (X.word J) (X'.word J) (w J) full hFullPrime
   unfold volume3
   linarith
 
@@ -90,9 +90,9 @@ theorem tendsto_scaled_identity_volume (φ : ℝ) :
     ← Rat.cast_abs, abs_of_pos pos, mul_div_assoc]
 
 omit [Fintype ρ] in
-theorem reducesTo.compare_rescaled_matrices (t : X.MatrixFamily ρ) (ϑ evalMap : ℝ) :
-    reducesTo (evalMap - ϑ) X (fun J => rationalExp (σ.u J) evalMap • t J) X fun J => rationalExp (σ.u J) ϑ • t J :=
-  .of_scalar ((scalar_exp_bound_rational_exp σ evalMap).mul (scalar_exp_bound_inv_rational_exp σ ϑ)) fun J => by
+theorem reducesTo.compare_rescaled_matrices (t : X.MatrixFamily ρ) (ϑ outerShift : ℝ) :
+    reducesTo (outerShift - ϑ) X (fun J => rationalExp (σ.u J) outerShift • t J) X fun J => rationalExp (σ.u J) ϑ • t J :=
+  .of_scalar ((scalar_exp_bound_rational_exp σ outerShift).mul (scalar_exp_bound_inv_rational_exp σ ϑ)) fun J => by
     rw [smul_smul, inv_mul_cancel_right₀ (rational_exp_pos _ _).ne']
 
 theorem compare_scaled_identities (φ φ' : ℝ) : reducesTo (φ - φ') (SubFamily.top A σ ρ) (scalarMatrix σ ρ φ') (SubFamily.top A σ ρ) (scalarMatrix σ ρ φ) := by

@@ -46,7 +46,7 @@ structure TowerConstants2 (O : AdmissibleData K (finitaryGL p)) (Q : VectorFiltr
   U : FiniteRankModel.UltraLimit (hyperfilter ℕ) N Ω.M
   hEquivariant : ∀ g ι [Fintype ι] (S : O.M.Sub ι),
     (U.pushforward2 c).inducedMap ι ((O.a.hom g).app ι S) = (Ω.a.hom g).app ι ((U.pushforward2 c).inducedMap ι S)
-  dim_le2 : ∀ g (x : ℕ → O.M.F), (Filtration2.uniformlyApproximableAlong (hyperfilter ℕ) fun n => (c n).toFiltration3 (x n) ⊞₂ V' n) →
+  approximation : ∀ g (x : ℕ → O.M.F), (Filtration2.uniformlyApproximableAlong (hyperfilter ℕ) fun n => (c n).toFiltration3 (x n) ⊞₂ V' n) →
     Ω.a.toFiltration3 g (U.ultralimitFiltration fun n => (c n).toFiltration3 (x n) ⊞₂ V' n) = U.ultralimitFiltration fun n => (c n).toFiltration3 (O.a.toFiltration3 g (x n)) ⊞₂ V' n
 
 variable {O : AdmissibleData K (finitaryGL p)} {Q : VectorFiltrationSystem O.a}
@@ -70,7 +70,7 @@ theorem exists_stage_representative_of_log (hQ : Q.AvoidsZeroDirection) : Nonemp
     Ω := ⟨Ω, ⟨B.toGroupAction2, B.size2⟩, (U.pushforward2 fun n => (c n).toDimensionPreservingMap).mass2.trans O.one⟩
     U := U
     hEquivariant := fun g ι _ S => ((hB g ι _).trans (U.class_eq_of_eventually_eq ((hEquivariant g).mono fun n hn => hn ι S))).symm
-    dim_le2 := fun g x hx => ?_ }⟩
+    approximation := fun g x hx => ?_ }⟩
   refine (U.action_ultralimitFiltration (b := B) (fun n => (O' n).a.size2 (π g n)) (hB g Unit) hx).trans ?_
   refine (U.latticeUltraproduct Unit).ultraproduct_congr ((hEquivariant g).mono fun n hn => ?_)
   rw [FiniteRankModel.isoTransfer_add]
@@ -95,8 +95,8 @@ theorem uniformlyApproximable_low (h : φ ≠ 0) : Filtration2.uniformlyApproxim
   obtain ⟨u, hu⟩ := DFunLike.ne_iff.1 h
   exact .of_eventually_const_measure (eventually_hyperfilter_of_atTop ((T.eventually_opposite_low hQ hu).mono fun n hn => by rw [hn.extendedGroupLaw, law_toFiltration]))
 theorem of_equiv2 (h : φ u ≠ 0) : Filtration2.IsOpposite (T.d.toFiltration3 (Q.F u)) (T.H φ) := by
-  have uniformly_approximable_translates := T.uniformlyApproximable_low hQ (φ := φ) fun e => h (by rw [e, LinearMap.zero_apply])
-  rw [Filtration2.IsOpposite, toFiltration_eq_ultralimit, H, ← ((T.U.latticeUltraproduct Unit).ultraproduct_boxplus (FiniteRankModel.UltraLimit.uniformlyApproximable_mapFiltration T.c _) uniformly_approximable_translates).2,
+  have hNonzero14 := T.uniformlyApproximable_low hQ (φ := φ) fun e => h (by rw [e, LinearMap.zero_apply])
+  rw [Filtration2.IsOpposite, toFiltration_eq_ultralimit, H, ← ((T.U.latticeUltraproduct Unit).ultraproduct_boxplus (FiniteRankModel.UltraLimit.uniformlyApproximable_mapFiltration T.c _) hNonzero14).2,
     (T.U.latticeUltraproduct Unit).ultraproduct_congr (y := fun _ => Filtration2.const 0) (eventually_hyperfilter_of_atTop (T.eventually_opposite_low hQ h)),
     ((T.U.latticeUltraproduct Unit).ultraproduct_const 0).2, Filtration2.zero_eq_mk2]
 theorem gram_vector_vector_and_dual_zero (u0 : u ≠ 0) (h₀ : ψ u = 0) (h₁ : ψ v ≠ 0) :
@@ -111,12 +111,12 @@ theorem dual_gram_zero_and_box_eq (hφ : φ u ≠ 0) (h₀ : ψ u = 0) (h₁ : �
     T.U.ultralimitFiltration fun n => (T.c n).toFiltration3 (UpperStack Q (A p n ⊓ LinearMap.ker ψ ⊓ LinearMap.ker φ)) ⊞₂ T.V' n := by
   have level := ((eventually_mem_initial_coord u).and (eventually_mem_initial_coord v)).mono fun n hn =>
     Top.dual_gram_zero_and_box_eq hQ (T.segmentPoint n) hn.1 hn.2 hφ h₀ h₁
-  have uniformly_approximable_translates := T.uniformlyApproximable_low hQ (φ := φ) fun e => hφ (by rw [e, LinearMap.zero_apply])
+  have hNonzero14 := T.uniformlyApproximable_low hQ (φ := φ) fun e => hφ (by rw [e, LinearMap.zero_apply])
   have hPsiAux := T.uniformlyApproximable_low hQ (φ := ψ) fun e => h₁ (by rw [e, LinearMap.zero_apply])
-  exact ⟨T.gram_ultralimit_eq_zero uniformly_approximable_translates hPsiAux (level.mono fun _ => And.left), ((T.U.latticeUltraproduct Unit).ultraproduct_boxplus uniformly_approximable_translates hPsiAux).2.symm.trans
+  exact ⟨T.gram_ultralimit_eq_zero hNonzero14 hPsiAux (level.mono fun _ => And.left), ((T.U.latticeUltraproduct Unit).ultraproduct_boxplus hNonzero14 hPsiAux).2.symm.trans
     ((T.U.latticeUltraproduct Unit).ultraproduct_congr (eventually_hyperfilter_of_atTop (level.mono fun _ => And.right)))⟩
 theorem dual_filtration_equivariant (g : finitaryGL p) (h : φ ≠ 0) : T.Ω.a.toFiltration3 g (T.H φ) = T.H (dualAction g φ) := by
-  refine (T.dim_le2 g _ (T.uniformlyApproximable_low hQ h)).trans ((T.U.latticeUltraproduct Unit).ultraproduct_congr (eventually_hyperfilter_of_atTop ?_))
+  refine (T.approximation g _ (T.uniformlyApproximable_low hQ h)).trans ((T.U.latticeUltraproduct Unit).ultraproduct_congr (eventually_hyperfilter_of_atTop ?_))
   filter_upwards [eventually_stabilizes_initial_coord g] with n hn
   rw [upperStack_equivariant hQ, map_inf_ker_of_stabilizer hn, low]
 theorem map_box_of_separated_vectors (u0 : u ≠ 0) (h₀ : ψ u = 0) (h₁ : ψ v ≠ 0) :
@@ -124,20 +124,20 @@ theorem map_box_of_separated_vectors (u0 : u ≠ 0) (h₀ : ψ u = 0) (h₁ : ψ
   toFiltration_box_of_gram_le _ ((T.gram_vector_vector_and_dual_zero hQ u0 h₀ h₁).1.trans_le (gram_vectors_nonneg Q u0 fun e => h₁ (by rw [e, map_zero])))
 
 theorem filtrationPairAxioms : FiltrationPairAxioms T.Ω.a (fun v => T.d.toFiltration3 (Q.F v)) T.H where
-  actionEqLeft g v hWitness := by rw [← T.d.toFiltration_equivariant, Q.actionEqLeft g v hWitness]
-  actionEq g φ hφ := T.dual_filtration_equivariant hQ g hφ.1
+  F_equivariant g v hWitness := by rw [← T.d.toFiltration_equivariant, Q.F_equivariant g v hWitness]
+  G_equivariant g φ hφ := T.dual_filtration_equivariant hQ g hφ.1
   F_smul_weight c v hc := by rw [Q.F_smul_weight c v hc]
   H_smul_weight c φ hc := congrArg T.U.ultralimitFiltration (funext fun n => by rw [low, low, LinearMap.ker_smul φ c hc])
   mean := (firstMoment_toFiltration _ _).trans Q.mean
   of_equiv2 := T.of_equiv2 hQ (by simp)
-  hLineRel := (T.gram_vector_vector_and_dual_zero hQ (ψ := coordForm2 p 1) (e_ne_zero2 0) (by simp) (by simp)).1
-  hFirstInner := (T.gram_vector_vector_and_dual_zero hQ (v := e p 1) (e_ne_zero2 0) (by simp) (by simp)).2
-  hSecondInner := (T.dual_gram_zero_and_box_eq hQ (u := e p 0) (v := e p 1) (by simp) (by simp) (by simp)).1
+  inner_zero_left3 := (T.gram_vector_vector_and_dual_zero hQ (ψ := coordForm2 p 1) (e_ne_zero2 0) (by simp) (by simp)).1
+  inner_zero_middle := (T.gram_vector_vector_and_dual_zero hQ (v := e p 1) (e_ne_zero2 0) (by simp) (by simp)).2
+  inner_zero_right3 := (T.dual_gram_zero_and_box_eq hQ (u := e p 0) (v := e p 1) (by simp) (by simp) (by simp)).1
   F_add_box_eq := by
     have ne : e p 0 + e p 1 ≠ 0 := fun h => by simpa using congrArg (coordForm2 p 0) h
     rw [← T.map_box_of_separated_vectors hQ (ψ := coordForm2 p 1 - coordForm2 p 0) ne (by simp) (by simp),
       ← T.map_box_of_separated_vectors hQ (ψ := coordForm2 p 1) (e_ne_zero2 0) (by simp) (by simp), Q.F_add_box_eq]
-  hAddCompat := by
+  G_add_box_eq := by
     rw [(T.dual_gram_zero_and_box_eq hQ (u := e p 0) (v := e p 1) (by simp) (by simp) (by simp)).2,
       (T.dual_gram_zero_and_box_eq hQ (u := e p 0) (v := e p 1) (by simp) (by simp) (by simp)).2]
     refine congrArg T.U.ultralimitFiltration (funext fun n => congrArg (fun B => (T.c n).toFiltration3 (UpperStack Q B) ⊞₂ T.V' n) ?_)
@@ -150,9 +150,9 @@ theorem eval_pairing_cancels {n n' : O.M.F} (ho : Filtration2.IsOpposite n n') (
     (coord_inf_ker_eq_erase (p := p) (Finset.range m) i ▸ cancelsOnSteps_upperStack_coord hQ ho hk _)
   have of_equiv2 : Filtration2.IsOpposite (T.d.toFiltration3 n) (T.d.toFiltration3 n') := T.U.isOpposite_of_eventually_isOpposite T.c (.of_forall fun m => (level 0 m).1)
   refine ⟨of_equiv2, fun i => (of_equiv2.compatible_iff_inner_add_eq_zero _).2 ?_⟩
-  have uniformly_approximable_translates := T.uniformlyApproximable_low hQ (admissible_coordForm i).1
-  have lim := ((T.U.latticeUltraproduct Unit).tendsto_scaled_inner uniformly_approximable_translates (FiniteRankModel.UltraLimit.uniformlyApproximable_mapFiltration T.c n)).add
-    ((T.U.latticeUltraproduct Unit).tendsto_scaled_inner uniformly_approximable_translates (FiniteRankModel.UltraLimit.uniformlyApproximable_mapFiltration T.c n'))
+  have hNonzero14 := T.uniformlyApproximable_low hQ (admissible_coordForm i).1
+  have lim := ((T.U.latticeUltraproduct Unit).tendsto_scaled_inner hNonzero14 (FiniteRankModel.UltraLimit.uniformlyApproximable_mapFiltration T.c n)).add
+    ((T.U.latticeUltraproduct Unit).tendsto_scaled_inner hNonzero14 (FiniteRankModel.UltraLimit.uniformlyApproximable_mapFiltration T.c n'))
   rw [toFiltration_eq_ultralimit, toFiltration_eq_ultralimit]
   exact tendsto_nhds_unique lim
     (tendsto_const_nhds.congr fun m => (((level i m).1.compatible_iff_inner_add_eq_zero _).1 (level i m).2).symm)

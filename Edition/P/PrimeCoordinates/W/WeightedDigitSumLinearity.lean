@@ -69,14 +69,14 @@ theorem ThetaSplitting.vectorTimesRow {θ : ℝ≥0} {M P : (SampleDomain → Γ
     (h' : ThetaSplitting θ M' P') : ThetaSplitting θ (vectorTimesRow M M') (vectorTimesRow P P') := by
   have top : ∀ e : SampleDomain → Γ × Δ, Uniform2 e → DigitPartitions.vectorTimesRow (fun e => θ • partitionValue W e) (fun e => θ • partitionValue W e) e = θ • partitionValue W e :=
     fun e he => by rw [DigitPartitions.vectorTimesRow, ← smul_box, ← (partitionElement_pair_of_indep (nondegenerate_prod_components he).2.2).1]; rfl
-  refine ⟨symmetric_vectorTimesRow h.polar2 h'.polar2, symmetric_vectorTimesRow h.goodPrimeCount h'.goodPrimeCount, fun e he => ?_, fun e e' he => ?_, fun e he => ?_⟩
+  refine ⟨symmetric_vectorTimesRow h.equivariantM h'.equivariantM, symmetric_vectorTimesRow h.goodPrimeCount h'.goodPrimeCount, fun e he => ?_, fun e e' he => ?_, fun e he => ?_⟩
   · obtain ⟨u, u', i⟩ := nondegenerate_prod_components he
     rw [← top e he, DigitPartitions.vectorTimesRow, DigitPartitions.vectorTimesRow, DigitPartitions.vectorTimesRow, ← h.sum _ u, ← h'.sum _ u']
-    exact (indep_product_formulas i (h.goodPrimeCount.outputNode _ u) (h.polar2.outputNode _ u) (h.sum _ u ▸ (polar_partitionElement u.1).smul θ) (h.goodPrimeCount.eqv.perm_apply_eq_of_fixes_torsion u)
-      (h.polar2.eqv.perm_apply_eq_of_fixes_torsion u) (h'.goodPrimeCount.eqv.perm_apply_eq_of_fixes_torsion u') (h'.polar2.eqv.perm_apply_eq_of_fixes_torsion u')).2.2
+    exact (indep_product_formulas i (h.goodPrimeCount.outputNode _ u) (h.equivariantM.outputNode _ u) (h.sum _ u ▸ (polar_partitionElement u.1).smul θ) (h.goodPrimeCount.eqv.perm_apply_eq_of_fixes_torsion u)
+      (h.equivariantM.eqv.perm_apply_eq_of_fixes_torsion u) (h'.goodPrimeCount.eqv.perm_apply_eq_of_fixes_torsion u') (h'.equivariantM.eqv.perm_apply_eq_of_fixes_torsion u')).2.2
   · beta_reduce
     rw [← top e' (nondegenerate_prod_components he).2.1]
-    exact le_vectorTimesRow h.polar2 (symmetric_smul partition_equivariant_polar θ) h'.polar2.eqv (symmetric_smul partition_equivariant_polar θ).eqv h.le h'.le e e' he
+    exact le_vectorTimesRow h.equivariantM (symmetric_smul partition_equivariant_polar θ) h'.equivariantM.eqv (symmetric_smul partition_equivariant_polar θ).eqv h.le h'.le e e' he
   · rw [DigitPartitions.vectorTimesRow, DigitPartitions.vectorTimesRow, ← h.neg _ (nondegenerate_prod_components he).1, ← h'.neg _ (nondegenerate_prod_components he).2.1]; rfl
 end Prod
 
@@ -162,7 +162,7 @@ theorem weighted_digit_sum_const (θ : ℝ≥0) (hL : Uniform2 L) : weighted_dig
   simp
 
 theorem weighted_digit_sum_add_split (hγ : ∀ i, isAdmissibleWeight p (γ i)) (hγ' : ∀ i, isAdmissibleWeight p (γ' i)) (hδ : ∀ i, isAdmissibleWeight p (δ i))
-    (hDeltaPos : ∀ i, isAdmissibleWeight p (δ' i)) (h : Uniform2 (pair2 L L')) :
+    (hDiffPos : ∀ i, isAdmissibleWeight p (δ' i)) (h : Uniform2 (pair2 L L')) :
     weighted_digit_sum_mem D n (γ + δ) L ⊞₂ weighted_digit_sum_mem D n (γ' + δ') L' =
       (weighted_digit_sum_mem D n γ L ⊞₂ weighted_digit_sum_mem D n γ' L') ⊞₂ (weighted_digit_sum_mem D n δ L ⊞₂ weighted_digit_sum_mem D n δ' L') ∧
     pairing2 (weighted_digit_sum_mem D n γ L ⊞₂ weighted_digit_sum_mem D n γ' L') (weighted_digit_sum_mem D n δ L ⊞₂ weighted_digit_sum_mem D n δ' L') =
@@ -171,8 +171,8 @@ theorem weighted_digit_sum_add_split (hγ : ∀ i, isAdmissibleWeight p (γ i)) 
   have e := (weighted_digit_sum_linear_and_gram (D := D) hγ hδ 1 u).1
   have := indep_product_formulas i ((weighted_digit_sum_symmetric hγ).outputNode L u) ((weighted_digit_sum_symmetric hδ).outputNode L u)
     (e ▸ (weighted_digit_sum_symmetric (γ := γ + δ) fun i => (hγ i).add (hδ i)).outputNode L u) ((weighted_digit_sum_symmetric (D := D) hγ).eqv.perm_apply_eq_of_fixes_torsion u)
-    ((weighted_digit_sum_symmetric (D := D) hδ).eqv.perm_apply_eq_of_fixes_torsion u) ((weighted_digit_sum_symmetric (D := D) hγ').eqv.perm_apply_eq_of_fixes_torsion u') ((weighted_digit_sum_symmetric (D := D) hDeltaPos).eqv.perm_apply_eq_of_fixes_torsion u')
-  exact ⟨by rw [this.2.2, e, (weighted_digit_sum_linear_and_gram hγ' hDeltaPos 1 u').1], this.2.1⟩
+    ((weighted_digit_sum_symmetric (D := D) hδ).eqv.perm_apply_eq_of_fixes_torsion u) ((weighted_digit_sum_symmetric (D := D) hγ').eqv.perm_apply_eq_of_fixes_torsion u') ((weighted_digit_sum_symmetric (D := D) hDiffPos).eqv.perm_apply_eq_of_fixes_torsion u')
+  exact ⟨by rw [this.2.2, e, (weighted_digit_sum_linear_and_gram hγ' hDiffPos 1 u').1], this.2.1⟩
 
 def digitVectorSum (D : WeightedSupportSystem W) (γ : ℕ → ℝ → ℝ≥0) (e : SampleDomain → Fin n → ZMod p) : W.M.F := weighted_digit_sum_mem D n γ ((digitsEquiv p n).symm ∘ e)
 

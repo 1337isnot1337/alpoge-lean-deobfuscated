@@ -15,7 +15,7 @@ namespace ArithBounds.InfiniteDepthScaling
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
 
 private theorem mul_exp_le_rpow_neg_half {J t k x : ℝ} (hIndexJ : 1 ≤ J) (ht : 3 ≤ t) (hk : k ≤ t)
-    (hExp : Real.exp (-t) ≤ J⁻¹) (hx : x ≤ -t ^ 2) : k * Real.exp x ≤ J ^ (-1 / 2 : ℝ) := by
+    (hExpNegLeInv : Real.exp (-t) ≤ J⁻¹) (hx : x ≤ -t ^ 2) : k * Real.exp x ≤ J ^ (-1 / 2 : ℝ) := by
   have e0 := (Real.exp_pos (-t)).le
   have h1 : Real.exp x ≤ Real.exp (-t) * Real.exp (-t) * Real.exp (-t) := by
     rw [← Real.exp_add, ← Real.exp_add]
@@ -32,7 +32,7 @@ private theorem mul_exp_le_rpow_neg_half {J t k x : ℝ} (hIndexJ : 1 ≤ J) (ht
   calc k * Real.exp x ≤ t * (Real.exp (-t) * Real.exp (-t) * Real.exp (-t)) :=
         mul_le_mul hk h1 (Real.exp_pos x).le (by linarith)
     _ = (t * Real.exp (-t)) * (Real.exp (-t) * Real.exp (-t)) := by ring
-    _ ≤ 1 * (J⁻¹ * J⁻¹) := mul_le_mul h2 (mul_le_mul hExp hExp e0 hJInvNonneg) (by positivity) zero_le_one
+    _ ≤ 1 * (J⁻¹ * J⁻¹) := mul_le_mul h2 (mul_le_mul hExpNegLeInv hExpNegLeInv e0 hJInvNonneg) (by positivity) zero_le_one
     _ ≤ J⁻¹ := by nlinarith
     _ ≤ _ := h3
 
@@ -50,24 +50,24 @@ private theorem height_neg_nat_le_rpow {J : ℝ} (hIndexJ : 9 ≤ J) (s : ℕ) (
   rw [e, h32]
   nlinarith
 
-private theorem sq_mul_log_le_scale {J t : ℝ} {k X : ℕ} (ht : 186 ≤ t) (hkBound5 : 1 ≤ k) (hk : (k : ℝ) ≤ t)
-    (hX : (X : ℝ) ≤ J ^ (1 / 10 : ℝ)) (hThirtyLe : t ^ 30 ≤ J ^ (1 / 10 : ℝ))
-    (hExp : Real.exp (-t) ≤ J⁻¹) (hIndexJ : 1 ≤ J) : 186 * (X : ℝ) ^ 2 * Real.log (2 * k * X) ≤ J := by
+private theorem sq_mul_log_le_scale {J t : ℝ} {k X : ℕ} (ht : 186 ≤ t) (hOneLeK4 : 1 ≤ k) (hk : (k : ℝ) ≤ t)
+    (hX : (X : ℝ) ≤ J ^ (1 / 10 : ℝ)) (hPowLeRoot : t ^ 30 ≤ J ^ (1 / 10 : ℝ))
+    (hExpNegLeInv : Real.exp (-t) ≤ J⁻¹) (hIndexJ : 1 ≤ J) : 186 * (X : ℝ) ^ 2 * Real.log (2 * k * X) ≤ J := by
   have hJPos : 0 < J := by linarith
   set w := J ^ (1 / 10 : ℝ) with hw
   have hJEqWPow : J = w ^ 10 := by
     rw [hw, ← Real.rpow_natCast, ← Real.rpow_mul hJPos.le]
     norm_num
-  have htLower : 1 ≤ t := by linarith
-  have hTSqLeW : t ^ 2 ≤ w := (pow_le_pow_right₀ htLower (by norm_num)).trans hThirtyLe
-  have hw1 : 1 ≤ w := (one_le_pow₀ htLower).trans hTSqLeW
+  have hOneLeT4 : 1 ≤ t := by linarith
+  have hTSqLeW : t ^ 2 ≤ w := (pow_le_pow_right₀ hOneLeT4 (by norm_num)).trans hPowLeRoot
+  have hw1 : 1 ≤ w := (one_le_pow₀ hOneLeT4).trans hTSqLeW
   have hLogJLeT : Real.log J ≤ t := by
     rw [Real.log_le_iff_le_exp hJPos]
-    rw [Real.exp_neg] at hExp
-    exact (inv_le_inv₀ (Real.exp_pos t) hJPos).1 hExp
+    rw [Real.exp_neg] at hExpNegLeInv
+    exact (inv_le_inv₀ (Real.exp_pos t) hJPos).1 hExpNegLeInv
   rcases Nat.eq_zero_or_pos X with rfl | hPos3
   · simpa using hJPos.le
-  have hOneLeK : (1 : ℝ) ≤ k := by exact_mod_cast hkBound5
+  have hOneLeK : (1 : ℝ) ≤ k := by exact_mod_cast hOneLeK4
   have hX1 : (1 : ℝ) ≤ X := by exact_mod_cast hPos3
   have hTwoKXLeWPow : 2 * (k : ℝ) * X ≤ w ^ 10 := by
     have a2 : 2 * (k : ℝ) * X ≤ t * t * w := mul_le_mul (by nlinarith) hX (by positivity)
@@ -89,10 +89,10 @@ private theorem sq_mul_log_le_scale {J t : ℝ} {k X : ℕ} (ht : 186 ≤ t) (hk
 namespace ScaleParameters
 variable {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} {K : ScaleParameters d n}
 
-private theorem error_add_sqrt_dim_div_k_le (h : K.NumericalBounds3) (hLamBound : (K.Q : ℝ) ^ 61 ≤ K.lambdaScale)
+private theorem error_add_sqrt_dim_div_k_le (h : K.NumericalBounds3) (hLamLowerBound : (K.Q : ℝ) ^ 61 ≤ K.lambdaScale)
     (hk : (K.k : ℝ) = (K.Q : ℝ) ^ 122) :
     K.levelLambdaDivPow 60 + 1 + K.level.lam * √(n / K.k) ≤ 2 * K.levelLambdaDivPow 60 := by
-  have hRatioGeOne : 1 ≤ K.levelLambdaDivPow 61 := (one_le_div (h.q_pow_pos 61)).2 hLamBound
+  have hRatioGeOne : 1 ≤ K.levelLambdaDivPow 61 := (one_le_div (h.q_pow_pos 61)).2 hLamLowerBound
   have m := h.hundred_mul_scaled_lambda_le (i := 60) (j := 61) (by norm_num)
   have hQ := h.q_pow_pos 120
   have hInvQPowPos : (0 : ℝ) < 1 / (10 * (K.Q : ℝ) ^ 60) :=
@@ -123,46 +123,46 @@ theorem params_height_approx_spec (h : CanonicalScaleConditions S b C J t Q) :
   obtain ⟨-, -, -, -, -, -, -, -, -, -, hPackProp, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hScaleRep,
     -⟩ := TowerApproximation2.general_approximation_statements
   have hN := h.numerical_bounds
-  obtain ⟨hParamBound, hScaleLower, -, htJ, hExp⟩ := h.bounds2
+  obtain ⟨hParamBound, hScaleLower, -, htJ, hExpNegLeInv⟩ := h.bounds2
   set K := canonicalParameters S b J t Q
-  have hOneLeQ : (1 : ℝ) ≤ Q := by exact_mod_cast (le_trans (by norm_num) h.qLarge : 1 ≤ Q)
+  have hOneLeQ : (1 : ℝ) ≤ Q := by exact_mod_cast (le_trans (by norm_num) h.Q_lower_bound : 1 ≤ Q)
   have hQPowLeT : ∀ i, i ≤ 200 → (Q : ℝ) ^ i ≤ t := fun i hi =>
-    (pow_le_pow_right₀ hOneLeQ hi).trans h.lowerBound2
-  have htLower : (1 : ℝ) ≤ t := by linarith
+    (pow_le_pow_right₀ hOneLeQ hi).trans h.t_lower_bound
+  have hOneLeT4 : (1 : ℝ) ≤ t := by linarith
   have hKkEqQPow : (K.k : ℝ) = (Q : ℝ) ^ 122 := by simp [K, canonicalParameters]
   have hKkLeT : (K.k : ℝ) ≤ t := hKkEqQPow ▸ hQPowLeT 122 (by norm_num)
   have hTwoLeKk : 2 ≤ K.k := hN.nodes.1
   have hKkPos : 0 < K.k := by omega
   have hJ1 : (1 : ℝ) ≤ J := hN.eventually_one_le_J
   have hNineLeJ : (9 : ℝ) ≤ J := by
-    have := hN.ten_le_J
+    have := hN.powerBound3
     have := pow_le_pow_right₀ hOneLeQ (by norm_num : 1 ≤ 60)
-    have : (100 : ℝ) ≤ Q := by exact_mod_cast h.qLarge
+    have : (100 : ℝ) ≤ Q := by exact_mod_cast h.Q_lower_bound
     simp only [K, canonicalParameters] at *
     linarith
   have hQPowLeParam : (K.Q : ℝ) ^ 61 ≤ K.lambdaScale :=
-    (hQPowLeT 61 (by norm_num)).trans ((le_self_pow₀ htLower (by norm_num)).trans hScaleLower)
+    (hQPowLeT 61 (by norm_num)).trans ((le_self_pow₀ hOneLeT4 (by norm_num)).trans hScaleLower)
   intro σ _ _ Z z α γ a y hRep
   have hfin : A.isFiniteBasic y := hRep.rep.1.1
   obtain ⟨F⟩ := hStepLe Z z α γ y K.ρ₀ K.k K.k (fun v : Fin K.k => ((v : ℕ) : ℤ) + 1) 0 hRep.hCoordFamily
     hRep.ne (fun v w e => Fin.ext (by simpa using e))
     (fun v => by have := v.isLt; rw [abs_of_nonneg (by positivity)]; omega)
-    hKkPos hfin hRep.rank_bound_fin.1
+    hKkPos hfin hRep.hCardBound4.1
   have hValid : ∀ s : ℕ, F.IsAdmissiblePair (-(s : ℤ), 1) := fun s =>
     ⟨isCoprime_one_right, one_ne_zero, fun v => by dsimp only; omega⟩
   refine ⟨fun s => F.fiber2 (-(s : ℤ), 1), fun s hs => ?_, fun s u G L a₀ hs hu hL => ?_⟩
   · have hZGap : z γ + t ^ 2 ≤ z α := hRep.importedHeightGapProof
     have hπ : (K.k : ℝ) * Real.exp (z γ - z α) ≤ K.π :=
-      mul_exp_le_rpow_neg_half hJ1 (by linarith) hKkLeT hExp (by linarith)
+      mul_exp_le_rpow_neg_half hJ1 (by linarith) hKkLeT hExpNegLeInv (by linarith)
     have hsum : ∑ x, (a x : ℝ) ≤ t ^ 3 :=
-      hRep.sum_le.trans ((hQPowLeT 28 (by norm_num)).trans (le_self_pow₀ htLower (by norm_num)))
+      hRep.sum_le.trans ((hQPowLeT 28 (by norm_num)).trans (le_self_pow₀ hOneLeT4 (by norm_num)))
     have hρ : (K.ρ₀ : ℝ) ≤ t ^ (b + 16) := Nat.floor_le (by positivity)
-    have hKkLeTNine : (K.k : ℝ) ≤ t ^ 9 := hKkLeT.trans (le_self_pow₀ htLower (by norm_num))
-    have hKkLeTTen : (K.k : ℝ) ≤ t ^ 10 := hKkLeT.trans (le_self_pow₀ htLower (by norm_num))
+    have hKkLeTNine : (K.k : ℝ) ≤ t ^ 9 := hKkLeT.trans (le_self_pow₀ hOneLeT4 (by norm_num))
+    have hKkLeTTen : (K.k : ℝ) ≤ t ^ 10 := hKkLeT.trans (le_self_pow₀ hOneLeT4 (by norm_num))
     obtain ⟨-, hD, -, hrep⟩ := CoordinateTranslation.fiber_transfer F S b C J t a _ _ _ (-(s : ℤ), 1) h.num h.hundred_le_lam
-        h.hNPos5
-      hRep.ne hRep.hCoordFamily.1 hfin hRep.rep.2 hsum hRep.compat7
-      ⟨hKkPos, hKkLeTNine⟩ hKkLeTTen hρ hRep.rank_bound_fin.2 (hValid s) (height_neg_nat_le_rpow hNineLeJ s hs)
+        h.n_pos2
+      hRep.ne hRep.hCoordFamily.1 hfin hRep.rep.2 hsum hRep.interlacingTails
+      ⟨hKkPos, hKkLeTNine⟩ hKkLeTTen hρ hRep.hCardBound4.2 (hValid s) (height_neg_nat_le_rpow hNineLeJ s hs)
     have fib := hSupportProp F S (-(s : ℤ), 1) hfin (hValid s)
     have hScaledRep := hScaleRep S _ _ _ _ _ _ (K.k : ℝ≥0) hrep
     rw [smul_inv_smul₀ (by exact_mod_cast hKkPos.ne' : (K.k : ℝ≥0) ≠ 0)] at hScaledRep
@@ -200,8 +200,8 @@ theorem params_height_approx_spec (h : CanonicalScaleConditions S b C J t Q) :
         smul_eq_mul]
     have hX : ((K.k * K.ρ₀ : ℕ) : ℝ) ≤ J ^ (1 / 10 : ℝ) :=
       (Nat.cast_le.2 hN.nodes.2.1).trans (Nat.floor_le (Real.rpow_nonneg (by linarith) _))
-    have hThirtyLe : t ^ 30 ≤ J ^ (1 / 10 : ℝ) := (pow_le_pow_right₀ htLower (by omega)).trans htJ
-    have htail := sq_mul_log_le_scale (by linarith) hKkPos hKkLeT hX hThirtyLe hExp hJ1
+    have hPowLeRoot : t ^ 30 ≤ J ^ (1 / 10 : ℝ) := (pow_le_pow_right₀ hOneLeT4 (by omega)).trans htJ
+    have htail := sq_mul_log_le_scale (by linarith) hKkPos hKkLeT hX hPowLeRoot hExpNegLeInv hJ1
     have hKJEq : K.J = J := rfl
     unfold LocalDegreeBounds.supportDefectBound
     simp only [hz, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, hTotalRadiusEq,

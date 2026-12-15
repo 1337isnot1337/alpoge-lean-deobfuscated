@@ -22,13 +22,13 @@ structure PureLift (T : Closed2) (𝔏 : Type) [CompleteValuedLattice 𝔏] wher
   mass_eq_one : mass2 𝔏 = 1
   transferMap : 𝔏 →o T.toSubmoduleModel.Sub Unit
   pure : ∀ S, T.isIntegralSaturated (transferMap S)
-  growthRateEq : ∀ S, T.growthRate (transferMap S) = val S
+  valFrobenius : ∀ S, T.growthRate (transferMap S) = val S
 
 namespace PureLift
 variable {T : Closed2}
 
 theorem origin_mem_L : T.o ∈ T.L Unit := pow_unit T.o ▸ T.base_mem_closed Unit
-theorem origin_mem_C : T.o ∈ T.C Unit := T.baseLe Unit origin_mem_L
+theorem origin_mem_C : T.o ∈ T.C Unit := T.closure3 Unit origin_mem_L
 theorem origin_point : (ImportedChain.o : T.toMeasuredLattice.X).pt.1 = T.o := pow_unit T.o
 theorem shift_coe (r : ℝ) (A : T.L Unit) : (ShiftValuedLattice.shift r A).1 = T.scale2 (-r) A.1 := by
   rw [T.tensorPowEqShift, neg_neg]; rfl
@@ -55,17 +55,17 @@ theorem lift_le_origin (S : 𝔏) : P.transferMap S ≤ T.o := pow_unit T.o ▸ 
 theorem lift_top2 : P.transferMap ⊤ = T.o := by
   rw [← pow_unit T.o]
   refine (P.pure ⊤).eq_of_le_of_growth_rate_ge saturated_origin_pow_growth_rate.1 (P.pure ⊤).2.1 ?_
-  rw [saturated_origin_pow_growth_rate.2, P.growthRateEq, ← mass2, P.mass_eq_one]
+  rw [saturated_origin_pow_growth_rate.2, P.valFrobenius, ← mass2, P.mass_eq_one]
   simp
 theorem lift_bot : P.transferMap ⊥ = ⊥ :=
-  (saturated_bot_growth_rate.1.eq_of_le_of_growth_rate_ge (P.pure ⊥) bot_le (by rw [saturated_bot_growth_rate.2, P.growthRateEq, CompleteValuedLattice.val_bot])).symm
+  (saturated_bot_growth_rate.1.eq_of_le_of_growth_rate_ge (P.pure ⊥) bot_le (by rw [saturated_bot_growth_rate.2, P.valFrobenius, CompleteValuedLattice.val_bot])).symm
 
 def IsEnvelope (s : ℝ → 𝔏) (n : T.Sub Unit) : Prop := IsLUB (range fun β : ℝ => T.scale2 (-β) (P.transferMap (s β))) n
 
 theorem exists_envelope (hs : IsBoundedStep s) : ∃ n ∈ T.L Unit, P.IsEnvelope s n ∧ T.toMeasuredLattice.volume3 n = ∫ β, level2 s β := by
   have e : (fun β => T.growthRate (P.transferMap (s β)) - if β < 0 then (Fintype.card Unit : ℝ) else 0) = level2 s := by
     funext β
-    simp [level2, P.growthRateEq, P.mass_eq_one]
+    simp [level2, P.valFrobenius, P.mass_eq_one]
   have anti : Antitone fun β => P.transferMap (s β) := P.transferMap.monotone.comp_antitone hs.anti
   obtain ⟨n, hn, sup, volume3⟩ := exists_lub_volume_eq_integral (fun β => P.pure (s β)) anti (e ▸ hs.integrable_profile)
   obtain ⟨a, ha⟩ := hs.low
@@ -78,7 +78,7 @@ theorem IsEnvelope.le_of_upper_bound (h : P.IsEnvelope s n) {U : T.Sub Unit} (hU
 theorem IsEnvelope.mem_L (h : P.IsEnvelope s n) (hs : IsBoundedStep s) : n ∈ T.L Unit :=
   let ⟨_, hm, h', _⟩ := P.exists_envelope hs
   h'.unique h ▸ hm
-theorem IsEnvelope.mem_C (h : P.IsEnvelope s n) (hs : IsBoundedStep s) : n ∈ T.C Unit := T.baseLe Unit (h.mem_L hs)
+theorem IsEnvelope.mem_C (h : P.IsEnvelope s n) (hs : IsBoundedStep s) : n ∈ T.C Unit := T.closure3 Unit (h.mem_L hs)
 theorem IsEnvelope.volume3 (h : P.IsEnvelope s n) (hs : IsBoundedStep s) : T.toMeasuredLattice.volume3 n = ∫ β, level2 s β :=
   let ⟨_, _, h', hWitness⟩ := P.exists_envelope hs
   h'.unique h ▸ hWitness
@@ -93,7 +93,7 @@ private theorem IsEnvelope.le_shift_of_shifted_envelope {c : ℝ} (h : P.IsEnvel
 
 theorem IsEnvelope.scale2 (h : P.IsEnvelope s n) (hs : IsBoundedStep s) (c : ℝ) : P.IsEnvelope (fun β => s (β - c)) (T.scale2 (-c) n) := by
   obtain ⟨m, hm, h', -⟩ := P.exists_envelope (hs.sub2 c)
-  have hUnitBound := T.baseLe Unit hm
+  have hUnitBound := T.closure3 Unit hm
   have back : n ≤ T.scale2 (- -c) m := IsEnvelope.le_shift_of_shifted_envelope (s := fun β => s (β - c)) (by simpa using h) h' hUnitBound
   have := (shift_le_shift_iff (-c) (h.mem_C hs) (T.tensorPow_mem _ _ hUnitBound)).2 back
   rw [neg_neg, shift_neg_shift hUnitBound] at this

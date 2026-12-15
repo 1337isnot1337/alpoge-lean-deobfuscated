@@ -32,7 +32,7 @@ theorem AlmostSuperadditive.slope_eval_lower_bound (L : AlmostSuperadditive T s 
   | sup x y ihx ihy =>
     obtain ⟨hx, hy⟩ := hx
     have hw' : atomCount x + atomCount y ≤ w := hw
-    have := L.topBound v (x ⊓ y) ⟨hx.prelimValid_of_everyAtom_and, hy.prelimValid_of_everyAtom_and⟩ hw'
+    have := L.topCondition v (x ⊓ y) ⟨hx.prelimValid_of_everyAtom_and, hy.prelimValid_of_everyAtom_and⟩ hw'
     have := L.monotone2 v x y
     have := L.nonneg4 x y
     have := ihx hx (by omega)
@@ -43,7 +43,7 @@ theorem AlmostSuperadditive.slope_eval_lower_bound (L : AlmostSuperadditive T s 
   | inf x y ihx ihy =>
     obtain ⟨hx, hy⟩ := hx
     have hw' : atomCount x + atomCount y ≤ w := hw
-    have := L.topBound v (x ⊔ y) ⟨hx.prelimValid_of_everyAtom_and, hy.prelimValid_of_everyAtom_and⟩ hw'
+    have := L.topCondition v (x ⊔ y) ⟨hx.prelimValid_of_everyAtom_and, hy.prelimValid_of_everyAtom_and⟩ hw'
     have := L.monotone2 v x y
     have := L.nonneg4 x y
     have := ihx hx (by omega)
@@ -58,8 +58,8 @@ theorem AlmostSuperadditive.pair_error_le_three_mul_width (L : AlmostSuperadditi
     (hx' : x'.everyAtom (fun a => StageAtom.IsBounded2 T m a ∧ StageAtom.matchesSlot T v a))
     (hw : atomCount x + atomCount x' ≤ w) :
     L.io2 (x.eval L.value) (x'.eval L.value) ≤ 3 * w * ε := by
-  have hsup := L.topBound v (x ⊔ x') ⟨hx.prelimValid_of_everyAtom_and, hx'.prelimValid_of_everyAtom_and⟩ hw
-  have hinf := L.topBound v (x ⊓ x') ⟨hx.prelimValid_of_everyAtom_and, hx'.prelimValid_of_everyAtom_and⟩ hw
+  have hsup := L.topCondition v (x ⊔ x') ⟨hx.prelimValid_of_everyAtom_and, hx'.prelimValid_of_everyAtom_and⟩ hw
+  have hinf := L.topCondition v (x ⊓ x') ⟨hx.prelimValid_of_everyAtom_and, hx'.prelimValid_of_everyAtom_and⟩ hw
   have := L.monotone2 v x x'
   have := L.slope_eval_lower_bound v x hx (by omega)
   have := L.slope_eval_lower_bound v x' hx' (by omega)

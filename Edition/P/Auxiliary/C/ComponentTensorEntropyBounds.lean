@@ -136,7 +136,7 @@ theorem val_empty_le_sum_nodeEntropy (F : Flat) (y : V → EuclideanPlane) :
 
 omit [Fintype B] in
 theorem singleton_halfPerimeter_le_sub_weight (i : D.C) :
-    halfSupportIntegral2 (indexPosition D '' {q | IsComplementarySelection {i} q ∧ auxNode D q = D.indexNode i}) ≤ halfSupportIntegral2 (D.nodePoints (D.indexNode i)) - D.clusterWeight i := by
+    halfSupportIntegral2 (indexPosition D '' {q | IsComplementarySelection {i} q ∧ auxNode D q = D.nodeOf i}) ≤ halfSupportIntegral2 (D.nodePoints (D.nodeOf i)) - D.clusterWeight i := by
   refine le_trans (halfPerimeter_mono ?_ ((Set.toFinite _).union (Set.toFinite _)).isBounded) (hD.rem i)
   rintro _ ⟨a | j | j, hq, rfl⟩
   · exact .inl ⟨a, ⟨hq.2, fun h => hq.1 (selected_singleton_iff.2 h)⟩, rfl⟩
@@ -147,8 +147,8 @@ theorem val_singleton_le_sub_componentEntropy (F : Flat) (y : V → EuclideanPla
     F.val (mkLabeled (int_matrix_ext_of_mod_mul_vec t V {i}) (D.extendedPositions y)) ≤ ∑ b, t.nodeEntropy b - t.componentEntropy i := by
   refine (val_component_tensor_le t F y {i}).trans ?_
   have h : ∑ b, halfSupportIntegral2 (indexPosition D '' {q | IsComplementarySelection {i} q ∧ auxNode D q = b}) ≤ ∑ b, halfSupportIntegral2 (D.nodePoints b) - D.clusterWeight i := by
-    rw [← add_sum_erase _ _ (mem_univ (D.indexNode i)), ← add_sum_erase _ _ (mem_univ (D.indexNode i))]
-    have := sum_le_sum (s := univ.erase (D.indexNode i)) fun b _ =>
+    rw [← add_sum_erase _ _ (mem_univ (D.nodeOf i)), ← add_sum_erase _ _ (mem_univ (D.nodeOf i))]
+    have := sum_le_sum (s := univ.erase (D.nodeOf i)) fun b _ =>
       halfPerimeter_node_subset_le (r := fun q => IsComplementarySelection {i} q ∧ auxNode D q = b) hD fun _ h => h.2
     linarith [singleton_halfPerimeter_le_sub_weight hD i]
   have := mul_le_mul_of_nonneg_right h (Real.log_natCast_nonneg (Fintype.card t.ExtendedLabel))

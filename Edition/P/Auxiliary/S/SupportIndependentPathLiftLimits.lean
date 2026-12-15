@@ -60,19 +60,19 @@ theorem eventually_standard_up (hs : s.IsStandard IsAdapted2) (on : s.On2 I) : �
 
 variable {f f' : Functional N}
 
-theorem eventually_up_add_disjoint_eq (hf : BoxEstimates PartitionPath.ImportedChain f) (hs : s.IsStandard IsAdapted2) (on : s.On2 I) {x' : PartitionPath N} (hGenerated : x'.Adapted2 I')
+theorem eventually_up_add_disjoint_eq (hf : BoxEstimates PartitionPath.ImportedChain f) (hs : s.IsStandard IsAdapted2) (on : s.On2 I) {x' : PartitionPath N} (hOnOther : x'.Adapted2 I')
     (hd : Disjoint I I') :
     ∀ᶠ ϱ : ℝ in atTop, f (up ϱ (I ∪ I') (s.mapPaths fun x => x.add x')) = f (up ϱ I s) := by
-  filter_upwards [eventually_standard_up hs on, hGenerated.eventually_admissible_lift, eventually_ge_atTop 0] with ϱ valid chain hRhoBound
-  rw [← hf.context _ I I' _ valid (fun i => (on i).lift hRhoBound) chain (hGenerated.lift hRhoBound) hd]
-  simp only [Scheme2.mapPaths, fun i => lift_add_of_disjoint (on i) hGenerated hd hRhoBound]
+  filter_upwards [eventually_standard_up hs on, hOnOther.eventually_admissible_lift, eventually_ge_atTop 0] with ϱ valid chain hGammaLe10
+  rw [← hf.context _ I I' _ valid (fun i => (on i).lift hGammaLe10) chain (hOnOther.lift hGammaLe10) hd]
+  simp only [Scheme2.mapPaths, fun i => lift_add_of_disjoint (on i) hOnOther hd hGammaLe10]
 
-theorem eventually_up_eq_of_on (hf : BoxEstimates PartitionPath.ImportedChain f) (hs : s.IsStandard IsAdapted2) (on : s.On2 I) (hGenerated : s.On2 I') :
+theorem eventually_up_eq_of_on (hf : BoxEstimates PartitionPath.ImportedChain f) (hs : s.IsStandard IsAdapted2) (on : s.On2 I) (hOnOther : s.On2 I') :
     ∀ᶠ ϱ : ℝ in atTop, f (up ϱ I s) = f (up ϱ I' s) := by
   have hEventuallyUnionEq : ∀ {A B : Finset N}, s.On2 A → ∀ᶠ ϱ : ℝ in atTop, f (up ϱ (A ∪ B) s) = f (up ϱ A s) := fun {A B} h => by
     simpa only [add_zero2, Finset.union_sdiff_self_eq_union] using!
       eventually_up_add_disjoint_eq hf hs h (supported_zero (I := B \ A)) Finset.disjoint_sdiff
-  filter_upwards [hEventuallyUnionEq (B := I') on, hEventuallyUnionEq (B := I) hGenerated] with ϱ e e'
+  filter_upwards [hEventuallyUnionEq (B := I') on, hEventuallyUnionEq (B := I) hOnOther] with ϱ e e'
   rw [← e, ← e', Finset.union_comm]
 
 structure IsLiftLimit (l : Filter ℝ) (f f' : Functional N) : Prop where
@@ -95,13 +95,13 @@ namespace IsLiftLimit
 variable [l.NeBot] (lim : IsLiftLimit l f f') (hl : l ≤ atTop)
 include lim hl
 
-theorem eq (hs : s.IsStandard IsAdapted2) (hs' : s'.IsStandard IsAdapted2) (on : s.On2 I) (hGenerated : s'.On2 I')
+theorem eq (hs : s.IsStandard IsAdapted2) (hs' : s'.IsStandard IsAdapted2) (on : s.On2 I) (hOnOther : s'.On2 I')
     (h : ∀ᶠ ϱ : ℝ in atTop, f (up ϱ I s) = f (up ϱ I' s')) : f' s = f' s' :=
-  tendsto_nhds_unique ((lim.tendsto hs on).congr' (hl h)) (lim.tendsto hs' hGenerated)
+  tendsto_nhds_unique ((lim.tendsto hs on).congr' (hl h)) (lim.tendsto hs' hOnOther)
 
-theorem le (hs : s.IsStandard IsAdapted2) (hs' : s'.IsStandard IsAdapted2) (on : s.On2 I) (hGenerated : s'.On2 I')
+theorem le (hs : s.IsStandard IsAdapted2) (hs' : s'.IsStandard IsAdapted2) (on : s.On2 I) (hOnOther : s'.On2 I')
     (h : ∀ᶠ ϱ : ℝ in atTop, f (up ϱ I s) ≤ f (up ϱ I' s')) : f' s ≤ f' s' :=
-  le_of_tendsto_of_tendsto (lim.tendsto hs on) (lim.tendsto hs' hGenerated) (hl h)
+  le_of_tendsto_of_tendsto (lim.tendsto hs on) (lim.tendsto hs' hOnOther) (hl h)
 
 theorem move (hf : BoxEstimates PartitionPath.ImportedChain f) (s : Scheme2 N ρ κ) (g : Equiv.Perm (Config N)) (hs : s.IsStandard IsAdapted2)
     (hg : IsLocalRenaming g) : f' (s.mapPaths (PartitionPath.move g)) = f' s := by
@@ -116,10 +116,10 @@ theorem move (hf : BoxEstimates PartitionPath.ImportedChain f) (s : Scheme2 N ρ
 
 theorem additionLawsExistIff (hf : BoxEstimates PartitionPath.ImportedChain f) : BoxEstimates IsAdapted2 f' where
   add s s' hs hs' := by
-    obtain ⟨I, on, hGenerated⟩ := exists_common_scheme_support hs hs'
-    refine tendsto_nhds_unique ((lim.tendsto (hs.sum2 hs') (on_glue on hGenerated 0)).congr' (hl ?_))
-      ((lim.tendsto hs on).add (lim.tendsto hs' hGenerated))
-    filter_upwards [eventually_standard_up hs on, eventually_standard_up hs' hGenerated] with ϱ valid valid'
+    obtain ⟨I, on, hOnOther⟩ := exists_common_scheme_support hs hs'
+    refine tendsto_nhds_unique ((lim.tendsto (hs.sum2 hs') (on_glue on hOnOther 0)).congr' (hl ?_))
+      ((lim.tendsto hs on).add (lim.tendsto hs' hOnOther))
+    filter_upwards [eventually_standard_up hs on, eventually_standard_up hs' hOnOther] with ϱ valid valid'
     rw [Scheme2.sum2, up_glue]
     exact hf.add _ _ valid valid'
   diag x β hx := by
@@ -128,22 +128,22 @@ theorem additionLawsExistIff (hf : BoxEstimates PartitionPath.ImportedChain f) :
     exact tendsto_nhds_unique ((lim.tendsto hs on).congr'
       (hl ((eventually_standard_up hs on).mono fun ϱ valid => hf.diag _ β valid.1))) tendsto_const_nhds
   mono s s' p p' q hs hs' e e' hWitness hq := by
-    obtain ⟨I, on, hGenerated⟩ := exists_common_scheme_support hs hs'
-    refine lim.le hl hs' hs hGenerated on ?_
-    filter_upwards [eventually_standard_up hs on, eventually_standard_up hs' hGenerated] with ϱ valid valid'
+    obtain ⟨I, on, hOnOther⟩ := exists_common_scheme_support hs hs'
+    refine lim.le hl hs' hs hOnOther on ?_
+    filter_upwards [eventually_standard_up hs on, eventually_standard_up hs' hOnOther] with ϱ valid valid'
     exact hf.mono _ _ p p' q valid valid' e e' hWitness fun i i' hi => ⟨congrArg (lift ϱ I) (hq i i' hi).1, (hq i i' hi).2⟩
   degree_blockSum_ge s u s' hs hs' hb := by
-    obtain ⟨I, on, hGenerated⟩ := exists_common_scheme_support hs hs'
-    refine lim.le hl (hs.sum2 hs') hb (on_glue on hGenerated 0) (on_glue on hGenerated u) ?_
-    filter_upwards [eventually_standard_up hs on, eventually_standard_up hs' hGenerated, eventually_standard_up hb (on_glue on hGenerated u)]
+    obtain ⟨I, on, hOnOther⟩ := exists_common_scheme_support hs hs'
+    refine lim.le hl (hs.sum2 hs') hb (on_glue on hOnOther 0) (on_glue on hOnOther u) ?_
+    filter_upwards [eventually_standard_up hs on, eventually_standard_up hs' hOnOther, eventually_standard_up hb (on_glue on hOnOther u)]
       with ϱ valid valid' block
     rw [up_glue] at block
     rw [Scheme2.sum2, up_glue, up_glue]
     exact hf.degree_blockSum_ge _ u _ valid valid' block
   move s g hs hg := lim.move hl hf s g hs hg
-  context s I I' x' hs on _ hGenerated hd :=
-    lim.eq hl ⟨fun i => ⟨_, (on i).add hGenerated hd⟩, hs.2⟩ hs (fun i => (on i).add hGenerated hd) on
-      (eventually_up_add_disjoint_eq hf hs on hGenerated hd)
+  context s I I' x' hs on _ hOnOther hd :=
+    lim.eq hl ⟨fun i => ⟨_, (on i).add hOnOther hd⟩, hs.2⟩ hs (fun i => (on i).add hOnOther hd) on
+      (eventually_up_add_disjoint_eq hf hs on hOnOther hd)
   raise s c hs := by
     obtain ⟨I, on⟩ := exists_on hs
     exact tendsto_nhds_unique ((lim.tendsto (s := s.withShifts fun i => s.β i + c) hs on).congr'
@@ -156,12 +156,12 @@ theorem scaleColumn [DecidableEq κ] {i : κ} {q : ℤ} {c : ℝ}
   lim.eq hl hs' hs on on ((eventually_standard_up hs on).mono fun _ valid => hf _ valid ⟨valid.1, hs'.2⟩)
 
 theorem transfer_prime_family_laws {Δ Δ' : ℕ → Functional N} (h : PrimeDefects PartitionPath.ImportedChain f Δ)
-    (hPrimeLimit : ∀ ℓ : ℕ, ℓ.Prime → IsLiftLimit l (Δ ℓ) (Δ' ℓ)) : PrimeDefects IsAdapted2 f' Δ' where
-  additionLawsExistIff ℓ hℓ := (hPrimeLimit ℓ hℓ).additionLawsExistIff hl (h.additionLawsExistIff ℓ hℓ)
-  prime ℓ hℓ _ _ _ _ _ _ _ i := (hPrimeLimit ℓ hℓ).scaleColumn hl fun s => h.prime ℓ hℓ s i
+    (hPrimeComparison3 : ∀ ℓ : ℕ, ℓ.Prime → IsLiftLimit l (Δ ℓ) (Δ' ℓ)) : PrimeDefects IsAdapted2 f' Δ' where
+  additionLawsExistIff ℓ hℓ := (hPrimeComparison3 ℓ hℓ).additionLawsExistIff hl (h.additionLawsExistIff ℓ hℓ)
+  prime ℓ hℓ _ _ _ _ _ _ _ i := (hPrimeComparison3 ℓ hℓ).scaleColumn hl fun s => h.prime ℓ hℓ s i
   le ℓ hℓ _ _ _ _ _ _ hs :=
     let ⟨_, on⟩ := exists_on hs
-    le_of_tendsto_of_tendsto ((hPrimeLimit ℓ hℓ).tendsto hs on) (lim.tendsto hs on)
+    le_of_tendsto_of_tendsto ((hPrimeComparison3 ℓ hℓ).tendsto hs on) (lim.tendsto hs on)
       (hl ((eventually_standard_up hs on).mono fun _ valid => h.le ℓ hℓ _ valid))
   star s hs P hP ε hε := by
     obtain ⟨I, on⟩ := exists_on hs
@@ -169,7 +169,7 @@ theorem transfer_prime_family_laws {Δ Δ' : ℕ → Functional N} (h : PrimeDef
       (fun ϱ β => f (up ϱ I (s.withShifts β))) (fun β => f' (s.withShifts β))
       (fun ϱ => ∑ ℓ ∈ P, Real.log ℓ * (f (up ϱ I s) - Δ ℓ (up ϱ I s)))
       (∑ ℓ ∈ P, Real.log ℓ * (f' s - Δ' ℓ s)) (fun β => lim.tendsto (s := s.withShifts β) hs on)
-      (tendsto_finsetSum _ fun ℓ hℓ => ((lim.tendsto hs on).sub ((hPrimeLimit ℓ (hP ℓ hℓ)).tendsto hs on)).const_mul _)
+      (tendsto_finsetSum _ fun ℓ hℓ => ((lim.tendsto hs on).sub ((hPrimeComparison3 ℓ (hP ℓ hℓ)).tendsto hs on)).const_mul _)
       (hl ((eventually_standard_up hs on).mono fun _ valid => h.star _ valid P hP))
     exact ⟨sh, w, share, hShare, hShareAux.trans (le_add_of_nonneg_right hε.le)⟩
 end IsLiftLimit

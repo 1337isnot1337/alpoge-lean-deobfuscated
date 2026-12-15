@@ -109,17 +109,17 @@ private def centeredIntersectionMeasure (F : T.toMeasuredLattice.X) (n : T.Sub U
 
 private theorem dist_sq_sub_div_eq_integral (F H : T.toMeasuredLattice.X) {ξ : ℝ≥0} (hξ : 0 < ξ) :
     (dist ImportedChain.o F ^ 2 - dist H F ^ 2) / (2 * ξ) = ∫ a, centeredIntersectionMeasure F H.pt.1 ξ a := by
-  have hXi : (0 : ℝ) < ξ := hξ
+  have hXiNonzero : (0 : ℝ) < ξ := hξ
   have comp := Measure.integral_comp_mul_left (fun β => val (H.pt ⊓ ShiftValuedLattice.shift β F.pt) -
     val ((ImportedChain.o : T.toMeasuredLattice.X).pt ⊓ ShiftValuedLattice.shift β F.pt) -
       if 0 < β then val H.pt - val (ImportedChain.o : T.toMeasuredLattice.X).pt else 0) (-ξ)
-  rw [← ImportedChain.dist_sq_sub_eq_integral, inv_neg, abs_neg, abs_of_pos (inv_pos.2 hXi), smul_eq_mul] at comp
+  rw [← ImportedChain.dist_sq_sub_eq_integral, inv_neg, abs_neg, abs_of_pos (inv_pos.2 hXiNonzero), smul_eq_mul] at comp
   rw [dist_comm _ F, dist_comm _ F, ← div_div, div_eq_inv_mul, ← comp]
   refine integral_congr_ae (.of_forall fun a => ?_)
   have sign : 0 < -(ξ : ℝ) * a ↔ a < 0 := by
     rw [neg_mul, neg_pos]
-    exact ⟨fun h => neg_of_mul_neg_right h hXi.le, mul_neg_of_pos_of_neg hXi⟩
-  have base : val (ImportedChain.o : T.toMeasuredLattice.X).pt = 0 := ShiftValuedLattice.val_initial_tensor_le
+    exact ⟨fun h => neg_of_mul_neg_right h hXiNonzero.le, mul_neg_of_pos_of_neg hXiNonzero⟩
+  have base : val (ImportedChain.o : T.toMeasuredLattice.X).pt = 0 := ShiftValuedLattice.heightOrigin
   have shift : T.scale2 (ξ * a) F.pt.1 = (ShiftValuedLattice.shift (-ξ * a) F.pt).1 := by rw [shift_coe, neg_mul, neg_neg]
   simp only [centeredIntersectionMeasure, sign, base, sub_zero, shift, ← origin_point]
   rfl
@@ -128,7 +128,7 @@ private theorem measurable_volumeIntegrand (F : T.toMeasuredLattice.X) (hn : n �
     Measurable (centeredIntersectionMeasure F n ξ) := by
   have anti : ∀ m ∈ T.L Unit, Antitone fun a : ℝ => T.toMeasuredLattice.volume3 (m ⊓ T.scale2 (ξ * a) F.pt.1) := fun m hm a b h =>
     volume_mono2 ((T.L Unit).inf_mem hm (shift_mem_lattice _ F.pt.2)) ((T.L Unit).inf_mem hm (shift_mem_lattice _ F.pt.2))
-      (inf_le_inf_left m (shift_antitone (mul_le_mul_of_nonneg_left h ξ.coe_nonneg) (T.baseLe _ F.pt.2)))
+      (inf_le_inf_left m (shift_antitone (mul_le_mul_of_nonneg_left h ξ.coe_nonneg) (T.closure3 _ F.pt.2)))
   exact ((anti n hn).measurable.sub (anti _ origin_mem_L).measurable).sub
     (Measurable.ite measurableSet_Iio measurable_const measurable_const)
 
@@ -150,7 +150,7 @@ variable {y : Filtration2 𝔏} {F : T.toMeasuredLattice.X} {ξ : ℝ≥0} {φ :
 private theorem volumeIntegrand_eq_heightIntegrand (hy : (range y.step).Finite) (h : P.IsEnvelope (ξ • y).step F.pt.1) (hξ : 0 < ξ)
     (hn : n ∈ T.L Unit) (hφ : 0 ≤ φ) (hb : T.Bounded2 n φ) {a : ℝ} (e₁ : y.step (a - φ / ξ) = y.step a)
     (e₂ : y.step (a + φ / ξ) = y.step a) : centeredIntersectionMeasure F n ξ a = P.heightIntegrand y n a := by
-  have hXi : (ξ : ℝ) ≠ 0 := NNReal.coe_ne_zero.2 hξ.ne'
+  have hXiNonzero : (ξ : ℝ) ≠ 0 := NNReal.coe_ne_zero.2 hξ.ne'
   have hs := boundedStep_of_finite_range (finite_range_smul hy ξ)
   have step : ∀ c, (ξ • y).step (c - -(ξ * a)) = y.step (a + c / ξ) := fun c => by
     rw [smul_step_of_ne_zero hξ.ne']

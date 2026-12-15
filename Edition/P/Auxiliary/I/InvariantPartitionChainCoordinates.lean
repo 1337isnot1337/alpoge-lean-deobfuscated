@@ -75,13 +75,13 @@ theorem exists_uniform_fiber_refinement {L L' : X → Z} (hL : InvariantFibers G
     (h : ∀ ω ω', L ω = L ω' → L' ω = L' ω') :
     ∃ (n : ℕ) (f : X → Fin n), #(univ.image L) = n * #(univ.image L') ∧
       ∀ ω ω', L ω = L ω' ↔ L' ω = L' ω' ∧ f ω = f ω' := by
-  obtain ⟨pt2⟩ := ‹Nonempty X›
-  have hn (ω : X) : #(stableLead L L' (L' ω)) = #(stableLead L L' (L' pt2)) := by
-    obtain ⟨g, rfl⟩ := MulAction.exists_smul_eq G pt2 ω
-    exact card_fiber_image_smul hL hL' g pt2
+  obtain ⟨wordValues⟩ := ‹Nonempty X›
+  have hn (ω : X) : #(stableLead L L' (L' ω)) = #(stableLead L L' (L' wordValues)) := by
+    obtain ⟨g, rfl⟩ := MulAction.exists_smul_eq G wordValues ω
+    exact card_fiber_image_smul hL hL' g wordValues
   have hmem {ω ω' : X} (e : L' ω = L' ω') : L ω ∈ stableLead L L' (L' ω') := mem_image_of_mem _ (by simpa using e)
   choose φ hφ hlt using fun z => exists_injOn_lt_card (stableLead L L' z)
-  refine ⟨#(stableLead L L' (L' pt2)), fun ω => ⟨φ (L' ω) (L ω), hn ω ▸ hlt _ _ (hmem rfl)⟩, ?_, fun ω ω' => ?_⟩
+  refine ⟨#(stableLead L L' (L' wordValues)), fun ω => ⟨φ (L' ω) (L ω), hn ω ▸ hlt _ _ (hmem rfl)⟩, ?_, fun ω ω' => ?_⟩
   · rw [card_image_eq_sum_fiber_images h, mul_comm, ← smul_eq_mul, ← sum_const]
     refine sum_congr rfl fun z hz => ?_
     obtain ⟨ω, -, rfl⟩ := mem_image.1 hz
@@ -110,8 +110,8 @@ theorem exists_partition_chain_coordinates {q : ℕ} (L : Fin (q + 1) → X → 
   have hcard (m) : #(univ.image (L m)) = ∏ i with m ≤ i.castSucc, n i := by
     induction m using Fin.reverseInduction with
     | last =>
-      obtain ⟨pt2⟩ := ‹Nonempty X›
-      rw [filter_false_of_mem fun i _ => hlast i, prod_empty, funext fun ω => hq ω pt2, image_const univ_nonempty,
+      obtain ⟨wordValues⟩ := ‹Nonempty X›
+      rw [filter_false_of_mem fun i _ => hlast i, prod_empty, funext fun ω => hq ω wordValues, image_const univ_nonempty,
         card_singleton]
     | cast i ih =>
       have : univ.filter (fun i' : Fin q => i.castSucc ≤ i'.castSucc) =

@@ -23,7 +23,7 @@ structure SignedDigitExpansion (X : Type) (J z : ℕ) where
 
 abbrev ExpansionTermIndex (J z : ℕ) := Fin J ⊕ Option (Fin 3 × Fin (z + 1))
 
-variable {X Index4 : Type} {J z : ℕ}
+variable {X StepIndex : Type} {J z : ℕ}
 def SignedDigitExpansion.decodeEntry (B : SignedDigitExpansion X J z) (lo hi : ℕ) (c : Fin 3) (k : Fin (z + 1)) (x : X) : SignType × ℤ :=
   ![(B.dg false k x, (lo : ℤ) - k.1), (B.dg true k x, -((hi : ℤ) + k.1)), (-B.dg false k x, (lo : ℤ) - k.1)] c
 def SignedDigitExpansion.term (B : SignedDigitExpansion X J z) (lo hi i : ℕ) (I : X → Prop) (x : X) : ExpansionTermIndex J z → LaurentPoly :=
@@ -46,29 +46,29 @@ theorem exists_signed_digit_expansion {I : X → Prop} {_ : DecidablePred I} {Go
     (h : HasDyadicApproximation (fun x => if I x then 1 else 0) Good J lo hi acc z) (hz : lo ≤ acc + z) :
     ∃ B : SignedDigitExpansion X J z, (∀ j, Good (B.t j)) ∧ B.Spec lo hi acc I := by
   obtain ⟨t, h, E, Z, ht, hx⟩ := h
-  choose standardPencil hE using fun x => exists_signed_binary_expansion (abs_numerator_le_pow (hx x).2.1 hz)
-  choose hZDepends hDataZ using fun x => exists_signed_binary_expansion (hx x).2.2
-  have hScaledSumEq : ∀ x, ∑ k, ((standardPencil x k : ℤ) : ℚ) * 2 ^ ((k.1 : ℤ) - lo) = E x / 2 ^ lo := fun x => by
+  choose eDigits hE using fun x => exists_signed_binary_expansion (abs_numerator_le_pow (hx x).2.1 hz)
+  choose zDigits hDataZ using fun x => exists_signed_binary_expansion (hx x).2.2
+  have hScaledSumEq : ∀ x, ∑ k, ((eDigits x k : ℤ) : ℚ) * 2 ^ ((k.1 : ℤ) - lo) = E x / 2 ^ lo := fun x => by
     rw [hE x, Int.cast_sum, sum_div]
     refine sum_congr rfl fun k _ => ?_
     rw [zpow_sub₀ two_ne_zero, zpow_natCast, zpow_natCast, Int.cast_mul, Int.cast_pow, Int.cast_ofNat, mul_div_assoc]
-  have hZ' : ∀ x, ∑ k, ((hZDepends x k : ℤ) : ℚ) * 2 ^ (hi + k.1) = 2 ^ hi * Z x := fun x => by
+  have hZ' : ∀ x, ∑ k, ((zDigits x k : ℤ) : ℚ) * 2 ^ (hi + k.1) = 2 ^ hi * Z x := fun x => by
     rw [hDataZ x, Int.cast_sum, mul_sum]
     refine sum_congr rfl fun k _ => ?_
     rw [pow_add, Int.cast_mul, Int.cast_pow, Int.cast_ofNat, mul_left_comm]
-  refine ⟨⟨t, h, fun c k x => cond c (hZDepends x k) (standardPencil x k)⟩, fun j => (ht j).1, fun j => (ht j).2, fun x => ?_⟩
+  refine ⟨⟨t, h, fun c k x => cond c (zDigits x k) (eDigits x k)⟩, fun j => (ht j).1, fun j => (ht j).2, fun x => ?_⟩
   simp only [Bool.cond_true, Bool.cond_false, hScaledSumEq, hZ']
   refine ⟨?_, (hx x).2.1⟩
   rw [← (hx x).1, indicator_eq_one_eq_self]
   split_ifs with hI <;> simp [hI]
 
-def auxNode [Fintype Index4] (st : Index4 → ExpansionTermIndex J z) (c : Fin 3) : ℕ := #{b | ∃ k, st b = .inr (some (c, k))}
-def admissibleTermAssignment [Fintype Index4] (κ : ℕ) (s : TriState) (st : Index4 → ExpansionTermIndex J z) : Prop :=
+def auxNode [Fintype StepIndex] (st : StepIndex → ExpansionTermIndex J z) (c : Fin 3) : ℕ := #{b | ∃ k, st b = .inr (some (c, k))}
+def admissibleTermAssignment [Fintype StepIndex] (κ : ℕ) (s : TriState) (st : StepIndex → ExpansionTermIndex J z) : Prop :=
   s.elim ((∀ b, st b ≠ .inr none) ∧ auxNode st 2 = 0 ∧ auxNode st 0 ≤ κ ∧ auxNode st 1 ≤ κ) fun c =>
     cond c ((∀ b, st b ≠ .inr none) ∧ auxNode st 2 = 0 ∧ auxNode st 0 ≤ κ ∧ κ < auxNode st 1)
       ((∀ b j, st b ≠ .inl j) ∧ auxNode st 1 = 0 ∧ κ < auxNode st 0)
-def SignedDigitExpansion.evaluate [Fintype Index4] (B : SignedDigitExpansion X J z) (lo hi i κ : ℕ) (I : X → Prop) (x : Index4 → X) (s : TriState) : LaurentPoly :=
-  ∑ st : Index4 → ExpansionTermIndex J z, indicator2 (admissibleTermAssignment κ s st) * ∏ b, B.term lo hi i I (x b) (st b)
+def SignedDigitExpansion.evaluate [Fintype StepIndex] (B : SignedDigitExpansion X J z) (lo hi i κ : ℕ) (I : X → Prop) (x : StepIndex → X) (s : TriState) : LaurentPoly :=
+  ∑ st : StepIndex → ExpansionTermIndex J z, indicator2 (admissibleTermAssignment κ s st) * ∏ b, B.term lo hi i I (x b) (st b)
 
 private def isDigitClass (c : Fin 3) (s : ExpansionTermIndex J z) : Prop := ∃ k, s = .inr (some (c, k))
 private def isLowCorrectionTerm (s : ExpansionTermIndex J z) : Prop := (∀ j, s ≠ .inl j) ∧ ¬ isDigitClass 1 s
@@ -133,19 +133,19 @@ private lemma term_support_single_stage (x : X) (s : ExpansionTermIndex J z) : V
   · exact (IsSign.indicator2 _).f670928
   · exact supportedIn_mono _ le_rfl i.lt_succ_self
 
-variable [Fintype Index4] {κ : ℕ}
+variable [Fintype StepIndex] {κ : ℕ}
 
-private lemma ev_grouped_expansion (x : Index4 → X) (s : TriState) : ev (B.evaluate lo hi i κ I x s) =
-    ∑ st : Index4 → ExpansionTermIndex J z, indicator2 (admissibleTermAssignment κ s st) * ∏ b, ev (B.term lo hi i I (x b) (st b)) :=
+private lemma ev_grouped_expansion (x : StepIndex → X) (s : TriState) : ev (B.evaluate lo hi i κ I x s) =
+    ∑ st : StepIndex → ExpansionTermIndex J z, indicator2 (admissibleTermAssignment κ s st) * ∏ b, ev (B.term lo hi i I (x b) (st b)) :=
   (weightedEval_sum _ _).trans (sum_congr rfl fun st _ => by rw [← ev, ev_mul, ev_boolIndicator, ev_prod])
 
-private lemma digit_count_eq_filter_card (st : Index4 → ExpansionTermIndex J z) (c : Fin 3) : auxNode st c = #{b | isDigitClass c (st b)} := by
+private lemma digit_count_eq_filter_card (st : StepIndex → ExpansionTermIndex J z) (c : Fin 3) : auxNode st c = #{b | isDigitClass c (st b)} := by
   unfold auxNode isDigitClass
   congr
 
-private lemma sum_by_low_digit_pattern (w : ℕ → Prop) (L : ExpansionTermIndex J z → Prop) (g : Index4 → ExpansionTermIndex J z → ℚ) :
-    ∑ st : Index4 → ExpansionTermIndex J z, indicator2 ((∀ b, L (st b)) ∧ w (auxNode st 0)) * ∏ b, g b (st b) =
-      ∑ S : Index4 → Bool, indicator2 (w #{b | S b = true}) *
+private lemma sum_by_low_digit_pattern (w : ℕ → Prop) (L : ExpansionTermIndex J z → Prop) (g : StepIndex → ExpansionTermIndex J z → ℚ) :
+    ∑ st : StepIndex → ExpansionTermIndex J z, indicator2 ((∀ b, L (st b)) ∧ w (auxNode st 0)) * ∏ b, g b (st b) =
+      ∑ S : StepIndex → Bool, indicator2 (w #{b | S b = true}) *
         ∏ b, ∑ s, indicator2 (S b = decide (isDigitClass 0 s)) * (indicator2 (L s) * g b s) := by
   simp only [← sum_prod_pi, prod_mul_distrib, prod_boolIndicator, ← funext_iff, mul_sum]
   rw [sum_comm]
@@ -153,20 +153,20 @@ private lemma sum_by_low_digit_pattern (w : ℕ → Prop) (L : ExpansionTermInde
   simp only [mul_left_comm (indicator2 (w _) : ℚ), sum_indicator_eq_mul_right, decide_eq_true_eq]
   rw [← indicator_mul, mul_assoc, digit_count_eq_filter_card]
 
-private lemma digit_count_eq_zero_iff {st : Index4 → ExpansionTermIndex J z} {c : Fin 3} : auxNode st c = 0 ↔ ∀ b, ¬ isDigitClass c (st b) := by
+private lemma digit_count_eq_zero_iff {st : StepIndex → ExpansionTermIndex J z} {c : Fin 3} : auxNode st c = 0 ↔ ∀ b, ¬ isDigitClass c (st b) := by
   simp [auxNode, isDigitClass]
 
-private lemma ev_excess_low_digits (x : Index4 → X) : ev (B.evaluate lo hi i κ I x (some false)) =
-    ∑ S : Index4 → Bool, indicator2 (κ < #{b | S b = true}) *
+private lemma ev_excess_low_digits (x : StepIndex → X) : ev (B.evaluate lo hi i κ I x (some false)) =
+    ∑ S : StepIndex → Bool, indicator2 (κ < #{b | S b = true}) *
       ∏ b, cond (S b) (B.lowDigitSum lo (x b)) (indicator2 (I (x b)) - B.lowDigitSum lo (x b)) := by
   simp only [← sum_low_correction_terms (hi := hi) (i := i)]
   rw [ev_grouped_expansion, ← sum_by_low_digit_pattern (κ < ·) isLowCorrectionTerm fun b => fun s => ev (B.term lo hi i I (x b) s)]
   refine sum_congr rfl fun st _ => congrArg (· * _) (bool_indicator_congr ?_)
   simp only [admissibleTermAssignment, Option.elim, Bool.cond_false, digit_count_eq_zero_iff, isLowCorrectionTerm, forall_and, and_assoc]
 
-private lemma ev_bounded_low_digits (h : B.Spec lo hi acc I) (x : Index4 → X) :
+private lemma ev_bounded_low_digits (h : B.Spec lo hi acc I) (x : StepIndex → X) :
     ev (B.evaluate lo hi i κ I x none) + ev (B.evaluate lo hi i κ I x (some true)) =
-    ∑ S : Index4 → Bool, indicator2 (#{b | S b = true} ≤ κ) *
+    ∑ S : StepIndex → Bool, indicator2 (#{b | S b = true} ≤ κ) *
       ∏ b, cond (S b) (B.lowDigitSum lo (x b)) (indicator2 (I (x b)) - B.lowDigitSum lo (x b)) := by
   simp only [← sum_direct_expansion_terms (i := i) h]
   rw [ev_grouped_expansion, ev_grouped_expansion, ← sum_by_low_digit_pattern (· ≤ κ) isDirectExpansionTerm fun b => fun s => ev (B.term lo hi i I (x b) s),
@@ -177,7 +177,7 @@ private lemma ev_bounded_low_digits (h : B.Spec lo hi acc I) (x : Index4 → X) 
   simp only [admissibleTermAssignment, Option.elim, Bool.cond_true, digit_count_eq_zero_iff, isDirectExpansionTerm, forall_and, and_assoc, ← not_le]
   by_cases h1 : auxNode st 1 ≤ κ <;> simp [h1, -not_le]
 
-private lemma sum_ev_eq_conjunction (h : B.Spec lo hi acc I) (x : Index4 → X) :
+private lemma sum_ev_eq_conjunction (h : B.Spec lo hi acc I) (x : StepIndex → X) :
     ∑ s, ev (B.evaluate lo hi i κ I x s) = indicator2 (∀ b, I (x b)) := by
   rw [sum_triState, ← add_assoc, ev_bounded_low_digits h, ev_excess_low_digits, ← sum_add_distrib]
   have hIndicatorsSumOne : ∀ n : ℕ, (indicator2 (n ≤ κ) + indicator2 (κ < n) : ℚ) = 1 := fun n => by
@@ -186,9 +186,9 @@ private lemma sum_ev_eq_conjunction (h : B.Spec lo hi acc I) (x : Index4 → X) 
   rw [sum_prod_pi fun b v => cond v (B.lowDigitSum lo (x b)) (indicator2 (I (x b)) - B.lowDigitSum lo (x b)), ← prod_boolIndicator]
   simp
 
-private lemma abs_ev_excess_low_digits_le (h : B.Spec lo hi acc I) (x : Index4 → X) :
-    |ev (B.evaluate lo hi i κ I x (some false))| ≤ 2 ^ (2 * card Index4) / 2 ^ (acc * κ) := by
-  let g : Index4 → TriState → ℚ := fun b s => s.elim (indicator2 (I (x b)) - B.lowDigitSum lo (x b)) fun c => cond c 0 (B.lowDigitSum lo (x b))
+private lemma abs_ev_excess_low_digits_le (h : B.Spec lo hi acc I) (x : StepIndex → X) :
+    |ev (B.evaluate lo hi i κ I x (some false))| ≤ 2 ^ (2 * card StepIndex) / 2 ^ (acc * κ) := by
+  let g : StepIndex → TriState → ℚ := fun b s => s.elim (indicator2 (I (x b)) - B.lowDigitSum lo (x b)) fun c => cond c 0 (B.lowDigitSum lo (x b))
   have hg : ∀ b, ∑ t, g b t = indicator2 (I (x b)) := fun b => by simp [g]
   have hS := sum_triState_expand (fun S => indicator2 (κ < #{b | S b = true})) g
   simp only [decide_eq_true_eq, hg] at hS
@@ -197,9 +197,9 @@ private lemma abs_ev_excess_low_digits_le (h : B.Spec lo hi acc I) (x : Index4 �
   rw [hg]
   by_cases hI : I (x b) <;> simp [hI]
 
-private lemma ev_divisible_of_high_digit_count (h : B.Spec lo hi acc I) (x : Index4 → X) (s : TriState) {n : ℕ}
-    (hn : ∀ st : Index4 → ExpansionTermIndex J z, admissibleTermAssignment κ s st → n ≤ auxNode st 1) :
-    IsDyadicMultiple (hi * n - lo * card Index4) (ev (B.evaluate lo hi i κ I x s)) := by
+private lemma ev_divisible_of_high_digit_count (h : B.Spec lo hi acc I) (x : StepIndex → X) (s : TriState) {n : ℕ}
+    (hn : ∀ st : StepIndex → ExpansionTermIndex J z, admissibleTermAssignment κ s st → n ≤ auxNode st 1) :
+    IsDyadicMultiple (hi * n - lo * card StepIndex) (ev (B.evaluate lo hi i κ I x s)) := by
   rw [ev_grouped_expansion]
   refine isDyadicMultiple_sum fun st _ => ?_
   by_cases hst : admissibleTermAssignment κ s st
@@ -219,9 +219,9 @@ private lemma ev_divisible_of_high_digit_count (h : B.Spec lo hi acc I) (x : Ind
   exact digit_count_eq_filter_card st 1 ▸ hn st hst
 end values
 
-theorem conjunction_expansion_of_spec [Fintype Index4] {B : SignedDigitExpansion X J z} {lo hi acc D i κ : ℕ} {I : X → Prop} (h : B.Spec lo hi acc I)
-    {p : GadgetParams} (h1 : p.e + 2 * card Index4 ≤ acc * κ) (h2 : lo * card Index4 ≤ p.b) (h3 : p.ζ + lo * card Index4 ≤ hi * κ)
-    (x : Index4 → X) (h4 : ∀ s, norm2 D (B.evaluate lo hi i κ I x s) ≤ 2 ^ p.m) :
+theorem conjunction_expansion_of_spec [Fintype StepIndex] {B : SignedDigitExpansion X J z} {lo hi acc D i κ : ℕ} {I : X → Prop} (h : B.Spec lo hi acc I)
+    {p : GadgetParams} (h1 : p.e + 2 * card StepIndex ≤ acc * κ) (h2 : lo * card StepIndex ≤ p.b) (h3 : p.ζ + lo * card StepIndex ≤ hi * κ)
+    (x : StepIndex → X) (h4 : ∀ s, norm2 D (B.evaluate lo hi i κ I x s) ≤ 2 ^ p.m) :
     IsSplitGadget D i p (∀ b, I (x b)) (B.evaluate lo hi i κ I x) where
   f670928 _ := VarsInRange.sum2 fun _ _ => (IsSign.indicator2 _).f670928.mul (VarsInRange.abelianProd fun _ _ => term_support_single_stage _ _)
   sum := sum_ev_eq_conjunction h x
@@ -229,10 +229,10 @@ theorem conjunction_expansion_of_spec [Fintype Index4] {B : SignedDigitExpansion
     rw [div_le_div_iff₀ (by positivity) (by positivity), ← pow_add, one_mul, add_comm]
     exact pow_le_pow_right₀ one_le_two h1)
   pole := by
-    have : (lo : ℤ) * card Index4 ≤ p.b := by exact_mod_cast h2
+    have : (lo : ℤ) * card StepIndex ≤ p.b := by exact_mod_cast h2
     exact isDyadicMultiple_of_le (ev_divisible_of_high_digit_count h x _ fun _ _ => Nat.zero_le _) (by push_cast; linarith)
   div := by
-    have : (p.ζ : ℤ) + lo * card Index4 ≤ hi * κ := by exact_mod_cast h3
+    have : (p.ζ : ℤ) + lo * card StepIndex ≤ hi * κ := by exact_mod_cast h3
     exact isDyadicMultiple_of_le (ev_divisible_of_high_digit_count h x _ fun _ hst => hst.2.2.2.le) (by linarith)
   norm := h4
 

@@ -96,9 +96,9 @@ theorem Flat.subst (F : Flat) (hF : F.asympMonotoneAll) (pos : Λ → EuclideanP
     have hcard : (Fintype.card (Fin l → Q) : ℝ) = Real.exp (Real.log (Fintype.card Q) * l) := by
       rw [mul_comm, Real.exp_nat_mul, Real.exp_log (by positivity)]
       simp
-    have hApproxDist := subst_aux F pos e hb hX hY hb' hη.le hIndexJ hrel hl
-    rw [show pos ∘ e = referencePoint from funext he] at hApproxDist
-    have hFunctionSpaceBound := hq₀ (Fin l → Q) ?_ F hF _ (hApproxDist.mono ?_ ?_ le_rfl)
+    have hApprox23 := subst_aux F pos e hb hX hY hb' hη.le hIndexJ hrel hl
+    rw [show pos ∘ e = referencePoint from funext he] at hApprox23
+    have hFunctionSpaceBound := hq₀ (Fin l → Q) ?_ F hF _ (hApprox23.mono ?_ ?_ le_rfl)
     · rw [hcard, Real.log_exp] at hFunctionSpaceBound
       refine le_of_mul_le_mul_right ?_ (by positivity : (0 : ℝ) < l)
       linarith
@@ -166,22 +166,22 @@ theorem TensorValuation.Approximable.push {P Λ' : Type} [Fintype Λ'] [Decidabl
   Frequently.mono h fun _ hl θ => TensorValuation.ControlledApprox.reindex_pullback f (hl θ) (fun v w i => w i v) fun _ => rfl
 
 theorem TensorValuation.Approximable.scale2 {P : Type} {F : TensorValuation P} {x : (∀ v, X v) → ℚ} (hx : Integral x) {y : Λ → P} {s H c : ℝ}
-    (h : F.Approximable x y s H c) {ϱ : ℕ} (hRhoBound : 0 < ϱ) {ε : ℝ} (hε : 0 < ε) :
+    (h : F.Approximable x y s H c) {ϱ : ℕ} (hRhoPos5 : 0 < ϱ) {ε : ℝ} (hε : 0 < ε) :
     F.Approximable (AuxiliaryTheory.scale2 ϱ x) y (ϱ * s + ε) (ϱ * H + ε) (ϱ * c - ε) := by
   obtain ⟨A, hA, hxA⟩ := TensorPowerBounds.exists_exp_entry_bound x
   set K := ϱ * (|s| + |H| + |c| + A + F.val (mkLabeled x y)) with hK
   obtain ⟨L₀, hLargeL⟩ := eventually_atTop.1 (eventually_le_mul K hε)
   refine frequently_atTop.2 fun L => ?_
-  obtain ⟨m, hm, hApproxDist⟩ := frequently_atTop.1 h (max L L₀ * ϱ)
-  obtain ⟨l, r, hr, hOneLe3⟩ : ∃ l r, r ≤ ϱ ∧ m + r = l * ϱ :=
+  obtain ⟨m, hm, hApprox23⟩ := frequently_atTop.1 h (max L L₀ * ϱ)
+  obtain ⟨l, r, hr, hEq16⟩ : ∃ l r, r ≤ ϱ ∧ m + r = l * ϱ :=
     ⟨m / ϱ + 1, ϱ - m % ϱ, Nat.sub_le .., by
-      have := Nat.mod_lt m hRhoBound
+      have := Nat.mod_lt m hRhoPos5
       have := Nat.div_add_mod' m ϱ
       rw [add_mul]
       omega⟩
-  have hl : max L L₀ ≤ l := Nat.le_of_mul_le_mul_right (hm.trans (Nat.le.intro hOneLe3)) hRhoBound
+  have hl : max L L₀ ≤ l := Nat.le_of_mul_le_mul_right (hm.trans (Nat.le.intro hEq16)) hRhoPos5
   have hEstimateAtL := hLargeL l (le_of_max_le_right hl)
-  have hm' : (m : ℝ) = l * ϱ - r := eq_sub_of_add_eq (by exact_mod_cast hOneLe3)
+  have hm' : (m : ℝ) = l * ϱ - r := eq_sub_of_add_eq (by exact_mod_cast hEq16)
   have hF := F.nonneg2 (mkLabeled x y)
   have hRProductLeK : r * (|s| + |H| + |c| + A + F.val (mkLabeled x y)) ≤ K := by
     rw [hK]
@@ -191,7 +191,7 @@ theorem TensorValuation.Approximable.scale2 {P : Type} {F : TensorValuation P} {
   have hs := abs_nonneg s
   have hH := abs_nonneg H
   have hc := abs_nonneg c
-  refine ⟨l, le_of_max_le_left hl, fun θ => (TensorValuation.ControlledApprox.tensorPow_regroup (hApproxDist θ) hx hxA hOneLe3).mono ?_ ?_ ?_⟩
+  refine ⟨l, le_of_max_le_left hl, fun θ => (TensorValuation.ControlledApprox.tensorPow_regroup (hApprox23 θ) hx hxA hEq16).mono ?_ ?_ ?_⟩
   · rw [← Real.exp_nat_mul, ← Real.exp_add, Real.exp_le_exp, hm']
     linarith [hRMulLeEpsL (c + A) (by linarith [le_abs_self c])]
   · rw [← Real.exp_nat_mul, ← Real.exp_add, Real.exp_le_exp, hm']

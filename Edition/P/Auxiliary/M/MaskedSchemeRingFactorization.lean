@@ -26,7 +26,7 @@ def channelSide : Fin 4 → Bool := ![false, false, true, true]
 lemma channel_of_representative_side : ∀ s, sharedEdgeIndex (vertexMap s) (channelSide s) = s := by decide
 lemma channel_side_eq : ∀ v b, channelSide (sharedEdgeIndex v b) = b := by decide
 
-section TransferSection
+section FiniteIndices3
 variable {J O : Type} [Fintype J] [Fintype O] {N N' : ℕ}
 def matchesPackedMasks (ε : Bool → O ≃ Fin N) (m : Option Bool → J → F) (d : J → F) (L : Fin N' → F) (u : Bool → O → F) : Prop :=
   (∀ k, L k = valueAtRank (m none · = 1) d k) ∧ ∀ b j, u b j = valueAtRank (m (some b) · = 1) d (ε b j)
@@ -58,7 +58,7 @@ lemma sum_packed_products_eq_masked_sum (ε : Bool → O ≃ Fin N) {m : Option 
   simp only [← sum_prod_pi, prod_mul_distrib, prod_boolIndicator, ← sum_packed_matches_eq_agreement ε h0 h1, sum_mul]
   rw [sum_comm (γ := Fin 4 → J → F)]
   exact sum_congr rfl fun L _ => sum_comm
-end TransferSection
+end FiniteIndices3
 
 def stageFactor (x w : ℕ) (b : Bool) : BlockCoordinate x w ≃ Fin (x * w) :=
   ((cond b Fin.revPerm (Equiv.refl _)).prodCongr (Equiv.refl _)).trans finProdFinEquiv
@@ -78,19 +78,19 @@ lemma sum_block_cutoff_indicator {w x P : ℕ} (hw : 0 < w) (h : P ≤ x * w) : 
   exact ⟨⟨_, Nat.div_lt_of_lt_mul (by rw [mul_add, mul_comm]; omega)⟩, hc, fun c h => Fin.ext (h.unique3 hc)⟩
 
 namespace Scheme2
-variable {E squareCoords Y Index4 complementDigitSum : Type} [Fintype E] [Fintype Index4] [Fintype squareCoords] [Fintype complementDigitSum] (S : Scheme2 (complementDigitSum → F) E squareCoords Y)
-  {x w N : ℕ} (i : ℕ) (Q : squareCoords → ℕ → Prop) (q : Index4 × complementDigitSum ⊕ Fin N ↪ Fin w)
+variable {E squareCoords Y StepIndex InputVar : Type} [Fintype E] [Fintype StepIndex] [Fintype squareCoords] [Fintype InputVar] (S : Scheme2 (InputVar → F) E squareCoords Y)
+  {x w N : ℕ} (i : ℕ) (Q : squareCoords → ℕ → Prop) (q : StepIndex × InputVar ⊕ Fin N ↪ Fin w)
 
-def maskedVertexSum (c : ℕ) (v : Fin 4) (cd : Index4 → complementDigitSum → F) (L : Fin N → F) (y : Index4 → Y → F) (u : Bool → BlockCoordinate (x + 1) w → F) :
+def maskedVertexSum (c : ℕ) (v : Fin 4) (cd : StepIndex → InputVar → F) (L : Fin N → F) (y : StepIndex → Y → F) (u : Bool → BlockCoordinate (x + 1) w → F) :
     LaurentPoly := indicator2 (S.flagWeightsSatisfy Q cd ∧ InThresholdInterval w c (wt (S.combinedMask cd (some false)))) *
-  ∑ d : Index4 × E → F, indicator2 (matchesPackedMasks (stageFactor (x + 1) w) (S.combinedMask cd) d L u) * S.vertexProduct i v cd y d
+  ∑ d : StepIndex × E → F, indicator2 (matchesPackedMasks (stageFactor (x + 1) w) (S.combinedMask cd) d L u) * S.vertexProduct i v cd y d
 
-def ring (e : Index4 × Y → BlockCoordinate x w) (c : Fin (x + 1)) (v : Fin 4)
+def ring (e : StepIndex × Y → BlockCoordinate x w) (c : Fin (x + 1)) (v : Fin 4)
     (y : Fin w ⊕ BlockCoordinate x w ⊕ Bool × BlockCoordinate (x + 1) w → F) : LaurentPoly :=
   indicator2 (∀ k, (¬ ∃ a, q a = k) → y (.inl k) = 0) * S.maskedVertexSum i Q c v (fun b k => y (.inl (q (.inl (b, k)))))
     (fun k => y (.inl (q (.inr k)))) (fun b r => y (.inr (.inl (e (b, r))))) fun b j => y (.inr (.inr (b, j)))
 
-variable {S i Q q} {e : Index4 × Y → BlockCoordinate x w}
+variable {S i Q q} {e : StepIndex × Y → BlockCoordinate x w}
 lemma ring_cutoff_unique {c c' v v' y y'} (h : S.ring i Q q e c v y ≠ 0) (h' : S.ring i Q q e c' v' y' ≠ 0)
     (hy : ∀ k, y (.inl k) = y' (.inl k)) : c = c' := by
   have k := (of_indicator_ne_zero (left_ne_zero_of_mul (right_ne_zero_of_mul h))).2
@@ -98,7 +98,7 @@ lemma ring_cutoff_unique {c c' v v' y y'} (h : S.ring i Q q e c v y ≠ 0) (h' :
   simp only [hy] at k
   exact Fin.ext (k.unique3 k')
 
-lemma ring_unused_coordinate_zero (hm : ∀ cd : Index4 → complementDigitSum → F, wt (S.combinedMask cd (some false)) + wt (S.combinedMask cd (some true)) ≤ x * w) {c v y}
+lemma ring_unused_coordinate_zero (hm : ∀ cd : StepIndex → InputVar → F, wt (S.combinedMask cd (some false)) + wt (S.combinedMask cd (some true)) ≤ x * w) {c v y}
     (h : S.ring i Q q e c v y ≠ 0) (b j) (hj : j.1.1 < c.1 ↔ b = true) : y (.inr (.inr (b, j))) = 0 := by
   have k := (of_indicator_ne_zero (left_ne_zero_of_mul (right_ne_zero_of_mul h))).2
   obtain ⟨d, -, hd⟩ := exists_ne_zero_of_sum_ne_zero (right_ne_zero_of_mul (right_ne_zero_of_mul h))
@@ -117,8 +117,8 @@ lemma ring_unused_coordinate_zero (hm : ∀ cd : Index4 → complementDigitSum �
     omega
 
 lemma sum_ring_products_eq_generated (hw : 0 < w)
-    (hm : ∀ cd : Index4 → complementDigitSum → F, wt (S.combinedMask cd (some false)) + wt (S.combinedMask cd (some true)) ≤ x * w)
-    (hN : ∀ cd : Index4 → complementDigitSum → F, S.flagWeightsSatisfy Q cd → wt (S.combinedMask cd none) ≤ N) (X : Fin 4 × BlockCoordinate x w → F) :
+    (hm : ∀ cd : StepIndex → InputVar → F, wt (S.combinedMask cd (some false)) + wt (S.combinedMask cd (some true)) ≤ x * w)
+    (hN : ∀ cd : StepIndex → InputVar → F, S.flagWeightsSatisfy Q cd → wt (S.combinedMask cd none) ≤ N) (X : Fin 4 × BlockCoordinate x w → F) :
     ∑ c, ∑ θ : Fin w → F, ∑ u : Fin 4 → BlockCoordinate (x + 1) w → F, ∏ v, S.ring i Q q e c v
       (Sum.elim θ (Sum.elim (fun j => X (v, j)) fun p => u (sharedEdgeIndex v p.1) p.2)) =
     S.evaluate i Q fun b v r => X (v, e (b, r)) := by
@@ -136,14 +136,14 @@ lemma sum_ring_products_eq_generated (hw : 0 < w)
   rw [sum_block_cutoff_indicator hw (by omega), mul_one, prod_terms_eq_sum_vertex_products, sum_packed_products_eq_masked_sum _ (hN _ hA)]
   rintro (_ | _) <;> rw [add_mul] <;> omega
 
-lemma ring_size_bound [V : Val] (hS : S.LocallyRealizable V i) (hw : 0 < w) {σ Z : ℕ} (h1 : card Index4 + 1 ≤ Z) (h2 : w ≤ Z)
-    (h3 : card (Index4 × E) + (x + 1) * w ≤ Z) (h4 : card (Index4 × E) + N ≤ Z) (hσ : Z ≤ 2 ^ σ) (c v) :
+lemma ring_size_bound [V : Val] (hS : S.LocallyRealizable V i) (hw : 0 < w) {σ Z : ℕ} (h1 : card StepIndex + 1 ≤ Z) (h2 : w ≤ Z)
+    (h3 : card (StepIndex × E) + (x + 1) * w ≤ Z) (h4 : card (StepIndex × E) + N ≤ Z) (hσ : Z ≤ 2 ^ σ) (c v) :
     hasSizeBound (10 ^ 6 * (card squareCoords + 1) * Z * (σ + 2) ^ 3) (S.ring i Q q e c v) := by
   have : Nonempty (Fin w) := ⟨⟨0, hw⟩⟩
   let ι := Fin w ⊕ BlockCoordinate x w ⊕ Bool × BlockCoordinate (x + 1) w
-  let cd : (ι → F) → Index4 → complementDigitSum → F := fun y b k => y (.inl (q (.inl (b, k))))
+  let cd : (ι → F) → StepIndex → InputVar → F := fun y b k => y (.inl (q (.inl (b, k))))
   have lc : ∀ b k, DependsOnOneCoord (cd · b k) := fun _ _ => DependsOnOneCoord.coord3 _
-  have hDependsOne : ∀ b k, DependsOnOneCoord fun y : ι ⊕ Index4 × E → F => cd (fun j => y (.inl j)) b k := fun b k => (lc b k).reindex2 Sum.inl
+  have hDependsOne : ∀ b k, DependsOnOneCoord fun y : ι ⊕ StepIndex × E → F => cd (fun j => y (.inl j)) b k := fun b k => (lc b k).reindex2 Sum.inl
   have p1 := indicator_forall fun k : Fin w => atom_relation (ι := ι) (DependsOnOneCoord.coord3 (.inl k)) (DependsOnOneCoord.coord3 (.inl k)) (DependsOnOneCoord.coord3 (.inl k))
     fun z _ _ => (¬ ∃ a, q a = k) → z = 0
   have p2 := indicator_and (flag_indicator_size_bound hS lc Q) (auxiliary_substitute_graph_table (hS.mask (some false)) lc
@@ -162,7 +162,7 @@ lemma ring_size_bound [V : Val] (hS : S.LocallyRealizable V i) (hw : 0 < w) {σ 
   have a1 : Z * 1 ≤ Z * (σ + 2) ^ 3 := Nat.mul_le_mul_left _ (Nat.pow_pos (by omega))
   have a2 := Nat.mul_le_mul_right ((σ + 2) ^ 3) h3
   have a3 := Nat.mul_le_mul_right ((σ + 2) ^ 3) h4
-  have hCardMulLe : (card squareCoords + 1) * (card Index4 + 1) ≤ (card squareCoords + 1) * (Z * (σ + 2) ^ 3) := Nat.mul_le_mul_left _ (by omega)
+  have hCardMulLe : (card squareCoords + 1) * (card StepIndex + 1) ≤ (card squareCoords + 1) * (Z * (σ + 2) ^ 3) := Nat.mul_le_mul_left _ (by omega)
   simp only [mul_assoc] at a2 a3 hCardMulLe ⊢
   generalize Z * (σ + 2) ^ 3 = U at *
   rw [add_mul (card squareCoords) 1 U] at *

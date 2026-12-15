@@ -114,7 +114,7 @@ theorem exists_bounded_coeffs_det_ne_zero (d n M : ℕ) : ∃ B : ℕ, ∀ (p : 
       (∀ ω : Fin d → ℤ, (∀ i, 0 ≤ ω i ∧ ω i ≤ B) → Q ∈ translatedWeightAbove _ K (integerWittPoint p K ω) 1 θ) → Q = 0 := by
   obtain ⟨D, hD⟩ := WittAuxiliary.exists_uniform_vanishing_polynomial (n * d) M
   refine ⟨D, fun p _ hpCondition K _ _ _ N θ Q hθ hN hQ hω => ?_⟩
-  by_contra hQNonneg
+  by_contra hNeZero15
   have hq : (0 : ℝ) ≤ (p : ℝ) ^ n / p := by positivity
   have hFloorNLeMulFloorSucc : ⌊N * ((p : ℝ) ^ n / p)⌋₊ ≤ M * (⌊θ * ((p : ℝ) ^ n / p)⌋₊ + 1) := by
     refine Nat.floor_le_of_le ?_
@@ -125,7 +125,7 @@ theorem exists_bounded_coeffs_det_ne_zero (d n M : ℕ) : ∃ B : ℕ, ∀ (p : 
         push_cast
         exact mul_le_mul_of_nonneg_left h1 (Nat.cast_nonneg M)
   obtain ⟨H, hH, hEigen, hEigenAux⟩ := hD (WittAuxiliary.shift_isEigen (p := p) (n := d) (k := K)) (rename evalCoeffs Q) _ _
-    (fun h => hQNonneg (rename_injective evalCoeffs coordEmbed_injective (by simpa using h))) (rename_supported_low Q) (weightAtMost_rename_degeneration hQ)
+    (fun h => hNeZero15 (rename_injective evalCoeffs coordEmbed_injective (by simpa using h))) (rename_supported_low Q) (weightAtMost_rename_degeneration hQ)
     (Nat.succ_pos _) hFloorNLeMulFloorSucc
   obtain ⟨H₀, rfl, hEigenPreimage⟩ := WittAuxiliary.ZeroSlotReduction.exists_zero_slot_poly_of_degree_lt hpCondition hEigen
   refine hH ?_

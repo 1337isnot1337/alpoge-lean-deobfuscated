@@ -115,13 +115,13 @@ theorem eventually_of_lambda_in_log_pow_band {p : Sc → Prop} (h : ∀ᶠ s in 
     filter_upwards [(Real.isLittleO_pow_log_id_atTop (n := b * C)).eventuallyLE, eventually_ge_atTop 0] with J hIndexJ h0
     simpa [abs_of_nonneg h0] using (le_abs_self _).trans hIndexJ
   filter_upwards [hEventuallyLogPowLe, Real.tendsto_log_atTop.eventually_ge_atTop (C : ℝ),
-    Real.tendsto_log_atTop.eventually_ge_atTop 2] with J hIndexJ hMulBound h2 l hl hl'
+    Real.tendsto_log_atTop.eventually_ge_atTop 2] with J hIndexJ hLogLe18 h2 l hl hl'
   have hLogPowLeL : Real.log J ^ C ≤ l :=
     calc Real.log J ^ C = Real.log J ^ C * 2 / 2 := by ring
       _ ≤ Real.log J ^ C * Real.log J / 2 := by gcongr
       _ ≤ Real.log J ^ b / 2 := by rw [← pow_succ]; gcongr; linarith
       _ ≤ l := hl
-  refine hC _ ⟨hMulBound, hLogPowLeL, ?_⟩
+  refine hC _ ⟨hLogLe18, hLogPowLeL, ?_⟩
   calc l ^ C ≤ (Real.log J ^ b) ^ C := pow_le_pow_left₀ (le_trans (by positivity) hLogPowLeL) hl' C
     _ ≤ J := by rwa [← pow_mul]
 

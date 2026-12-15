@@ -74,8 +74,8 @@ theorem mul_mem_mul_submodule_weightAtMost (A B : Submodule K (CoordPolynomial K
   exact mul_le_mul' le_rfl (weightAtMost_mul_le x y) h1
 
 theorem prod_mem_sup_mul_weightAtMost {α : Type} (M : Submodule K (CoordPolynomial K dep))
-    (A : α → Submodule K (CoordPolynomial K dep)) (y : α → CoordPolynomial K dep) {a b c e β : ℝ} (hBetaLe : e + a ≤ β)
-    (hBetaLower : b ≤ β) (hThreeLe : c ≤ β) (hA : ∀ i, A i ≤ weightAtMost p dep K ω e)
+    (A : α → Submodule K (CoordPolynomial K dep)) (y : α → CoordPolynomial K dep) {a b c e β : ℝ} (hEAddALeBeta : e + a ≤ β)
+    (hBLeBeta : b ≤ β) (hCLeBeta : c ≤ β) (hA : ∀ i, A i ≤ weightAtMost p dep K ω e)
     (hy : ∀ i, y i ∈ A i * weightAtMost p dep K ω a ⊔ M * weightAtMost p dep K ω b)
     (hc : ∀ i, y i ∈ weightAtMost p dep K ω c) (S : Finset α) :
     (∏ i ∈ S, A i ≤ weightAtMost p dep K ω (S.card * e)) ∧
@@ -105,7 +105,7 @@ theorem prod_mem_sup_mul_weightAtMost {α : Type} (M : Submodule K (CoordPolynom
       (Submodule.mem_sup_right ?_)
     · exact mem_mul_weightAtMost_of_le _ (mul_mem_mul_submodule_weightAtMost _ _ hy1 hx1) (by push_cast; linarith)
     · exact mem_mul_weightAtMost_of_le _ (mul_mem_mul_weightAtMost_left M hy2 hx1Weight)
-        (by push_cast; nlinarith [mul_le_mul_of_nonneg_left hBetaLe hn])
+        (by push_cast; nlinarith [mul_le_mul_of_nonneg_left hEAddALeBeta hn])
     · exact mem_mul_weightAtMost_of_le _ (mul_mem_mul_weightAtMost_right M (hc j) hx2) (by push_cast; nlinarith)
 
 private theorem aeval_monomial_fin_two (U : Fin 2 → CoordPolynomial K dep) (s : Fin 2 →₀ ℕ) (c : K) :

@@ -20,8 +20,8 @@ variable {K : Type} [Field K] {M : FiniteRankModel.{0} K}
 
 variable {g : Matrix (Fin 2) (Fin 2) K}
 
-theorem gradedJetSpace_mono {𝔟 other2 : SaturatedFamily M} (h : 𝔟 ≤ other2) (g : Matrix (Fin 2) (Fin 2) K) (c : CellDecomposition M) :
-    𝔟.gradedJetSpace g c ≤ other2.gradedJetSpace g c :=
+theorem gradedJetSpace_mono {𝔟 otherFamily2 : SaturatedFamily M} (h : 𝔟 ≤ otherFamily2) (g : Matrix (Fin 2) (Fin 2) K) (c : CellDecomposition M) :
+    𝔟.gradedJetSpace g c ≤ otherFamily2.gradedJetSpace g c :=
   iSup_mono fun _ => inf_le_inf_right _
     (sup_le_sup_right (map_mono2 _ (inf_le_inf_right _ (SaturatedFamily.jets_mono h g _))) _)
 

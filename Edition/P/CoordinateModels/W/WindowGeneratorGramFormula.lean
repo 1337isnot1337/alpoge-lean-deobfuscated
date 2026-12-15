@@ -39,7 +39,7 @@ theorem gram_image_translated_image (hp : 7 ≤ p) (hE : Uniform2 E) {γ γ' : �
   · rcases min_le_iff.1 (not_lt.1 (Finset.mem_range.not.1 hi)) with h₁ | h₁ <;> simp [initialDigitWeights, h₁.not_gt]
 
 theorem exists_opposite_orthogonal_on (D : WeightedSupportSystem W) (hE : Uniform2 E) :
-    ∃ stepLevel, Filtration2.IsOpposite (prefixPartitionSum W n E) stepLevel ∧ ∀ y ∈ DigitCombination.digitSumSet D E, Filtration2.CancelsOnSteps (prefixPartitionSum W n E) stepLevel y := by
+    ∃ targetFiltration, Filtration2.IsOpposite (prefixPartitionSum W n E) targetFiltration ∧ ∀ y ∈ DigitCombination.digitSumSet D E, Filtration2.CancelsOnSteps (prefixPartitionSum W n E) targetFiltration y := by
   obtain ⟨E', -, ind⟩ := exists_nondegenerate_indep Unit hE.1
   obtain ⟨B, hB, -⟩ := hE.exists_representative_of_blocks ind.symm
   obtain ⟨of_equiv2, -, -, eval_pairing_cancels, -⟩ := digit_sums_opposite_and_cancel (D := D) hE hB
@@ -82,8 +82,8 @@ variable (h : PrimeCoordinates.Orthogonal2 p η l) (h' : PrimeCoordinates.Orthog
 include h h'
 theorem gram_window_generators_le (hj : j ≤ n) (hj' : j' ≤ n) (hE : Uniform2 E) :
     pairing2 ((L.G j).up n E) ((L'.G j').up n E) ≤ (min j j' : ℕ) * logInner p (windowIndicator η l) (windowIndicator η' l') := by
-  obtain ⟨stepLevel, of_equiv2, eval_pairing_cancels⟩ := exists_opposite_orthogonal_on D hE
-  rw [← gram_image_translated_image (D := D) h.hLarge hE (window_indicator_admissible η l) (window_indicator_admissible η' l') hj]
+  obtain ⟨targetFiltration, of_equiv2, eval_pairing_cancels⟩ := exists_opposite_orthogonal_on D hE
+  rw [← gram_image_translated_image (D := D) h.hScaledBound8 hE (window_indicator_admissible η l) (window_indicator_admissible η' l') hj]
   exact (gram_le_and_approx_box_of_approx of_equiv2 (eval_pairing_cancels _ (low_mem2 (window_indicator_admissible η l) j)) (eval_pairing_cancels _ (low_mem2 (window_indicator_admissible η' l') j'))
     (controlled_approx_window_low h L hj hE) (controlled_approx_window_low h' L' hj' hE)).1
 theorem gram_lower_bound_of_window_subset (sub : joinShiftedUnit η' l' ⊆ joinShiftedUnit η l) (hj : j ≤ j') (hj' : j' ≤ n) (hE : Uniform2 E) :
@@ -95,11 +95,11 @@ theorem gram_lower_bound_of_window_subset (sub : joinShiftedUnit η' l' ⊆ join
 end Two
 
 omit [Fact p.Prime] in
-theorem lo_pos (h : PrimeCoordinates.Orthogonal2 p η l) : 0 < lo η l := mul_pos (by linarith [h.routing_lower_bound]) (by linarith [h.hEtaLt])
+theorem lo_pos (h : PrimeCoordinates.Orthogonal2 p η l) : 0 < lo η l := mul_pos (by linarith [h.routing_lower_bound]) (by linarith [h.eta_lt_quarter])
 omit [Fact p.Prime] in
-theorem lo_lt_hi2 (h : PrimeCoordinates.Orthogonal2 p η l) : lo η l < upperWindow η l := by rw [lo, upperWindow]; nlinarith [h.hEtaPos, h.routing_lower_bound]
+theorem lo_lt_hi2 (h : PrimeCoordinates.Orthogonal2 p η l) : lo η l < upperWindow η l := by rw [lo, upperWindow]; nlinarith [h.hEtaNonneg3, h.routing_lower_bound]
 omit [Fact p.Prime] in
-theorem five_upper_lt_six_lower (h : PrimeCoordinates.Orthogonal2 p η l) : 5 * upperWindow η l < 6 * lo η l := by rw [lo, upperWindow]; nlinarith [h.hEtaLt, h.routing_lower_bound]
+theorem five_upper_lt_six_lower (h : PrimeCoordinates.Orthogonal2 p η l) : 5 * upperWindow η l < 6 * lo η l := by rw [lo, upperWindow]; nlinarith [h.eta_lt_quarter, h.routing_lower_bound]
 omit [Fact p.Prime] in
 theorem variance_eq_log_upper_sub_log_lower (h : PrimeCoordinates.Orthogonal2 p η l) : dyadicScale η = Real.log (upperWindow η l) - Real.log (lo η l) := by
   have hlNe : l ≠ 0 := ne_of_gt (by linarith [h.routing_lower_bound])
@@ -141,7 +141,7 @@ variable (D) in
 theorem exists_family_for_subinterval (h : PrimeCoordinates.Orthogonal2 p η l) (hI : joinShiftedUnit η l ⊆ admissibleWindow p) {a b : ℝ} (ha : lo η l ≤ a) (hab : a < b)
     (hb : b ≤ upperWindow η l) : ∃ η' l', PrimeCoordinates.Orthogonal2 p η' l' ∧ lo η' l' = a ∧ upperWindow η' l' = b ∧ Nonempty (OrderedLevels D η' l') := by
   obtain ⟨h₁, h₂⟩ := (Set.Ioo_subset_Ioo_iff (lo_lt_hi2 h)).1 hI
-  obtain ⟨η', l', h', e₁, e₂⟩ := exists_orthogonal_window h.hLarge (h₁.trans ha) hab (hb.trans h₂) (by linarith [five_upper_lt_six_lower h])
+  obtain ⟨η', l', h', e₁, e₂⟩ := exists_orthogonal_window h.hScaledBound8 (h₁.trans ha) hab (hb.trans h₂) (by linarith [five_upper_lt_six_lower h])
   exact ⟨η', l', h', e₁, e₂, exists_lp_isometry_of_opposite_pairs h'⟩
 
 def ImportedBelow (L' : OrderedLevels D η' l') (L : OrderedLevels D η l) : Prop :=

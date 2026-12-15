@@ -39,7 +39,7 @@ theorem card_primeFactors_le {u : ℤ} (h0 : u ≠ 0) {T : ℝ} (hu : (|u| : ℝ
     rwa [Nat.cast_natAbs, Int.cast_abs]
   have hNonzero : ∀ P ∈ u.natAbs.primeFactors, (P : ℝ) ≠ 0 := fun P hP => by
     exact_mod_cast (Nat.prime_of_mem_primeFactors hP).ne_zero
-  have hlog : ∑ P ∈ u.natAbs.primeFactors, Real.log P ≤ T := by
+  have hLogBound28 : ∑ P ∈ u.natAbs.primeFactors, Real.log P ≤ T := by
     rw [← Real.log_prod hNonzero, Real.log_le_iff_le_exp (lt_of_le_of_ne (by positivity) (prod_ne_zero_iff.2 hNonzero).symm)]
     rwa [Nat.cast_prod] at hPrimeProdLeExp
   have hcard := card_nsmul_le_sum u.natAbs.primeFactors (fun P => Real.log P) (1 / 2)
@@ -53,8 +53,8 @@ theorem exists_subset_sum_between {α : Type*} [DecidableEq α] (f : α → ℝ)
   | empty => exact ⟨∅, Subset.rfl, by simp at hS ⊢; exact ⟨by linarith, hT⟩⟩
   | insert a S ha ih =>
     by_cases h : T ≤ ∑ b ∈ S, f b
-    · obtain ⟨B, hB, hMass⟩ := ih (fun b hb => hf b (mem_insert_of_mem hb)) h
-      exact ⟨B, hB.trans (subset_insert _ _), hMass⟩
+    · obtain ⟨B, hB, hLogSum5⟩ := ih (fun b hb => hf b (mem_insert_of_mem hb)) h
+      exact ⟨B, hB.trans (subset_insert _ _), hLogSum5⟩
     · rw [sum_insert ha] at hS
       exact ⟨S, subset_insert _ _, by linarith [hf a (mem_insert_self _ _)], (not_le.1 h).le⟩
 
@@ -73,7 +73,7 @@ theorem exists_disjoint_subsets_card {α : Type*} [DecidableEq α] (S : Finset �
     simp
 
 theorem exists_disjoint_prime_blocks (S : Finset ℕ) (hS : ∀ P ∈ S, P.Prime) {T L : ℝ} (hT : 0 ≤ T) (hL : 0 ≤ L)
-    (hlog : ∀ P ∈ S, Real.log P ≤ L) (m : ℕ) (hcard : m * (2 * T + 1) ≤ S.card) :
+    (hLogBound28 : ∀ P ∈ S, Real.log P ≤ L) (m : ℕ) (hcard : m * (2 * T + 1) ≤ S.card) :
     ∃ B : Fin m → Finset ℕ, (∀ b, B b ⊆ S) ∧ (Pairwise fun b b' => Disjoint (B b) (B b')) ∧
       ∀ b, T - L ≤ Real.log (∏ P ∈ B b, P : ℕ) ∧ Real.log (∏ P ∈ B b, P : ℕ) ≤ T := by
   have hk : m * ⌈2 * T⌉₊ ≤ S.card := by
@@ -82,14 +82,14 @@ theorem exists_disjoint_prime_blocks (S : Finset ℕ) (hS : ∀ P ∈ S, P.Prime
       exact mul_le_mul_of_nonneg_left (Nat.ceil_lt_add_one (by linarith)).le (Nat.cast_nonneg _)
     exact_mod_cast this.trans hcard
   obtain ⟨Q, hQSubset, hdisj, hQ⟩ := exists_disjoint_subsets_card S hk
-  have hMass : ∀ b, T ≤ ∑ P ∈ Q b, Real.log P := fun b => by
+  have hLogSum5 : ∀ b, T ≤ ∑ P ∈ Q b, Real.log P := fun b => by
     have h1 := card_nsmul_le_sum (Q b) (fun P => Real.log P) (1 / 2) fun P hP => half_le_log_prime (hS P (hQSubset b hP))
     rw [hQ b, nsmul_eq_mul] at h1
     linarith [Nat.le_ceil (2 * T)]
-  choose B hBSub hB using fun b =>
-    exists_subset_sum_between (fun P : ℕ => Real.log P) hT hL (Q b) (fun P hP => hlog P (hQSubset b hP)) (hMass b)
-  refine ⟨B, fun b => (hBSub b).trans (hQSubset b), fun b b' hNonzero => (hdisj hNonzero).mono (hBSub b) (hBSub b'), fun b => ?_⟩
-  rw [Nat.cast_prod, Real.log_prod fun P hP => by exact_mod_cast (hS P (hQSubset b (hBSub b hP))).ne_zero]
+  choose B hSubset16 hB using fun b =>
+    exists_subset_sum_between (fun P : ℕ => Real.log P) hT hL (Q b) (fun P hP => hLogBound28 P (hQSubset b hP)) (hLogSum5 b)
+  refine ⟨B, fun b => (hSubset16 b).trans (hQSubset b), fun b b' hNonzero => (hdisj hNonzero).mono (hSubset16 b) (hSubset16 b'), fun b => ?_⟩
+  rw [Nat.cast_prod, Real.log_prod fun P hP => by exact_mod_cast (hS P (hQSubset b (hSubset16 b hP))).ne_zero]
   exact hB b
 
 end AuxiliaryTheory.EffectiveMixedShimuraModelForm.PrimeBlockPartition

@@ -39,14 +39,14 @@ private theorem prob_restrict_eq_pos (I : Finset CoordSlot) (t : (n : I) → Fin
     (Locality.restrict_extend I t)
 
 theorem swap_indep_law : SwapIndepLaw := by
-  intro Γ E I K K' g hDisjointUnion hKAux2 hOneLe hex hind
+  intro Γ E I K K' g hDisjointUnion hKAux hDepthPos hex hind
   classical
   have hIK : Disjoint I K := hDisjointUnion.mono_right Finset.subset_union_left
-  have hgAux3 : rename2 g (restrictTo I) = restrictTo I :=
+  have hRenameRestrict : rename2 g (restrictTo I) = restrictTo I :=
     Renaming.rename_eq_of_disjoint (isInvolutiveSwap.renaming hex).1 hDisjointUnion.symm (Locality.restrict_dependsOn I)
   have hB : ∀ (b : Γ) (t : (n : I) → Fin (SizedIndex.size (n : CoordSlot))),
       DependsOn (fun ω => E (overwriteOn I t ω) = b) (K : Set CoordSlot) := fun b t =>
-    Locality.dependsOn_of_determined (dependsOn_overwrite hOneLe t)
+    Locality.dependsOn_of_determined (dependsOn_overwrite hDepthPos t)
       (Locality.determined_comp _ (· = b))
   have hgB : ∀ (a : Γ) (t : (n : I) → Fin (SizedIndex.size (n : CoordSlot))),
       DependsOn (rename2 g fun ω => E (overwriteOn I t ω) = a) (K' : Set CoordSlot) := fun a t => by
@@ -79,39 +79,39 @@ theorem swap_indep_law : SwapIndepLaw := by
         prob (fun ω => restrictTo I ω = t ∧
           (E (overwriteOn I t ω) = b ∧ rename2 g (fun ω => E (overwriteOn I t ω) = a) ω)) := by
       refine Locality.prob_congr fun ω => and_congr_right fun x => ?_
-      have x' : restrictTo I (g.1.symm ω) = t := (congrFun hgAux3 ω).trans x
+      have x' : restrictTo I (g.1.symm ω) = t := (congrFun hRenameRestrict ω).trans x
       have hg : (rename2 g E ω = a) ↔ rename2 g (fun ω => E (overwriteOn I t ω) = a) ω := by
         change E (g.1.symm ω) = a ↔ E (overwriteOn I t (g.1.symm ω)) = a
         rw [overwriteOn_eq_self x']
       rw [hg, overwriteOn_eq_self x, and_comm]
     rw [hProbEq, Locality.prob_and_of_disjoint (hT t) hKK' hDisjointUnion,
-      Locality.prob_and_of_disjoint (hB b t) (hgB a t) hKAux2.symm,
+      Locality.prob_and_of_disjoint (hB b t) (hgB a t) hKAux.symm,
       prob_rename g ⟨K, hB a t⟩, pB a t, pB b t, mul_comm (prob fun ω => E ω = b)]
-  have combinedPresentationMatrix : ∀ a b : Γ, prob (fun ω => rename2 g E ω = a ∧ E ω = b) =
+  have hJointValue : ∀ a b : Γ, prob (fun ω => rename2 g E ω = a ∧ E ω = b) =
       prob (fun ω => E ω = a) * prob (fun ω => E ω = b) := fun a b => by
-    have hLoc : Loc (fun ω => rename2 g E ω = a ∧ E ω = b) :=
+    have hJointLocal : Loc (fun ω => rename2 g E ω = a ∧ E ω = b) :=
       ((hind.1.rename2 g).pair2 hind.1).comp fun x => x.1 = a ∧ x.2 = b
-    rw [← Locality.sum_prob_eq_and_eq_prob (Locality.loc_restrict I) hLoc (s := Finset.univ)
+    rw [← Locality.sum_prob_eq_and_eq_prob (Locality.loc_restrict I) hJointLocal (s := Finset.univ)
         fun _ _ => Finset.mem_univ _,
       Finset.sum_congr rfl fun t _ => triple a b t, ← Finset.sum_mul,
       Locality.sum_projections_eq_self (Locality.loc_restrict I) fun _ => Finset.mem_univ _, one_mul]
   have law : ∀ a : Γ, prob (fun ω => rename2 g E ω = a) = prob (fun ω => E ω = a) := fun a =>
     prob_rename g (hind.1.comp (· = a))
-  refine ⟨⟨hind.1.rename2 g, hind.1, fun a b => by rw [combinedPresentationMatrix, law]⟩,
+  refine ⟨⟨hind.1.rename2 g, hind.1, fun a b => by rw [hJointValue, law]⟩,
     (hind.1.rename2 g).pair2 hind.1, Locality.loc_restrict I, fun ⟨a, b⟩ t => ?_⟩
-  have hNondeg : prob (fun ω => pair2 (rename2 g E) E ω = (a, b) ∧ restrictTo I ω = t) =
+  have hPairRestrictValue : prob (fun ω => pair2 (rename2 g E) E ω = (a, b) ∧ restrictTo I ω = t) =
       prob (fun ω => restrictTo I ω = t ∧ (rename2 g E ω = a ∧ E ω = b)) :=
     Locality.prob_congr fun ω => by rw [Prod.ext_iff, and_comm]
-  have hProfile : prob (fun ω => pair2 (rename2 g E) E ω = (a, b)) =
+  have hPairValue : prob (fun ω => pair2 (rename2 g E) E ω = (a, b)) =
       prob (fun ω => rename2 g E ω = a ∧ E ω = b) :=
     Locality.prob_congr fun ω => Prod.ext_iff
-  rw [hNondeg, hProfile, triple, combinedPresentationMatrix, mul_comm]
+  rw [hPairRestrictValue, hPairValue, triple, hJointValue, mul_comm]
 
 theorem indep_dist_equal : IndepDistEqual := by
   intro X _ _ _ Γ E w g g' hfix h1 h2
   have law : ApproxEqualJointLaws (rename2 g E) (rename2 g' E) := fun c =>
     (Locality.same_law_of_action h1.2.1 g c).trans (Locality.same_law_of_action h1.2.1 g' c).symm
-  obtain ⟨γ, hγ, hGammaAux3⟩ := Locality.conj_pair (h1.1.pair2 h1.2.1) (h2.1.pair2 h2.2.1)
+  obtain ⟨γ, hγ, hGammaSpec⟩ := Locality.conj_pair (h1.1.pair2 h1.2.1) (h2.1.pair2 h2.2.1)
     (Locality.same_law_pair_of_indep h1 h2 law fun _ => rfl)
   have hk : rename2 (g'⁻¹ * γ * g) E = E := by
     funext ω
@@ -119,8 +119,8 @@ theorem indep_dist_equal : IndepDistEqual := by
     refine (congrFun hγ (g'.1 ω)).trans ?_
     change E (g'.1.symm (g'.1 ω)) = E ω
     rw [Equiv.symm_apply_apply]
-  have hGammaStep : γ • g • w = g' • w := by
+  have hGammaSmul : γ • g • w = g' • w := by
     simpa [mul_smul] using congrArg (g' • ·) (hfix _ hk)
-  rw [← dist_smul γ w (g • w), hfix γ hGammaAux3, hGammaStep]
+  rw [← dist_smul γ w (g • w), hfix γ hGammaSpec, hGammaSmul]
 
 end ArithBounds.Symmetrization

@@ -35,9 +35,9 @@ theorem periodic_eq_sum_binomialSequence (p : ℕ) [Fact p.Prime] [CharP K p] (k
     omega
   have h₂ : ∀ i ∈ Finset.range (p ^ k), binomialSequence K (-1) (-1) i H = r.choose i := by
     intro i hi
-    have remaining_condition : Function.Periodic (fun m : ℤ => ((Ring.choose m i : ℤ) : K)) (p ^ k : ℕ) :=
+    have hChoosePeriodic : Function.Periodic (fun m : ℤ => ((Ring.choose m i : ℤ) : K)) (p ^ k : ℕ) :=
       fun m => BinomialFiltrationBounds.cast_choose_add_prime_pow K p m (Finset.mem_range.1 hi)
-    have := remaining_condition.int_mul ((-H - 1) / (p ^ k : ℕ)) r
+    have := hChoosePeriodic.int_mul ((-H - 1) / (p ^ k : ℕ)) r
     simp only [Int.cast_id] at this
     rw [binomialSequence, show -1 * H + -1 = -H - 1 by ring, hH, this, Ring.choose_natCast, Int.cast_natCast]
   have h₃ := shift_eq_sum_fwdDiff_iter 1 G r 0

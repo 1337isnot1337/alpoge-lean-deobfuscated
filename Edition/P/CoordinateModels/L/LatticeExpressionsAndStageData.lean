@@ -41,7 +41,7 @@ def everyAtom (q : α → Prop) : LatticeExpression α → Prop
 def joinExpressions (x₀ : LatticeExpression α) (l : List (LatticeExpression α)) : LatticeExpression α := l.foldr sup x₀
 def infList (x₀ : LatticeExpression α) (l : List (LatticeExpression α)) : LatticeExpression α := l.foldr inf x₀
 
-section DimensionTheory
+section Evaluation4
 variable {L : Type*} [Lattice L] (f : α → L)
 @[simp] theorem eval_atom (a : α) : (atom a).eval f = f a := rfl
 @[simp] theorem eval_sup (x y : LatticeExpression α) : (x ⊔ y).eval f = x.eval f ⊔ y.eval f := rfl
@@ -106,7 +106,7 @@ theorem infList_compose (g : α → LatticeExpression β) (x₀ : LatticeExpress
   induction l with
   | nil => rfl
   | cons y l ih => exact congrArg (inf _) ih
-end DimensionTheory
+end Evaluation4
 end LatticeExpression
 
 abbrev CoordinateFamily (A : Type) := Fin 7 → A
@@ -153,13 +153,13 @@ def Constraint.withinBounds {V : Type} : Constraint V → Prop
 structure InfiniteDepthScaling where
   A : ℝ
   ε : ℝ
-  hAPos2 : 0 < A
+  A_pos : 0 < A
   ε_pos : 0 < ε
 
 namespace InfiniteDepthScaling
 variable (s : InfiniteDepthScaling) (n : ℕ) {V : Type} [Zero V]
 def N : ℝ := s.ε / s.A
-theorem N_pos : 0 < s.N := div_pos s.ε_pos s.hAPos2
+theorem N_pos : 0 < s.N := div_pos s.ε_pos s.A_pos
 def volume3 (β : SignedDigitExpansion n) (α : ℝ) : StageDatum V n := ⟨0, Pi.single β 1, Pi.single β 1, α⟩
 def cut2 (ω : Fin 7 → ℝ≥0) (γ : ℝ) : StageDatum V n := ⟨0, 0, fun β => ω β.slot, γ * s.N⟩
 def controlled_approx_of_same_point (z : V) (T : Finset (Fin 7)) (θ : ℝ) : StageDatum V n :=

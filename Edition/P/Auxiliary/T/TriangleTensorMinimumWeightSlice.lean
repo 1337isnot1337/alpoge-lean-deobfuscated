@@ -26,9 +26,9 @@ theorem val_min_weight_slice_le (φ : ∀ v, X v → ℕ) (e : ℕ) (T : (∀ v,
     by_cases hx : T x = 0
     · simp [hx]
     have he := h x hx
-    by_cases hIntegrableExp : i = e
-    · simp [hIntegrableExp, eq_comm]
-    · rw [ite_eq_right hIntegrableExp, ite_eq_right (by omega), zero_mul]
+    by_cases hIndexEq9 : i = e
+    · simp [hIndexEq9, eq_comm]
+    · rw [ite_eq_right hIndexEq9, ite_eq_right (by omega), zero_mul]
   · intro z _ hz
     obtain ⟨v, hNeAtV⟩ := Function.ne_iff.1 hz
     rw [prod_eq_zero (mem_univ v) (ite_eq_right hNeAtV), zero_mul]

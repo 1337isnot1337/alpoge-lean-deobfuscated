@@ -86,7 +86,7 @@ theorem empty_class_eq_zero [IsEmpty ι] {S : A.M.Sub ι} (h : A.Generated S) : 
 theorem action_respects_equiv (g : finiteRenamingGroup CoordSlot) ⦃x y : AdmissibleData A⦄ (h : x ≈ y) :
     (⟨_, (A.act.hom g).app _ x.S, generated_action g x.word⟩ : AdmissibleData A) ≈ ⟨_, (A.act.hom g).app _ y.S, generated_action g y.word⟩ := by
   obtain ⟨e, h⟩ := h
-  exact ⟨e, ((A.act.hom g).mapCompat _ _).symm.trans (congrArg _ h)⟩
+  exact ⟨e, ((A.act.hom g).mapComm _ _).symm.trans (congrArg _ h)⟩
 
 instance : SMul (finiteRenamingGroup CoordSlot) (EquivariantBasisChanges A) :=
   ⟨fun g => Quotient.map (fun x => ⟨_, (A.act.hom g).app _ x.S, generated_action g x.word⟩) (action_respects_equiv g)⟩

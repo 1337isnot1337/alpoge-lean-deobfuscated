@@ -22,14 +22,14 @@ attribute [local instance] Val.empty2
 
 variable {J : Type} [Fintype J] {b : ℕ}
 
-def HasApproximateKeyMatching (c : ℕ) : Prop := ∀ (J Label2 Kv : Type) [Fintype J] [Fintype Label2] [Fintype Kv] (q : ℕ), 0 < q →
-  ∃ μ : (Bool × J × Option Label2 → F) → J → Option J,
+def HasApproximateKeyMatching (c : ℕ) : Prop := ∀ (J KeyType Kv : Type) [Fintype J] [Fintype KeyType] [Fintype Kv] (q : ℕ), 0 < q →
+  ∃ μ : (Bool × J × Option KeyType → F) → J → Option J,
     (∀ k a b s, μ k a = some s → μ k b = some s → a = b) ∧
     (∀ k a s, μ k a = some s → k (false, a, none) = 1 ∧ k (true, s, none) = 1 ∧
       ∀ t, k (false, a, some t) = k (true, s, some t)) ∧
-    (∀ k (γ : Label2 → F), q * #{a | k (false, a, none) = 1 ∧ (∀ t, k (false, a, some t) = γ t) ∧ μ k a = none} ≤ card J ∨
+    (∀ k (γ : KeyType → F), q * #{a | k (false, a, none) = 1 ∧ (∀ t, k (false, a, some t) = γ t) ∧ μ k a = none} ≤ card J ∨
       q * #{s | k (true, s, none) = 1 ∧ (∀ t, k (true, s, some t) = γ t) ∧ ∀ a, μ k a ≠ some s} ≤ card J) ∧
-    hasSizeBound (c * q ^ 2 * card J * (card Label2 + card Kv + 1)) fun x : Bool × J × Option Label2 ⊕ J ⊕ Bool × J × Kv → F =>
+    hasSizeBound (c * q ^ 2 * card J * (card KeyType + card Kv + 1)) fun x : Bool × J × Option KeyType ⊕ J ⊕ Bool × J × Kv → F =>
       indicator2 ((∀ a, x (.inr (.inl a)) = indicator2 (μ (fun p => x (.inl p)) a ≠ none)) ∧
         ∀ s v, x (.inr (.inr (true, s, v))) = maskedPushforward (fun _ => 1) (μ fun p => x (.inl p))
           (fun a => x (.inr (.inr (false, a, v)))) (some s))
@@ -141,18 +141,18 @@ theorem scaledGermValuation {c₁ : ℕ} (hM : HasApproximateKeyMatching c₁) :
     refine count_le_of_binary_fiber_bounds _ (fun a t => c a (some t)) (fun a e => h1 a (indicator_eq_one_iff.1 e).1) fun γ hγ => ?_
     have e1 := Nat.mul_le_mul_left q (unmatched_key_count_le c k (μ' k c) (fun a s e => (hMuSomeSpec _ _ _ _ e).1) (act2 γ))
     have e2 := h2 γ hγ
-    have e3 := hMuBound (fun p => cond p.1 (k p.2.1 p.2.2) (c p.2.1 p.2.2)) γ
-    simp only [card_filter_eq_pred_count, Bool.cond_true, Bool.cond_false, ← and_assoc, ← eq_active_key_iff] at e3
-    have hEstimate12 : (fun a => l k c a = 1 ∧ (fun t => c a (some t)) = γ) = fun a => c a = act2 γ ∧ μ' k c a = none := by
+    have hExpEqPow2 := hMuBound (fun p => cond p.1 (k p.2.1 p.2.2) (c p.2.1 p.2.2)) γ
+    simp only [card_filter_eq_pred_count, Bool.cond_true, Bool.cond_false, ← and_assoc, ← eq_active_key_iff] at hExpEqPow2
+    have hPenaltyBound : (fun a => l k c a = 1 ∧ (fun t => c a (some t)) = γ) = fun a => c a = act2 γ ∧ μ' k c a = none := by
       ext a; simp only [l, indicator_eq_one_iff, eq_active_key_iff, funext_iff (g := γ)]; tauto
-    rw [hEstimate12]
+    rw [hPenaltyBound]
     simp only [μ', mul_add] at e1 ⊢
     omega
   · rintro a a' (s | j) e e'
     · exact μ1 _ _ _ _ (overflow_placement_inl_iff.1 e) (overflow_placement_inl_iff.1 e')
     · obtain ⟨e1, e2⟩ := (overflow_placement_inr_iff (hMuNoneOfLOne k c a)).1 e
-      obtain ⟨e3, hEstimate12⟩ := (overflow_placement_inr_iff (hMuNoneOfLOne k c a')).1 e'
-      exact hRLe _ h e1 e3 (e2.trans hEstimate12.symm)
+      obtain ⟨hExpEqPow2, hPenaltyBound⟩ := (overflow_placement_inr_iff (hMuNoneOfLOne k c a')).1 e'
+      exact hRLe _ h e1 hExpEqPow2 (e2.trans hPenaltyBound.symm)
   · unfold routingFromMatching
     cases e' : μ' k c a <;> simp [l, e, e']
   have n1 := hBaseMap.comp (g := fun (y : ((J ⊕ J ⊕ J') × (Option (Fin b) ⊕ Kv) ⊕ J × Option (Fin b)) ⊕ Bool × J → F) i =>
@@ -176,14 +176,14 @@ theorem scaledGermValuation {c₁ : ℕ} (hM : HasApproximateKeyMatching c₁) :
     change ((∀ a, u (false, a) = indicator2 (μ' k c a ≠ none)) ∧ ∀ s v, _ = routedValue2 (μ' k c) _ s) ∧
       (∀ a, u (true, a) = indicator2 (c a none = 1 ∧ _)) ∧ _ ↔ _
     constructor
-    · rintro ⟨⟨e1, e2⟩, e3, hEstimate12⟩
+    · rintro ⟨⟨e1, e2⟩, hExpEqPow2, hPenaltyBound⟩
       have hTrueSliceEqL : (fun a => u (true, a)) = l k c := funext fun a => by
-        rw [e3, e1]; simp only [l, ne_eq, indicator_eq_one_iff, not_not]
-      simp only [congrFun hTrueSliceEqL] at hEstimate12
-      exact ⟨funext fun ⟨s, a⟩ => s.rec (e1 a) (congrFun hTrueSliceEqL a), hEstimate12.1, e2, hEstimate12.2⟩
-    · rintro ⟨rfl, e1, e2, e3⟩
+        rw [hExpEqPow2, e1]; simp only [l, ne_eq, indicator_eq_one_iff, not_not]
+      simp only [congrFun hTrueSliceEqL] at hPenaltyBound
+      exact ⟨funext fun ⟨s, a⟩ => s.rec (e1 a) (congrFun hTrueSliceEqL a), hPenaltyBound.1, e2, hPenaltyBound.2⟩
+    · rintro ⟨rfl, e1, e2, hExpEqPow2⟩
       exact ⟨⟨fun _ => rfl, e2⟩, fun a => by simp only [l, Bool.cond_true, Bool.cond_false, ne_eq, indicator_eq_one_iff, not_not],
-        e1, e3⟩
+        e1, hExpEqPow2⟩
   · simp only [Fintype.card_prod, Fintype.card_bool, Fintype.card_sum, Fintype.card_option, Fintype.card_fin]
     have h1 : 2 ^ (Nat.log 2 q + 1) ≤ 2 * q := by
       rw [pow_succ, mul_comm]; exact Nat.mul_le_mul_left 2 (Nat.pow_log_le_self 2 hq.ne')

@@ -108,7 +108,7 @@ variable {p}
 theorem scaledInterp_lift {f R : ℕ} {w : Fin k → TriBits M} (h : ExtendedGridPoint Λ f w R) (e : ℕ) :
     binaryEquiv Λ (f + e) nd w (p ^ e * R) s = binaryEquiv Λ f nd w R s := by
   rw [binaryEquiv, binaryEquiv, chartInterp_frobenius_scale (nd.trans (frobIterEmbedding Λ f)) (fun v => (Λ).Q f • w v) _ R _ _ p e
-    (newNodes := nd.trans (frobIterEmbedding Λ (f + e))) (fun v => (up_frobIter_add Λ f e _).symm) fun v => ?_, up_frobIter_add,
+    (targetNodes := nd.trans (frobIterEmbedding Λ (f + e))) (fun v => (up_frobIter_add Λ f e _).symm) fun v => ?_, up_frobIter_add,
     ← frobeniusScale_eq_pow (K := K), frobeniusScale_add, mul_inv_rev, mul_smul, inv_Q_smul_Q_smul]
   rw [(h v).normalizeTrunc, ← frobeniusScale_eq_pow (K := K), ← mul_smul, ← frobeniusScale_add]
   exact (h.lift e v).normalizeTrunc

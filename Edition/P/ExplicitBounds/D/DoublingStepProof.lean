@@ -41,23 +41,23 @@ private theorem norm_add_rename_sq_eq {A : ArithmeticModel} (g : finiteRenamingG
   have hMassOne : AuxiliaryTheory.mass2 (A.M.Sub Unit) = 1 := A.mass
   have hCenteredNormInvariant : norm2 (g • y).center2 = norm2 y.center2 := MidpointSplitting.norm_truncation_modular_action g y
   have hSmulInvariant : (g • y).mean2 = y.mean2 := EquivariantModel.degree_actOn A.toEquivariantModel g y
-  have hProduct3 := MetricCone.normOf_box_sq y.center2 (g • y).center2
+  have hMeasurable2 := MetricCone.normOf_box_sq y.center2 (g • y).center2
   have hdist := MetricCone.dist_sq_eq_norm_sq_sub_inner y.center2 (g • y).center2
   have hDistSqCentered : dist y (g • y) ^ 2 = dist y.center2 (g • y).center2 ^ 2 := by
     rw [Filtration2.dist_sq_eq_truncation_add_degree hMassOne y (g • y), hSmulInvariant]
     ring
   rw [← ArithBounds.FiltrationCentering.centered_box_centered]
-  rw [hCenteredNormInvariant] at hProduct3 hdist
+  rw [hCenteredNormInvariant] at hMeasurable2 hdist
   linarith
 
 theorem doubling_step (hR : TowerApproximation2.generalApproximationStatements) : DoublingStep := by
   classical
   obtain ⟨-, -, -, hT, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -,
-    -, -, -, -, -, hSmul, -⟩ := hR
+    -, -, -, -, -, hIntegralEstimate2, -⟩ := hR
   intro A d n S I y e m hSetAux ⟨B₁, hB₁, hBSpec⟩ he hAux
   have hSmulFiniteInf : ∀ g : finiteRenamingGroup, S.IsBoundedFiniteIntegerStep (g • y) := fun g => by
     obtain ⟨hSet, hInt, hD⟩ := hSetAux
-    obtain ⟨h₁, h₂, h₃⟩ := hSmul d y S.absSum g hSet hInt
+    obtain ⟨h₁, h₂, h₃⟩ := hIntegralEstimate2 d y S.quarterRootScale g hSet hInt
     exact ⟨h₁, h₂, h₃.le.trans hD⟩
   have hStepErrorNonneg : 0 ≤ S.stepApproximationError := Real.sqrt_nonneg _
   have hReduceSmul (P : Nat.Primes) (k : finiteRenamingGroup) : A.restrictValue P (k • y) = k • A.restrictValue P y := A.reduce_action P k y
@@ -72,11 +72,11 @@ theorem doubling_step (hR : TowerApproximation2.generalApproximationStatements) 
       obtain ⟨Γ, E, w, hE, hw⟩ := hq hP
       exact ⟨Γ, E, w, hE.mono (Finset.coe_subset.2 (Finset.union_subset_union_right hIndexJ)), hw⟩)
     (fun P hP => by
-      by_cases hBControl : P ∈ B₁
-      · exact ⟨∅, fun h => (h hBControl).elim⟩
-      obtain ⟨Γ, E, w, hIndependence, hfix, hdist⟩ := hBSpec P hP hBControl
-      obtain ⟨J, hIndexJ⟩ := hIndependence.1
-      exact ⟨J, fun _ => ⟨Γ, E, w, hIndexJ.mono (Finset.coe_subset.2 Finset.subset_union_right), hIndependence,
+      by_cases hNotMem17 : P ∈ B₁
+      · exact ⟨∅, fun h => (h hNotMem17).elim⟩
+      obtain ⟨Γ, E, w, hIndep36, hfix, hdist⟩ := hBSpec P hP hNotMem17
+      obtain ⟨J, hIndexJ⟩ := hIndep36.1
+      exact ⟨J, fun _ => ⟨Γ, E, w, hIndexJ.mono (Finset.coe_subset.2 Finset.subset_union_right), hIndep36,
         hfix, hdist⟩⟩)
   set K := N₀ \ I
   have hIK : I ∪ K = I ∪ N₀ := Finset.union_sdiff_self_eq_union
@@ -85,21 +85,21 @@ theorem doubling_step (hR : TowerApproximation2.generalApproximationStatements) 
   have hDisjointUnion : Disjoint I (K ∪ K') := Finset.disjoint_union_right.2
     ⟨Finset.disjoint_sdiff, (Finset.disjoint_union_right.1 hK').2.symm⟩
   have hDependsOn {Γ : Type} {E : SampleDomain → Γ} (hE : DependsOn E ((I ∪ N₀ : Finset CoordSlot) : Set CoordSlot))
-      (hIndependence : Indep E (PrimeCoordinates.restrictTo I)) :=
-    swap_indep_law E I K K' g hDisjointUnion hKK' (by rwa [hIK]) hGSpec hIndependence
+      (hIndep36 : Indep E (PrimeCoordinates.restrictTo I)) :=
+    swap_indep_law E I K K' g hDisjointUnion hKK' (by rwa [hIK]) hGSpec hIndep36
   obtain ⟨g', N', hNN', hMoveSpec, hRenamedSpec⟩ := exists_orthogonal_renaming y hSetAux.1 (I ∪ N₀)
   obtain ⟨B₃, hThirdSetBound, h₃⟩ := hT S y (g' • y) hSetAux (hSmulFiniteInf g')
-  obtain ⟨P, hPMem, hBControl⟩ := Finset.exists_mem_notMem_of_card_lt_card (s := B₁ ∪ B₃) (t := S.primeDivisors) <|
+  obtain ⟨P, hPMem, hNotMem17⟩ := Finset.exists_mem_notMem_of_card_lt_card (s := B₁ ∪ B₃) (t := S.primeDivisors) <|
       by
     have : ((B₁ ∪ B₃).card : ℝ) < S.primeDivisors.card := by
       linarith [hcard B₁ B₃ hB₁ hThirdSetBound, (Nat.cast_nonneg _ : (0 : ℝ) ≤ B₃.card).trans hThirdSetBound]
     exact_mod_cast this
-  rw [Finset.mem_union, not_or] at hBControl
-  obtain ⟨Γ, E, w, hEBound2, hIndependence, hfix, hdist⟩ := hN₀ P hPMem hBControl.1
-  obtain ⟨-, -, hReductionBound2, -⟩ := h₃ P hPMem hBControl.2
+  rw [Finset.mem_union, not_or] at hNotMem17
+  obtain ⟨Γ, E, w, hWitness21, hIndep36, hfix, hdist⟩ := hN₀ P hPMem hNotMem17.1
+  obtain ⟨-, -, hReductionBound2, -⟩ := h₃ P hPMem hNotMem17.2
   rw [hReduceSmul P g'] at hReductionBound2
-  have heq := indep_dist_equal E w g g' hfix (hDependsOn hEBound2 hIndependence).1
-    (PrimeCoordinates.indep_of_disjoint_supports (hRenamedSpec E hEBound2) hEBound2 hNN'.symm)
+  have heq := indep_dist_equal E w g g' hfix (hDependsOn hWitness21 hIndep36).1
+    (PrimeCoordinates.indep_of_disjoint_supports (hRenamedSpec E hWitness21) hWitness21 hNN'.symm)
   have hlip : dist (A.restrictValue P y) (g • A.restrictValue P y) ≤ dist y (g • y) := by
     simpa [hReduceSmul] using (A.lipschitz_reduce P).dist_le_mul y (g • y)
   have a₁ := dist_triangle4 w (A.restrictValue P y) (g • A.restrictValue P y) (g • w)
@@ -118,10 +118,10 @@ theorem doubling_step (hR : TowerApproximation2.generalApproximationStatements) 
   refine ⟨g, ⟨K ∪ K', hDisjointUnion, (PrimeCoordinates.isInvolutiveSwap.renaming hGSpec).1⟩, hnorm, B₁ ∪ B₂, hcard B₁ B₂ hB₁ hB₂,
     fun Q hQ hQNotMemUnion => ?_⟩
   rw [Finset.mem_union, not_or] at hQNotMemUnion
-  obtain ⟨Γ, E, w, hEBound2, hIndependence, hfix, hdist⟩ := hN₀ Q hQ hQNotMemUnion.1
-  obtain ⟨-, hProduct3, -, -⟩ := h₂ Q hQ hQNotMemUnion.2
-  rw [hReduceSmul Q g] at hProduct3
-  refine ⟨Γ × Γ, PrimeCoordinates.pair2 (rename2 g E) E, w ⊞₂ g • w, (hDependsOn hEBound2 hIndependence).2, fun h hh => ?_, ?_⟩
+  obtain ⟨Γ, E, w, hWitness21, hIndep36, hfix, hdist⟩ := hN₀ Q hQ hQNotMemUnion.1
+  obtain ⟨-, hMeasurable2, -, -⟩ := h₂ Q hQ hQNotMemUnion.2
+  rw [hReduceSmul Q g] at hMeasurable2
+  refine ⟨Γ × Γ, PrimeCoordinates.pair2 (rename2 g E) E, w ⊞₂ g • w, (hDependsOn hWitness21 hIndep36).2, fun h hh => ?_, ?_⟩
   · have hRenameFixed : rename2 h (rename2 g E) = rename2 g E := congrArg (fun F ω => (F ω).1) hh
     have hw : h • w = w := hfix h (congrArg (fun F ω => (F ω).2) hh)
     have hSmulFixed : h • g • w = g • w := by

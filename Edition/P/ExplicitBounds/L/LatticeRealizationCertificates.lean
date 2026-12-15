@@ -54,7 +54,7 @@ structure AlmostSuperadditive (s : InfiniteDepthScaling) (m : ℕ) (dp : T.V →
     localDist r f S (x.eval value ⊓ x'.eval value) ≤
       localDist r f S (x.eval value) + localDist r f S (x'.eval value) +
         io2 (x.eval value) (x'.eval value)
-  topBound : ∀ v (x : LatticeExpression (StageAtom T)), x.everyAtom (StageAtom.IsBounded2 T m) → atomCount x ≤ w →
+  topCondition : ∀ v (x : LatticeExpression (StageAtom T)), x.everyAtom (StageAtom.IsBounded2 T m) → atomCount x ≤ w →
     slope v (x.eval value) ≤ ε
   monotone2 : ∀ v (x x' : LatticeExpression (StageAtom T)),
     slope v (x.eval value) + slope v (x'.eval value) + io2 (x.eval value) (x'.eval value) ≤
@@ -80,10 +80,10 @@ attribute [instance] AlmostSuperadditive.rankInst
 def AlmostSuperadditive.approximates {s : InfiniteDepthScaling} {m : ℕ} {dp : T.V → T.ι → ℝ} {w : ℕ} {ε : ℝ}
     (L : AlmostSuperadditive T s m dp w ε) (𝒲 : List (LatticeExpression (StageAtom T))) {p : ℕ} [Fact p.Prime] [NeZero p]
     {W : PrimeCoordinates.ResidueClosureModel p} (ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W T.n) (σ : ℝ)
-    (E : G.IsPlaneNorm T.dep → PrimeCoordinates.SampleDomain → ZMod (p ^ T.n)) (lift6 : T.V → T.ι → ZMod (p ^
+    (E : G.IsPlaneNorm T.dep → PrimeCoordinates.SampleDomain → ZMod (p ^ T.n)) (values3 : T.V → T.ι → ZMod (p ^
         T.n)) : Prop :=
   ∀ x ∈ 𝒲, |ValuedLattice.val (x.eval L.value) -
-    ValuedLattice.val ((x.map (G.StageDatum.map fun v : TaggedVertex T => lift6 v.1)).eval (G.stageSubspace ζ E σ))| ≤ atomCount x * ε
+    ValuedLattice.val ((x.map (G.StageDatum.map fun v : TaggedVertex T => values3 v.1)).eval (G.stageSubspace ζ E σ))| ≤ atomCount x * ε
 
 def certificateList (s : InfiniteDepthScaling) : List (LatticeExpression (StageAtom T)) := T.rules.flatMap fun r =>
   scaleTagged T s true r.S :: (scaleTagged T s true r.S ⊓ scaleTagged T s false (r.K
@@ -108,11 +108,11 @@ def hasLatticeRealization (s : InfiniteDepthScaling) (m Q : ℕ) (J : ℝ) : Pro
 
 structure StandingAssumptions (T : ArithmeticCore.RuleSystem) (s : InfiniteDepthScaling) (m : ℕ) : Prop where
   valid2 : T.WellFormed
-  hTauLeOne2 : ∀ l, T.τ l ≤ 1
-  hkLeM2 : T.k ≤ m
-  aLeM : s.A ≤ m
-  epsilon_le_one_hundredth : s.ε ≤ 1
-  hNLe7 : s.N ≤ 1
+  hTauLe12 : ∀ l, T.τ l ≤ 1
+  k_le_m : T.k ≤ m
+  A_le_m : s.A ≤ m
+  epsilon_le_one3 : s.ε ≤ 1
+  N_le : s.N ≤ 1
   hOneLe7 : 1 ≤ m * s.N
 
 def AlmostSuperadditive.evalScaled {s : InfiniteDepthScaling} {m : ℕ} {dp : T.V → T.ι → ℝ} {w : ℕ} {ε : ℝ}

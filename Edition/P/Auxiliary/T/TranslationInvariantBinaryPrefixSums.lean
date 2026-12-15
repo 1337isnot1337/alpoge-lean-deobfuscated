@@ -9,7 +9,7 @@ public import P.Auxiliary.L.LocalCircuitsWithAdvice
 
 @[expose] public section
 
-namespace AuxiliaryTheory.SignedSumProduct.SubringCounting
+namespace AuxiliaryTheory.SignedSumProduct.AdjointCharts2
 open Finset FiniteConstructions Classical
 open TensorRestrictions (BinaryVector)
 open W (F)
@@ -171,4 +171,4 @@ lemma invariant_size_binary_prefix_totals [Nonempty ι] (vr : C → Fin r) {y : 
     nlinarith [Nat.zero_le (r * w), Nat.zero_le (r * T), Nat.zero_le (r * T * w)]
 
 end
-end AuxiliaryTheory.SignedSumProduct.SubringCounting
+end AuxiliaryTheory.SignedSumProduct.AdjointCharts2

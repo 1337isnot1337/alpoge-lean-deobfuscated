@@ -98,7 +98,7 @@ end Sub
 structure Split2 {R ι κ : Type} [CommRing R] [Fintype ι] [Fintype κ] [DecidableEq ι] [DecidableEq κ]
     (s : Matrix κ ι R) (r : Matrix ι κ R) (c : ι → R) (d : Matrix Unit ι R) : Prop where
   indexedComponent : s * r = 1
-  witness3 : s * colMatrix c = 0
+  mapColumn : s * colMatrix c = 0
   proveFueterPolyaFromIntegerStatement : r * s + colMatrix c * d = 1
 
 namespace Split2
@@ -108,9 +108,9 @@ variable {R : Type} [CommRing R] {M : SubmoduleModel.{u} R} {ι κ : Type} [Fint
 theorem splitting_map {R' : Type} [CommRing R'] (f : R →+* R') (h : Split2 s r c d) :
     Split2 (s.map f) (r.map f) (fun i => f (c i)) (d.map f) where
   indexedComponent := by rw [← Matrix.map_mul, h.indexedComponent, Matrix.map_one _ f.map_zero f.map_one]
-  witness3 := by
+  mapColumn := by
     have : colMatrix (fun i => f (c i)) = (colMatrix c).map f := rfl
-    rw [this, ← Matrix.map_mul, h.witness3, Matrix.map_zero _ f.map_zero]
+    rw [this, ← Matrix.map_mul, h.mapColumn, Matrix.map_zero _ f.map_zero]
   proveFueterPolyaFromIntegerStatement := by
     have : colMatrix (fun i => f (c i)) = (colMatrix c).map f := rfl
     rw [this, ← Matrix.map_mul, ← Matrix.map_mul, ← Matrix.map_add _ f.map_add, h.proveFueterPolyaFromIntegerStatement,
@@ -120,7 +120,7 @@ theorem action_section_cancel (h : Split2 s r c d) (y : κ → M.W) : act2 M.W s
   rw [← arithmeticAction_mul_apply, h.indexedComponent, arithmeticAction_one_apply]
 
 theorem action_kernel_vector_zero (h : Split2 s r c d) (z : Unit → M.W) : act2 M.W s (act2 M.W (colMatrix c) z) = 0 := by
-  rw [← arithmeticAction_mul_apply, h.witness3, arithmeticAction_zero_apply]
+  rw [← arithmeticAction_mul_apply, h.mapColumn, arithmeticAction_zero_apply]
 
 theorem reconstruct_of_action_zero (h : Split2 s r c d) {x : ι → M.W} (hx : act2 M.W s x = 0) :
     act2 M.W (colMatrix c) (act2 M.W d x) = x := by
@@ -159,9 +159,9 @@ theorem comap_map_eq2 (h : Split2 s r c d) {Z : M.Sub ι} (hDataZ : Z ≤ U.pow 
     U.pow ι ⊓ (Z.map s).comap2 s = Z ⊔ U.mapVector c := by
   refine sub_ext fun x => ⟨?_, fun hx => ?_⟩
   · rintro ⟨hx, z, hz, hMapEq⟩
-    have hKer : act2 M.W s (x - z) = 0 := by rw [map_sub, hMapEq, sub_self]
+    have hKernelEq : act2 M.W s (x - z) = 0 := by rw [map_sub, hMapEq, sub_self]
     have hd : act2 M.W d (x - z) ∈ U.1 := mem_pow_unit.1 (action_mem_pow d (Submodule.sub_mem _ hx (hDataZ hz)))
-    exact mem_sup2.2 ⟨z, hz, x - z, ⟨_, hd, h.reconstruct_of_action_zero hKer⟩, add_sub_cancel _ _⟩
+    exact mem_sup2.2 ⟨z, hz, x - z, ⟨_, hd, h.reconstruct_of_action_zero hKernelEq⟩, add_sub_cancel _ _⟩
   · obtain ⟨z, hz, _, ⟨w, hw, rfl⟩, rfl⟩ := mem_sup2.1 hx
     refine ⟨Submodule.add_mem _ (hDataZ hz) (colMatrix_action_mem_pow _ hw), z, hz, ?_⟩
     have := h.action_kernel_vector_zero (M := M) w
@@ -191,9 +191,9 @@ theorem Split2.dim_comap_of_card_succ (h : Split2 s r c d) (M : FiniteRankModel.
       FiniteRankModel.size2 T + FiniteRankModel.size2 (M := M) (SubmoduleModel.Sub.comap2 s (⊥ : M.Sub κ)) := fun T => by
     have hTopEstimate := h.map_comap_eq2 (⊤ : M.Sub Unit) (Y := T) (le_top.trans top_pow2.ge)
     rw [top_pow2, top_inf_eq] at hTopEstimate
-    have hKer : T.comap2 s ⊓ SubmoduleModel.Sub.comap2 s ⊥ = SubmoduleModel.Sub.comap2 s ⊥ :=
+    have hKernelEq : T.comap2 s ⊓ SubmoduleModel.Sub.comap2 s ⊥ = SubmoduleModel.Sub.comap2 s ⊥ :=
       inf_eq_right.2 fun x hx => (bot_le : ⊥ ≤ T) hx
-    rw [FiniteRankModel.dim_eq_map_add_ker s (T.comap2 s), hTopEstimate, hKer]
+    rw [FiniteRankModel.dim_eq_map_add_ker s (T.comap2 s), hTopEstimate, hKernelEq]
   have htop := key ⊤
   rw [comap_top2, FiniteRankModel.dim_top, FiniteRankModel.dim_top, hc] at htop
   rw [key T]

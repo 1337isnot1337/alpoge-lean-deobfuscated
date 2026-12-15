@@ -19,7 +19,7 @@ namespace AuxiliaryTheory
 open MetricCone CompleteCATZeroSpace SubmoduleModel SubmoduleModel.Sub
 namespace LocalModels.LevelMap
 
-section Heights2
+section CompleteValuedLattices
 variable {L : Type*} [CompleteValuedLattice L]
 
 theorem integratedDegree_sub_le {f g k : L → ℝ} (hAtZero3 : f ⊥ = 0) (hStepAux5 : g ⊥ = 0) (hK6 : k ⊥ = 0) (top : f ⊤ - g ⊤ = k ⊤)
@@ -32,7 +32,7 @@ theorem integratedDegree_sub_le {f g k : L → ℝ} (hAtZero3 : f ⊥ = 0) (hSte
   refine integral_mono (hf.sub hg) hk fun a => ?_
   dsimp only
   split_ifs <;> linarith [le (x.step a)]
-end Heights2
+end CompleteValuedLattices
 
 variable {K : Type} [Field K] [Infinite K] {Λ : FrobeniusData K} {M : FiniteRankModel.{0} K}
 
@@ -63,8 +63,8 @@ theorem localPairing_sub_le_gram (y : M.F) (x : ApproximableFamily Λ M) : Appro
   refine sub_nonpos.1 (ValuedLattice.le_of_dense (mem_closure_tail j)
     (f := fun x => ApproximableFamily.localPairing s y x - ApproximableFamily.localPairing s z x - pairing2 (Filtration2.indicator2 (F x)) w) (fun x ε hε => ?_) ?_ x)
   · have pos : 0 < norm2 y + norm2 z + norm2 w + 1 := by linarith [normOf_nonneg y, normOf_nonneg z, normOf_nonneg w]
-    refine ⟨(ε / (norm2 y + norm2 z + norm2 w + 1)) ^ 2, by positivity, fun x' controlled_approx_of_same_point => ?_⟩
-    have root : √(ValuedLattice.dist2 x x') ≤ ε / (norm2 y + norm2 z + norm2 w + 1) := Real.sqrt_le_iff.2 ⟨by positivity, controlled_approx_of_same_point.le⟩
+    refine ⟨(ε / (norm2 y + norm2 z + norm2 w + 1)) ^ 2, by positivity, fun x' hXPrimeBound => ?_⟩
+    have root : √(ValuedLattice.dist2 x x') ≤ ε / (norm2 y + norm2 z + norm2 w + 1) := Real.sqrt_le_iff.2 ⟨by positivity, hXPrimeBound.le⟩
     have h₁ := ApproximableFamily.extension_sub_le s y x x'
     have h₂ := ApproximableFamily.extension_sub_le s z x' x
     have h₃ := (abs_le.1 (Filtration2.abs_inner_indicator_sub_le (F x)                 (F x') w)).1
@@ -88,12 +88,12 @@ theorem extension_sub_le (y : M.F) (ξ : ProjectiveFiltration Λ M) : Projective
   have top : ∀ u : M.F, ApproximableFamily.localPairing s u (⊤ : ApproximableFamily Λ M) = u.mean2 := fun u => by rw [← ApproximableFamily.const_top, ApproximableFamily.extension_basic, Filtration2.inner_indicator_top]
   have bot : ∀ u : M.F, ApproximableFamily.localPairing s u (⊥ : ApproximableFamily Λ M) = 0 := fun u => by
     rw [← ApproximableFamily.const_bot, ApproximableFamily.extension_basic, Filtration2.indicator_bot, inner_zero_left2]
-  have hMoment3 : y.mean2 = z.mean2 + w.mean2 := by
+  have hFirstMomentAdd : y.mean2 = z.mean2 + w.mean2 := by
     have law : (c.pushforward2.toFiltration3 y).mean2 = y.mean2 := by rw [Filtration2.mean2, FiniteRankModel.DimensionPreservingMap.transfer_preserves_total, Filtration2.mean2]
     rw [hw, Filtration2.degree_box, (c.of_equiv2.smul _).mean2, law]
     ring
   have le := integratedDegree_sub_le (k := fun x => pairing2 (Filtration2.indicator2 (F x)) w) (bot y) (bot z)
-    (by rw [hF.map_const_bot, Filtration2.indicator_bot, inner_zero_left2]) (by rw [top, top, hF.top, Filtration2.inner_indicator_top, hMoment3, add_sub_cancel_left])
+    (by rw [hF.map_const_bot, Filtration2.indicator_bot, inner_zero_left2]) (by rw [top, top, hF.top, Filtration2.inner_indicator_top, hFirstMomentAdd, add_sub_cancel_left])
     (hF.localPairing_sub_le_gram y) hξ
   rw [inner_comm, Filtration2.inner_eq_indicator_extension]
   simpa only [ProjectiveFiltration.localPairing, Filtration2.integratedDegree, Filtration2.step_map, hF.top] using le

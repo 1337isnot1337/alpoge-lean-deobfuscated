@@ -17,7 +17,7 @@ def ApproxCertificateExists : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheor
   (j : Fin n) (z : ℝ), W.logScale ^ 2 ≤ z → z ≤ 2 * W.scale →
   ∃ (y : A.M.F) (badLocus : Finset ℕ) (err : Nat.Primes → ℝ),
     (A.isFiniteBasic y ∧ LocalModels.IsIntegerStep y ⌊W.logScale ^ (W.exponent3 + 5)⌋₊) ∧
-    ApproxCertificate d W.scaleParameter2 W.exponent3 W.logExponent W.scale
+    ApproxCertificate d W.hScale24 W.exponent3 W.logExponent W.scale
       (ackermannBound2 W.scale W.sizeSet) W.spanningFamily j z (PrimeCoordinates.centeredCoord z 0) y badLocus err
 
 def ApproxPointExists : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (W : ScaleFrameData d n)
@@ -35,7 +35,7 @@ def ApproxPointOfCertificate : Prop := ApproxCertificateExists → ApproxPointEx
 namespace ScaleFrameData
 variable {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (W : ScaleFrameData d n)
 
-private theorem eleven_n_add_twenty_le_log_scale : 11 * (n : ℝ) + 20 ≤ Real.log W.scale := W.exists_cubic_dominant.htLarge.2.1
+private theorem eleven_n_add_twenty_le_log_scale : 11 * (n : ℝ) + 20 ≤ Real.log W.scale := W.hLogLarge.htLarge.2.1
 
 private theorem twenty_le_log_scale : 20 ≤ Real.log W.scale := by
   linarith [W.eleven_n_add_twenty_le_log_scale, (n.cast_nonneg : (0 : ℝ) ≤ n)]
@@ -46,9 +46,9 @@ theorem approx_certificate_exists : ApproxCertificateExists := by
   intro A d n W j z hz hz'
   have ht := W.twenty_le_log_scale
   have hC : (W.logExponent : ℝ) * Real.log W.scale ≤ z :=
-    (mul_le_mul_of_nonneg_right W.exists_cubic_dominant.htLarge.1 (by linarith)).trans (by rw [← sq]; exact hz)
-  exact W.hValid4.exists_certificate W.hA8 j hC hz'
-    (PrimeCoordinates.centeredCoord_nearly_uniform (by linarith [W.exists_cubic_dominant.hJLarge])
+    (mul_le_mul_of_nonneg_right W.hLogLarge.htLarge.1 (by linarith)).trans (by rw [← sq]; exact hz)
+  exact W.scaleHyp.exists_certificate W.hScaleBound29 j hC hz'
+    (PrimeCoordinates.centeredCoord_nearly_uniform (by linarith [W.hLogLarge.hJLarge])
       (le_trans (sq_nonneg _) hz) 0)
 
 private theorem sixteen_mul_pow_le {t J : ℝ} {b : ℕ} (ht : 20 ≤ t) (hIndexJ : t ^ (10 * (b + 30)) ≤ J)
@@ -85,7 +85,7 @@ private theorem cutoff_sum_bounds {J t : ℝ} {b : ℕ} {Λ : Finset ℝ}
     _ = 2 * t ^ 2 * t ^ (2 * b) := by ring
 
 private theorem degree_budget_le_sq {t J κ z c x : ℝ} {b C : ℕ} (ht : 20 ≤ t) (hIndexJ : 20 ≤ J)
-    (hZero : 0 ≤ z) (hz : z ≤ 2 * J) (hKappaPos : 0 ≤ κ) (hκ : κ ≤ 2 * t ^ 2 * t ^ (2 * b)) (hx0 : 0 ≤ x)
+    (hZNonneg3 : 0 ≤ z) (hz : z ≤ 2 * J) (hKappaNonneg4 : 0 ≤ κ) (hκ : κ ≤ 2 * t ^ 2 * t ^ (2 * b)) (hx0 : 0 ≤ x)
     (hx : x + 1 ≤ t) (hc : c ≤ t ^ 2) (hC : t ^ C ≤ J) (hb : t ^ (10 * (b + 30)) ≤ J) :
     (1 + 3 / √t) * (x + 1) * κ * z +
       2 * t ^ 2 * (t ^ b * t ^ C + 2 * c * (t ^ (b + 5)) ^ 2) ≤ J ^ 2 := by
@@ -168,18 +168,18 @@ private theorem prime_mem_window_bounds {J : ℝ} {P : Nat.Primes}
 theorem approx_point_of_certificate : ApproxPointOfCertificate := by
   intro hL A d n W j z hz hz'
   obtain ⟨y, badLocus, err, ⟨fin, hErrBound⟩, sl⟩ := hL W j z hz hz'
-  have hl := W.exists_cubic_dominant
+  have hl := W.hLogLarge
   have ht := W.twenty_le_log_scale
   simp only [ScaleFrameData.inverseSqrtLogError, ScaleFrameData.degreeBudget, ScaleFrameData.logPowerBudget,
     ScaleFrameData.logScale] at hz ⊢
   have hJNonneg : 0 < W.scale := by linarith [hl.hJLarge]
-  have hZero : 0 ≤ z := by nlinarith
+  have hZNonneg3 : 0 ≤ z := by nlinarith
   have hκ : 0 ≤ ackermannBound2 W.scale W.sizeSet ∧ _ :=
-    cutoff_sum_bounds (eta_of_scale_bounds W.hValid4.exists_cubic_dominant) W.hValid4.mem W.hValid4.card
+    cutoff_sum_bounds (eta_of_scale_bounds W.scaleHyp.hLogLarge) W.scaleHyp.mem W.scaleHyp.card
   have hj : ((j : ℕ) : ℝ) + 1 ≤ Real.log W.scale := by
     have : ((j : ℕ) : ℝ) + 1 ≤ n := by exact_mod_cast j.isLt
     linarith [W.eleven_n_add_twenty_le_log_scale]
-  have hH := degree_budget_le_sq ht hl.hJLarge hZero hz' hκ.1 hκ.2 (Nat.cast_nonneg _) hj
+  have hH := degree_budget_le_sq ht hl.hJLarge hZNonneg3 hz' hκ.1 hκ.2 (Nat.cast_nonneg _) hj
     hl.htLarge.2.2 hl.hPowC hl.hPowB
   have hsum := card_filter_mul_le (scalePrimes W.scale) sl.low_digit_sum_nonneg
     (T := W.scale ^ 2) (ε := W.scale⁻¹ ^ 2)
@@ -207,7 +207,7 @@ theorem approx_point_of_certificate : ApproxPointOfCertificate := by
     simp only [Finset.mem_filter, hP, true_and, not_or, not_lt] at hNotMemFilter
     obtain ⟨h1, h2⟩ := prime_mem_window_bounds hP
     obtain ⟨E, hE, hEBound⟩ := exists_nondegenerate_approx z ((P : ℕ) ^ n)
-    have hat := (hEBound hZero).trans (prime_pow_div_exp_le hl.hJLarge W.eleven_n_add_twenty_le_log_scale hz h2)
+    have hat := (hEBound hZNonneg3).trans (prime_pow_div_exp_le hl.hJLarge W.eleven_n_add_twenty_le_log_scale hz h2)
     exact ⟨E, ⟨hE, hat⟩, (sl.red P h1 h2 hNotMemFilter.1 E hE hat).trans
       (error_sum_le ht hl.hbLarge hl.hPowB (sl.low_digit_sum_nonneg P) hNotMemFilter.2)⟩
 

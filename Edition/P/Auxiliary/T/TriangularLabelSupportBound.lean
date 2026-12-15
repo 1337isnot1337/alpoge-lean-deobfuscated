@@ -99,14 +99,14 @@ private theorem empty_coordinate_value_le (G : Flat) {L : ℝ} (hL : 0 ≤ L) :
 
 private theorem insert_coordinate_value_le (h : ChainedSymmetricConfig T ξ Y Γ ρ) (G : Flat) {L : ℝ} (hL : 0 ≤ L) (D : Finset E) (e : E)
     {u : Bool ⊕ E} {m : ℝ} (hu : trapezoidPositions ξ L u = !₂[m, 0]) (h0 : 0 ≤ m) (hm : m ≤ ξ e)
-    (hNext : partialCoordinateSetoids T D u ≤ coordinateSetoid T (.inr e)) :
+    (hSetoidLe : partialCoordinateSetoids T D u ≤ coordinateSetoid T (.inr e)) :
     quotientValue G (int_matrix_ext_of_mod_mul_vec T) (trapezoidPositions ξ L) (partialCoordinateSetoids T (insert e D)) ≤ quotientValue G (int_matrix_ext_of_mod_mul_vec T) (trapezoidPositions ξ L) (partialCoordinateSetoids T D) +
       ((ξ e - m) + (√(L ^ 2 + ξ e ^ 2) - √(L ^ 2 + m ^ 2))) / 2 * logFiberCard T (.inr e) := by
   have tell := refine_value_le G (int_matrix_ext_of_mod_mul_vec T) (trapezoidPositions ξ L) (κ := partialCoordinateSetoids T D) (σ := coordinateSetoid T (.inr e))
     (S := {.inl false, .inl true, u}) (insert_nonempty ..) (fun p hp => by
       simp only [mem_insert, mem_singleton] at hp
       rcases hp with rfl | rfl | rfl
-      exacts [left_setoid_le_edge_setoid h e, bot_le, hNext]) {.inr e}
+      exacts [left_setoid_le_edge_setoid h e, bot_le, hSetoidLe]) {.inr e}
   have readCoordinate := quotient_value_antitone G (int_matrix_ext_of_mod_mul_vec T) (trapezoidPositions ξ L) (κ := refineOn (partialCoordinateSetoids T D) {.inr e} (coordinateSetoid T (.inr e)))
     (κ' := partialCoordinateSetoids T (insert e D)) <| by
       rintro ((_ | _) | e')
@@ -145,12 +145,12 @@ private theorem exists_partial_value_bound (h : ChainedSymmetricConfig T ξ Y Γ
     linarith [empty_coordinate_value_le (T := T) (ξ := ξ) G hL]
   | insert e D _ hmax ih =>
     obtain ⟨u, m, hu, h0, -, hnext, ih⟩ := ih
-    obtain ⟨hm, hNext⟩ := hnext e hmax
+    obtain ⟨hm, hSetoidLe⟩ := hnext e hmax
     refine ⟨.inr e, ξ e, rfl, (h.range e).1, (h.range e).2, fun e' hEdgeSpec => ?_, ?_⟩
     · have hee' := hEdgeSpec e (mem_insert_self ..)
       exact ⟨hee', by simpa [partialCoordinateSetoids] using edge_setoid_mono h hee'⟩
     · have hs : √(L ^ 2 + m ^ 2) ≤ √(L ^ 2 + ξ e ^ 2) := by gcongr
-      nlinarith [insert_coordinate_value_le h G hL D e hu h0 hm hNext, integral_envelope_increment_le (T := T) hm,
+      nlinarith [insert_coordinate_value_le h G hL D e hu h0 hm hSetoidLe, integral_envelope_increment_le (T := T) hm,
         mul_le_mul_of_nonneg_left (log_support_card_le_origin h e) (sub_nonneg.2 hs)]
 
 theorem triangle_value_le_envelope_cost (h : ChainedSymmetricConfig T ξ Y Γ ρ) (G : Flat) {L : ℝ} (hL : 0 < L) :

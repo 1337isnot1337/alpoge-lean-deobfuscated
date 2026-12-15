@@ -60,7 +60,7 @@ lemma functional_mul_expand {G : Type} [Fintype G] [AddMonoid G] (φ : AddMonoid
 
 theorem rank_le_of_factorization {X Y M : Type} [Fintype X] [Fintype Y] [Fintype M] {i d : ℕ} (P : ExponentVector → Prop) (T : X → Y → LaurentPoly)
     (A : M → X → LaurentPoly) (B : M → Y → LaurentPoly) (hT : ∀ x y, T x y = ∑ m, A m x * B m y)
-    (hProduct3 : ∀ x y, ∀ e ∈ (T x y).coeff.support, e ∈ box i d) :
+    (hMeasurable2 : ∀ x y, ∀ e ∈ (T x y).coeff.support, e ∈ box i d) :
     (Matrix.of fun x y => evalOn P (T x y)).rank ≤ (2 * d + 1) ^ i * card M := by
   obtain ⟨φ, hφ⟩ := exists_functional_after_reduction i d P
   set π := AddMonoidAlgebra.mapDomainRingHom ℤ (reduce2 i (2 * d + 1))
@@ -68,7 +68,7 @@ theorem rank_le_of_factorization {X Y M : Type} [Fintype X] [Fintype Y] [Fintype
   let B' : Matrix ((Fin i → ZMod (2 * d + 1)) × M) Y ℚ := Matrix.of fun k y => φ (.single k.1 1 * π (B k.2 y))
   have hAB : (Matrix.of fun x y => evalOn P (T x y)) = A' * B' := by
     ext x y
-    rw [Matrix.of_apply, hφ _ (hProduct3 x y), hT, map_sum, map_sum, Matrix.mul_apply, Fintype.sum_prod_type_right]
+    rw [Matrix.of_apply, hφ _ (hMeasurable2 x y), hT, map_sum, map_sum, Matrix.mul_apply, Fintype.sum_prod_type_right]
     exact sum_congr rfl fun m _ => by rw [map_mul, functional_mul_expand]; rfl
   rw [hAB]
   refine (Matrix.rank_mul_le_left _ _).trans (A'.rank_le_card_width.trans_eq ?_)
@@ -97,7 +97,7 @@ lemma card_le_rank_of_mixed_det_ne_zero (A E : Matrix X X ℚ) (S : Finset X) (h
   rw [Matrix.rank_eq_finrank_span_row, ← Fintype.card_coe, ← finrank_span_eq_card h2]
   exact Submodule.finrank_mono (Submodule.span_mono (by rintro _ ⟨x, rfl⟩; exact ⟨x, rfl⟩))
 
-lemma abs_det_add_le_rank_bound (A E : Matrix X X ℚ) {a ε : ℚ} (hε : 0 < ε) (hEpsMul2 : ε ≤ a) (hA : ∀ x y, |A x y| ≤ a)
+lemma abs_det_add_le_rank_bound (A E : Matrix X X ℚ) {a ε : ℚ} (hε : 0 < ε) (hEpsLeA : ε ≤ a) (hA : ∀ x y, |A x y| ≤ a)
     (hE : ∀ x y, |E x y| ≤ ε) :
     |(A + E).det| ≤ 2 ^ card X * ((card X).factorial * (ε ^ card X * (a / ε) ^ A.rank)) := by
   have hDetSum : (A + E).det = ∑ S : Finset X, (mixRows S A E).det := by
@@ -107,7 +107,7 @@ lemma abs_det_add_le_rank_bound (A E : Matrix X X ℚ) {a ε : ℚ} (hε : 0 < �
     · exact (congrFun (S.piecewise_eq_of_mem A E hx) y).trans (ite_eq_left hx).symm
     · exact (congrFun (S.piecewise_eq_of_notMem A E hx) y).trans (ite_eq_right hx).symm
   have hcard : (2 : ℚ) ^ card X = card (Finset X) := by simp
-  have h1 : 1 ≤ a / ε := (one_le_div hε).2 hEpsMul2
+  have h1 : 1 ≤ a / ε := (one_le_div hε).2 hEpsLeA
   rw [hDetSum, hcard, ← nsmul_eq_mul, ← card_univ]
   refine (abs_sum_le_sum_abs _ _).trans (sum_le_card_nsmul _ _ _ fun S _ => ?_)
   by_cases h0 : (mixRows S A E).det = 0

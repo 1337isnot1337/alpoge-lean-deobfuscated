@@ -31,7 +31,7 @@ namespace EquivariantFiltrationPair
 variable {X Y : EquivariantFiltrationPair a}
 theorem action_coordinate_formula (X : EquivariantFiltrationPair a) (g : finitaryGL p) (s) :
     a.toFiltration3 g (X.coordinateSetoid s) = (1 / 2 : ℝ≥0) • (X.F (g.1 (projectiveVector s)) ⊞₂ X.H (dualAction g (projectiveForm2 s))) := by
-  rw [← X.actionEqLeft g _ (projectiveVector_ne_zero s), ← X.actionEq g _ (admissible_projectiveForm s), coordinateSetoid, GroupAction2.toFiltration3, isoTransfer_smul, isoTransfer_add]
+  rw [← X.F_equivariant g _ (projectiveVector_ne_zero s), ← X.G_equivariant g _ (admissible_projectiveForm s), coordinateSetoid, GroupAction2.toFiltration3, isoTransfer_smul, isoTransfer_add]
   rfl
 theorem exists_action_map_coordinate (s s' : OnePoint (ZMod p)) :
     ∃ g : finitaryGL p, ∀ X : EquivariantFiltrationPair a, a.toFiltration3 g (X.coordinateSetoid s) = X.coordinateSetoid s' := by
@@ -56,7 +56,7 @@ theorem Compatible3.gram_coordinate_eq_zero (h : Compatible3 X Y) (h0 : pairing4
   rw [h.gram_projective_midpoints, h0]
   simp
 theorem norm_V_sq (X : EquivariantFiltrationPair a) : norm2 X.V ^ 2 = 2 * norm2 (X.f 0) ^ 2 := by
-  rw [V, normOf_box_sq, X.hLineRel, X.norm_F_eq (e_ne_zero2 1)]
+  rw [V, normOf_box_sq, X.inner_zero_left3, X.norm_F_eq (e_ne_zero2 1)]
   ring
 theorem gram_coordinate_half_V_eq_zero (X : EquivariantFiltrationPair a) (s) : pairing2 (X.coordinateSetoid s) ((1 / 2 : ℝ≥0) • X.V) = 0 := by
   have h := normOf_box_sq (X.coordinateSetoid s) ((1 / 2 : ℝ≥0) • X.V)
@@ -67,7 +67,7 @@ theorem dist_coordinate_le_average (X Y : EquivariantFiltrationPair a) (s) :
     dist (X.coordinateSetoid s) (Y.coordinateSetoid s) ≤ (dist (X.f 0) (Y.f 0) + dist (X.h 0) (Y.h 0)) / 2 := by
   have h₁ : dist (X.f 1) (Y.f 1) = dist (X.f 0) (Y.f 0) := by
     have e : (swapCoords p 0 1).1 (e p 0) = e p 1 := by simp [swapCoords]
-    rw [f, f, ← e, ← X.actionEqLeft _ _ (e_ne_zero2 0), ← Y.actionEqLeft _ _ (e_ne_zero2 0), GroupAction2.dist_to_filtration]
+    rw [f, f, ← e, ← X.F_equivariant _ _ (e_ne_zero2 0), ← Y.F_equivariant _ _ (e_ne_zero2 0), GroupAction2.dist_to_filtration]
   have h₂ := dist_box_eq_of_compatible (X.f 1) (X.h 0) (Y.f 1) (Y.h 0)
   rw [dist_coordinate_eq X Y s OnePoint.infty, coordinateSetoid, coordinateSetoid, MetricCone.dist_smul_smul]
   change _ * dist (X.f 1 ⊞₂ X.h 0) (Y.f 1 ⊞₂ Y.h 0) ≤ _

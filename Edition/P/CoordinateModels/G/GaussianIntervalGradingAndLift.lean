@@ -332,7 +332,7 @@ private theorem interval_defect_block_eq_zero (ξ ε : WittPolynomials.Coordinat
     rw [IntervalAction.arithmeticAction_mul_apply m768693 (u.mem_interval_stabilizer P _), IntervalAction.arithmeticAction_mul_apply (u.inv_mem_interval_stabilizer P ε) (u.inv_mem_interval_stabilizer P ξ)]
     rfl
   rw [eq, GeometricPoint2.intervalGrading_proj_eq, GeometricPoint2.intervalGrading_proj_eq, ← IntervalAction.arithmeticAction_mul_apply (m h') hProductMem, ← IntervalAction.arithmeticAction_mul_apply (mul_mem (m h') hProductMem) (m h),
-    ← Units.val_mul, ← Units.val_mul, X.block_eq_zero_of_first_coord_gap (u.spliceComm ξ ε β) (by simp only [GeometricPoint2.level2]; omega), IntervalAction.arithmeticAction_zero_apply]
+    ← Units.val_mul, ← Units.val_mul, X.block_eq_zero_of_first_coord_gap (u.valBound2 ξ ε β) (by simp only [GeometricPoint2.level2]; omega), IntervalAction.arithmeticAction_zero_apply]
 end ApproximateWittAction
 
 theorem nonempty_interval_dimension_model {X : GeometricPoint2 p Ω j κ} {D c : ℕ} (u : ApproximateWittAction X D c) (P : Orthogonal2) :
@@ -396,7 +396,7 @@ private theorem mono : Monotone g.lift := fun S S' h => by
 
 omit [Fintype B] in
 private theorem lift_bot2 : g.lift ⊥ = ⊥ :=
-  CompleteValuedLattice.eq_bot_of_val_nonpos (L := g.N.Sub Unit) ((g.dim_le_mul_growthRate ⊥).trans_eq (by rw [dim_bot, mul_zero]))
+  CompleteValuedLattice.eq_bot_of_val_nonpos (L := g.N.Sub Unit) ((g.upperBound5 ⊥).trans_eq (by rw [dim_bot, mul_zero]))
 end GradedRepresentationLift
 
 private theorem GeometricPoint2.interval_dim_le_one (X : GeometricPoint2 p Ω j κ) (P : Orthogonal2) (S : Ω.Sub Unit) : size2 (X.translateWitt P S) ≤ 1 := by
@@ -509,7 +509,7 @@ theorem eventually_nonempty_geometric_lift (X : GeometricPoint2 p Ω j κ) {P : 
     have := hP.r_pos
     positivity
   obtain ⟨s, hs⟩ := exists_uniform_interval_model_bound (p := p) j (c + 1) hη
-  filter_upwards [eventually_ge_atTop s, eventually_ge_atTop (c + 2)] with D hD3 hDAux3 ⟨u⟩
+  filter_upwards [eventually_ge_atTop s, eventually_ge_atTop (c + 2)] with D hDLarge hComputable5 ⟨u⟩
   have pow : D ≤ p ^ D := (Nat.lt_pow_self (Fact.out : p.Prime).one_lt).le
   obtain ⟨w, hw, hU⟩ := nonempty_interval_dimension_model u P
   obtain ⟨g⟩ := hs _ w
@@ -521,14 +521,14 @@ theorem eventually_nonempty_geometric_lift (X : GeometricPoint2 p Ω j κ) {P : 
     lift_inf S S' h := by rw [← g.lift_inf, GeometricPoint2.translateWitt, quotient_inf_of_le _ ((Sub.pow_unit _).trans_le h)]
     liftEq S := congrArg g.lift (IntervalAction.interval_map_inf_sup_eq _ S)
     lift_top := by rw [GeometricPoint2.translateWitt, interval_map_top, g.lift_top]
-    lengthLe S := (IntervalAction.val_subquotientMap _ S).ge.trans (g.lengthLe _)
-    dim_le_mul_growthRate S := by
+    lowerBound5 S := (IntervalAction.val_subquotientMap _ S).ge.trans (g.lowerBound5 _)
+    upperBound5 S := by
       rw [← IntervalAction.val_subquotientMap (X.baseKernel_le_main P)]
-      refine (g.dim_le_mul_growthRate _).trans ?_
+      refine (g.upperBound5 _).trans ?_
       nlinarith [X.interval_dim_le_one P S]
-    top := top g hw (hD3.trans pow)
-    grade_le_lift_degree_window := grade_le_lift_degree_window g hw (hD3.trans pow)
-    lift_cell_le_nearby_grades := lift_cell_le_nearby_grades g hw (hD3.trans pow)
-    move := move g hw u (hDAux3.trans pow) hU }⟩
+    top := top g hw (hDLarge.trans pow)
+    grade_le_lift_degree_window := grade_le_lift_degree_window g hw (hDLarge.trans pow)
+    lift_cell_le_nearby_grades := lift_cell_le_nearby_grades g hw (hDLarge.trans pow)
+    move := move g hw u (hComputable5.trans pow) hU }⟩
 
 end AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate

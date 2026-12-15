@@ -91,7 +91,7 @@ theorem eventually_laurentEvaluation_bounded (hr : ∀ J, r J ≤ c * lam J) (h�
   exact mul_le_mul_of_nonneg_left hIndexJ c.cast_nonneg
 
 structure LaurentStageData (σ : UltrafilterScale) (lam : ℕ → ℕ) (c : ℕ) (z : ℕ → A.M.F) (r : ℕ → ℕ) (x : ℕ → ℚ) (ξ : ℝ) : Prop where
-  hScale11 : σ.CubicGrowthBound lam
+  hHeight12 : σ.CubicGrowthBound lam
   fin : ∀ J, A.isFiniteBasic (z J)
   int : ∀ J, LocalModels.IsIntegerStep (z J) (r J)
   range : ∀ J, r J ≤ c * lam J
@@ -102,7 +102,7 @@ namespace LaurentStageData
 variable (h : LaurentStageData σ lam c z r x ξ)
 def laurentRepresentative : StageRepresentative A σ :=
   ⟨fun J => 2 * r J + 1, fun J => stepTensor (z J) (r J), fun J => laurentEvaluation (x J) (r J),
-    fun J => generated_of_integral_steps (h.fin J) _, laurent_width_scale_bound h.hScale11 h.range, eventually_laurentEvaluation_bounded h.range h.one_le h.lim⟩
+    fun J => generated_of_integral_steps (h.fin J) _, laurent_width_scale_bound h.hHeight12 h.range, eventually_laurentEvaluation_bounded h.range h.one_le h.lim⟩
 
 theorem shift_sub_le_laurentRepresentative (b : ℝ) {S : ℕ → A.M.Sub Unit} (hS : ∀ J, A.Generated (S J))
     (le : ∀ J, S J ≤ (z J).step (b * lam J)) : shift2 (ξ * b) (sub2 S hS) ≤ h.laurentRepresentative := by
@@ -126,7 +126,7 @@ theorem volume_le_image_dim_log_add_cost {d : DegreeTheory A} (R : (rankStructur
     R.C.toMeasuredLattice.volume3 (R.U h.laurentRepresentative) ≤ μ := by
   obtain ⟨C, hC, hCBound⟩ := d.degree_tower_le
   have err : Tendsto (fun J => C * (r J : ℝ) ^ 2 * Real.log (2 * r J) / σ.u J) σ.𝒰 (𝓝 0) := by
-    refine ((h.hScale11.const_mul2 c).mono h.range).tendsto_div_scale_of_sizeLogCost_bound (C := C) (.of_forall fun J => le_of_eq ?_)
+    refine ((h.hHeight12.const_mul2 c).mono h.range).tendsto_div_scale_of_sizeLogCost_bound (C := C) (.of_forall fun J => le_of_eq ?_)
     rw [show C * (r J : ℝ) ^ 2 * Real.log (2 * r J) = C * (r J * sizeLogCost (r J)) by rw [sizeLogCost]; ring]
     exact abs_of_nonneg (mul_nonneg hC (mul_nonneg (r J).cast_nonneg (sizeLogCost_nonneg _)))
   refine le_of_tendsto_of_tendsto (h.laurentRepresentative_boundedBelow.U R).2.2 (add_zero μ ▸ hμ.add err) ?_

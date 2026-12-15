@@ -11,14 +11,14 @@ namespace CanonicalHeights2.P.AdditionLawArithmetic
 open Matrix
 variable {F ι : Type} [Field F] [Fintype ι] {v : AbsoluteValue F ℝ} {s : F →+* F}
 theorem gateValues (x : ι → F) (i : ι) : v (x i) ≤ ⨆ i, v (x i) := le_ciSup (Finite.bddAbove_range fun i => v (x i)) i
-theorem hbStep (h : IsNonarchimedean v) {a b : F} {c : ℝ} (p : v a < c) (q : v b < c) : v (a - b) < c := by
+theorem abs_sub_lt_of_lt (h : IsNonarchimedean v) {a b : F} {c : ℝ} (p : v a < c) (q : v b < c) : v (a - b) < c := by
   rw [sub_eq_add_neg]
   exact (h _ _).trans_lt (max_lt p ((v.map_neg b).trans_lt q))
-theorem zero_add_shift_eq_mixed_add_zero {a b : F} {c : ℝ} (c0 : 0 < c) (p : v a ≤ c) (q : v b < 1) : v (a * b) < c :=
+theorem abs_mul_lt_of_le_of_lt_one {a b : F} {c : ℝ} (c0 : 0 < c) (p : v a ≤ c) (q : v b < 1) : v (a * b) < c :=
   (v.map_mul a b).trans_lt ((mul_le_mul_of_nonneg_right p (v.nonneg b)).trans_lt (mul_lt_of_lt_one_right c0 q))
 theorem sym (h : IsNonarchimedean v) (t : ∀ z, v z ≤ 1 → v (s z - z) < 1) {a b : F} (p : v a ≤ 1) (q : v b ≤ 1) : v (a * s b - b * s a) < 1 := by
   rw [show a * s b - b * s a = a * (s b - b) - b * (s a - a) by ring]
-  exact hbStep h (zero_add_shift_eq_mixed_add_zero one_pos p (t b q)) (zero_add_shift_eq_mixed_add_zero one_pos q (t a p))
+  exact abs_sub_lt_of_lt h (abs_mul_lt_of_le_of_lt_one one_pos p (t b q)) (abs_mul_lt_of_le_of_lt_one one_pos q (t a p))
 theorem minor_lt_of_twisted_minor_lt (h : IsNonarchimedean v) (t : ∀ z, v z ≤ 1 → v (s z - z) < 1) {X W : ι → F} (hNonneg7 : X ≠ 0) (hExponentPos : W ≠ 0) {i j : ι}
     (c : v (X i * s (W j) - X j * s (W i)) < ⨆ p : ι × ι, v (X p.1 * s (W p.2))) : v (X i * W j - X j * W i) < (⨆ i, v (X i)) * ⨆ i, v (W i) := by
   have : Nonempty ι := ⟨i⟩
@@ -39,19 +39,19 @@ theorem minor_lt_of_twisted_minor_lt (h : IsNonarchimedean v) (t : ∀ z, v z �
   rw [w j, w i, ← mul_assoc, ← mul_assoc, ← sub_mul, map_mul, mul_lt_mul_iff_left₀ s0] at c
   rw [← e, show X i * W j - X j * W i = (X i * s (W j / W o) - X j * s (W i / W o) - (X i * (s (W j / W o) - W j / W o) - X j * (s (W i / W o) - W i / W o))) * W o by
     field_simp; ring, map_mul]
-  exact mul_lt_mul_of_pos_right (hbStep h c (hbStep h (zero_add_shift_eq_mixed_add_zero (p hNonneg7) (gateValues X i) (t _ (l j))) (zero_add_shift_eq_mixed_add_zero (p hNonneg7) (gateValues X j) (t _ (l i))))) hUnitPoint
-theorem dualValuation {α : Type} {Y : α → ι → F} {z : ι → F} (h : ∀ p : ι → F, (∀ a, p ⬝ᵥ Y a = 0) → p ⬝ᵥ z = 0) : z ∈ Submodule.span F (Set.range Y) := by
+  exact mul_lt_mul_of_pos_right (abs_sub_lt_of_lt h c (abs_sub_lt_of_lt h (abs_mul_lt_of_le_of_lt_one (p hNonneg7) (gateValues X i) (t _ (l j))) (abs_mul_lt_of_le_of_lt_one (p hNonneg7) (gateValues X j) (t _ (l i))))) hUnitPoint
+theorem mem_span_of_dot_product_annihilator {α : Type} {Y : α → ι → F} {z : ι → F} (h : ∀ p : ι → F, (∀ a, p ⬝ᵥ Y a = 0) → p ⬝ᵥ z = 0) : z ∈ Submodule.span F (Set.range Y) := by
   classical
   refine (Subspace.forall_mem_dualAnnihilator_apply_eq_zero_iff _ z).1 fun f m => ?_
   have e : ∀ y, (fun i => f (Pi.single i 1)) ⬝ᵥ y = f y := fun y => by
     rw [f.pi_apply_eq_sum_univ, dotProduct_comm]
     exact Finset.sum_congr rfl fun i _ => congrArg (y i * f ·) (funext fun j => (Pi.single_apply _ _ _).trans (if_congr eq_comm rfl rfl))
   exact (e z).symm.trans (h _ fun a => (e _).trans ((Submodule.mem_dualAnnihilator f).1 m _ (Submodule.subset_span ⟨a, rfl⟩)))
-theorem rho_mul_rho_inv (p z : ι → F) : ((fun w : Fin 1 → ι => p (w 0)) ⬝ᵥ fun w => ∏ l, z (w l)) = p ⬝ᵥ z :=
+theorem dot_product_fin_one_monomials (p z : ι → F) : ((fun w : Fin 1 → ι => p (w 0)) ⬝ᵥ fun w => ∏ l, z (w l)) = p ⬝ᵥ z :=
   Fintype.sum_equiv (Equiv.funUnique (Fin 1) ι) _ _ fun _ => congrArg _ (Fin.prod_univ_one _)
-theorem rho_inv_mul_rho (p : ι × ι → F) (y z : ι → F) : ((fun w : (Fin 1 → ι) × (Fin 1 → ι) => p (w.1 0, w.2 0)) ⬝ᵥ fun w => (∏ l, y (w.1 l)) * ∏ l, z (w.2 l)) = p ⬝ᵥ fun q => y q.1 * z q.2 :=
+theorem dot_product_fin_one_tensor_monomials (p : ι × ι → F) (y z : ι → F) : ((fun w : (Fin 1 → ι) × (Fin 1 → ι) => p (w.1 0, w.2 0)) ⬝ᵥ fun w => (∏ l, y (w.1 l)) * ∏ l, z (w.2 l)) = p ⬝ᵥ fun q => y q.1 * z q.2 :=
   Fintype.sum_equiv ((Equiv.funUnique (Fin 1) ι).prodCongr (Equiv.funUnique (Fin 1) ι)) _ _ fun _ => congrArg _ (congrArg₂ _ (Fin.prod_univ_one _) (Fin.prod_univ_one _))
-theorem agreeOff {P : ι → AbsoluteValue F ℝ → Prop} {H : ι → ℝ} (h : ∀ i, ∃ N : ℕ, 0 < N ∧ Real.log N ≤ H i ∧ ∀ v : AbsoluteValue F ℝ, IsNonarchimedean v → v N = 1 → P i v) :
+theorem exists_common_denominator_log_le_sum {P : ι → AbsoluteValue F ℝ → Prop} {H : ι → ℝ} (h : ∀ i, ∃ N : ℕ, 0 < N ∧ Real.log N ≤ H i ∧ ∀ v : AbsoluteValue F ℝ, IsNonarchimedean v → v N = 1 → P i v) :
     ∃ N : ℕ, 0 < N ∧ Real.log N ≤ ∑ i, H i ∧ ∀ v : AbsoluteValue F ℝ, IsNonarchimedean v → v N = 1 → ∀ i, P i v := by
   choose N a b c using h
   refine ⟨∏ i, N i, Finset.prod_pos fun i _ => a i, ?_, fun v u e i => c i v u ?_⟩
@@ -64,13 +64,13 @@ theorem agreeOff {P : ι → AbsoluteValue F ℝ → Prop} {H : ι → ℝ} (h :
 theorem exists_common_exceptional_integer {P P' : AbsoluteValue F ℝ → Prop} {H H' : ℝ} (h : ∃ N : ℕ, 0 < N ∧ Real.log N ≤ H ∧ ∀ v : AbsoluteValue F ℝ, IsNonarchimedean v → v N = 1 → P v)
     (h' : ∃ N : ℕ, 0 < N ∧ Real.log N ≤ H' ∧ ∀ v : AbsoluteValue F ℝ, IsNonarchimedean v → v N = 1 → P' v) :
     ∃ N : ℕ, 0 < N ∧ Real.log N ≤ H + H' ∧ ∀ v : AbsoluteValue F ℝ, IsNonarchimedean v → v N = 1 → P v ∧ P' v :=
-  (agreeOff (P := ![P, P']) (H := ![H, H']) (Fin.forall_fin_two.2 ⟨h, h'⟩)).imp fun _ w => ⟨w.1, w.2.1.trans_eq (Fin.sum_univ_two _), fun v a b => ⟨w.2.2 v a b 0, w.2.2 v a b 1⟩⟩
+  (exists_common_denominator_log_le_sum (P := ![P, P']) (H := ![H, H']) (Fin.forall_fin_two.2 ⟨h, h'⟩)).imp fun _ w => ⟨w.1, w.2.1.trans_eq (Fin.sum_univ_two _), fun v a b => ⟨w.2.2 v a b 0, w.2.2 v a b 1⟩⟩
 theorem scale2 {x e : ℕ} (h : 2 ≤ x) (l : e ≤ x * x) : x ^ e ≤ (x ^ x ^ x ^ x ^ x).factorial :=
   (Nat.pow_le_pow_right (by omega) (l.trans ((sq x).ge.trans (Nat.pow_le_pow_right (by omega) (h.trans (Nat.le_self_pow (by positivity) x)))))).trans (Nat.self_le_factorial _)
 theorem sq_three_pow_product_le_self_pow {c A : ℕ} (l : c + 81 ≤ A) : ((2 * 1 + 1) ^ c * (2 * 1 + 1) ^ c) ^ 2 ≤ A ^ A := by
   rw [← mul_pow, ← pow_mul, mul_comm c, pow_mul]
   exact (Nat.pow_le_pow_left (by omega) c).trans (Nat.pow_le_pow_right (by omega) (by omega))
-theorem discriminant_estimates_le_bound {d B E H t h a₁ a₂ a₃ n : ℝ} (d1 : 1 ≤ d) (ValuationCoefficientBounds : 9 ≤ B) (H0 : 0 ≤ H) (t0 : 0 ≤ t) (h0 : 0 ≤ h) (p : h ≤ a₁ * (H + 1)) (l₁ : a₁ ≤ B) (l₂ : a₂ ≤ B) (l₃ : a₃ ≤ B)
+theorem combined_height_le_cube_mul_bound {d B E H t h a₁ a₂ a₃ n : ℝ} (d1 : 1 ≤ d) (ValuationCoefficientBounds : 9 ≤ B) (H0 : 0 ≤ H) (t0 : 0 ≤ t) (h0 : 0 ≤ h) (p : h ≤ a₁ * (H + 1)) (l₁ : a₁ ≤ B) (l₂ : a₂ ≤ B) (l₃ : a₃ ≤ B)
     (z₂ : 0 ≤ a₂) (l : n ≤ B) (e : B ^ 4 ≤ E) : d * a₃ * (h + 1) + d * (d * d * a₂ * (2 * (n * t + a₃ * (h + 1)) + 1)) ≤ d ^ 3 * E * (H + t + 1) := by
   obtain ⟨U, u⟩ : ∃ U, U = H + t + 1 := ⟨_, rfl⟩
   have hNeg : 1 ≤ U := by linarith
@@ -88,7 +88,7 @@ theorem discriminant_estimates_le_bound {d B E H t h a₁ a₂ a₃ n : ℝ} (d1
     (mul_le_mul_of_nonneg_left (by linarith) (by linarith)).trans (mul_le_mul_of_nonneg_right (le_self_pow₀ d1 three_ne_zero) (by linarith))
   rw [← u]
   linarith [mul_le_mul_of_nonneg_left hDeltaLe4 d3, mul_le_mul_of_nonneg_left fourCoordinateTensor d3]
-theorem kerFixedField {E : Type} [Field E] [Algebra F E] [Normal F E] (k : IntermediateField F E) [FiniteDimensional F k] : ∃ (A : Type) (_ : Fintype A) (f : A → E →+* E)
+theorem exists_bounded_conjugate_representatives {E : Type} [Field E] [Algebra F E] [Normal F E] (k : IntermediateField F E) [FiniteDimensional F k] : ∃ (A : Type) (_ : Fintype A) (f : A → E →+* E)
     (M : A → IntermediateField F E), Fintype.card A ≤ Module.finrank F k ∧ (∀ σ, FiniteDimensional F (M σ) ∧ Module.finrank F (M σ) ≤ Module.finrank F k * Module.finrank F k ∧
       ∀ z ∈ k, z ∈ M σ ∧ f σ z ∈ M σ) ∧ ∀ s : E →+* E, (∀ c, s (algebraMap F E c) = algebraMap F E c) → ∃ σ, ∀ z ∈ k, f σ z = s z := by
   let _ := Fintype.ofFinite (k →ₐ[F] E)

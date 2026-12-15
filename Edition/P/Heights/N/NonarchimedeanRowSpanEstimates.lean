@@ -9,7 +9,7 @@ set_option autoImplicit false
 namespace CanonicalHeights2.P.NonarchimedeanRowSpans
 open Matrix Submodule
 variable {F α ι : Type} [Field F] [Fintype ι] [DecidableEq ι]
-theorem right_independent_of_basis_change (Y : α → ι → F) : ∃ M : Matrix ι ι F, M.det ≠ 0 ∧ (∀ s, (∃ a, M s = Y a) ∨ ∃ l, M s = Pi.single l 1) ∧
+theorem exists_invertible_row_span_extension (Y : α → ι → F) : ∃ M : Matrix ι ι F, M.det ≠ 0 ∧ (∀ s, (∃ a, M s = Y a) ∨ ∃ l, M s = Pi.single l 1) ∧
     ∀ y ∈ span F (Set.range Y), ∃ c : ι → F, y = c ᵥ* M ∧ ∀ s, c s ≠ 0 → ∃ a, M s = Y a := by
   obtain ⟨b₁, s1, sp, li⟩ := exists_linearIndependent F (Set.range Y)
   obtain ⟨b, s2, hSumEstimate3, hFrame6, routing_lower_bound⟩ := exists_linearIndepOn_id_extension (K := F) (s := b₁) li (Set.subset_union_left (t := Set.range (Pi.basisFun F ι)))
@@ -36,22 +36,22 @@ theorem right_independent_of_basis_change (Y : α → ι → F) : ∃ M : Matrix
   | smul t x _ p =>
     obtain ⟨c, rfl, p⟩ := p
     exact ⟨t • c, (smul_vecMul _ _ _).symm, fun s n => p s (right_ne_zero_of_mul n)⟩
-theorem mem_hom_iff_intertwines {S : Type} [SetLike S F] [SubringClass S F] (k : S) (M : Matrix ι ι F) (h : ∀ i j, M i j ∈ k) : M.det ∈ k := by
+theorem det_mem_of_entries_mem2 {S : Type} [SetLike S F] [SubringClass S F] (k : S) (M : Matrix ι ι F) (h : ∀ i j, M i j ∈ k) : M.det ∈ k := by
   rw [det_apply']
   exact sum_mem fun σ _ => mul_mem (intCast_mem k _) (prod_mem fun i _ => h _ _)
 variable {v : AbsoluteValue F ℝ} (hAtom : IsNonarchimedean v)
 include hAtom
 omit [Fintype ι] [DecidableEq ι] in
-theorem val_sum_le_log_card (s : Finset α) (x : α → F) {c : ℝ} (c0 : 0 ≤ c) (h : ∀ i ∈ s, v (x i) ≤ c) : v (∑ i ∈ s, x i) ≤ c :=
+theorem valuation_sum_le_of_forall_le (s : Finset α) (x : α → F) {c : ℝ} (c0 : 0 ≤ c) (h : ∀ i ∈ s, v (x i) ≤ c) : v (∑ i ∈ s, x i) ≤ c :=
   Finset.sum_induction x (fun y => v y ≤ c) (fun a b ha hb => (hAtom a b).trans (max_le ha hb)) (by simpa using c0) h
 theorem abs_det_le_pow_of_entry_bound (M : Matrix ι ι F) {x : ℝ} (x0 : 0 ≤ x) (h : ∀ i j, v (M i j) ≤ x) : v M.det ≤ x ^ Fintype.card ι := by
   rw [det_apply']
-  refine val_sum_le_log_card hAtom _ _ (pow_nonneg x0 _) fun σ _ => ?_
+  refine valuation_sum_le_of_forall_le hAtom _ _ (pow_nonneg x0 _) fun σ _ => ?_
   have : v (((Equiv.Perm.sign σ : ℤˣ) : ℤ) : F) = 1 := by obtain e | e := Int.units_eq_one_or (Equiv.Perm.sign σ) <;> simp [e]
   rw [v.map_mul, this, one_mul, v.map_prod, ← Finset.card_univ, ← Finset.prod_const]
   gcongr with i
   exact h _ _
-theorem compare_of_coordinate_dependence (M : Matrix ι ι F) (d0 : M.det ≠ 0) (h : ∀ i j, v (M i j) ≤ 1) (hd : v M.det⁻¹ ≤ 1) (c : ι → F) (i j : ι) (q : ∀ s, c s ≠ 0 → v (M s i - M s j) < 1)
+theorem valuation_vec_mul_sub_lt_sup (M : Matrix ι ι F) (d0 : M.det ≠ 0) (h : ∀ i j, v (M i j) ≤ 1) (hd : v M.det⁻¹ ≤ 1) (c : ι → F) (i j : ι) (q : ∀ s, c s ≠ 0 → v (M s i - M s j) < 1)
     (n : c ᵥ* M ≠ 0) : v ((c ᵥ* M) i - (c ᵥ* M) j) < ⨆ l, v ((c ᵥ* M) l) := by
   have le : ∀ l, v ((c ᵥ* M) l) ≤ ⨆ l, v ((c ᵥ* M) l) := fun l => le_ciSup (f := fun l => v ((c ᵥ* M) l)) (Finite.bddAbove_range _) l
   obtain ⟨l₀, h0⟩ := Function.ne_iff.1 n
@@ -61,7 +61,7 @@ theorem compare_of_coordinate_dependence (M : Matrix ι ι F) (d0 : M.det ≠ 0)
     have e : (c ᵥ* M) ᵥ* M.adjugate = M.det • c := by rw [vecMul_vecMul, mul_adjugate, vecMul_smul, vecMul_one]
     have e' : c s = M.det⁻¹ * ∑ l, (c ᵥ* M) l * M.adjugate l s := (eq_inv_mul_iff_mul_eq₀ d0).2 (congrFun e s).symm
     rw [e', v.map_mul]
-    refine (mul_le_of_le_one_left (v.nonneg _) hd).trans (val_sum_le_log_card hAtom _ _ p.le fun l _ => ?_)
+    refine (mul_le_of_le_one_left (v.nonneg _) hd).trans (valuation_sum_le_of_forall_le hAtom _ _ p.le fun l _ => ?_)
     rw [v.map_mul, adjugate_apply]
     refine (mul_le_of_le_one_right (v.nonneg _) ((abs_det_le_pow_of_entry_bound hAtom _ zero_le_one fun a b => ?_).trans (one_pow _).le)).trans (le l)
     rw [updateRow_apply]
@@ -76,7 +76,7 @@ theorem compare_of_coordinate_dependence (M : Matrix ι ι F) (d0 : M.det ≠ 0)
   · rw [v.map_mul]
     exact (mul_lt_of_lt_one_right (v.pos z) (q s z)).trans_le (co s)
 omit hAtom in
-theorem discriminant_estimates_le_bound {n R : ℕ} (h : n ≤ R) : n + n * n + n.factorial ≤ (R + 2).factorial := by
+theorem add_sq_add_factorial_le_factorial_add_two {n R : ℕ} (h : n ≤ R) : n + n * n + n.factorial ≤ (R + 2).factorial := by
   have := Nat.factorial_pos n
   refine le_trans ?_ (Nat.factorial_le (Nat.add_le_add_right h 2))
   rw [Nat.factorial_succ, Nat.factorial_succ]

@@ -153,7 +153,7 @@ namespace Hom
 protected def id2 (M : SubmoduleModel.{u} R) : M.Hom M := ⟨fun _ _ => BoundedLatticeHom.id _, fun _ _ => rfl, fun _ _ => rfl⟩
 def comp (ψ : N.Hom P) (φ : M.Hom N) : M.Hom P where
   app ι _ := (ψ.app ι).comp (φ.app ι)
-  mapCompat t A := by simp only [BoundedLatticeHom.comp_apply, φ.mapCompat, ψ.mapCompat]
+  mapComm t A := by simp only [BoundedLatticeHom.comp_apply, φ.mapComm, ψ.mapComm]
   comapComm t A := by simp only [BoundedLatticeHom.comp_apply, φ.comapComm, ψ.comapComm]
 @[simp] theorem id_app2 (A : M.Sub ι) : (Hom.id2 M).app ι A = A := rfl
 @[simp] theorem comp_app2 (ψ : N.Hom P) (φ : M.Hom N) (A : M.Sub ι) : (ψ.comp φ).app ι A = ψ.app ι (φ.app ι A) := rfl
@@ -173,7 +173,7 @@ theorem app_pi (A : J → M.Sub ι) : φ.app _ (Sub.stack A) = Sub.stack fun j =
   simp only [Sub.pi_eq_finset_inf_comap, map_finset_inf, Function.comp_def, φ.comapComm]
 theorem app_pow (U : M.Sub Unit) : φ.app ι (U.pow ι) = (φ.app Unit U).pow ι := by
   simp only [Sub.pow_eq_finset_inf_comap, map_finset_inf, Function.comp_def, φ.comapComm]
-theorem app_vectorImage (v : ι → R) (U : M.Sub Unit) : φ.app ι (U.mapVector v) = (φ.app Unit U).mapVector v := φ.mapCompat _ U
+theorem app_vectorImage (v : ι → R) (U : M.Sub Unit) : φ.app ι (U.mapVector v) = (φ.app Unit U).mapVector v := φ.mapComm _ U
 theorem generated_app {𝒰 : Set (M.Sub Unit)} {𝒱 : Set (N.Sub Unit)} (h : ∀ U ∈ 𝒰, Generated 𝒱 Unit (φ.app Unit U))
     {A : M.Sub ι} (hA : Generated 𝒰 ι A) : Generated 𝒱 ι (φ.app ι A) := by
   induction hA with
@@ -181,7 +181,7 @@ theorem generated_app {𝒰 : Set (M.Sub Unit)} {𝒱 : Set (N.Sub Unit)} (h : �
   | bot => rw [app_bot]; exact .bot _
   | inf _ _ a b => rw [app_inf]; exact a.inf b
   | sup _ _ a b => rw [app_sup]; exact a.sup b
-  | map t _ a => rw [φ.mapCompat]; exact a.map t
+  | map t _ a => rw [φ.mapComm]; exact a.map t
   | comap t _ a => rw [φ.comapComm]; exact a.comap t
 theorem app_eq_of_eq_on_generators {ψ : M.Hom N} {𝒰 : Set (M.Sub Unit)} (h : ∀ U ∈ 𝒰, φ.app Unit U = ψ.app Unit U)
     {A : M.Sub ι} (hA : Generated 𝒰 ι A) : φ.app ι A = ψ.app ι A := by
@@ -190,7 +190,7 @@ theorem app_eq_of_eq_on_generators {ψ : M.Hom N} {𝒰 : Set (M.Sub Unit)} (h :
   | bot => rw [app_bot, app_bot]
   | inf _ _ a b => rw [app_inf, app_inf, a, b]
   | sup _ _ a b => rw [app_sup, app_sup, a, b]
-  | map t _ a => rw [φ.mapCompat, ψ.mapCompat, a]
+  | map t _ a => rw [φ.mapComm, ψ.mapComm, a]
   | comap t _ a => rw [φ.comapComm, ψ.comapComm, a]
 end Hom
 

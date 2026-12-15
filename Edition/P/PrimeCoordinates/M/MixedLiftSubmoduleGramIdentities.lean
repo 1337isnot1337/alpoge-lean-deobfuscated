@@ -90,7 +90,7 @@ variable {D : WeightedSupportSystem W} {η l : ℝ} (h : Orthogonal2 p η l) {G 
   {c c' : Prop} [Decidable c] [Decidable c'] {L : SampleDomain → ZMod (p ^ (j + 1))}
 include h hG
 theorem pointToModel_pair_compat (hL : Uniform2 L) : PolarFixedPair L (point2 G c L) (point2 G c' L) := by
-  have gridContraction : InFixedPolar (prependDigit G L ⊞₂ G.up (j + 1) L) := by simpa using (hG.prepend_up_gram_and_nonpositive h hL).2.2 1 1
+  have hBoxPolar4 : InFixedPolar (prependDigit G L ⊞₂ G.up (j + 1) L) := by simpa using (hG.prepend_up_gram_and_nonpositive h hL).2.2 1 1
   refine ⟨(mixed_lift_polar_and_fixed h hG hL).1, (mixed_lift_polar_and_fixed h hG hL).1, ?_, (mixed_lift_polar_and_fixed h hG hL).2, (mixed_lift_polar_and_fixed h hG hL).2⟩
   by_cases e : c ↔ c'
   · rw [show point2 G c' L = point2 G c L from if_congr e.symm rfl rfl]
@@ -99,11 +99,11 @@ theorem pointToModel_pair_compat (hL : Uniform2 L) : PolarFixedPair L (point2 G 
     · rwa [mixed_lift_of_true G hc, mixed_lift_of_false G (by tauto)]
     · rwa [mixed_lift_of_false G hc, mixed_lift_of_true G (by tauto), box_comm]
 theorem gram_pointToModel_pair (hL : Uniform2 L) : pairing2 (point2 G c L) (point2 G c' L) = j * dyadicScale η + if c ∧ c' then Real.log p else 0 := by
-  have gridContraction := (hG.prepend_up_gram_and_nonpositive h hL).1
+  have hBoxPolar4 := (hG.prepend_up_gram_and_nonpositive h hL).1
   by_cases hc : c <;> by_cases hc' : c' <;> simp only [point2, hc, hc', ite_true, ite_false, and_true, and_false]
   · rw [inner_self, (hG.prepend_digit_mass_and_norm_sq h hL).2, add_comm]
-  · rw [gridContraction, add_zero]
-  · rw [inner_comm, gridContraction, add_zero]
+  · rw [hBoxPolar4, add_zero]
+  · rw [inner_comm, hBoxPolar4, add_zero]
   · rw [inner_self, hG.norm_sq_eq_weighted_step_sum h (hL.comp (balanced_reduce j.le_succ)), add_zero]
 theorem gram_pointToModel_partition (hL : Uniform2 L) : pairing2 (point2 G c L) (partitionValue W L) = j * dyadicScale η + if c then Real.log p else 0 := by
   by_cases hc : c <;> simp only [point2, hc, ite_true, ite_false]
@@ -125,7 +125,7 @@ end MixedLift
 open MixedLift
 
 variable [W.IsDense] {D : WeightedSupportSystem W} {η l : ℝ} (h : Orthogonal2 p η l) {G : LevelFunction W j} (hG : Good D η l j G)
-  {ExpansionTermIndex subspace : Submodule (ZMod p) (CoordSpace p)} {d : ℕ}
+  {ExpansionTermIndex auxSpace : Submodule (ZMod p) (CoordSpace p)} {d : ℕ}
 include h hG
 theorem MixedLift.hasOppositePairs_eq_of_supported {g : LinearGroup p j} (hg : finitaryLinearGroup.Support2 g d) : truncatedSum G d = mixedLiftSum G g ∅ d :=
   generator_sum_eq_of_same_submodule h hG (adapted_basis_empty hg) (adapted_basis_empty (one_supported_in_range d))
@@ -145,14 +145,14 @@ theorem submoduleValue_polar_fixed_gram_nonneg (hB : ExpansionTermIndex ≤ firs
   refine le_trans (Finset.sum_nonneg fun i _ => ?_) (sum_inner_le_inner_finset_box_sum u _ _)
   rw [inner_comm]
   exact gram_nonneg_of_le_self (mixed_lift_symmetric (c := i ∈ s) h hG) (mixed_lift_mono h hG id) (generator_form_nondegenerate g i) hu
-theorem rho_smul_submoduleValue (hB : ExpansionTermIndex ≤ firstCoordsSubmodule p d) {g : LinearGroup p j} (hg : finitaryLinearGroup.Support2 g d) (hB' : ∀ a, reduceCoeffs a ∈ ExpansionTermIndex ↔ reduceCoeffs (g.1 a) ∈ subspace) :
-    rho2 _ evenEmbedding g • subspaceLiftSum G ExpansionTermIndex d = subspaceLiftSum G subspace d := by
+theorem rho_smul_submoduleValue (hB : ExpansionTermIndex ≤ firstCoordsSubmodule p d) {g : LinearGroup p j} (hg : finitaryLinearGroup.Support2 g d) (hB' : ∀ a, reduceCoeffs a ∈ ExpansionTermIndex ↔ reduceCoeffs (g.1 a) ∈ auxSpace) :
+    rho2 _ evenEmbedding g • subspaceLiftSum G ExpansionTermIndex d = subspaceLiftSum G auxSpace d := by
   obtain ⟨k, s, ha⟩ := exists_adapted_basis (j := j) hB
   rw [submodule_value_eq_generator_sum h hG ha, submodule_value_eq_generator_sum h hG (ha.move hg hB'), generator_sum_eq_mixed_lift_sum, smul_finset_box_sum]
   exact finsetBoxSum_congr fun i _ => rho_smul_eval_tripleForm (mixed_lift_symmetric h hG).eqv evenEmbedding g (generator_form_nondegenerate k i)
-theorem submoduleValue_gram_and_sup_inf (hB : ExpansionTermIndex ≤ firstCoordsSubmodule p d) (hB' : subspace ≤ firstCoordsSubmodule p d) : pairing2 (subspaceLiftSum G ExpansionTermIndex d) (subspaceLiftSum G subspace d) =
-    d * (j * dyadicScale η) + Module.finrank (ZMod p) (ExpansionTermIndex ⊓ subspace : Submodule (ZMod p) (CoordSpace p)) * Real.log p ∧
-    subspaceLiftSum G ExpansionTermIndex d ⊞₂ subspaceLiftSum G subspace d = subspaceLiftSum G (ExpansionTermIndex ⊔ subspace) d ⊞₂ subspaceLiftSum G (ExpansionTermIndex ⊓ subspace) d := by
+theorem submoduleValue_gram_and_sup_inf (hB : ExpansionTermIndex ≤ firstCoordsSubmodule p d) (hB' : auxSpace ≤ firstCoordsSubmodule p d) : pairing2 (subspaceLiftSum G ExpansionTermIndex d) (subspaceLiftSum G auxSpace d) =
+    d * (j * dyadicScale η) + Module.finrank (ZMod p) (ExpansionTermIndex ⊓ auxSpace : Submodule (ZMod p) (CoordSpace p)) * Real.log p ∧
+    subspaceLiftSum G ExpansionTermIndex d ⊞₂ subspaceLiftSum G auxSpace d = subspaceLiftSum G (ExpansionTermIndex ⊔ auxSpace) d ⊞₂ subspaceLiftSum G (ExpansionTermIndex ⊓ auxSpace) d := by
   obtain ⟨g, s, s', a, a', sup, inf⟩ := exists_common_adapted_basis (j := j) hB hB'
   have prod := fun t t' : Finset ℕ => finsetBoxSum_polarFixed_of_indep (Z := fun i => evenLinearForm (survives g i)) (generator_forms_independent g (Finset.range d))
     fun i _ => pointToModel_pair_compat (c := i ∈ t) (c' := i ∈ t') h hG (generator_form_nondegenerate g i)
@@ -169,24 +169,24 @@ theorem MixedLift.gram_submoduleValue_partition (hB : ExpansionTermIndex ≤ fir
     (finsetBoxSum_polarFixed_of_indep (Z := fun i => evenLinearForm (survives g i)) (generator_forms_independent g (Finset.range d))
       fun i _ => fixed_polar_compat_partitionElement (generator_form_nondegenerate g i) (mixed_lift_polar_and_fixed h hG (generator_form_nondegenerate g i))).2.1]
   exact Finset.sum_congr rfl fun i _ => gram_pointToModel_partition h hG (generator_form_nondegenerate g i)
-theorem gram_submoduleValue_up (hB : ExpansionTermIndex ≤ firstCoordsSubmodule p d) {a : LevelVector p j} (ha : reduceCoeffs a ≠ 0) (hDep2 : a.support ⊆ Finset.range d) :
+theorem gram_submoduleValue_up (hB : ExpansionTermIndex ≤ firstCoordsSubmodule p d) {a : LevelVector p j} (ha : reduceCoeffs a ≠ 0) (hSupportSubset5 : a.support ⊆ Finset.range d) :
     pairing2 (subspaceLiftSum G ExpansionTermIndex d) (G.up (j + 1) (evenLinearForm a)) = j * dyadicScale η := by
-  obtain ⟨g, s, i, ad, hi, rfl⟩ := exists_adapted_basis_with_vector hB ha hDep2
+  obtain ⟨g, s, i, ad, hi, rfl⟩ := exists_adapted_basis_with_vector hB ha hSupportSubset5
   rw [submodule_value_eq_generator_sum h hG ad, generator_sum_eq_mixed_lift_sum, ← mixed_lift_of_false G not_false, (finsetBoxSum_box_single_of_indep (Z := fun i => evenLinearForm (survives g i)) (generator_forms_independent g _)
     (fun i _ => mixed_lift_polar_and_fixed h hG (generator_form_nondegenerate g i)) (Finset.mem_range.2 hi) (pointToModel_pair_compat h hG (generator_form_nondegenerate g i))).1,
     gram_pointToModel_pair h hG (generator_form_nondegenerate g i)]
   simp
-theorem MixedLift.gram_partition_up {a : LevelVector p j} (ha : reduceCoeffs a ≠ 0) (hDep2 : a.support ⊆ Finset.range d) :
+theorem MixedLift.gram_partition_up {a : LevelVector p j} (ha : reduceCoeffs a ≠ 0) (hSupportSubset5 : a.support ⊆ Finset.range d) :
     pairing2 (partitionValue W (restrictTo (initialCoordSet (p ^ (j + 1)) evenEmbedding d))) (G.up (j + 1) (evenLinearForm a)) = j * dyadicScale η := by
-  obtain ⟨g, s, i, ad, hi, rfl⟩ := exists_adapted_basis_with_vector (ExpansionTermIndex := ⊥) bot_le ha hDep2
+  obtain ⟨g, s, i, ad, hi, rfl⟩ := exists_adapted_basis_with_vector (ExpansionTermIndex := ⊥) bot_le ha hSupportSubset5
   have u := generator_form_nondegenerate g
   rw [initialCoordSet_partition_eq_boxSum evenEmbedding ad.1, ← mixed_lift_of_false G not_false, (finsetBoxSum_box_single_of_indep (Z := fun i => evenLinearForm (survives g i)) (generator_forms_independent g _)
     (fun i _ => ⟨polar_partitionElement (u i).1, partitionElement_fixedByStabilizer (u i).1⟩) (Finset.mem_range.2 hi) (fixed_polar_compat_partitionElement (u i) (mixed_lift_polar_and_fixed h hG (u i))).symm).1,
     inner_comm, gram_pointToModel_partition h hG (u i)]
   simp
-theorem prepend_add_opposite_eq_span {a : LevelVector p j} (ha : reduceCoeffs a ≠ 0) (hDep2 : a.support ⊆ Finset.range d) :
+theorem prepend_add_opposite_eq_span {a : LevelVector p j} (ha : reduceCoeffs a ≠ 0) (hSupportSubset5 : a.support ⊆ Finset.range d) :
     prependDigit G (evenLinearForm a) ⊞₂ truncatedSum G d = subspaceLiftSum G (Submodule.span (ZMod p) {reduceCoeffs a}) d ⊞₂ G.up (j + 1) (evenLinearForm a) := by
-  obtain ⟨g, s, i, ad, hi, rfl⟩ := exists_adapted_basis_with_vector (ExpansionTermIndex := ⊥) bot_le ha hDep2
+  obtain ⟨g, s, i, ad, hi, rfl⟩ := exists_adapted_basis_with_vector (ExpansionTermIndex := ⊥) bot_le ha hSupportSubset5
   have prod := fun (t : Finset ℕ) (c : Prop) [Decidable c] => (finsetBoxSum_box_single_of_indep (Z := fun i => evenLinearForm (survives g i)) (generator_forms_independent g _)
     (fun i _ => mixed_lift_polar_and_fixed (c := i ∈ t) h hG (generator_form_nondegenerate g i)) (Finset.mem_range.2 hi)
     (pointToModel_pair_compat (c' := c) h hG (generator_form_nondegenerate g i))).2

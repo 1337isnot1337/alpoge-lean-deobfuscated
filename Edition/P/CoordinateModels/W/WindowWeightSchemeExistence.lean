@@ -18,7 +18,7 @@ variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p}
 
 structure Scheme2 (D : WeightedSupportSystem W) where
   Z : (ℝ → ℝ≥0) → ∀ j, LevelFunction W j
-  hLarge : 7 ≤ p
+  hScaledBound8 : 7 ≤ p
   zero : ∀ γ E, isWindowWeight p γ → Uniform2 E → Z γ 0 E = 0
   symmetric2 : ∀ γ j, isWindowWeight p γ → EquivariantPolarFamily (Z γ j)
   unit : ∀ γ j (β : (ZMod (p ^ j))ˣ) E, isWindowWeight p γ → Uniform2 E → Z γ j (fun ω => β * E ω) = Z γ j E
@@ -41,7 +41,7 @@ theorem scheme_nonempty (D : WeightedSupportSystem W) (hp : 7 ≤ p) : Nonempty 
   have eq : ∀ {γ} (h : isWindowWeight p γ), Z γ = (A γ h).Z := fun h => dite_eq_left h
   exact ⟨{
     Z := Z
-    hLarge := hp
+    hScaledBound8 := hp
     zero γ E h hE := eq h ▸ (A γ h).topPath hE
     symmetric2 γ j h := eq h ▸ (A γ h).symmetric2 j
     unit γ j β E h hE := eq h ▸ (A γ h).scaleParameter β hE

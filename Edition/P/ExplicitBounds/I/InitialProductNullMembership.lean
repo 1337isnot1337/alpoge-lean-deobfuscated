@@ -127,7 +127,7 @@ end Helpers
 theorem interpolatedProduct_zero_mem (s l m κ d r k : ℕ) (hd : 1 ≤ d) (hr : 2 ≤ r) (hl : 2 * s + 1 ≤ l)
     (hk : ArithmeticCore.HeightElimination.requiredDegree d r s l m κ ≤ k) (p : ℕ) [Fact p.Prime] (hp : k < p)
     (h : MvPolynomial (Fin 2) (PrimeFieldClosure p)) (δ : ℕ) (h0 : h ≠ 0) (hh : h.IsHomogeneous δ)
-    (hδ : δ ≤ κ) (hSmooth : transferMap p _ (PrimeFieldClosure p) h ∈ auxiliaryProductSpace p (PrimeFieldClosure p) m (r ^ 2) l (8 * (m + 1) ^ 2 : ℕ) s δ)
+    (hδ : δ ≤ κ) (hFrobeniusLiftMem : transferMap p _ (PrimeFieldClosure p) h ∈ auxiliaryProductSpace p (PrimeFieldClosure p) m (r ^ 2) l (8 * (m + 1) ^ 2 : ℕ) s δ)
     (τ : ArithmeticCore.HeightElimination.AuxVar2 r → ℝ) (hτ : ∀ x, 0 ≤ τ x) :
     transferMap p (uniformDepthProd d r m) _ (interpolatedProduct (PrimeFieldClosure p) d r h κ δ 0) ∈
       (ArithmeticCore.HeightElimination.relationNullSubmodule p (PrimeFieldClosure p) d r m k τ (ArithmeticCore.HeightElimination.indicatorWeight d r s l m κ τ) (ArithmeticCore.HeightElimination.vanishingOrders d s l m κ) 1 ⊔
@@ -139,7 +139,7 @@ theorem interpolatedProduct_zero_mem (s l m κ d r k : ℕ) (hd : 1 ≤ d) (hr :
     (aeval (![X ArithmeticCore.HeightElimination.AuxVar2.a, X ArithmeticCore.HeightElimination.AuxVar2.c - X ArithmeticCore.HeightElimination.AuxVar2.a] : Fin 2 → MvPolynomial
         (ArithmeticCore.HeightElimination.AuxVar2 r) (PrimeFieldClosure p)) h)
   have hTauEstimate := frobenius_substForm_mem_aux_sup p r s l m k hr hl (by omega) (by omega) τ hτ h δ htd
-    hSmooth
+    hFrobeniusLiftMem
   have hStageZeroEq : transferMap p (uniformDepthProd d r m) _ (interpolatedProduct (PrimeFieldClosure p) d r h κ δ 0) =
       ∏ i, embedCopy p _ d r m i y := by
     simp [interpolatedProduct, y, embedCopy_frobenius, substFormCopy_eq_rename]

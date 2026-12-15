@@ -22,7 +22,7 @@ variable {B Z W V : Type} {X : V → Type} [Fintype B] [DecidableEq B] [Fintype 
 
 def regionGrowthPlacement (y : V → R) : V ⊕ D.A ⊕ D.J ⊕ D.J → R :=
   Sum.elim y (Sum.elim (fun a => ⟨D.pos a, position_mem_region hR a⟩)
-    (Sum.elim (fun j => ⟨D.pos (D.selectedPoint j), position_mem_region hR _⟩) fun j => ⟨D.monomialOf j, segment_endpoint_mem_region hD hc hR j⟩))
+    (Sum.elim (fun j => ⟨D.pos (D.selectedPoint j), position_mem_region hR _⟩) fun j => ⟨D.position2 j, segment_endpoint_mem_region hD hc hR j⟩))
 
 theorem coe_region_growth_placement (y : V → R) : Subtype.val ∘ regionGrowthPlacement hD hc hR y = D.extendedPositions (Subtype.val ∘ y) := by
   funext p
@@ -51,15 +51,15 @@ variable {ExtendedLabel Db : Type} {Dc : D.J → Type} [Fintype ExtendedLabel] [
   [∀ j, Fintype (Dc j)] [∀ j, Nonempty (Dc j)]
 
 theorem exists_growth_model_val_bound (hG : 0 < G) {T : StructuralData B Z W V X} (h0 : T ≠ 0) (y : V → R) {κ lam M ρ : ℝ}
-    (hLamBound : Real.log (Fintype.card ExtendedLabel) = lam) (hM : Real.log (Fintype.card Db) = M) (hκ : κ ≤ lam) (hρ : 0 < ρ)
+    (hLamLowerBound : Real.log (Fintype.card ExtendedLabel) = lam) (hM : Real.log (Fintype.card Db) = M) (hκ : κ ≤ lam) (hρ : 0 < ρ)
     (ha : ∀ j, M + (lam - κ) * D.γ j / D.segmentLength j - ρ ≤ Real.log (Fintype.card (Dc j)))
-    (hBaseEq : ∀ j, ρ + lam * (D.segmentLength j / (4 * ρ) + 1 / 2) ≤ M)
+    (hUniformBound11 : ∀ j, ρ + lam * (D.segmentLength j / (4 * ρ) + 1 / 2) ≤ M)
     (ψ : GradedValuation (R ⊕ D.J) B G) (hψ : ψ.ExtendsTensorValuation F.toTensorValuation Subtype.val Sum.inl) : ∃ t : D.J → Set.Icc (0 : ℝ) 1,
       lam * ∑ b, halfSupportIntegral2 (D.nodePoints b) + M * ∑ j, D.segmentLength j +
         ((ψ.comap2 .inl).val T y + lam * ∑ b, symmetricTowerExcess hD hc hR (ψ.comap2 .inl) t b) - κ * totalIntegralDrop D (fun j => t j) -
         ρ * ∑ j, (D.segmentLength j + lam) ≤ ψ.val (extendGradedFamily D ExtendedLabel Db Dc T) (Sum.map (regionGrowthPlacement hD hc hR y) id) := by
   obtain ⟨F', hF'⟩ := ψ.exists_tensorValuation_of_point hG
-  have hLamNonneg : 0 ≤ lam := hLamBound ▸ Real.log_natCast_nonneg _
+  have hLamNonneg : 0 ≤ lam := hLamLowerBound ▸ Real.log_natCast_nonneg _
   have hd : ∀ p q : R, F'.d (.inl p) (.inl q) = dist (p : EuclideanPlane) q := fun p q => by
     have hRestrictEq : F'.comap2 Sum.inl = F.toTensorValuation.comap2 Subtype.val :=
       TensorValuation.ext (funext fun x => (hF' x.T (Sum.inl ∘ x.y)).symm.trans (hψ x.T x.y))
@@ -69,8 +69,8 @@ theorem exists_growth_model_val_bound (hG : 0 < G) {T : StructuralData B Z W V X
         lam * F'.d (.inr j) (.inl (regionLabelPosition hD hc hR (fun _ => t) (.inr j))) ≤
       F'.d (.inl (regionGrowthPlacement hD hc hR y (.inr (.inr (.inl j))))) (.inr j) * Real.log (Fintype.card (Dc j)) +
         F'.d (.inr j) (.inl (regionGrowthPlacement hD hc hR y (.inr (.inr (.inr j))))) * M := fun j => by
-    refine exists_jointly_surjective_system F' _ _ _ (fun t => .inl (regionLabelPosition hD hc hR (fun _ => t) (.inr j))) (hD.hWeightPos j) (hd _ _)
-      (fun t => ?_) hρ (ha j) (mul_nonneg (sub_nonneg.2 hκ) (hD.hGammaNonneg j)) hρ.le hLamNonneg (hBaseEq j)
+    refine exists_jointly_surjective_system F' _ _ _ (fun t => .inl (regionLabelPosition hD hc hR (fun _ => t) (.inr j))) (hD.residueCount_pos j) (hd _ _)
+      (fun t => ?_) hρ (ha j) (mul_nonneg (sub_nonneg.2 hκ) (hD.gamma_nonneg j)) hρ.le hLamNonneg (hUniformBound11 j)
     rw [hd, hd]
     refine ⟨(dist_left_lineMap _ _ _).trans ?_, (dist_lineMap_right _ _ _).trans ?_⟩
     · rw [Real.norm_of_nonneg t.2.1]
@@ -93,7 +93,7 @@ theorem exists_growth_model_val_bound (hG : 0 < G) {T : StructuralData B Z W V X
   have e2 : (ψ.comap2 .inl).val T y = ψ.val T fun v => Sum.map (regionGrowthPlacement hD hc hR y) id (.inl (.inl v)) := rfl
   rw [e1] at h1
   simp only [symmetricTowerExcess, totalIntegralDrop, sum_sub_distrib] at h3 ⊢
-  rw [hLamBound, hM, e2]
+  rw [hLamLowerBound, hM, e2]
   simp only [Sum.map_inl, Sum.map_inr, id] at h1 h2 ⊢
   linarith
 
@@ -101,11 +101,11 @@ theorem exists_growth_dimensions (hD : D.Good ε γ₀) {κ lam ρ : ℝ} (hκ :
     ∃ m : ℕ, 0 < m ∧ (∀ j, ρ + lam * (D.segmentLength j / (4 * ρ) + 1 / 2) ≤ Real.log m) ∧ ∃ d : D.J → ℕ, ∀ j, 0 < d j ∧
       Real.log m + (lam - κ) * D.γ j / D.segmentLength j - ρ ≤ Real.log (d j) ∧
       Real.log (d j) ≤ Real.log m + (lam - κ) * D.γ j / D.segmentLength j := by
-  have hlog := Real.tendsto_log_atTop.comp (tendsto_natCast_atTop_atTop (R := ℝ))
-  have h1 := eventually_all.2 fun j => hlog.eventually_ge_atTop (ρ + lam * (D.segmentLength j / (4 * ρ) + 1 / 2))
+  have hLogBound28 := Real.tendsto_log_atTop.comp (tendsto_natCast_atTop_atTop (R := ℝ))
+  have h1 := eventually_all.2 fun j => hLogBound28.eventually_ge_atTop (ρ + lam * (D.segmentLength j / (4 * ρ) + 1 / 2))
   obtain ⟨m, hm0, hm1, hmRho⟩ := ((eventually_gt_atTop 0).and (h1.and (eventually_log_nat_approx_shift hρ))).exists
   choose d hd using fun j => hmRho ((lam - κ) * D.γ j / D.segmentLength j)
-    (div_nonneg (mul_nonneg (sub_nonneg.2 hκ) (hD.hGammaNonneg j)) (hD.hWeightPos j).le)
+    (div_nonneg (mul_nonneg (sub_nonneg.2 hκ) (hD.gamma_nonneg j)) (hD.residueCount_pos j).le)
   exact ⟨m, hm0, hm1, d, hd⟩
 
 section coordinate_product
@@ -132,8 +132,8 @@ theorem contraction_cluster_lower_bound (hD : D.Good ε γ₀) {κ : ℝ} (ha : 
     fun j => log_card_fin_fun2 ..
   simp only [Decoration.componentEntropy, h1, h2, h3, PlanarGrowthData.clusterWeight, mul_sum, ← sum_add_distrib]
   refine sum_le_sum fun j _ => ?_
-  have h4 := mul_le_mul_of_nonneg_left (ha j) (hD.hWeightPos j).le
-  rw [mul_add, mul_div_cancel₀ _ (hD.hWeightPos j).ne'] at h4
+  have h4 := mul_le_mul_of_nonneg_left (ha j) (hD.residueCount_pos j).le
+  rw [mul_add, mul_div_cancel₀ _ (hD.residueCount_pos j).ne'] at h4
   have h5 := mul_le_mul_of_nonneg_left h4 (Nat.cast_nonneg (α := ℝ) n)
   linarith
 
@@ -142,7 +142,7 @@ end coordinate_product
 theorem growth_le_half_support_integral (y : V → EuclideanPlane) (V' : Type) [Fintype V'] [DecidableEq V'] (y' : V' → labelHull y) :
     F.g (Subtype.val ∘ y') ≤ Flat.halfSupportIntegral y := by
   rcases isEmpty_or_nonempty V' with h | h
-  · rw [TensorValuation.g, F.zero_of_forall _ _ fun u => h.elim u, zero_div]
+  · rw [TensorValuation.g, F.preservesRelation2 _ _ fun u => h.elim u, zero_div]
     exact halfSupport_nonneg y
   · exact (F.g_le_half_support_integral _).trans (halfSupport_mono_hull _ _ fun v => (y' v).2)
 
@@ -159,13 +159,13 @@ theorem exists_tensor_pow_growth_contraction {T : StructuralData B Z W V X} {y :
     have := not_nonempty_iff.1 hV
     exact hy.ne' ((halfSupport_congr_range y (fun _ : V => 0) (by simp only [Set.range_eq_empty])).trans (halfSupport_const 0))
   obtain ⟨l₀, hl₀⟩ := exists_uniform_excess_penalty F hD hc hR hγ hy T (labelInHull y) hκ (by positivity : 0 < ε' / 3) h
-  have hlog := Real.tendsto_log_atTop.comp (tendsto_natCast_atTop_atTop (R := ℝ))
+  have hLogBound28 := Real.tendsto_log_atTop.comp (tendsto_natCast_atTop_atTop (R := ℝ))
   obtain ⟨l, hlPos, hKappaLe, hlBaseLe⟩ :=
-    ((eventually_gt_atTop 0).and ((hlog.eventually_ge_atTop κ).and (hlog.eventually_ge_atTop l₀))).exists
+    ((eventually_gt_atTop 0).and ((hLogBound28.eventually_ge_atTop κ).and (hLogBound28.eventually_ge_atTop l₀))).exists
   replace hKappaLe : κ ≤ Real.log l := hKappaLe
   replace hlBaseLe : l₀ ≤ Real.log l := hlBaseLe
   have hsum : 0 ≤ ∑ j, (D.segmentLength j + Real.log l) :=
-    sum_nonneg fun j _ => add_nonneg (hD.hWeightPos j).le (Real.log_natCast_nonneg l)
+    sum_nonneg fun j _ => add_nonneg (hD.residueCount_pos j).le (Real.log_natCast_nonneg l)
   obtain ⟨ρ, hρ, hRho4⟩ : ∃ ρ > 0, ρ * ∑ j, (D.segmentLength j + Real.log l) ≤ ε' / 3 := by
     refine ⟨ε' / 3 / (∑ j, (D.segmentLength j + Real.log l) + 1), by positivity, ?_⟩
     rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]

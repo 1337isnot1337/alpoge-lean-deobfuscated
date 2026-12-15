@@ -20,7 +20,7 @@ set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
 noncomputable section
 
-variable {H G Index4 IsPlaneNorm L Y X : Type} [Fintype H] [Fintype G] [Fintype Index4] [Fintype IsPlaneNorm] [Fintype L] [Fintype Y]
+variable {H G StepIndex IsPlaneNorm L Y X : Type} [Fintype H] [Fintype G] [Fintype StepIndex] [Fintype IsPlaneNorm] [Fintype L] [Fintype Y]
   {J z lo hi κ : ℕ}
 
 def HasSignTensorRepresentation (Y : Type) [Fintype Y] (fl : G → Equiv.Perm H) (toX : (H × L → F) → X) (t : X → ℤ) : Prop :=
@@ -30,10 +30,10 @@ def HasSignTensorRepresentation (Y : Type) [Fintype Y] (fl : G → Equiv.Perm H)
 lemma edge_dimension_bound_of_factorization {Λ : Type} {M : ℕ} {alpha_add_three_le_two_pow_I_two : DecidableEq H} {one_le_second_constant : Fintype (H × G)}
     {scaled_second_constant_le_aux : DecidableEq (H × G)} {fl : G → Equiv.Perm H} {t : (H → Λ) → ℤ}
     (h : @IsSignNetwork H (H × G) _ alpha_add_three_le_two_pow_I_two one_le_second_constant scaled_second_constant_le_aux (fun _ => Λ) (fun p c => cond c (fl p.2 p.1) p.1) (fun _ => M) t)
-    (hM : card Y = M) (decode2 : (L → F) → Λ) : HasSignTensorRepresentation Y fl (fun y v => decode2 fun l => y (v, l)) t := by
+    (hM : card Y = M) (labelMap : (L → F) → Λ) : HasSignTensorRepresentation Y fl (fun y v => labelMap fun l => y (v, l)) t := by
   obtain ⟨A, h1, h2⟩ := h
   let equivFin : (Y → F) ≃ Fin (2 ^ M) := Fintype.equivFinOfCardEq (by simp [hM])
-  refine ⟨fun v x w => A v (decode2 x) fun p => equivFin fun k => w ((decide (p.1 ≠ v), p.2), k), fun y => ?_⟩
+  refine ⟨fun v x w => A v (labelMap x) fun p => equivFin fun k => w ((decide (p.1 ≠ v), p.2), k), fun y => ?_⟩
   rw [h2]
   refine (sum_equiv ((Equiv.curry _ _ _).trans (Equiv.piCongrRight fun _ => equivFin)) (by simp) fun u _ => ?_).symm
   refine prod_congr rfl fun v _ => congrArg _ (h1 v _ _ _ ?_)
@@ -90,8 +90,8 @@ lemma vertex_entry_abs_le {D : ℕ} (h : ∀ j, |B.h j| ≤ D) (v u) : |(vertexE
   · simp
 
 def block2 (j : ℕ) : ControlTemplate H G IsPlaneNorm L Y where
-  base3 u := mono j (decoderEntry lo hi B I toX nm u)
-  step2 v u := mono j (vertexEntry B nm v₀ A v u)
+  checkPoly u := mono j (decoderEntry lo hi B I toX nm u)
+  stepPoly v u := mono j (vertexEntry B nm v₀ A v u)
   good c y h := by simp [decoderEntry, h, mono_sign_zero]
 
 variable (fl : G → Equiv.Perm H) (hA : ∀ j y, B.t j (toX y) =
@@ -127,7 +127,7 @@ lemma sum_matrix_block_of_not_encoded (j : ℕ) {c : TriBits ⊕ IsPlaneNorm →
   simp [mono]
 
 include hA in
-lemma combined_tensor_eq_expansion (j : ℕ) (s : TriState) (x : Index4 → H × L → F) :
+lemma combined_tensor_eq_expansion (j : ℕ) (s : TriState) (x : StepIndex → H × L → F) :
     (block2 lo hi B I toX nm v₀ A j).combinedTensor fl κ s x = B.evaluate lo hi j κ I (fun b => toX (x b)) s := by
   rw [ControlTemplate.combinedTensor, sum_admissible_flags_eq nm s (fun b c => ∑ u, (block2 lo hi B I toX nm v₀ A j).matrixBlock fl c (x b) u)
     fun b c hc => sum_matrix_block_of_not_encoded lo hi B I toX nm v₀ A fl j hc _]

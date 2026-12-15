@@ -36,7 +36,7 @@ theorem graded_action_add_val_le (F : Flat) [Nonempty V] {D : PlanarGrowthData B
     | empty => exact fun s h => by simpa using PlanarGrowthTensors.val_initial_tensor_le t T T₀ s hD F y hΦ h
     | insert i H hi ih =>
       intro s h
-      have : Nonempty Z₀ := ⟨(Function.ne_iff.1 h0).choose (D.indexNode i)⟩
+      have : Nonempty Z₀ := ⟨(Function.ne_iff.1 h0).choose (D.nodeOf i)⟩
       have := PlanarGrowthTensors.val_insert_component_le t T T₀ s hD hi F y ih hG (hs i) h
       rw [sum_insert hi]
       linarith

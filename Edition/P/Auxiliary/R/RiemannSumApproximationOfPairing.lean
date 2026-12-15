@@ -34,7 +34,7 @@ theorem le_of_rel_small (hfin : T.rel A B ≠ ∞) (h : ∀ ε > 0, (T.rel A B).
   exact le_antisymm (le_of_forall_pos_le_add fun ε hε => by simpa using h ε hε) ENNReal.toReal_nonneg
 
 theorem rel_shift_eq (hn : n ∈ T.L Unit) {ε : ℝ} (hε : 0 ≤ ε) : (T.rel (T.scale2 (-ε) n) n).toReal = ε := by
-  have hC := T.baseLe _ hn
+  have hC := T.closure3 _ hn
   have le : n ≤ T.scale2 (-ε) n := (shift_zero hC).ge.trans (shift_antitone (by linarith) hC)
   have := stepIndex_eq_volume_sub (shift_mem_lattice (-ε) hn) hn
   rw [stepIndex, T.rel_eq_zero_of_le le, volume_shift _ hn] at this
@@ -83,10 +83,10 @@ theorem abs_pairing_sub_le_dist (y y' : Filtration2 𝔏) {n} (h0 : v.volume3 n 
   rw [v.busemann_origin, v.busemann_origin, sub_self, sub_zero] at h
   exact h.trans (mul_le_mul_of_nonneg_right (Filtration2.dist_truncation_le2 v.mass_eq_one y y') dist_nonneg)
 
-theorem abs_pairing_sub_le_norm (y : Filtration2 𝔏) {n n'} (h0 : v.volume3 n = 0) (hAtZero : v.volume3 n' = 0) :
+theorem abs_pairing_sub_le_norm (y : Filtration2 𝔏) {n n'} (h0 : v.volume3 n = 0) (hZero10 : v.volume3 n' = 0) :
     |v.b y n - v.b y n'| ≤ 2 * norm2 y * dist n n' := by
   have zero : ∀ n, v.b 0 n = 0 := fun n => by simpa using v.busemann_smul_shift 0 0 0 n
-  have h := (v.center_properties y 0).2.2.2.2 n n' h0 hAtZero
+  have h := (v.center_properties y 0).2.2.2.2 n n' h0 hZero10
   rw [zero, zero, sub_zero, sub_zero] at h
   exact h.trans (mul_le_mul_of_nonneg_right (Filtration2.dist_truncation_le2 v.mass_eq_one y 0) dist_nonneg)
 
@@ -101,7 +101,7 @@ theorem heightAt_lift_top {n : v.T.toMeasuredLattice.X} (h0 : v.volume3 n = 0) :
 
 theorem abs_heightAt_lift_sub {n : v.T.toMeasuredLattice.X} (hb : v.T.Bounded2 n.pt.1 φ) {S S' : 𝔏} (h : S ≤ S') :
     |v.T.heightAt (v.transferMap S') n.pt.1 - v.T.heightAt (v.transferMap S) n.pt.1| ≤ φ * (val S' - val S) := by
-  rw [← v.growthRateEq, ← v.growthRateEq]
+  rw [← v.valFrobenius, ← v.valFrobenius]
   exact Closed2.abs_heightAt_sub_le (v.pure S) (v.pure S') (v.transferMap.mono h) n.pt.2 hb
 
 theorem pairing_riemann_sum (hy : y.SupportedIn R) (hδ : 0 < δ) (hφ : 0 ≤ φ) {n : v.T.toMeasuredLattice.X} (h0 : v.volume3 n = 0)

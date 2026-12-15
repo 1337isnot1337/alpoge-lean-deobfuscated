@@ -66,7 +66,7 @@ lemma DeductionBoxBound.to_flagged_boxes (H : DeductionBoxBound Frame2 T h i p W
   · gcongr; omega
   · simp; omega
 
-lemma plain_boxes_of_two_flagged_bounds {G β L B n d τ₁ τ₂ s a : ℕ} (hG7 : 0 < G) (hBetaPos : 0 < β) (importedConstantZero : 0 < B) (hN : N ≤ G * B * β)
+lemma plain_boxes_of_two_flagged_bounds {G β L B n d τ₁ τ₂ s a : ℕ} (hGPos4 : 0 < G) (hBetaPos : 0 < β) (importedConstantZero : 0 < B) (hN : N ≤ G * B * β)
     (hWitness : b' + 1 ≤ L * d) (hb : L * d + b' + 1 ≤ b) (hn : B + L * 2 ^ d ≤ n) (h1 : n * β ≤ 2 ^ τ₁)
     (h2 : G * n ≤ 2 ^ τ₂) (hs : 10 ^ 8 * (L + 1) * W * (G * n * β) * (b + τ₁ + τ₂) ≤ s)
     (ha : 10 * L * W * (G * n * β) * (b + τ₁ + τ₂) ≤ a)
@@ -74,7 +74,7 @@ lemma plain_boxes_of_two_flagged_bounds {G β L B n d τ₁ τ₂ s a : ℕ} (hG
     (H' : FlaggedBoxBound Frame2 T h (i + p.f670928) q (W * L) (2 * (G * n)) τ₂ (β * b)) (hF : Frame2.Flat i (i + (p.f670928 + q.f670928)) h) :
     DeductionBoxBound Frame2 T h i (p + q + ⟨0, a, s + a, 0, 0⟩) W N b' := by
   intro Q J CodeBit Kv _ _ _ _ hQ hIndexJ ht
-  have R := layered_reduction_bounds (T := T) (b := b) Q J CodeBit Kv hG7 hBetaPos importedConstantZero (hIndexJ.trans hN) (le_trans (by omega) hWitness)
+  have R := layered_reduction_bounds (T := T) (b := b) Q J CodeBit Kv hGPos4 hBetaPos importedConstantZero (hIndexJ.trans hN) (le_trans (by omega) hWitness)
     (le_trans (by omega) hb) hn h1 h2
   refine Box.use (R.mono (le_trans (by gcongr) hs) le_rfl (le_trans (by gcongr) ha)) (Box.both (H _ _ _ _ ?_ ?_ ?_ ?_)
     (H' _ _ _ _ ?_ ?_ ?_ ?_) (fun x => IsSign.abelianProd fun g => IsSign.abelianProd fun q => IsSign.indicator2 _)

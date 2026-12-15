@@ -80,7 +80,7 @@ abbrev ackermannBound2 (J : ℝ) (Λ : Finset ℝ) : ℝ := ∑ l ∈ Λ, PrimeC
 abbrev linearBudget (J : ℝ) (Λ : Finset ℝ) : ℝ := ∑ l ∈ Λ, PrimeCoordinates.lo (etaOfScale J) l * PrimeCoordinates.dyadicScale (etaOfScale J)
 
 structure ScaleHypotheses (b C : ℕ) (J : ℝ) (Λ : Finset ℝ) (ζ : ∀ P : Nat.Primes, PrimePowerCombination (p := P) (A.res P) n) : Prop where
-  exists_cubic_dominant : 3 ≤ Real.log J
+  hLogLarge : 3 ≤ Real.log J
   mem : ∀ l ∈ Λ, 0 < l ∧ PrimeCoordinates.upperWindow (etaOfScale J) l ≤ Real.log J ^ b
   card : (Λ.card : ℝ) ≤ 2 * Real.log J ^ 2
   spanningFamily : ∃ 𝒥 : PrimeSchemeFamily A n J Λ, (∀ P h h', (𝒥 P h h').SatisfiesFiberIdentity ∧ @ζ P = @schemeTensor _ _ _ _ _ _ _ (𝒥 P h h')) ∧

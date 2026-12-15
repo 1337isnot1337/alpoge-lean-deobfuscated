@@ -19,7 +19,7 @@ open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate.CommutingPolynomialEvalu
   eq_zero_of_mul_proj_eq_zero map_sub_le_of_maps_to transporterSpace graded_pieces_commute weighted_degree_eq_of_single_eq)
 open AuxiliaryTheory.CoordinateModels.WittPolynomials (WittMultiIndex CoordIndex CoordPolynomial integerWittPoint dualIndexWeight affineHeight2 indicatorWeight2 Lift gradedPiece scaledGradedPiece slotDegree val)
 
-section Auxiliary6
+section Basis3
 variable {K : Type} [Field K] {N : FiniteRankModel.{0} K} {B : Type}
 
 private def coarsenIndex (p D : ℕ) (d : B → ℕ) : B → ℕ := fun β => d β / p ^ D
@@ -106,7 +106,7 @@ private theorem coarsen_shift_commute {p : ℕ} (hp : 0 < p) {G : respectsWeight
         rw [mul_add, set_proj_mul_eq_zero_of_maps_out (s := Aᶜ) G h
           fun d (hd : d ∈ Aᶜ) hd' => hd ((mem d).1 hd'), add_zero]
     _ = _ := by rw [split, mul_one]
-end Auxiliary6
+end Basis3
 
 section Action
 variable {p : ℕ} [Fact p.Prime] {ι : Type} [Finite ι] [DecidableEq ι] {dep : ι → ℕ}
@@ -290,7 +290,7 @@ private theorem weight_eq_sum_support {C : Type} (w : C → ℝ) (a : C →₀ �
   simp [Finsupp.weight_apply, Finsupp.sum, nsmul_eq_mul]
 
 private theorem support_level_of_height_lt {β : CoordIndex dep} {s : WittMultiIndex dep}
-    (hdeg : ∀ l, dualIndexWeight p (indicatorWeight2 {l}) s = dualIndexWeight p (indicatorWeight2 {l}) (Finsupp.single β 1))
+    (hIndexWeightEq : ∀ l, dualIndexWeight p (indicatorWeight2 {l}) s = dualIndexWeight p (indicatorWeight2 {l}) (Finsupp.single β 1))
     (hHeight3 : affineHeight2 p (Finsupp.single β 1) < affineHeight2 p s) :
     (∀ β' ∈ s.support, β'.1.1 = β.1.1 ∧ β.1.2 < β'.1.2) ∧ dualIndexWeight p 1 s = 1 / (p : ℝ) ^ β.1.2 := by
   have hp : (1 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).one_lt
@@ -301,7 +301,7 @@ private theorem support_level_of_height_lt {β : CoordIndex dep} {s : WittMultiI
     simp only [indicatorWeight2]; split_ifs <;> norm_num
   have deg : ∀ l, ∑ γ ∈ s.support, (s γ : ℝ) * (indicatorWeight2 {l} γ.1.1 / (p : ℝ) ^ γ.1.2) =
       indicatorWeight2 {l} β.1.1 / (p : ℝ) ^ β.1.2 := fun l => by
-    have h := hdeg l
+    have h := hIndexWeightEq l
     rwa [dualIndexWeight, dualIndexWeight, single, weight_eq_sum_support] at h
   have height : (β.1.2 : ℝ) / (p : ℝ) ^ β.1.2 <
       ∑ γ ∈ s.support, (s γ : ℝ) * (γ.1.2 / (p : ℝ) ^ γ.1.2) := by
@@ -354,7 +354,7 @@ private theorem support_level_of_height_lt {β : CoordIndex dep} {s : WittMultiI
     have : (γ.1.2 : ℝ) ≤ β.1.2 := by exact_mod_cast hk
     exact absurd height (not_lt.2 (div_le_div_of_nonneg_right this (pos _).le))
   · have := Fintype.ofFinite ι
-    rw [weighted_degree_eq_of_single_eq hdeg 1, dualIndexWeight, single]
+    rw [weighted_degree_eq_of_single_eq hIndexWeightEq 1, dualIndexWeight, single]
     simp
 
 omit [Finite ι] in

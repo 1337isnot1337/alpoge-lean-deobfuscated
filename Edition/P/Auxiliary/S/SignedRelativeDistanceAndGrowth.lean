@@ -113,7 +113,7 @@ theorem stepIndex_inf_shift_le (hS : T.isIntegralSaturated S) (hn : n ∈ T.L Un
 theorem signedStep_eq (hS : T.isIntegralSaturated S) {φ ψ : ℝ} (h : n ≤ T.scale2 (-φ) T.o) (hψ : φ ≤ ψ) :
     n.pow ι ⊓ T.scale2 (-ψ) S = n.pow ι ⊓ T.scale2 (-φ) S := by
   have hn : n.pow ι ≤ T.scale2 (-φ) (T.o.pow ι) := by
-    rw [shift_pow _ (T.baseLe _ origin_mem_L2)]
+    rw [shift_pow _ (T.closure3 _ origin_mem_L2)]
     exact pow_mono2 h
   rw [← shift_inf_shift_origin hS (neg_le_neg hψ), ← inf_assoc, inf_right_comm, inf_eq_left.2 hn]
 
@@ -127,7 +127,7 @@ theorem rel_shift_pow_le_growth_diff (hS : T.isIntegralSaturated S) (hS' : T.isI
     (hn : T.scale2 φ T.o ≤ n) : T.rel (T.scale2 (-φ) S') (n.pow ι) ≤
       ENNReal.ofReal (2 * φ * (T.growthRate S' - T.growthRate S)) + T.rel (T.scale2 (-φ) S) (n.pow ι) := by
   have ho : T.scale2 φ (T.o.pow ι) ≤ n.pow ι := by
-    rw [shift_pow _ (T.baseLe _ origin_mem_L2)]
+    rw [shift_pow _ (T.closure3 _ origin_mem_L2)]
     exact pow_mono2 hn
   refine (T.rel_triangle _ (T.scale2 (-φ) S ⊔ n.pow ι) _).trans (add_le_add ?_ (T.rel_sup_left _ _).le)
   have hw := hS'.rel_le_mul_growth_rate_sub_inf hS (by positivity : 0 ≤ 2 * φ)

@@ -13,8 +13,8 @@ public import P.Auxiliary.S.StackedTensorPowerRestrictions
 open Finset Filter Topology
 noncomputable section
 namespace AuxiliaryTheory.PlanarValuation.SigmaTensorApproximation
-variable {V : Type} {Wi2 Wo : V → Type} [Fintype V] [DecidableEq V] [∀ v, Fintype (Wi2 v)] [∀ v, Fintype (Wo v)]
-variable {T : (∀ v, Wi2 v × Wo v) → ℚ} {ord : V → ℕ} {h : ℝ}
+variable {V : Type} {Input2 Wo : V → Type} [Fintype V] [DecidableEq V] [∀ v, Fintype (Input2 v)] [∀ v, Fintype (Wo v)]
+variable {T : (∀ v, Input2 v × Wo v) → ℚ} {ord : V → ℕ} {h : ℝ}
 
 omit [∀ v, Fintype (Wo v)] in
 theorem abs_coeff_le_exp_height (hh : HasSequentialBound T ord h) (x) : |(T x : ℝ)| ≤ Real.exp h := by
@@ -22,7 +22,7 @@ theorem abs_coeff_le_exp_height (hh : HasSequentialBound T ord h) (x) : |(T x : 
   obtain ⟨p, hp, -, hsum, hT⟩ := hh
   refine (hT x).trans (mul_le_of_le_one_right (Real.exp_pos h).le
     (prod_le_one₀ (fun v _ => hp v x) fun v _ => le_trans ?_ (hsum v x)))
-  simpa using single_le_sum (f := fun a : Wi2 v => p v (Function.update x v (a, (x v).2))) (fun a _ => hp v _)
+  simpa using single_le_sum (f := fun a : Input2 v => p v (Function.update x v (a, (x v).2))) (fun a _ => hp v _)
     (mem_univ (x v).1)
 
 theorem prod_prime_pow_eq_exp_sum_log {S : Finset ℕ} (hS : ∀ ℓ ∈ S, ℓ.Prime) (b : ℕ → ℕ) :
@@ -46,55 +46,55 @@ theorem sum_log_prime_valuation_le_height (hT : Integral T) (h0 : T ≠ 0) (hh :
   rw [← Real.exp_le_exp, ← prod_prime_pow_eq_exp_sum_log hS]
   exact le_trans (by exact_mod_cast hle) habs
 
-def logStateCount (Wi2 Wo : V → Type) [∀ v, Fintype (Wi2 v)] [∀ v, Fintype (Wo v)] : ℝ :=
-  ∑ v, Real.log (Fintype.card (Wi2 v × Wo v)) + 1
+def logStateCount (Input2 Wo : V → Type) [∀ v, Fintype (Input2 v)] [∀ v, Fintype (Wo v)] : ℝ :=
+  ∑ v, Real.log (Fintype.card (Input2 v × Wo v)) + 1
 
 omit [DecidableEq V] in
-theorem one_le_logStateCount : 1 ≤ logStateCount Wi2 Wo :=
+theorem one_le_logStateCount : 1 ≤ logStateCount Input2 Wo :=
   le_add_of_nonneg_left (sum_nonneg fun _ _ => Real.log_natCast_nonneg _)
 
 variable {m R ν r : ℕ}
 
-theorem val_sigmaTensor_eq (a : Fin r → StackedTensor Wi2 Wo m ν) (hr : r ≤ ν) (p : GridBoundary V m → EuclideanPlane) :
-    (mkLabeled (sigmaTensor (X := fun _ s => Fin ν → Wi2 s.1.2 × Wo s.1.2) a) p).supportLogLe
-      (Fintype.card (GridBoundary V m) * (ν * logStateCount Wi2 Wo)) := by
+theorem val_sigmaTensor_eq (a : Fin r → StackedTensor Input2 Wo m ν) (hr : r ≤ ν) (p : GridBoundary V m → EuclideanPlane) :
+    (mkLabeled (sigmaTensor (X := fun _ s => Fin ν → Input2 s.1.2 × Wo s.1.2) a) p).supportLogLe
+      (Fintype.card (GridBoundary V m) * (ν * logStateCount Input2 Wo)) := by
   refine (LabeledTensor.bound_self _).mono ((sum_le_card_nsmul _ _ _ fun s _ => ?_).trans_eq (nsmul_eq_mul _ _))
-  have hLogLeSum := single_le_sum (f := fun v => Real.log (Fintype.card (Wi2 v × Wo v)))
+  have hLogLeSum := single_le_sum (f := fun v => Real.log (Fintype.card (Input2 v × Wo v)))
     (fun _ _ => Real.log_natCast_nonneg _) (mem_univ s.1.2)
-  have hcard : Fintype.card (Σ _ : Fin r, Fin ν → Wi2 s.1.2 × Wo s.1.2) =
-      r * Fintype.card (Wi2 s.1.2 × Wo s.1.2) ^ ν := by simp
+  have hcard : Fintype.card (Σ _ : Fin r, Fin ν → Input2 s.1.2 × Wo s.1.2) =
+      r * Fintype.card (Input2 s.1.2 × Wo s.1.2) ^ ν := by simp
   have hLogRLeNu : Real.log r ≤ ν := (Real.log_le_self r.cast_nonneg).trans (by exact_mod_cast hr)
   have hmul := mul_le_mul_of_nonneg_left hLogLeSum ν.cast_nonneg
-  change Real.log (Fintype.card (Σ _ : Fin r, Fin ν → Wi2 s.1.2 × Wo s.1.2)) ≤ _
+  change Real.log (Fintype.card (Σ _ : Fin r, Fin ν → Input2 s.1.2 × Wo s.1.2)) ≤ _
   rw [hcard, Nat.cast_mul, Nat.cast_pow, logStateCount]
-  by_cases hz : (r : ℝ) * (Fintype.card (Wi2 s.1.2 × Wo s.1.2) : ℝ) ^ ν = 0
+  by_cases hz : (r : ℝ) * (Fintype.card (Input2 s.1.2 × Wo s.1.2) : ℝ) ^ ν = 0
   · rw [hz, Real.log_zero]
     exact mul_nonneg ν.cast_nonneg (zero_le_one.trans one_le_logStateCount)
   · rw [Real.log_mul (left_ne_zero_of_mul hz) (right_ne_zero_of_mul hz), Real.log_pow]
     linarith
 
-theorem exists_log_le_linear (A : ℝ) {ε : ℝ} (hε : 0 < ε) {originData : ℕ} (h0 : 0 < originData) (r : ℕ) :
-    ∃ ν : ℕ, originData ∣ ν ∧ 0 < ν ∧ r ≤ ν ∧ ∀ n ≥ ν, A * Real.log ((n : ℕ) + 1) ≤ ε * n := by
+theorem exists_log_le_linear (A : ℝ) {ε : ℝ} (hε : 0 < ε) {basePoint5 : ℕ} (h0 : 0 < basePoint5) (r : ℕ) :
+    ∃ ν : ℕ, basePoint5 ∣ ν ∧ 0 < ν ∧ r ≤ ν ∧ ∀ n ≥ ν, A * Real.log ((n : ℕ) + 1) ≤ ε * n := by
   have h1 : (fun n : ℕ => A * Real.log (n + 1)) =o[atTop] fun n : ℕ => (n : ℝ) + 1 :=
     (Real.isLittleO_log_id_atTop.comp_tendsto
       (tendsto_atTop_add_const_right _ 1 tendsto_natCast_atTop_atTop)).const_mul_left A
   obtain ⟨n₀, hn₀⟩ := eventually_atTop.1 (h1.def (half_pos hε))
-  have hLeMul : n₀ + r + 1 ≤ originData * (n₀ + r + 1) := Nat.le_mul_of_pos_left _ h0
-  refine ⟨originData * (n₀ + r + 1), dvd_mul_right _ _, by omega, by omega, fun n hn => ?_⟩
+  have hLeMul : n₀ + r + 1 ≤ basePoint5 * (n₀ + r + 1) := Nat.le_mul_of_pos_left _ h0
+  refine ⟨basePoint5 * (n₀ + r + 1), dvd_mul_right _ _, by omega, by omega, fun n hn => ?_⟩
   have h2 := (le_abs_self _).trans (hn₀ n (by omega))
   have h3 : (1 : ℝ) ≤ n := by exact_mod_cast (by omega : 1 ≤ n)
   rw [Real.norm_of_nonneg (by positivity)] at h2
   nlinarith
 
 theorem exists_modularTensorApprox [Nonempty V] {F : Flat} (hF : F.PositivelyHomogeneous) (hT : Integral T) (h0 : T ≠ 0) (y : V → EuclideanPlane)
-    (hh : HasSequentialBound T ord h) (hR : 0 < R) {S : Finset ℕ} (hS : ∀ ℓ ∈ S, ℓ.Prime) {U : ℕ → (∀ v, Wi2 v × Wo v) → ℚ}
+    (hh : HasSequentialBound T ord h) (hR : 0 < R) {S : Finset ℕ} (hS : ∀ ℓ ∈ S, ℓ.Prime) {U : ℕ → (∀ v, Input2 v × Wo v) → ℚ}
     {b : ℕ → ℕ} {η κ : ℝ} (hU : ∀ ℓ ∈ S, Integral (U ℓ) ∧ (∀ x, ∃ n : ℤ, T x - U ℓ x = ℓ ^ b ℓ * n) ∧
       (U ℓ ≠ 0 → F.val (mkLabeled (U ℓ) y) ≤ F.val (mkLabeled T y) - η)) (hη : 0 ≤ η) (hκ : κ ∈ Set.Icc 0 1)
-    {a : Fin r → StackedTensor Wi2 Wo m ν} (ha : ∀ i, isBinaryPowRestriction T m R ν (a i)) {ε t c : ℝ} (ht : 0 ≤ t)
+    {a : Fin r → StackedTensor Input2 Wo m ν} (ha : ∀ i, isBinaryPowRestriction T m R ν (a i)) {ε t c : ℝ} (ht : 0 ≤ t)
     (hε : ∀ n ≥ ν, Flat.halfSupportIntegral (stackedPositions y m) * Real.log ((n : ℕ) + 1) ≤ ε * n)
     (hc : ν * (m + 1) ^ Fintype.card V * (h + Real.log R) + c + ∑ ℓ ∈ S, b ℓ * Real.log ℓ ≤
       (1 - κ) * (ν * (m + 1) ^ Fintype.card V) * ∑ ℓ ∈ S, b ℓ * Real.log ℓ) :
-    ∃ H, F.ModularTensorApproximation (mkLabeled (sigmaTensor (X := fun _ s => Fin ν → Wi2 s.1.2 × Wo s.1.2) a) fun s => t • stackedPositions y m s) S
+    ∃ H, F.ModularTensorApproximation (mkLabeled (sigmaTensor (X := fun _ s => Fin ν → Input2 s.1.2 × Wo s.1.2) a) fun s => t • stackedPositions y m s) S
       (t * (ν * (m + 1) ^ Fintype.card V * (F.val (mkLabeled T y) + Flat.halfSupportIntegral y * Real.log 4 - κ * η + ε) +
         Flat.halfSupportIntegral (stackedPositions y m) * Real.log (Fintype.card (Fin r)))) H c := by
   choose! H hH using fun ℓ hℓ => exists_controlledApprox_wordProduct F y hT h0 (hU ℓ hℓ).1 (N := ℓ ^ b ℓ)

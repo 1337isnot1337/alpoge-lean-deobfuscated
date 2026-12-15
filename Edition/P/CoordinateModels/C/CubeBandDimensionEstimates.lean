@@ -48,7 +48,7 @@ theorem epsilon_le_one_div_hundred : S.P.ε ≤ 1 / 100 := by linarith [hundred_
 
 theorem hundred_delta_le_N : 100 * S.P.Δ ≤ S.P.N := by
   have := mul_le_mul_of_nonneg_right (epsilon_le_one_div_hundred S) S.N_pos.le
-  linarith [S.ok.deltaEq]
+  linarith [S.ok.delta_eq_eps_mul_N]
 
 theorem relative_gain_bounds_of_mem_leading {t d : WittPolynomials.CoordIndex dep → ℕ} (h : d ∈ S.degreeBlock t) (β : WittPolynomials.CoordIndex dep) :
     t β / clippedFloor S β ≤ S.relativeDimensionGain d β ∧ S.relativeDimensionGain d β < t β / clippedFloor S β + 1 := by
@@ -93,7 +93,7 @@ theorem measure_interval_projection_sub_low {E : Set (logT (WittPolynomials.Coor
 
 theorem band_le_lift_outer_cube : S.m.a.G.sub2 (layerBand S a) ≤
     S.m.lift (S.X.C.cell (S.P.reflectedCoordSlice (ResidueVector _ (a - 2) (a + S.P.Δ + 3)))) := by
-  refine S.m.a.G.scheme_sub_le_sum_pair fun d hd => (S.m.grade_le_lift_degree_window d).trans (S.m.mono ?_)
+  refine S.m.a.G.scheme_sub_le_sum_pair fun d hd => (S.m.singleton_le_lift_cell d).trans (S.m.mono ?_)
   refine S.X.C.cell_mono_ae (S.P.measurableSet_truncated_strip.inter ?_) (S.P.measurableSet_y_slice (measurable_set_cube _ _))
     (LE.le.eventuallySubset fun ω hω => ⟨hω.1.1, mem_cube_iff.2 fun β => ?_⟩)
   · rw [Set.ofPred_forall]
@@ -105,7 +105,7 @@ theorem band_le_lift_outer_cube : S.m.a.G.sub2 (layerBand S a) ≤
 
 theorem lift_inner_cube_le_band : S.m.lift (S.X.C.cell (S.P.reflectedCoordSlice (ResidueVector _ (a + 3) (a + S.P.Δ - 3)))) ≤
     S.m.a.G.sub2 (layerBand S a) := by
-  refine (S.m.lift_cell_le_nearby_grades _ (S.P.measurableSet_y_slice (measurable_set_cube _ _))).trans (S.m.a.G.sub_mono_on_support ?_)
+  refine (S.m.lift_cell_le_sub _ (S.P.measurableSet_y_slice (measurable_set_cube _ _))).trans (S.m.a.G.sub_mono_on_support ?_)
   rintro d ⟨ω, hω, hd⟩ -
   refine mem_layer_band_of_bounds fun β => ?_
   have controlled_approx_of_same_point := abs_le.1 (hd β)
@@ -118,20 +118,20 @@ theorem inner_cube_subset_good (ha : 2 * S.P.Δ ≤ a) (ha' : a + S.P.Δ ≤ 2 *
   have level := hω.1 β
   have hLevelEq := mem_cube_iff.1 hω.2 β
   simp only [Orthogonal2.y, lowerUnit] at level hLevelEq
-  constructor <;> linarith [S.eight_le_delta, S.ok.hRGe, S.N_pos]
+  constructor <;> linarith [S.eight_le_delta, S.ok.five_mul_N_le_R, S.N_pos]
 
 theorem measure_le_dim_lift {E : Set (logT (WittPolynomials.CoordIndex dep))} (hE : MeasurableSet E) (h : E ⊆ S.P.boundedStrip) :
     (coordinateFamily (coordLevel dep) S.κ).real E ≤ size2 (S.m.lift (S.X.C.cell E)) := by
   have hInterRegion : E ∩ S.P.admissibleRegion = E := Set.inter_eq_left.2 fun ω hω β => ⟨((h hω).1 β).1, ((h hω).2 β).1⟩
   have hInterOutsideEmpty : E ∩ (S.P.admissibleRegion \ S.P.boundedStrip) = ∅ := Set.eq_empty_of_forall_notMem fun ω hω => hω.2.2 (h hω.1)
-  have := S.m.lengthLe (S.X.C.cell E)
+  have := S.m.lowerBound5 (S.X.C.cell E)
   rwa [GeometricPoint2.M, GeometricPoint2.baseKernel, ← S.X.C.cellInter _ _ hE S.P.measurableSet_lower_region,
     ← S.X.C.cellInter _ _ hE (S.P.measurableSet_lower_region.diff S.P.measurableSet_truncated_strip), hInterRegion, hInterOutsideEmpty, S.X.C.cell_empty, dim_bot,
     sub_zero, measure_interval_projection_sub_low hE] at this
 
 theorem dim_lift_le_measure_add {E : Set (logT (WittPolynomials.CoordIndex dep))} (hE : MeasurableSet E) : size2 (S.m.lift (S.X.C.cell E)) ≤
     (coordinateFamily (coordLevel dep) S.κ).real E + S.P.ε ^ 2 * (S.P.r * S.P.Δ ^ Fintype.card (WittPolynomials.CoordIndex dep)) := by
-  have h₁ := S.m.dim_le_mul_growthRate (S.X.C.cell E)
+  have h₁ := S.m.upperBound5 (S.X.C.cell E)
   have h₂ : size2 (S.X.C.cell E ⊓ S.X.M S.P) ≤ size2 (S.X.C.cell E) := dim_mono inf_le_left
   linarith [dim_nonneg (S.X.C.cell E ⊓ S.X.baseKernel S.P), measure_interval_projection_sub_low (S := S) hE]
 

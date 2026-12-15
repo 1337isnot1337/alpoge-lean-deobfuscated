@@ -32,7 +32,7 @@ private lemma abs_coeff_X_le_one {ι : Type} (i : ι) (a : ι →₀ ℕ)
   rw [coeff_X]
   split_ifs <;> simp
 
-private lemma abs_coeff_linearForm_le_two (r : ℕ) (v : Fin 3)
+private lemma abs_coeff_tripleForm_le_two (r : ℕ) (v : Fin 3)
     (a : PointIndex r →₀ ℕ) : |(tripleForm r v).coeff a| ≤ 2 := by
   fin_cases v
   · exact (abs_coeff_X_le_one _ a).trans (by norm_num)
@@ -45,7 +45,7 @@ private lemma abs_coeff_linearForm_le_two (r : ℕ) (v : Fin 3)
     exact (abs_add_le _ _).trans (by linarith [abs_coeff_X_le_one (Sum.inl 0 : PointIndex r) a,
                                        abs_coeff_X_le_one (Sum.inl 1 : PointIndex r) a])
 
-private lemma totalDegree_linearForm_le_one (r : ℕ) (v : Fin 3) : (tripleForm r v).totalDegree ≤ 1 := by
+private lemma totalDegree_tripleForm_le_one (r : ℕ) (v : Fin 3) : (tripleForm r v).totalDegree ≤ 1 := by
   fin_cases v
   · simp [tripleForm, totalDegree_X]
   · simp [tripleForm, totalDegree_X]
@@ -80,21 +80,21 @@ private lemma totalDegree_factorProduct_le (r : ℕ) (v : Fin 3) : (X (.inr (.in
       (fun e _ => e.isLt)
   nlinarith
 
-theorem polynomial_bounds : PolynomialBounds2 := by
+theorem relation_and_factor_bounds : RelationAndFactorBounds := by
   intro r k Q J hk hQ
   have hQ' : 2 * (Q : ℝ) ≤ J := hQ
-  have hkBound5 : 1 ≤ k := le_of_add_le_right hk
+  have hOneLeK : 1 ≤ k := le_of_add_le_right hk
   refine ⟨fun v => polyBound_of_degree_and_coeff hQ' ?_ fun a => ?_, fun j f => ?_⟩
-  · refine (totalDegree_sub _ _).trans (max_le ((totalDegree_linearForm_le_one r v).trans hkBound5) ?_)
+  · refine (totalDegree_sub _ _).trans (max_le ((totalDegree_tripleForm_le_one r v).trans hOneLeK) ?_)
     exact (totalDegree_factorProduct_le r v).trans hk
   · obtain ⟨s, hs⟩ := factorProduct_eq_monomial r v
     classical
     rw [relationPoly, coeff_sub, hs, coeff_monomial]
     refine (abs_sub _ _).trans ?_
-    have := abs_coeff_linearForm_le_two r v a
+    have := abs_coeff_tripleForm_le_two r v a
     split_ifs <;> simp <;> linarith
   · rcases j with _ | j <;> rcases f with x | i
-    · exact polyBound_of_degree_and_coeff hQ' (by simpa [stageFactor, totalDegree_X] using hkBound5)
+    · exact polyBound_of_degree_and_coeff hQ' (by simpa [stageFactor, totalDegree_X] using hOneLeK)
         fun a => (abs_coeff_X_le_one _ a).trans (by norm_num)
     · exact polyBound_of_degree_and_coeff hQ' (by simp [stageFactor]) fun a => by
         classical
@@ -104,7 +104,7 @@ theorem polynomial_bounds : PolynomialBounds2 := by
         classical
         simp only [stageFactor, ← C_1, coeff_C]
         split_ifs <;> simp
-    · exact polyBound_of_degree_and_coeff hQ' ((totalDegree_linearForm_le_one r _).trans hkBound5)
-        fun a => (abs_coeff_linearForm_le_two r _ a).trans (by norm_num)
+    · exact polyBound_of_degree_and_coeff hQ' ((totalDegree_tripleForm_le_one r _).trans hOneLeK)
+        fun a => (abs_coeff_tripleForm_le_two r _ a).trans (by norm_num)
 
 end ArithBounds.Abc.TwoStageMethod

@@ -24,65 +24,65 @@ noncomputable section
 
 open DecodeBudget
 
-def IsTaggedContraction {BoxInputIndex BoxTagIndex GateIndex BoxOutputIndex BoxRow : Type} [Fintype BoxTagIndex] [Fintype GateIndex] {l : ℕ} (E : (BoxOutputIndex ⊕ BoxRow × BinaryVector l → F) → LaurentPoly)
-    (gateValues : GateIndex → BoxOutputIndex → F) (tg : GateIndex → BoxRow → Option (BoxInputIndex ⊕ BoxTagIndex × Bool)) (v : (BoxInputIndex → LatticeExpression l) → LaurentPoly) : Prop :=
+def IsTaggedContraction {ExtraInput AuxIndex3 GateIndex WireIndex BoxRow : Type} [Fintype AuxIndex3] [Fintype GateIndex] {l : ℕ} (E : (WireIndex ⊕ BoxRow × BinaryVector l → F) → LaurentPoly)
+    (gateCoeffs : GateIndex → WireIndex → F) (tg : GateIndex → BoxRow → Option (ExtraInput ⊕ AuxIndex3 × Bool)) (v : (ExtraInput → LatticeExpression l) → LaurentPoly) : Prop :=
   (∀ o, ∃! s : GateIndex × BoxRow, tg s.1 s.2 = some (.inl o)) ∧
   (∀ t, (∀ b, ∃! s : GateIndex × BoxRow, tg s.1 s.2 = some (.inr (t, b))) ∨ ∀ b j s, tg j s ≠ some (.inr (t, b))) ∧
-  ∀ x, v x = ∑ y : BoxTagIndex → LatticeExpression l, indicator2 (∀ t, (∀ b j s, tg j s ≠ some (.inr (t, b))) → y t = 0) *
-    ∏ j, E (Sum.elim (gateValues j) fun p => (tg j p.1).elim 0 (Sum.elim x fun t => y t.1) p.2)
+  ∀ x, v x = ∑ y : AuxIndex3 → LatticeExpression l, indicator2 (∀ t, (∀ b j s, tg j s ≠ some (.inr (t, b))) → y t = 0) *
+    ∏ j, E (Sum.elim (gateCoeffs j) fun p => (tg j p.1).elim 0 (Sum.elim x fun t => y t.1) p.2)
 
-def encodeNetwork {BoxInputIndex BoxTagIndex GateIndex BoxOutputIndex BoxRow InputCodeIndex AuxiliaryBounds : Type} (c1_2 : Option BoxInputIndex → InputCodeIndex → F) (card_fin_fun_le_pow_self : Option BoxTagIndex → AuxiliaryBounds → F) (gateValues : GateIndex → BoxOutputIndex → F)
-    (tg : GateIndex → BoxRow → Option (BoxInputIndex ⊕ BoxTagIndex × Bool)) (y : GateIndex × (BoxOutputIndex ⊕ BoxRow × (InputCodeIndex ⊕ AuxiliaryBounds ⊕ Unit))) : F :=
-  y.2.elim (gateValues y.1) fun z => z.2.elim (c1_2 ((tg y.1 z.1).bind Sum.getLeft?)) (Sum.elim
+def encodeNetwork {ExtraInput AuxIndex3 GateIndex WireIndex BoxRow Alpha AuxiliaryBounds : Type} (encode3 : Option ExtraInput → Alpha → F) (card_fin_fun_le_pow_self : Option AuxIndex3 → AuxiliaryBounds → F) (gateCoeffs : GateIndex → WireIndex → F)
+    (tg : GateIndex → BoxRow → Option (ExtraInput ⊕ AuxIndex3 × Bool)) (y : GateIndex × (WireIndex ⊕ BoxRow × (Alpha ⊕ AuxiliaryBounds ⊕ Unit))) : F :=
+  y.2.elim (gateCoeffs y.1) fun z => z.2.elim (encode3 ((tg y.1 z.1).bind Sum.getLeft?)) (Sum.elim
     (card_fin_fun_le_pow_self (((tg y.1 z.1).bind Sum.getRight?).map Prod.fst)) fun _ =>
       indicator2 (((tg y.1 z.1).bind Sum.getRight?).map Prod.snd = some true))
 
-def HasTaggedProductExpansion (P : ProductExpansionParams) (k σ₁ nR hu4 G q₀ u : ℕ) (sideBound : Bool → ℕ) {BoxInputIndex BoxOutputIndex BoxRow : Type} [Fintype BoxInputIndex] [Fintype BoxRow] {l : ℕ}
-    (E : (BoxOutputIndex ⊕ BoxRow × BinaryVector l → F) → LaurentPoly) (f : (BoxInputIndex → LatticeExpression l) → LaurentPoly) : Prop :=
-  ∃ (R BoxTagIndex : Type) (_ : Fintype R) (_ : Fintype BoxTagIndex) (component2 : R → Option (ℕ × Bool)) (V : (R → F) → (BoxInputIndex → LatticeExpression l) → LaurentPoly),
-    boundedProductExpansion P k f component2 V ∧ card R ≤ nR ∧ card BoxTagIndex ≤ nR ∧
-    ∀ (hundred_le_lam : Bool) (GateIndex InputCodeIndex AuxiliaryBounds : Type) [Fintype GateIndex] [Fintype InputCodeIndex] [Fintype AuxiliaryBounds] (c1_2 : Option BoxInputIndex ↪ (InputCodeIndex → F))
-      (card_fin_fun_le_pow_self : Option BoxTagIndex ↪ (AuxiliaryBounds → F)) (N q σ : ℕ), c1_2 none = 0 → card_fin_fun_le_pow_self none = 0 → sideBound hundred_le_lam ≤ card GateIndex → card GateIndex * u ≤ N →
-      q₀ + card InputCodeIndex + card AuxiliaryBounds + σ ≤ q → 2 * N ≤ 2 ^ σ → q₀ ≤ 2 ^ σ →
-      ∃ (gateValues : (R → F) → GateIndex → BoxOutputIndex → F) (tg : (R → F) → GateIndex → BoxRow → Option (BoxInputIndex ⊕ BoxTagIndex × Bool)),
-        hasGraphSizeBound (N * q ^ 1020) (fun κ => encodeNetwork c1_2 card_fin_fun_le_pow_self (gateValues κ) (tg κ)) ∧
-        (∀ κ, Good σ₁ component2 κ → G * #{s : GateIndex × BoxRow | ∃ t, tg κ s.1 s.2 = some (.inr t)} ≤ hu4) ∧
-        ∀ κ, hundred_le_lam = true ∨ Good σ₁ component2 κ → IsTaggedContraction E (gateValues κ) (tg κ) (V κ)
+def HasTaggedProductExpansion (P : ProductExpansionParams) (k σ₁ nR auxCount2 G q₀ u : ℕ) (sideBound : Bool → ℕ) {ExtraInput WireIndex BoxRow : Type} [Fintype ExtraInput] [Fintype BoxRow] {l : ℕ}
+    (E : (WireIndex ⊕ BoxRow × BinaryVector l → F) → LaurentPoly) (f : (ExtraInput → LatticeExpression l) → LaurentPoly) : Prop :=
+  ∃ (R AuxIndex3 : Type) (_ : Fintype R) (_ : Fintype AuxIndex3) (component2 : R → Option (ℕ × Bool)) (V : (R → F) → (ExtraInput → LatticeExpression l) → LaurentPoly),
+    boundedProductExpansion P k f component2 V ∧ card R ≤ nR ∧ card AuxIndex3 ≤ nR ∧
+    ∀ (hundred_le_lam : Bool) (GateIndex Alpha AuxiliaryBounds : Type) [Fintype GateIndex] [Fintype Alpha] [Fintype AuxiliaryBounds] (encode3 : Option ExtraInput ↪ (Alpha → F))
+      (card_fin_fun_le_pow_self : Option AuxIndex3 ↪ (AuxiliaryBounds → F)) (N q σ : ℕ), encode3 none = 0 → card_fin_fun_le_pow_self none = 0 → sideBound hundred_le_lam ≤ card GateIndex → card GateIndex * u ≤ N →
+      q₀ + card Alpha + card AuxiliaryBounds + σ ≤ q → 2 * N ≤ 2 ^ σ → q₀ ≤ 2 ^ σ →
+      ∃ (gateCoeffs : (R → F) → GateIndex → WireIndex → F) (tg : (R → F) → GateIndex → BoxRow → Option (ExtraInput ⊕ AuxIndex3 × Bool)),
+        hasGraphSizeBound (N * q ^ 1020) (fun κ => encodeNetwork encode3 card_fin_fun_le_pow_self (gateCoeffs κ) (tg κ)) ∧
+        (∀ κ, Good σ₁ component2 κ → G * #{s : GateIndex × BoxRow | ∃ t, tg κ s.1 s.2 = some (.inr t)} ≤ auxCount2) ∧
+        ∀ κ, hundred_le_lam = true ∨ Good σ₁ component2 κ → IsTaggedContraction E (gateCoeffs κ) (tg κ) (V κ)
 
-private def encodeSlotTag {BoxInputIndex BoxTagIndex InputCodeIndex AuxiliaryBounds : Type} (c1_2 : Option BoxInputIndex → InputCodeIndex → F) (card_fin_fun_le_pow_self : Option BoxTagIndex → AuxiliaryBounds → F)
-    (o : Option (BoxInputIndex ⊕ BoxTagIndex × Bool)) : InputCodeIndex ⊕ AuxiliaryBounds ⊕ Unit → F :=
-  Sum.elim (c1_2 (o.bind Sum.getLeft?)) (Sum.elim (card_fin_fun_le_pow_self ((o.bind Sum.getRight?).map Prod.fst)) fun _ =>
+private def encodeSlotTag {ExtraInput AuxIndex3 Alpha AuxiliaryBounds : Type} (encode3 : Option ExtraInput → Alpha → F) (card_fin_fun_le_pow_self : Option AuxIndex3 → AuxiliaryBounds → F)
+    (o : Option (ExtraInput ⊕ AuxIndex3 × Bool)) : Alpha ⊕ AuxiliaryBounds ⊕ Unit → F :=
+  Sum.elim (encode3 (o.bind Sum.getLeft?)) (Sum.elim (card_fin_fun_le_pow_self ((o.bind Sum.getRight?).map Prod.fst)) fun _ =>
     indicator2 ((o.bind Sum.getRight?).map Prod.snd = some true))
 
-private lemma encodeSlotTag_none {BoxInputIndex BoxTagIndex InputCodeIndex AuxiliaryBounds : Type} {c1_2 : Option BoxInputIndex → InputCodeIndex → F} {card_fin_fun_le_pow_self : Option BoxTagIndex → AuxiliaryBounds → F}
-    (hL : c1_2 none = 0) (hw : card_fin_fun_le_pow_self none = 0) : encodeSlotTag c1_2 card_fin_fun_le_pow_self none = 0 := by
+private lemma encodeSlotTag_none {ExtraInput AuxIndex3 Alpha AuxiliaryBounds : Type} {encode3 : Option ExtraInput → Alpha → F} {card_fin_fun_le_pow_self : Option AuxIndex3 → AuxiliaryBounds → F}
+    (hL : encode3 none = 0) (hw : card_fin_fun_le_pow_self none = 0) : encodeSlotTag encode3 card_fin_fun_le_pow_self none = 0 := by
   ext (k | k | k) <;> simp [encodeSlotTag, hL, hw]
 
-private lemma encodeNetwork_eq_slot_codes {BoxInputIndex BoxTagIndex GateIndex BoxOutputIndex BoxRow InputCodeIndex AuxiliaryBounds : Type} (c1_2 : Option BoxInputIndex → InputCodeIndex → F) (card_fin_fun_le_pow_self : Option BoxTagIndex → AuxiliaryBounds → F)
-    (gateValues : GateIndex → BoxOutputIndex → F) (tg : GateIndex → BoxRow → Option (BoxInputIndex ⊕ BoxTagIndex × Bool)) :
-    encodeNetwork c1_2 card_fin_fun_le_pow_self gateValues tg = fun y => y.2.elim (gateValues y.1) fun z => encodeSlotTag c1_2 card_fin_fun_le_pow_self (tg y.1 z.1) z.2 := rfl
+private lemma encodeNetwork_eq_slot_codes {ExtraInput AuxIndex3 GateIndex WireIndex BoxRow Alpha AuxiliaryBounds : Type} (encode3 : Option ExtraInput → Alpha → F) (card_fin_fun_le_pow_self : Option AuxIndex3 → AuxiliaryBounds → F)
+    (gateCoeffs : GateIndex → WireIndex → F) (tg : GateIndex → BoxRow → Option (ExtraInput ⊕ AuxIndex3 × Bool)) :
+    encodeNetwork encode3 card_fin_fun_le_pow_self gateCoeffs tg = fun y => y.2.elim (gateCoeffs y.1) fun z => encodeSlotTag encode3 card_fin_fun_le_pow_self (tg y.1 z.1) z.2 := rfl
 
-private lemma tagged_contraction_of_packing {l a hFirstCoord2 J M γ : ℕ} {𝓜 : BaseFamily l} (e : ∀ k, 𝓜.RelationInput k ↪ Fin (a + 1))
-    {cd : 𝓜.squareCoords → Fin hFirstCoord2 → F} (hc : cd.Injective) (h0 : ∀ k, cd k ≠ 0) (hγ : 1 ≤ γ)
-    {X Λ C BoxInputIndex BoxTagIndex GateIndex : Type} [Fintype X] [Fintype Λ] [Fintype C] [Fintype BoxTagIndex] [Fintype GateIndex]
-    {st : X → Λ → Option (Option (BoxInputIndex ⊕ BoxTagIndex × Bool))} {op : X → C → (Λ → LatticeExpression l) → LaurentPoly} {v : (BoxInputIndex → LatticeExpression l) → LaurentPoly}
+private lemma tagged_contraction_of_packing {l a bitCount J M γ : ℕ} {𝓜 : BaseFamily l} (e : ∀ k, 𝓜.RelationInput k ↪ Fin (a + 1))
+    {cd : 𝓜.squareCoords → Fin bitCount → F} (hc : cd.Injective) (h0 : ∀ k, cd k ≠ 0) (hγ : 1 ≤ γ)
+    {X Λ C ExtraInput AuxIndex3 GateIndex : Type} [Fintype X] [Fintype Λ] [Fintype C] [Fintype AuxIndex3] [Fintype GateIndex]
+    {st : X → Λ → Option (Option (ExtraInput ⊕ AuxIndex3 × Bool))} {op : X → C → (Λ → LatticeExpression l) → LaurentPoly} {v : (ExtraInput → LatticeExpression l) → LaurentPoly}
     (h : DyadicPortRouting.UniqueBlockPlacement γ st op GateIndex J M) {cl : Option Λ ↪ (Fin J → F)} (hl : cl none = 0)
-    (hab2 : ∀ v c, op v c = 1 ∨ 𝓜.FieldInequalityAt Λ (op v c)) (hBounds2 : ∀ o, ∃! p : X × Λ, st p.1 p.2 = some (some (.inl o)))
-    (hTagSpec : ∀ t, (∀ b, ∃! p : X × Λ, st p.1 p.2 = some (some (.inr (t, b)))) ∨
+    (hOpEncodable : ∀ v c, op v c = 1 ∨ 𝓜.FieldInequalityAt Λ (op v c)) (hBounds2 : ∀ o, ∃! p : X × Λ, st p.1 p.2 = some (some (.inl o)))
+    (hTagEq : ∀ t, (∀ b, ∃! p : X × Λ, st p.1 p.2 = some (some (.inr (t, b)))) ∨
       ∀ b v i, st v i ≠ some (some (.inr (t, b))))
-    (hWitness : ∀ x, v x = ∑ y : BoxTagIndex → LatticeExpression l, indicator2 (∀ t, (∀ b v i, st v i ≠ some (some (.inr (t, b)))) → y t = 0) *
+    (hWitness : ∀ x, v x = ∑ y : AuxIndex3 → LatticeExpression l, indicator2 (∀ t, (∀ b v i, st v i ≠ some (some (.inr (t, b)))) → y t = 0) *
       ∏ v, DyadicPortRouting.vertexSaturatedSum st op (Sum.elim x fun t => y t.1) v) :
     IsTaggedContraction (dyadicBlockProduct e cd J M γ) (DyadicPortRouting.initialLabelBit (GateIndex := GateIndex) e cd γ st op cl) (DyadicPortRouting.blockOutput γ st op) v := by
-  refine ⟨fun o => DyadicPortRouting.unique_block_output_of_unique_state h (hBounds2 o), fun t => (hTagSpec t).imp
+  refine ⟨fun o => DyadicPortRouting.unique_block_output_of_unique_state h (hBounds2 o), fun t => (hTagEq t).imp
     (fun ht b => DyadicPortRouting.unique_block_output_of_unique_state h (ht b)) fun ht b => (DyadicPortRouting.no_block_output_iff h _).2 (ht b), fun x => ?_⟩
-  simp only [hWitness, DyadicPortRouting.no_block_output_iff h, DyadicPortRouting.prod_dyadic_eq_prod_vertex_sums e cd h hl hc h0 hγ hab2]
+  simp only [hWitness, DyadicPortRouting.no_block_output_iff h, DyadicPortRouting.prod_dyadic_eq_prod_vertex_sums e cd h hl hc h0 hγ hOpEncodable]
 
-private lemma weighted_active_count_bound {l a I n γ : ℕ} (hG : γ ≤ 2 ^ I) {X Λ C BoxInputIndex BoxTagIndex : Type} [Fintype X] [Fintype Λ] [Fintype C]
-    [Fintype BoxInputIndex] {st : X → Λ → Option (Option (BoxInputIndex ⊕ BoxTagIndex))} {op : X → C → (Λ → LatticeExpression l) → LaurentPoly}
+private lemma weighted_active_count_bound {l a I n γ : ℕ} (hG : γ ≤ 2 ^ I) {X Λ C ExtraInput AuxIndex3 : Type} [Fintype X] [Fintype Λ] [Fintype C]
+    [Fintype ExtraInput] {st : X → Λ → Option (Option (ExtraInput ⊕ AuxIndex3))} {op : X → C → (Λ → LatticeExpression l) → LaurentPoly}
     (hX : 2 ^ I * card X ≤ a * n) (hBounds2 : ∀ o, ∃! p : X × Λ, st p.1 p.2 = some (some (.inl o)))
     (h1 : #{p : X × Λ | st p.1 p.2 ≠ none} + #{p : X × C | op p.1 p.2 ≠ 1} ≤ a * I * n)
     (h2 : 2 ^ I * #{p : X × Λ | ∃ t, st p.1 p.2 = some (some (.inr t))} ≤ a * n) :
-    ∑ v, (γ * (1 + dist_sq_le_of_segment (DyadicPortRouting.activePort st op v true)) + dist_sq_le_of_segment (DyadicPortRouting.activePort st op v false)) ≤ a * (I + 2) * n + γ * card BoxInputIndex := by
+    ∑ v, (γ * (1 + dist_sq_le_of_segment (DyadicPortRouting.activePort st op v true)) + dist_sq_le_of_segment (DyadicPortRouting.activePort st op v false)) ≤ a * (I + 2) * n + γ * card ExtraInput := by
   have c1 := (Nat.mul_le_mul_right _ hG).trans hX
   have c2 := (Nat.mul_le_mul_right _ hG).trans h2
   have hScaledBound := Nat.mul_le_mul_left γ (DyadicPortRouting.output_count_le_of_unique_left hBounds2)
@@ -94,17 +94,17 @@ private lemma double_scaled_count_le {x a n Z γ c : ℕ} (hx : x ≤ a * n) (h 
     _ = 16 * a * Z * n * γ := by ring
     _ ≤ c * γ := Nat.mul_le_mul_right γ h
 
-theorem exists_bounded_tagged_contractions {l a a' hFirstCoord2 I n₀ k σ₁ J M γ : ℕ} {𝓜 : BaseFamily l} {P : ProductExpansionParams} (e : ∀ k, 𝓜.RelationInput k ↪ Fin (a' + 1))
-    {cd : 𝓜.squareCoords → Fin hFirstCoord2 → F} (hc : cd.Injective) (h0 : ∀ k, cd k ≠ 0) {BoxInputIndex : Type} [Fintype BoxInputIndex]
-    {f : (BoxInputIndex → LatticeExpression l) → LaurentPoly} (h : hasBoundedEncoding 𝓜 P k σ₁ a I n₀ f) (hIndexJ : J = a * I + 1) (hγ : 1 ≤ γ) (hG : γ ≤ 2 ^ I)
-    (h1 : J ≤ M) (sideBound : Bool → ℕ) (h2 : 2 * (a * (I + 2) * n₀ + γ * card BoxInputIndex) ≤ sideBound false * (2 ^ M * γ))
+theorem exists_bounded_tagged_contractions {l a a' bitCount I n₀ k σ₁ J M γ : ℕ} {𝓜 : BaseFamily l} {P : ProductExpansionParams} (e : ∀ k, 𝓜.RelationInput k ↪ Fin (a' + 1))
+    {cd : 𝓜.squareCoords → Fin bitCount → F} (hc : cd.Injective) (h0 : ∀ k, cd k ≠ 0) {ExtraInput : Type} [Fintype ExtraInput]
+    {f : (ExtraInput → LatticeExpression l) → LaurentPoly} (h : hasBoundedEncoding 𝓜 P k σ₁ a I n₀ f) (hIndexJ : J = a * I + 1) (hγ : 1 ≤ γ) (hG : γ ≤ 2 ^ I)
+    (h1 : J ≤ M) (sideBound : Bool → ℕ) (h2 : 2 * (a * (I + 2) * n₀ + γ * card ExtraInput) ≤ sideBound false * (2 ^ M * γ))
     (h3 : 16 * a * 2 ^ (a * I) * n₀ ≤ sideBound true * 2 ^ M) :
-    HasTaggedProductExpansion P k σ₁ (2 ^ (a * I) * n₀) (a * n₀) (2 ^ I) (10 ^ 5 + 4 * 2 ^ J * γ + hFirstCoord2 + (a' + 1) * (l + J)) (2 ^ M) sideBound
+    HasTaggedProductExpansion P k σ₁ (2 ^ (a * I) * n₀) (a * n₀) (2 ^ I) (10 ^ 5 + 4 * 2 ^ J * γ + bitCount + (a' + 1) * (l + J)) (2 ^ M) sideBound
       (dyadicBlockProduct e cd J M γ) f := by
-  obtain ⟨R, X, Λ, C, BoxTagIndex, iR, _, _, _, hOpp2, st, op, component2, V, hCoeffMem, hR, hDegreeEstimate, hX, hΛ, hC, hst, hab2, hApprox, hGood, hBounds2,
-    hTagSpec, hV⟩ := h
-  refine ⟨R, BoxTagIndex, iR, hOpp2, component2, V, hCoeffMem, hR, hDegreeEstimate, ?_⟩
-  intro hundred_le_lam GateIndex InputCodeIndex AuxiliaryBounds _ _ _ c1_2 card_fin_fun_le_pow_self N q σ hL hw hcap hN hq hσ hq₀
+  obtain ⟨R, X, Λ, C, AuxIndex3, iR, _, _, _, hOpp2, st, op, component2, V, hCoeffMem, hR, hDegreeEstimate, hX, hΛ, hC, hst, hOpEncodable, hApprox, hGood, hBounds2,
+    hTagEq, hV⟩ := h
+  refine ⟨R, AuxIndex3, iR, hOpp2, component2, V, hCoeffMem, hR, hDegreeEstimate, ?_⟩
+  intro hundred_le_lam GateIndex Alpha AuxiliaryBounds _ _ _ encode3 card_fin_fun_le_pow_self N q σ hL hw hcap hN hq hσ hq₀
   have p0 : 0 < 2 ^ (a * I) := by positivity
   have hTwoPowJ : 2 ^ J = 2 ^ (a * I) * 2 := by rw [hIndexJ, pow_succ]
   have hPowLeMul := Nat.le_mul_of_pos_right (2 ^ J) hγ
@@ -133,11 +133,11 @@ theorem exists_bounded_tagged_contractions {l a a' hFirstCoord2 I n₀ k σ₁ J
     fun κ hκ => ?_, fun κ hκ => ?_⟩
   · rw [mul_assoc 4, mul_add (a' + 1)] at hq hq₀
     simp only [encodeNetwork_eq_slot_codes]
-    exact DyadicPortRouting.graph_size_dyadic_labels_and_outputs e cd hst hab2 hIndexJ hΛ hC cl (encodeSlotTag_none hL hw) hγ h1 hN hCardLeN (by omega) (by simp; omega)
+    exact DyadicPortRouting.graph_size_dyadic_labels_and_outputs e cd hst hOpEncodable hIndexJ hΛ hC cl (encodeSlotTag_none hL hw) hγ h1 hN hCardLeN (by omega) (by simp; omega)
       (by omega) (by omega) hσ (by omega)
   · refine le_trans (Nat.mul_le_mul_left _ ?_) (hGood κ hκ).2
     convert DyadicPortRouting.card_block_outputs_le_state_count (hRouting κ (.inr hκ)) Sum.inr
-  · exact tagged_contraction_of_packing e hc h0 hγ (hRouting κ hκ) hl (hApprox · · κ) (hBounds2 κ) (hTagSpec κ) (hV κ)
+  · exact tagged_contraction_of_packing e hc h0 hγ (hRouting κ hκ) hl (hApprox · · κ) (hBounds2 κ) (hTagEq κ) (hV κ)
 
 end
 end AuxiliaryTheory.SignedSumProduct

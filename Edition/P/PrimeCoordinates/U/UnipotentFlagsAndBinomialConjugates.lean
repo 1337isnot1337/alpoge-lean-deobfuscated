@@ -25,7 +25,7 @@ structure UnipotentFlag (G : IntegerGrading M) (P : ℤ → M.Sub Unit) (u w : M
   mul_inv : u * w = 1
   inv_mul : w * u = 1
   up : ∀ a b, b < a → G.π a * u * G.π b = 0
-  lowerVanish : ∀ a b, b < a → G.π a * w * G.π b = 0
+  lowerZero : ∀ a b, b < a → G.π a * w * G.π b = 0
   diag : ∀ a, G.π a * u * G.π a = G.π a
 
 def binomialConjugate (G : IntegerGrading M) (u : M.toSubmoduleModel.endomorphismAlgebra) (n : ℕ) : M.toSubmoduleModel.endomorphismAlgebra :=
@@ -68,7 +68,7 @@ theorem block_inv_mul_binomialConjugate_eq_zero (n : ℕ) {a b : ℤ} (hab : a �
   · rw [mul_assoc, ← mul_assoc]
     refine mul_eq_zero_of_proj G fun d => ?_
     rcases lt_or_ge d a with hd | hd
-    · rw [h.lowerVanish a d hd, zero_mul]
+    · rw [h.lowerZero a d hd, zero_mul]
     · rw [mul_assoc, ← mul_assoc (G.π d), h.block_binomialConjugate_eq_zero n (hab.trans_le hd), mul_zero]
 
 theorem block_u_proj_u (n : ℕ) (a b : ℤ) : G.π a * u * G.π (b - n) * u * G.π b =

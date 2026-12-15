@@ -49,8 +49,8 @@ private theorem chain_increment_antitone (y : V → P) {S A : Finset V} (hS : S.
       (forall_mem_insert ..).2 ⟨rfl, fun u hu => (hz.2 u hu o (hSA ho)).trans (hz.1 o ho)⟩
     exact fun u hu v hWitness => (hq u hu).trans (hq v hWitness).symm) y) h1
   rw [F.val_uniform, F.val_uniform] at h2
-  have hlog : 0 < Real.log (Fintype.card Bool) := Real.log_pos (by simp)
-  refine le_of_mul_le_mul_right ?_ hlog
+  have hLogBound28 : 0 < Real.log (Fintype.card Bool) := Real.log_pos (by simp)
+  refine le_of_mul_le_mul_right ?_ hLogBound28
   unfold ImportedChain.restrictedGrade
   linarith
 
@@ -79,10 +79,10 @@ theorem two_g_triangle_le_perimeter (a b c : P) : 2 * F.g ![a, b, c] ≤ F.d a b
     ⟨2 ^ t - 1, by exact_mod_cast Nat.sub_add_cancel Nat.one_le_two_pow⟩
   have h : F.g ![a, b, c] * (2 * Real.log (k + 1)) ≤ (F.d a b + F.d b c + F.d c a) * Real.log (2 * k + 1) :=
     ImportedChain.three_label_log_bound F ![a, b, c] k
-  have hlog : Real.log (2 * k + 1) ≤ (t + 1) * Real.log 2 := by
+  have hLogBound28 : Real.log (2 * k + 1) ≤ (t + 1) * Real.log 2 := by
     have := Real.log_le_log (by positivity) (show (2 * k + 1 : ℝ) ≤ 2 ^ (t + 1) by rw [pow_succ, ← hk]; linarith)
     rwa [Real.log_pow, Nat.cast_succ] at this
-  have h' := h.trans (mul_le_mul_of_nonneg_left hlog hper)
+  have h' := h.trans (mul_le_mul_of_nonneg_left hLogBound28 hper)
   rw [hk, Real.log_pow] at h'
   refine le_of_mul_le_mul_right ?_ (Real.log_pos one_lt_two)
   linarith

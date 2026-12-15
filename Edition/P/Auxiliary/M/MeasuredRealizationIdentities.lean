@@ -26,8 +26,8 @@ def unitRelativeMeasure (M : StrictMeasuredSystem.{0} ℚ) : RelativeMeasure (M.
   strict := M.strict
 
 section cmFieldPropertiesProof
-variable {C R : Type} [Preorder C] [Preorder R] {r r' : OrderedMatrixRank C R} {ι κ kappa : Type}
-  [Fintype ι] [Fintype κ] [Fintype kappa]
+variable {C R : Type} [Preorder C] [Preorder R] {r r' : OrderedMatrixRank C R} {ι κ integerShift : Type}
+  [Fintype ι] [Fintype κ] [Fintype integerShift]
 
 theorem ones_map_eq_sup {M : SubmoduleModel.{0} ℚ} (U : ι → M.Sub Unit) : span2 (fun _ _ => 1) U = univ.sup U := by
   have e : (fun _ _ => 1 : Matrix Unit Unit ℚ) = 1 := by ext; simp
@@ -37,18 +37,18 @@ theorem ones_comap_eq_inf {M : SubmoduleModel.{0} ℚ} (K : κ → M.Sub Unit) :
   have e : (fun _ _ => 1 : Matrix Unit Unit ℚ) = 1 := by ext; simp
   exact congrArg _ (funext fun k => (congrArg (SubmoduleModel.Sub.comap2 · (K k)) e).trans (SubmoduleModel.Sub.comap_one _))
 
-theorem compare_high_inf_low_sup_base (ρ : RankRealization r) (ρ' : RankRealization r') (b₀ : kappa → R) (a : ι → C) (b : κ → R) :
+theorem compare_high_inf_low_sup_base (ρ : RankRealization r) (ρ' : RankRealization r') (b₀ : integerShift → R) (a : ι → C) (b : κ → R) :
     ρ.CorrespondingSubmodules ρ' b₀ Unit (ρ.high a ⊓ ρ.low b ⊔ ρ.low b₀) (ρ'.high a ⊓ ρ'.low b ⊔ ρ'.low b₀) := by
   have h := RankRealization.CorrespondingSubmodules.basic (ρ := ρ) (ρ' := ρ') (b₀ := b₀) a b (fun (_ : Unit) _ => 1) (fun _ _ => 1)
     (1 : Matrix Unit Unit ℚ)
   rwa [ones_map_eq_sup, ones_map_eq_sup, ones_comap_eq_inf, ones_comap_eq_inf, SubmoduleModel.Sub.map_one2, SubmoduleModel.Sub.map_one2, SubmoduleModel.Sub.pow_unit,
     SubmoduleModel.Sub.pow_unit] at h
 
-theorem compare_U_sup_base (ρ : RankRealization r) (ρ' : RankRealization r') (b₀ : kappa → R) (u : C) :
+theorem compare_U_sup_base (ρ : RankRealization r) (ρ' : RankRealization r') (b₀ : integerShift → R) (u : C) :
     ρ.CorrespondingSubmodules ρ' b₀ Unit (ρ.U u ⊔ ρ.low b₀) (ρ'.U u ⊔ ρ'.low b₀) := by
   simpa [RankRealization.high, RankRealization.low] using compare_high_inf_low_sup_base ρ ρ' b₀ (fun _ : Unit => u) (Empty.elim : Empty → R)
 
-theorem compare_high_inf_K_sup_base (ρ : RankRealization r) (ρ' : RankRealization r') (b₀ : kappa → R) (a : ι → C) (k : R) :
+theorem compare_high_inf_K_sup_base (ρ : RankRealization r) (ρ' : RankRealization r') (b₀ : integerShift → R) (a : ι → C) (k : R) :
     ρ.CorrespondingSubmodules ρ' b₀ Unit (ρ.high a ⊓ ρ.K k ⊔ ρ.low b₀) (ρ'.high a ⊓ ρ'.K k ⊔ ρ'.low b₀) := by
   simpa [RankRealization.low] using compare_high_inf_low_sup_base ρ ρ' b₀ a (fun _ : Unit => k)
 

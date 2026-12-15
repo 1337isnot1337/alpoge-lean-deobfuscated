@@ -103,9 +103,9 @@ theorem norm_limit_le {z z' : OnePoint K → M.F} {V V' : M.F} (hV : Filtration2
     rcases hWitness with rfl | rfl | rfl <;> simp [*]
   have up := hV.inner_add_inner_nonpos (supportFiberLimit p {a, b, c} z a)
   have pos := sum_gram_le_supportFiberLimit p {a, b, c} z a V'
-  have haAux7 := (hV.compatible_iff_inner_add_eq_zero _).1 (hk a (by simp))
-  have hFirstCoord2 := (hV.compatible_iff_inner_add_eq_zero _).1 (hk b (by simp))
-  have hcAux7 := (hV.compatible_iff_inner_add_eq_zero _).1 (hk c (by simp))
+  have hCancelsA := (hV.compatible_iff_inner_add_eq_zero _).1 (hk a (by simp))
+  have hCancelB := (hV.compatible_iff_inner_add_eq_zero _).1 (hk b (by simp))
+  have hCancelsC := (hV.compatible_iff_inner_add_eq_zero _).1 (hk c (by simp))
   have hVSpec := of_equiv2.inner_add_inner_nonpos V
   have short := pow_le_pow_left₀ (normOf_nonneg _) (norm_threePoint_fiber_le p hab hac hbc of_equiv2 a) 2
   rw [sum] at pos
@@ -126,7 +126,7 @@ theorem norm_sq_le_gram_limit_of_add {N : Finset (OnePoint K)} {z r z' : OnePoin
   linarith [ProjectiveFiltration.local_pairing_add_limit_le (projectiveLimit p N z) v (z v) (r v)]
 end SaturatedFiltration
 
-section Applications
+section Branching
 variable {p : ℕ} [Fact p.Prime] {M : FiniteRankModel.{0} (PrimeFieldClosure p)} (a b c : M.F)
 
 theorem coe_zero_ne_coe_one : ((0 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p)) ≠ ((1 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p)) :=
@@ -145,12 +145,12 @@ theorem projectiveTriple_box (a' b' c' : M.F) (v : OnePoint (PrimeFieldClosure p
   unfold threePointFun
   split_ifs <;> rfl
 
-variable {V V' : M.F} (hV : Filtration2.IsOpposite V V') (haAux7 : Filtration2.CancelsOnSteps V V' a) (hFirstCoord2 : Filtration2.CancelsOnSteps V V' b) (hcAux7 : Filtration2.CancelsOnSteps V V' c)
-include hV haAux7 hFirstCoord2 hcAux7
+variable {V V' : M.F} (hV : Filtration2.IsOpposite V V') (hCancelsA : Filtration2.CancelsOnSteps V V' a) (hCancelB : Filtration2.CancelsOnSteps V V' b) (hCancelsC : Filtration2.CancelsOnSteps V V' c)
+include hV hCancelsA hCancelB hCancelsC
 theorem norm_limit_le_of_opposite_first (of_equiv2 : Filtration2.IsOpposite a c) : norm2 (projectiveLimit p (threePoints p) (threePointFun a b (c ⊞₂ V))) ≤ norm2 (V ⊞₂ b) := by
   classical
   have := norm_limit_le p coe_zero_ne_coe_one (OnePoint.coe_ne_infty _) (OnePoint.coe_ne_infty _) (z := threePointFun a b c)
-    (z' := threePointFun a b (c ⊞₂ V)) hV (by rwa [projectiveTriple_zero, projectiveTriple_infty]) (fun v _ => projectiveTriple_property haAux7 hFirstCoord2 hcAux7 v)
+    (z' := threePointFun a b (c ⊞₂ V)) hV (by rwa [projectiveTriple_zero, projectiveTriple_infty]) (fun v _ => projectiveTriple_property hCancelsA hCancelB hCancelsC v)
     (by rw [projectiveTriple_zero, projectiveTriple_zero]) (by rw [projectiveTriple_one, projectiveTriple_one]) (by rw [projectiveTriple_infty, projectiveTriple_infty])
   rw [projectiveTriple_one] at this
   convert this
@@ -159,13 +159,13 @@ theorem norm_limit_le_of_opposite_first (of_equiv2 : Filtration2.IsOpposite a c)
 theorem norm_limit_le_of_opposite_second (of_equiv2 : Filtration2.IsOpposite b c) : norm2 (projectiveLimit p (threePoints p) (threePointFun a b (c ⊞₂ V))) ≤ norm2 (V ⊞₂ a) := by
   classical
   have := norm_limit_le p coe_zero_ne_coe_one.symm (OnePoint.coe_ne_infty _) (OnePoint.coe_ne_infty _) (z := threePointFun a b c)
-    (z' := threePointFun a b (c ⊞₂ V)) hV (by rwa [projectiveTriple_one, projectiveTriple_infty]) (fun v _ => projectiveTriple_property haAux7 hFirstCoord2 hcAux7 v)
+    (z' := threePointFun a b (c ⊞₂ V)) hV (by rwa [projectiveTriple_one, projectiveTriple_infty]) (fun v _ => projectiveTriple_property hCancelsA hCancelB hCancelsC v)
     (by rw [projectiveTriple_one, projectiveTriple_one]) (by rw [projectiveTriple_zero, projectiveTriple_zero]) (by rw [projectiveTriple_infty, projectiveTriple_infty])
   rw [projectiveTriple_zero] at this
   convert this
   ext v
   simp [threePoints, or_left_comm]
-end Applications
+end Branching
 
 theorem supportFiberLimit_fixedByStabilizer {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {Γ : Type} {Z : SampleDomain → Γ} {N : Finset (OnePoint (PrimeFieldClosure p))}
     {z : OnePoint (PrimeFieldClosure p) → W.M.F} (hz : ∀ v ∈ N, Invariant2 Z (z v)) (s) : Invariant2 Z (supportFiberLimit p N z s) := fun g hg =>

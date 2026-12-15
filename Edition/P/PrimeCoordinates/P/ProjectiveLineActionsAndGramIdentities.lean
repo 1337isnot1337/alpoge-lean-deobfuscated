@@ -72,17 +72,17 @@ theorem exists_move_weighted_copies (s : OnePoint (ZMod p)) : ∃ (g : finitaryG
   obtain ⟨g, γ, π, hs, -, -, hπ, -, hg⟩ := finitaryGL.exists_lift_projective_triple h₁ h₂ h₃ h₁' h₂' h₃'
   refine ⟨g, γ, (hπ _).symm.trans hs, fun Y c => ?_⟩
   obtain ⟨⟨r, hr, eq⟩, -⟩ := hg c
-  rw [Y.actionEqLeft g _ (projectiveVector_ne_zero c), eq, Y.F_smul_weight r _ hr, hπ]
+  rw [Y.F_equivariant g _ (projectiveVector_ne_zero c), eq, Y.F_smul_weight r _ hr, hπ]
 
 variable (X : EquivariantFiltrationPair a)
 theorem shift_action_f_zero (g : finitaryGL p) : a.toFiltration3 (reindexHom p succEmbedding g) (X.f 0) = X.f 0 := by
-  rw [f, X.actionEqLeft _ _ (e_ne_zero2 0), reindexHom_e_of_notMem_range succEmbedding g (by simp)]
+  rw [f, X.F_equivariant _ _ (e_ne_zero2 0), reindexHom_e_of_notMem_range succEmbedding g (by simp)]
 theorem shift_action_h_zero (g : finitaryGL p) : a.toFiltration3 (reindexHom p succEmbedding g) (X.h 0) = X.h 0 :=
-  (X.actionEq _ _ (admissible_coordForm 0)).trans (congrArg X.H (reindexHom_fix_coordForm_off_range succEmbedding g (by simp)))
+  (X.G_equivariant _ _ (admissible_coordForm 0)).trans (congrArg X.H (reindexHom_fix_coordForm_off_range succEmbedding g (by simp)))
 theorem swap_action_f (i k n : ℕ) : a.toFiltration3 (swapCoords p i k) (X.f n) = X.f (Equiv.swap i k n) := by
-  rw [f, X.actionEqLeft _ _ (e_ne_zero2 n), swapCoords, ofFinitaryPerm_e]
+  rw [f, X.F_equivariant _ _ (e_ne_zero2 n), swapCoords, ofFinitaryPerm_e]
 theorem swap_action_h (i k n : ℕ) : a.toFiltration3 (swapCoords p i k) (X.h n) = X.h (Equiv.swap i k n) :=
-  (X.actionEq _ _ (admissible_coordForm n)).trans (congrArg X.H (dualAction_ofFinitaryPerm_coordForm _ _ n))
+  (X.G_equivariant _ _ (admissible_coordForm n)).trans (congrArg X.H (dualAction_ofFinitaryPerm_coordForm _ _ n))
 theorem incident_line_smul_reparam {r : ZMod p} (hr : r ≠ 0) {γ : GL (Fin 2) (ZMod p)}
     (h₁ : γ • (OnePoint.infty : OnePoint (ZMod p)) = OnePoint.infty)
     (h₂ : ∀ s : ZMod p, γ • (s : OnePoint (ZMod p)) = (r * s : ZMod p)) (v : CoordSpace p) (s) :
@@ -97,7 +97,7 @@ theorem swap_dual_line_neg_reparam {γ : GL (Fin 2) (ZMod p)} (h₁ : γ • (On
   have vec := formToVector_ne_zero (admissible_projectiveForm s)
   rw [coordinateSetoid, coordinateSetoid, dual_F, dual_H X (admissible_projectiveForm s), GroupAction2.toFiltration3, isoTransfer_smul, isoTransfer_add, box_comm]
   change _ • (a.toFiltration3 _ _ ⊞₂ a.toFiltration3 _ _) = _
-  rw [X.actionEqLeft _ _ vec, X.actionEq _ _ form]
+  rw [X.F_equivariant _ _ vec, X.G_equivariant _ _ form]
   have he (n) : (swapCoords p 0 1).1 (e p n) = e p (Equiv.swap 0 1 n) := ofFinitaryPerm_e _ _ n
   have hs (n) : coordForm2 p n ∘ₗ (swapCoords p 0 1).1.symm.toLinearMap = coordForm2 p (Equiv.swap 0 1 n) := dualAction_ofFinitaryPerm_coordForm _ _ n
   cases s with
@@ -146,7 +146,7 @@ theorem gram_vector_sum_line_eq_zero (s) : pairing2 X.V (X.coordinateSetoid s) =
 theorem gram_standard_line_vector_sum (s) : pairing2 (X.F (projectiveVector s)) X.V = norm2 (X.f 0) ^ 2 := by
   have par : Orthogonal2 X.V X.V' (X.coordinateSetoid s) := (X.opposite_V.compatible_iff_inner_add_eq_zero _).1 (X.compatible_refl.cancels_plane_projective_values s).1
   have hNormSq6 : norm2 X.V ^ 2 = 2 * norm2 (X.f 0) ^ 2 := by
-    rw [V, normOf_box_sq, X.hLineRel, X.norm_F_eq (e_ne_zero2 1)]; ring
+    rw [V, normOf_box_sq, X.inner_zero_left3, X.norm_F_eq (e_ne_zero2 1)]; ring
   rw [← (X.midpoint_box_half_plane s).1, inner_comm, Orthogonal2.inner_box_of_compatible X.opposite_V par ((compatible_self_of_box_eq_zero X.opposite_V).smul _), gram_vector_sum_line_eq_zero,
     inner_smul_right2, inner_self, hNormSq6]
   push_cast; ring
@@ -155,7 +155,7 @@ theorem gram_standard_line_f_two_eq_zero (s) : pairing2 (X.F (projectiveVector s
     cases s with
     | infty => exact exists_map_basis_pair_of_coords (i := 1) (k := 2) (by simp [projectiveVector]) (by simp) (by simp [projectiveVector]) (by simp)
     | coe s => exact exists_map_basis_pair_of_coords (i := 0) (k := 2) (by simp [projectiveVector]) (by simp) (by simp [projectiveVector]) (by simp)
-  rw [f, ← h₀, ← h₁, ← X.actionEqLeft _ _ (e_ne_zero2 0), ← X.actionEqLeft _ _ (e_ne_zero2 1), GroupAction2.toFiltration3, GroupAction2.toFiltration3, gram_mapFiltration, X.hLineRel]
+  rw [f, ← h₀, ← h₁, ← X.F_equivariant _ _ (e_ne_zero2 0), ← X.F_equivariant _ _ (e_ne_zero2 1), GroupAction2.toFiltration3, GroupAction2.toFiltration3, gram_mapFiltration, X.inner_zero_left3]
 theorem gram_standard_line_h_two_eq_zero (s) : pairing2 (X.F (projectiveVector s)) (X.h 2) = 0 := by
   classical
   rw [h, X.compatible_refl.gram_F_H_of_ne_zero (admissible_coordForm 2) (projectiveVector_ne_zero s), ite_eq_left (by cases s <;> simp [projectiveVector])]

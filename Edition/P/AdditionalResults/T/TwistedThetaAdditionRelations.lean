@@ -51,7 +51,7 @@ theorem nsmul_torsion_rep_mem {m : ℕ} (hm : m ≠ 0) (b : LayeredIndex n m) : 
   mem_int_lattice_iff.2 ⟨_, nsmul_torsion_rep hm b⟩
 
 omit [Fintype n] [DecidableEq n] in
-theorem sqrt_mem_range_algClosed {a : RatCharSpace n} (h : r • a ∈ intLattice n) : r ^ 2 • a ∈ intLattice n := by
+theorem sq_smul_mem_int_lattice {a : RatCharSpace n} (h : r • a ∈ intLattice n) : r ^ 2 • a ∈ intLattice n := by
   rw [sq, mul_smul]
   exact nsmul_mem h r
 
@@ -85,7 +85,7 @@ theorem constantCoeff_eq_one : e 0 = 1 := by
   rw [add_zero, h.one] at this
   linear_combination this
 
-theorem basis_vector_ne_zero (t : ℚ) : e t ≠ 0 :=
+theorem ne_zero3 (t : ℚ) : e t ≠ 0 :=
   left_ne_zero_of_mul_eq_one ((h.add t (-t)).symm.trans (by rw [add_neg_cancel, constantCoeff_eq_one h]))
 
 theorem prod_char_eq_char_sum {J : Type} (s : Finset J) (f : J → ℚ) : ∏ j ∈ s, e (f j) = e (∑ j ∈ s, f j) := by
@@ -116,7 +116,7 @@ theorem twisted_theta_shift_lattice {β β' : RatCharSpace n} (hl : β - β' ∈
     ∃ u, u ≠ 0 ∧ ∀ A, T e θ A β = u * T e θ A β' := by
   obtain ⟨l, rfl⟩ : ∃ l, β = β' + l := ⟨β - β', by abel⟩
   rw [add_sub_cancel_left] at hl
-  refine ⟨e (l.1 ⬝ᵥ l.2 + hyPolar β' l), basis_vector_ne_zero h _, fun A => ?_⟩
+  refine ⟨e (l.1 ⬝ᵥ l.2 + hyPolar β' l), ne_zero3 h _, fun A => ?_⟩
   rw [T, T, ← add_assoc, h.remaining_condition _ l hl, ← mul_assoc, ← mul_assoc, ← h.add, ← h.add]
   simp only [rat_symp_eq_bilin, map_add, LinearMap.add_apply, rat_symp_bilin_skew l A]
   congr 2
@@ -134,7 +134,7 @@ theorem exists_complex_compatible_form (hr : r ≠ 0) (h₀ : (r : k) ≠ 0) {J 
       T e θ A (β j - δ + hpq2 b) = u * T e θ A (hpq2 i) := fun b j => by
     obtain ⟨z, hz⟩ := mem_int_lattice_iff.1 (show r ^ 2 • (β j - δ + hpq2 b) ∈ intLattice n by
       rw [smul_add, smul_sub]
-      exact add_mem (sub_mem (h₁ j) (by rwa [sq, mul_smul, ← hδ])) (sqrt_mem_range_algClosed (nsmul_torsion_rep_mem hr b)))
+      exact add_mem (sub_mem (h₁ j) (by rwa [sq, mul_smul, ← hδ])) (sq_smul_mem_int_lattice (nsmul_torsion_rep_mem hr b)))
     obtain ⟨i, h1, -⟩ := exists_torsion_rep_mod (pow_ne_zero 2 hr) hz
     obtain ⟨u, -, hu⟩ := twisted_theta_shift_lattice h h1
     exact ⟨i, u, hu⟩

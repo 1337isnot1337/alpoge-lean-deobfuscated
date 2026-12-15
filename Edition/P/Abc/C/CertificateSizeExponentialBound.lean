@@ -40,12 +40,12 @@ private lemma certificateDegree_le_two_pow (L N : ℕ) (hN : N ≤ 2 ^ (3 * L + 
   have h2 : 1 ≤ 2 ^ (3 * L + 16) := Nat.one_le_two_pow
   have e1 : 2 ^ (3 * L + 17) = 2 * 2 ^ (3 * L + 16) := by ring
   have e2 : 2 ^ (L + 3) = 8 * 2 ^ L := by ring
-  have e3 : 2 * 2 ^ L = 2 ^ (L + 1) := by ring
+  have hShiftPowerOfTwo : 2 * 2 ^ L = 2 ^ (L + 1) := by ring
   have hN1 : N + 1 ≤ 2 ^ (3 * L + 17) := by omega
   have ha : 2 * (2 ^ L + 1) + 2 ≤ 2 ^ (L + 3) := by omega
   have hf : (2 * 2 ^ L).factorial ≤ 2 ^ ((L + 1) * (2 * 2 ^ L)) := by
     calc (2 * 2 ^ L).factorial ≤ (2 * 2 ^ L) ^ (2 * 2 ^ L) := Nat.factorial_le_pow _
-      _ = 2 ^ ((L + 1) * (2 * 2 ^ L)) := by rw [pow_mul 2 (L + 1), ← e3]
+      _ = 2 ^ ((L + 1) * (2 * 2 ^ L)) := by rw [pow_mul 2 (L + 1), ← hShiftPowerOfTwo]
   have hp : (N + 1) ^ (2 * 2 ^ L) ≤ (2 ^ (3 * L + 17)) ^ (2 * 2 ^ L) := Nat.pow_le_pow_left hN1 _
   calc (2 * (2 ^ L + 1) + 2) * N * (2 * 2 ^ L).factorial * (N + 1) ^ (2 * 2 ^ L)
       ≤ 2 ^ (L + 3) * 2 ^ (3 * L + 16) * 2 ^ ((L + 1) * (2 * 2 ^ L)) * (2 ^ (3 * L + 17)) ^
@@ -58,7 +58,7 @@ private lemma certificateDegree_le_two_pow (L N : ℕ) (hN : N ≤ 2 ^ (3 * L + 
 
 theorem instanceSize_bound : SizeBound := by
   intro j hj
-  obtain ⟨hDepthExpLower, h4, hDepthExpBound⟩ := depthExponent_bounds hj
+  obtain ⟨hDepthExpLower, h4, hIndexLeDepthExponent⟩ := depthExponent_bounds hj
   have hN := ambientDegree_le_two_pow (depthExponent j)
   have hs : size j = (600 * j + 2) ^ 3 * (2 * (10 * (40 * (2 ^ depthExponent j + 1) ^ 2) *
       (2 * depthExponent j + 5)) +
@@ -84,7 +84,7 @@ theorem instanceSize_bound : SizeBound := by
     have hSixMulDLe : 6 * d ≤ L * d := Nat.mul_le_mul_right d hDepthExpLower
     have hMulSuccDLe : (L + 2) * (d + 1) ≤ 4 * j * (d + 1) := Nat.mul_le_mul_right (d + 1) h4
     nlinarith
-  have hCubeMulLePow : (600 * j + 2) ^ 3 * (N + 1) ≤ 2 ^ ((4 * L + 19) * (2 * 2 ^ L + 1)) :=
+  have hPolynomialPartLePow : (600 * j + 2) ^ 3 * (N + 1) ≤ 2 ^ ((4 * L + 19) * (2 * 2 ^ L + 1)) :=
     calc (600 * j + 2) ^ 3 * (N + 1) ≤ (2 ^ (L + 10)) ^ 3 * 2 ^ (3 * L + 17) :=
           Nat.mul_le_mul (Nat.pow_le_pow_left hr 3) hN1
       _ = 2 ^ (6 * L + 47) := by
@@ -92,7 +92,7 @@ theorem instanceSize_bound : SizeBound := by
         rw [← pow_mul, ← pow_add, h]
       _ ≤ _ := Nat.pow_le_pow_right (by norm_num) hE
   have hOneLePow : 1 ≤ 2 ^ ((4 * L + 19) * (2 * 2 ^ L + 1)) := Nat.one_le_two_pow
-  have e3 : 2 ^ ((4 * L + 19) * (2 * 2 ^ L + 1) + 3) = 8 * 2 ^
+  have hShiftPowerOfTwo : 2 ^ ((4 * L + 19) * (2 * 2 ^ L + 1) + 3) = 8 * 2 ^
       ((4 * L + 19) * (2 * 2 ^ L + 1)) := by ring
   calc _ ≤ 2 ^ ((4 * L + 19) * (2 * 2 ^ L + 1) + 3) := by omega
     _ ≤ _ := Nat.pow_le_pow_right (by norm_num) hF

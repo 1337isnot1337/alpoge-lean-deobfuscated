@@ -24,10 +24,10 @@ open FiniteRankModel SubmoduleModel
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {dep : ι → ℕ}
 
 theorem nonempty_witt_lift_of_degree_cutoff {p : ℕ} [Fact p.Prime] {A : Type} [Ring A] [Algebra (PrimeFieldClosure2 p) A] {T : WittPolynomials.WittMultiIndex (WittPolynomials.slotLengths dep) →₀ A} {D : ℕ}
-    (h : WittPolynomials.IsWittRepresentation p (PrimeFieldClosure2 p) T) (hEstimate : ∀ I (β : WittPolynomials.CoordIndex dep), p ^ (D + β.1.2 + 1) ≤ WittPolynomials.slotDegree p I β → T I = 0) {N : ℝ}
+    (h : WittPolynomials.IsWittRepresentation p (PrimeFieldClosure2 p) T) (hCut3 : ∀ I (β : WittPolynomials.CoordIndex dep), p ^ (D + β.1.2 + 1) ≤ WittPolynomials.slotDegree p I β → T I = 0) {N : ℝ}
     (hN : N ≤ p) : Nonempty (WittLiftWithBasis p T D N) := by
   obtain ⟨π, e, hd, hl⟩ := WittPolynomials.galois_image_input_of_components p dep (PrimeFieldClosure2 p)
-  obtain ⟨ϱ, ν, hν⟩ := hl A D T h hEstimate
+  obtain ⟨ϱ, ν, hν⟩ := hl A D T h hCut3
   obtain ⟨μ, hμ⟩ := CommutingPolynomialEvaluation.exists_alg_hom_of_commute (K := PrimeFieldClosure2 p) ν fun β β' => CommutingPolynomialEvaluation.graded_pieces_commute h (hν.center_mem β) (hν.center_mem β')
   obtain ⟨b, hb⟩ := CommutingPolynomialEvaluation.exists_pair_det_eq_vanishingProduct (π N) {a | WittPolynomials.dualIndexWeight p 1 a < N} (hd.surj N hN)
     ((hd.ker N hN).trans (congrArg (MvPolynomial.restrictSupport _) (Set.ext fun a => (not_lt (b := N)).symm)))
@@ -57,9 +57,9 @@ private theorem epsilon_le_one_hundredth : S.P.ε ≤ 1 / 100 := by
   linarith [S.ok.epsilon_le_one_hundredth]
 private theorem delta_pos : 0 < S.P.Δ := pos_of_mul_pos_left (by linarith [S.ok.hundred_le_lam]) S.ok.ε_pos.le
 private theorem prime_cast_pos : (0 : ℝ) < S.p := Nat.cast_pos.2 S.hp.out.pos
-theorem N_pos : 0 < S.P.N := pos_of_mul_pos_left (by linarith [S.ok.deltaEq, S.delta_pos]) S.ok.ε_pos.le
+theorem N_pos : 0 < S.P.N := pos_of_mul_pos_left (by linarith [S.ok.delta_eq_eps_mul_N, S.delta_pos]) S.ok.ε_pos.le
 theorem eight_le_delta : 8 ≤ S.P.Δ := by nlinarith [S.ok.hundred_le_lam, S.epsilon_le_one_hundredth, S.delta_pos]
-theorem size_le_prime : S.P.N ≤ S.p := by linarith [S.ok.hRGe, S.cut, S.delta_pos, S.N_pos]
+theorem size_le_prime : S.P.N ≤ S.p := by linarith [S.ok.five_mul_N_le_R, S.cut, S.delta_pos, S.N_pos]
 theorem degreeScale_pos : 0 < S.degreeScale := Finset.prod_pos fun _ _ => pow_pos S.prime_cast_pos _
 
 theorem baseKernel_le_exceptional : S.X.baseKernel S.P ≤ S.X.CoordPolynomial S.P := by
@@ -69,7 +69,7 @@ theorem baseKernel_le_exceptional : S.X.baseKernel S.P ≤ S.X.CoordPolynomial S
   simp only [Set.mem_union, Set.mem_ofPred_eq, not_or, not_exists, not_le] at hO
   refine hg ⟨fun β => ⟨(hM β).1, hO.1 β⟩, fun β => ⟨(hM β).2, ?_⟩⟩
   have := Finset.single_le_sum (f := fun β => (ω β).2) (fun β _ => (hM β).2) (Finset.mem_univ β)
-  linarith [hO.2, S.ok.hRGe, S.N_pos]
+  linarith [hO.2, S.ok.five_mul_N_le_R, S.N_pos]
 theorem exceptional_le_main : S.X.CoordPolynomial S.P ≤ S.X.M S.P :=
   S.X.C.cell_mono_ae S.P.measurableSet_boundary_region S.P.measurableSet_lower_region Set.inter_subset_left.eventuallyLE
 private theorem region_diff_eq_simplex_slice : S.P.admissibleRegion \ S.P.exceptionalRegion = S.P.secondCoordSlice (simplex (WittPolynomials.CoordIndex dep) S.P.N) := by
@@ -107,7 +107,7 @@ theorem box_mass_le_twice_relativeMass : S.P.r * S.P.Δ ^ Fintype.card (WittPoly
   · rw [h, pow_zero, pow_zero]
   · refine pow_le_pow_left₀ S.delta_pos.le ?_ _
     have hε : S.P.ε * Fintype.card (WittPolynomials.CoordIndex dep) ≤ 1 := by nlinarith [S.ok.epsilon_le_one_hundredth, S.ok.ε_pos, Nat.cast_pos (α := ℝ).2 h]
-    rw [le_div_iff₀ (Nat.cast_pos.2 h), S.ok.deltaEq]
+    rw [le_div_iff₀ (Nat.cast_pos.2 h), S.ok.delta_eq_eps_mul_N]
     nlinarith [S.N_pos]
 
 theorem mem_degreeBlock_iff_scaledDegree {t d : WittPolynomials.CoordIndex dep → ℕ} : d ∈ S.degreeBlock t ↔
@@ -129,7 +129,7 @@ private theorem degreeBlock_index_unique {t t' d : WittPolynomials.CoordIndex de
 
 theorem high_degrees_le_lift_exceptional : S.m.a.G.sub2 {d | S.P.N + Fintype.card (WittPolynomials.CoordIndex dep) * (S.P.Δ + 2) ≤ ∑ β, S.relativeDimensionGain d β} ≤
     S.m.lift (S.X.CoordPolynomial S.P) := by
-  refine S.m.a.G.scheme_sub_le_sum_pair fun d hd => (S.m.grade_le_lift_degree_window d).trans (S.m.mono ?_)
+  refine S.m.a.G.scheme_sub_le_sum_pair fun d hd => (S.m.singleton_le_lift_cell d).trans (S.m.mono ?_)
   have hDeviationMeasurable : MeasurableSet {ω : logT (WittPolynomials.CoordIndex dep) | ∀ β, |S.P.y ω β - S.relativeDimensionGain d β| ≤ 2} := by
     rw [Set.ofPred_forall]
     exact MeasurableSet.iInter fun β => measurableSet_le
@@ -145,7 +145,7 @@ theorem high_degrees_le_lift_exceptional : S.m.a.G.sub2 {d | S.P.N + Fintype.car
   rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at all
   exact le_of_add_le_add_right (le_trans hd all)
 theorem lift_exceptional_le_high_degrees : S.m.lift (S.X.CoordPolynomial S.P) ≤ S.m.a.G.sub2 {d | S.P.N - 2 * Fintype.card (WittPolynomials.CoordIndex dep) ≤ ∑ β, S.relativeDimensionGain d β} := by
-  refine (S.m.lift_cell_le_nearby_grades _ S.P.measurableSet_boundary_region).trans (S.m.a.G.sub_mono_on_support ?_)
+  refine (S.m.lift_cell_le_sub _ S.P.measurableSet_boundary_region).trans (S.m.a.G.sub_mono_on_support ?_)
   rintro d ⟨ω, ⟨⟨-, hO⟩, hWitness, -⟩, hy⟩ -
   have hN : S.P.N ≤ ∑ β, (ω β).2 := hO.resolve_left fun ⟨β, h⟩ => (hWitness β).2.not_ge h
   have one : ∀ β, (ω β).2 ≤ S.relativeDimensionGain d β + 2 := fun β => by

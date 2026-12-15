@@ -91,11 +91,11 @@ def SuperellipticHeightBoundAt (d k : ℕ) (M : Set ℕ) (c : ℝ) : Prop :=
       IsSIntegral S x → IsSIntegral S y → y ^ m = f.eval x →
       ht x ≤ c * (1 + coefficientHeightSum f + Real.log |(discr F : ℝ)| + normalizedLogNormSum S)
 
-def sourceSuperelliptic : Prop :=
+def SuperellipticHeightBounds : Prop :=
   (∀ d k, 2 ≤ k → ∃ c, SuperellipticHeightBoundAt d k {m | 3 ≤ m} c) ∧
     (∀ d k, 3 ≤ k → ∃ c, SuperellipticHeightBoundAt d k {2} c)
 
-def UniformAbcImpliesSuperelliptic : Prop := Uniform3 → sourceSuperelliptic
+def UniformAbcImpliesSuperelliptic : Prop := Uniform3 → SuperellipticHeightBounds
 
 def BinaryFormHeightBoundAt (d n : ℕ) (ε c : ℝ) : Prop :=
   ∀ (F : Type) [Field F] [NumberField F], finrank ℚ F = d →
@@ -201,9 +201,9 @@ theorem superelliptic_of_uniform_abc (h1 : BoundedPowerClassRepresentative) (h2 
 
 theorem elliptic_point_bound_of_uniform_abc (h1 : BoundedPowerClassRepresentative) (h2 : SimpleExtensionDiscriminantBound) (h3 : SUnitBoundOfHeightConductor)
     (h3a : ThreeSquaresOfSUnitBound) (h4 : SplitCubicOfThreeSquares) (h5 : HyperellipticOfSplitCubic)
-    (h6 : TwoPowerBoundOfHeightConductor) (h7 : SuperellipticOfTwoPowerDifferences) (hAuxBound : EllipticPointsOfCubicBound) :
+    (h6 : TwoPowerBoundOfHeightConductor) (h7 : SuperellipticOfTwoPowerDifferences) (hMulLe33 : EllipticPointsOfCubicBound) :
     UniformAbcImpliesEllipticPointBound := fun hU =>
-  hAuxBound ((superelliptic_of_uniform_abc h1 h2 h3 h3a h4 h5 h6 h7 hU).2 1 3 le_rfl)
+  hMulLe33 ((superelliptic_of_uniform_abc h1 h2 h3 h3a h4 h5 h6 h7 hU).2 1 3 le_rfl)
 
 theorem binary_form_bound_of_uniform_abc (h2 : SimpleExtensionDiscriminantBound) (h : BinaryFormReductionOfDiscriminant) :
     UniformAbcImpliesBinaryFormBound := h h2

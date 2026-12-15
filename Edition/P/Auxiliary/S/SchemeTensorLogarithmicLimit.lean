@@ -49,7 +49,7 @@ private theorem IsLimitRelation.one_top_scaled_path_pos {I : Finset BinaryIndex}
     0 < r.one2 ⟨PartitionPath.topPath, 0⟩ ⟨shift3 x y, β⟩ := by
   obtain ⟨q, ξ, r', hr', -, hN⟩ := h.chain_of_normal I (fun _ => x) (fun _ => hx.1) hx.comparable_self
   have h₁ := hN (fun _ : Unit => (true, 0, 0)) (fun _ : Unit => (true, y, β)) 1
-  have h₂ := hr'.stackedShiftMatrix.col (fun _ : Unit => ⟨((0 : ℝ≥0) : ℝ) • ξ true, 0⟩) (fun _ : Unit => ⟨(y : ℝ) • ξ true, 0⟩) 1 β
+  have h₂ := hr'.symmetry2.col (fun _ : Unit => ⟨((0 : ℝ≥0) : ℝ) • ξ true, 0⟩) (fun _ : Unit => ⟨(y : ℝ) • ξ true, 0⟩) 1 β
   have h₃ := hr'.pair ((y : ℝ) • ξ true) (((0 : ℝ≥0) : ℝ) • ξ true)
   have h₀ : shift3 x ((0 : ℝ≥0) : ℝ) = PartitionPath.topPath := ite_eq_left le_rfl
   simp only [Function.comp_def, Tag.up, zero_add] at h₂

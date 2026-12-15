@@ -9,7 +9,7 @@ public import P.Auxiliary.B.BalancedBitFromDoubledPairings
 
 @[expose] public section
 
-namespace AuxiliaryTheory.SignedSumProduct.LocalFactors
+namespace AuxiliaryTheory.SignedSumProduct.Coloring
 open Finset FiniteConstructions Classical
 open W (F)
 open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow binaryEncode_injective binaryEncode_eq_sum)
@@ -69,4 +69,4 @@ lemma coloring_size_le_quintic {n k σ η : ℕ} (hη : η ≤ σ) :
   nlinarith [Nat.zero_le (n * β ^ 5)]
 
 end
-end AuxiliaryTheory.SignedSumProduct.LocalFactors
+end AuxiliaryTheory.SignedSumProduct.Coloring

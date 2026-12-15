@@ -35,15 +35,15 @@ variable {R : GrowthScale} (W : HeightModel R)
 
 private theorem dimension_mul_kappa_nonneg : 0 ≤ W.topGram := mul_nonneg R.n.cast_nonneg W.growth.le
 
-theorem dist_sq_le_of_linear_relation {𝔭 : Place2} (hPrime : 𝔭.withinBounds R) {𝔖} (hc : W.DefectFreeFamilies 𝔭 𝔖) {r z} (hl : W.ForwardChain 𝔭 𝔖 r z) {X L Y V : IntegerProcess}
-    {hXAux lowLift} (hX : R.BoxLaw X hXAux) (hL : R.BoxLaw L lowLift) (hX' : hXAux ∈ 𝔖) (hL' : lowLift ∈ 𝔖) (hY : ∀ i, Loc (Y i))
-    {β : IntegerSequence} (hβ : R.ExpBounded β) (hBeta : ∀ᶠ i in (R.U : Filter ℕ), β i ≠ 0)
-    (hMain3 : R.ApproxEqualProcesses L (β • X + (𝔭.convolveMatrix ^ r) • Y)) (hb : R.ImportedBelow Y fun i => Real.exp (z r i) / R.J i)
-    (hPowLe : ∀ᶠ i in (R.U : Filter ℕ), R.J i * |β i| * Real.exp (hXAux i) ≤ Real.exp (z 0 i))
+theorem dist_sq_le_of_linear_relation {𝔭 : Place2} (hWithinBounds3 : 𝔭.withinBounds R) {𝔖} (hc : W.DefectFreeFamilies 𝔭 𝔖) {r z} (hl : W.ForwardChain 𝔭 𝔖 r z) {X L Y V : IntegerProcess}
+    {hXAux levelProfile} (hX : R.BoxLaw X hXAux) (hL : R.BoxLaw L levelProfile) (hX' : hXAux ∈ 𝔖) (hL' : levelProfile ∈ 𝔖) (hY : ∀ i, Loc (Y i))
+    {β : IntegerSequence} (hβ : R.ExpBounded β) (hBetaEventuallyNeZero : ∀ᶠ i in (R.U : Filter ℕ), β i ≠ 0)
+    (hLBound8 : R.ApproxEqualProcesses L (β • X + (𝔭.convolveMatrix ^ r) • Y)) (hb : R.ImportedBelow Y fun i => Real.exp (z r i) / R.J i)
+    (hEventually17 : ∀ᶠ i in (R.U : Filter ℕ), R.J i * |β i| * Real.exp (hXAux i) ≤ Real.exp (z 0 i))
     (hV : R.BoxLaw V (z 0)) (hi : ∀ i, ProbabilityTheory.IndepFun (V i) (fun ω => (X i ω, L i ω, Y i ω)) pairConsistencyIndicator) :
     dist (W.ν 𝔭 (W.ζ r X)) (W.ν 𝔭 (W.ζ r L)) ^ 2 ≤
       (32 * R.n * r + 64 * R.n ^ 2) * W.topGram + 8 * r * W.lexKey 𝔭 (W.ζ 1 V) (W.ζ r (V + β • X)) := by
-  have d : LinearComparisonData R 𝔭 r z X L Y hXAux lowLift β := ⟨hX, hL, hY, hβ, hBeta, hMain3, hb, hPowLe⟩
+  have d : LinearComparisonData R 𝔭 r z X L Y hXAux levelProfile β := ⟨hX, hL, hY, hβ, hBetaEventuallyNeZero, hLBound8, hb, hEventually17⟩
   have hi' : R.ApproxIndependent V ![X, L, Y] := approx_indep_of_indepFun (hV.1 ()) d.compare_of_coordinate_dependence fun i => by
     convert (hi i).comp (ψ := fun c : ℤ × ℤ × ℤ => ![c.1, c.2.1, c.2.2]) measurable_id Measurable.of_discrete using 1
     · rfl
@@ -51,13 +51,13 @@ theorem dist_sq_le_of_linear_relation {𝔭 : Place2} (hPrime : 𝔭.withinBound
       fin_cases α <;> rfl
   have h0 : 0 ≤ (32 * R.n * r + 64 * R.n ^ 2) * W.topGram + 8 * r * W.lexKey 𝔭 (W.ζ 1 V) (W.ζ r (V + β • X)) := by
     have := W.dimension_mul_kappa_nonneg
-    have := W.defect_nonneg hPrime (W.ζ 1 V) (W.ζ r (V + β • X))
+    have := W.defect_nonneg hWithinBounds3 (W.ζ 1 V) (W.ζ r (V + β • X))
     positivity
-  refine (Real.le_sqrt dist_nonneg h0).1 (dist_le_of_auxiliary_sum_bound W hPrime hc hX hL hX' hL' hY (hV.2.1 ()) (hl.1 0 r.zero_le).1 r
+  refine (Real.le_sqrt dist_nonneg h0).1 (dist_le_of_auxiliary_sum_bound W hWithinBounds3 hc hX hL hX' hL' hY (hV.2.1 ()) (hl.1 0 r.zero_le).1 r
     fun V' hV' hi'' => Real.le_sqrt_of_sq_le ?_)
-  rw [← lex_key_independent_of_auxiliary W hPrime (X := X) (box_pair_of_indep_family hV d.compare_of_coordinate_dependence hi' 0 hX) (box_pair_of_indep_family hV' d.compare_of_coordinate_dependence hi'' 0 hX)
+  rw [← lex_key_independent_of_auxiliary W hWithinBounds3 (X := X) (box_pair_of_indep_family hV d.compare_of_coordinate_dependence hi' 0 hX) (box_pair_of_indep_family hV' d.compare_of_coordinate_dependence hi'' 0 hX)
     (d.box_and_indep_add_smul hV hi').1]
-  exact d.exists_power_series_correction W hPrime hc hl hV' hi''
+  exact d.exists_power_series_correction W hWithinBounds3 hc hl hV' hi''
 
 def TowerConstants2 (R : GrowthScale) (𝔖 : Set (ℕ → ℝ)) (z : ℕ → ℝ) : Prop :=
   ∀ k : ℕ, (fun i => z i + k * Real.log (2 * R.J i ^ 2 * R.P₀ i)) ∈ 𝔖
@@ -105,7 +105,7 @@ theorem dist_le_of_approx_congruence {𝔖} {P : ℕ → ℕ} (hP : ∀ᶠ i in 
     fin_cases α
     exacts [h.1 () i, h₂.1 () i, hLocAux i]
   obtain ⟨V, hV, hi⟩ := remove_basic_tensor l (hl.1 0 r.zero_le).2
-  have hPowLe : ∀ᶠ i in (R.U : Filter ℕ), R.J i * Real.exp (z i) ≤ Real.exp (z i + (r + 1 - 0 : ℕ) * chainIndex R i) := by
+  have hEventually17 : ∀ᶠ i in (R.U : Filter ℕ), R.J i * Real.exp (z i) ≤ Real.exp (z i + (r + 1 - 0 : ℕ) * chainIndex R i) := by
     filter_upwards [eventually_exp_le_exp_shift (R := R) z (k := r + 1 - 0) (by omega), ModularEquidistribution.eventually_J_pos] with i hi hIndexJ
     linarith [mul_pos hIndexJ (Real.exp_pos (z i))]
   have d : LinearComparisonData R (.fin P) r (fun α i => z i + (r + 1 - α : ℕ) * chainIndex R i) X X₂ (differenceQuotient Q X X₂) z z 1 := by
@@ -116,7 +116,7 @@ theorem dist_le_of_approx_congruence {𝔖} {P : ℕ → ℕ} (hP : ∀ᶠ i in 
     · filter_upwards [eventually_exp_le_exp_shift (R := R) z (k := r + 1 - r) (by omega), ModularEquidistribution.eventually_J_pos] with i hi hIndexJ
       rw [le_div_iff₀ hIndexJ]
       linarith
-    · simpa using hPowLe
+    · simpa using hEventually17
   have hMain := W.dist_sq_le_of_linear_relation (withinBounds_fin_of_eventually hP) hg.1 hl h h₂ hz.mem4 hz.mem4 hLocAux d.exp d.ne d.form d.below d.hundred_le_lam hV fun i =>
     (hi i).comp (ψ := fun x : Fin 3 → ℤ => (x 0, x 1, x 2)) measurable_id Measurable.of_discrete
   have hi' : R.ApproxIndependent V ![X, X₂, differenceQuotient Q X X₂] := approx_indep_of_indepFun (hV.1 ()) l hi
@@ -125,7 +125,7 @@ theorem dist_le_of_approx_congruence {𝔖} {P : ℕ → ℕ} (hP : ∀ᶠ i in 
     graded_pair_add_smul (.of_joint_box_law (box_family_pair_swap hRel)) d.exp d.ne (d.box_and_indep_add_smul hV hi').1
   rw [one_smul] at weightedColumnBlocks hMain
   have clean : W.DefectVanishesOn (.fin P) (Set.range (W.K ![V + X, V])) :=
-    hg.2.1 _ _ hRel (Fin.forall_fin_two.2 ⟨(hl.1 0 r.zero_le).1, hz.mem4⟩) hPowLe
+    hg.2.1 _ _ hRel (Fin.forall_fin_two.2 ⟨(hl.1 0 r.zero_le).1, hz.mem4⟩) hEventually17
   have hcd : W.lexKey (.fin P) (W.ζ 1 V) (W.ζ r (V + X)) = 0 := clean _ (zeta_mem_range_K W weightedColumnBlocks r 0) _ (zeta_mem_range_K W weightedColumnBlocks 1 1)
   rw [hcd, mul_zero, add_zero, ← single_error_mul_sq R.n hr, ← Real.sq_sqrt W.dimension_mul_kappa_nonneg, ← mul_pow] at hMain
   exact (pow_le_pow_iff_left₀ dist_nonneg

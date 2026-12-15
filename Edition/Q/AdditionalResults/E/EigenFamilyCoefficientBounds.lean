@@ -14,7 +14,7 @@ namespace WittAuxiliary
 open MvPolynomial
 open scoped Polynomial ENNReal
 
-namespace OppositeKeyPairing
+namespace PolynomialMultiplicity
 variable {σ k : Type*} [Field k]
 
 def tiltedFiltration (u : σ → ℤ) (e : ℤ) : Filtration2 (MvPolynomial σ k)[X] where
@@ -74,38 +74,38 @@ theorem weight_neg_nat_cast {w : σ → ℕ} (a : σ →₀ ℕ) :
   simp [Finsupp.weight_apply, Finsupp.sum, Finset.sum_neg_distrib]
 
 theorem coeff_mem_supported_of_stable (T : MvPolynomial σ k →ₐ[k] (MvPolynomial σ k)[X]) (u : σ → ℕ) (t : Set σ)
-    (hu : ∀ v ∈ t, u v = 0) (hSlotAdd : ∀ Q : MvPolynomial σ k, Q ∈ supported k t ↔ WeightedDegeneration u 0 Q)
+    (hu : ∀ v ∈ t, u v = 0) (hSlotDegreeEq : ∀ Q : MvPolynomial σ k, Q ∈ supported k t ↔ WeightedDegeneration u 0 Q)
     (hT : ∀ v ∈ t, ∀ a, (T (X v)).coeff a ∈ supported k t) {P : MvPolynomial σ k}
     (hP : P ∈ supported k t) (a : ℕ) : (T P).coeff a ∈ supported k t := by
   have h := algHom_mem_tiltedFiltration T (fun v => (u v : ℤ)) 0 0 P ?_ ?_
-  · refine (hSlotAdd _).2 fun c hc => ?_
+  · refine (hSlotDegreeEq _).2 fun c hc => ?_
     have := mem_tiltedFiltration_iff.1 h a c hc
     rw [weight_nat_cast] at this
     simpa using this
   · intro v hWitness
     have hvt : v ∈ t := (mem_supported.1 hP) (Finset.mem_coe.2 hWitness)
     refine mem_tiltedFiltration_iff.2 fun b c hc => ?_
-    have := (hSlotAdd _).1 (hT v hvt b) c hc
+    have := (hSlotDegreeEq _).1 (hT v hvt b) c hc
     rw [weight_nat_cast, hu v hvt]
     simp only [zero_mul, add_zero, Nat.cast_zero]
     exact_mod_cast this
   · intro c hc
     rw [weight_nat_cast]
-    exact_mod_cast (hSlotAdd P).1 hP c hc
-end OppositeKeyPairing
+    exact_mod_cast (hSlotDegreeEq P).1 hP c hc
+end PolynomialMultiplicity
 
 variable {σ α k : Type*} [Field k] {w rk : σ → ℕ}
   {T : α → MvPolynomial σ k →ₐ[k] (MvPolynomial σ k)[X]}
 
 theorem IsEigen.coeff_weight_le (hT : IsEigen w rk T) {P : MvPolynomial σ k} {N : ℕ} (h : WeightedDegeneration w N P) (i : α)
     (a : ℕ) : ∀ c ∈ ((T i P).coeff a).support, Finsupp.weight w c + a ≤ N := by
-  have H := OppositeKeyPairing.algHom_mem_tiltedFiltration (T i) (fun v => (w v : ℤ)) 1 N P ?_ ?_
+  have H := PolynomialMultiplicity.algHom_mem_tiltedFiltration (T i) (fun v => (w v : ℤ)) 1 N P ?_ ?_
   · intro c hc
-    have := OppositeKeyPairing.mem_tiltedFiltration_iff.1 H a c hc
+    have := PolynomialMultiplicity.mem_tiltedFiltration_iff.1 H a c hc
     rw [weight_nat_cast] at this
     omega
   · intro v _
-    refine OppositeKeyPairing.mem_tiltedFiltration_iff.2 fun b c hc => ?_
+    refine PolynomialMultiplicity.mem_tiltedFiltration_iff.2 fun b c hc => ?_
     have := hT.hom i v b c hc
     rw [weight_nat_cast]
     omega
@@ -115,39 +115,39 @@ theorem IsEigen.coeff_weight_le (hT : IsEigen w rk T) {P : MvPolynomial σ k} {N
 
 theorem IsEigen.coeff_order_bound (hT : IsEigen w rk T) {P : MvPolynomial σ k} {s : ℕ} (h : WeightedOrderAtLeast w s P) (i : α)
     (a : ℕ) : WeightedOrderAtLeast w (s - a) ((T i P).coeff a) := by
-  have H := OppositeKeyPairing.algHom_mem_tiltedFiltration (T i) (fun v => -(w v : ℤ)) (-1) (-(s : ℤ)) P ?_ ?_
+  have H := PolynomialMultiplicity.algHom_mem_tiltedFiltration (T i) (fun v => -(w v : ℤ)) (-1) (-(s : ℤ)) P ?_ ?_
   · intro c hc
-    have := OppositeKeyPairing.mem_tiltedFiltration_iff.1 H a c hc
-    rw [OppositeKeyPairing.weight_neg_nat_cast] at this
+    have := PolynomialMultiplicity.mem_tiltedFiltration_iff.1 H a c hc
+    rw [PolynomialMultiplicity.weight_neg_nat_cast] at this
     omega
   · intro v _
-    refine OppositeKeyPairing.mem_tiltedFiltration_iff.2 fun b c hc => ?_
+    refine PolynomialMultiplicity.mem_tiltedFiltration_iff.2 fun b c hc => ?_
     have := hT.hom i v b c hc
-    rw [OppositeKeyPairing.weight_neg_nat_cast]
+    rw [PolynomialMultiplicity.weight_neg_nat_cast]
     omega
   · intro c hc
-    rw [OppositeKeyPairing.weight_neg_nat_cast]
+    rw [PolynomialMultiplicity.weight_neg_nat_cast]
     have := h c hc
     omega
 
 theorem IsEigen.coeff_supported_lower_rank (hT : IsEigen w rk T) {P : MvPolynomial σ k} {l : ℕ}
     (h : P ∈ supported k {v | rk v < l}) (i : α) (a : ℕ) :
     (T i P).coeff a ∈ supported k {v | rk v < l} :=
-  OppositeKeyPairing.coeff_mem_supported_of_stable (T i) _ _ (fun v hWitness => if_pos hWitness) (WeightedBounds.mem_supported_iff_weighted _)
+  PolynomialMultiplicity.coeff_mem_supported_of_stable (T i) _ _ (fun v hWitness => if_pos hWitness) (WeightedBounds.mem_supported_iff_weighted _)
     (fun v hWitness b => supported_mono (fun u (hu : rk u ≤ rk v) => lt_of_le_of_lt hu hWitness) (hT.supp i v b))
     h a
 
-namespace OppositeKeyPairing
+namespace PolynomialMultiplicity
 theorem exists_coeff_not_dvd_of_multiplicity_le (hT : IsEigen w rk T) {P F : MvPolynomial σ k} {t : ℕ} (hP : P ≠ 0)
-    (hF : Irreducible F) (hFP : F ∣ P)
+    (hF : Irreducible F) (hFDvdP : F ∣ P)
     (ht : ∀ (F : MvPolynomial σ k) (a : ℕ), Irreducible F → F ^ a ∣ P → a ≤ t) :
     ∃ i, ∃ a ≤ t, ¬ F ∣ (T i P).coeff a := by
   obtain ⟨a, G, hG, rfl⟩ := WfDvdMonoid.max_power_factor hP hF
   have hat : a ≤ t := ht F a hF (dvd_mul_right _ _)
   obtain ⟨i, hD⟩ := hT.ker F hF
   set D := (T i F).coeff 1 with hDDef
-  have hFProp2 : Prime F := hF.prime
-  have hRefinement : ¬ F ∣ D := by
+  have hFPrime : Prime F := hF.prime
+  have hFNotDvdD : ¬ F ∣ D := by
     intro hdvd
     have hF0 : F ≠ 0 := hF.ne_zero
     have hW : WeightedDegeneration w (weightedTotalDegree w F) F := (weighted_degree_iff_total _ _).2 le_rfl
@@ -155,38 +155,38 @@ theorem exists_coeff_not_dvd_of_multiplicity_le (hT : IsEigen w rk T) {P F : MvP
     obtain ⟨c, hc⟩ := (ne_zero_iff).1 hD
     have hc' : c ∈ D.support := mem_support_iff.2 hc
     have hpos := h1 c hc'
-    have hDBound2 : WeightedDegeneration w (weightedTotalDegree w F - 1) D := fun d hd => by
+    have hDWeightBound : WeightedDegeneration w (weightedTotalDegree w F - 1) D := fun d hd => by
       have := h1 d hd; omega
-    have h2 := hDBound2.of_dvd3 hD hdvd
+    have h2 := hDWeightBound.of_dvd3 hD hdvd
     rw [weighted_degree_iff_total] at h2
     omega
   obtain ⟨U, hU⟩ : Polynomial.X ∣ T i F - Polynomial.C F := by
     rw [Polynomial.X_dvd_iff, Polynomial.coeff_sub, Polynomial.coeff_C_zero, hT.zero, sub_self]
-  have hU3 : U.coeff 0 = D := by
+  have hUCoeffZero : U.coeff 0 = D := by
     have := congrArg (fun q => q.coeff 1) hU
     simp only [Polynomial.coeff_sub, Polynomial.coeff_C, one_ne_zero, if_false, sub_zero] at this
     rw [hDDef, this, mul_comm, Polynomial.coeff_mul_X]
-  have hTransform : T i F = Polynomial.X * U + Polynomial.C F := by rw [← hU]; ring
+  have hTFExpansion : T i F = Polynomial.X * U + Polynomial.C F := by rw [← hU]; ring
   obtain ⟨E, hE⟩ : Polynomial.X * U + Polynomial.C F - Polynomial.X * U ∣
       (Polynomial.X * U + Polynomial.C F) ^ a - (Polynomial.X * U) ^ a := sub_dvd_pow_sub_pow _ _ _
   rw [add_sub_cancel_left] at hE
-  have hTop2 : T i (F ^ a * G) = Polynomial.X ^ a * (U ^ a * T i G) + Polynomial.C F * (E * T i G) := by
-    rw [map_mul, map_pow, hTransform, ← sub_add_cancel ((Polynomial.X * U + Polynomial.C F) ^ a)
+  have hTProductExpansion : T i (F ^ a * G) = Polynomial.X ^ a * (U ^ a * T i G) + Polynomial.C F * (E * T i G) := by
+    rw [map_mul, map_pow, hTFExpansion, ← sub_add_cancel ((Polynomial.X * U + Polynomial.C F) ^ a)
       ((Polynomial.X * U) ^ a), hE]
     ring
-  have hCoeffBound : (T i (F ^ a * G)).coeff a = D ^ a * G + F * (E * T i G).coeff a := by
-    rw [hTop2, Polynomial.coeff_add, Polynomial.coeff_C_mul]
+  have hTProductCoeff : (T i (F ^ a * G)).coeff a = D ^ a * G + F * (E * T i G).coeff a := by
+    rw [hTProductExpansion, Polynomial.coeff_add, Polynomial.coeff_C_mul]
     have := Polynomial.coeff_X_pow_mul (U ^ a * T i G) a 0
     rw [zero_add] at this
     rw [this, Polynomial.coeff_zero_eq_eval_zero, Polynomial.eval_mul, Polynomial.eval_pow,
-      ← Polynomial.coeff_zero_eq_eval_zero, ← Polynomial.coeff_zero_eq_eval_zero, hU3, hT.zero]
+      ← Polynomial.coeff_zero_eq_eval_zero, ← Polynomial.coeff_zero_eq_eval_zero, hUCoeffZero, hT.zero]
   refine ⟨i, a, hat, fun hdvd => ?_⟩
-  rw [hCoeffBound] at hdvd
+  rw [hTProductCoeff] at hdvd
   have h3 : F ∣ D ^ a * G := (dvd_add_left (dvd_mul_right F _)).1 hdvd
-  rcases hFProp2.dvd_or_dvd h3 with h4 | h4
-  · exact hRefinement (hFProp2.dvd_of_dvd_pow h4)
+  rcases hFPrime.dvd_or_dvd h3 with h4 | h4
+  · exact hFNotDvdD (hFPrime.dvd_of_dvd_pow h4)
   · exact hG h4
-end OppositeKeyPairing
+end PolynomialMultiplicity
 
 theorem exists_rel_prime_companion [Infinite k] (hT : IsEigen w rk T) {P : MvPolynomial σ k} {N t l : ℕ} (hP : P ≠ 0)
     (hN : WeightedDegeneration w N P) (hl : P ∈ supported k {v | rk v < l})
@@ -220,7 +220,7 @@ theorem exists_rel_prime_companion [Infinite k] (hT : IsEigen w rk T) {P : MvPol
   have hp : ∀ q, p q ≠ ⊤ := by
     intro q htop
     have hq := Multiset.mem_toFinset.1 q.2
-    obtain ⟨i, a, hat, hnd⟩ := OppositeKeyPairing.exists_coeff_not_dvd_of_multiplicity_le hT hP
+    obtain ⟨i, a, hat, hnd⟩ := PolynomialMultiplicity.exists_coeff_not_dvd_of_multiplicity_le hT hP
       (UniqueFactorizationMonoid.irreducible_of_factor _ hq)
       (UniqueFactorizationMonoid.dvd_of_mem_factors hq) ht
     have hmem : (T i P).coeff a ∈ W := Submodule.subset_span ⟨i, a, hat, rfl⟩
@@ -231,11 +231,11 @@ theorem exists_rel_prime_companion [Infinite k] (hT : IsEigen w rk T) {P : MvPol
   obtain ⟨x, hx⟩ := Submodule.exists_forall_notMem_of_forall_ne_top p hp
   obtain ⟨h1, h2, h3⟩ := good x.1 x.2
   refine ⟨x.1, WfDvdMonoid.isRelPrime_of_no_irreducible_factors (fun h => hP h.1)
-    fun z hz hEvalAux hZero2 => ?_, h1, h2, h3⟩
-  obtain ⟨q, hq, hzEq2⟩ := UniqueFactorizationMonoid.exists_mem_factors_of_dvd hP hz hEvalAux
+    fun z hz hZDvdP hZCondition => ?_, h1, h2, h3⟩
+  obtain ⟨q, hq, hZAssociated⟩ := UniqueFactorizationMonoid.exists_mem_factors_of_dvd hP hz hZDvdP
   apply hx ⟨q, Multiset.mem_toFinset.2 hq⟩
   simp only [p, Submodule.mem_comap, Submodule.subtype_apply, Submodule.restrictScalars_mem,
     Ideal.mem_span_singleton]
-  exact hzEq2.symm.dvd.trans hZero2
+  exact hZAssociated.symm.dvd.trans hZCondition
 
 end WittAuxiliary

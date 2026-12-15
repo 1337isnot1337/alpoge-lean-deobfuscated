@@ -11,7 +11,7 @@ namespace CanonicalHeights2.P.AnalyticPolynomialRelations
 open MvPolynomial Filter Topology
 variable {k ι : Type} [Field k] (e : k →+* ℂ)
 
-theorem right_base_of_compatible_forms (y : ι → ℂ) (P : MvPolynomial ι k) : ∃ A : Polynomial ℂ, ∀ t, A.eval t = eval₂ e (t • y) P := by
+theorem exists_polynomial_eval_smul (y : ι → ℂ) (P : MvPolynomial ι k) : ∃ A : Polynomial ℂ, ∀ t, A.eval t = eval₂ e (t • y) P := by
   refine ⟨eval₂ (Polynomial.C.comp e) (fun i => Polynomial.X * Polynomial.C (y i)) P, fun t => (eval₂_comp_left (Polynomial.evalRingHom t) _ _ P).trans ?_⟩
   congr 1
   · ext; simp
@@ -24,13 +24,13 @@ theorem hom [Fintype ι] {P : MvPolynomial ι k} {d : ℕ} (h : P.IsHomogeneous 
   ring
 theorem ev (y : ι → k) (P : MvPolynomial ι k) : e (eval y P) = eval₂ e (e ∘ y) P := eval₂_comp_left e (RingHom.id k) y P
 theorem all [Infinite k] (y : ι → k) (P : MvPolynomial ι k) (h : ∀ c : k, eval (c • y) P = 0) (t : ℂ) : eval₂ e (t • (e ∘ y)) P = 0 := by
-  obtain ⟨A, hA⟩ := right_base_of_compatible_forms e (e ∘ y) P
+  obtain ⟨A, hA⟩ := exists_polynomial_eval_smul e (e ∘ y) P
   rw [← hA, A.eq_zero_of_infinite_isRoot ((Set.infinite_range_of_injective e.injective).mono ?_), Polynomial.eval_zero]
   rintro _ ⟨c, rfl⟩
   have : e c • (e ∘ y) = e ∘ (c • y) := funext fun i => (map_mul e c (y i)).symm
   show A.eval _ = 0
   rw [hA, this, ← ev, h, map_zero]
-theorem ret : ∃ π : ℂ →+ k, ∀ q, π (e q) = q ∧ ∀ w, π (w * e q) = π w * q := by
+theorem exists_linear_retraction_of_embedding : ∃ π : ℂ →+ k, ∀ q, π (e q) = q ∧ ∀ w, π (w * e q) = π w * q := by
   let := e.toAlgebra
   obtain ⟨π, h⟩ := (Algebra.linearMap k ℂ).exists_leftInverse_of_injective (LinearMap.ker_eq_bot.2 e.injective)
   exact ⟨π.toAddMonoidHom, fun q => ⟨LinearMap.congr_fun h q, fun w => by rw [mul_comm, mul_comm _ q]; exact π.map_smul q w⟩⟩
@@ -40,7 +40,7 @@ theorem one2 [Fintype ι] {P : MvPolynomial ι k} (h : P.IsHomogeneous 1) : ∃ 
   obtain ⟨c, rfl⟩ := (Submodule.mem_span_range_iff_exists_fun k).1 this
   exact ⟨c, Finset.sum_congr rfl fun i _ => smul_eq_C_mul _ _⟩
 
-theorem rowSchedule {n : ℕ} (γ : Fin n → ℂ) (r : ℂ) (h : r ^ n + ∑ i, γ i * r ^ i.1 = 0) : ‖r‖ ≤ 1 + ∑ i, ‖γ i‖ := by
+theorem norm_root_le_one_add_sum_norm2 {n : ℕ} (γ : Fin n → ℂ) (r : ℂ) (h : r ^ n + ∑ i, γ i * r ^ i.1 = 0) : ‖r‖ ≤ 1 + ∑ i, ‖γ i‖ := by
   have s : 0 ≤ ∑ i, ‖γ i‖ := Finset.sum_nonneg fun _ _ => norm_nonneg _
   by_cases k : ‖r‖ ≤ 1
   · linarith
@@ -54,14 +54,14 @@ theorem rowSchedule {n : ℕ} (γ : Fin n → ℂ) (r : ℂ) (h : r ^ n + ∑ i,
       refine Finset.sum_le_sum fun i _ => ?_
       rw [norm_mul, norm_pow, mul_left_comm, ← pow_succ']
       exact mul_le_mul_of_nonneg_left (pow_le_pow_right₀ k.le i.2) (norm_nonneg _)
-theorem exists_root_of_pow_eq {n : ℕ} (γ : Fin n → ℂ) (A B : Polynomial ℂ) (h : ∀ t, A.eval t ^ n + ∑ i, γ i * A.eval t ^ i.1 * B.eval t ^ (n - i) = 0) :
+theorem exists_bounded_ratio_of_polynomial_relation {n : ℕ} (γ : Fin n → ℂ) (A B : Polynomial ℂ) (h : ∀ t, A.eval t ^ n + ∑ i, γ i * A.eval t ^ i.1 * B.eval t ^ (n - i) = 0) :
     ∃ r, ‖r‖ ≤ 1 + ∑ i, ‖γ i‖ ∧ ∀ t, A.eval t = r * B.eval t := by
   let M : Polynomial ℂ := Polynomial.X ^ n + ∑ i, Polynomial.C (γ i) * Polynomial.X ^ i.1
   have M0 : M ≠ 0 := (Polynomial.monic_X_pow_add (Polynomial.degree_sum_fin_lt γ)).ne_zero
   have hM : ∀ r, M.eval r = r ^ n + ∑ i, γ i * r ^ i.1 := fun r => by simp [M, Polynomial.eval_finsetSum]
   by_contra! z
   have f : ∀ r ∈ insert 0 {r | M.IsRoot r}, {t | (A - Polynomial.C r * B).IsRoot t}.Finite := fun r m => Polynomial.finite_setOf_isRoot fun q => by
-    obtain ⟨t, ht⟩ := z r (m.elim (fun a => by rw [a, norm_zero]; positivity) fun a => rowSchedule γ r ((hM r).symm.trans a))
+    obtain ⟨t, ht⟩ := z r (m.elim (fun a => by rw [a, norm_zero]; positivity) fun a => norm_root_le_one_add_sum_norm2 γ r ((hM r).symm.trans a))
     exact ht (by rw [sub_eq_zero.1 q]; simp)
   refine Set.infinite_univ ((((Polynomial.finite_setOf_isRoot M0).insert 0).biUnion f).subset fun t _ => ?_)
   have a := h t
@@ -91,7 +91,7 @@ theorem exists_torsion_mul_eval_ne_zero {Y : E → ι → ℂ} (h : AnalyticOnNh
   refine or_iff_not_imp_left.2 fun n t w => ?_
   exact congrFun (Continuous.ext_on (den (hAnalytic2 e a P) fun q => n fun t w => congrFun q (t, w)) (hAnalytic2 e a P').continuous continuous_zero fun p m =>
     (mul_eq_zero.1 ((eval₂_mul e _).symm.trans (z p.1 p.2))).resolve_left m) (t, w)
-theorem change_support_weight_bound (exists_torsion_shift_prod_norm_le : ∀ p q b : E → ℂ, Differentiable ℂ p → Differentiable ℂ q → q ≠ 0 → Continuous b → (∀ z, ‖p z‖ ≤ ‖b z‖ * ‖q z‖) → ∃ r, Differentiable ℂ r ∧ p = r * q)
+theorem dense_nonvanishing_and_analytic_quotient (exists_torsion_shift_prod_norm_le : ∀ p q b : E → ℂ, Differentiable ℂ p → Differentiable ℂ q → q ≠ 0 → Continuous b → (∀ z, ‖p z‖ ≤ ‖b z‖ * ‖q z‖) → ∃ r, Differentiable ℂ r ∧ p = r * q)
     {Y : E → ι → ℂ} (h : AnalyticOnNhd ℂ Y Set.univ) (P P' : MvPolynomial ι k) (n : ℕ) (c : Fin n → MvPolynomial ι k) (nz : ¬ ∀ (t : ℂ) z, eval₂ e (t • Y z) P' = 0)
     (hc : ∀ i, (c i).IsHomogeneous (n - i)) (z : ∀ (t : ℂ) z, eval₂ e (t • Y z) (P ^ n + ∑ i, c i * P ^ i.1 * P' ^ (n - i)) = 0) :
     Dense {z | ∃ t : ℂ, t * eval₂ e (t • Y z) P' ≠ 0} ∧ ∃ r : E → ℂ, Differentiable ℂ r ∧ ∀ (t : ℂ) z, eval₂ e (t • Y z) P = r z * (t * eval₂ e (t • Y z) P') := by
@@ -99,15 +99,15 @@ theorem change_support_weight_bound (exists_torsion_shift_prod_norm_le : ∀ p q
   obtain ⟨t₀, h0⟩ : ∃ t : ℂ, (fun z => t * eval₂ e (t • Y z) P') ≠ 0 := by
     by_contra! q
     refine nz fun t w => ?_
-    obtain ⟨A, hA⟩ := right_base_of_compatible_forms e (Y w) P'
+    obtain ⟨A, hA⟩ := exists_polynomial_eval_smul e (Y w) P'
     have : Polynomial.X * A = 0 := Polynomial.funext fun s => by simpa [hA] using congrFun (q s) w
     rw [← hA, (mul_eq_zero.1 this).resolve_left Polynomial.X_ne_zero, Polynomial.eval_zero]
   have a' : ∀ t : ℂ, AnalyticOnNhd ℂ (fun z => t * eval₂ e (t • Y z) P') Set.univ := fun t => (analyticOnNhd_const (v := t)).mul (a t P')
   have d := den (a' t₀) h0
   choose ρ h1 h2 using fun w => show ∃ r : ℂ, ‖r‖ ≤ 1 + ∑ i, ‖eval₂ e (Y w) (c i)‖ ∧ ∀ t : ℂ, eval₂ e (t • Y w) P = r * (t * eval₂ e (t • Y w) P') by
-    obtain ⟨A, hA⟩ := right_base_of_compatible_forms e (Y w) P
-    obtain ⟨B, hB⟩ := right_base_of_compatible_forms e (Y w) P'
-    obtain ⟨r, k1_2, k2⟩ := exists_root_of_pow_eq (fun i => eval₂ e (Y w) (c i)) A (Polynomial.X * B) fun t => by
+    obtain ⟨A, hA⟩ := exists_polynomial_eval_smul e (Y w) P
+    obtain ⟨B, hB⟩ := exists_polynomial_eval_smul e (Y w) P'
+    obtain ⟨r, k1_2, k2⟩ := exists_bounded_ratio_of_polynomial_relation (fun i => eval₂ e (Y w) (c i)) A (Polynomial.X * B) fun t => by
       rw [← z t w, eval₂_add, eval₂_sum, eval₂_pow, hA]
       refine congrArg _ (Finset.sum_congr rfl fun i _ => ?_)
       rw [eval₂_mul, eval₂_mul, eval₂_pow, eval₂_pow, hom e (hc i), Polynomial.eval_mul, Polynomial.eval_X, hB]

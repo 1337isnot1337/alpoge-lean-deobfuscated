@@ -147,12 +147,12 @@ private theorem exists_stable_truncation (x : PartitionPath BinaryIndex) : ∃ I
 private theorem eventually_const_rank_limit {r : Finset BinaryIndex → TaggedMatrixRank (PartitionPath BinaryIndex) (PartitionPath BinaryIndex)} (h : ∀ J, LimitRealization F J (r J))
     (b : κ → Tag (PartitionPath BinaryIndex)) (a : ι → Tag (PartitionPath BinaryIndex)) (m : Matrix κ ι ℚ) :
     ∃ v, ∀ᶠ J in atTop, (r J).N b a m = v := by
-  choose box2 stageCost hb hb' using fun k => exists_stable_truncation (b k).c
+  choose supportB truncatedB hb hb' using fun k => exists_stable_truncation (b k).c
   choose Ia xa ha ha' using fun i => exists_stable_truncation (a i).c
-  let I := univ.biUnion box2 ∪ univ.biUnion Ia
-  have hBoxSubset : ∀ k, box2 k ⊆ I := fun k => (subset_biUnion_of_mem box2 (mem_univ k)).trans subset_union_left
+  let I := univ.biUnion supportB ∪ univ.biUnion Ia
+  have hBoxSubset : ∀ k, supportB k ⊆ I := fun k => (subset_biUnion_of_mem supportB (mem_univ k)).trans subset_union_left
   have hIaSubset : ∀ i, Ia i ⊆ I := fun i => (subset_biUnion_of_mem Ia (mem_univ i)).trans subset_union_right
-  let b' : κ → Tag (PartitionPath BinaryIndex) := fun k => ⟨stageCost k, (b k).h⟩
+  let b' : κ → Tag (PartitionPath BinaryIndex) := fun k => ⟨truncatedB k, (b k).h⟩
   let a' : ι → Tag (PartitionPath BinaryIndex) := fun i => ⟨xa i, (a i).h⟩
   have pb : ∀ k, IsAdmissible I (b' k).c := fun k => (hb k).mono (hBoxSubset k)
   have pa : ∀ i, IsAdmissible I (a' i).c := fun i => (ha i).mono (hIaSubset i)

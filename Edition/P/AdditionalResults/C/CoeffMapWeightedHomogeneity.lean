@@ -15,18 +15,18 @@ namespace MultihomogeneousDescent
 
 variable {A B Ω σ M : Type}
 
-noncomputable def conjugationEndomorphism [CommRing A] [CommRing B] (l : A → B) (p : MvPolynomial σ A) :
+noncomputable def mapSupportedCoefficients [CommRing A] [CommRing B] (l : A → B) (p : MvPolynomial σ A) :
     MvPolynomial σ B := ∑ m ∈ p.support, monomial m (l (p.coeff m))
 
 theorem weighted_homogeneous_map_coeffs [CommRing A] [CommRing B] [AddCommMonoid M] (l : A → B) {p : MvPolynomial σ A}
-    {w : σ → M} {d : M} (h : IsWeightedHomogeneous w p d) : IsWeightedHomogeneous w (conjugationEndomorphism l p) d :=
+    {w : σ → M} {d : M} (h : IsWeightedHomogeneous w p d) : IsWeightedHomogeneous w (mapSupportedCoefficients l p) d :=
   IsWeightedHomogeneous.sum _ _ _ fun _ hm =>
     isWeightedHomogeneous_monomial _ _ _ (h (mem_support_iff.1 hm))
 
 theorem eval2_map_coeffs [CommRing A] [CommRing B] [CommRing Ω] (l : A → B) (e : B →+* Ω) (x : σ → Ω)
-    (p : MvPolynomial σ A) : eval₂ e x (conjugationEndomorphism l p) =
+    (p : MvPolynomial σ A) : eval₂ e x (mapSupportedCoefficients l p) =
       ∑ m ∈ p.support, e (l (p.coeff m)) * ∏ s ∈ m.support, x s ^ m s := by
-  simp only [conjugationEndomorphism, eval₂_sum, eval₂_monomial, Finsupp.prod]
+  simp only [mapSupportedCoefficients, eval₂_sum, eval₂_monomial, Finsupp.prod]
 
 theorem scale_transfer_props [CommRing A] [Field Ω] (e : A →+* Ω) {J : Type} {ι : J → Type}
     {p : MvPolynomial (Σ j, ι j) A} {d : J →₀ ℕ}

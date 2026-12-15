@@ -50,9 +50,9 @@ theorem ElementaryConstraint.move (g : finiteRenamingGroup CoordSlot) {c : Equiv
   | add a b => simpa only [map_sub, map_add, move_single, EquivariantBasisChanges.smul_add2] using ElementaryConstraint.add (g • a) (g • b)
   | sub a b => simpa only [map_sub, map_add, move_single, EquivariantBasisChanges.smul_add2] using ElementaryConstraint.sub (g • a) (g • b)
   | commutant_bound_of_pow_sub hg h =>
-    simpa only [map_sub, move_single, smul_class, SubmoduleModel.Hom.mapCompat, tau_act, A.hActDim] using ElementaryConstraint.commutant_bound_of_pow_sub hg (generated_action g h)
+    simpa only [map_sub, move_single, smul_class, SubmoduleModel.Hom.mapComm, tau_act, A.hActDim] using ElementaryConstraint.commutant_bound_of_pow_sub hg (generated_action g h)
   | cut h =>
-    simpa only [map_sub, map_add, move_single, smul_class, SubmoduleModel.Hom.mapCompat, SubmoduleModel.Hom.comapComm, tau_act]
+    simpa only [map_sub, map_add, move_single, smul_class, SubmoduleModel.Hom.mapComm, SubmoduleModel.Hom.comapComm, tau_act]
       using ElementaryConstraint.cut (generated_action g h)
 
 def ExcessPairs (A : ArithmeticModel) : Type 1 := {r : (EquivariantBasisChanges A →₀ ℤ) × ℝ // ElementaryConstraint A r.1 r.2}

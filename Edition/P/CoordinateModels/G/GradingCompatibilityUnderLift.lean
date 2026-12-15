@@ -26,7 +26,7 @@ include ha
 theorem map_coeff_mem_of_eval_mem {d : B → ℕ} {y : Z.N.toSubmoduleModel.W} (hy : (fun _ : Unit => y) ∈ (a.G.sub2 {d}).1) (I) :
     (fun _ : Unit => Z.rep y I) ∈ (w.G.sub2 {h | shiftedDegree I h = d}).1 := by
   have fixed : (a.G.π d).1 y = y := by rwa [mem_sub_iff, a.G.setProj_singleton] at hy
-  rw [← fixed, ha.intervalGrading, degree_matrix_apply_fiber]
+  rw [← fixed, ha.repEquivariant, degree_matrix_apply_fiber]
   exact set_proj_mem_graded _ _ _
 
 theorem graded_piece_le_lift {t : ℕ} (ht : ∀ β, s β + c * p ^ j β ≤ t) (d : B → ℕ) :
@@ -40,7 +40,7 @@ theorem lift_graded_le {t : ℕ} (ht : ∀ β, s β + c * p ^ j β ≤ t) (H : S
   refine mem_graded_of_proj_vanish a.G (v := y ()) fun d hd => Z.inj (funext fun I => ?_)
   have empty : {h | shiftedDegree I h = d} ∩ H = ∅ := Set.eq_empty_of_forall_notMem fun h ⟨e, hh⟩ =>
     hd ⟨h, hh, fun β => e ▸ ⟨(shifted_degree_bounds I h β).1, (shifted_degree_bounds I h β).2.trans (Nat.add_le_add_left (ht β) _)⟩⟩
-  rw [ha.intervalGrading, degree_matrix_apply_fiber, ← (mem_sub_iff w.G).1 ((Z.mem_lift _ y).1 hy I), set_proj_apply_set_proj, empty, set_proj_empty, map_zero]
+  rw [ha.repEquivariant, degree_matrix_apply_fiber, ← (mem_sub_iff w.G).1 ((Z.mem_lift _ y).1 hy I), set_proj_apply_set_proj, empty, set_proj_empty, map_zero]
   rfl
 
 theorem move (ε : WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p)) (d : B → ℕ) : (a.G.sub2 {d}).mapEnd (evaluate2 a.T ε) ≤
@@ -57,7 +57,7 @@ theorem move (ε : WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p)) 
     refine apply_mem_graded_of_blocks w.G (f := ((w.U ε)⁻¹ * (w.U ξ)⁻¹ * w.U (ξ + ε)).1) (fun h hh h' hh' => ?_)
       (combine_mem2 low (ξ + ε))
     obtain ⟨β, hβ⟩ := not_forall.1 hh'
-    refine w.spliceComm ξ ε h h' β (Nat.lt_of_mul_lt_mul_right (a := p ^ j β) ?_)
+    refine w.valBound2 ξ ε h h' β (Nat.lt_of_mul_lt_mul_right (a := p ^ j β) ?_)
     have := hh β
     rw [add_mul]
     omega

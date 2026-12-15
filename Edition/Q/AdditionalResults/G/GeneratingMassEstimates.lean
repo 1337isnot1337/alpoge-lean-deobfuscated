@@ -121,13 +121,13 @@ theorem two_pow_mul_mass_bound {n m p T u h : ℕ} (hp : 0 < p) {z : ℝ≥0∞}
     (hh : m + 1 ≤ 4 ^ h) (i : Fin n) :
     2 ^ u * mass2 (m := m) (z ^ 2) (linearSlotWeight p) (fun a => 2 * u * T < a.wt (copyWeight p i)) ≤
       2 * 2 ^ h * mass2 (n := n) (m := m) (z ^ 2) (linearSlotWeight p) (fun _ => True) := by
-  have hLt := lt_one_of_pow_eq_half hz
+  have hLtOne := lt_one_of_pow_eq_half hz
   have hD : ∀ v : V n, copyWeight p i v ≤ 2 * linearSlotWeight p v := by
     intro v; unfold copyWeight linearSlotWeight; split_ifs
     · have : p ^ v.2 ≤ (v.2 + 1) * p ^ v.2 := Nat.le_mul_of_pos_left _ (by omega)
       omega
     · exact Nat.zero_le _
-  refine (mass_bound_by_product hLt.le (linearSlotWeight p) (copyWeight p i) (2 * u * T) _ hD (fun a ha => ha.le)
+  refine (mass_bound_by_product hLtOne.le (linearSlotWeight p) (copyWeight p i) (2 * u * T) _ hD (fun a ha => ha.le)
     (two_pow_mul_pow_eq_one hz u).le).trans ?_
   rw [mass_univ_eq_prod2]
   have key := prod_le_of_ratio (univ : Finset (Fin n × Fin (m + 1)))
@@ -143,7 +143,7 @@ theorem two_pow_mul_mass_bound {n m p T u h : ℕ} (hp : 0 < p) {z : ℝ≥0∞}
         apply Nat.sub_eq_of_eq_add; ring
       have e2 : 2 * ((v.2.val + 1) * p ^ v.2.val) = (2 * v.2.val + 2) * p ^ v.2.val := by ring
       rw [e1, e2]
-      have := ratio_const_of_sq_eq hLt (c := 2 * v.2.val + 1) (d := 2 * v.2.val + 2) (e := p ^ v.2.val)
+      have := ratio_const_of_sq_eq hLtOne (c := 2 * v.2.val + 1) (d := 2 * v.2.val + 2) (e := p ^ v.2.val)
         (pow_pos hp _) (by omega) (by omega)
       push_cast at this ⊢; exact this
     · simp [hWitness, copyWeight]
@@ -160,14 +160,14 @@ theorem pole_mass_bound {n m p T u h l : ℕ} (hp : 0 < p) {z : ℝ≥0∞} (hz 
     2 ^ u * 2 ^ (l * n) * mass2 (m := m) (z ^ 2) (tailSlotWeight p)
         (fun a => (∀ i, l * T ≤ a (i, 0)) ∧ 2 * u * T < a.wt (copyTailWeight p i0)) ≤
       2 * 2 ^ h * ((m + 1 : ℕ) : ℝ≥0∞) ^ n * mass2 (n := n) (m := m) (z ^ 2) (linearSlotWeight p) (fun _ => True) := by
-  have hLt := lt_one_of_pow_eq_half hz
+  have hLtOne := lt_one_of_pow_eq_half hz
   set s : WittMultiIndex n m := fun v => if (v.2 : ℕ) = 0 then l * T else 0 with hs
   have hws : WittMultiIndex.wt (tailSlotWeight p) s = n * (l * T) := by
     unfold WittMultiIndex.wt; rw [Fintype.sum_prod_type]; simp [hs, Fin.sum_univ_succ, tailSlotWeight]
   have hwy : WittMultiIndex.wt (copyTailWeight p i0) s = 0 := by
     unfold WittMultiIndex.wt; refine Finset.sum_eq_zero fun v _ => ?_
     simp only [hs, copyTailWeight]; split_ifs <;> simp_all
-  have hTailBound : 2 ^ (l * n) * mass2 (m := m) (z ^ 2) (tailSlotWeight p)
+  have hScaledMassBound : 2 ^ (l * n) * mass2 (m := m) (z ^ 2) (tailSlotWeight p)
       (fun a => (∀ i, l * T ≤ a (i, 0)) ∧ 2 * u * T < a.wt (copyTailWeight p i0)) ≤
       mass2 (m := m) (z ^ 2) (tailSlotWeight p) (fun a => 2 * u * T < a.wt (copyTailWeight p i0)) := by
     unfold mass2
@@ -194,7 +194,7 @@ theorem pole_mass_bound {n m p T u h l : ℕ} (hp : 0 < p) {z : ℝ≥0∞} (hz 
         omega
       · simp
   rw [mul_assoc]
-  refine (mul_le_mul' le_rfl hTailBound).trans ?_
+  refine (mul_le_mul' le_rfl hScaledMassBound).trans ?_
   have hD : ∀ v : V n, copyTailWeight p i0 v ≤ 2 * tailSlotWeight p v := by
     intro v; unfold copyTailWeight tailSlotWeight; split_ifs with h1 h2
     · exact absurd h2 h1.2
@@ -202,14 +202,14 @@ theorem pole_mass_bound {n m p T u h l : ℕ} (hp : 0 < p) {z : ℝ≥0∞} (hz 
       omega
     · exact Nat.zero_le _
     · exact Nat.zero_le _
-  refine (mass_bound_by_product hLt.le (tailSlotWeight p) (copyTailWeight p i0) (2 * u * T) _ hD (fun a ha => ha.le)
+  refine (mass_bound_by_product hLtOne.le (tailSlotWeight p) (copyTailWeight p i0) (2 * u * T) _ hD (fun a ha => ha.le)
     (two_pow_mul_pow_eq_one hz u).le).trans ?_
   rw [mass_univ_eq_prod2]
   have hc : ∏ v : Fin n × Fin (m + 1), (if (v.2 : ℕ) = 0 then 1 else 2 * (v.2 : ℕ) + 2) ≤
       2 * 2 ^ h * (m + 1) ^ n * ∏ v : Fin n × Fin (m + 1),
         (if (v.2 : ℕ) = 0 then 1 else if v.1 = i0 then 2 * (v.2 : ℕ) - 1 else 2 * (v.2 : ℕ)) := by
     rw [Fintype.prod_prod_type, Fintype.prod_prod_type]
-    have expTower : ∀ i : Fin n, ∏ j : Fin (m + 1), (if (j : ℕ) = 0 then 1 else 2 * (j : ℕ) + 2) ≤
+    have hSlotProdBound : ∀ i : Fin n, ∏ j : Fin (m + 1), (if (j : ℕ) = 0 then 1 else 2 * (j : ℕ) + 2) ≤
         ((m + 1) * if i = i0 then 2 * 2 ^ h else 1) * ∏ j : Fin (m + 1),
           (if (j : ℕ) = 0 then 1 else if i = i0 then 2 * (j : ℕ) - 1 else 2 * (j : ℕ)) := by
       intro i
@@ -230,7 +230,7 @@ theorem pole_mass_bound {n m p T u h l : ℕ} (hp : 0 < p) {z : ℝ≥0∞} (hz 
         rw [hB, mul_one]
     calc _ ≤ ∏ i : Fin n, (((m + 1) * if i = i0 then 2 * 2 ^ h else 1) * ∏ j : Fin (m + 1),
           (if (j : ℕ) = 0 then 1 else if i = i0 then 2 * (j : ℕ) - 1 else 2 * (j : ℕ))) :=
-          prod_le_prod fun i _ => expTower i
+          prod_le_prod fun i _ => hSlotProdBound i
       _ = _ := by
           rw [prod_mul_distrib, prod_mul_distrib, prod_const, card_univ, Fintype.card_fin,
             prod_ite_eq' univ i0]
@@ -243,26 +243,26 @@ theorem pole_mass_bound {n m p T u h l : ℕ} (hp : 0 < p) {z : ℝ≥0∞} (hz 
     (fun v => (1 - z ^ (2 * tailSlotWeight p (v.1, v.2.val) - copyTailWeight p i0 (v.1, v.2.val)))⁻¹) ?_ hc
   · push_cast at key ⊢; exact key
   · intro v _
-    have hWeightAux4 : 2 * linearSlotWeight p (v.1, v.2.val) = (2 * v.2.val + 2) * p ^ v.2.val := by unfold linearSlotWeight; ring
+    have hTwiceSlotWeight : 2 * linearSlotWeight p (v.1, v.2.val) = (2 * v.2.val + 2) * p ^ v.2.val := by unfold linearSlotWeight; ring
     by_cases hj : (v.2 : ℕ) = 0
     · have hw1 : 2 * tailSlotWeight p (v.1, v.2.val) - copyTailWeight p i0 (v.1, v.2.val) = 2 := by
         unfold tailSlotWeight copyTailWeight; rw [if_pos hj, if_neg (fun h => h.2 hj)]
-      rw [if_pos hj, if_pos hj, hw1, hWeightAux4, hj]; simp
-    · rw [if_neg hj, if_neg hj, hWeightAux4]
+      rw [if_pos hj, if_pos hj, hw1, hTwiceSlotWeight, hj]; simp
+    · rw [if_neg hj, if_neg hj, hTwiceSlotWeight]
       have hq : 0 < p ^ v.2.val := pow_pos hp _
       by_cases hWitness : v.1 = i0
       · have hw1 : 2 * tailSlotWeight p (v.1, v.2.val) - copyTailWeight p i0 (v.1, v.2.val) =
             (2 * v.2.val - 1) * p ^ v.2.val := by
           unfold tailSlotWeight copyTailWeight; rw [if_neg hj, if_pos ⟨hWitness, hj⟩, Nat.sub_mul, one_mul, mul_assoc]
         rw [if_pos hWitness, hw1]
-        have := ratio_const_of_sq_eq hLt (c := 2 * v.2.val - 1) (d := 2 * v.2.val + 2) (e := p ^ v.2.val)
+        have := ratio_const_of_sq_eq hLtOne (c := 2 * v.2.val - 1) (d := 2 * v.2.val + 2) (e := p ^ v.2.val)
           hq (by omega) (by omega)
         push_cast at this ⊢; exact this
       · have hw1 : 2 * tailSlotWeight p (v.1, v.2.val) - copyTailWeight p i0 (v.1, v.2.val) =
             (2 * v.2.val) * p ^ v.2.val := by
           unfold tailSlotWeight copyTailWeight; rw [if_neg hj, if_neg (fun h => hWitness h.1), Nat.sub_zero]; ring
         rw [if_neg hWitness, hw1]
-        have := ratio_const_of_sq_eq hLt (c := 2 * v.2.val) (d := 2 * v.2.val + 2) (e := p ^ v.2.val)
+        have := ratio_const_of_sq_eq hLtOne (c := 2 * v.2.val) (d := 2 * v.2.val + 2) (e := p ^ v.2.val)
           hq (by omega) (by omega)
         push_cast at this ⊢; exact this
 

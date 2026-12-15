@@ -91,7 +91,7 @@ theorem complement_digit_sum_symmetric2 (n : ℕ) : EquivariantPolarFamily (comb
 include S in
 private theorem gram_weightedDigitSum_low_eq_sum (hγ : isWindowWeight p γ) (hj : j ≤ n) (hE : Uniform2 E) {δ : ℕ → ℝ → ℝ≥0} (hδ : ∀ i, isAdmissibleWeight p (δ i)) :
     pairing2 (weighted_digit_sum_mem D n (low γ j) E) (weighted_digit_sum_mem D n δ E) = ∑ i ∈ Finset.range j, logInner p γ (δ i) := by
-  rw [(weighted_digit_sum_linear_and_gram (isAdmissibleWeight_low hγ j) hδ 1 hE).2.2, D.measure_eq_canonical (by have := S.hLarge; omega),
+  rw [(weighted_digit_sum_linear_and_gram (isAdmissibleWeight_low hγ j) hδ 1 hE).2.2, D.measure_eq_canonical (by have := S.hScaledBound8; omega),
     ← Finset.sum_subset (Finset.range_mono hj) fun i _ hi => by simp [low, Finset.mem_range.not.1 hi]]
   exact Finset.sum_congr rfl fun i hi => by rw [low, ite_eq_left (Finset.mem_range.1 hi), logInner]
 include S in
@@ -175,7 +175,7 @@ private theorem gram_le_of_relations (hE : Uniform2 E) {x y x' y' : W.M.F} (hx :
     | combined_hypotheses => exact le_rfl
     | top => exact le_rfl
 
-private theorem exists_stepLevel_relation (hE : Uniform2 E) : ∃ stepLevel, ControlledSpanData (prefixPartitionSum W n E) stepLevel (DigitCombination.digitSumSet D E) (LowRelation S n E) := by
+private theorem exists_stepLevel_relation (hE : Uniform2 E) : ∃ targetFiltration, ControlledSpanData (prefixPartitionSum W n E) targetFiltration (DigitCombination.digitSumSet D E) (LowRelation S n E) := by
   obtain ⟨B, hB⟩ := hE.exists_representing_block
   obtain ⟨hDigitSumsOpposite, -, -, hEvalPairingCancels, -⟩ := digit_sums_opposite_and_cancel (D := D) hE hB
   refine ⟨oppositeDigitSum W n B E, hDigitSumsOpposite, DigitCombination.digitSumSet_flat hE, ?_, fun x y hx => ?_, fun x y hx => ?_,
@@ -197,7 +197,7 @@ theorem generator_cone_flat_polar_fixed (hE : Uniform2 E) : FlatSubcone {x | Con
   simp only [S.cone_iff_exists_related_span]
   refine ⟨G.flatSubcone_domain, fun x ⟨y, hx⟩ => ⟨?_, hx.left_mem (stabilizer_fixed_closed_subcone E).1 fun _ _ h => h.fixedByStabilizer_left hE⟩⟩
   obtain ⟨γ, hγ, rfl⟩ := G.combine_mem hx
-  simpa using ((G.controlledApprox hx).slotCompression hE (by have := S.hLarge; omega) hγ).1 0
+  simpa using ((G.controlledApprox hx).slotCompression hE (by have := S.hScaledBound8; omega) hγ).1 0
 
 theorem generator_add_weight (hγ : isWindowWeight p γ) (hγ' : isWindowWeight p γ') (hj : j ≤ n) (hE : Uniform2 E) :
     S.G (γ + γ') n j E = S.G γ n j E ⊞₂ S.G γ' n j E := by

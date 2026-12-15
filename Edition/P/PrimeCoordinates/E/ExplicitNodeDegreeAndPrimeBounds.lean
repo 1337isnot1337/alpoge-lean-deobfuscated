@@ -48,14 +48,14 @@ theorem _root_.ArithmeticCore.Scales.eventually_not_dvd_of_exp_bound (C₁ : ℝ
   filter_upwards [ArithmeticCore.Scales.eventually_J_pow_nine_le_primeCount h₀,
     ArithmeticCore.Scales.eventually_le_J (2 * C₁ + 2) (ArithmeticCore.Scales.two_mul_add_two_le_T C₁),
     ArithmeticCore.Scales.eventually_mul_lambda_pow_le_J 1 2 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
-    ArithmeticCore.Scales.eventually_scale_pos] with s hn hC h2 ⟨ht, hLe3, hLamJ⟩ k Q hQ hk hlog
+    ArithmeticCore.Scales.eventually_scale_pos] with s hn hC h2 ⟨ht, hLe3, hLamPowLeJ⟩ k Q hQ hk hLogBound28
   have hl : 0 < s.lam := by linarith
-  have hIndexJ : 1 ≤ s.J := by linarith
+  have hOneLeJ : 1 ≤ s.J := by linarith
   have hQ' : (1 : ℝ) ≤ Q := by exact_mod_cast hQ
   have one : ∀ v : Fin k, ForMostGoodPrimes (s.invLambdaPow 2) fun p : PowerOfTwoConstraints C₀ s.J => ¬ ((p.1.1 : ℕ) : ℤ) ∣ (Q : ℤ) + (v : ℕ) := fun v => by
     refine ForMostGoodPrimes.not_dvd_of_log_bound (by omega) ?_
-    have hWitness : ((v : ℕ) : ℝ) ≤ s.J := (Nat.cast_le.2 v.2.le).trans (hk.trans hLamJ)
-    have hNz2 : (0 : ℝ) ≤ (v : ℕ) := Nat.cast_nonneg _
+    have hvLeJ : ((v : ℕ) : ℝ) ≤ s.J := (Nat.cast_le.2 v.2.le).trans (hk.trans hLamPowLeJ)
+    have hvNonneg : (0 : ℝ) ≤ (v : ℕ) := Nat.cast_nonneg _
     have h₁ : Real.log |(((Q : ℤ) + (v : ℕ) : ℤ) : ℝ)| ≤ Real.log Q + (v : ℕ) := by
       push_cast
       rw [abs_of_pos (by linarith)]
@@ -66,7 +66,7 @@ theorem _root_.ArithmeticCore.Scales.eventually_not_dvd_of_exp_bound (C₁ : ℝ
       rw [Sc.invLambdaPow, inv_pow, ← div_eq_inv_mul, le_div_iff₀ (by positivity)]
       calc s.J ^ 2 * s.lam ^ 2 ≤ s.J ^ 2 * s.J := by gcongr; linarith
         _ = s.J ^ 3 := by ring
-        _ ≤ _ := pow_le_pow_right₀ hIndexJ (by norm_num)
+        _ ≤ _ := pow_le_pow_right₀ hOneLeJ (by norm_num)
     have h₃ : 0 ≤ s.invLambdaPow 2 := by unfold Sc.invLambdaPow; positivity
     calc _ ≤ (2 * C₁ + 2) * s.J := by linarith
       _ ≤ s.J * s.J := by gcongr

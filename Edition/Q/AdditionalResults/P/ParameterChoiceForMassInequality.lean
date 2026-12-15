@@ -70,9 +70,9 @@ theorem count2 (n q : ℕ) : ∃ c : ℕ, ∀ l : ℕ, ∃ m : ℕ, ∀ p : ℕ,
   have hFourPowEq : (4 : ℕ) ^ h = 2 ^ (2 * h) := by rw [pow_mul]; norm_num
   have hTPos : 0 < T := lt_of_lt_of_le
     (Nat.mul_pos (Nat.mul_pos (by omega) (by omega)) (pow_pos hp _)) hT
-  set z : ℝ≥0∞ := (2⁻¹ : ℝ≥0∞) ^ ((1 : ℝ) / ((2 * T : ℕ) : ℝ)) with hzDef
+  set z : ℝ≥0∞ := (2⁻¹ : ℝ≥0∞) ^ ((1 : ℝ) / ((2 * T : ℕ) : ℝ)) with hDef9
   have hz : z ^ (2 * T) = 2⁻¹ := by
-    rw [hzDef, ← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]
+    rw [hDef9, ← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]
     have : (1 : ℝ) / ((2 * T : ℕ) : ℝ) * ((2 * T : ℕ) : ℝ) = 1 := by
       rw [div_mul_cancel₀]; exact_mod_cast (by omega : 2 * T ≠ 0)
     rw [this, ENNReal.rpow_one]
@@ -83,7 +83,7 @@ theorem count2 (n q : ℕ) : ∃ c : ℕ, ∀ l : ℕ, ∃ m : ℕ, ∀ p : ℕ,
   have hx1 : z ^ 2 < 1 := pow_lt_one₀ (by positivity) hzLtOne two_ne_zero
   have hSqPowEqHalf : (z ^ 2) ^ T = 2⁻¹ := by rw [← pow_mul]; exact hz
   obtain ⟨hF0, hFNeTop⟩ := mass_ne_zero_ne_top (n := n) (m := m) hp hx1
-  set F := mass2 (n := n) (m := m) (z ^ 2) (linearSlotWeight p) (fun _ => True) with hFDef
+  set F := mass2 (n := n) (m := m) (z ^ 2) (linearSlotWeight p) (fun _ => True) with hFEq5
   refine ⟨z ^ 2, hx0, hx1, ?_⟩
   have t1 : ∀ i : Fin n, 2 ^ b * mass2 (m := m) (z ^ 2) (linearSlotWeight p)
       (fun a => a.wt (copyWeight p i) < l * T) ≤ 2 * F := by

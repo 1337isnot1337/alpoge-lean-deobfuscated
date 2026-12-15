@@ -139,7 +139,7 @@ structure TranscendenceBasisAlgSize (b n : ℕ) (a e σ : ℝ) : Prop where
   order : 1 ≤ n
   importedHeightGapProof : 0 < e ∧ e ≤ 1 / 4
   tail : 3 ≤ a ∧ 6 * (b : ℝ) ≤ Real.exp ((a - 1) ^ 2 / 4)
-  exists_cubic_dominant : 320 * (b : ℝ) ^ 3 * n * a / e ^ 2 ≤ σ
+  hLogLarge : 320 * (b : ℝ) ^ 3 * n * a / e ^ 2 ≤ σ
 
 structure ScaledSetup (p : ℕ) [Fact p.Prime] {ι : Type} [Fintype ι] [DecidableEq ι] (dep : ι → ℕ) (n : ℕ)
     (a e σ : ℝ) where

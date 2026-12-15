@@ -29,7 +29,7 @@ section
 variable {E E' ι ι' : Type} [AddCommGroup E] [Module ℝ E] [AddCommGroup E'] [Module ℝ E'] [Fintype ι] [Fintype ι'] {Λ : AddSubgroup E} {Λ' : AddSubgroup E'}
   (b : Basis ι ℝ E) (hb : ∀ z, z ∈ Λ ↔ ∀ i, ∃ n : ℤ, (n : ℝ) = b.repr z i)
 include hb
-theorem frobeniusRootMatrix (f : ℝ →ₗ[ℚ] ℚ) : ∃ T : E →+ E, (∀ z j, b.repr (T z) j = f (b.repr z j)) ∧ ∀ (r : ℝ), ∀ l ∈ Λ, T (r • l) = (f r : ℝ) • l := by
+theorem exists_add_hom_apply_basis_coordinates (f : ℝ →ₗ[ℚ] ℚ) : ∃ T : E →+ E, (∀ z j, b.repr (T z) j = f (b.repr z j)) ∧ ∀ (r : ℝ), ∀ l ∈ Λ, T (r • l) = (f r : ℝ) • l := by
   have e : ∀ z j, b.repr (b.equivFun.symm fun j => (f (b.repr z j) : ℝ)) j = f (b.repr z j) := fun z j => congrFun (b.equivFun.apply_symm_apply _) j
   refine ⟨AddMonoidHom.mk' (fun z => b.equivFun.symm fun j => (f (b.repr z j) : ℝ)) fun z w => b.ext_elem fun j => by
     rw [map_add b.repr (b.equivFun.symm _), Finsupp.add_apply, e, e, e, map_add, Finsupp.add_apply, map_add, Rat.cast_add], e, fun r l m => b.ext_elem fun j => (e _ j).trans ?_⟩
@@ -37,12 +37,12 @@ theorem frobeniusRootMatrix (f : ℝ →ₗ[ℚ] ℚ) : ∃ T : E →+ E, (∀ z
   rw [map_smul, map_smul, Finsupp.smul_apply, Finsupp.smul_apply, ← q, smul_eq_mul, smul_eq_mul, mul_comm, ← zsmul_eq_mul, map_zsmul, zsmul_eq_mul, Rat.cast_mul,
     Rat.cast_intCast, mul_comm]
 
-theorem four_point_height_bound (b' : Basis ι' ℝ E') (hb' : ∀ z, z ∈ Λ' ↔ ∀ i, ∃ n : ℤ, (n : ℝ) = b'.repr z i) (U : Submodule ℝ (E × E'))
+theorem lattice_preserving_and_vertical_kernel_eq_zero (b' : Basis ι' ℝ E') (hb' : ∀ z, z ∈ Λ' ↔ ∀ i, ∃ n : ℤ, (n : ℝ) = b'.repr z i) (U : Submodule ℝ (E × E'))
     (rat : ∀ w ∈ U, w ∈ span ℝ {w | w ∈ U ∧ w.1 ∈ Λ ∧ w.2 ∈ Λ'}) (K : ∀ l ∈ Λ, ∀ z, (l, z) ∈ U → ∀ m : ℕ, m ≠ 0 → m • z ∈ Λ' → z ∈ Λ') :
     (∀ l ∈ Λ, ∀ z, (l, z) ∈ U → z ∈ Λ') ∧ ∀ z, (0, z) ∈ U → z = 0 := by
   have k : ∀ l ∈ Λ, ∀ z, (l, z) ∈ U → z ∈ Λ' := fun l m z u => (hb' z).2 fun j => proveFueterPolyaFromIntegerStatement fun f o => by
-    obtain ⟨T, -, t⟩ := frobeniusRootMatrix b hb f
-    obtain ⟨T', s', t'⟩ := frobeniusRootMatrix b' hb' f
+    obtain ⟨T, -, t⟩ := exists_add_hom_apply_basis_coordinates b hb f
+    obtain ⟨T', s', t'⟩ := exists_add_hom_apply_basis_coordinates b' hb' f
     have a : ∀ r : ℝ, (T (r • l), T' (r • z)) ∈ U := span_induction (p := fun w _ => ∀ r : ℝ, (T (r • w.1), T' (r • w.2)) ∈ U)
       (fun w q r => by rw [t r _ q.2.1, t' r _ q.2.2]; exact U.smul_mem _ q.1) (fun r => by simp only [Prod.fst_zero, Prod.snd_zero, smul_zero, map_zero]; exact U.zero_mem)
       (fun v w _ _ p q r => by simpa using U.add_mem (p r) (q r)) (fun c w _ p r => by simpa [smul_smul] using p (r * c)) (rat _ u)
@@ -64,7 +64,7 @@ theorem four_point_height_bound (b' : Basis ι' ℝ E') (hb' : ∀ z, z ∈ Λ' 
   field_simp
 end
 
-theorem map_mem2 (g g' : ℕ) : ∃ A : ((Fin g → ℂ) × (Fin g' → ℂ)) ≃ₗ[ℂ] (Fin (g + g') → ℂ), ∀ w, A w = Fin.append w.1 w.2 :=
+theorem exists_fin_append_linear_equiv (g g' : ℕ) : ∃ A : ((Fin g → ℂ) × (Fin g' → ℂ)) ≃ₗ[ℂ] (Fin (g + g') → ℂ), ∀ w, A w = Fin.append w.1 w.2 :=
   ⟨{ Fin.appendEquiv g g' with
       map_add' := fun v w => funext fun i => Fin.addCases (fun i => by simp) (fun i => by simp) i
       map_smul' := fun c w => funext fun i => Fin.addCases (fun i => by simp) (fun i => by simp) i }, fun _ => rfl⟩
@@ -80,7 +80,7 @@ theorem evalGraphClosure {g g' : ℕ} {G ι ι' : Type} [AddCommGroup G] [Fintyp
     (hΓ : ∀ z, ∀ a ∈ Γ, (z, (a, a)) ∈ secondVolume → ∃ l ∈ Λ₂, n • z - l ∈ U)
     (sub : ∀ V : Submodule ℂ (Fin g → ℂ), (∀ z ∈ V, z ∈ span ℝ (V ∩ Λ : Set _)) → (∀ a ∈ Γ, ∃ z, ∃ l ∈ Λ, (z, a) ∈ u ∧ n • z - l ∈ V) → V = ⊤) :
     ∃ N : Matrix (Fin g') (Fin g) ℂ, (∀ l ∈ Λ, N *ᵥ l ∈ Λ') ∧ ∀ z, ∀ a ∈ Γ, (z, a) ∈ u → (N *ᵥ z, a) ∈ u' := by
-  obtain ⟨A, hA⟩ := map_mem2 g g'
+  obtain ⟨A, hA⟩ := exists_fin_append_linear_equiv g g'
   obtain ⟨V, hV⟩ : ∃ V : Submodule ℂ ((Fin g → ℂ) × (Fin g' → ℂ)), ∀ w, w ∈ V ↔ A w ∈ U := ⟨U.comap A.toLinearMap, fun _ => Iff.rfl⟩
   have mem_roots_map_of_eval_eq_zero : ∀ w ∈ V, w ∈ span ℝ {w | w ∈ V ∧ w.1 ∈ Λ ∧ w.2 ∈ Λ'} := fun w m => by
     have := apply_mem_span_image_of_mem_span (A.symm.toLinearMap.restrictScalars ℝ) (rat _ ((hV w).1 m))
@@ -94,7 +94,7 @@ theorem evalGraphClosure {g g' : ℕ} {G ι ι' : Type} [AddCommGroup G] [Fintyp
     have y := Y.sub_mem (hU _ (a, a + c) (((hp z w).2 _).2 ⟨p, s⟩) (hA (z, w) ▸ (hV _).1 v)) d
     rwa [hCompat9 c (by simpa using y) (isOfFinAddOrder_iff_nsmul_eq_zero.2 ⟨m, Nat.pos_of_ne_zero m0,
       k'.2 _ (by simpa using u'.sub_mem (u'.nsmul_mem t m) ((k'.1 _).2 r))⟩), add_zero] at s
-  obtain ⟨one_le_I_one, three_le_two_pow_I_one⟩ := four_point_height_bound b hb b' hb' (V.restrictScalars ℝ) mem_roots_map_of_eval_eq_zero fun l m z v j hInvJNonneg r =>
+  obtain ⟨one_le_I_one, three_le_two_pow_I_one⟩ := lattice_preserving_and_vertical_kernel_eq_zero b hb b' hb' (V.restrictScalars ℝ) mem_roots_map_of_eval_eq_zero fun l m z v j hInvJNonneg r =>
     (k'.1 z).1 (kill l 0 ((k l).2 m) Y.zero_mem 0 z u'.zero_mem v j hInvJNonneg (by rwa [sub_zero]))
   have dg : ∀ z, ∀ a ∈ Γ, (z, a) ∈ u → ∃ z', (z', a) ∈ u' ∧ ∃ l ∈ Λ, ∃ l' ∈ Λ', (n • z - l, n • z' - l') ∈ V := fun z a m p => by
     obtain ⟨z', q⟩ := hGenerated a

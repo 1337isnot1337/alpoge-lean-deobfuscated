@@ -27,13 +27,13 @@ def HasGridRouting (pos : Λ → EuclideanPlane) (hm : Compatibility κ → Λ) 
     ∀ e, dist (pos (π (boundaryEdge e))) (pos (hm (coarsenBoundary e))) ≤ 3
 
 theorem grid_contraction_height_restricts [Nontrivial Λ] {pos : Λ → EuclideanPlane} (hpos : Function.Injective pos) {hm : Compatibility κ → Λ}
-    (hSelection : HasGridRouting pos hm h) {Q : Type} [Fintype Q] [DecidableEq Q] [Nonempty Q]
+    (hRouting3 : HasGridRouting pos hm h) {Q : Type} [Fintype Q] [DecidableEq Q] [Nonempty Q]
     (R : ImportedHeightTransferSite (κ * h) → (CellSide → Q) → ℚ) (sz : ImportedHeightTransferSite (κ * h) → Fin 4 → ℕ) (hAtomCount2 : ∀ s i, 0 < sz s i) {H : ℝ}
     (hR : ∀ s, HeightRestricts H (R s) (edgeDiagonal pairedCellSide fun i => Fin (sz s i))) (hu : 0 < u) {m : ℕ}
     (hlen : √2 / (2 * h) * ∑ s, ∑ i, Real.log (sz s i) + 4 * (κ * h) * (3 * Real.log (Fintype.card Q)) +
       u * #(univ : Finset Λ).offDiag ≤ u * m) :
     HeightRestricts (H ^ (κ * h) ^ 2) (push (hm ∘ coarsenBoundary) (gridContraction2 R)) (scale2 m (distanceTensor pos u)) := by
-  obtain ⟨π, hPiSpec, hPiLogBound⟩ := hSelection (fun s i => Real.log (sz s i)) fun s i => Real.log_natCast_nonneg _
+  obtain ⟨π, hPiSpec, hPiLogBound⟩ := hRouting3 (fun s i => Real.log (sz s i)) fun s i => Real.log_natCast_nonneg _
   refine (heightRestricts_push_gridContraction R sz hAtomCount2 hR π (hm ∘ coarsenBoundary)).trans_intRestricts ?_
   have hForallW : ∀ w : ImportedHeightTransferSite (κ * h) × Fin 4 ⊕ Compatibility (κ * h),
       Nonempty (Fin (Sum.elim (fun w => sz w.1 w.2) (fun _ => Fintype.card Q) w)) := by

@@ -25,7 +25,7 @@ theorem exists_hermitian_im_eq_symplectic {W : Matrix n n ℂ} (s : W.IsSymm) (p
 omit [DecidableEq n] in
 theorem pull {m : Type} [Fintype m] (H : Matrix n n ℂ) (N : Matrix n m ℂ) (z w : m → ℂ) : star w ⬝ᵥ (Nᴴ * H * N) *ᵥ z = star (N *ᵥ w) ⬝ᵥ H *ᵥ N *ᵥ z := by
   rw [star_mulVec, ← dotProduct_mulVec, mulVec_mulVec, mulVec_mulVec]
-theorem trueTaggedIndex (h t : ℂ) : Complex.exp (Real.pi / 2 * (h + 32 * Complex.I * t)) = Complex.exp (Real.pi / 2 * h) * Complex.exp (Real.pi * Complex.I * ((4 : ℕ) ^ 2 * t)) := by
+theorem exp_pi_div_two_add_imaginary (h t : ℂ) : Complex.exp (Real.pi / 2 * (h + 32 * Complex.I * t)) = Complex.exp (Real.pi / 2 * h) * Complex.exp (Real.pi * Complex.I * ((4 : ℕ) ^ 2 * t)) := by
   rw [← Complex.exp_add]; congr 1; push_cast; ring
 theorem e2 (a h l : ℂ) {s : ℝ} (k : h.im = 16 * s) : Complex.exp (Real.pi / 2 * (a + h + starRingEnd ℂ h + l)) * Complex.exp (Real.pi * Complex.I * ((4 : ℕ) ^ 2 * s)) =
     1 * Complex.exp (Real.pi * (h + l / 2)) * Complex.exp (Real.pi / 2 * a) := by

@@ -42,16 +42,16 @@ theorem determinedBy_rename {Z : SampleDomain → Γ} {Z' : SampleDomain → Δ}
   fun _ _ e => h _ _ e
 
 variable [Fintype Γ]
-theorem exists_renaming_of_fiberCount_eq {E E' : SampleDomain → Γ} {Z : SampleDomain → Δ} (hE : Uniform2 E) (hEPrime : Uniform2 E') (h : Indep E Z) (h' : Indep E' Z) :
+theorem exists_renaming_of_fiberCount_eq {E E' : SampleDomain → Γ} {Z : SampleDomain → Δ} (hE : Uniform2 E) (hRenamed : Uniform2 E') (h : Indep E Z) (h' : Indep E' Z) :
     ∃ g : RenamingGroup, rename2 g E = E' ∧ rename2 g Z = Z := by
-  obtain ⟨g, hg⟩ := conj' (hE.1.pair2 h.2.1) (hEPrime.1.pair2 h.2.1) fun c => by
+  obtain ⟨g, hg⟩ := conj' (hE.1.pair2 h.2.1) (hRenamed.1.pair2 h.2.1) fun c => by
     simp only [Prod.ext_iff]
-    rw [h.2.2, h'.2.2, hE.2, hEPrime.2]
+    rw [h.2.2, h'.2.2, hE.2, hRenamed.2]
   exact ⟨g, funext fun ω => congrArg Prod.fst (congrFun hg ω), funext fun ω => congrArg Prod.snd (congrFun hg ω)⟩
 
 theorem norm_eq_of_equivariant_nondegenerate {K : Type} [Field K] {W : EquivariantModel K} {x : (SampleDomain → Γ) → W.M.F} (hx : Eqv x) {E E' : SampleDomain → Γ}
-    (hE : Uniform2 E) (hEPrime : Uniform2 E') : norm2 (x E) = norm2 (x E') := by
-  obtain ⟨g, rfl⟩ := conj' hE.1 hEPrime.1 fun c => by rw [hE.2, hEPrime.2]
+    (hE : Uniform2 E) (hRenamed : Uniform2 E') : norm2 (x E) = norm2 (x E') := by
+  obtain ⟨g, rfl⟩ := conj' hE.1 hRenamed.1 fun c => by rw [hE.2, hRenamed.2]
   rw [← hx g E hE, norm2, norm2, ← dist_smul g, action_zero]
 
 variable [AddCommGroup Γ]
@@ -63,7 +63,7 @@ structure GridBoundary (A D : SampleDomain → Γ) (Z : SampleDomain → Δ) : P
   nondegA : Uniform2 A
   nondegD : Uniform2 D
   indA : Indep A (pair2 D Z)
-  indZ : Indep D Z
+  indepDZ : Indep D Z
 
 theorem exists_gridBoundary {A : SampleDomain → Γ} {Z : SampleDomain → Δ} (hA : Uniform2 A) (h : Indep A Z) : ∃ D, GridBoundary A D Z := by
   obtain ⟨D, hD, ind⟩ := exists_nondegenerate_indep Γ (hA.1.pair2 h.2.1)
@@ -73,17 +73,17 @@ namespace GridBoundary
 variable {A D : SampleDomain → Γ} {Z : SampleDomain → Δ} (h : GridBoundary A D Z)
 include h
 omit [AddCommGroup Γ] in
-theorem indep_right_pair : Indep D (pair2 A Z) := (h.indA.box_assoc2 h.indZ).2
+theorem indep_right_pair : Indep D (pair2 A Z) := (h.indA.box_assoc2 h.indepDZ).2
 omit [AddCommGroup Γ] in
 theorem indep_left_base : Indep A Z := indep_snd_of_indep_pair h.indA
 omit [AddCommGroup Γ] in
 theorem exists_uniform_multiplier_of_lifts : Uniform2 (pair2 A D) := nondegenerate_pair_iff.2 ⟨h.nondegA, h.nondegD, indep_fst_of_indep_pair h.indA⟩
 theorem left (κ : Γ × Δ → Γ) : GridBoundary (fun ω => A ω + κ (D ω, Z ω)) D Z :=
-  ⟨(shift h.nondegA h.indA κ).1, h.nondegD, (shift h.nondegA h.indA κ).2, h.indZ⟩
+  ⟨(shift h.nondegA h.indA κ).1, h.nondegD, (shift h.nondegA h.indA κ).2, h.indepDZ⟩
 theorem right (κ : Δ → Γ) : GridBoundary A (fun ω => D ω + κ (Z ω)) Z :=
-  ⟨h.nondegA, (shift h.nondegD h.indZ κ).1,
+  ⟨h.nondegA, (shift h.nondegD h.indepDZ κ).1,
     h.indA.mono (factors_through_self A) (determined_comp (fun p : Γ × Δ => (p.1 + κ p.2, p.2)) (pair2 D Z)),
-    (shift h.nondegD h.indZ κ).2⟩
+    (shift h.nondegD h.indepDZ κ).2⟩
 end GridBoundary
 
 end AuxiliaryTheory.PrimeCoordinates.EquivariantIndependence

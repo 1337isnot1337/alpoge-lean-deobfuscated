@@ -31,11 +31,11 @@ private theorem exists_congr_lift {α : Type} {q p n : ℕ} (hp : p.Prime) (hpq 
 variable {ι κ φ : Type} [Fintype ι] [Fintype κ] [Fintype φ] {n s k : ℕ}
 
 theorem vanishing_of_lowered (hι : Fintype.card ι ≤ k) (hκ : Fintype.card κ ≤ k)
-    (hφ : Fintype.card φ ≤ k) (hn : 0 < n) (hnk : n ≤ k) (hs : s ≤ k) {heightScale : ℕ} {J : ℝ}
+    (hφ : Fintype.card φ ≤ k) (hn : 0 < n) (hnk : n ≤ k) (hs : s ≤ k) {degreeBound7 : ℕ} {J : ℝ}
     {z : ι → ℤ} {ρ : κ → MvPolynomial ι ℤ} {u : ℕ → φ → MvPolynomial ι ℤ} {g : ℕ → φ → ℕ}
-    {τ : ι → ℝ} {γ : ℕ → ℝ} {q : ℕ} (hIndexJ : 0 < J) (hC : ConstantTuple2.arithmeticHypotheses s k heightScale J z ρ u g τ γ)
+    {τ : ι → ℝ} {γ : ℕ → ℝ} {q : ℕ} (hIndexJ : 0 < J) (hC : ConstantTuple2.arithmeticHypotheses s k degreeBound7 J z ρ u g τ γ)
     (p : ℕ) [Fact p.Prime] (hpq : ¬ (p : ℤ) ∣ q)
-    (hVanish2 : ∀ z', scaledCongruence q ((p : ℤ) ^ n) (numeratorValue n k q J z u)
+    (hSolution2 : ∀ z', scaledCongruence q ((p : ℤ) ^ n) (numeratorValue n k q J z u)
         (exponentValue n k q J τ z u) z' →
       ConstantTuple2.wittVanishingCondition n s (sizeBound k) p z' (loweredSystem n k τ ρ u)
         (fun j f => X (factorVar s j f)) g (targetExponent n k τ u) (shiftedGamma k γ)) :
@@ -55,6 +55,6 @@ theorem vanishing_of_lowered (hι : Fintype.card ι ≤ k) (hκ : Fintype.card �
     obtain ⟨hle, hAuxBound⟩ := stage_member_lifts hn hι hκ hφ hnk hs hIndexJ hC p
       (by omega) hb
     exact lifted_vanishing_transfer k hn J z u τ hpq _ hle hz'
-      (hVanish2 z' hz' _ (null_monotone (by omega : j + 1 ≤ s) hAuxBound))
+      (hSolution2 z' hz' _ (null_monotone (by omega : j + 1 ≤ s) hAuxBound))
 
 end ArithBounds.WeightedHomogenization

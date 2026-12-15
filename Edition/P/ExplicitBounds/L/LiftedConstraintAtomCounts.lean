@@ -108,10 +108,10 @@ theorem card_signedDigitExpansion_le {ι : Type} [Fintype ι] [DecidableEq ι] (
 theorem atomCount_lifted_expression_le : scaledAtomCountBound := by
   intro T s m h b x
   have hk := h.valid2.card
-  have hm : 1 ≤ m ^ 2 := Nat.one_le_pow _ _ (hk.2.2.trans_le h.hkLeM2)
+  have hm : 1 ≤ m ^ 2 := Nat.one_le_pow _ _ (hk.2.2.trans_le h.k_le_m)
   have hExpansionCardLeSq : Fintype.card (G.SignedDigitExpansion T.dep) ≤ m ^ 2 :=
     (card_signedDigitExpansion_le T.dep T.n fun l => (h.valid2.dep l).2).trans <| sq m ▸
-      Nat.mul_le_mul (hk.1.trans h.hkLeM2) (hk.2.1.trans h.hkLeM2)
+      Nat.mul_le_mul (hk.1.trans h.k_le_m) (hk.2.1.trans h.k_le_m)
   refine atomCount_compose_le _ _ (fun a => ?_) x
   have := atomCount_S_le (V := TaggedVertex T) T.dep s (G.mapConstraint (fun v => ((v, b) : TaggedVertex T)) a)
   have := max_le hExpansionCardLeSq hm

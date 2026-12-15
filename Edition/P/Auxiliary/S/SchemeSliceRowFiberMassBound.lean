@@ -17,7 +17,7 @@ variable {ρ κ : Type} [Fintype ρ] [Fintype κ] {I : Finset BinaryIndex} {E : 
 
 abbrev entryAbs (s : Scheme2 BinaryIndex ρ κ) (r : ρ) (i : κ) : ℝ := |(s.v r i : ℝ)|
 
-theorem row_fiber_sum_le_of_prod_bound {M : ℝ} (hMBound : 0 ≤ M)
+theorem row_fiber_sum_le_of_prod_bound {M : ℝ} (hMNonneg5 : 0 ≤ M)
     (hM : ∀ (r : Fin n → ρ) (U : Finset (Fin n → κ)), (∀ i ∈ U, AdmissibleIndexWords s τ r i) → ∑ i ∈ U, ∏ k, entryAbs s (r k) (i k) ≤ M)
     (a : Fin n → SchemeAlphabet ρ κ I j) (W : Finset (SchemeVertex E → Fin n → SchemeAlphabet ρ κ I j)) (hW : ∀ x ∈ W, x (.inl true) = a) :
     ∑ x ∈ W, |(typeModel s I E j n τ x : ℝ)| ≤ M := by

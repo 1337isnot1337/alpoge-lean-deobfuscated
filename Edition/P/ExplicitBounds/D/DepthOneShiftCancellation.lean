@@ -55,8 +55,8 @@ private theorem rowComb_survives_zero_slot {ι : Type} [DecidableEq ι] {dep : �
     by_cases hβ : β = β₀
     · subst hβ
       simp [updateLinearCombination, G.survives, hl]
-    · have hBetaAux4 : G.SignedDigitExpansion.slot β ≠ l := fun h => hβ (huniq β h)
-      simp [updateLinearCombination, G.survives, hβ, hBetaAux4]
+    · have hSlotNe : G.SignedDigitExpansion.slot β ≠ l := fun h => hβ (huniq β h)
+      simp [updateLinearCombination, G.survives, hβ, hSlotNe]
 
 namespace PrimeFrame.StageRepresentatives
 variable {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} {ι : Type} [Fintype ι] [DecidableEq ι]
@@ -64,9 +64,9 @@ variable {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} {ι : Type} [Finty
   (V : a.StageRepresentatives)
 
 theorem localRelSum_le_log_mul_rel (h : K.ScaleHypotheses2) (hs : DepthWeightBounds K dep τ) (z : ι → ℤ) (l : ι) (u : ℕ)
-    (g b : ℝ) (s : SignedDigitExpansion dep → ℝ≥0) (hz : a.IsBounded2 z) (hl : dep l = 1) (hz4 : 0 < z l)
-    (hu : (u : ℤ) ∣ z l) (hg : 0 ≤ g) (hUnitEval : g ≤ K.Q)
-    (hsAux7 : ∀ β, s β = if G.SignedDigitExpansion.slot β = l then 1 else 0) :
+    (g b : ℝ) (s : SignedDigitExpansion dep → ℝ≥0) (hz : a.IsBounded2 z) (hl : dep l = 1) (hZPos5 : 0 < z l)
+    (hu : (u : ℤ) ∣ z l) (hg : 0 ≤ g) (hGLeQ : g ≤ K.Q)
+    (hSlotIndicator : ∀ β, s β = if G.SignedDigitExpansion.slot β = l then 1 else 0) :
     LatticeReductionBounds.shiftedRelation A u (g * K.levelScale) (V.stageSubobject ⟨z, s, 0, b⟩) (V.stageSubobject ⟨0, s, 0, b
         - g⟩) ≤
       3 * K.levelLambdaDivPow 2 * K.J := by
@@ -75,9 +75,9 @@ theorem localRelSum_le_log_mul_rel (h : K.ScaleHypotheses2) (hs : DepthWeightBou
   have hSIndicator : ∀ β, s β = if β = β₀ then 1 else 0 := fun β => by
     by_cases hβ : β = β₀
     · subst hβ
-      simp [hsAux7, hBetaMem2]
-    · have hBetaAux4 : G.SignedDigitExpansion.slot β ≠ l := fun h' => hβ (hBetaSpec2 β h')
-      simp [hsAux7, hβ, hBetaAux4]
+      simp [hSlotIndicator, hBetaMem2]
+    · have hSlotNe : G.SignedDigitExpansion.slot β ≠ l := fun h' => hβ (hBetaSpec2 β h')
+      simp [hSlotIndicator, hβ, hSlotNe]
   have hst : ∀ β, s β ≤ 1 ∧ (0 : SignedDigitExpansion dep → ℝ≥0) β ≤ 1 := fun β =>
     ⟨by rw [hSIndicator]; split_ifs <;> simp, by simp⟩
   have hw : admissibleWeights s 0 := ⟨hst, β₀, Or.inl (by simp [hSIndicator])⟩
@@ -90,17 +90,17 @@ theorem localRelSum_le_log_mul_rel (h : K.ScaleHypotheses2) (hs : DepthWeightBou
     have h₁ := (gramNorm_and_sum_scaledWt_le hN hs 1 s 0 hst).2
     have h₂ : (K.Q : ℝ) ^ 2 ≤ (K.Q : ℝ) ^ 28 := hN.q_pow_mono (by norm_num)
     nlinarith [hN.hundred_le_q_real]
-  have hFrame := box_law_rename a.frame a.coordWeight3 0 a.hCoordFamily (a.move z)
-  have hKRel : K.ShearConditions (renameFamily (a.move z) a.frame) a.coordWeight3 (β₀, false) (β₀, true)
+  have hFrame := box_law_rename a.frame a.offset7 0 a.hCoordFamily (a.move z)
+  have hKRel : K.ShearConditions (renameFamily (a.move z) a.frame) a.offset7 (β₀, false) (β₀, true)
       (G.wt dep s 0) (a.move z • V.rep s 0) :=
     { hCoordFamily := hFrame
       hundred_le_lam := fun δ => (a.size δ).2
       card := (card_indexTypes_le_pow hN hs).2.2
       ne := by simp
       importedHeightGapProof := a.importedHeightGapProof β₀
-      rank_bound_fin := hSRep.smul hN _ (V.isFinite s 0)
+      hCardBound4 := hSRep.smul hN _ (V.isFinite s 0)
       rep := hrep.smul hN _ a.hCoordFamily.1
-      compat7 := hTails
+      interlacingTails := hTails
       sum_le := hsum }
   obtain ⟨f, hF0, hcon⟩ := h.params_height_approx_spec _ _ _ _ _ _ hKRel
   have hZLe : (z l : ℝ) ≤ Real.exp (3 * K.J) := by
@@ -114,7 +114,7 @@ theorem localRelSum_le_log_mul_rel (h : K.ScaleHypotheses2) (hs : DepthWeightBou
       _ = Real.exp (a.exponent2 l * Real.log (a.q : ℕ) + K.J / (K.Q : ℝ) ^ 12) := by
         rw [h₁, Real.exp_add]
       _ ≤ Real.exp (3 * K.J) := Real.exp_le_exp.2 (by linarith)
-  obtain ⟨s₀, hs₀⟩ : ∃ s₀ : ℕ, (s₀ : ℤ) = z l := ⟨(z l).toNat, Int.toNat_of_nonneg hz4.le⟩
+  obtain ⟨s₀, hs₀⟩ : ∃ s₀ : ℕ, (s₀ : ℤ) = z l := ⟨(z l).toNat, Int.toNat_of_nonneg hZPos5.le⟩
   have hS0Pos : 0 < s₀ := by omega
   have hDvd : u ∣ s₀ := by
     rw [← hs₀] at hu
@@ -196,7 +196,7 @@ theorem localRelSum_le_log_mul_rel (h : K.ScaleHypotheses2) (hs : DepthWeightBou
     · right
       simp [hβ]
     · left
-      simp [hsAux7, hβ]
+      simp [hSlotIndicator, hβ]
   have hSurvivesZero : K.representsWeights (G.survives dep (0 : ι → ℤ) a.frame) ((K.k : ℝ≥0) • G.wt dep s 0) (f s₀)
       (K.k * K.levelLambdaDivPow 52) 90 2 := by
     rw [ScaleParameters.approxFiltration_survives_iff a.frame (0 : ι → ℤ) s 0 _ _ _ _ _ fun _ => Or.inr rfl]
@@ -240,7 +240,7 @@ theorem localRelSum_le_log_mul_rel (h : K.ScaleHypotheses2) (hs : DepthWeightBou
   have hσ : K.levelScale ≤ K.lambdaScale := by
     linarith [hN.level_scale_bounds.2, hN.lambda_pos]
   have hGMulLe : g * K.levelScale ≤ K.Q * K.lambdaScale :=
-    mul_le_mul hUnitEval hσ hN.level_scale_pos.le hN.qpow_pos.le
+    mul_le_mul hGLeQ hσ hN.level_scale_pos.le hN.qpow_pos.le
   have hQPowBound2 := hN.hundred_mul_div_q_pow_le zero_le_one (i := 4) (j := 32) (by norm_num)
   have hQPowBound := hN.hundred_mul_div_q_pow_le zero_le_one (i := 4) (j := 60) (by norm_num)
   have hNNe := hN.lambda_pos.ne'

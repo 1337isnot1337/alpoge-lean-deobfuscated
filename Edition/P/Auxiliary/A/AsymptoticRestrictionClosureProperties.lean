@@ -40,7 +40,7 @@ protected theorem AsympRestricts.trans (hU : Integral U) (h : AsympRestricts O S
   refine AsympRestricts.of_exp_approx hU (b + r) fun η hη => ?_
   have hK : 1 ≤ 2 + η + b := by linarith
   refine (GrowthClass.HoldsAbove.scale_same_index (GrowthClass.HoldsAbove.conj2 (h _ (half_pos hη)) (h' _ (half_pos hη))) hK).mono ?_
-  rintro C hC n ⟨hnLarge, h, h'⟩ θ
+  rintro C hC n ⟨hCLeN3, h, h'⟩ θ
   obtain ⟨J, hIndexJ, A, e, W, h⟩ := h θ
   have hN : (Fintype.card (∀ v, Fin n → Y v) : ℝ) ≤ Real.exp (b * n) := by
     rw [card_pi_fin_arrow, Nat.cast_pow]
@@ -49,9 +49,9 @@ protected theorem AsympRestricts.trans (hU : Integral U) (h : AsympRestricts O S
     (fun x => by simpa only [div_eq_inv_mul] using h x)
     fun j => (h' _).signedLocalApply (A j) (Real.one_le_exp (by positivity)) hN (Real.exp_pos _).le
   rw [Fintype.card_fin] at key
-  have hn : (1 : ℝ) ≤ n := (one_le_mul_of_one_le_of_one_le hK hC).trans hnLarge
+  have hn : (1 : ℝ) ≤ n := (one_le_mul_of_one_le_of_one_le hK hC).trans hCLeN3
   have hNLe5 : (n : ℝ) ≤ C * n := le_mul_of_one_le_left n.cast_nonneg hC
-  have hHalf : η * n ≤ η * (C * n) := by gcongr
+  have hEtaBound11 : η * n ≤ η * (C * n) := by gcongr
   have hb' : b * n ≤ b * (C * n) := by gcongr
   have hEtaMulNNonneg : 0 ≤ η * n := by positivity
   refine key.mono ?_ ?_ (by rw [← Real.exp_add, add_mul])
@@ -143,16 +143,16 @@ theorem AsympRestricts.of_amortized_power_diagonal (hT : Integral T) (h0 : T ≠
       AsympRestricts O (scale2 m S) (tensor2 (diagonalIndicator (A := Fin J) univ) (scale2 m T))) : AsympRestricts O S T := by
   have ht := coeffAbsSum_nonneg T
   refine AsympRestricts.of_exp_approx hT (coeffAbsSum2 T) fun η hη => ?_
-  have hHalf : 0 < η / 3 := by positivity
-  obtain ⟨m, J, hm, hIndexJ, h⟩ := h _ hHalf
+  have hEtaBound11 : 0 < η / 3 := by positivity
+  obtain ⟨m, J, hm, hIndexJ, h⟩ := h _ hEtaBound11
   have hm' : (1 : ℝ) ≤ m := Nat.one_le_cast.2 hm
   set c : ℝ := (Fintype.card (∀ v, X v) : ℝ) with hc
   have hc0 : 0 ≤ c := Nat.cast_nonneg _
   set N := (c + 1) ^ m with hN
   have hNNonneg : 0 ≤ N := by positivity
-  refine ((GrowthClass.HoldsAbove.scale_transfer_props (h _ hHalf) (K := 4 * m) (by linarith)).conj2
+  refine ((GrowthClass.HoldsAbove.scale_transfer_props (h _ hEtaBound11) (K := 4 * m) (by linarith)).conj2
     ((O.holdsAbove_const_le N).conj2 (O.holdsAbove_const_le (N / (η / 3))))).mono ?_
-  rintro C hC n ⟨⟨hnLarge, h⟩, hNAux, hNSpec⟩ θ
+  rintro C hC n ⟨⟨hCLeN3, h⟩, hNAux, hNSpec⟩ θ
   obtain ⟨l, r, hr, rfl⟩ : ∃ l r, r < m ∧ n = l * m + r :=
     ⟨n / m, n % m, Nat.mod_lt _ hm, (Nat.div_add_mod' n m).symm⟩
   set n := l * m + r with hn
@@ -175,7 +175,7 @@ theorem AsympRestricts.of_amortized_power_diagonal (hT : Integral T) (h0 : T ≠
     have h3 : HeightRestricts (coeffAbsSum2 T ^ r) (scale2 l (scale2 m T)) (scale2 n T) := by
       simpa [hn] using (tensorPow_mul T l m).2.intRestricts_trans (HeightRestricts.power_le_power hT h0 (abs_coeff_le_coeffAbsSum T) (Nat.le_add_right _ r))
     refine ((h1.transfer_tensor_factor (Real.one_le_exp (by positivity)) h2).right h3).mono le_rfl ?_ ?_
-    · refine mul_le_mul (hJ'.trans (Real.exp_le_exp.2 (mul_le_mul_of_nonneg_left (by linarith) hHalf.le)))
+    · refine mul_le_mul (hJ'.trans (Real.exp_le_exp.2 (mul_le_mul_of_nonneg_left (by linarith) hEtaBound11.le)))
         ?_ (by positivity) (by positivity)
       rw [Fintype.card_fun, Fintype.card_fin, Fintype.card_fin, Nat.cast_pow]
       refine (pow_le_pow_left₀ J.cast_nonneg hIndexJ l).trans ?_
@@ -190,7 +190,7 @@ theorem AsympRestricts.of_amortized_power_diagonal (hT : Integral T) (h0 : T ≠
     have h2 : C * n ≤ C * (2 * (l * m)) := by gcongr
     rw [← Real.exp_add, Real.exp_le_exp]
     linarith
-  · rw [div_le_iff₀' hHalf] at hNSpec
+  · rw [div_le_iff₀' hEtaBound11] at hNSpec
     refine (mul_le_mul_of_nonneg_right (hPowRLeN.trans (hNSpec.trans (self_le_exp _))) (by positivity)).trans_eq ?_
     rw [← Real.exp_add, ← Real.exp_add]
     congr 1
