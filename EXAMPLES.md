@@ -78,6 +78,7 @@ Use the name in the first column in place of `Doubling`.
 | `Notes/FiniteIntegralFibres` | [How can a finite integral fibre be separated by one element?](Notes/FiniteIntegralFibres/README.md) |
 | `Notes/UnitDerivatives` | [Why is the logarithmic derivative bounded by one?](Notes/UnitDerivatives/README.md) |
 | `Notes/LagrangeCoefficients` | [How can samples pick out a single coefficient?](Notes/LagrangeCoefficients/README.md) |
+| `Notes/NearestRootOfUnity` | [If xⁿ is close to 1, how close is x to a root of unity?](Notes/NearestRootOfUnity/README.md) |
 | `Notes/PrimeFactorization` | [Why does a sum over all primes recover a logarithm?](Notes/PrimeFactorization/README.md) |
 | `Notes/SharedSelection` | [How does one prime-selection bound serve abc, Roth and the Subspace Theorem?](Notes/SharedSelection/README.md) |
 | `Notes/RothExceptions` | [Which integer pairs can approximate an algebraic number exceptionally well?](Notes/RothExceptions/README.md) |
