@@ -46,6 +46,45 @@ The divisorial test asks for a **single** tuple $u$ with $J(u)\ne0$ and $f/(x_b^
 2. Among admissible tuples choose one maximizing the multiplicative valuation of its determinant $J$. Every determinant occurring in the local expression, divided by $J$, belongs to $O$. A zero determinant gives zero. For a nonzero one the unit condition ensures it participated in the comparison.
 3. Divide each of the $m$ factors by $J$. The local coefficients and the resulting products lie in $O$ (`P.M06974 43–79`). `P.M67226 10–11` and `P.M25194 26–34` apply the construction to a family of one form.
 
+### Why the maximum determinant works
+
+The extra entries are not decorative. In `P.M98187 19–24` the catalogue
+$u$ enumerates, first, every argument $\mathcal C.u\,p\,a\,l\,i$ occurring in a
+local expression, over all charts $p$, summands $a$, factors $l$ and argument
+indices $i$, and, second, every ratio $x_i/x_b$ together with $1+x_i/x_b$.
+The proof at `P.M98187 25–27` then applies `w674203` with exactly these two
+coverage statements: every local argument occurs in $u$, and both kinds of
+ratio occur in $u$.
+
+Fix a chart $b$ and a valuation ring $O$. A candidate tuple $I$ is admissible
+when $J(u\circ I)\ne0$ and, if some boundary equation $g_j$ is a unit at $O$,
+every entry $u(I\,l)$ is a unit (`P.M06974 20–22`). An initial admissible
+tuple already exists: the input at `P.M06974 23` supplies indices $S$ and
+switches $e$ with nonzero determinant and the required unit property, and
+$I_0$ selects $x_{S\,l}/x_b$ or $1+x_{S\,l}/x_b$ according to $e\,l$
+(`P.M06974 24–38`). The two ratio shapes are both catalogued because the
+initial tuple may need either one, entry by entry, to meet the unit condition.
+
+Now choose an admissible $I$ maximising the valuation of $J(u\circ I)$
+(`P.M06974 39–43`). For every determinant $J(\mathcal C.u\,p\,a\,l)$ in the
+local expansions, the quotient by this maximal $J$ lies in $O$
+(`P.M06974 49–63`). If that determinant is zero there is nothing to prove.
+Otherwise coverage writes it as $J(u\circ I')$ for some $I'$, and $I'$ is
+admissible: the unit condition is transported by `w584784`, using that the
+scalar $s\,p$ is nonzero because its valuation is $1$ (`P.M06974 44–47`).
+Maximality then gives $\mathrm{valuation}(J(u\circ I'))\le\mathrm{valuation}(J)$,
+which is exactly membership of the quotient in $O$.
+
+The expansion `𝒞.expand` writes $f_i/x_b^k$ as $(s\,p)^{-1}$ times a sum of
+coefficients times products of these determinants (`P.M06974 64–68`).
+Dividing by $J^m$ replaces each product by a product of quotients in $O$
+(`P.M06974 69–75`). The remaining factors are in $O$ as well: $(s\,p)^{-1}$
+because $s\,p$ has valuation $1$, and the coefficients by `w492101`
+(`P.M06974 76–79`). Thus the single tuple $u\circ I$ passes the divisorial
+test at $O$ and $b$. Packaging is at `P.M67226 10–11`; `P.M25194 26–34`
+specialises the family statement to one form, applying it with $N=1$ and
+extracting component $0$.
+
 ### Why the point height can be isolated
 
 `P.M54371 33–57` chooses integer polynomials $p_i$ representing the $f_i$ up to a common multiplier. Write $X=h_F(y)/d$, $Y=h_F((p_i(y))_i)/d$, $t=N_B(y)/d$ and $A=G_0(2g)$ for the intermediate bound function. Outside an exceptional relation the comparison gives $X\le A(1+Y)$.
