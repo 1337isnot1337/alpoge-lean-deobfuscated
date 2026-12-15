@@ -206,7 +206,8 @@ direction $t$. For a frequency $\mu\in[1,p)$, normalize the input to
 $\omega=\gamma(\mu)/\mu$. The polynomial extremal problem assigns a
 nonnegative gain $\delta(\omega)$ and a map $\varphi_\omega$ of
 directions. [ScalarResponse](ProfileResponse.lean#L77-L90) records
-four inputs from P.M34018 lines 58–62, 79–84 and P.M06269 lines 20–27.
+four laws from P.M34018 lines 58–87 and P.M06269 lines 20–27.
+The final section derives them from the polynomial problem.
 The first three control the gain, its variation, and what happens when
 the selected direction changes. The fourth evaluates the extremal
 problem when $2\le k\omega$ and $\omega\le1$.
@@ -225,7 +226,7 @@ $k|\omega-\omega'|$. This controls the jump in any one coordinate.
 [Rescaling](ProfileResponse.lean#L48-L73) preserves measurability
 and boundedness on the support. See P.M82173 lines 13–52 and 61–96.
 
-At an active frequency the fourth input gives
+At an active frequency the fourth law gives
 $\delta(\omega)=k\omega-2$. If this number is positive then
 $\varphi_\omega$ is the identity. If it is zero every extra term
 vanishes, irrespective of the map. Thus
@@ -295,3 +296,81 @@ P.M90542 lines 136–155 and P.M21198 lines 14–48, 65–75.
 For $\omega\le1$ and $k\omega>2$ the witness eventually earns
 positive score. The separation inequality forces every maximizing
 pair to give the identity map.
+
+## Why a best score exists and its direction stabilizes
+
+A positive score is decisive, but even weights give more. Suppose
+the prescribed orders at distinct nodes are $2n_v$ and put
+$S=\sum_v n_v$. The archive constructs two independent polynomial
+pairs with degree bounds $S-G$ and $S+G$ for some $0\le G\le S$.
+
+To see the construction, start with $(1,0)$ and $(0,1)$ at degree
+zero. Raise a single order by one. The two pairs are kept in order
+of increasing ambient degree.
+
+* If the first pair already meets the new requirement, multiply the
+  second pair by the node factor and raise its ambient degree by one.
+  At infinity [the factor is one](LocalOrders.lean#L30-L40), so
+  increasing the ambient degree supplies the missing order.
+* Otherwise [pad the first pair](OrderBasis.lean#L144-L164) to the
+  degree of the second, preserving its local expansion at that node.
+  Subtract a scalar multiple from the second pair to cancel its first
+  possible nonzero coefficient there. Multiply the original first pair
+  by the node factor and raise its degree bound by one.
+
+Each step increases the sum of degrees by exactly one and preserves
+independence. The determinant has all the prescribed zeros. Factoring
+them out [uses up the entire degree budget](LocalOrders.lean#L242-L255),
+so only a nonzero constant remains. [Normalize it to one](OrderBasis.lean#L210-L220).
+This is P.M80790 lines 157–224 and P.M15191 lines 118–186.
+
+For a coprime quotient $g/f$, count its degree plus each missing
+order of agreement. A common multiplier of $f$ and $g$ can make up
+the shortfalls, and must pay for each one. This [least possible
+degree](OrderCost.lean#L91-L118) is the cost $C$, and the score is
+$2S-2C$. A quotient represented by the first basis pair has cost
+$S-G$. Any different quotient makes a nonzero determinant with the
+first pair, forcing cost at least $S+G$. So the [best score](ScoreBasis.lean#L26-L78)
+is $2G$ and every other quotient scores at most $-2G$. This includes
+$G=0$. See P.M21141 lines 37–95 and P.M01257 lines 15–59.
+
+For arbitrary real weights $\omega_v\ge0$, scale by $p^e$ and round
+down to even weights $a_{e,v}$. Let $M_e$ be the maximum score.
+[Frobenius expansion](ScoreExpansion.lean#L197-L230) multiplies the
+score and the weights by $p$, preserving optimality. In the zero-score
+case, expand both basis pairs to preserve the equal-degree certificate.
+Expanding from scale $e$ to scale $e+j$ allows the two maxima to be
+[compared at one scale](ScoreLimit.lean#L81-L93). Thus
+
+$$
+\left|\frac{M_{e+j}}{p^{e+j}}-\frac{M_e}{p^e}\right|
+ \le \sum_v \left|\frac{a_{e+j,v}}{p^{e+j}}-\frac{a_{e,v}}{p^e}\right|
+ \le \frac{2k}{p^e}.
+$$
+
+Each of the two normalized weights lies in the same interval
+$[\omega_v-2/p^e,\omega_v]$. Hence the maxima after normalization
+are Cauchy with a nonnegative limit. For a positive limit, fix one
+scale at which a winning score after normalization exceeds the sum
+of the rounding errors. Expand that winning pair to later scales.
+Its normalized score stays positive eventually, so all late winners
+[give the same map](ScoreLimit.lean#L175-L203). At limit zero the
+selection theorem imposes no such requirement. This proves P.M60514
+lines 171–204, P.M54024 lines 49–74 and 129–177, and P.M34018 lines 15–37.
+
+With two weight vectors and distinct selected maps, positive gains
+ensure that both maps have stabilized. Compare the two pairs at the
+second weight vector. Their scores sum to at most zero there. Changing
+back the weights on the first pair costs at most the total absolute
+weight change. Passing to the limit gives [the switch bound](ScoreSelection.lean#L85-L106)
+of P.M34018 lines 61–78.
+
+Now take all weights equal to $\omega$. The positive Frobenius score
+calculated above gives the exact gain $k\omega-2$ when $2<k\omega$
+and $\omega\le1$. [Continuity](NodeResponse.lean#L55-L97) covers the
+boundary for $k>2$. For $k=2$ the interval reduces to one point,
+and the two-node degree bound gives gain zero directly. These are
+P.M21198 lines 65–116. The [resulting scalar response](NodeResponse.lean#L99-L113)
+proves all four laws for these nodes, including P.M06269 lines 20–27.
+Identifying the geometric residual with the response field still
+requires the representation described above.

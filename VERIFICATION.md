@@ -1693,6 +1693,52 @@ The [descent ledger](data/abc-witt-descent.tsv) compares 49 declarations and fiv
 | P.M41683 | [Frobenius descent](RationalAbc/LocalEstimate/FrobeniusDescent.lean#L143). When p vanishes and the linear coefficients vanish, Witt multiplicativity forces all exponents to be divisible by p. Dividing the exponents gives another multiplicative polynomial. |
 | P.M99666 | [Nilpotence up to the slot depth](RationalAbc/LocalEstimate/GradedCoefficients.lean#L164). Successive p-th powers move the linear coefficient one level up at a time. At the last level the next p-th power vanishes. |
 
+## The two interpolation degrees and the best score
+
+The [82 mappings](data/abc-score-basis.tsv) cover 73 theorems, eight
+definitions and a proposition-valued record. The replay checks all eight
+definition bodies. For P.M15191 it constructs the record from its counterpart
+in both directions, then aligns this one carrier in the declaration types.
+P.M80790 makes the coefficient field explicit at the coprimality rewrite.
+P.M21141 uses the Euclidean gcd instance locally to extract the common
+factor. Its last three lemmas and the last two of P.M01257 reuse
+[the score separation proofs](RationalAbc/ScoreSeparation.lean#L96-L138).
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M80790 | [Local divisibility](RationalAbc/LocalOrders.lean#L184). Cancel the leading coefficient to improve the order by one. Factoring at [distinct nodes](RationalAbc/LocalOrders.lean#L242) consumes the sum of the orders, including the degree deficit at infinity. |
+| P.M15191 | [One more order](RationalAbc/OrderBasis.lean#L144). One pair acquires a node factor. The other already works or is corrected by subtraction. At equality the determinant is the prescribed node product times a nonzero constant. Normalize that constant. The three fields of the transported proposition are the two degree bounds and the nodewise divisibility conditions. |
+| P.M21141 | [Least cost](RationalAbc/OrderCost.lean#L110). The common multiplier pays for the shortfall at every node. The other basis vector supplies the reverse bound by its determinant. |
+| P.M01257 | [Score dichotomy](RationalAbc/ScoreBasis.lean#L26). With degrees S − G and S + G, reduce the first pair to a coprime quotient. Its score is 2G and every other quotient scores at most −2G. This includes G = 0 and gives a nonnegative maximizer for all even weights. |
+
+## The normalized score and the selected map
+
+The [53 mappings](data/abc-score-limit.tsv) cover all 48 theorem types
+and the types and bodies of three definitions and two abbreviations.
+The three-node replay below also tests the [constant-weight response](RationalAbc/NodeResponse.lean#L25-L113)
+against the active law from P.M06269 using the original choices of gain
+and direction. It covers P.M21198 in full.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M60514 | [Expansion](RationalAbc/ScoreExpansion.lean#L197). Positive score implies optimality. If the maximum is zero, expand both equal-degree basis pairs. Their determinant rules out a new positive score. |
+| P.M54024 | [Convergence and stabilization](RationalAbc/ScoreLimit.lean#L151-L203). Normalized rounding costs at most two divided by the scale per node. A single pair whose score beats the rounding error determines all late maximizing maps. Scale positivity and decay of a constant divided by the scale reuse [FrobeniusScore](RationalAbc/FrobeniusScore.lean#L83-L86). |
+| P.M34018 | [Selection](RationalAbc/ScoreSelection.lean#L29-L56). Choose a limit and a map working for every maximizing sequence. For distinct selected maps with both gains positive, the sum of gains is at most the total absolute weight change. No uniqueness of directions at zero gain is required. |
+
+## Exceptional scores on three nodes
+
+The [36 mappings](data/abc-three-node.tsv) cover 35 theorem types
+and the definition of the rounded weight, including its body. They reuse
+the exact [Frobenius evaluations](RationalAbc/FrobeniusScore.lean#L30-L57)
+and the [constant-weight lemmas](RationalAbc/NodeResponse.lean#L35-L97).
+The scale estimates shared with P.M54024 appear in both ledgers.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M65112 | [Wronskian bound](RationalAbc/ScoreWronskian.lean#L35-L89). At each node the target order exceeds the Wronskian order by at most one. For equal degrees subtract a multiple to cancel the leading term. This saves the second degree at infinity. |
+| P.M90542 | [Frobenius exception](RationalAbc/ThreeNodeScore.lean#L126). Remove p-th powers until the Wronskian is nonzero. If the score exceeds 3a/5 the remaining degree must be one. All three target orders are positive, forcing the identity map before restoring the Frobenius powers. |
+| P.M21198 | [Boundary estimate](RationalAbc/ThreeNodeResponse.lean#L57-L81). When the real weight lies outside every strict exceptional window, rounding down can still move the integer weight into one. The upper endpoint can then exceed three times the integer weight by at most six. The normalized error tends to zero. |
+
 ## Reproduce the checks
 
 Use the pinned Lean toolchain and Mathlib dependency. With parts 10 and 11
@@ -1834,6 +1880,9 @@ python3 scripts/verification.py abc-grid-tensor ARCHIVE_DIR
 python3 scripts/verification.py abc-cell-filtrations ARCHIVE_DIR
 python3 scripts/verification.py abc-weight-supports ARCHIVE_DIR
 python3 scripts/verification.py abc-witt-descent ARCHIVE_DIR
+python3 scripts/verification.py abc-score-basis ARCHIVE_DIR
+python3 scripts/verification.py abc-score-limit ARCHIVE_DIR
+python3 scripts/verification.py abc-three-node ARCHIVE_DIR
 ```
 
 Each command builds the translated Lean modules and replays the source

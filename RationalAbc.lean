@@ -157,6 +157,8 @@ import RationalAbc.ProfileBase
 import RationalAbc.ProfileField
 import RationalAbc.FrobeniusScore
 import RationalAbc.ScoreSeparation
+import RationalAbc.NodeResponse
+import RationalAbc.ThreeNodeResponse
 
 /-!
 # Rational abc and the logarithmic gap
