@@ -141,7 +141,7 @@ theorem eval_zero_family_constantCoeff {A S : Type} [CommRing A] [CommRing S]
   have hz : evalWitt A dep (0 : WittFamily p ι A) = MvPolynomial.aeval (0 : WittCoordIdx dep → A) := by
     refine algHom_ext fun v => ?_
     simp [evalWitt_X]
-  rw [h0, hz, MvPolynomial.aeval_zero, algebraMap_self, RingHom.id_apply] at h
+  rw [h0, hz, MvPolynomial.aeval_zero] at h
   exact h.symm
 
 -- Project 11 · P.M81871 · lines 64–79
