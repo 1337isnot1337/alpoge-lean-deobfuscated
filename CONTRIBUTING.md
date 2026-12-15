@@ -60,10 +60,10 @@ For the [weighted-count index](data/weighted-count.tsv), run `python3 scripts/ch
 
 For [grid shifts](RationalAbc/LocalEstimate/GridShifts.md), [lift length and low-weight projection](RationalAbc/LocalEstimate/Projection.md), run `python3 scripts/check_local_lifts.py ARCHIVE_DIR` on the same two parts. It replays three original proofs in a separate Lean process and compares the inputs in [GridShifts](Integration/GridShifts.lean) and [LowWeightProjection](Integration/LowWeightProjection.lean) by definitional equality. Their standalone versions separate the operator and lattice hypotheses from the original lift records. It also checks the [coefficient construction](Integration/CoefficientProjections.md) against all 110 declarations in [three original modules](data/coefficient-projections.tsv). The [replay notes](Integration/README.md#checking-the-integration) describe five tactic adjustments. These comparisons are outside the weighted-count index.
 
-For [Effective Roth](EffectiveRoth.lean), use the same archives. The replay imports `Mathlib.Computability.Partrec` for the original excerpts. Omit `ARCHIVE_DIR` to build and inspect the standalone reductions alone.
+For [Effective Roth](EffectiveRoth.lean), use the same archives. The proof reuses the prime selection and weighted point definitions from rational abc. The replay imports `Mathlib.Computability.Partrec` for the original excerpts. Omit `ARCHIVE_DIR` to build and inspect the standalone reductions alone.
 
 ```sh
-lake exe cache get Mathlib.Computability.Partrec $(grep -rh '^import Mathlib\.' EffectiveRoth | cut -d' ' -f2 | sort -u)
+lake exe cache get Mathlib.Computability.Partrec $(grep -rh '^import Mathlib\.' EffectiveRoth RationalAbc | cut -d' ' -f2 | sort -u)
 python3 scripts/check_roth.py ARCHIVE_DIR
 ```
 
