@@ -11,9 +11,13 @@ and after dividing by powers of an auxiliary prime q.
 To reach the original problem, each factor polynomial u j f gets four new
 coordinates and two new relations. The first coordinate stores its value
 at z. The second stores the largest power of q at most that value. The
-remaining two record a division with remainder, which forces the value
-to be a unit modulo every prime avoiding q. One more coordinate
-homogenizes the polynomials with respect to rounded weights.
+remaining two record a division with remainder. Together with the
+homogenizing coordinate they satisfy c · h + d · v = 1, the relation
+that scales the value against a power of q. This identity does not make
+v a unit modulo the selected prime p. Instead p avoids v because p does
+not divide q times the extended modulus, which contains the product of
+all factor values. One more coordinate homogenizes the polynomials with
+respect to rounded weights.
 
 This file only states the data, P.M44798 lines 8–85. The index types
 and size bound are in the uniform transfer module.
@@ -91,7 +95,8 @@ def extendedModulus [Fintype φ] (s : ℕ) (z : ι → ℤ) (u : ℕ → φ → 
   M * ∏ j : Fin s, ∏ f, eval z (u j f)
 
 -- Project 11 · P.M44798 · lines 54–57
--- The common q-adic exponent and the number of q-adic digits of a factor value.
+-- The common q-adic exponent, and ⌊log_q v⌋ for a positive factor value v,
+-- which is one less than its number of q-adic digits.
 def exponentScale (n k q : ℕ) (J : ℝ) : ℕ := ⌈J / ((weightDenominator n k : ℝ) * Real.log q)⌉₊
 
 def factorDigits (q : ℕ) (z : ι → ℤ) (u : ℕ → φ → MvPolynomial ι ℤ) (j : ℕ) (f : φ) : ℕ :=
@@ -112,7 +117,8 @@ def extendedPoint (n k q : ℕ) (J : ℝ) (z : ι → ℤ) (u : ℕ → φ → M
           eval z (u j f)) / eval z (u j f)] : Fin 4 → ℤ) a
 
 -- Project 11 · P.M44798 · lines 70–76
--- The powers of q dividing each coordinate in the rational point y / q^e.
+-- The exponents e of the denominators q^e in the rational point y / q^e.
+-- They describe denominators and need not divide the coordinates.
 def extendedExponents (n k q : ℕ) (J : ℝ) (τ : ι → ℝ) (z : ι → ℤ) (u : ℕ → φ → MvPolynomial ι ℤ) :
     ExtendedVariables ι φ s → ℕ
   | Sum.inl l => exponentScale n k q J * roundedWeight n k τ l

@@ -7,9 +7,11 @@ Each old relation is homogenized with respect to the rounded weights. Each
 factor gives two new relations: the homogenized factor equals the value
 coordinate times the power coordinate, and the remainder and quotient
 coordinates satisfy a division identity. All of them have degree at most
-1000 k⁸ and coefficients of height at most twice log 2. They vanish at the
-rational point whose coordinates are the extended point divided by powers
-of q.
+1000 k⁸, and Q times the logarithmic height of each coefficient is at
+most 4kJ. Only the division identity has the smaller bound of twice
+log 2 on the height of its coefficients. All the relations vanish at the
+rational point whose coordinates are the extended point divided by
+powers of q.
 -/
 
 open MvPolynomial
