@@ -24,6 +24,13 @@ THEOREMS = [
     "radicalPow_le_discriminant",
     "le_rpow_one_div_of_pow_le",
     "malleUpper_of_unramifiedOutside",
+    "TorsionClasses.mk0_rep",
+    "TorsionClasses.rep_pow_isPrincipal",
+    "TorsionClasses.rep_pow_eq_span_gen",
+    "TorsionClasses.gen_ne_zero",
+    "TorsionClasses.gen_hasPowerValuationsAwayFrom",
+    "TorsionClasses.eq_of_gen_eq_mul_pow",
+    "classGroupTorsion_of_powerClass",
 ]
 
 AUDIT = (
@@ -42,6 +49,7 @@ AUDIT = (
 MODULES = [
     "P.M51584", "P.M78240", "P.M41859", "P.M26212", "P.M23269", "P.M47634",
     "P.M50657", "P.M58567", "P.M09632", "P.M14822", "P.M64306",
+    "P.M99130", "P.M04926",
     "Statements.ClassGroupsAndFields",
 ]
 

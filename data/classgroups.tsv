@@ -48,3 +48,12 @@ project-11	P.M14822	10	w403962.w290609.v555161.w917395.w590612	theorem	ClassGrou
 project-11	P.M14822	27	w403962.w290609.v555161.w917395.w112392	theorem	ClassGroupsAndFieldsReading.radicalPow_le_discriminant	ClassGroupsAndFields/MalleUpper.lean	38
 project-11	P.M14822	45	w403962.w290609.v555161.w917395.w487512	theorem	ClassGroupsAndFieldsReading.le_rpow_one_div_of_pow_le	ClassGroupsAndFields/MalleUpper.lean	57
 project-11	P.M64306	10	w403962.w179356.w915357.w421085	theorem	ClassGroupsAndFieldsReading.malleUpper_of_unramifiedOutside	ClassGroupsAndFields/MalleUpper.lean	65
+project-11	P.M99130	14	w403962.w290609.v555161.w045889.rep	def	ClassGroupsAndFieldsReading.TorsionClasses.rep	ClassGroupsAndFields/TorsionClasses.lean	25
+project-11	P.M99130	16	w403962.w290609.v555161.w045889.w172956	theorem	ClassGroupsAndFieldsReading.TorsionClasses.mk0_rep	ClassGroupsAndFields/TorsionClasses.lean	28
+project-11	P.M99130	19	w403962.w290609.v555161.w045889.w903688	theorem	ClassGroupsAndFieldsReading.TorsionClasses.rep_pow_isPrincipal	ClassGroupsAndFields/TorsionClasses.lean	32
+project-11	P.M99130	26	w403962.w290609.v555161.w045889.gen	def	ClassGroupsAndFieldsReading.TorsionClasses.gen	ClassGroupsAndFields/TorsionClasses.lean	40
+project-11	P.M99130	29	w403962.w290609.v555161.w045889.w165772	theorem	ClassGroupsAndFieldsReading.TorsionClasses.rep_pow_eq_span_gen	ClassGroupsAndFields/TorsionClasses.lean	44
+project-11	P.M99130	33	w403962.w290609.v555161.w045889.w669664	theorem	ClassGroupsAndFieldsReading.TorsionClasses.gen_ne_zero	ClassGroupsAndFields/TorsionClasses.lean	49
+project-11	P.M99130	39	w403962.w290609.v555161.w045889.w618632	theorem	ClassGroupsAndFieldsReading.TorsionClasses.gen_hasPowerValuationsAwayFrom	ClassGroupsAndFields/TorsionClasses.lean	56
+project-11	P.M99130	55	w403962.w290609.v555161.w045889.w609011	theorem	ClassGroupsAndFieldsReading.TorsionClasses.eq_of_gen_eq_mul_pow	ClassGroupsAndFields/TorsionClasses.lean	73
+project-11	P.M04926	11	w403962.w179356.w915357.w864548	theorem	ClassGroupsAndFieldsReading.classGroupTorsion_of_powerClass	ClassGroupsAndFields/TorsionClasses.lean	105
