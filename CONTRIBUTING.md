@@ -68,6 +68,8 @@ For [grid shifts](RationalAbc/LocalEstimate/GridShifts.md), [lift length and low
 
 For the [last two local inputs](Integration/LocalBounds.md#thresholds-on-a-pair), run `python3 scripts/check_local_assembly.py ARCHIVE_DIR`. This compares eleven declarations in Lean, including the values of two definitions, and checks the axioms of the extracted probability and normalization arguments. The [source map](data/local-assembly.tsv) also includes the proofs that require the original lattice and measure constructions. The same command replays [the constructor](Integration/LocalEstimateInputs.lean) abstractly and checks the 24 arguments to its application. See [the replay scope](Integration/LocalBounds.md#assembling-the-local-estimate) for the concrete predicate comparisons.
 
+For [Effective Subspace](EffectiveSubspace.lean), run `python3 scripts/check_subspace.py ARCHIVE_DIR` to audit all implementation modules and compare the public reduction and selected supporting declarations. Run `python3 scripts/verification.py effective-subspace ARCHIVE_DIR` for the [whole-module checks](VERIFICATION.md#effective-subspace). The reduction still requires the core implication from P.M21481.
+
 For [Effective Roth](EffectiveRoth.lean), use the same archives. The [comparison table](EffectiveRoth/README.md) distinguishes direct comparisons from checks by transport between records. The final corollary shares both remaining assumptions with rational abc. The replay imports `Mathlib.Computability.Partrec` for the original excerpts. Omit `ARCHIVE_DIR` to build and inspect the standalone reductions alone.
 
 ```sh

@@ -10,12 +10,13 @@ import subprocess
 import check_abc
 import check_mordell
 import check_roth
+import check_subspace
 import check_reductions
 from check_abc import ROOT
 
 RECORDS = ROOT / "data/checked.tsv"
 FIELDS = ("suite", "module", "declarations", "values", "sha256")
-SUITES = ("mordell-arithmetic", "weighted-count", "effective-roth", *check_reductions.SUITES)
+SUITES = ("mordell-arithmetic", "weighted-count", "effective-roth", "effective-subspace", *check_reductions.SUITES)
 
 # The comparison replays types and values, including private declarations.
 # Separately check every translated name for dependencies such as sorryAx.
@@ -121,6 +122,9 @@ def replay(suite, directory, write):
                           for mapped in table.values() for r in mapped})
         code = "\n".join("import " + target for target in imports + ["Lean"]) + "\n"
         code += check_mordell.arithmetic_comparisons(directory)
+    elif suite == "effective-subspace":
+        imports = ["EffectiveSubspace"]
+        code = check_subspace.whole_modules(directory, table)
     elif suite == "effective-roth":
         imports = ["EffectiveRoth"]
         code = check_roth.whole_modules(directory, table)

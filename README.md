@@ -6,11 +6,11 @@ This independent reading edition gives the Alpöge–Anonymous–Claude proofs d
 
 **All-source goal** · [100,481 Lean files across 15 projects](PROGRESS.md) · 39,600 distinct file contents
 
-**[Teaching progress](PROGRESS.md#teaching-translations-by-source-module)** · 261 whole-file translations · [98 checked translations](VERIFICATION.md) · 163 drafts remaining
+**[Teaching progress](PROGRESS.md#teaching-translations-by-source-module)** · 349 whole-file translations · [134 checked translations](VERIFICATION.md) · 215 drafts remaining
 
 ![Checked teaching translations](.github/teaching-progress.svg)
 
-The checks cover [Mordell arithmetic](VERIFICATION.md#mordell-arithmetic), [rational abc](VERIFICATION.md#rational-abc-and-local-estimates) and [Effective Roth](VERIFICATION.md#effective-roth). Each checked module has a Lean build, a comparison with the archive, an axiom audit and a review of the explanation. A checked proof can still depend on an explicit hypothesis.
+The checks cover [Mordell arithmetic](VERIFICATION.md#mordell-arithmetic), [rational abc](VERIFICATION.md#rational-abc-and-local-estimates), [Effective Roth](VERIFICATION.md#effective-roth) and [Effective Subspace](VERIFICATION.md#effective-subspace). Each checked module has a Lean build, a comparison with the archive, an axiom audit and a review of the explanation. A checked proof can still depend on an explicit hypothesis.
 
 <!-- edition-coverage -->
 **[Proof library drafts](Edition/)** · 100,481 of 100,481 original paths (100.00%) · 44,128 reading modules · 282,390 proposed names
@@ -23,6 +23,8 @@ Coverage measures byte-for-byte source recovery. It includes the 41 unchanged st
 [Walk through rational abc](RATIONAL_ABC.md) · [Read the guides to all 41 statements](Guides/) · [Browse all 56 proof entry points](EntryPoints/) · [Read the final argument](RationalAbc.lean) · [Start with the cutoff](RationalAbc/Reduction.lean) · [Contribute](CONTRIBUTING.md) · [Open tasks](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/issues)
 
 **[Effective Roth](EffectiveRoth.lean#L168-L177)** · The teaching proof derives the published bound from the same two open inputs as rational abc. It [constructs the witnesses](EffectiveRoth.lean#L129-L147) using elimination, applies prime selection at [specific levels](EffectiveRoth.lean#L152-L163) and [bounds the cutoff](EffectiveRoth/ExplicitCutoff.lean#L283). [See the assumptions and source comparisons](EffectiveRoth/README.md) or [replay the checks](CONTRIBUTING.md#report-what-you-checked).
+
+**[Effective Subspace](EffectiveSubspace.lean)** · The [reduction](EffectiveSubspace/Reduction.lean#L121) constructs an auxiliary polynomial and proves a Witt vector estimate. The implication from those two inputs to the core bound remains a hypothesis. The [verification notes](VERIFICATION.md#effective-subspace) trace the checked parts to the archive.
 
 **[Effective Mordell for plane curves](MordellPlaneCurves/README.md)** · The [geometric change of model](MordellPlaneCurves.lean#L111-L123) and [arithmetic reduction](MordellPlaneCurves.lean#L148-L155) now give the [plane-curve theorem](MordellPlaneCurves.lean#L161-L164) assuming one [prime-selection estimate with two cutoffs](MordellPlaneCurves/README.md#why-two-cutoffs-matter). The two additional height corollaries use the same assumption.
 

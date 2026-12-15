@@ -201,6 +201,60 @@ and uniform prime selection.
 | P.M07083 | [Positive-input contradiction](EffectiveRoth/PrimeContradiction.lean#L85). Apply the assumed two-stage selection away from the product xyD. At the resulting prime, vanishing of every member of the filtration contradicts the assumed nonvanishing witness. |
 | P.M79108 | [Weighted lower bound](EffectiveRoth/ValueBounds.lean#L552). Deal with a zero coordinate by divisibility. Otherwise use the coordinate realizing the weighted maximum and choose its sign to make the factor positive. This argument assumes a witness and one-stage prime selection. |
 
+## Effective Subspace
+
+The [declaration map](data/effective-subspace.tsv) covers 336 source
+declarations across 36 modules, including 216 definitions and abbreviations.
+The replay uses one specialization of a polymorphic sum and two changes
+of argument order. Five inequalities in P.M30612 and P.M19065 hold
+without the source’s number field instance. The checker applies them
+with that hypothesis back in scope to match the original types.
+These modules supply inputs and reductions. The
+[public theorem](EffectiveSubspace/Reduction.lean#L121) still assumes
+the core implication from the auxiliary and power-series estimates.
+The [minor ideal branch](EffectiveSubspace/EliminationWittLift.lean#L1805)
+also takes a general elimination theorem as input. Neither conditional
+assembly counts as a complete source module here.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M03347 | [`unit_sum_overhead`](EffectiveSubspace/SubspaceSeparation.lean#L1082) — The unit-sum forms have only zero and one as entries. Adjoining one forces their local maxima to one, so the list height vanishes. |
+| P.M08104 | [`unit_sum_tail_height`](EffectiveSubspace/SubspaceSeparation.lean#L784) — No vanishing subsum ensures a nonzero tail. Bound the missing coordinate by the tail at each place, using a maximum at finite places. |
+| P.M09344 | [`auxUnitPower_le_auxTotalShiftBound`](EffectiveSubspace/SubspaceWittSetup.lean#L286) — The auxiliary parameters include the stage exponents and prime cutoff. The unit power fits the shift allowance as soon as the dimension is positive. |
+| P.M10590 | [`truncated_proximity_nonneg`](EffectiveSubspace/SubspaceSeparation.lean#L1036) — The finite-place dot product estimate makes the truncated logarithmic sum nonnegative. Its first helper reuses the finite norm lemma with the dimension argument moved. |
+| P.M17137 | [`MultiUnitElimVar`](EffectiveSubspace/SubspaceWittSetup.lean#L33) — The disjoint summands distinguish coordinates, denominator variables, coprimality witnesses and eight auxiliary slots for the multi-unit equations. |
+| P.M17711 | [`partition_series_bound`](EffectiveSubspace/SeriesBounds.lean#L72) — Factor the series into geometric sums and compare its value at positive c to the value at one, with factor exp(2c/θ) divided by c to the power m+1. The tuple sum uses the natural-number specialization of the shared lemma. |
+| P.M19065 | [`sum_posLog_det_inv_le`](EffectiveSubspace/SubspaceFiltrationCore.lean#L578) — The product formula exchanges positive and negative logarithmic contributions. The determinant estimate then controls exceptional places. |
+| P.M21713 | [`placeRescalingSpec`](EffectiveSubspace/SpineA.lean#L143) — Keep the weights when their maximum is at most r². Otherwise divide by the quotient of that maximum by r. The proof bounds each new weight and the loss in their sum. |
+| P.M23324 | [`witt_power_truncation_spec`](EffectiveSubspace/Reduction.lean#L51) — At length m+1 the difference from the Teichmüller lift has vanishing (m+1)st power. The binomial sum therefore stops at m for exponents at least m. |
+| P.M24328 | [`unit_sum_reduction`](EffectiveSubspace/SubspaceSeparation.lean#L528) — Deleting one unit-sum form at a time gives independent frames. Their dot products on the tail recover the coordinates needed for the reduction. |
+| P.M29253 | [`volumeFilteredExcessReduction`](EffectiveSubspace/SubspaceBranchA.lean#L134) — Expand the logarithm of the product of ideal norms, bound the finite-place excess, then feed the resulting inequality to the assumed volume bound. |
+| P.M30612 | [`overhead_nonneg_spec`](EffectiveSubspace/SubspaceFiltrationCore.lean#L751) — Adjoining a leading one controls each local norm from below. Finite multiplicative support justifies passing to the finite-place product. |
+| P.M39043 | [`unitFormElimEquations`](EffectiveSubspace/SubspaceWittSetup.lean#L121) — The single-unit equations distinguish the product of all forms from the product that omits the selected form. |
+| P.M41196 | [`subspaceLogDefect`](EffectiveSubspace/SubspaceFiltrationCore.lean#L44) — The defect sums weighted logarithmic ratios over infinite places and the chosen finite set, divided by the field degree. The archimedean overhead is shared with the basic definitions after reordering parameters. |
+| P.M41242 | [`galoisDiscrConst`](EffectiveSubspace/SpineB.lean#L367) — These are the numerical functions used in the later gap, perturbation and Galois bounds. The discriminant allowance uses both the field degree and its factorial. |
+| P.M42929 | [`PartitionSeriesBoundSpec`](EffectiveSubspace/Basic.lean#L402) — The two routes to the core inputs go from a partition sum through a counting margin to the auxiliary polynomial, and from Witt truncation to a power-series estimate. |
+| P.M43398 | [`general_position_proximity_of_subspace_log`](EffectiveSubspace/SubspaceSeparation.lean#L875) — Combine the assumed logarithmic bound, proximity reduction and side conditions. The resulting parameter must cover both the subspace threshold and the reduction cost. |
+| P.M45749 | [`ElimVar`](EffectiveSubspace/Basic.lean#L206) — The variable and equation indices are separate finite sums. Their injections locate matrix coordinates, scales and witnesses inside the polynomial equations. |
+| P.M47247 | [`SubspaceBoundAt`](EffectiveSubspace/Basic.lean#L94) — The local norms and heights define the common inequality. Tracking the quantifier order separates an existential bound from an explicit function or a computable choice. |
+| P.M50334 | [`PlaceRescalingSpec`](EffectiveSubspace/SubspaceWittSetup.lean#L355) — Rescaling imposes a uniform cap on each exponent while allowing an explicit error in their total. The next specification aggregates these errors over places. |
+| P.M51821 | [`IntegralOrthogonalVectorBound`](EffectiveSubspace/Basic.lean#L171) — The integral form bound keeps a family of matrices. The single-matrix version fixes an embedding and uses its own overhead. |
+| P.M53338 | [`general_position_nonzero`](EffectiveSubspace/SubspaceSeparation.lean#L1095) — Swap a chosen row into an injective frame. Its linear independence rules out a zero row. |
+| P.M55144 | [`SubspaceCoreBound`](EffectiveSubspace/Basic.lean#L131) — The first bound is a power of two with an explicit dimension-dependent exponent. The second is 4ⁿ(n+1)². Both enter the decoupled specification. |
+| P.M56208 | [`unit_sum_height_of_unit_sum_log`](EffectiveSubspace/SubspaceSeparation.lean#L935) — Transfer the supplied logarithmic bound to a height estimate using the tail, reduction and overhead hypotheses. The parameter changes along the way. |
+| P.M56745 | [`counting_margin_of_partition_series`](EffectiveSubspace/SeriesBounds.lean#L458) — Weight degree classes by exponentials and estimate low and high tails separately. If the bad classes covered all tuples, the partition sum would be strictly smaller than itself. |
+| P.M64674 | [`general_position_proximity_reduction`](EffectiveSubspace/SubspaceSeparation.lean#L103) — Local frame selection and determinant estimates yield a reduction with overhead 2(n+1)! q^(n+2). |
+| P.M65151 | [`VolumeFilteredExcessReduction`](EffectiveSubspace/SubspaceWittSetup.lean#L428) — The volume-filtered and normalized excess bounds have distinct hypotheses. The reduction specifies the shift needed for an integral orthogonal vector. |
+| P.M76977 | [`witt_pseudo_inv_spec`](EffectiveSubspace/Basic.lean#L511) — A finite geometric sum leaves an error with its first n Witt coefficients zero. The product agrees with the nth power of the Teichmüller lift through index n−1. |
+| P.M78864 | [`FrameDerivativeSpec`](EffectiveSubspace/Basic.lean#L383) — The frame and monomial-shift derivative conditions track different exponents after substituting Witt polynomial families. |
+| P.M79881 | [`frameStageTargetWeight`](EffectiveSubspace/SubspaceWittSetup.lean#L205) — The frame construction fixes the Witt depth, degree allowances and exponent recursion before assigning a target weight to each stage. |
+| P.M82554 | [`volumeFilteredNormalizedReduction`](EffectiveSubspace/SubspaceBranchB.lean#L406) — A vanishing row evaluation gives a direct height estimate. The other cases update the place weights to use the assumed normalized bound. |
+| P.M84579 | [`local_proximity_sum_le_frame`](EffectiveSubspace/SubspaceFiltrationCore.lean#L297) — Sort the evaluations, extract distinct indices, and use the determinant and matrix-vector estimates to control the local sum by a frame. |
+| P.M86354 | [`WittPseudoInvSpec`](EffectiveSubspace/Basic.lean#L292) — The pseudo-inverse condition asks for agreement of coefficients below n. The same module also fixes the degree and weight costs of the minor ideal. |
+| P.M93886 | [`generalPositionParam`](EffectiveSubspace/SubspaceFiltrationCore.lean#L217) — Take the maximum of the bound at 2t+1 and the explicit overhead term 2(t+1)C(n,q)+1. |
+| P.M96122 | [`unitSumBoundParam`](EffectiveSubspace/SubspaceFiltrationCore.lean#L196) — The unit-sum transfer evaluates the supplied parameter at (t+1)(binom(n,2)+1) and adds 2n². |
+| P.M96138 | [`frameTransferConst_pow_le_exp`](EffectiveSubspace/SubspaceBranchB.lean#L241) — The product formula bounds local evaluations. Raising the resulting transfer constant to the field degree d costs at most exp(6d²N²(1+log H)) for N≥2, d≥1 and H≥1. |
+
 ## Reproduce the checks
 
 Use the pinned Lean toolchain and Mathlib dependency. With parts 10 and 11
@@ -211,6 +265,7 @@ in one directory, run
 python3 scripts/verification.py mordell-arithmetic ARCHIVE_DIR
 python3 scripts/verification.py weighted-count ARCHIVE_DIR
 python3 scripts/verification.py effective-roth ARCHIVE_DIR
+python3 scripts/verification.py effective-subspace ARCHIVE_DIR
 python3 scripts/verification.py abc-endpoints ARCHIVE_DIR
 python3 scripts/verification.py gaussian-height ARCHIVE_DIR
 python3 scripts/verification.py prime-selection ARCHIVE_DIR
