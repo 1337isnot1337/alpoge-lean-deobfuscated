@@ -292,6 +292,8 @@ run_cmd do
       ``Lifts.MetricCone.sum_weighted_dist_sq, ``Lifts.MetricCone.FlatCone.box_assoc,
       ``Lifts.HadamardSpace.dist_geodesic_le, ``Lifts.HadamardSpace.lipschitz_map_geodesic,
       ``Lifts.HadamardSpace.isometry_map_geodesic, ``Lifts.closedConvex_preimage_ball,
+      ``Lifts.sum_slotWeight,
+      ``Lifts.control_sum_defect,
       ``Membership.factors, ``Membership.first_stage, ``Membership.second_stage,
       ``Membership.radical_bound_from_certificate, ``abc_and_logGap_of_elimination_and_selection,
       ``abc_and_logGap_of_grids_and_rules,

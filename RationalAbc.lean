@@ -77,6 +77,7 @@ import RationalAbc.Lifts.ScaleParameters
 import RationalAbc.Lifts.EquivariantChoice
 import RationalAbc.Lifts.ConeAlgebra
 import RationalAbc.Lifts.ConvexBalls
+import RationalAbc.Lifts.SumDefect
 import RationalAbc.UniformTransfer.Assembly
 
 /-!
