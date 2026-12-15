@@ -4,12 +4,13 @@ How often can a polynomial take small values? Can it number all the points in a
 wedge consecutively? A single device, a polynomial section of the value map,
 helps answer both questions. Its role depends on which points belong to the domain.
 
-`Statements.PolynomialValues 47–54` groups three claims as `FewValues ∧ Sectors`,
+[`Statements.PolynomialValues 47–54`](../Edition/Statements/PolynomialValues.lean#L47-L54) groups three claims as `FewValues ∧ Sectors`,
 where the second component is itself a conjunction.
 The [first adapter](../EntryPoints/project-07/PolynomialValuesA.lean#L21-L28)
-follows `Statements.PolynomialValuesProvedA 10–17`. The
+follows [`Statements.PolynomialValuesProvedA 10–17`](../Edition/Statements/PolynomialValuesProvedA.lean#L15-L22). The
 [second adapter](../EntryPoints/project-07/PolynomialValuesB.lean#L19-L25)
-follows `Statements.PolynomialValuesProvedB 10–16`.
+follows [`Statements.PolynomialValuesProvedB 10–16`](../Edition/Statements/PolynomialValuesProvedB.lean#L14-L20).
+Module-qualified line numbers in prose (such as `P.M45988 58–87`) cite the original `project-07` archive; clickable `Edition/` links (and `[line …]` / `[lines …]` labels paired with an archive citation) point to the reading edition (see [Reading the source](#reading-the-source)).
 
 ## Counting distinct outputs on the whole lattice
 
@@ -22,40 +23,121 @@ $$
 $$
 
 `integerEvaluation` takes integer inputs and returns a rational number
-(`Statements.PolynomialValues 13–22`). There is no input box.
-For $f(x,y)=x^2/2$ the number of values in the window is
+([`Statements.PolynomialValues 13–22`](../Edition/Statements/PolynomialValues.lean#L13-L22)). There is no input box.
+For $f(x,y)=x^2/2$ (an illustration of the guide, not the source) the number of values in the window is
 $1+\lfloor\sqrt{2N}\rfloor$. Each of these values comes from infinitely many
 pairs. Dropping the lower bound would allow $f(x,y)=x$, which fills every
 integer in the window.
 
-`P.M03983 8` selects the second result of a larger argument
-(`P.M88718 400–421`). Its two inputs from `P.M05948 8–10` are a Jacobian
+[`P.M03983 8`](../Edition/P/Arithmetic/S/ShafarevichPairingConsequences.lean#L14) (`fewValuesProof`, `w627533`) selects the second result from the wrapper [`P.M00790 113–114`](../Edition/P/Arithmetic/S/ShafarevichPairingReduction.lean#L119-L120) (`binary_values_and_pairings_from_estimates`, `w067306`), which instantiates the conditional four-part theorem [`P.M88718 400–421`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L406-L427) with the proved bundle `packingReductions` (`w652370`, [`P.M00790 59–111`](../Edition/P/Arithmetic/S/ShafarevichPairingReduction.lean#L65-L117)).
+Its two remaining inputs, supplied as proved theorems by [`P.M05948 8`](../Edition/P/Arithmetic/S/ShafarevichInputSpecialization.lean#L14) (`v511422`) and [`10`](../Edition/P/Arithmetic/S/ShafarevichInputSpecialization.lean#L16) (`w305037`), are a Jacobian
 estimate outside a polynomial zero set and a bound for integral points on a curve
 that lie on no nonconstant polynomial parametrization of that curve
-(`P.M88718 32–37`). These are substantive imported estimates.
+([`P.M88718 32–37`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L38-L43)).
 
-The classification in `P.M88718 39–57` and `P.M88718 266–268` leads to the
-case split in `P.M45988 164–175`. Follow the sparse case first.
+The classification in [`P.M88718 39–57`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L45-L63) and [`P.M88718 266–268`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L272-L274) leads to the
+case split in [`P.M45988 164–175`](../Edition/P/Arithmetic/I/IntegralSectionsAndLowerBoundedValues.lean#L169-L180). Follow the sparse case first.
 
 1. Away from some curve $H=0$ with $H\ne0$ as a polynomial, the **number of
    pairs** with $|f|\le N$ is $O(N^{1-\delta})$ for some $\delta>0$.
-2. On the curve, `P.M88718 277–280` provides a finite list of sections
+2. On the curve, [`P.M88718 277–280`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L283-L286) provides a finite list of sections
    $(p,q)\in\mathbb Q[t]^2$ with $f(p(t),q(t))=t$. Only $O(\sqrt N)$
-   distinct values can have a witness on the curve missed by the entire list.
-3. A section taking an integral pair at one rational parameter $r$ would take
-   integral pairs along a progression of parameters tending to $-\infty$.
-   Clear denominators in $p(r+t)-p(r)$ and $q(r+t)-q(r)$ and take $t$
-   to be negative multiples of a common denominator. The section identity
-   would violate the lower bound. See `P.M45988 58–87`.
-4. The two power bounds fit inside the stated bound after changing the constant
-   (`P.M45988 89–159`).
+   distinct values can have an integral witness on the curve missed at that value by every pair in the list.
+3. A section taking an integral pair at one rational parameter $r=r_{\mathrm{num}}/r_{\mathrm{den}}$ still takes
+   integral pairs at $(r_{\mathrm{num}}-D_1D_2j)/r_{\mathrm{den}}$ for suitable positive integers $D_1,D_2$ and all $j\in\mathbb N$ ([`P.M45988 12–47`](../Edition/P/Arithmetic/I/IntegralSectionsAndLowerBoundedValues.lean#L17-L52)).
+   Choosing $j>(r-b)\,r_{\mathrm{den}}$ lets the section identity contradict any lower bound $b$ ([`P.M45988 58–87`](../Edition/P/Arithmetic/I/IntegralSectionsAndLowerBoundedValues.lean#L63-L92)).
+4. [`P.M45988 89–159`](../Edition/P/Arithmetic/I/IntegralSectionsAndLowerBoundedValues.lean#L94-L164) splits a finite value set $T$ according to whether each value has a witness off $H=0$, rules out all sections on $H=0$ via step 3, merges the two counts at $d=\min(\delta,1/2)$, and converts $N^{1-d}$ into $N/\sqrt{\log N}$.
 
-Other branches include a univariate composition of outer degree at least two
-and an affine transform of $u^2-\Delta v^2$ for nonsquare integral $\Delta$.
-For a nonzero integral norm $a^2-\Delta b^2$, a character singles out primes
-that must occur to even order. `P.M88718 293–309` connects the resulting
+Other branches include a univariate composition $P(Q)$ with $\deg P\ge2$
+and a polynomial $c(u^2-\Delta v^2)+e$ with $u,v\in\mathbb Q[x,y]$, $c,e\in\mathbb Q$ and nonsquare $\Delta\in\mathbb Z$.
+For a nonzero integral norm $a^2-\Delta b^2$, a quadratic Dirichlet character singles out primes
+that must occur to even order. [`P.M88718 293–309`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L299-L315) states the path connecting the resulting
 count to the square-root logarithm. The [Fueter–Pólya guide](FueterPolyaConjecture.md#the-counting-argument-behind-the-integer-results)
 tracks the consequence for surjectivity onto the natural numbers.
+
+### Tracing the bounded-below proof in `P.M45988`
+
+In the proof library `BinaryPolynomial2` is `MvPolynomial (Fin 2) ℚ` (`w260135`, [`P.M88718 11`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L17)), `ev f z` evaluates `f` at $z\in\mathbb Q^2$ ([`P.M88718 13`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L19)), and `val f z` evaluates `f` at the cast of $z\in\mathbb Z^2$ ([`P.M88718 15`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L21)).
+The module `P.M45988` contains five theorems (the first four inside `IntegralSectionObstruction`).
+
+1. **Integrality period ([lines 17–52](../Edition/P/Arithmetic/I/IntegralSectionsAndLowerBoundedValues.lean#L17-L52), `P.M45988 12–47`).**
+   [`exists_period_mod_integers`](../Edition/P/Arithmetic/I/IntegralSectionsAndLowerBoundedValues.lean#L17-L52) (`w412611`, `P.M45988 12–47`) takes $p\in\mathbb Q[t]$ and $e\in\mathbb N$ with $0<e$, and produces $D\in\mathbb N$ with $0<D$ such that for all $s,j\in\mathbb Z$, $p((s+Dj)/e)-p(s/e)\in\mathbb Z$.
+   It inducts on $p$ via `Polynomial.induction_on'` (which splits into `add` and `monomial`, with $0$ covered as `monomial 0 0`).
+   For `monomial n c` ([lines 36–52](../Edition/P/Arithmetic/I/IntegralSectionsAndLowerBoundedValues.lean#L36-L52), `P.M45988 31–47`), set $D=c_{\mathrm{den}}\cdot e^n>0$.
+   By `sub_dvd_pow_sub_pow`, $(s+Dj)^n-s^n=Djw$ for some $w\in\mathbb Z$; since $(e:\mathbb Q)^n\ne0$ and $c\cdot c_{\mathrm{den}}=c_{\mathrm{num}}$ (`Rat.mul_den_eq_num`), dividing by $e^n$ yields the integer $c_{\mathrm{num}}\,j\,w$ (including $n=0$, where the difference is $0$, and negative $c$).
+   For `add p q` ([lines 21–35](../Edition/P/Arithmetic/I/IntegralSectionsAndLowerBoundedValues.lean#L21-L35), `P.M45988 16–30`), given $D_1,D_2>0$, take $D=D_1D_2>0$, invoke the two hypotheses at multipliers $D_2j$ and $D_1j$, and add the resulting integers $n_1+n_2$.
+2. **Composition compatibility ([lines 54–61](../Edition/P/Arithmetic/I/IntegralSectionsAndLowerBoundedValues.lean#L54-L61), `P.M45988 49–56`).**
+   [`eval_poly_pair_eq_comp_eval`](../Edition/P/Arithmetic/I/IntegralSectionsAndLowerBoundedValues.lean#L54-L61) (`w567697`, `P.M45988 49–56`) proves `eval ![p.eval x, q.eval x] f = (aeval ![p, q] f).eval x` for $f\in\mathbb Q[x,y]$, $p,q\in\mathbb Q[t]$ and $x\in\mathbb Q$ via `MvPolynomial.comp_aeval_apply` and `fin_cases` on `Fin 2`.
+3. **Unboundedness from one integral section point ([lines 63–92](../Edition/P/Arithmetic/I/IntegralSectionsAndLowerBoundedValues.lean#L63-L92), `P.M45988 58–87`).**
+   [`not_bdd_below_of_integral_section`](../Edition/P/Arithmetic/I/IntegralSectionsAndLowerBoundedValues.lean#L63-L92) (`w125897`, `P.M45988 58–87`) assumes a pair $l=(p,q)\in\mathbb Q[t]^2$ with the $\mathbb Q$-algebra homomorphism evaluation `aeval ![p, q] f = Polynomial.X`, a rational $r$, and $z=(z_1,z_2)\in\mathbb Z^2$ with $(p(r),q(r))=(z_1,z_2)$.
+   Suppose $b\in\mathbb Q$ bounds `Set.range (val f)` below.
+   Apply `exists_period_mod_integers` to $p$ and $q$ at $e=r_{\mathrm{den}}>0$ to get $D_1,D_2>0$, and pick $j\in\mathbb N$ with $(r-b)\,r_{\mathrm{den}}<j$ via `exists_nat_gt` ([line 69](../Edition/P/Arithmetic/I/IntegralSectionsAndLowerBoundedValues.lean#L69), `P.M45988 64`; $j=0$ is allowed when $r<b$).
+   Evaluating the two period hypotheses at $(r_{\mathrm{num}},-D_2j)$ and $(r_{\mathrm{num}},-D_1j)$ yields $n_1,n_2\in\mathbb Z$ at the common shifted rational
+   $$
+   x=\frac{r_{\mathrm{num}}-D_1D_2j}{r_{\mathrm{den}}}\in\mathbb Q,
+   $$
+   which shifts $r$ by $-D_1D_2j/r_{\mathrm{den}}$ (not necessarily an integer).
+   Using `Rat.num_div_den` ($r_{\mathrm{num}}/r_{\mathrm{den}}=r$), one gets $p(x)=n_1+z_1$ and $q(x)=n_2+z_2$, so `eval_poly_pair_eq_comp_eval` and `aeval ![p, q] f = Polynomial.X` give `val f (n₁ + z₁, n₂ + z₂) = x` ([lines 79–83](../Edition/P/Arithmetic/I/IntegralSectionsAndLowerBoundedValues.lean#L79-L83), `P.M45988 74–78`), whence $b\le x$.
+   Since $1\le D_1D_2$ and $0\le j$, one has $j\le D_1D_2j$, while $x\,r_{\mathrm{den}}=r\,r_{\mathrm{den}}-D_1D_2j$ and $(r-b)\,r_{\mathrm{den}}<j$ force $x\,r_{\mathrm{den}}<b\,r_{\mathrm{den}}$, contradicting $b\le x$ because $0<r_{\mathrm{den}}$ ([lines 85–92](../Edition/P/Arithmetic/I/IntegralSectionsAndLowerBoundedValues.lean#L85-L92), `P.M45988 80–87`).
+4. **The sparse case ([lines 94–164](../Edition/P/Arithmetic/I/IntegralSectionsAndLowerBoundedValues.lean#L94-L164), `P.M45988 89–159`).**
+   [`few_values_of_bdd_below_and_sparse`](../Edition/P/Arithmetic/I/IntegralSectionsAndLowerBoundedValues.lean#L94-L164) (`w955257`, `P.M45988 89–159`) takes a parameter `hCountBound15 : CurveValueSqrtCount`, $f$, `hf : BddBelow (Set.range (val f))`, and `hS : HasPowerSavingCount f Set.univ`, and proves `sourceLandauFew f` ([`P.M88718 19–20`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L25-L26)).
+   Unpack $H\ne0$, $\delta>0$, $C_1$ from `hS`, and $L\subseteq\mathbb Q[t]^2$ (finite, with `aeval ![l.1, l.2] f = Polynomial.X` for every $l\in L$), $C_2$ from `hCountBound15 f H hH`.
+   Set ([lines 99–105](../Edition/P/Arithmetic/I/IntegralSectionsAndLowerBoundedValues.lean#L99-L105), `P.M45988 94–100`)
+   $$
+   d=\min\!\left(\delta,\frac12\right)>0,\qquad K=1+\frac1{2d},\qquad A=\max(C_1,0)+\max(C_2,0)\ge0,
+   $$
+   clamping $C_1,C_2$ below at $0$ since neither hypothesis records nonnegativity explicitly, and return the constant $AK$.
+   Given $N\ge2$ (so $1\le N$ and $0<N$, satisfying the $1\le N$ preconditions of both counts) and a finite $T\subseteq\operatorname{range}(\mathrm{val}\,f)$ with $|r|\le N$, put $P(r)\iff\exists z\in\mathbb Z^2,\ \mathrm{val}\,f\,z=r\wedge\mathrm{val}\,H\,z\ne0$ and split $|T|=|T_P|+|T_{\neg P}|$ ([lines 109–116](../Edition/P/Arithmetic/I/IntegralSectionsAndLowerBoundedValues.lean#L109-L116), `P.M45988 104–111`).
+   For $r\in T_P$, choose a witness $g(r)\in\mathbb Z^2$ with $\mathrm{val}\,f(g(r))=r$ and $\mathrm{val}\,H(g(r))\ne0$ (`Classical.choose`, returning $0$ off $P$); $g$ is injective on $T_P$ because $\mathrm{val}\,f$ recovers $r$, so the power-saving count gives $|T_P|\le C_1N^{1-\delta}\le\max(C_1,0)N^{1-d}$ ([lines 117–130](../Edition/P/Arithmetic/I/IntegralSectionsAndLowerBoundedValues.lean#L117-L130), `P.M45988 112–125`).
+   For $r\in T_{\neg P}$, any $z\in\mathbb Z^2$ with $\mathrm{val}\,f\,z=r$ must satisfy $\mathrm{val}\,H\,z=0$ (by $\neg P(r)$), and `not_bdd_below_of_integral_section` rules out $(l_1(r),l_2(r))=z$ for every $l\in L$; thus `hCountBound15` gives $|T_{\neg P}|\le C_2N^{1/2}\le\max(C_2,0)N^{1-d}$ ([lines 131–141](../Edition/P/Arithmetic/I/IntegralSectionsAndLowerBoundedValues.lean#L131-L141), `P.M45988 126–136`).
+   Summing gives $|T|\le AN^{1-d}$ (also valid for $T=\emptyset$).
+   Because $N\ge2$ implies $\log N>0$, and $1/(2d)\le K^2$, applying `Real.log_le_rpow_div` at exponent $2d>0$ yields
+   $$
+   \log N\le\frac{N^{2d}}{2d}=(N^d)^2\cdot\frac1{2d}\le(KN^d)^2,\qquad \sqrt{\log N}\le KN^d,
+   $$
+   so $|T|\sqrt{\log N}\le AN^{1-d}\cdot KN^d=AKN$ and hence $|T|\le AKN/\sqrt{\log N}$ ([lines 142–164](../Edition/P/Arithmetic/I/IntegralSectionsAndLowerBoundedValues.lean#L142-L164), `P.M45988 137–159`).
+5. **Four-branch assembly ([lines 169–180](../Edition/P/Arithmetic/I/IntegralSectionsAndLowerBoundedValues.lean#L169-L180), `P.M45988 164–175`).**
+   [`assemble_bounded_below_value_cases`](../Edition/P/Arithmetic/I/IntegralSectionsAndLowerBoundedValues.lean#L169-L180) (`w041310`, `P.M45988 164–175`) proves `BoundedBelowAssembly` (`w204843`, [`P.M88718 313`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L319)), taking four parameters `hInit : LineFamilyBoundedBelow`, `hW : WholePlaneDichotomy`, `hCountBound15 : CurveValueSqrtCount`, and `hDegBound : DegenerateFormsSparse`—constructed at [`P.M88718 413–416`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L419-L422) (with `w` using $J$ and `v` using $K$) and passed at [`P.M88718 417`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L423), then instantiated as proved terms from `packingReductions` ([`P.M00790 59–111`](../Edition/P/Arithmetic/S/ShafarevichPairingReduction.lean#L65-L117)) together with the two proved inputs from [`P.M05948 8`](../Edition/P/Arithmetic/S/ShafarevichInputSpecialization.lean#L14) and [`10`](../Edition/P/Arithmetic/S/ShafarevichInputSpecialization.lean#L16) via `P.M00790 113–114` and `P.M03983 8`.
+   For bounded-below $f$, `hW f` yields either `HasPowerSavingCount f Set.univ`—closed by `few_values_of_bdd_below_and_sparse`—or one of the three disjuncts of `SectorExceptionalCase f Set.univ` ([`P.M88718 57`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L63)):
+   * `HasLinearRayFamily f Set.univ`: `hInit f Set.univ hL hf` produces `IsCompositeOrQuadraticNorm f`, which `hDegBound` closes.
+   * `IsCompositeOrQuadraticNorm f`: `hDegBound` closes it directly.
+   * `HasQuadraticNormalForm f ∧ ¬ BoundedBelowOnSublattice f Set.univ`: discards `HasQuadraticNormalForm f` and contradicts the second conjunct using the lower bound $b$ from `hf` and sublattice step $M=1>0$ in `BoundedBelowOnSublattice` ([`P.M88718 43–44`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L49-L50)).
+
+### How the classification and inert-prime statements fit together
+
+The declarations in [`P.M88718 266–309`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L272-L315) are specification `Prop` definitions, not proofs.
+Each implication is stated as a field of `PackingReductionLemmas` (`w836271`, [`P.M88718 346–398`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L352-L404)), combined inside [`P.M88718 413–417`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L419-L423), and discharged by a proved theorem in `packingReductions` ([`P.M00790 59–111`](../Edition/P/Arithmetic/S/ShafarevichPairingReduction.lean#L65-L117)):
+
+* **Whole-plane dichotomy ([`P.M88718 266–268`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L272-L274)).**
+  `WholePlaneDichotomy` (`w112121`, archive line 266) asserts `HasPowerSavingCount f Set.univ ∨ SectorExceptionalCase f Set.univ` for **every** $f\in\mathbb Q[x,y]$ (unlike `Quantitative2`, `v690086`, [`P.M88718 262`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L268), which requires `3 ≤ f.totalDegree` on `firstQuadrant`).
+  Here `SectorExceptionalCase f S` (`w733592`, [`P.M88718 57`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L63)) is the disjunction of three predicates:
+  * `HasLinearRayFamily f S` (`w850933`, [`P.M88718 48–49`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L54-L55)): a $\mathbb Q$-algebra automorphism $\sigma$ fixing $0$ (under `automorphismPointMap`) and $c_0\in\mathbb Q$ such that $(\sigma f).\mathrm{degreeOf}\,0\le1$ and, for every $c>c_0$, there exists $t_0\in\mathbb Q$ with `automorphismPointMap σ (t, c) ∈ S` for all $t>t_0$.
+  * `IsCompositeOrQuadraticNorm f` (`v820467`, [`P.M88718 51–52`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L57-L58)): either $f=P(Q)$ with $P\in\mathbb Q[t]$, $\deg P\ge2$ and $Q\in\mathbb Q[x,y]$, or $f=c(u^2-\Delta v^2)+e$ with $u,v\in\mathbb Q[x,y]$, nonsquare $\Delta\in\mathbb Z$ and $c,e\in\mathbb Q$ (allowing $c=0$).
+  * `HasQuadraticNormalForm f ∧ ¬ BoundedBelowOnSublattice f S` (`w089941`, [`P.M88718 54–55`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L60-L61)): $\sigma f=cX_1^2+bX_1+g(X_0)$ with $c,b\in\mathbb Q$ (allowing $c=0$), $g\in\mathbb Q[t]$, and a $\mathbb Q$-algebra automorphism $\sigma$ fixing $0$.
+
+  `WholePlaneAssembly` (`w835462`, archive line 268) is proved by [`assemble_four_quadrants`](../Edition/P/Arithmetic/S/SignedQuadrantReduction.lean#L88-L104) (`w350380`, `P.M22140 83–99`).
+  It applies the four sign-flip $\mathbb Q$-algebra automorphisms `signAutomorphism` sending $X_0\mapsto aX_0$ and $X_1\mapsto bX_1$ (induced point map $(x,y)\mapsto(ax,by)$, $a,b\in\{1,-1\}$; [`P.M22140 29–31`](../Edition/P/Arithmetic/S/SignedQuadrantReduction.lean#L34-L36), `w587023`).
+  Using `CoordinateChangeTransport` ([`P.M88718 215–221`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L221-L227), `v652689`), it splits on $(\sigma f).\mathrm{totalDegree}\le2$ versus $\ge3$ ([line 68](../Edition/P/Arithmetic/S/SignedQuadrantReduction.lean#L68), `P.M22140 63`), sending the former through `QuadraticCaseTrichotomy` ([`P.M88718 133–134`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L139-L140), `v394406`, routing its third disjunct $(\sigma f).\mathrm{degreeOf}\,0\le1$ into `HasLinearRayFamily` on `Set.univ` before pulling back) and the latter through `Quantitative2`, then merges the four quadrants with `PowerSavingClosure` ([`P.M88718 91–93`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L97-L99), `w415724`) when none is exceptional.
+
+* **Curve-value square-root bound ([`P.M88718 270–282`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L276-L288)).**
+  * `RationalCurveParam` (`v384566`, archive lines 270–272; proved by [`integral_parametrization_cofinite`](../Edition/P/Arithmetic/I/IntegralParametrizationOutsideFiniteSet.lean#L23-L83), `v500581`, `P.M18849 17–77`): if irreducible $G$ vanishes on a nonconstant pair $(p,q)\in\mathbb Q[t]^2$, then all but finitely many integral zeros of $G$ equal $(p_0(t),q_0(t))$ for some $t\in\mathbb Z$ and fixed $p_0,q_0\in\mathbb Q[t]$.
+  * `CurveHeightBound` (`w040161`, archive lines 274–275; proved by [`curve_height_bound`](../Edition/P/Arithmetic/C/CurveCoordinateHeightBounds.lean#L304-L322), `w836093`, `P.M98326 299–317`): $\mathrm{budget}(z)=1+|z_1|+|z_2|$ (`v115716`, [`P.M88718 30`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L36)) is at most $C(1+|\mathrm{val}\,f\,z|)^A$ ($A\in\mathbb N$) on integral zeros of irreducible $G$ once $\mathrm{val}\,f\,z$ avoids a finite set $E\subseteq\mathbb Q$.
+  * `CurveCountAssembly` (`w050875`, archive line 282; proved by [`curve_value_sqrt_count`](../Edition/P/Arithmetic/C/CurveValueSqrtCounting.lean#L297-L332), `w377090`, `P.M20918 291–326`): combines both with `IntegralPointBoundOffPolynomialCurves` ([`P.M88718 35–37`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L41-L43)) and `PolyDerivLowerCount` ([`P.M88718 100–102`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L106-L108), `w355330`) to prove `CurveValueSqrtCount` (`w048710`, archive lines 277–280), factoring $H\ne0$ into irreducibles, taking the union of their section lists $L$ and summing their constants $C$ (if $H$ is a nonzero constant unit, the factor set and $L$ are empty and $C=0$).
+
+* **Exceptional-form consequences ([`P.M88718 284–291`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L290-L297)).**
+  `ExceptionalFormConsequences` (`w517788`, archive line 291; proved by [`assemble_lattice_obstructions`](../Edition/P/Arithmetic/L/LatticeCollisionsForLinearSlices.lean#L309-L310), `w919885`, `P.M98101 303–304`) derives three facts from `CoordinateChangeTransport`: `LineFamilyNotInjective` (`w869498`, archive lines 284–285), `LineFamilyBoundedBelow` (`w448136`, archive line 287: `HasLinearRayFamily f S` plus `BddBelow (Set.range (val f))` on all of $\mathbb Z^2$ implies `IsCompositeOrQuadraticNorm f`), and `QuadraticFormNotInjective` (`w896656`, archive line 289).
+  Only the middle conjunct `o₂ : LineFamilyBoundedBelow` enters `assemble_bounded_below_value_cases` ([`P.M88718 415–417`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L421-L423)); the other two serve the pairing theorems.
+
+* **Inert-prime character, harmonic sum and degenerate forms ([`P.M88718 293–309`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L299-L315)).**
+  * `IsInertEvenValuation χ m` (`w566262`, archive lines 293–294): for a $\mathbb Z$-valued (hence trivial or quadratic, taking values in $\{-1,0,1\}$) `χ : DirichletCharacter ℤ q`, requires $0<m$ and even `m.factorization l` at every prime $l$ with $\chi(l)=-1$.
+  * `QuadraticNormCharacterExists` (`w827422`, archive lines 296–297; proved by [`quadratic_norm_character_exists`](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L204-L227), `w967193`, `P.M29873 198–221`): supplies $q>0$ and $\chi\ne1$ for any nonsquare $\Delta\in\mathbb Z$ such that $|x^2-\Delta y^2|$ is admissible whenever $x^2-\Delta y^2\ne0$.
+  * `InertEvenHarmonicSum` (`w882342`, archive lines 299–300; proved by [`admissible_reciprocal_sum_bound`](../Edition/P/Arithmetic/D/DirichletCharacterReciprocalSumBound.lean#L337-L414), `w239582`, `P.M08879 332–409`): for any $q>0$, $\chi\ne1$, yields $C_1$ such that $\sum_{m\in T}1/m\le C_1\sqrt{\log Y}$ for every $Y\ge2$ and finite $T\subseteq\mathbb N$ of admissible $m\le Y$.
+  * `HarmonicImpliesCount` (`w191495`, archive line 305; proved by [`count_bound_from_prime_power_sieve`](../Edition/P/Arithmetic/P/PrimePowerLogarithmSieveBound.lean#L199-L247), `w007950`, `P.M01170 194–242`): deduces `InertEvenCount` (`w324770`, archive lines 302–303: $|T|\le CY/\sqrt{\log Y}$) with $C=1+2C_1C_2$, where $C_2\ge0$ satisfies `primePowerLogSum x ≤ C₂ x` for all $x\ge0$ ([lines 203–205](../Edition/P/Arithmetic/P/PrimePowerLogarithmSieveBound.lean#L203-L205), `P.M01170 198–200`).
+    Dividing out the full prime-power part $p^{v_p(m)}$ (`p ^ m.factorization p`) for a prime $p$ preserves `IsInertEvenValuation χ` (`even_exponent_cond_div_prime_part`, starting at [line 84](../Edition/P/Arithmetic/P/PrimePowerLogarithmSieveBound.lean#L84), `P.M01170 79`, called at [line 218](../Edition/P/Arithmetic/P/PrimePowerLogarithmSieveBound.lean#L218), `P.M01170 213`), giving $\sum_{m\in T}\log m\le C_1C_2Y\sqrt{\log Y}$ ([lines 213–231](../Edition/P/Arithmetic/P/PrimePowerLogarithmSieveBound.lean#L213-L231), `P.M01170 208–226`); splitting $T$ at $\sqrt Y$ via `card_le_sqrt_add_of_sum_log_le` and using $\sqrt Y\le Y/\sqrt{\log Y}$ yields
+    $$
+    |T|\le\sqrt Y+\frac{2\,C_1C_2Y\sqrt{\log Y}}{\log Y}\le(1+2C_1C_2)\,\frac{Y}{\sqrt{\log Y}}.
+    $$
+  * `DegenerateSparseAssembly` (`w458703`, archive line 309; proved by [`few_values_of_special_form`](../Edition/P/Arithmetic/S/SparseValuesOfSpecialForms.lean#L285-L289), `w848976`, `P.M56095 280–284`): yields `DegenerateFormsSparse` (`w665932`, archive line 307: `IsCompositeOrQuadraticNorm f → sourceLandauFew f`) from `PolyDerivLowerCount`, `QuadraticNormCharacterExists` and `InertEvenCount`, dispatching $P(Q)$ and $c(u^2-\Delta v^2)+e$ to `few_values_of_nonlinear_composition` and `few_values_of_quadratic_norm`.
 
 ## Two different sector statements
 
@@ -65,10 +147,10 @@ points onto the natural numbers, including zero, embedded in $\mathbb R$.
 * **Any angular sector.** For any real $s<t$, take every integer pair
   $(r\cos\theta,r\sin\theta)$ with $r\ge0$ and $s\le\theta\le t$.
   The conclusion is total degree two. There is no upper bound on $t-s$
-  (`Statements.PolynomialValues 38–43`).
+  ([`Statements.PolynomialValues 38–43`](../Edition/Statements/PolynomialValues.lean#L38-L43)).
 * **A wedge with horizontal lower edge.** For any real $\alpha>0$ take
   $(x,y)\in\mathbb N^2$ with $y\le\alpha x$. The conclusion is total degree
-  two **and** $\neg\mathrm{Irrational}(\alpha)$ (`Statements.PolynomialValues 29–31`).
+  two **and** $\neg\mathrm{Irrational}(\alpha)$ ([`Statements.PolynomialValues 29–31`](../Edition/Statements/PolynomialValues.lean#L29-L31)).
 
 For $\alpha=1$ the wedge is the angular sector $[0,\pi/4]$.
 Write $T_x=x(x+1)/2$. Then $T_x+y$ takes the consecutive values
@@ -77,16 +159,16 @@ The theorem gives necessary conditions and makes no existence claim for other sl
 
 ## Why a packing cannot have degree three or higher
 
-`P.M06320 9–28` assembles the angular result. The rational points of a sector
+[`P.M06320 9–28`](../Edition/P/Arithmetic/S/SectorDegreeTwoAssembly.lean#L14-L33) assembles the angular result. The rational points of a sector
 form a finite nonempty union of wedges in integer coordinates changed by
-matrices of determinant $\pm1$ (`P.M60960 15–28` and `P.M54497 216–219`).
+matrices of determinant $\pm1$ ([`P.M60960 15–28`](../Edition/P/Arithmetic/A/AngularSectorPackingFramework.lean#L20-L34) and [`P.M54497 216–219`](../Edition/P/Arithmetic/R/RationalSectorDecomposition.lean#L221-L224)).
 There is a rational polynomial agreeing with the real one. Apply a
 $\mathbb Q$-linear functional $\mathbb R\to\mathbb Q$ fixing $1$ to its
 coefficients. This preserves its natural outputs on the domain. A grid in one
 wedge forces polynomial equality after extension of scalars
-(`P.M01165 87–134`, compare `P.M20608 58–78`).
+([`P.M01165 87–134`](../Edition/P/Arithmetic/S/SectorPolynomialDescent.lean#L92-L139), compare [`P.M20608 58–143`](../Edition/P/Arithmetic/R/RealSectorPackingByRationalProjection.lean#L63-L148)).
 
-For degree at least three, `P.M76082 230–253` uses the packing hypotheses to
+For degree at least three, [`P.M76082 230–253`](../Edition/P/Arithmetic/U/UnimodularSectorSparsityTransfer.lean#L235-L258) uses the packing hypotheses to
 obtain the sparse estimate off a curve on the union. The special forms with
 few values cannot cover the naturals. A section can now take integral pairs,
 because negative parameters may fall outside the sector. Instead, the proof
@@ -94,24 +176,24 @@ forces the finite list of sections to supply **every sufficiently large output**
 
 The key is eventual periodicity. A late missed value $m$ would force misses at
 $m+jD$ for every natural $j$ and some positive $D$. This produces linearly many
-misses, contradicting the two sublinear bounds (`P.M25217 257–303`).
+misses, contradicting the two sublinear bounds ([`P.M25217 257–303`](../Edition/P/Arithmetic/P/PolynomialSectionPeriodicity.lean#L262-L308)).
 
 ### Where the period and the contradiction come from
 
 Call $n$ covered when some section in the finite list gives an integral
 point of the domain at which $f$ takes the value $n$
-(`P.M25217 143–145`). The period is built from the denominators of the
+([`P.M25217 143–145`](../Edition/P/Arithmetic/P/PolynomialSectionPeriodicity.lean#L148-L150)). The period is built from the denominators of the
 sections. Take $D$ to be the product, over all sections in the list, of
 the denominators of all coefficients of both component polynomials. Then
-$D>0$ and every coefficient denominator divides $D$ (`P.M25217 166–171`).
+$D>0$ and every coefficient denominator divides $D$ ([`P.M25217 166–171`](../Edition/P/Arithmetic/P/PolynomialSectionPeriodicity.lean#L171-L176)).
 Shifting the parameter by $D$ does not change integrality of a section
 value: in $p(n+D)-p(n)$ the factor $(n+D)^i-n^i$ is divisible by $D$,
-which cancels each denominator (`P.M25217 35–53`). Membership of a
+which cancels each denominator ([`P.M25217 35–53`](../Edition/P/Arithmetic/P/PolynomialSectionPeriodicity.lean#L40-L58)). Membership of a
 section value in the domain is eventually constant along the parameter,
 because it is governed by finitely many polynomial sign conditions, so
 after some threshold $n_1$ membership at $n$ and at $n+D$ agree for every
 section at once. Induction on $k$ then gives the stated equivalence of
-coverage at $n$ and at $n+kD$ for all $n\ge n_1$ (`P.M25217 172–189`).
+coverage at $n$ and at $n+kD$ for all $n\ge n_1$ ([`P.M25217 172–189`](../Edition/P/Arithmetic/P/PolynomialSectionPeriodicity.lean#L177-L194)).
 
 The sublinear count of misses is also explicit. Choose, for each $n$, a
 domain point with $f$-value $n$, using surjectivity onto the naturals.
@@ -122,11 +204,11 @@ For each remaining missed value $n$, the chosen point $z(n)$ lies on
 $H=0$ and no section gives that point at $n$. This one witness per
 value suffices for the curve bound, which counts distinct values and gives
 $C'N^{1/2}$. Adding the two parts bounds all misses by
-$CN^{1-\delta}+C'N^{1/2}$ (`P.M25217 191–231`).
+$CN^{1-\delta}+C'N^{1/2}$ ([`P.M25217 191–231`](../Edition/P/Arithmetic/P/PolynomialSectionPeriodicity.lean#L196-L236)).
 
 For every $P>0$ there is then a threshold $x_0$ beyond which this bound is
 $<N/P$: dividing by $N$ leaves $|C|N^{-\delta}+|C'|N^{-1/2}\to0$
-(`P.M25217 233–252`). Now suppose some $m\ge n_1+1$ were missed. Apply
+([`P.M25217 233–252`](../Edition/P/Arithmetic/P/PolynomialSectionPeriodicity.lean#L238-L257)). Now suppose some $m\ge n_1+1$ were missed. Apply
 the threshold with $P=m+D$. Set $k=\lceil x_0\rceil_+$, the least
 nonnegative integer at least $x_0$, and $N=m+kD$. Since $D\ge1$,
 we have $x_0\le k\le N$. The
@@ -134,26 +216,26 @@ periodicity gives $k+1$ distinct misses $m+jD\le N$ for $j=0,\ldots,k$,
 while the count and the threshold give
 $k+1\le CN^{1-\delta}+C'N^{1/2}<N/(m+D)\le k+1$, since
 $N=m+kD\le(k+1)(m+D)$. This contradiction proves the claim at large
-outputs (`P.M25217 257–303`).
+outputs ([`P.M25217 257–303`](../Edition/P/Arithmetic/P/PolynomialSectionPeriodicity.lean#L262-L308)).
 
 Adjoin constant parametrizations for the finitely many small outputs. By
 injectivity the resulting list would cover every point of the domain. A
 two-dimensional grid has a point outside any such list
-(`P.M83910 10–17` and `P.M83910 125–149`). The same proof uses a lower
+([`P.M83910 10–17`](../Edition/P/Arithmetic/P/PackingDegreeOnUnimodularSectorUnions.lean#L15-L22) and [`P.M83910 125–149`](../Edition/P/Arithmetic/P/PackingDegreeOnUnimodularSectorUnions.lean#L130-L154)). The same proof uses a lower
 degree bound from injectivity to conclude degree exactly two.
 
 ## Where rationality of the slope enters
 
-The wedge result follows a separate route (`P.M10756 16–29`,
-`P.M50596 73–91`). After obtaining degree at most two, it uses the form
+The wedge result follows a separate route ([`P.M10756 16–29`](../Edition/P/Arithmetic/P/PackingDeductionAssembly.lean#L21-L34),
+[`P.M50596 73–91`](../Edition/P/Arithmetic/S/SectorPackingReductionFramework.lean#L78-L96)). After obtaining degree at most two, it uses the form
 
 $$
 f=c(px+qy)^2+dx+ey+g
 $$
 
-with rational coefficients (`P.M50596 43–57`). Injectivity forces degree
+with rational coefficients ([`P.M50596 43–57`](../Edition/P/Arithmetic/S/SectorPackingReductionFramework.lean#L48-L62)). Injectivity forces degree
 two and $cp\ne0$. Choose signs so $p>0$. If $p+q\alpha<0$ one gets a
-collision, and if it vanishes then $\alpha=-p/q$ (`P.M60291 216–247`).
+collision, and if it vanishes then $\alpha=-p/q$ ([`P.M60291 216–247`](../Edition/P/Arithmetic/Q/QuadraticSectorPackingClassification.lean#L221-L252)).
 
 When $p+q\alpha>0$, the number of points with $px+qy\le R$ is
 $\alpha R^2/(2p(p+q\alpha))+O(R)$. The number with $f\le n$ is exactly
@@ -165,54 +247,59 @@ c=\frac{\alpha}{2p(p+q\alpha)},\qquad
 \alpha=\frac{2cp^2}{1-2cpq}.
 $$
 
-The denominator cannot vanish since $2cp^2\ne0$ (`P.M60291 248–295`).
+The denominator cannot vanish since $2cp^2\ne0$ ([`P.M60291 248–295`](../Edition/P/Arithmetic/Q/QuadraticSectorPackingClassification.lean#L253-L300)).
 
 ### Why the two counts force the same constant
 
 Put $\ell(x,y)=px+qy$ and let $v$ be the real value of $f$ at an
 integer point of the wedge. The comparison lemma determines $c$
-from two counts and a bound on the error (`P.M60291 90–94`).
+from two counts and a bound on the error ([`P.M60291 90–94`](../Edition/P/Arithmetic/Q/QuadraticSectorPackingClassification.lean#L95-L99)).
 
 1. **The packing count.** Bijectivity onto $\mathbb{N}$ gives, for
    every natural $n$, exactly $n+1$ wedge points with $v\le n$.
-   Their values are precisely $0,\ldots,n$ (`P.M60291 164–185`).
+   Their values are precisely $0,\ldots,n$ ([`P.M60291 164–185`](../Edition/P/Arithmetic/Q/QuadraticSectorPackingClassification.lean#L169-L190)).
 2. **The linear error.** The affine part satisfies
    $|v-c\ell^2|\le K(\ell+1)$ with $\ell\ge0$ on the wedge.
    Indeed, with $\kappa=\min(p,p+q\alpha)>0$, one has
    $\kappa x\le px+qy$ in both sign cases for $q$, using
    $0\le y\le\alpha x$. Hence
    $|dx+ey+g|\le(|d|+|e|\alpha)x+|g|$ is at most a constant
-   multiple of $\ell+1$ (`P.M60291 187–214`).
+   multiple of $\ell+1$ ([`P.M60291 187–214`](../Edition/P/Arithmetic/Q/QuadraticSectorPackingClassification.lean#L192-L219)).
 3. **The triangle count.** The imported hypothesis `hTriangle`
    supplies $M$ with
    $|\#\{\ell\le R\}-AR^2|\le MR$ for $R\ge1$, where
-   $A=\alpha/(2p(p+q\alpha))$ (`P.M60291 255–280`). The inequalities
+   $A=\alpha/(2p(p+q\alpha))$ ([`P.M60291 255–280`](../Edition/P/Arithmetic/Q/QuadraticSectorPackingClassification.lean#L260-L285)). The inequalities
    $\alpha>0$, $p>0$ and $p+q\alpha>0$ give $A>0$. Geometrically
    $A$ is the area for $R=1$. The triangle $\{0\le y\le\alpha x,\ px+qy\le R\}$
    has vertices $(0,0)$, $(R/p,0)$ and
    $(R/(p+q\alpha),\alpha R/(p+q\alpha))$, hence area
    $\frac12\cdot\frac{R}{p}\cdot\frac{\alpha R}{p+q\alpha}=AR^2$.
 
-Set $K_0=\max(K,0)$ and $B=2K_0+1$ (`P.M60291 96–102`).
+Set $K_0=\max(K,0)$ and $B=2K_0+1$ ([`P.M60291 96–102`](../Edition/P/Arithmetic/Q/QuadraticSectorPackingClassification.lean#L101-L107)).
 For $R\ge1$, every point with $\ell\le R$ satisfies
 $v\le\lfloor\max(c,0)R^2+BR\rfloor$ since $v$ is an integer.
 The triangle count is therefore at most the packing count at this
 cutoff. Comparing the quadratic coefficients gives $A\le\max(c,0)$,
-hence $c>0$ because $A>0$ (`P.M60291 103–131`).
+hence $c>0$ because $A>0$ ([`P.M60291 103–131`](../Edition/P/Arithmetic/Q/QuadraticSectorPackingClassification.lean#L108-L136)).
 
 For $R\ge1$ large enough that $K_0\le cR$ and $B\le cR$, the cutoff
 $cR^2-BR$ is nonnegative. A point with $\ell>R$ would satisfy
 $v\ge c\ell^2-K_0(\ell+1)>cR^2-BR$. Thus every point with
 $v\le\lfloor cR^2-BR\rfloor$ has $\ell\le R$. Comparing the counts in
-this direction gives $c\le A$ (`P.M60291 132–162`). In both directions
+this direction gives $c\le A$ ([`P.M60291 132–162`](../Edition/P/Arithmetic/Q/QuadraticSectorPackingClassification.lean#L137-L167)). In both directions
 a positive difference between the leading coefficients would make a
 positive multiple of $R^2$ at most a linear function of $R$ for all
 large $R$. This proves $c=A$.
 
 ## Reading the source
 
-References are inclusive lines in the Alpöge–Anonymous–Claude archive
-`project-07`. Use the [inventory reader](../CONTRIBUTING.md#trace-the-mathematics).
+Module-qualified references are inclusive lines in the Alpöge–Anonymous–Claude archive
+`project-07`. Among the linked reading-edition files, only `Statements.PolynomialValues`
+has no opening `/- Reading edition … -/` header (its archive and reading-edition lines
+coincide); every other linked module carries an opening header that shifts reading-edition
+lines downward, and `P.M60960` is the only linked module with wrapped source lines (6
+archive lines split across multiple reading-edition lines, e.g. archive lines 15–28 map
+to reading-edition lines 20–34). Use the [inventory reader](../CONTRIBUTING.md#trace-the-mathematics).
 
 ```sh
 python3 scripts/inventory.py --copies project-07 P.M60291
