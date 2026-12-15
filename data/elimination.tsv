@@ -18,3 +18,12 @@ project-11	P.M72643	36	w439130.w846084.w475428	theorem	RationalAbcReading.Elimin
 project-11	P.M72643	47	w439130.w846084.w938092	theorem	RationalAbcReading.Elimination.generators_le_filtration	RationalAbc/Elimination/WeightedFiltration.lean	70
 project-11	P.M72643	51	w439130.w846084.w418502	theorem	RationalAbcReading.Elimination.map_mem_filtration	RationalAbc/Elimination/WeightedFiltration.lean	75
 project-11	P.M72643	232	w439130.w846084.w063794	theorem	RationalAbcReading.Elimination.monic_relation_of_filtration	RationalAbc/Elimination/WeightedFiltration.lean	266
+project-11	P.M42112	12	w357961.w560388.w846893.w769929.w984732	def	RationalAbcReading.Elimination.restrictToCoordinate	RationalAbc/Elimination/SingleCoordinateWitt.lean	29
+project-11	P.M42112	14	w357961.w560388.w846893.w769929.w519672	theorem	RationalAbcReading.Elimination.coeff_restrictToCoordinate	RationalAbc/Elimination/SingleCoordinateWitt.lean	32
+project-11	P.M42112	29	w357961.w560388.w846893.w769929.w622935	def	RationalAbcReading.Elimination.singleCoordinateFamily	RationalAbc/Elimination/SingleCoordinateWitt.lean	48
+project-11	P.M42112	31	w357961.w560388.w846893.w769929.w062049	theorem	RationalAbcReading.Elimination.coeff_singleCoordinateFamily	RationalAbc/Elimination/SingleCoordinateWitt.lean	51
+project-11	P.M42112	39	w357961.w560388.w846893.w769929.w947161	theorem	RationalAbcReading.Elimination.prime_nsmul_singleCoordinateFamily	RationalAbc/Elimination/SingleCoordinateWitt.lean	60
+project-11	P.M42112	50	w357961.w560388.w846893.w769929.w045327	theorem	RationalAbcReading.Elimination.eval_singleCoordinate_expand	RationalAbc/Elimination/SingleCoordinateWitt.lean	72
+project-11	P.M42112	64	w357961.w560388.w846893.w769929.w531735	theorem	RationalAbcReading.Elimination.multiplicative_eval_nsmul	RationalAbc/Elimination/SingleCoordinateWitt.lean	98
+project-11	P.M42112	71	w357961.w560388.w846893.w769929.w420453	theorem	RationalAbcReading.Elimination.coeff_prime_shift	RationalAbc/Elimination/SingleCoordinateWitt.lean	106
+project-11	P.M42112	80	w357961.w560388.w846893.w769929.w563703	theorem	RationalAbcReading.Elimination.eval_above_depth	RationalAbc/Elimination/SingleCoordinateWitt.lean	116
