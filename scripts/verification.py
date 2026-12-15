@@ -99,6 +99,7 @@ import check_valued_actions
 import check_standalone_local
 import check_mordell
 import check_classgroups
+import check_szpiro
 import check_roth
 import check_subspace
 import check_subspace_branches
@@ -206,7 +207,7 @@ ABC_SUITES = (
     | check_sampled_blocks.SUITES
     | check_valued_actions.SUITES
 )
-SUITES = ("abc-prime-lifts", "classgroups", "mordell-arithmetic", "mordell-geometry", "weighted-count", "effective-roth", "effective-subspace", *check_subspace_branches.SUITES, *ABC_SUITES)
+SUITES = ("szpiro-rationals", "abc-prime-lifts", "classgroups", "mordell-arithmetic", "mordell-geometry", "weighted-count", "effective-roth", "effective-subspace", *check_subspace_branches.SUITES, *ABC_SUITES)
 # Replaying a lemma may require definitions from other files. Those
 # supporting declarations do not earn additional whole-module credit.
 HELPERS = {
@@ -245,10 +246,25 @@ def rows(file):
         return list(csv.DictReader(stream, delimiter="\t"))
 
 
+# Project 11 retains its original short labels. Other projects may reuse a
+# module number, so their project is part of the review and ledger key.
+MODULE_LABEL = r"(?:(?!project-11/)project-[a-z0-9-]+/)?[PQR]\.M\d+"
+MODULE_ROW = rf"^\| ({MODULE_LABEL}) \| (.+) \|$"
+
+
+def source_key(label):
+    project, _, module = label.rpartition("/")
+    return project or "project-11", module
+
+
 def groups(suite):
     by_module = defaultdict(list)
     for row in rows(ROOT / f"data/{suite}.tsv"):
-        by_module[row["source_module"]].append(row)
+        project, module = row["project"], row["source_module"]
+        if suite == "szpiro-rationals" and module not in check_szpiro.COMPLETE:
+            continue  # The definitions and the P.M75345 excerpt are supporting inputs.
+        label = module if project == "project-11" else f"{project}/{module}"
+        by_module[label].append(row)
     return by_module
 
 
@@ -287,7 +303,7 @@ def record(suite, module, mapped, source_hash, note):
 
 def reviews():
     text = (ROOT / "VERIFICATION.md").read_text(encoding="utf-8")
-    entries = re.findall(r"^\| ([PQR]\.M\d+) \| (.+) \|$", text, re.M)
+    entries = re.findall(MODULE_ROW, text, re.M)
     if len(dict(entries)) != len(entries):
         raise SystemExit("Repeated review in VERIFICATION.md")
     return dict(entries)
@@ -307,7 +323,7 @@ def check_records(sources, whole_modules):
         mapped = tables[suite][module]
         if any(r["reading_file"].startswith("Integration/") for r in mapped):
             raise SystemExit(f"{module} requires an integration build before promotion")
-        expected = record(suite, module, mapped, sources["project-11", module], notes[module])
+        expected = record(suite, module, mapped, sources[source_key(module)], notes[module])
         if actual != expected:
             raise SystemExit(f"Stale verification for {module}. Review it and replay {suite}.")
         seen.add(module)
@@ -319,7 +335,10 @@ def check_records(sources, whole_modules):
 def prepare(suite, directory):
     table = groups(suite)
     notes = reviews()
-    if suite == "abc-prime-lifts":
+    if suite == "szpiro-rationals":
+        imports = []
+        code, szpiro_sources = check_szpiro.comparison(directory)
+    elif suite == "abc-prime-lifts":
         source = check_mordell.original(directory, check_prime_lifts.SOURCE)
         imports, code = check_prime_lifts.comparison(source)
     elif suite == "mordell-arithmetic":
@@ -366,7 +385,18 @@ def prepare(suite, directory):
             names.extend(r["reading_name"] for r in mapped if r["reading_name"] not in names)
     code += AUDIT.replace("NAMES", ",\n    ".join("`" + name for name in names))
     original = check_roth.original if suite == "effective-roth" else check_mordell.original
-    result = [record(suite, m, mapped, sha256(original(directory, m).encode()).hexdigest(), notes[m])
+
+    def source_digest(label):
+        project, module = source_key(label)
+        if suite == "szpiro-rationals":
+            if project != check_szpiro.PROJECT:
+                raise SystemExit(f"Unexpected project for {label}")
+            text = szpiro_sources[module]
+        else:
+            text = original(directory, module)
+        return sha256(text.encode()).hexdigest()
+
+    result = [record(suite, m, mapped, source_digest(m), notes[m])
               for m, mapped in table.items() if m in notes
               # Some source modules now have separate standalone suites.
               # Their integration wrappers remain part of weighted-count,
@@ -377,7 +407,10 @@ def prepare(suite, directory):
 
 def replay(suite, directory, write):
     imports, code, result = prepare(suite, directory)
-    subprocess.run(["lake", "build", *imports], cwd=ROOT, check=True)
+    if suite == "szpiro-rationals":
+        check_szpiro.build()
+    else:
+        subprocess.run(["lake", "build", *imports], cwd=ROOT, check=True)
     subprocess.run(["lake", "env", "lean", "--stdin"], input=code, encoding="utf-8", cwd=ROOT, check=True)
     if write:
         keep = [row for row in rows(RECORDS) if row["suite"] != suite] if RECORDS.exists() else []

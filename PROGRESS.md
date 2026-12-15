@@ -18,7 +18,7 @@ The separate teaching translations below reorganize selected proofs around the m
 
 ## Teaching translations by source module
 
-**612 whole-file translations** · **560 checked translations** · 52 drafts remaining
+**616 whole-file translations** · **564 checked translations** · 52 drafts remaining
 
 For each checked translation we build the Lean modules, compare every mapped declaration with the archive, audit the axioms and review the mathematical explanation. The [verification notes](VERIFICATION.md) describe the arguments and give replay commands.
 
@@ -586,6 +586,20 @@ The [56 entry files](EntryPoints/) connect the published targets to their import
 The [low-weight projection proof](RationalAbc/LocalEstimate/Projection.md) covers P.M79791 through the final statement. The standalone coefficient lemmas use a more general operator algebra, so this passage is outside the whole-file count.
 
 The [grid shift and unit argument](RationalAbc/LocalEstimate/GridShifts.md) covers P.M76083. It uses a smaller set of operator laws than the original grid record and stays outside the whole-file count.
+
+### Project 10 · From integer abc to invariants of minimal equations
+
+These four modules give the [arithmetic argument](SzpiroRationals/README.md).
+The [application to rational abc](SzpiroRationals/CheckFromPublishedAbc.lean)
+supplies their hypothesis. The excerpt from P.M75345 and the supporting definitions
+do not count as complete modules.
+
+| Original module | Reading edition |
+| --- | --- |
+| project-10/P.M86726 | [From natural abc to signed integers with a common factor](SzpiroRationals/GcdScaledAbc.lean) · [Checked](VERIFICATION.md#minimal-weierstrass-equations-over-the-rationals) |
+| project-10/P.M72165 | [Bounding a primitive pair by its weighted radical](SzpiroRationals/PrimitivePairs.lean) · [Checked](VERIFICATION.md#minimal-weierstrass-equations-over-the-rationals) |
+| project-10/P.M15763 | [Using minimality to bound the common scale](SzpiroRationals/MinimalScale.lean) · [Checked](VERIFICATION.md#minimal-weierstrass-equations-over-the-rationals) |
+| project-10/P.M63382 | [Recovering the three Weierstrass invariants](SzpiroRationals/InvariantBound.lean) · [Checked](VERIFICATION.md#minimal-weierstrass-equations-over-the-rationals) |
 
 ## Reuse across projects
 

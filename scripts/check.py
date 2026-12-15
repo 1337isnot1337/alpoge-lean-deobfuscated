@@ -255,8 +255,7 @@ def main():
         key = row["project"], row["module"]
         check(key not in sources, f"Duplicate source path {key}")
         sources[key] = int(row["lines"])
-        if key[0] == "project-11":
-            hashes[key] = row["sha256"]
+        hashes[key] = row["sha256"]
     check_evidence(sources)
     upstream = check_imports(sources)
     readme = Path("README.md").read_text()
@@ -300,11 +299,11 @@ def main():
     compiled = edition_builds.check(library, graph, readme)
     print(f"Checked build records for {compiled} renamed modules")
     progress = Path("PROGRESS.md").read_text()
-    modules = re.findall(r"^\| ([PQR]\.M\d+) \| (.+) \|$", progress, re.M)
+    modules = re.findall(verification.MODULE_ROW, progress, re.M)
     check(len({m for m, _ in modules}) == len(modules), "Duplicate source in PROGRESS.md")
     for module, cell in modules:
         links = re.findall(r"\]\(([^)]+\.lean)\)", cell)
-        check(("project-11", module) in sources, f"PROGRESS.md: unknown source {module}")
+        check(verification.source_key(module) in sources, f"PROGRESS.md: unknown source {module}")
         check(links and all(Path(p).is_file() for p in links), f"PROGRESS.md: missing draft for {module}")
     total = entries + len(modules)
     checked = verification.check_records(hashes, dict(modules))

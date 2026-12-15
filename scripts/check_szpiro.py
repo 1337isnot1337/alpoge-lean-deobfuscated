@@ -156,20 +156,17 @@ def build():
         subprocess.run(["lake", "env", "lean", "-o", str(olean), file], cwd=ROOT, check=True)
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("directory", nargs="?", type=Path,
-                        help="directory containing Arithmetic part 10")
-    args = parser.parse_args()
+def comparison(directory):
+    sources = {}
     rows = table_rows()
     check_reading_side(rows)
     names = ", ".join(f"``{name}" for name in theorem_names(rows))
     code = "import SzpiroRationals\nimport Lean\n" + AUDIT.replace("NAMES", names)
-    if args.directory:
+    if directory:
         wanted = [r for r in inventory.indexed_rows()
                   if r["project"] == PROJECT and r["module"] in SOURCES]
         sources = {r["module"]: s.decode("utf-8")
-                   for r, s in inventory.verified_sources(args.directory, wanted)}
+                   for r, s in inventory.verified_sources(directory, wanted)}
         check_source_side(rows, sources)
         pairs = ",\n    ".join(f"(`{r['source_name']}, `{r['reading_name']})" for r in rows)
         code = "\n".join([
@@ -182,14 +179,23 @@ def main():
             partial_text(sources[PARTIAL]),
             COMPARE.replace("PAIRS", pairs),
         ])
+    return code, sources
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("directory", nargs="?", type=Path,
+                        help="directory containing Arithmetic part 10")
+    args = parser.parse_args()
+    code, _ = comparison(args.directory)
     build()
     subprocess.run(["lake", "env", "lean", "--stdin"], input=code, encoding="utf-8",
                    cwd=ROOT, check=True)
     if args.directory:
         print(f"Replayed {len(MODULES)} project 10 modules and lines {PARTIAL_LINES[0]}–"
-              f"{PARTIAL_LINES[1]} of {PARTIAL}, and compared {len(rows)} declarations.")
+              f"{PARTIAL_LINES[1]} of {PARTIAL}, and compared {len(table_rows())} declarations.")
     else:
-        print(f"Checked {len(rows)} table rows. Pass the directory containing archive 10 to compare.")
+        print(f"Checked {len(table_rows())} table rows. Pass the directory containing archive 10 to compare.")
 
 
 if __name__ == "__main__":

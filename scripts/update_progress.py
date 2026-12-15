@@ -48,7 +48,7 @@ def main():
     notes = Path("VERIFICATION.md").read_text()
     sections = {}
     for title, body in re.findall(r"^## (.+?)\n(.*?)(?=^## |\Z)", notes, re.M | re.S):
-        for module in re.findall(r"^\| ([PQR]\.M\d+) \|", body, re.M):
+        for module, _ in re.findall(verification.MODULE_ROW, body, re.M):
             sections[module] = re.sub(r"[^a-z0-9 ]", "", title.lower()).replace(" ", "-")
     checked = {row["module"] for row in verification.rows(verification.RECORDS)}
     if checked != sections.keys():
@@ -62,8 +62,10 @@ def main():
         return f"| {module} | {links} |"
 
     path = Path("PROGRESS.md")
-    progress, count = re.subn(r"^\| ([PQR]\.M\d+) \| (.+) \|$", mark, path.read_text(), flags=re.M)
-    progress = re.sub(r"\*\*[\d,]+\*\* project 11 files", f"**{count:,}** project 11 files", progress)
+    progress, count = re.subn(verification.MODULE_ROW, mark, path.read_text(), flags=re.M)
+    p11 = sum(verification.source_key(m)[0] == "project-11"
+              for m, _ in re.findall(verification.MODULE_ROW, progress, re.M))
+    progress = re.sub(r"\*\*[\d,]+\*\* project 11 files", f"**{p11:,}** project 11 files", progress)
     total = count + len(targets)
     verified = len(checked) + len(checks)
     for file, text in [(path, progress), (Path("README.md"), Path("README.md").read_text())]:

@@ -7,6 +7,19 @@ from unittest.mock import patch
 import verification
 
 
+class ProjectTest(unittest.TestCase):
+    def test_module_labels_separate_reused_numbers(self):
+        self.assertEqual(verification.source_key("P.M86726"), ("project-11", "P.M86726"))
+        self.assertEqual(verification.source_key("project-10/P.M86726"), ("project-10", "P.M86726"))
+
+    def test_szpiro_only_counts_complete_modules(self):
+        modules = verification.groups("szpiro-rationals")
+        self.assertEqual(set(modules), {
+            "project-10/P.M86726", "project-10/P.M72165",
+            "project-10/P.M15763", "project-10/P.M63382",
+        })
+
+
 class EvidenceTest(unittest.TestCase):
     def setUp(self):
         tmp = TemporaryDirectory()
