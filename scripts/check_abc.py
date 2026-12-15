@@ -192,12 +192,18 @@ run_cmd do
       ``Preliminary.stage_separated, ``Preliminary.fixed_reduction,
       ``Preliminary.localBounds_of_exponent, ``Preliminary.minimum_grid_extension,
       ``Preliminary.uniform_preliminary_selection, ``Preliminary.uniform_prime_selection_of_local,
-      ``UniformTransfer.uniform_prime_selection,
+      ``UniformTransfer.uniform_prime_selection, ``UniformTransfer.pointwise_transfer,
+      ``UniformTransfer.extended_input_bounds, ``UniformTransfer.extended_point_admissible,
+      ``UniformTransfer.extended_relations_vanish, ``UniformTransfer.vanishing_transfer,
+      ``UniformTransfer.substitution_descent, ``UniformTransfer.stage_lift,
+      ``UniformTransfer.substitution_omits_homogenizing_head,
+      ``UniformTransfer.stage_lift_holds, ``UniformTransfer.pointwise_transfer_holds,
       ``Lifts.HadamardSpace.exists_geodesic, ``Lifts.HadamardSpace.cn_inequality,
       ``Lifts.MetricCone.coneInner_le_mul_coneNorm, ``Lifts.MetricCone.coneInner_smul_left,
       ``Lifts.four_mul_dist_half_sq, ``Lifts.dist_half_smul_le, ``Lifts.half_scale_distance,
       ``Membership.factors, ``Membership.first_stage, ``Membership.second_stage,
       ``Membership.radical_bound_from_certificate, ``abc_and_logGap_of_elimination_and_selection,
+      ``abc_and_logGap_of_grids_and_rules,
       ``abc_and_logGap_of_first_stage] do
     let axioms ← Lean.collectAxioms decl
     let unexpected := axioms.filter fun ax => !allowed.contains ax
@@ -505,17 +511,54 @@ def uniform_comparisons(directory):
     pointwise = header.removeprefix("theorem w126023 ").removesuffix(" := by").replace(") :\n", "),\n")
     return "\n".join([
         "section",
-        original(directory, "P.M35199", (5, 6), (15, 16), (26, 31), (46, 46)),
+        original(directory, "P.M35199", (5, 6), (15, 31), (46, 46)),
         original(directory, "P.M44363", (10, 10)),
         "open MvPolynomial",
         original(directory, "P.M44363", (22, 36), (38, 38)),
         original(directory, "P.M09223", (18, 19), (21, 22), (32, 32), (35, 43), (60, 60)),
-        original(directory, "P.M44798", (5, 5), (8, 10), (24, 24)),
+        # The full extended system, lines 8–85, for the proof of the pointwise transfer,
+        # and the substitution data used to descend vanishing.
+        original(directory, "P.M44798", (5, 5), (8, 87)),
+        original(directory, "P.M69338", (6, 6), (8, 100)),
         "open w439130 w439130.E",
         "def originalPointwiseTransfer : Prop := ∀ " + pointwise,
         "section",
         original(directory, "P.M14996", (85, 92)).replace("theorem w900454", "example", 1),
         "  exact RationalAbcReading.UniformTransfer.extended_size_bounds hι hκ hφ hn hnk hs",
+        "end",
+        # The estimates used by the pointwise transfer, at their original types.
+        "section",
+        original(directory, "P.M14996", (85, 85), (100, 114)).replace("theorem w594641", "example", 1),
+        "  exact RationalAbcReading.UniformTransfer.extended_input_bounds hι hκ hφ hn hnk hs w513829 hC hM w354958",
+        "end",
+        "section",
+        original(directory, "P.M65297", (7, 7), (307, 315)).replace("theorem w163788", "example", 1),
+        "  exact RationalAbcReading.UniformTransfer.extended_point_admissible hι hκ hφ hn hnk hs w513829 hQ hC hq",
+        "    w768266 l",
+        "end",
+        "section",
+        original(directory, "P.M21381", (178, 178), (272, 280)).replace("theorem w191178", "example", 1),
+        "  exact RationalAbcReading.UniformTransfer.extended_relations_vanish hι hκ hφ hn hnk hs w513829 hQ hC hq",
+        "    w768266 i",
+        original(directory, "P.M21381", (288, 291)).replace("theorem w140996", "example", 1),
+        "  exact RationalAbcReading.UniformTransfer.extendedPoint_factorSlot (n := n) (k := k)",
+        "    (q := q) (J := J) z u hj f",
+        "end",
+        "section",
+        original(directory, "P.M51915", (193, 194), (196, 198)).replace("theorem w838471", "example", 1),
+        "  exact RationalAbcReading.UniformTransfer.substitution_omits_homogenizing_head",
+        "    (s := s) (φ := φ) (p := p) k τ hn P",
+        "end",
+        "section",
+        original(directory, "P.M69435", (9, 9), (158, 168)).replace("theorem w729798", "example", 1),
+        "  exact RationalAbcReading.UniformTransfer.substitution_descent k hn J z u τ hpq E hP hz' h0",
+        "end",
+        "section",
+        "open RationalAbcReading.UniformTransfer",
+        "set_option smartUnfolding false",
+        original(directory, "P.M20350", (25, 25), (27, 36)).replace("theorem w695963", "example", 1),
+        "  exact vanishing_transfer stage_lift_holds substitution_descent hι hκ hφ hn hnk hs",
+        "    w513829 hC p inferInstance hpq w225853",
         "end",
         original(directory, "P.M44798", (89, 89)),
         """
@@ -533,8 +576,60 @@ example : w439130.w564828.w877623 = UniformFiniteBound := rfl
 example : originalPointwiseTransfer = PointwiseTransfer := rfl
 example (h : originalPointwiseTransfer) : w439130.w564828.w192611 := uniform_transfer h
 
+example : @w439130.w949381.w776062 = @SelectionInput := rfl
+example : @w189267 = @homogenizingVariable := rfl
+example : @w829441 = @factorVariable := rfl
+example : w283026 = weightDenominator := rfl
+example : w776732 = weightSlack := rfl
+example : @w445442 = @roundedWeight := rfl
+example : @w940087 = @RationalAbcReading.UniformTransfer.maxWeight := rfl
+example : @v089293 = @RationalAbcReading.UniformTransfer.homogenize := rfl
+example : w534108 = unitWeight := rfl
+example : w005506 = exponentScale := rfl
+example : @w770292 = @factorDigits := rfl
+example : @w330807 = @heightScale ∧ @w495231 = @factorSlot ∧ @w468229 = @extendedWeights ∧
+    @w172225 = @extendedThreshold ∧ @w964840 = @extendedModulus ∧ @w797591 = @extendedPoint ∧
+    @w706992 = @extendedExponents ∧ @w290052 = @extendedRelations :=
+  ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+example (bounds : ExtendedInputBounds) (admissible : ExtendedPointAdmissible)
+    (relations : ExtendedRelationsVanish) (transfer : VanishingTransfer) : originalPointwiseTransfer :=
+  pointwise_transfer bounds admissible relations transfer
+example : originalPointwiseTransfer := pointwise_transfer_holds
+example : w439130.w564828.w192611 := uniform_transfer pointwise_transfer_holds
+example (preliminary : UniformFiniteBound PreliminarySelection
+    (amplifiedGrowth (scaledGrowth explicitGrowth))) :
+    UniformFiniteBound (PrimeSelection WeightedPoint.terminalVanishing) (heightEnvelope explicitGrowth) :=
+  uniform_prime_selection pointwise_transfer_holds preliminary
+
+example : @w629505 = @coordinateWeights ∧ @w727109 = @homogenizingCoordinate ∧
+    @w931646 = @coordinateDegrees ∧ @w223043 = @weightedDegree ∧ @w746791 = @homogenizeToDegree ∧
+    @w460771 = @homogenizeToStage ∧ @w385398 = @homogenizingTail ∧ @w658790 = @truncatedInversePower ∧
+    @w824519 = @extendedSubstitution ∧ @w076313 = @stageDegreeBound ∧ @w630725 = @relationFamily ∧
+    @w848890 = @liftedFactorPowers ∧ @w362266 = @extendedRelationFamily ∧
+    @w305621 = @extendedFactorPowers :=
+  ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+example : @w603586 = @weightedDegreeAtMost ∧ @w128963 = @weightedDegreeExact ∧
+    @w295700 = @dehomogenize ∧ @w404526 = @factorCoordinateWeight ∧ @w860427 = @homogenizingPower ∧
+    @w832543 = @specializedVariables ∧ @w108639 = @extendedDegreeBound :=
+  ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+
 end
 """,
+    ])
+
+
+def stage_lift_comparisons(directory):
+    """After terminal_comparisons, which replays the stage increment of
+    P.M87160 lines 32–40 as Preliminary.newStage, check the statement of w310326."""
+    return "\n".join([
+        "section",
+        "namespace w403962.w089526",
+        original(directory, "P.M39741", (9, 9), (58, 59)),
+        "set_option smartUnfolding false in",
+        original(directory, "P.M39741", (60, 73)).replace("theorem w310326", "example", 1),
+        "  exact RationalAbcReading.UniformTransfer.stage_lift hn hι hκ hφ hnk hs w513829 hC p hi hP",
+        "end w403962.w089526",
+        "end",
     ])
 
 
@@ -864,6 +959,10 @@ example (D : LocalLengthModel) (hD : LocalLengthEstimate D) {L : ℕ → ℕ →
     (hRec : w600693) (hGrid : w846084.w158538 w846084.w892680) (bridge : originalPointwiseTransfer) :
     w564828.w877623 v285448 (w761092 L) :=
   uniform_prime_selection_of_rules D hD hL hRec hGrid bridge
+example (eliminate : w439130.w846084.w711835) (D : LocalLengthModel) (hD : LocalLengthEstimate D)
+    (hL : RawRuleEstimate D explicitGrowth) (hRec : w600693) (hGrid : w846084.w158538 w846084.w892680) :
+    AbcInequalityRationals.Statement ∧ LogGap 12 78 :=
+  abc_and_logGap_of_grids_and_rules eliminate D hD hL hRec hGrid
 end OriginalScaling
 """,
     ])
@@ -1563,7 +1662,8 @@ def comparisons(directory):
                       terminal_comparisons(directory), product_weight_comparisons(directory),
                       product_comparisons(directory), full_transfer_comparisons(),
                       local_assembly_comparisons(directory), rule_sizes_comparisons(directory),
-                      local_estimate_comparisons(directory), local_arithmetic_comparisons(directory)])
+                      local_estimate_comparisons(directory), local_arithmetic_comparisons(directory),
+                      stage_lift_comparisons(directory)])
 
 
 # The imports and module headers are replaced by the reading edition's
@@ -1796,7 +1896,7 @@ def main():
               "local scale, height, Gaussian bounds, division, congruence and translated span, "
               "elimination inputs, certificates, preliminary and fixed-system reductions, "
               "product and terminal transfers, rule rescaling and size estimates, "
-              "weighted point, both membership stages, radical bound and public abc conclusion.")
+              "weighted point, both membership stages, radical bound, pointwise transfer and public abc conclusion.")
     else:
         print("Source comparisons skipped. Pass the directory containing archives 10 and 11.")
 
