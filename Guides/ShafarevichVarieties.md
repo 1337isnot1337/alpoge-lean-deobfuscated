@@ -44,6 +44,48 @@ $$
 
 in `P.M72386 6–25` and `P.M72386 28–42`.
 
+### How the height and counting exponents are assembled
+
+In `P.M54145 64–89` the second estimate is applied at $M=bb'P_S$. The integers $b$ and $b'$ are already in hand from the approximations in sizes $n$ and one, and $P_S>0$.
+
+It returns a further linear change $h$ and bounds the coefficients after this second change by $U_{c_m}(M\Delta)$ at every complex embedding, for $c_m$ evaluated at $\sigma=n+d$.
+
+The composed pair is therefore $\alpha$, the scalar from the size one approximation, and $\gamma h$, the product of the first change with the second. `P.M54145 64–89` also proves good reduction outside $S$ for the form in the $\gamma$ coordinates, which is the input at $M$.
+
+Absorbing $b$ and $b'$ is `P.M54145 8–24`. Its hypotheses are $b,b'\le U_{c_g}(\Delta)$, with $c_g$ evaluated at $\sigma$, and $P_S\ge1$ and $\Delta\ge1$.
+
+Monotonicity in the size argument gives $b,b'\le U_{c_g}(P_S\Delta)$. The product rule for $U$ bounds a product of an index $k$ bound and an index $k'$ bound, at the same size, by an index $k+k'+1$ bound.
+
+Hence $bb'\le U_{c_g+c_g+1}(P_S\Delta)$. One further multiplication by $P_S\Delta$, using $P_S\Delta\le U_0(P_S\Delta)$, gives $M\Delta=bb'P_S\Delta\le U_{c_g+c_g+1+0+1}(P_S\Delta)$.
+
+The proof chooses $H=U_{c_m(1+1)+(c_g+c_g+1+0+1)+1}(P_S\Delta)$ and shows $U_{c_m}(M\Delta)\le H$. The first summand in the index, $c_m(1+1)$, is the cost at level $c_m$ of replacing the size $P_S\Delta$ by $M\Delta$.
+
+The logarithmic estimate for $U$ contributes one further index step. The resulting exponent is the index of $H$ plus one: $c_m(1+1)+(c_g+c_g+1+0+1)+1+1=c_m+c_m+(c_g+c_g)+4$.
+
+It gives $r\log H\le(2r)^{c_m+c_m+(c_g+c_g)+4}(1+\log P_S+\log\Delta)$. The passage to $C(S)$ is the rewrite by `discriminantBound5` at the end of `P.M54145 64–89`, and the code takes
+
+$$
+G_{\rm ht}(\sigma)=c_m+c_m+(c_g+c_g)+4
+$$
+
+in `P.M54145 28–30`, with $B=(2r)^{G_{\rm ht}(\sigma)}C(S)$.
+
+Counting starts from this $B$. In `P.M72386 28–42` the set $T$ of elements of $K$ of height at most $B$ is obtained before $F$ is chosen, and the code checks $B\ge1$.
+
+The box step in `P.M72386 6–25` gives one finite set $U$ with $\#U\le(\#T)^{(d+1)^n}$. It contains every polynomial of total degree at most $d$ with all coefficients in $T$, by injection into the coefficients indexed by $\{0,\ldots,d\}^n$.
+
+A Szpiro transform $aF(gX)$ lies in $U$. Homogeneity gives total degree at most $d$, as in `P.M72386 6–25`, and the height bound $B$ puts every coefficient in $T$, as used in `P.M72386 28–42`.
+
+Hence $\#U\le\exp(16r^2(d+1)^nB)$, using $\#T\le\exp(16r^2B)$ in `P.M72386 28–42`. The remaining numerical step in `P.M72386 6–25` is
+
+$$
+16r^2(d+1)^n\le(2r)^{\sigma^2+4}
+$$
+
+for $r>0$: the proof splits the right hand side as $(2r)^{\sigma^2}(2r)^4$, bounds $(d+1)^n$ by the first factor and $16r^2$ by the second, and concludes by monotonicity of $\exp$.
+
+Therefore $\#U\le\exp((2r)^{\sigma^2+4}B)=\exp((2r)^{G_{\rm ht}(\sigma)+\sigma^2+4}C(S))$. The code takes $G_{\rm ct}(\sigma)=G_{\rm ht}(\sigma)+\sigma^2+4$ in `P.M72386 28–42`.
+
 ## B · A homogeneous ideal
 
 Here $N$ counts the variables, $n$ is the projective dimension and $d$ controls the degrees of equations generating the ideal after saturation. The [second entry point](../EntryPoints/project-01/ShafarevichVarietiesB.lean#L94-L122) preserves **one computable function** $G$ for three conclusions. Put
