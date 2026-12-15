@@ -143,7 +143,7 @@ theorem dist_approx_pair_le (x : PartitionPath CoordSlot) :
     dist (approx B x) (B.G (m.F ((if x.Adapted2 I then x else .topPath).lift ϱ I)) ⊞₂
       B.G' (m.F ((if x.Adapted2 I then .topPath else x).lift ϱ I'))) ≤ 2 * η := by
   have h₁ := B.small
-  have h₂ := B.hNormBound8
+  have h₂ := B.exists_uniform_valuation_bound
   have h₃ := (normOf_nonneg _).trans h₁
   rw [approx]
   split_ifs with h₀ h h

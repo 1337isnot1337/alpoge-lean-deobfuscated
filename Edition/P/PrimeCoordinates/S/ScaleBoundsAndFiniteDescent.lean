@@ -80,7 +80,7 @@ theorem eventually_log_pow_add_two_bound (n : ℕ) {C₀ : ℕ} (h : 1 ≤ C₀)
     _ ≤ 400 * ((m + 1) * (((n + 4) * C₀ + 21) * s.t)) := by gcongr; exact hD.2.1
     _ = 400 * ((m + 1) * ((n + 4) * C₀ + 21)) * s.t := by ring
     _ ≤ s.t ^ 2 := by rw [sq]; gcongr
-theorem eventually_prime_power_scale_bound (n : ℕ) {C₀ : ℕ} (h : 1 ≤ C₀) : ∀ᶠ s : Sc in scaleFilter, 1 ≤ s.base_proof n C₀ := by
+theorem eventually_one_le_scale_bound (n : ℕ) {C₀ : ℕ} (h : 1 ≤ C₀) : ∀ᶠ s : Sc in scaleFilter, 1 ≤ s.base_proof n C₀ := by
   filter_upwards [eventually_size_and_log_bounds n h, eventually_le_log 1] with s hD ht
   refine Nat.one_le_iff_ne_zero.2 fun h0 => ?_
   have := hD.1

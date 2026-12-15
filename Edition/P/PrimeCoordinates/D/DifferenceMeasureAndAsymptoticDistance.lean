@@ -28,7 +28,7 @@ theorem differenceMeasure_real_univ (x y : M.F) : (differenceMeasure x y).real S
   rw [differenceMeasure, map_measureReal_apply (by fun_prop) MeasurableSet.univ, Set.preimage_univ, Filtration2.jointMeasure_univ]
   rfl
 
-theorem integrable_shifted_step_sub {μ : Measure ℝ} [IsFiniteMeasure μ] (h : MemLp (fun t : ℝ => t) 2 μ) (A : ℝ) :
+theorem integrable_sq_pos_part_abs_sub {μ : Measure ℝ} [IsFiniteMeasure μ] (h : MemLp (fun t : ℝ => t) 2 μ) (A : ℝ) :
     Integrable (fun t : ℝ => (max (|t| - A) 0) ^ 2) μ :=
   ((h.abs.sub (memLp_const A)).sup (memLp_const 0)).integrable_sq
 
@@ -48,7 +48,7 @@ theorem tendsto_dist_truncate2 {μ : Measure ℝ} [IsFiniteMeasure μ] (h : MemL
 
 theorem dist_sq_le_tail_integral_add_mass (x y : M.F) (A : ℝ) :
     dist x y ^ 2 ≤ 2 * (∫ t, (max (|t| - A) 0) ^ 2 ∂differenceMeasure x y) + 2 * A ^ 2 * M.mass2 := by
-  have int := integrable_shifted_step_sub (memLp_id_differenceMeasure x y) A
+  have int := integrable_sq_pos_part_abs_sub (memLp_id_differenceMeasure x y) A
   rw [← integral_sq_differenceMeasure, ← differenceMeasure_real_univ x y, mul_comm (2 * A ^ 2), ← smul_eq_mul (Measure.real _ _),
     ← integral_const, ← integral_const_mul, ← integral_add (int.const_mul 2) (integrable_const _)]
   refine integral_mono (memLp_id_differenceMeasure x y).integrable_sq ((int.const_mul 2).add (integrable_const _)) fun t => ?_

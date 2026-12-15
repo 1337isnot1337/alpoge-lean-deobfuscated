@@ -72,21 +72,21 @@ theorem mass_eq_one : M.mass2 = 1 := by
 
 variable {γ γ' : ℝ → ℝ≥0} (hγ : isAdmissibleWeight p γ) (hγ' : isAdmissibleWeight p γ') {s t : OnePoint (ZMod p)}
 include hγ
-theorem F_eq_of_admissible (d) : B.F γ d = transferFiltration B ((B.B.weight3 ⟨γ, hγ⟩).F d) := dite_eq_left hγ
-theorem H_eq_of_admissible (φ) : B.H γ φ = transferFiltration B ((B.B.weight3 ⟨γ, hγ⟩).H φ) := dite_eq_left hγ
-theorem V_eq_box_line : V B γ = transferFiltration B (B.B.weight3 ⟨γ, hγ⟩).V := by rw [V, F_eq_of_admissible B hγ, F_eq_of_admissible B hγ, ← isoTransfer_add]; rfl
-theorem pair_sum_eq_graph_growth_sum : V' B γ = transferFiltration B (B.B.weight3 ⟨γ, hγ⟩).V' := by rw [V', H_eq_of_admissible B hγ, H_eq_of_admissible B hγ, ← isoTransfer_add]; rfl
+theorem F_eq_step_path (d) : B.F γ d = transferFiltration B ((B.B.weight3 ⟨γ, hγ⟩).F d) := dite_eq_left hγ
+theorem H_eq_map_weight (φ) : B.H γ φ = transferFiltration B ((B.B.weight3 ⟨γ, hγ⟩).H φ) := dite_eq_left hγ
+theorem V_eq_box_line : V B γ = transferFiltration B (B.B.weight3 ⟨γ, hγ⟩).V := by rw [V, F_eq_step_path B hγ, F_eq_step_path B hγ, ← isoTransfer_add]; rfl
+theorem V_prime_eq_map_weight : V' B γ = transferFiltration B (B.B.weight3 ⟨γ, hγ⟩).V' := by rw [V', H_eq_map_weight B hγ, H_eq_map_weight B hγ, ← isoTransfer_add]; rfl
 theorem midpoint_eq_of_admissible (s) : coordinateSetoid B γ s = transferFiltration B ((B.B.weight3 ⟨γ, hγ⟩).coordinateSetoid s) := by
-  rw [coordinateSetoid, ratio_scalar_descends, hyp, F_eq_of_admissible B hγ, H_eq_of_admissible B hγ, ← isoTransfer_add, ← isoTransfer_smul]; rfl
+  rw [coordinateSetoid, ratio_scalar_descends, hyp, F_eq_step_path B hγ, H_eq_map_weight B hγ, ← isoTransfer_add, ← isoTransfer_smul]; rfl
 theorem opposite_V : Filtration2.IsOpposite (V B γ) (V' B γ) := by
-  rw [V_eq_box_line B hγ, pair_sum_eq_graph_growth_sum B hγ]
+  rw [V_eq_box_line B hγ, V_prime_eq_map_weight B hγ]
   exact (isoTransfer_equiv _ _).2 (EquivariantFiltrationPair.opposite_V _)
 theorem opposite_projective_midpoints2 (h : s ≠ t) : Filtration2.IsOpposite (coordinateSetoid B γ s) (coordinateSetoid B γ t) := by
   rw [midpoint_eq_of_admissible B hγ, midpoint_eq_of_admissible B hγ]
   exact (isoTransfer_equiv _ _).2 (EquivariantFiltrationPair.opposite_projective_midpoints _ h)
 theorem midpoint_box_half_plane (s) : coordinateSetoid B γ s ⊞₂ (1 / 2 : ℝ≥0) • V B γ = ratio_scalar_descends B γ s ∧
     coordinateSetoid B γ s ⊞₂ (1 / 2 : ℝ≥0) • V' B γ = hyp B γ s := by
-  rw [midpoint_eq_of_admissible B hγ, V_eq_box_line B hγ, pair_sum_eq_graph_growth_sum B hγ, ratio_scalar_descends, hyp, F_eq_of_admissible B hγ, H_eq_of_admissible B hγ, ← isoTransfer_smul, ← isoTransfer_smul, ← isoTransfer_add,
+  rw [midpoint_eq_of_admissible B hγ, V_eq_box_line B hγ, V_prime_eq_map_weight B hγ, ratio_scalar_descends, hyp, F_eq_step_path B hγ, H_eq_map_weight B hγ, ← isoTransfer_smul, ← isoTransfer_smul, ← isoTransfer_add,
     ← isoTransfer_add, (EquivariantFiltrationPair.midpoint_box_half_plane _ s).1, (EquivariantFiltrationPair.midpoint_box_half_plane _ s).2]
   exact ⟨rfl, rfl⟩
 include hγ' in
@@ -94,16 +94,16 @@ theorem orthogonal_plane_pair (s) : Orthogonal2 (V B γ) (V' B γ) (coordinateSe
     Orthogonal2 (V B γ) (V' B γ) (hyp B γ' s) := by
   have h := (B.B.realizations_compatible ⟨γ', hγ'⟩ ⟨γ, hγ⟩).cancels_plane_projective_values s
   simp only [Orthogonal2, ← (opposite_V B hγ).compatible_iff_inner_add_eq_zero]
-  rw [V_eq_box_line B hγ, pair_sum_eq_graph_growth_sum B hγ, midpoint_eq_of_admissible B hγ', ratio_scalar_descends, hyp, F_eq_of_admissible B hγ', H_eq_of_admissible B hγ']
+  rw [V_eq_box_line B hγ, V_prime_eq_map_weight B hγ, midpoint_eq_of_admissible B hγ', ratio_scalar_descends, hyp, F_eq_step_path B hγ', H_eq_map_weight B hγ']
   exact ⟨(mapFiltration_cancelsOnSteps_iff _ _).2 h.1, (mapFiltration_cancelsOnSteps_iff _ _).2 h.2.1, (mapFiltration_cancelsOnSteps_iff _ _).2 h.2.2⟩
 theorem plane_pair_eq_projective_sums (h : s ≠ t) : V B γ = ratio_scalar_descends B γ s ⊞₂ ratio_scalar_descends B γ t ∧ V' B γ = hyp B γ s ⊞₂ hyp B γ t := by
   have o : V B γ ⊞₂ V' B γ = 0 := opposite_V B hγ
   have o' : V' B γ ⊞₂ V B γ = 0 := (box_comm _ _).trans o
-  have sumFamily : coordinateSetoid B γ s ⊞₂ coordinateSetoid B γ t = 0 := opposite_projective_midpoints2 B hγ h
-  have hsCompat := (orthogonal_plane_pair B hγ hγ s).1
+  have hSumZero : coordinateSetoid B γ s ⊞₂ coordinateSetoid B γ t = 0 := opposite_projective_midpoints2 B hγ h
+  have hPairS := (orthogonal_plane_pair B hγ hγ s).1
   have kt := (orthogonal_plane_pair B hγ hγ t).1
   rw [← (midpoint_box_half_plane B hγ s).1, ← (midpoint_box_half_plane B hγ t).1, ← (midpoint_box_half_plane B hγ s).2, ← (midpoint_box_half_plane B hγ t).2,
-    box_translates_of_additivity _ _ _ (Orthogonal2.inner_box_of_compatible o hsCompat kt), box_translates_of_additivity _ _ _ (Orthogonal2.inner_box_of_compatible o' hsCompat.symm kt.symm), sumFamily]
+    box_translates_of_additivity _ _ _ (Orthogonal2.inner_box_of_compatible o hPairS kt), box_translates_of_additivity _ _ _ (Orthogonal2.inner_box_of_compatible o' hPairS.symm kt.symm), hSumZero]
   norm_num
 
 section Products
@@ -187,19 +187,19 @@ theorem fibreInterp_scaled_indicator_add {I : Set ℝ} (hI : γ = I.indicator Re
     fibreInterp p N (fun v => ω • ratio_scalar_descends B γ v ⊞₂ y v) s =
       ((N.card * ω - uniformLimitDensity N ω) / 2) • V B γ ⊞₂ uniformLimitDensity N ω • ratio_scalar_descends B γ (squareInterp N ω s) ⊞₂ fibreInterp p N y s := by
   have o := opposite_V B hγ
-  have hKey4 := fun v => (orthogonal_plane_pair B hγ hγ v).1
-  have equivC := fun v hWitness => (hy v hWitness).orthogonal_plane_pair hγ
+  have hPairAll := fun v => (orthogonal_plane_pair B hγ hγ v).1
+  have hPairMem := fun v hWitness => (hy v hWitness).orthogonal_plane_pair hγ
   have split : ∀ (c : ℝ≥0) v, c • ratio_scalar_descends B γ v = c • coordinateSetoid B γ v ⊞₂ (c / 2) • V B γ := fun c v => by
     rw [← (midpoint_box_half_plane B hγ v).1, smul_box, ← mul_smul, mul_one_div]
-  have to_classWord : ∀ v ∈ N, ω • ratio_scalar_descends B γ v ⊞₂ y v = ω • coordinateSetoid B γ v ⊞₂ y v ⊞₂ (ω / 2) • V B γ := fun v hWitness => by
-    rw [split, box_smul_swap_of_orthogonal o ((hKey4 v).smul ω) (equivC v hWitness)]
+  have hSplitEq : ∀ v ∈ N, ω • ratio_scalar_descends B γ v ⊞₂ y v = ω • coordinateSetoid B γ v ⊞₂ y v ⊞₂ (ω / 2) • V B γ := fun v hWitness => by
+    rw [split, box_smul_swap_of_orthogonal o ((hPairAll v).smul ω) (hPairMem v hWitness)]
   have S : fibreInterp p N (fun v => ω • coordinateSetoid B γ v ⊞₂ y v) s = uniformLimitDensity N ω • coordinateSetoid B γ (squareInterp N ω s) ⊞₂ fibreInterp p N y s := by
     have := support_fiber_limit_weighted_add p (mass_eq_one B) (indicator_midpoint_triple_extension hγ hI) N (fun v => y (Function.invFun (embed2 p) v))
       (fun v hWitness => by simpa using (hy v hWitness).cancelsOnTriple_midpoints hγ) (fun _ => ω) (fun _ => ω) (fun _ _ => rfl) s
     simpa only [invFun_projective_embedding, fibreInterp] using this
   have weights : uniformLimitDensity N ω / 2 + (N.card * ω - uniformLimitDensity N ω) / 2 = N.card * (ω / 2) := by
     rw [← add_div, add_tsub_cancel_of_le (by simpa using limitDensity_le_sum N fun _ => ω), mul_div_assoc]
-  rw [projective_op_congr N s to_classWord, projective_op_box_smul N s o fun v hWitness => Orthogonal2.box o ((hKey4 v).smul ω) (equivC v hWitness), S,
-    ← box_smul_swap_of_orthogonal o ((hKey4 _).smul _) (orthogonal_projective_op N s o equivC), split, box_comm (_ • V B γ), box_smul_assoc, weights]
+  rw [projective_op_congr N s hSplitEq, projective_op_box_smul N s o fun v hWitness => Orthogonal2.box o ((hPairAll v).smul ω) (hPairMem v hWitness), S,
+    ← box_smul_swap_of_orthogonal o ((hPairAll _).smul _) (orthogonal_projective_op N s o hPairMem), split, box_comm (_ • V B γ), box_smul_assoc, weights]
 
 end AuxiliaryTheory.PrimeCoordinates.WeightedProjectiveInterpolation

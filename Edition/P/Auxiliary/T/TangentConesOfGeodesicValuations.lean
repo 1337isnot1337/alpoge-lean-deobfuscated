@@ -75,7 +75,7 @@ def TangentRealization {Q : Type} (G₁ : TensorValuation Q) (upperRay : P → �
 
 theorem exists_tangent_cone : ∃ (Q : Type) (G₁ : GeodesicValuation Q) (upperRay : P → ℝ → Q), (∀ O, G.AsympMonotone O → G₁.AsympMonotone O) ∧
     (∀ x : LabeledTensor P, G₁.val { x with y := fun v => upperRay (x.y v) 1 } ≤ G.val x) ∧ TangentRealization G z G₁.toTensorValuation upperRay := by
-  obtain ⟨F, hF, hCongr3⟩ := TensorValuation.exists_ultralimit (hyperfilter ℕ) (scaledGermValuation G z) fun p q => by
+  obtain ⟨F, hF, hFSpec⟩ := TensorValuation.exists_ultralimit (hyperfilter ℕ) (scaledGermValuation G z) fun p q => by
     obtain ⟨b, hb⟩ := p.2
     obtain ⟨b', hb'⟩ := q.2
     refine ⟨b + b', Eventually.of_forall fun n => ?_⟩
@@ -84,14 +84,14 @@ theorem exists_tangent_cone : ∃ (Q : Type) (G₁ : GeodesicValuation Q) (upper
     rw [scaledGermValuation_d]
     linarith [hb n, hb' n]
   have hd := TensorValuation.tendsto_d hF
-  have hGeom2 : ∀ p q, ∀ r ∈ Set.Icc (0 : ℝ) 1, F.d p (germGeodesic G z p q r) = r * F.d p q ∧
+  have hInterpDistances : ∀ p q, ∀ r ∈ Set.Icc (0 : ℝ) 1, F.d p (germGeodesic G z p q r) = r * F.d p q ∧
       F.d (germGeodesic G z p q r) q = (1 - r) * F.d p q := fun p q r hr => by
     refine ⟨tendsto_nhds_unique (hd _ _) (((hd p q).const_mul r).congr fun n => ?_),
       tendsto_nhds_unique (hd _ _) (((hd p q).const_mul (1 - r)).congr fun n => ?_)⟩
     · simp only [scaledGermValuation_d, germGeodesic, clampUnit_of_mem hr, d_left_geodesic G _ _ hr]; ring
     · simp only [scaledGermValuation_d, germGeodesic, clampUnit_of_mem hr, d_geodesic_right G _ _ hr]; ring
-  refine ⟨Germ G z, ⟨F, germGeodesic G z, hGeom2⟩, upperRay G z, fun O hO => ?_, fun x => ?_, fun p p' s t hs ht => ?_⟩
-  · exact hCongr3 O (Eventually.of_forall fun n => TensorValuation.AsympMonotone.scale_transfer_props (TensorValuation.AsympMonotone.comap2 hO _) _ _)
+  refine ⟨Germ G z, ⟨F, germGeodesic G z, hInterpDistances⟩, upperRay G z, fun O hO => ?_, fun x => ?_, fun p p' s t hs ht => ?_⟩
+  · exact hFSpec O (Eventually.of_forall fun n => TensorValuation.AsympMonotone.scale_transfer_props (TensorValuation.AsympMonotone.comap2 hO _) _ _)
   · refine le_of_tendsto (hF _) ?_
     filter_upwards [eventually_ratio_mem_Icc zero_le_one] with n ⟨hn, hr⟩
     have h := G.isBetweenAt_of_affine x.T (fun _ => z) x.y (fun v => G.interp z (x.y v) (1 / n)) hr fun v => G.hSegDist _ _ _ hr
@@ -133,10 +133,10 @@ theorem dist_ray_of_geodesic_triple {a b : P} (hab : G.d a b = G.d z a + G.d z b
   filter_upwards [eventually_ratio_mem_Icc hs, eventually_ratio_mem_Icc ht] with n hs' ht'
   have t1 := G.d_triangle (G.interp z a (s / n)) z (G.interp z b (t / n))
   have t2 := G.d_triangle a (G.interp z a (s / n)) b
-  have hEstimate13 := G.d_triangle (G.interp z a (s / n)) (G.interp z b (t / n)) b
+  have hInterpTriangle := G.d_triangle (G.interp z a (s / n)) (G.interp z b (t / n)) b
   rw [G.d_comm _ z, d_left_geodesic G z a hs'.2, d_left_geodesic G z b ht'.2] at t1
   rw [G.d_comm a (G.interp ..), d_geodesic_right G z a hs'.2] at t2
-  rw [d_geodesic_right G z b ht'.2] at hEstimate13
+  rw [d_geodesic_right G z b ht'.2] at hInterpTriangle
   have he : G.d (G.interp z a (s / n)) (G.interp z b (t / n)) = s / n * G.d z a + t / n * G.d z b := by linarith
   rw [he]
   field_simp [hs'.1]
@@ -150,10 +150,10 @@ theorem dist_ray_sq_le (p q : P) {s t e : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t)
     ((((he.pow 2).mul hinv).add (he.const_mul (2 * G.d z q))).const_mul s)).add_const ((s * G.d z q) ^ 2)
   refine (le_of_tendsto_of_tendsto ((h q p s t hs ht).pow 2) hlim ?_).trans_eq (by ring)
   filter_upwards [eventually_ratio_mem_Icc hs, eventually_ratio_mem_Icc ht] with n ⟨hn, hs'⟩ ⟨_, ht'⟩
-  have hComparison5 := mul_le_mul_of_nonneg_left (d_geodesic_sq_le G z q hs' (G.interp z p (t / n))) (sq_nonneg (n : ℝ))
-  rw [d_left_geodesic G z p ht'] at hComparison5
+  have hScaledInterpBound := mul_le_mul_of_nonneg_left (d_geodesic_sq_le G z q hs' (G.interp z p (t / n))) (sq_nonneg (n : ℝ))
+  rw [d_left_geodesic G z p ht'] at hScaledInterpBound
   rw [mul_pow]
-  refine hComparison5.trans_eq ?_
+  refine hScaledInterpBound.trans_eq ?_
   field_simp
   ring
 

@@ -24,7 +24,7 @@ theorem TensorValuation.AsympMonotone.exists_convex_extension (hF : F.AsympMonot
     ∃ G : TensorValuation (P ⊕ Z), G.AsympMonotone O ∧ G.comap2 Sum.inl = F ∧
       ∀ x : LabeledTensor (P ⊕ Z), G.val x ≤ ∑ ω, w ω * (F.comap2 (Sum.elim id (σ ω))).val x := by
   inhabit P
-  exact TensorValuationBounds.FinitePlace2.exists_finite_firstMoment_extension ⟨O, F, w, σ, hF, hw, hw1⟩
+  exact TensorValuationBounds.ComparisonData.exists_finite_firstMoment_extension ⟨O, F, w, σ, hF, hw, hw1⟩
 end
 
 theorem TensorValuation.exists_asympMonotone_extension {P Z Ω : Type} [Fintype Ω] (F : TensorValuation P) (O : GrowthClass) (hF : F.AsympMonotone O) (w : Ω → ℝ)

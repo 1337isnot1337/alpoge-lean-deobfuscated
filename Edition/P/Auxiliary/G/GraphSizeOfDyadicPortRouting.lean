@@ -92,7 +92,7 @@ lemma graph_size_dyadic_labels_and_outputs (hst : ∀ v i, IsSmallEncodable m (2
     (hd : evalRight none = 0) (hγ : 1 ≤ γ) (hM : J ≤ M) (h3 : card GateIndex * 2 ^ M ≤ N) (h4 : card X ≤ N)
     (h5 : 2 ^ J * γ + 1 ≤ q) (h6 : card (ShiftedBaseIndex hFirstCoord2 l (a + 1) J) + card U ≤ q) (h7 : σ ≤ q) (hAuxBound : 10 ^ 5 ≤ q)
     (hGrowth : 2 * N ≤ 2 ^ σ) (hAux2 : 2 * (2 ^ J * γ + 1) ≤ 2 ^ σ) :
-    hasGraphSizeBound (N * q ^ 1020) fun κ (y : GateIndex × (InitialLabel J M γ hFirstCoord2 l (a + 1) ⊕ DyadicOutputIndex J M × U)) =>
+    hasGraphSizeBound (N * q ^ 1020) fun κ (y : GateIndex × (TaggedExpansionIndex J M γ hFirstCoord2 l (a + 1) ⊕ DyadicOutputIndex J M × U)) =>
       y.2.elim (initialLabelBit e cd γ (st · · κ) (op · · κ) cl y.1) fun z => evalRight (blockOutput γ (st · · κ) (op · · κ) y.1 z.1) z.2 := by
   have : Fact (2 ≤ q) := ⟨by omega⟩
   have hPowJ : 2 ^ J = 2 ^ m * 2 := by rw [hIndexJ, pow_succ]
@@ -108,7 +108,7 @@ lemma graph_size_dyadic_labels_and_outputs (hst : ∀ v i, IsSmallEncodable m (2
     (graph_size_active_port_indicator hst hab2 hSizeLe) (graph_size_port_encoding_and_output e cd hst hab2 hSizeLe cl evalRight) (RulePiece GateIndex J M) hγ (by simp; omega)
     (fun j => (Nat.le_mul_of_pos_right _ (by positivity)).trans ((card_level_place_mul_pow hM j).trans_le h3)) h4
     (by omega) (by rw [Fintype.card_sum]; omega) (by omega) (by omega) hGrowth hAux2
-  refine (hMain.comp (hasGraphSizeBound.bitIndices fun y => hasGraphSizeBound.graph_size_of_finite_lookup (fun _ : Unit => y.2.elim
+  refine (hMain.comp (hasGraphSizeBound.assembleBits fun y => hasGraphSizeBound.graph_size_of_finite_lookup (fun _ : Unit => y.2.elim
     (fun z => (⟨z.1.1, y.1, z.1.2⟩, z.2.1, z.2.2.1, .inl z.2.2.2))
     fun z => (⟨z.1.1.1, y.1, z.1.1.2⟩, true, Fin.ofNat _ z.1.2, .inr z.2)) fun x => x ())).le
     (routing_overhead_le hγ h3 h5 h6) fun κ => ?_

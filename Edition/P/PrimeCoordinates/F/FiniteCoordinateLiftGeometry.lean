@@ -104,28 +104,28 @@ theorem subspaceDistSq_nonneg (hB : ExpansionTermIndex ≤ firstCoordsSubmodule 
     Nat.cast_le.2 (Submodule.finrank_mono inf_le_right)
   exact mul_nonneg (by linarith) (Real.log_natCast_nonneg p)
 
-theorem gram_subspaceLiftSum (hB : ExpansionTermIndex ≤ firstCoordsSubmodule p d₀) (hd : d₀ ≤ d) : pairing2 (hasOppositePairs G d) (subspaceLiftSum G ExpansionTermIndex d₀) = d₀ * (j * dyadicScale η) := by
+theorem gram_eq_mul_scale_of_le (hB : ExpansionTermIndex ≤ firstCoordsSubmodule p d₀) (hd : d₀ ≤ d) : pairing2 (truncatedSum G d) (subspaceLiftSum G ExpansionTermIndex d₀) = d₀ * (j * dyadicScale η) := by
   rw [← submoduleValue_bot h hG, gram_subspaceLiftSum_stable h hG bot_le (fixedByInitialCoords_subspaceLiftSum h hG hB) hd, (submoduleValue_gram_and_sup_inf h hG bot_le hB).1]
   simp
 theorem gram_base_box_lifts_add (hB : ExpansionTermIndex ≤ firstCoordsSubmodule p d₀) (hB' : subspace ≤ firstCoordsSubmodule p d₀) (hd : d₀ ≤ d) :
-    pairing2 (hasOppositePairs G d) (subspaceLiftSum G ExpansionTermIndex d₀ ⊞₂ subspaceLiftSum G subspace d₀) = pairing2 (hasOppositePairs G d) (subspaceLiftSum G ExpansionTermIndex d₀) + pairing2 (hasOppositePairs G d) (subspaceLiftSum G subspace d₀) := by
-  rw [gram_subspaceLiftSum h hG hB hd, gram_subspaceLiftSum h hG hB' hd, ← submoduleValue_bot h hG,
+    pairing2 (truncatedSum G d) (subspaceLiftSum G ExpansionTermIndex d₀ ⊞₂ subspaceLiftSum G subspace d₀) = pairing2 (truncatedSum G d) (subspaceLiftSum G ExpansionTermIndex d₀) + pairing2 (truncatedSum G d) (subspaceLiftSum G subspace d₀) := by
+  rw [gram_eq_mul_scale_of_le h hG hB hd, gram_eq_mul_scale_of_le h hG hB' hd, ← submoduleValue_bot h hG,
     gram_subspaceLiftSum_stable h hG bot_le ((fixedByInitialCoords_subspaceLiftSum h hG hB).box (fixedByInitialCoords_subspaceLiftSum h hG hB')) hd, submoduleValue_bot h hG, gram_pairs_add_base h hG hB hB',
-    gram_subspaceLiftSum h hG hB le_rfl, gram_subspaceLiftSum h hG hB' le_rfl]
-theorem box_disjoint_lifts_and_gram_add (hB : ExpansionTermIndex ≤ firstCoordsSubmodule p d₀) (hB' : subspace ≤ firstCoordsSubmodule p d₀) (hInfBot : ExpansionTermIndex ⊓ subspace = ⊥) (hd : d₀ ≤ d) :
-    subspaceLiftSum G ExpansionTermIndex d ⊞₂ subspaceLiftSum G subspace d₀ = subspaceLiftSum G (ExpansionTermIndex ⊔ subspace) d₀ ⊞₂ hasOppositePairs G d ∧
-    pairing2 (hasOppositePairs G d) (subspaceLiftSum G ExpansionTermIndex d ⊞₂ subspaceLiftSum G subspace d₀) = pairing2 (hasOppositePairs G d) (subspaceLiftSum G ExpansionTermIndex d) + pairing2 (hasOppositePairs G d) (subspaceLiftSum G subspace d₀) := by
+    gram_eq_mul_scale_of_le h hG hB le_rfl, gram_eq_mul_scale_of_le h hG hB' le_rfl]
+theorem box_disjoint_lifts_and_gram_add (hB : ExpansionTermIndex ≤ firstCoordsSubmodule p d₀) (hB' : subspace ≤ firstCoordsSubmodule p d₀) (linear_relation_descent : ExpansionTermIndex ⊓ subspace = ⊥) (hd : d₀ ≤ d) :
+    subspaceLiftSum G ExpansionTermIndex d ⊞₂ subspaceLiftSum G subspace d₀ = subspaceLiftSum G (ExpansionTermIndex ⊔ subspace) d₀ ⊞₂ truncatedSum G d ∧
+    pairing2 (truncatedSum G d) (subspaceLiftSum G ExpansionTermIndex d ⊞₂ subspaceLiftSum G subspace d₀) = pairing2 (truncatedSum G d) (subspaceLiftSum G ExpansionTermIndex d) + pairing2 (truncatedSum G d) (subspaceLiftSum G subspace d₀) := by
   have hS := sup_le hB hB'
-  have e : subspaceLiftSum G ExpansionTermIndex d ⊞₂ subspaceLiftSum G subspace d₀ = hasOppositePairs G d ⊞₂ subspaceLiftSum G (ExpansionTermIndex ⊔ subspace) d₀ := by
+  have e : subspaceLiftSum G ExpansionTermIndex d ⊞₂ subspaceLiftSum G subspace d₀ = truncatedSum G d ⊞₂ subspaceLiftSum G (ExpansionTermIndex ⊔ subspace) d₀ := by
     rw [← submoduleValue_bot h hG]
     exact box_lift_eq_of_coord_extension h hG hB bot_le (fixedByInitialCoords_subspaceLiftSum h hG hB') (fixedByInitialCoords_subspaceLiftSum h hG hS)
-      (by rw [(submoduleValue_gram_and_sup_inf h hG hB hB').2, hInfBot, box_comm]) hd
+      (by rw [(submoduleValue_gram_and_sup_inf h hG hB hB').2, linear_relation_descent, box_comm]) hd
   have self : ∀ x w : W.M.F, pairing2 x (x ⊞₂ w) = pairing2 x x + pairing2 x w := fun x w => by
     rw [pairing2, dist_self_box, normOf_box_sq, inner_self]; ring
   refine ⟨e.trans (box_comm _ _), ?_⟩
-  rw [e, self, gram_subspaceLiftSum h hG hS hd, gram_subspaceLiftSum h hG hB' hd, gram_subspaceLiftSum h hG (hB.trans (coordinate_space_mono hd)) le_rfl]
+  rw [e, self, gram_eq_mul_scale_of_le h hG hS hd, gram_eq_mul_scale_of_le h hG hB' hd, gram_eq_mul_scale_of_le h hG (hB.trans (coordinate_space_mono hd)) le_rfl]
   nth_rw 2 [← submoduleValue_bot h hG]
-  rw [gram_subspaceLiftSum h hG bot_le le_rfl]
+  rw [gram_eq_mul_scale_of_le h hG bot_le le_rfl]
 
 omit [Fact p.Prime] h hG in
 theorem supportedOn_one (d : ℕ) : finitaryLinearGroup.Support2 (1 : LinearGroup p j) d :=

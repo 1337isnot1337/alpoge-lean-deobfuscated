@@ -44,7 +44,7 @@ variable (D : PlanarGrowthData B)
 
 def nodePoints (b : B) : Set EuclideanPlane := nodePositions D.node D.pos b
 def segmentNode (j : D.J) : B := D.node (D.selectedPoint j)
-def residueCount (j : D.J) : ℝ := dist (D.pos (D.selectedPoint j)) (D.monomialOf j)
+def segmentLength (j : D.J) : ℝ := dist (D.pos (D.selectedPoint j)) (D.monomialOf j)
 def clusterWeight (i : D.C) : ℝ := ∑ j with D.component3 j = i, D.γ j
 def segmentPoint (j : D.J) (t : ℝ) : EuclideanPlane := AffineMap.lineMap (D.pos (D.selectedPoint j)) (D.monomialOf j) t
 def interpolatedPoints (t : D.J → ℝ) (b : B) : Set EuclideanPlane :=
@@ -60,7 +60,7 @@ structure Good (ε γ₀ : ℝ) : Prop where
   hNodeNotPoint : ∀ i, D.pt (D.indexNode i) = false
   halfSupportIntegral_eq_zero : ∀ b, D.pt b = true → halfSupportIntegral2 (D.nodePoints b) = 0
   segment_endpoint_mem_region : ∀ j, D.monomialOf j ∈ convexHull ℝ (D.nodePoints (D.segmentNode j))
-  hWeightPos : ∀ j, 0 < D.residueCount j
+  hWeightPos : ∀ j, 0 < D.segmentLength j
   hGammaNonneg : ∀ j, 0 ≤ D.γ j
   hGammaLower : ∀ i, γ₀ ≤ D.clusterWeight i
   lin : ∀ t : D.J → ℝ, (∀ j, t j ∈ Set.Icc (0 : ℝ) 1) → ∀ b,
@@ -90,7 +90,7 @@ private theorem exists_ball_assignment (hC : SeparatedApproximation K ε P r γ�
       rintro ⟨b', p', hp'⟩ ⟨hb', hd'⟩
       obtain rfl : b = b' := hi.1.symm.trans hb'
       by_contra hNonzero
-      have hIdentity := hC.pairwise_first_rows_independent b p' hp' p hp fun hpp => hNonzero (by subst hpp; rfl)
+      have hDistinctPair := hC.pairwise_first_rows_independent b p' hp' p hp fun hpp => hNonzero (by subst hpp; rfl)
       linarith [dist_triangle_left p' p (a.2 : EuclideanPlane), Metric.mem_ball.1 hd', Metric.mem_ball.1 hi.2]
     simp only [h, dite_true, huniq _ h.choose_spec]
 
@@ -104,11 +104,11 @@ private theorem exists_growth_data_of_samples (hC : SeparatedApproximation K ε 
   have hPosMem : ∀ a : Σ b, V b, pos a ∈ K a.1 := fun a => hVK a.1 a.2.2
   have hRestrict2 : ∀ b, pos '' {a | a.1 = b} = V b := fun b => Set.Subset.antisymm
     (by rintro _ ⟨a, rfl, rfl⟩; exact a.2.2) fun q hq => ⟨⟨b, q, hq⟩, rfl, rfl⟩
-  have hSmallDist : Function.Surjective (Sigma.fst : (Σ b, V b) → B) := fun b => ⟨⟨b, _, (hNonzero b).choose_spec⟩, rfl⟩
+  have hFstSurjective : Function.Surjective (Sigma.fst : (Σ b, V b) → B) := fun b => ⟨⟨b, _, (hNonzero b).choose_spec⟩, rfl⟩
   have hFiberMem : ∀ (i : Σ b, P b) a, a ∈ outsideClass Sigma.fst indexOf Sigma.fst i ↔
       a.1 = i.1 ∧ pos a ∉ Metric.ball (i.2 : EuclideanPlane) r := fun i a =>
     and_congr_right fun ha => by simp only [ne_eq, hcap, ha, true_and, pos]
-  choose k hk using fun b => exists_support_selector pos (Set.toFinite {a : Σ b, V b | a.1 = b}) (hSmallDist b)
+  choose k hk using fun b => exists_support_selector pos (Set.toFinite {a : Σ b, V b | a.1 = b}) (hFstSurjective b)
   choose x hx using fun i : Σ b, P b => exists_support_selector pos (Set.toFinite (outsideClass Sigma.fst indexOf Sigma.fst i)) <|
     let ⟨q, hq, hqSpec⟩ := hout i.1 i.2 i.2.2
     ⟨⟨i.1, q, hq⟩, (hFiberMem _ _).2 ⟨rfl, hqSpec⟩⟩
@@ -120,15 +120,15 @@ private theorem exists_growth_data_of_samples (hC : SeparatedApproximation K ε 
       indexOf := indexOf, indexNode := Sigma.fst, selectedPoint := Pair.selectedPoint, component3 := Pair.classIndex, monomialOf := fun j => pos j.outsidePoint,
       γ := fun j => j.lossWeight pos k x, pt := fun b => decide (K b).Subsingleton }
   have hγ : ∀ i, D.clusterWeight i = halfSupportIntegral2 (D.nodePoints i.1) - halfSupportIntegral2 (pos '' outsideClass Sigma.fst indexOf Sigma.fst i) := hM.sum_weights_eq_integral_sub
-  have hPoint4 : ∀ b, (K b).Subsingleton → halfSupportIntegral2 (D.nodePoints b) = 0 := fun b hb => by
+  have hIntegralZeroOfSubsingleton : ∀ b, (K b).Subsingleton → halfSupportIntegral2 (D.nodePoints b) = 0 := fun b hb => by
     obtain ⟨q, hq⟩ := hNonzero b
     have hsub : (V b : Set EuclideanPlane).Subsingleton := hb.anti (hVK b)
     exact (congrArg halfSupportIntegral2 ((hRestrict2 b).trans (hsub.eq_singleton_of_mem hq))).trans (halfPerimeter_singleton q)
-  have hLogEq2 : ∀ b p (hp : p ∈ P b), D.IsRetained ⟨b, p, hMem2 b hp⟩ := fun b p hp => Or.inl <| by
+  have hPointSpec : ∀ b p (hp : p ∈ P b), D.IsRetained ⟨b, p, hMem2 b hp⟩ := fun b p hp => Or.inl <| by
     have : indexOf ⟨b, p, hMem2 b hp⟩ = some ⟨b, p, hp⟩ := (hcap _ _).2 ⟨rfl, Metric.mem_ball_self hC.r_pos⟩
     exact this.trans_ne (Option.some_ne_none _)
-  refine ⟨D, ⟨hSmallDist, hM.hNodeOfIndex, Pair.selected_class_eq, fun i => ?_, fun b hb => hPoint4 b (of_decide_eq_true hb),
-    fun j => ?_, fun j => ?_, hM.index_weight_nonneg, fun i => ?_, fun t _ b => hM.ratio_scalar_descends t b, fun i => ?_, ?_,
+  refine ⟨D, ⟨hFstSurjective, hM.hNodeOfIndex, Pair.selected_class_eq, fun i => ?_, fun b hb => hIntegralZeroOfSubsingleton b (of_decide_eq_true hb),
+    fun j => ?_, fun j => ?_, hM.averaged_pair_nonneg, fun i => ?_, fun t _ b => hM.ratio_scalar_descends t b, fun i => ?_, ?_,
     fun b => ?_⟩, hRestrict2⟩
   ·
     exact decide_eq_false fun hb => eq_empty_iff_forall_notMem.1 (hC.point i.1 hb) _ i.2.2
@@ -159,15 +159,15 @@ private theorem exists_growth_data_of_samples (hC : SeparatedApproximation K ε 
     refine (sum_le_card_nsmul univ _ _ fun i _ => hFiberBound i).trans ?_
     simpa using hC.small
   ·
-    have hBounded3 : Bornology.IsBounded (pos '' {a | a.1 = b ∧ D.IsRetained a}) := (Set.toFinite _).isBounded
+    have hPosImageBounded : Bornology.IsBounded (pos '' {a | a.1 = b ∧ D.IsRetained a}) := (Set.toFinite _).isBounded
     by_cases hb : (K b).Subsingleton
-    · obtain ⟨a, rfl⟩ := hSmallDist b
-      exact ⟨⟨a, rfl, Or.inr (decide_eq_true hb)⟩, by linarith [hPoint4 _ hb, halfPerimeter_nonneg hBounded3]⟩
-    · obtain ⟨⟨p, hp⟩, hDistBound⟩ := hC.full b hb
+    · obtain ⟨a, rfl⟩ := hFstSurjective b
+      exact ⟨⟨a, rfl, Or.inr (decide_eq_true hb)⟩, by linarith [hIntegralZeroOfSubsingleton _ hb, halfPerimeter_nonneg hPosImageBounded]⟩
+    · obtain ⟨⟨p, hp⟩, hFullPoint⟩ := hC.full b hb
       have h1 : halfSupportIntegral2 (D.nodePoints b) ≤ halfSupportIntegral2 (K b) := halfPerimeter_mono ((hRestrict2 b).subset.trans (hVK b)) (hK b)
       have h2 : halfSupportIntegral2 (P b) ≤ halfSupportIntegral2 (pos '' {a | a.1 = b ∧ D.IsRetained a}) :=
-        halfPerimeter_mono (fun q hq => ⟨⟨b, q, hMem2 b hq⟩, ⟨rfl, hLogEq2 b q hq⟩, rfl⟩) hBounded3
-      exact ⟨⟨_, rfl, hLogEq2 b p hp⟩, by linarith⟩
+        halfPerimeter_mono (fun q hq => ⟨⟨b, q, hMem2 b hq⟩, ⟨rfl, hPointSpec b q hq⟩, rfl⟩) hPosImageBounded
+      exact ⟨⟨_, rfl, hPointSpec b p hp⟩, by linarith⟩
 
 end PlaneGeometry
 

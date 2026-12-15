@@ -39,7 +39,7 @@ private theorem partialTransfer_zero (u : ℤ) : partialTransfer K dep u 0 = id 
 
 omit [Fintype ι] [DecidableEq ι] in
 private theorem partialTransfer_stepCount_eq_transfer (u : ℤ) :
-    partialTransfer K dep u (fun β => chainLength2 K τ (G.SignedDigitExpansion.slot β)) = translatedCopiesValue K dep τ u := by
+    partialTransfer K dep u (fun β => chainLength2 K τ (G.SignedDigitExpansion.slot β)) = chainPrefixTransform K dep τ u := by
   funext v x
   cases x <;> rfl
 
@@ -79,10 +79,10 @@ private theorem partialTransfer_add_single (u : ℤ) (c : SignedDigitExpansion d
     ring
   · rw [Function.update_of_ne hx]
     rcases x with ⟨β', i'⟩ | x
-    · have hCompare : (i' : ℕ) + 1 ≤ (c + Pi.single β 1 : SignedDigitExpansion dep → ℕ) β' ↔ (i' : ℕ) + 1 ≤ c β' := by
+    · have hSuccLeAddSingleIff : (i' : ℕ) + 1 ≤ (c + Pi.single β 1 : SignedDigitExpansion dep → ℕ) β' ↔ (i' : ℕ) + 1 ≤ c β' := by
         by_cases hb : β' = β
         · subst hb
-          have hNonzero : (i' : ℕ) ≠ c β' := by
+          have hIndexNeCount : (i' : ℕ) ≠ c β' := by
             intro he
             apply hx
             rw [hr]
@@ -91,7 +91,7 @@ private theorem partialTransfer_add_single (u : ℤ) (c : SignedDigitExpansion d
           simp only [Pi.add_apply, Pi.single_eq_same]
           omega
         · simp [hb]
-      simp only [partialTransfer, hCompare]
+      simp only [partialTransfer, hSuccLeAddSingleIff]
     · rfl
 
 private theorem approxRealizes_partialTransfer (hs : DepthWeightBounds K dep τ) {q : Nat.Primes}
@@ -116,10 +116,10 @@ private theorem approxRealizes_partialTransfer (hs : DepthWeightBounds K dep τ)
       by_cases hb : β' = β
       · subst hb; simp [c₀]; omega
       · simp [c₀, hb]
-    have hSumEq2 : ∑ β', c₀ β' = N := by
+    have hReducedSumEqN : ∑ β', c₀ β' = N := by
       rw [hsplit] at hsum
       simpa [Finset.sum_add_distrib, Finset.sum_pi_single'] using hsum
-    have hcZeroLe : ∀ β', c₀ β' ≤ chainLength2 K τ (G.SignedDigitExpansion.slot β') := by
+    have hReducedCountBound : ∀ β', c₀ β' ≤ chainLength2 K τ (G.SignedDigitExpansion.slot β') := by
       intro β'
       by_cases hb : β' = β
       · subst hb; simpa [c₀] using (Nat.sub_le _ _).trans (hle β')
@@ -131,7 +131,7 @@ private theorem approxRealizes_partialTransfer (hs : DepthWeightBounds K dep τ)
     have hQ : c₀ β < K.Q ^ 13 + 1 := by
       have := (stepCount_bounds hs (G.SignedDigitExpansion.slot β)).2.1
       omega
-    have hMapEq := (ih c₀ hcZeroLe hSumEq2).comp hDataZ (hStep17 β (c₀ β) htop)
+    have hMapEq := (ih c₀ hReducedCountBound hReducedSumEqN).comp hDataZ (hStep17 β (c₀ β) htop)
     rw [← partialTransfer_add_single u c₀ β hQ, ← hsplit] at hMapEq
     rwa [Nat.cast_succ, add_one_mul, add_one_mul]
 
@@ -143,7 +143,7 @@ theorem approxRealizes_transfer (h : K.NumericalBounds3) (hs : DepthWeightBounds
     (hStep17 : ∀ (β : SignedDigitExpansion dep) (i : ℕ), i + 1 ≤ chainLength2 K τ (G.SignedDigitExpansion.slot β) → realizesMove Z pt
       (fun v => Function.update v (chainIndex K dep β (i + 1))
         (v (chainIndex K dep β (i + 1)) + u * v (chainIndex K dep β i))) p δ) :
-    realizesMove Z pt (translatedCopiesValue K dep τ u) ((K.Q : ℝ) ^ 15 * p) ((K.Q : ℝ) ^ 15 * δ) := by
+    realizesMove Z pt (chainPrefixTransform K dep τ u) ((K.Q : ℝ) ^ 15 * p) ((K.Q : ℝ) ^ 15 * δ) := by
   have hN : ∑ β : SignedDigitExpansion dep, chainLength2 K τ (G.SignedDigitExpansion.slot β) ≤ K.Q ^ 15 :=
     calc ∑ β : SignedDigitExpansion dep, chainLength2 K τ (G.SignedDigitExpansion.slot β) ≤ ∑ _β : SignedDigitExpansion dep, (K.Q ^ 13 + 1) :=
           Finset.sum_le_sum fun β _ => (stepCount_bounds hs _).2.1

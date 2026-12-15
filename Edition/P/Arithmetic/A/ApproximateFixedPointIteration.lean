@@ -24,7 +24,7 @@ private theorem digitIndex_ne_of_modulus_ne {q q' l l' : ℕ} (h : 2 ≤ q) (h' 
 private def chainOfIndices (hq : ∀ i, 2 ≤ q i) (hNonzero : ∀ i < n, q i ≠ q (i + 1)) (idx : ℕ → ℕ) : ImportedChain n q where
   idx := idx
   box i := Classical.choose (exists_box_of_distinct_indices (hq i) (hq (i + 1)) (digitIndex_ne_of_modulus_ne (l := idx i) (l' := idx (i + 1)) (hq i) (hq (i + 1)) (hNonzero i i.2)))
-  booleanVertices i := Classical.choose_spec (exists_box_of_distinct_indices (hq i) (hq (i + 1)) (digitIndex_ne_of_modulus_ne (l := idx i) (l' := idx (i + 1)) (hq i) (hq (i + 1)) (hNonzero i i.2)))
+  top_and_neg_decomposition i := Classical.choose_spec (exists_box_of_distinct_indices (hq i) (hq (i + 1)) (digitIndex_ne_of_modulus_ne (l := idx i) (l' := idx (i + 1)) (hq i) (hq (i + 1)) (hNonzero i i.2)))
 
 private theorem exists_chain_fresh_last_name (hq : ∀ i, 2 ≤ q i) (hNonzero : ∀ i < n, q i ≠ q (i + 1)) (c : ImportedChain n q) (I : Finset CoordSlot) :
     ∃ c' : ImportedChain n q, (∀ i < n, c'.idx i = c.idx i) ∧ c'.name n ∉ I := by
@@ -43,7 +43,7 @@ section ReductionData
 variable [logT] {A : ArithmeticModel} {d : DegreeTheory A} {n a : ℕ} {s : Sc} {𝒮 : ArithmeticCore.Scales.StructuralData A n 10 s} {T : PairedLevelSystems a 𝒮}
   {c c' : ImportedChain n (size n s)} {I : Finset CoordSlot} {u : A.M.F} {uo : ∀ p, (𝒮 p).W.M.F} {R B ς e δ : ℝ}
 
-private theorem sumProductState_mono (h : SumProductState d T c I u uo R B ς e δ) {R' B' sigmaPrime e' δ' : ℝ} (hR : R ≤ R') (hB : B ≤ B')
+private theorem sum_product_state_mono (h : SumProductState d T c I u uo R B ς e δ) {R' B' sigmaPrime e' δ' : ℝ} (hR : R ≤ R') (hB : B ≤ B')
     (hSigmaLe : ς ≤ sigmaPrime) (he : e ≤ e') (hδ : δ ≤ δ') : SumProductState d T c I u uo R' B' sigmaPrime e' δ' :=
   ⟨h.rat.mono hR hB, h.mem, h.fix, h.good.mono hSigmaLe fun _ hp => ⟨hp.1.trans he, fun E hE hI => (hp.2 E hE hI).trans hδ⟩⟩
 
@@ -108,7 +108,7 @@ private theorem iteration_parameter_bounds {t l ε n k : ℝ} (ht : 100 ≤ t) (
   · rw [inv_le_iff_one_le_mul₀ hl]
     nlinarith
 
-private theorem exists_factor_of_surjective {P : ℕ → Prop} {G : Prop} (M : ℕ) (h0 : P 0) (hb : ∀ k, P k → k ≤ M)
+private theorem of_bounded_successor_iteration {P : ℕ → Prop} {G : Prop} (M : ℕ) (h0 : P 0) (hb : ∀ k, P k → k ≤ M)
     (hs : ∀ k, P k → G ∨ P (k + 1)) : G := by
   have key : ∀ m k, P k → M < k + m → G := by
     intro m
@@ -223,7 +223,7 @@ theorem find_approximate_fixed_point (hPrimeBounds : PrimeParameterBounds) (hSca
     have h3 : (s.lam * encoding_of_combined_input s / 10) ^ 2 * (100 * encoding_of_combined_input s ^ 2) = encoding_of_combined_input s ^ 4 * s.lam ^ 2 := by ring
     rw [h2, h3] at h1
     exact le_of_mul_le_mul_right h1 (pow_pos (by linarith) 2)
-  refine exists_factor_of_surjective ⌊encoding_of_combined_input s ^ 4 / (50 * firstErrorBound n a s ^ 2)⌋₊ start (fun k hk => Nat.le_floor ?_) fun k hk => ?_
+  refine of_bounded_successor_iteration ⌊encoding_of_combined_input s ^ 4 / (50 * firstErrorBound n a s ^ 2)⌋₊ start (fun k hk => Nat.le_floor ?_) fun k hk => ?_
   · rw [le_div_iff₀ (by positivity)]
     linarith [bound k hk]
   obtain ⟨c, I, u, uo, hS, hDisjoint, hN⟩ := hk
@@ -242,7 +242,7 @@ theorem find_approximate_fixed_point (hPrimeBounds : PrimeParameterBounds) (hSca
     obtain ⟨i, hi⟩ := hPowLe
     obtain ⟨c', hc', hNewNameSpec⟩ := exists_chain_fresh_last_name hTwoLeSize hNonzero c (insert (c.name n) I)
     refine ⟨c', insert (c.name n) I, u' i, witness2 i,
-      sumProductState_congr_indices (sumProductState_mono (hst i) ?_ ?_ ?_ ?_ ?_) hc', hNewNameSpec, ?_⟩ <;> push_cast
+      sumProductState_congr_indices (sum_product_state_mono (hst i) ?_ ?_ ?_ ?_ ?_) hc', hNewNameSpec, ?_⟩ <;> push_cast
     · linarith
     · linarith
     · linarith
@@ -252,7 +252,7 @@ theorem find_approximate_fixed_point (hPrimeBounds : PrimeParameterBounds) (hSca
   · left
     have hPsiLeTauSq : ∀ i, Ψ i ≤ tau2 n a s ^ 2 := fun i => not_lt.1 fun h => hPowLe ⟨i, h⟩
     have hTauNonneg : 0 ≤ tau2 n a s := by linarith
-    refine ⟨c, I, u, uo, sumProductState_mono hS (by linarith) (by linarith) hNumericBound (by linarith) (by linarith), hDisjoint,
+    refine ⟨c, I, u, uo, sum_product_state_mono hS (by linarith) (by linarith) hNumericBound (by linarith) (by linarith), hDisjoint,
       (ForMostGoodPrimes.forall_fin hper).mono hSigmaLe fun p hp i => (hp i).trans ?_⟩
     have := (Real.sqrt_le_sqrt (hPsiLeTauSq i)).trans_eq (Real.sqrt_sq hTauNonneg)
     linarith

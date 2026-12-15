@@ -22,7 +22,7 @@ def PrimeWindowAvoidOfCard : Prop := PrimeWindowCardLower → PrimeWindowAvoidsS
 private theorem window_card_eq (J : ℝ) : (scalePrimes J).card = primeDivisors J :=
   (Finset.card_subtype Nat.Prime _).trans (by simp [primeDivisors, Finset.filter_filter])
 
-private theorem prime_mem_window_bounds {J : ℝ} {P : Nat.Primes}
+private theorem bounds_of_mem2 {J : ℝ} {P : Nat.Primes}
     (hP : P ∈ scalePrimes J) :
     ⌈J ^ 10⌉₊ ≤ (P : ℕ) ∧ J ^ 10 ≤ ((P : ℕ) : ℝ) ∧ ((P : ℕ) : ℝ) ≤ 2 * J ^ 10 := by
   obtain ⟨h₁, h₂⟩ := Finset.mem_Icc.1 (Finset.mem_filter.1 (Finset.mem_subtype.1 hP)).1
@@ -48,7 +48,7 @@ theorem prime_window_card_lower : PrimeWindowCardLower := by
 theorem prime_window_avoid_of_card : PrimeWindowAvoidOfCard := by
   intro hW J hIndexJ B hB
   have h₁ : (1 : ℝ) ≤ J := le_trans (by norm_num) hIndexJ
-  have hJSubNe : (0 : ℝ) < J ^ 10 := by positivity
+  have hJPowTenPos : (0 : ℝ) < J ^ 10 := by positivity
   refine ⟨?_, fun P hP => ?_⟩
   · have hr : (primeDivisors J : ℝ) ≤ ((scalePrimes J \ B).card : ℝ) + B.card := by
       rw [← window_card_eq]
@@ -58,12 +58,12 @@ theorem prime_window_avoid_of_card : PrimeWindowAvoidOfCard := by
       calc 3 * J ^ 5 ≤ J ^ 4 * J ^ 5 := by gcongr
         _ = J ^ 9 := by ring
     linarith [hW J hIndexJ]
-  · obtain ⟨hc, hA, hB₂⟩ := prime_mem_window_bounds hP
+  · obtain ⟨hc, hA, hB₂⟩ := bounds_of_mem2 hP
     refine ⟨hA, hB₂, hc, ?_⟩
     have hl : Real.log 2 ≤ Real.log J := Real.log_le_log (by norm_num) (by linarith)
-    calc Real.log (P : ℕ) ≤ Real.log (2 * J ^ 10) := Real.log_le_log (hJSubNe.trans_le hA) hB₂
+    calc Real.log (P : ℕ) ≤ Real.log (2 * J ^ 10) := Real.log_le_log (hJPowTenPos.trans_le hA) hB₂
       _ = Real.log 2 + 10 * Real.log J := by
-        rw [Real.log_mul two_ne_zero hJSubNe.ne', Real.log_pow]
+        rw [Real.log_mul two_ne_zero hJPowTenPos.ne', Real.log_pow]
         push_cast
         ring
       _ ≤ 11 * Real.log J := by linarith

@@ -32,17 +32,17 @@ private theorem comb_eq_sum_lineFamily (γ : ℝ → ℝ≥0) (E : σ → Sample
     S.trivial_of_quartic_vanish γ n E a = coneSum Finset.univ fun α => S.joinedRays γ n (fun j => a (α, j)) (E α) := rfl
 
 omit [W.IsDense] in
-private theorem combination_unit (γ : ℝ → ℝ≥0) (E : SampleDomain → ZMod (p ^ n)) (a : Unit × Fin n → ℝ≥0) :
+private theorem trivial_unit_eq_joinedRays (γ : ℝ → ℝ≥0) (E : SampleDomain → ZMod (p ^ n)) (a : Unit × Fin n → ℝ≥0) :
     S.trivial_of_quartic_vanish γ n (fun _ : Unit => E) a = S.joinedRays γ n (fun j => a ((), j)) E := by
   rw [comb_eq_sum_lineFamily, Finset.univ_unique, finsetBoxSum_singleton]
 
 omit [W.IsDense] [DecidableEq σ] in
-private theorem weighted_sum_smul (γ : ℝ → ℝ≥0) (E : σ → SampleDomain → ZMod (p ^ n)) (t : ℝ≥0) (a : σ × Fin n → ℝ≥0) :
+private theorem trivial_smul (γ : ℝ → ℝ≥0) (E : σ → SampleDomain → ZMod (p ^ n)) (t : ℝ≥0) (a : σ × Fin n → ℝ≥0) :
     S.trivial_of_quartic_vanish γ n E (t • a) = t • S.trivial_of_quartic_vanish γ n E a := by
-  rw [comb_eq_sum_lineFamily, comb_eq_sum_lineFamily, smul_box_sum]
+  rw [comb_eq_sum_lineFamily, comb_eq_sum_lineFamily, smul_finset_box_sum2]
   exact finsetBoxSum_congr fun α _ => S.line_family_smul γ t _ _
 
-private theorem weightedGeneratorSum_add (hγ : isWindowWeight p γ) (hE : Uniform2 fun ω α => E α ω) (a b : σ × Fin n → ℝ≥0) :
+private theorem trivial_add (hγ : isWindowWeight p γ) (hE : Uniform2 fun ω α => E α ω) (a b : σ × Fin n → ℝ≥0) :
     S.trivial_of_quartic_vanish γ n E (a + b) = S.trivial_of_quartic_vanish γ n E a ⊞₂ S.trivial_of_quartic_vanish γ n E b := by
   obtain ⟨ℒ, flat, mem, -⟩ := S.exists_common_flat_orthogonal_cone hE
   have exists_uniform_multiplier_of_lifts := (nondegenerate_family_iff.1 hE).1
@@ -54,12 +54,12 @@ theorem weightedGeneratorSum_single (hγ : isWindowWeight p γ) (hE : Uniform2 f
     S.trivial_of_quartic_vanish γ n E (Pi.single (α, j) 1) = S.G γ n (j + 1) (E α) := by
   obtain ⟨ℒ, flat, mem, -⟩ := S.exists_common_flat_orthogonal_cone hE
   have exists_uniform_multiplier_of_lifts := (nondegenerate_family_iff.1 hE).1
-  rw [comb_eq_sum_lineFamily, flat.box_sum_eq_single (Finset.mem_univ α) (mem α _ (S.line_family_mem_cone hγ (exists_uniform_multiplier_of_lifts α) _)) fun β _ e => by
+  rw [comb_eq_sum_lineFamily, flat.finsetBoxSum_eq_single (Finset.mem_univ α) (mem α _ (S.line_family_mem_cone hγ (exists_uniform_multiplier_of_lifts α) _)) fun β _ e => by
     rw [← S.line_family_zero γ (E β)]
     exact congrArg (S.joinedRays γ n · (E β)) (funext fun k => by simp [e]),
     S.line_family_single_support hγ (exists_uniform_multiplier_of_lifts α) j fun k e => by simp [e], Pi.single_eq_same, one_smul]
 
-private theorem gram_comb_eq_triple_form (hγ : isWindowWeight p γ) (hγ' : isWindowWeight p γ') (hE : Uniform2 fun ω α => E α ω) (a b : σ × Fin n → ℝ≥0) :
+private theorem gram_trivial_eq_sum (hγ : isWindowWeight p γ) (hγ' : isWindowWeight p γ') (hE : Uniform2 fun ω α => E α ω) (a b : σ × Fin n → ℝ≥0) :
     pairing2 (S.trivial_of_quartic_vanish γ n E a) (S.trivial_of_quartic_vanish γ' n E b) = ∑ x, ∑ y, (a x : ℝ) * EffectiveMixedShimuraModelForm.blockMinGram σ n (logInner p γ γ') x y * b y := by
   obtain ⟨ℒ, flat, mem, -, hSpec⟩ := S.exists_common_flat_orthogonal_cone hE
   have exists_uniform_multiplier_of_lifts := (nondegenerate_family_iff.1 hE).1
@@ -93,7 +93,7 @@ private theorem comb_split_two_lines (hγ : isWindowWeight p γ) (hE : Uniform2 
   flat.finsetBoxSum_split_pair (u := fun δ => S.joinedRays γ n (fun j => a (δ, j)) (E δ)) e fun δ =>
     mem δ _ (S.line_family_mem_cone hγ ((nondegenerate_family_iff.1 hE).1 δ) _)
 
-private theorem comb_update_of_tail_le (hγ : isWindowWeight p γ) (hE : Uniform2 fun ω α => E α ω) (a : σ × Fin n → ℝ≥0) {α β : σ} (e : α ≠ β)
+private theorem trivial_update_eq (hγ : isWindowWeight p γ) (hE : Uniform2 fun ω α => E α ω) (a : σ × Fin n → ℝ≥0) {α β : σ} (e : α ≠ β)
     (u : (ZMod (p ^ n))ˣ) (χ : ZMod (p ^ n))
     (ha : ∀ m, EffectiveMixedShimuraModelForm.level2 (fun j => a (α, j)) m ≤ EffectiveMixedShimuraModelForm.level2 (fun j => a (β, j)) m) :
     S.trivial_of_quartic_vanish γ n (Function.update E α fun ω => u * E α ω + χ * E β ω) a = S.trivial_of_quartic_vanish γ n E a := by
@@ -141,34 +141,34 @@ theorem comb_matchedGenerated (hγ : isWindowWeight p γ) (hE : Uniform2 fun ω 
   rwa [MatchedGenerated, controlled_approx_of_same_point.extendedGroupLaw.1, controlled_approx_of_same_point.extendedGroupLaw.2.1]
 
 theorem scheme_tensor_admissible (hγ : isWindowWeight p γ) (le : ∀ μ, γ μ ≤ lam) : EffectiveMixedShimuraModelForm.PrimePowerCombinationLaws (S.trivial_of_quartic_vanish γ n) (logInner p γ γ) (logIntegral p γ) lam where
-  add _ a b hE := S.weightedGeneratorSum_add hγ hE a b
-  smul E t a _ := S.weighted_sum_smul γ E t a
-  gram _ a b hE := S.gram_comb_eq_triple_form hγ hγ hE a b
+  add _ a b hE := S.trivial_add hγ hE a b
+  smul E t a _ := S.trivial_smul γ E t a
+  gram _ a b hE := S.gram_trivial_eq_sum hγ hγ hE a b
   sub _ i _ hE ha := S.comb_restrict_of_supported hγ hE i ha
   hEquivariant E a g hE := by
     rw [comb_eq_sum_lineFamily, smul_finset_box_sum]
     exact finsetBoxSum_congr fun α _ => (S.line_family_symmetric hγ _).eqv g _ ((nondegenerate_family_iff.1 hE).1 α)
   shearMatrix E a α β u χ e hu hE ha := by
     obtain ⟨u, rfl⟩ := hu
-    exact S.comb_update_of_tail_le hγ hE a e u χ ha
+    exact S.trivial_update_eq hγ hE a e u χ ha
   hApproxShift E Z f a hE ind ha := by
-    rw [combination_unit, combination_unit]
+    rw [trivial_unit_eq_joinedRays, trivial_unit_eq_joinedRays]
     have eqv := (S.line_family_symmetric hγ fun j => a ((), j)).eqv
     exact shift_eq_of_le_partition eqv ((S.line_family_le_smul_partition hγ le _).mono_partition_scale eqv (mul_le_of_le_one_right' ha)) hE ind f
   mod E E' a hE hEPrime := by
-    rw [combination_unit, combination_unit]
+    rw [trivial_unit_eq_joinedRays, trivial_unit_eq_joinedRays]
     simpa using AsympMonotone (S.line_family_symmetric hγ _).eqv (app_le_app_iff.1 (S.line_family_le_smul_partition hγ le fun j => a ((), j))) hE hEPrime
   indep_fiber E Z a hE ind := by
     have mem := S.line_family_mem_cone hγ hE fun j => a ((), j)
     have sub := (S.generator_cone_flat_polar_fixed hE).2
     have prod := indep_product_formulas ind (sub _ mem).1 (polar_partitionElement hE.1) (sub _ (mem.box (S.top_mem2 E))).1 (sub _ mem).2
       (partitionElement_fixedByStabilizer hE.1) (stabilizer_fixed_closed_subcone Z).1.zero (partitionElement_fixedByStabilizer ind.2.1)
-    rw [EffectiveMixedShimuraModelForm.component2, one_smul, combination_unit, ← S.gram_line_family_partition hγ hE]
+    rw [EffectiveMixedShimuraModelForm.component2, one_smul, trivial_unit_eq_joinedRays, ← S.gram_line_family_partition hγ hE]
     refine (congrArg _ (partitionElement_pair_of_indep ind).1).trans ?_
     simpa using prod.2.1
   family_mem _ _ _ _ := EquivariantModel.IsDense.dense (W := W) Unit ▸ Set.mem_univ _
   prod _ _ a b _ _ hE ind hy hy' :=
-    (indep_product_formulas ind (S.comb_fixedPolar_and_fixed hγ hE a).1 (S.comb_fixedPolar_and_fixed hγ hE b).1 (S.weightedGeneratorSum_add hγ hE a b ▸ (S.comb_fixedPolar_and_fixed hγ hE _).1)
+    (indep_product_formulas ind (S.comb_fixedPolar_and_fixed hγ hE a).1 (S.comb_fixedPolar_and_fixed hγ hE b).1 (S.trivial_add hγ hE a b ▸ (S.comb_fixedPolar_and_fixed hγ hE _).1)
       (S.comb_fixedPolar_and_fixed hγ hE a).2 (S.comb_fixedPolar_and_fixed hγ hE b).2 hy.2 hy'.2).1
   mean _ a hE := (S.comb_fixedPolar_and_fixed hγ hE a).1.mean2
   tail _ a A hE := by
@@ -178,7 +178,7 @@ theorem scheme_tensor_admissible (hγ : isWindowWeight p γ) (le : ∀ μ, γ μ
 
 theorem exists_comb_of_mem_generator_cone (hγ : isWindowWeight p γ) (hE : Uniform2 fun ω α => E α ω) {x : W.M.F}
     (hx : Cone {y | ∃ α j, j ≤ n ∧ y = S.G γ n j (E α)} x) : ∃ a, x = S.trivial_of_quartic_vanish γ n E a := by
-  have zero : 0 = S.trivial_of_quartic_vanish γ n E 0 := (box_sum_eq_zero fun α _ => S.line_family_zero γ (E α)).symm
+  have zero : 0 = S.trivial_of_quartic_vanish γ n E 0 := (finsetBoxSum_zero fun α _ => S.line_family_zero γ (E α)).symm
   induction hx with
   | gen h =>
     obtain ⟨α, _ | j, hj, rfl⟩ := h
@@ -188,10 +188,10 @@ theorem exists_comb_of_mem_generator_cone (hγ : isWindowWeight p γ) (hE : Unif
   | box _ _ ih ih' =>
     obtain ⟨a, rfl⟩ := ih
     obtain ⟨b, rfl⟩ := ih'
-    exact ⟨a + b, (S.weightedGeneratorSum_add hγ hE a b).symm⟩
+    exact ⟨a + b, (S.trivial_add hγ hE a b).symm⟩
   | smul c _ ih =>
     obtain ⟨a, rfl⟩ := ih
-    exact ⟨c • a, (S.weighted_sum_smul γ E c a).symm⟩
+    exact ⟨c • a, (S.trivial_smul γ E c a).symm⟩
 
 omit [Fintype σ] in
 private theorem blockMinGram_le_level_mul {κ : ℝ} (hκ : 0 ≤ κ) (x y : σ × Fin n) : EffectiveMixedShimuraModelForm.blockMinGram σ n κ x y ≤ n * κ := by
@@ -210,7 +210,7 @@ theorem dist_sq_comb_le (hγ : isWindowWeight p γ) (hγ' : isWindowWeight p γ'
     split_ifs <;> ring
   calc dist (S.trivial_of_quartic_vanish γ n E a) (S.trivial_of_quartic_vanish γ' n E a) ^ 2
       = ∑ x, ∑ y, (a x : ℝ) * EffectiveMixedShimuraModelForm.blockMinGram σ n (logDistSq p γ γ') x y * a y := by
-        rw [dist_sq_eq_norm_sq_sub_inner, ← inner_self, ← inner_self, S.gram_comb_eq_triple_form hγ hγ hE, S.gram_comb_eq_triple_form hγ' hγ' hE, S.gram_comb_eq_triple_form hγ hγ' hE]
+        rw [dist_sq_eq_norm_sq_sub_inner, ← inner_self, ← inner_self, S.gram_trivial_eq_sum hγ hγ hE, S.gram_trivial_eq_sum hγ' hγ' hE, S.gram_trivial_eq_sum hγ hγ' hE]
         simp only [gram, Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
         exact Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun y _ => by ring
     _ ≤ ∑ x, ∑ y, (a x : ℝ) * (n * logDistSq p γ γ') * a y := by
@@ -230,7 +230,7 @@ private theorem comb_eq_sum_window_generators {η : ℝ} {Λ : Finset ℝ} (hΛ 
   have single : ∀ (q : σ × Λ × Fin n) (t : ℝ≥0),
       𝒥.comb E (Pi.single q t) = t • S.G (windowIndicator η q.2.1) n (q.2.2 + 1) (E q.1) := fun ⟨α, l, j⟩ t => by
     rw [← h l j _ ((nondegenerate_family_iff.1 hE).1 α), show Pi.single (α, l, j) t = t • (Pi.single (α, l, j) 1 : _ → ℝ≥0) by
-      rw [← Pi.single_smul, smul_eq_mul, mul_one], 𝒥.weighted_sum_smul E t _ hE,
+      rw [← Pi.single_smul, smul_eq_mul, mul_one], 𝒥.trivial_smul E t _ hE,
       𝒥.sub E ⟨fun _ : Unit => α, fun _ _ _ => rfl⟩ _ hE fun q hq => Pi.single_eq_of_ne
         (fun e => hq ⟨(), (congrArg Prod.fst e).symm⟩) _]
     congr 2
@@ -240,10 +240,10 @@ private theorem comb_eq_sum_window_generators {η : ℝ} {Λ : Finset ℝ} (hΛ 
   have part : ∀ s : Finset (σ × Λ × Fin n), 𝒥.comb E (∑ q ∈ s, Pi.single q (w q)) =
       coneSum s fun q => w q • S.G (windowIndicator η q.2.1) n (q.2.2 + 1) (E q.1) := fun s => by
     induction s using Finset.induction_on with
-    | empty => simpa using 𝒥.weighted_sum_smul E 0 0 hE
+    | empty => simpa using 𝒥.trivial_smul E 0 0 hE
     | insert q s hq ih =>
-      rw [Finset.sum_insert hq, 𝒥.weightedGeneratorSum_add E _ _ hE, ih, single, finset_box_sum_insert_of_flat flat hq fun q _ =>
-        mem q.1 _ (S.smul_generator_mem_cone (isWindowWeight_windowIndicator (hΛ _ q.2.1.2)) _ _ _)]
+      rw [Finset.sum_insert hq, 𝒥.trivial_add E _ _ hE, ih, single, finset_box_sum_insert_of_flat flat hq fun q _ =>
+        mem q.1 _ (S.cone_smul_stepLevel_succ (isWindowWeight_windowIndicator (hΛ _ q.2.1.2)) _ _ _)]
   rw [← part, Finset.univ_sum_single]
 
 theorem schemeTensor_eq_window_comb {η : ℝ} {Λ : Finset ℝ} (hΛ : ∀ l ∈ Λ, joinShiftedUnit η l ⊆ admissibleWindow p) (𝒥 : CombinationSystem W n η Λ)
@@ -255,12 +255,12 @@ theorem schemeTensor_eq_window_comb {η : ℝ} {Λ : Finset ℝ} (hΛ : ∀ l �
   have exists_uniform_multiplier_of_lifts := (nondegenerate_family_iff.1 hE).1
   have pf : ∀ l : Λ, isWindowWeight p (windowIndicator η l) := fun l => isWindowWeight_windowIndicator (hΛ l l.2)
   have term : ∀ α (l : Λ) (j : Fin n) (t : ℝ≥0), t • S.G (windowIndicator η l) n (j + 1) (E α) ∈ ℒ := fun α l j t =>
-    mem α _ (S.smul_generator_mem_cone (pf l) t j _)
+    mem α _ (S.cone_smul_stepLevel_succ (pf l) t j _)
   rw [EffectiveMixedShimuraModelForm.schemeTensor, S.comb_eq_sum_window_generators hΛ 𝒥 h hE, flat.finsetBoxSum_prod fun q : σ × Λ × Fin n => term q.1 q.2.1 q.2.2 _, trivial_of_quartic_vanish]
   refine finsetBoxSum_congr fun α _ => ?_
   rw [flat.finsetBoxSum_prod fun q : Λ × Fin n => term α q.1 q.2 _, flat.cone_sum_comm fun l _ j _ => term α l j _]
   refine finsetBoxSum_congr fun j _ => ?_
-  rw [← Finset.sum_coe_sort Λ, S.generator_finset_sum (fun (l : Λ) _ => (pf l).smul _) j.2 (exists_uniform_multiplier_of_lifts α), smul_box_sum]
+  rw [← Finset.sum_coe_sort Λ, S.generator_finset_sum (fun (l : Λ) _ => (pf l).smul _) j.2 (exists_uniform_multiplier_of_lifts α), smul_finset_box_sum2]
   exact finsetBoxSum_congr fun l _ => by rw [S.generator_smul_weight (pf l) _ j.2 (exists_uniform_multiplier_of_lifts α), mul_smul]
 
 end Scheme2

@@ -39,7 +39,7 @@ theorem log_size_mul_variance_sq_le (hj : #I ≤ j) : logBalancedWordCount I j *
 
 variable {n : ℕ} {e : Fin (n + 1) → ℝ} {x' : PartitionPath BinaryIndex}
 
-theorem exists_chain_realizations (he : OrderedLevels E n e) (hx : x'.ImportedChain) (hE : IsBreakpointSet x' E) (hj : #I ≤ j) :
+theorem exists_path_coordinate_equiv (he : OrderedLevels E n e) (hx : x'.ImportedChain) (hE : IsBreakpointSet x' E) (hj : #I ≤ j) :
     ∃ (N : Fin (n + 1) → ℕ) (fr : CMFieldProperties2 I j ≃ ∀ k, Fin (N k)),
       (∀ (q : Option (κ × E)) ω ω', pathRelations (fun _ => x') I E j q ω ω' ↔
         ∀ k, relationVertex q ∈ verticesBelow E (e k) → fr ω k = fr ω' k) ∧
@@ -48,7 +48,7 @@ theorem exists_chain_realizations (he : OrderedLevels E n e) (hx : x'.ImportedCh
   set Y : Fin (n + 2) → CoordIndex BinaryIndex := Fin.snoc (α := fun _ => CoordIndex BinaryIndex) (fun k => x' (e k)) ⊤ with hY
   have hc (k : Fin (n + 1)) : Y k.castSucc = x' (e k) := Fin.snoc_castSucc ..
   have hl : Y (Fin.last _) = ⊤ := Fin.snoc_last ..
-  have hMono2 : Monotone Y := fun a b hab => by
+  have hYMonotone : Monotone Y := fun a b hab => by
     cases b using Fin.lastCases with
     | last => exact hl ▸ le_top
     | cast b =>
@@ -58,7 +58,7 @@ theorem exists_chain_realizations (he : OrderedLevels E n e) (hx : x'.ImportedCh
   have h0 : Y 0 ≤ agreeOn I := by
     rw [← Fin.castSucc_zero, hc, he.zero, hx.2 0 le_rfl]
     exact bot_le
-  obtain ⟨N, fr, hN, hfr⟩ := exists_partition_chain_coordinates hj Y hMono2 h0 hl
+  obtain ⟨N, fr, hN, hfr⟩ := exists_partition_chain_coordinates hj Y hYMonotone h0 hl
   refine ⟨N, fr, ?_, ?_⟩
   · rintro (_ | ⟨i, a, ha⟩) ω ω'
     · exact ⟨fun h k _ => by rw [show ω = ω' from h],
@@ -80,9 +80,9 @@ theorem ValueContext.exists_product_path_weight_shift (C : ValueContext ρ κ E)
     ∃ γ : ℝ, (∀ β, C.relationValue (productPathRelations R x' I j) β = C.relationValue R fun i => β i + γ) ∧ L * logBalancedWordCount I j + scaledPathLogCount x' I j ≤ γ ∧
       γ ≤ L * logBalancedWordCount I j + scaledPathLogCount x' I j + e (Fin.last n) ^ 2 * Real.log (Fintype.card (BinaryAssignment I)) / L := by
   have := CMFieldProperties2.nonempty_of_card_le2 hj
-  obtain ⟨N, fr, hfr, hA⟩ := exists_chain_realizations (κ := κ) he hx hE hj
+  obtain ⟨N, fr, hfr, hA⟩ := exists_path_coordinate_equiv (κ := κ) he hx hE hj
   have hN (k : Fin (n + 1)) : 0 < N k := (fr (Classical.arbitrary _) k).pos
-  have hlog (k : Fin (n + 1)) : 0 ≤ Real.log (N k) := Real.log_natCast_nonneg _
+  have hLogNNonneg (k : Fin (n + 1)) : 0 ≤ Real.log (N k) := Real.log_natCast_nonneg _
   have hΛ : logBalancedWordCount I j = ∑ k, Real.log (N k) := by
     rw [logBalancedWordCount, Fintype.card_congr fr, Fintype.card_pi, Nat.cast_prod,
       Real.log_prod fun k _ => by simpa using (hN k).ne']
@@ -95,12 +95,12 @@ theorem ValueContext.exists_product_path_weight_shift (C : ValueContext ρ κ E)
     simp [e', hfr]
   · rw [hΛ, ← hA, mul_sum, ← sum_add_distrib]
     exact sum_le_sum fun k _ => by
-      linarith [mul_le_mul_of_nonneg_right (hC.level_weight_bounds he hL k).1 (hlog k)]
+      linarith [mul_le_mul_of_nonneg_right (hC.level_weight_bounds he hL k).1 (hLogNNonneg k)]
   · have h1 : ∑ k, C.φ.g (verticesBelow E (e k)) * Real.log (N k) ≤
         L * logBalancedWordCount I j + scaledPathLogCount x' I j + (e (Fin.last n) * dyadicScale j) ^ 2 / (4 * L) * logBalancedWordCount I j := by
       rw [hΛ, ← hA, mul_sum, mul_sum, ← sum_add_distrib, ← sum_add_distrib]
       exact sum_le_sum fun k _ => by
-        linarith [mul_le_mul_of_nonneg_right (hC.level_weight_bounds he hL k).2 (hlog k)]
+        linarith [mul_le_mul_of_nonneg_right (hC.level_weight_bounds he hL k).2 (hLogNNonneg k)]
     have h2 := mul_le_mul_of_nonneg_left (log_size_mul_variance_sq_le hj)
       (by positivity : 0 ≤ e (Fin.last n) ^ 2 / (4 * L))
     have h3 : 0 ≤ e (Fin.last n) ^ 2 * Real.log (Fintype.card (BinaryAssignment I)) / L :=

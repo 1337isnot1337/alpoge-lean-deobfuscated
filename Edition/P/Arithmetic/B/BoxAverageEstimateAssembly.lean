@@ -38,9 +38,9 @@ theorem box_average_estimate (hBoxEstimate : coordinateTransferEstimate) (hAvera
     intro x hx
     simp only [Box.I, Finset.mem_insert, Finset.mem_singleton] at hx
     rcases hx with rfl | rfl
-    · rw [(c.booleanVertices i).1]
+    · rw [(c.top_and_neg_decomposition i).1]
       exact hI i (by omega)
-    · rw [(c.booleanVertices i).2]
+    · rw [(c.top_and_neg_decomposition i).2]
       exact hI (i + 1) (by omega)
   have label : ∀ a, Invariant2 (restrictTo I) ((c.box i).g (v a) • u) := fun a =>
     (hu.smul _).mono fun ω ω' e => ((((c.box i).reindex2 (v a)).mono hsub).inv2).2 ω ω' e
@@ -70,16 +70,16 @@ theorem box_average_estimate (hBoxEstimate : coordinateTransferEstimate) (hAvera
   rw [s0] at one
   rw [hShiftedAtZero] at two
   have hBoxEstimate2 := dist_eval_int_le_sum p hCastClosureInjective
-    (fun a => translatedCopiesValue L n (shearAndTruncate (fun ω a => E' ω a + project2 (p ^ n) (lift2 (c.X a)) ω) i (v a)) ⊞₂ (c.box i).g (v a) • u)
-    (fun a => translatedCopiesValue L n (shearAndTruncate E' i (v a)) ⊞₂ (c.box i).g (v a) • u) 0
+    (fun a => scaledLevelSum L n (shearAndTruncate (fun ω a => E' ω a + project2 (p ^ n) (lift2 (c.X a)) ω) i (v a)) ⊞₂ (c.box i).g (v a) • u)
+    (fun a => scaledLevelSum L n (shearAndTruncate E' i (v a)) ⊞₂ (c.box i).g (v a) • u) 0
   have sum := Finset.sum_le_card_nsmul Finset.univ _ (δ + 1 / 2) fun a _ =>
     hAverageEstimate2 L c i (v a) hN hP hq hParameter hI hu hA (hV a) hEPrime hi'
   rw [Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at sum
   have hKPos : (0 : ℝ) < k := by exact_mod_cast (by omega : 0 < k)
   have mid : dist ((k : ℝ≥0)⁻¹ • hDataZ p (fun a => (v a : ℤ)) (fun a =>
-        translatedCopiesValue L n (shearAndTruncate (fun ω a => E' ω a + project2 (p ^ n) (lift2 (c.X a)) ω) i (v a)) ⊞₂ (c.box i).g (v a) • u) 0)
+        scaledLevelSum L n (shearAndTruncate (fun ω a => E' ω a + project2 (p ^ n) (lift2 (c.X a)) ω) i (v a)) ⊞₂ (c.box i).g (v a) • u) 0)
       ((k : ℝ≥0)⁻¹ • hDataZ p (fun a => (v a : ℤ)) (fun a =>
-        translatedCopiesValue L n (shearAndTruncate E' i (v a)) ⊞₂ (c.box i).g (v a) • u) 0) ≤ δ + 1 / 2 := by
+        scaledLevelSum L n (shearAndTruncate E' i (v a)) ⊞₂ (c.box i).g (v a) • u) 0) ≤ δ + 1 / 2 := by
     rw [MetricCone.dist_smul_smul, NNReal.coe_inv, NNReal.coe_natCast, inv_mul_le_iff₀ hKPos]
     exact hBoxEstimate2.trans sum
   have h2t : 2 / t ≤ 1 / 2 := by

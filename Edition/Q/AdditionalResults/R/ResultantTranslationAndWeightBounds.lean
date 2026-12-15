@@ -94,7 +94,7 @@ theorem resultant_weighted_degree_le {N : ℕ} {F G : (MvPolynomial σ k)[X]}
   · simpa using h1
   · simpa using h1.neg2
 
-theorem balanced_restrict {S : Type*} [CommRing S] (A : Subring S) {F G : S[X]}
+theorem resultant_mem_subring {S : Type*} [CommRing S] (A : Subring S) {F G : S[X]}
     (hF : ∀ i, F.coeff i ∈ A) (hG : ∀ i, G.coeff i ∈ A) (m n : ℕ) :
     resultant F G m n ∈ A := by
   have hl : ∀ H : S[X], (∀ i, H.coeff i ∈ A) → H ∈ lifts A.subtype := by

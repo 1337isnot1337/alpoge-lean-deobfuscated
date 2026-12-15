@@ -35,12 +35,12 @@ private theorem isRightInvertible_iff_surjective {R : Type} [CommRing R] {ρ κ 
   classical
   exact isRightInvertible_iff_mul_eq_one.trans Matrix.mulVec_surjective_iff_exists_right_inverse.symm
 
-private theorem IsRightInvertible.sigmaMatrices {R : Type} [CommRing R] {ρ κ : Type} [Fintype κ] {t : Matrix ρ (Unit × κ) R}
+private theorem IsRightInvertible.remove_unit_factor {R : Type} [CommRing R] {ρ κ : Type} [Fintype κ] {t : Matrix ρ (Unit × κ) R}
     (h : IsRightInvertible t) : IsRightInvertible (Matrix.of fun r j => t r ((), j)) :=
   let ⟨s, hs⟩ := h
   ⟨Matrix.of fun j r => s ((), j) r, fun r r' => by simpa [Matrix.mul_apply, Fintype.sum_prod_type] using hs r r'⟩
 
-private theorem IsRightInvertible.model_integral_le_pow {R : Type} [CommRing R] {ρ ρ' κ : Type} [Fintype ρ] [Fintype ρ'] [Fintype κ]
+private theorem IsRightInvertible.of_from_rows {R : Type} [CommRing R] {ρ ρ' κ : Type} [Fintype ρ] [Fintype ρ'] [Fintype κ]
     {k : Matrix ρ κ R} {p : Matrix ρ' κ R} (h : IsRightInvertible (Matrix.fromRows k p)) : IsRightInvertible k :=
   isRightInvertible_iff_surjective.2 fun y =>
     let ⟨x, hx⟩ := isRightInvertible_iff_surjective.1 h (Sum.elim y 0)
@@ -258,7 +258,7 @@ theorem BlockExpr.volume_eval_eq_sub {ι : Type} [Fintype ι] (e : BlockExpr R A
       IsRightInvertible v ∧ IsRightInvertible v' ∧ ∀ (N : MeasuredLattice.{u} R) (U : A → N.toSubmoduleModel.Sub Unit), (∀ a, U a ∈ N.L Unit) →
         N.volume3 (e.eval U) = N.volume3 (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun j => U (a j)) - N.volume3 (SubmoduleModel.Sub.span_bounded_elements_eq_top v' fun j => U (a j)) := by
   obtain ⟨n, m, a, k, p, jet_block_map_eq_top, h⟩ := e.exists_gaussian_dim
-  refine ⟨n, m, a, _, _, jet_block_map_eq_top.sigmaMatrices, jet_block_map_eq_top.model_integral_le_pow.sigmaMatrices, fun N U hU => ?_⟩
+  refine ⟨n, m, a, _, _, jet_block_map_eq_top.remove_unit_factor, jet_block_map_eq_top.of_from_rows.remove_unit_factor, fun N U hU => ?_⟩
   rw [h, LinearPresentations.volume_ker_map_eq_sub N _ k p (N.map_mem_of_rightInvertible jet_block_map_eq_top (MeasuredLattice.iInf_comap_mem fun j => hU (a j))),
     SubmoduleModel.Sub.stack_map_eq_combine, SubmoduleModel.Sub.stack_map_eq_combine]
 theorem BlockExpr.volume_eval_scale (N N' : MeasuredLattice.{u} R) (U : A → N.toSubmoduleModel.Sub Unit) (U' : A → N'.toSubmoduleModel.Sub Unit)

@@ -43,7 +43,7 @@ theorem comap_stack_kroneckerIdentity (t : Matrix ι' ι R) (Y : J → M.Sub ι'
   Sub.ext fun x => by simp only [mem_comap2, mem_pi2, kronecker_identity_action_apply]
 
 theorem replicate_mono {A B : M.Sub κ} (h : B ≤ A) : B.importedIteratedJumpAckermannBound ι ≤ A.importedIteratedJumpAckermannBound ι :=
-  fun _ hx => mem_replicate_iff.2 fun i => h (mem_replicate_iff.1 hx i)
+  fun _ hx => mem_product_iff.2 fun i => h (mem_product_iff.1 hx i)
 
 theorem pow_sum_eq_block_sum (U : M.Sub Unit) : U.pow (ι ⊕ κ) = (U.pow ι).blockSum (U.pow κ) :=
   Sub.ext fun x => by simp only [mem_step_iff_fixed, mem_prod2, Sum.forall]
@@ -83,7 +83,7 @@ theorem mem_up_iff {A : M.Sub ι} {x} : x ∈ (up ι A).1 ↔ (fun i => x (i, ()
 theorem up_eq_stack (A : M.Sub ι) : up ι A = Sub.stack fun _ : Unit => A :=
   Sub.ext fun _ => mem_up_iff.trans ⟨fun h => mem_pi2.2 fun _ => h, fun h => mem_pi2.1 h ()⟩
 theorem up_pow_eq_replicate (U : M.Sub Unit) : up ι (U.pow ι) = U.importedIteratedJumpAckermannBound ι :=
-  Sub.ext fun _ => mem_up_iff.trans (mem_step_iff_fixed.trans mem_replicate_iff.symm)
+  Sub.ext fun _ => mem_up_iff.trans (mem_step_iff_fixed.trans mem_product_iff.symm)
 theorem up_map (t : Matrix ι' ι R) (A : M.Sub ι) : up ι' (A.map t) = (up ι A).map (kroneckerIdentity Unit t) := by
   rw [up_eq_stack, up_eq_stack, map_stack_kroneckerIdentity]
 theorem up_comap (t : Matrix ι' ι R) (A : M.Sub ι') : up ι (A.comap2 t) = (up ι' A).comap2 (kroneckerIdentity Unit t) := by
@@ -95,7 +95,7 @@ theorem mem_matrix_block_iff {Y : J → M.Sub ι} {x} : x ∈ (matrixBlock Y).1 
 theorem matrix_block_mono {Y Z : J → M.Sub ι} (h : ∀ j, Y j ≤ Z j) : matrixBlock Y ≤ matrixBlock Z := (reindex2 _).monotone (pi_mono2 h)
 theorem matrixBlock_pow_eq_replicate_stack (U : J → M.Sub Unit) : (matrixBlock fun j => (U j).pow ι) = (Sub.stack U).importedIteratedJumpAckermannBound ι :=
   Sub.ext fun x => by
-    simp only [mem_matrix_block_iff, mem_step_iff_fixed, mem_replicate_iff, mem_pi2]
+    simp only [mem_matrix_block_iff, mem_step_iff_fixed, mem_product_iff, mem_pi2]
     exact forall_comm
 theorem rel_matrixBlock (N : MeasuredSystem.{u} R) (Y Z : J → N.toSubmoduleModel.Sub ι) : N.rel (matrixBlock Y) (matrixBlock Z) = ∑ j, N.rel (Y j) (Z j) := by
   rw [matrixBlock, matrixBlock, rel_reindex, N.rel_stack]
@@ -117,20 +117,20 @@ theorem rel_gradedPiece_eq_sub_dim {N : FiniteRankModel.{u} R} (S : N.Sub ι) {a
     (N.rel (S ⊓ a ⊔ b) b).toReal = FiniteRankModel.size2 (S ⊓ a) - FiniteRankModel.size2 (S ⊓ b) := by
   rw [N.rel_sup_left, ← N.rel_refl, FiniteRankModel.rel_toReal_eq_dim_sub inf_le_left, inf_assoc, inf_eq_right.2 h]
 
-section ReducedFourVertexData
+section SubmoduleSequence
 variable {A B : M.Sub κ} {hBA : B ≤ A}
-theorem quotientEmbed_le_replicate (S : (SubmoduleModel.exists_lattice_matrix_factorization A B hBA).Sub ι) : quotientEmbed S ≤ A.importedIteratedJumpAckermannBound ι := by
+theorem quotient_embed_le_upper (S : (SubmoduleModel.exists_lattice_matrix_factorization A B hBA).Sub ι) : quotientEmbed S ≤ A.importedIteratedJumpAckermannBound ι := by
   rw [← quotientEmbed_top (hBA := hBA)]; exact quotientEmbed_le_iff.2 le_top
-theorem replicate_le_quotientEmbed (S : (SubmoduleModel.exists_lattice_matrix_factorization A B hBA).Sub ι) : B.importedIteratedJumpAckermannBound ι ≤ quotientEmbed S := by
+theorem lower_le_quotient_embed (S : (SubmoduleModel.exists_lattice_matrix_factorization A B hBA).Sub ι) : B.importedIteratedJumpAckermannBound ι ≤ quotientEmbed S := by
   rw [← quotientEmbed_bot (hBA := hBA)]; exact quotientEmbed_le_iff.2 bot_le
-theorem quotientEmbed_quotientOf_of_between {X : M.Sub (ι × κ)} (h₁ : B.importedIteratedJumpAckermannBound ι ≤ X) (h₂ : X ≤ A.importedIteratedJumpAckermannBound ι) :
+theorem quotient_embed_of_interval {X : M.Sub (ι × κ)} (h₁ : B.importedIteratedJumpAckermannBound ι ≤ X) (h₂ : X ≤ A.importedIteratedJumpAckermannBound ι) :
     quotientEmbed (quotientOf hBA X) = X := by rw [quotientEmbed_quotientOf, inf_eq_left.2 h₂, sup_eq_left.2 h₁]
 theorem mem_quotientEmbed_blockSum {S : (SubmoduleModel.exists_lattice_matrix_factorization A B hBA).Sub ι} {T : (SubmoduleModel.exists_lattice_matrix_factorization A B hBA).Sub ι'} {x} :
     x ∈ (quotientEmbed (S.blockSum T)).1 ↔
       (fun p => x (.inl p.1, p.2)) ∈ (quotientEmbed S).1 ∧ (fun p => x (.inr p.1, p.2)) ∈ (quotientEmbed T).1 :=
   ⟨fun ⟨h, l, r⟩ => ⟨⟨fun i => h (.inl i), l⟩, fun i => h (.inr i), r⟩,
     fun ⟨⟨h, l⟩, h', r⟩ => ⟨Sum.rec h h', l, r⟩⟩
-end ReducedFourVertexData
+end SubmoduleSequence
 
 theorem quotientEmbed_quotientOf_up {a b : M.Sub Unit} (h : b ≤ a) (S : M.Sub ι) :
     quotientEmbed (quotientOf h (up ι S)) = up ι (S ⊓ a.pow ι ⊔ b.pow ι) := by

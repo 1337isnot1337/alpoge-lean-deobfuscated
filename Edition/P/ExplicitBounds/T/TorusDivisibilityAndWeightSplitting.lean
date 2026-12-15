@@ -60,7 +60,7 @@ private theorem single_add_mem_support_X_pow_mul {ι : Type} {dep : ι → ℕ} 
 private theorem coeff_zero_pow_dvd_ev_sig {S : Type} [CommRing S] [Algebra K S] {m e M : ℕ} {v : Fin 3}
     {g : ℝ} (z : CoordinateFamily p (Fin 3) S) {Q : CoordPolynomial K (constantDepth 2 (m + 1))}
     (hQ : ev K _ (localJetTuple p K m v e) Q ∈ supportLowerBound p K m g) (hM : (M : ℝ) ≤ g * (p : ℝ) ^ m) :
-    (z 1).coeff 0 ^ M ∣ ev K (constantDepth 2 (m + 1)) (fun k => sig v e z (SevenSlotEmbedding.exists_fourth_roots k)) Q := by
+    (z 1).coeff 0 ^ M ∣ ev K (constantDepth 2 (m + 1)) (fun k => sig v e z (SevenSlotEmbedding.selectedCoordinates k)) Q := by
   have hp : (0 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
   have h1 : X (parameterCoord m) ^ M ∣ ev K _ (localJetTuple p K m v e) Q := SevenSlotEmbedding.exists_X_pow_mul_of_support_le fun a ha => by
     have h2 : g ≤ (a (parameterCoord m) : ℝ) / (p : ℝ) ^ m := hQ ha
@@ -68,12 +68,12 @@ private theorem coeff_zero_pow_dvd_ev_sig {S : Type} [CommRing S] [Algebra K S] 
     exact_mod_cast hM.trans h2
   have h2 := map_dvd (ev K (constantDepth 3 (m + 1)) z) h1
   have key : ∀ {A : Type} [CommRing A] (y : Fin 3 → A) (k : Fin 2),
-      aeval y (sig v e (X : Fin 3 → MvPolynomial (Fin 3) ℤ) (SevenSlotEmbedding.exists_fourth_roots k)) =
-        sig v e y (SevenSlotEmbedding.exists_fourth_roots k) := by
+      aeval y (sig v e (X : Fin 3 → MvPolynomial (Fin 3) ℤ) (SevenSlotEmbedding.selectedCoordinates k)) =
+        sig v e y (SevenSlotEmbedding.selectedCoordinates k) := by
     intro A _ y k
     simpa using SevenSlotEmbedding.map_sig v e (aeval y : MvPolynomial (Fin 3) ℤ →ₐ[ℤ] A).toRingHom X k
   have h3 : localJetTuple p K m v e = fun k => aeval (wittVariables p (constantDepth 3 (m + 1)) K)
-      (sig v e (X : Fin 3 → MvPolynomial (Fin 3) ℤ) (SevenSlotEmbedding.exists_fourth_roots k)) := by
+      (sig v e (X : Fin 3 → MvPolynomial (Fin 3) ℤ) (SevenSlotEmbedding.selectedCoordinates k)) := by
     funext k
     rw [key]
     fin_cases k <;> rfl
@@ -82,21 +82,21 @@ private theorem coeff_zero_pow_dvd_ev_sig {S : Type} [CommRing S] [Algebra K S] 
   exact h2
 
 private theorem sig_vector_explicit {A : Type} [CommRing A] (e : ℕ) (x y z : A) :
-    (fun k => sig 0 e ![x, y, z] (SevenSlotEmbedding.exists_fourth_roots k)) = ![y ^ e * z, x] ∧
-      (fun k => sig 1 e ![x, y, z] (SevenSlotEmbedding.exists_fourth_roots k)) = ![x, y ^ e * z] := by
+    (fun k => sig 0 e ![x, y, z] (SevenSlotEmbedding.selectedCoordinates k)) = ![y ^ e * z, x] ∧
+      (fun k => sig 1 e ![x, y, z] (SevenSlotEmbedding.selectedCoordinates k)) = ![x, y ^ e * z] := by
   refine ⟨?_, ?_⟩ <;> funext k <;> fin_cases k <;> rfl
 
 variable {r m : ℕ}
 
 omit [Fact p.Prime] in
-private theorem wittVariables_coeff_zero (y : ArithmeticCore.HeightElimination.AuxVar2 r) :
+private theorem witt_variables_coeff_zero (y : ArithmeticCore.HeightElimination.AuxVar2 r) :
     (wittVariables p (uniformDepth r m) K y).coeff 0 = X (zeroCoordIdx y) := by
   simp [wittVariables, WittVector.coeff_mk, zeroCoordIdx]
 
 omit [Fact p.Prime] in
 private theorem frobeniusVar_eq_X_pow (y : ArithmeticCore.HeightElimination.AuxVar2 r) :
     frobeniusVar p K r m y = X (zeroCoordIdx y) ^ p ^ m := by
-  rw [frobeniusVar, transferMap, aeval_X, wittVariables_coeff_zero]
+  rw [frobeniusVar, transferMap, aeval_X, witt_variables_coeff_zero]
   rfl
 
 private theorem zeroCoordIdx_torus_ne :
@@ -116,7 +116,7 @@ private theorem X_pow_dvd_ev_of_vanishing_first {M : ℕ} {g : ℝ} {P : CoordPo
       ArithmeticCore.HeightElimination.AuxVar2.unitA,
     wittVariables p (uniformDepth r m) K ArithmeticCore.HeightElimination.AuxVar2.prodA] : CoordinateFamily p (Fin 3) (CoordPolynomial K (uniformDepth r m))) h0 hM
   rw [(sig_vector_explicit r _ _ _).1] at h
-  rw [← wittVariables_coeff_zero (p := p) (K := K)]
+  rw [← witt_variables_coeff_zero (p := p) (K := K)]
   exact h
 
 private theorem X_pow_dvd_ev_of_vanishing_second {M : ℕ} {g : ℝ} {P : CoordPolynomial K (constantDepth 2 (m + 1))}
@@ -129,7 +129,7 @@ private theorem X_pow_dvd_ev_of_vanishing_second {M : ℕ} {g : ℝ} {P : CoordP
       ArithmeticCore.HeightElimination.AuxVar2.unitB,
     wittVariables p (uniformDepth r m) K ArithmeticCore.HeightElimination.AuxVar2.prodB] : CoordinateFamily p (Fin 3) (CoordPolynomial K (uniformDepth r m))) h0 hM
   rw [(sig_vector_explicit r _ _ _).2] at h
-  rw [← wittVariables_coeff_zero (p := p) (K := K)]
+  rw [← witt_variables_coeff_zero (p := p) (K := K)]
   exact h
 
 private theorem wittVariable_degree_indicator (U : Finset (ArithmeticCore.HeightElimination.AuxVar2 r)) (y : ArithmeticCore.HeightElimination.AuxVar2 r) :
@@ -158,24 +158,24 @@ private theorem ev_torusPair_mem_weightAtMost (U : Finset (ArithmeticCore.Height
     fin_cases i
     · exact h0
     · exact h1
-  have hSlotAdd : ∀ a ∈ P.support, ∀ i : Fin 2, (slotDegree p a i : ℝ) ≤ B * (p : ℝ) ^ m := by
+  have hSupportBound : ∀ a ∈ P.support, ∀ i : Fin 2, (slotDegree p a i : ℝ) ≤ B * (p : ℝ) ^ m := by
     intro a ha i
     have h := mem_weightAtMost_iff.1 (hP i) a ha
     rw [indexWeight_eq_sum, Finset.sum_eq_single i (fun b _ hb => by simp [indicatorWeight2, hb]) (by simp)] at h
     simp only [indicatorWeight2, Finset.mem_singleton_self, ↓reduceIte, one_mul, constantDepth] at h
     rw [div_le_iff₀ (pow_pos hp _), pow_succ] at h
     nlinarith
-  have hComparison3 := ev_mem_filtration_of_slot_bound (Q := P) (weightFiltration p (uniformDepth r m) K (m + 1) U)
+  have hPolynomialEstimate := ev_mem_filtration_of_slot_bound (Q := P) (weightFiltration p (uniformDepth r m) K (m + 1) U)
     SevenSlotEmbedding.filtration_mono SevenSlotEmbedding.algebraMap_mem_weightFiltration_zero (z := torusPairFamily p K r m)
     (g := ![(c0 : ℤ), (c1 : ℤ)]) (fun l j hj => hc l j (Nat.lt_succ_iff.1 hj))
     (x := ⌊((c0 + c1 : ℕ) : ℝ) * B * (p : ℝ) ^ m⌋) fun a ha => by
       rw [Int.le_floor, Fin.sum_univ_two]
-      have hAtZero3 := mul_le_mul_of_nonneg_left (hSlotAdd a ha 0) (Nat.cast_nonneg (α := ℝ) c0)
-      have f1 := mul_le_mul_of_nonneg_left (hSlotAdd a ha 1) (Nat.cast_nonneg (α := ℝ) c1)
+      have hScaledFirstBound := mul_le_mul_of_nonneg_left (hSupportBound a ha 0) (Nat.cast_nonneg (α := ℝ) c0)
+      have f1 := mul_le_mul_of_nonneg_left (hSupportBound a ha 1) (Nat.cast_nonneg (α := ℝ) c1)
       simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
       push_cast
       nlinarith
-  have h3 := SevenSlotEmbedding.mem_weightAtMost_of_filtration (fun _ => le_refl _) hComparison3
+  have h3 := SevenSlotEmbedding.mem_weightAtMost_of_filtration (fun _ => le_refl _) hPolynomialEstimate
   refine mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 h3 a ha).trans ?_
   have hfl := mul_le_mul_of_nonneg_right (Int.floor_le (((c0 + c1 : ℕ) : ℝ) * B * (p : ℝ) ^ m))
     hp.le
@@ -222,20 +222,20 @@ theorem exists_preimage_of_auxiliarySpace (p : ℕ) [Fact p.Prime] (r s l m : �
     simp only [g, gapExponent, ArithmeticCore.HeightElimination.baseMultiplicity]
     push_cast [Nat.cast_sub hle, Nat.cast_sub hr1]
     ring
-  have hNz2 := hWitness 0 r hr1 (by nlinarith)
+  have hFirstBound := hWitness 0 r hr1 (by nlinarith)
   have hv1 := hWitness 1 r hr1 (by nlinarith)
-  rw [hg] at hNz2 hv1
+  rw [hg] at hFirstBound hv1
   have hM : ((p ^ m * g : ℕ) : ℝ) ≤ (g : ℝ) * (p : ℝ) ^ m := by
     push_cast
     rw [mul_comm]
-  obtain ⟨F, hF⟩ := X_pow_dvd_ev_of_vanishing_first hNz2 hM
-  have hPartitionAux : ∀ b ∈ F.support, p ^ m * g ≤ b (zeroCoordIdx ArithmeticCore.HeightElimination.AuxVar2.unitB) := by
+  obtain ⟨F, hF⟩ := X_pow_dvd_ev_of_vanishing_first hFirstBound hM
+  have hSupportExponentLower : ∀ b ∈ F.support, p ^ m * g ≤ b (zeroCoordIdx ArithmeticCore.HeightElimination.AuxVar2.unitB) := by
     intro b hb
     have h := le_exponent_of_X_pow_dvd2 (X_pow_dvd_ev_of_vanishing_second hv1 hM)
       (by rw [hF]; exact single_add_mem_support_X_pow_mul _ _ hb)
     simpa [Finsupp.single_apply, zeroCoordIdx_torus_ne] using h
-  obtain ⟨CoordinateFamily, hPAux⟩ := SevenSlotEmbedding.exists_X_pow_mul_of_support_le hPartitionAux
-  rw [hPAux] at hF
+  obtain ⟨CoordinateFamily, hFamilyEq⟩ := SevenSlotEmbedding.exists_X_pow_mul_of_support_le hSupportExponentLower
+  rw [hFamilyEq] at hF
   have hB : ∀ (U : Finset (ArithmeticCore.HeightElimination.AuxVar2 r)) (c0 c1 : ℕ),
       WittAuxiliary.HasWittDegreeBound (weightFiltration p (uniformDepth r m) (PrimeFieldClosure p) (m + 1) U) (c0 : ℤ) m
         (torusPairFamily p (PrimeFieldClosure p) r m 0) →

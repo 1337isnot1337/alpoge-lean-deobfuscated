@@ -42,9 +42,9 @@ theorem IsLevelLimit.tendsto_parameter_path_pair (h : IsLevelLimit F F' I r) (p 
   (ConvergesToForm.one2 F @h _ _).congr fun z => pair_ex_eq_of_eqv one_pos (eqv_refl _) (reflected_path_index_eqv hx z)
 
 theorem eventually_lt_rpow_one_add_recip {ϑ p : ℝ} (hp : p < ϑ) : ∀ᶠ n : ℕ in atTop, p < ϑ ^ (1 + (1 / (n + 1) : ℝ)) := by
-  have hExp : Tendsto (fun n : ℕ => 1 + (1 / (n + 1) : ℝ)) atTop (𝓝 1) := by
+  have hOneAddInvTendsto : Tendsto (fun n : ℕ => 1 + (1 / (n + 1) : ℝ)) atTop (𝓝 1) := by
     simpa using tendsto_one_div_add_atTop_nhds_zero_nat.const_add (1 : ℝ)
-  have hlim := (tendsto_const_nhds (x := ϑ)).rpow hExp (Or.inr one_pos)
+  have hlim := (tendsto_const_nhds (x := ϑ)).rpow hOneAddInvTendsto (Or.inr one_pos)
   rw [Real.rpow_one] at hlim
   exact hlim.eventually_const_lt hp
 
@@ -144,27 +144,27 @@ theorem exists_optional_level_index {c : LevelIndex I} {g : ℝ → ℝ}
   · exact ⟨none, rfl⟩
   · exact ⟨some ⟨(x, g b), hx, hσ⟩, (parameter_index_of_pos hx hσ _).symm⟩
 
-structure FinitePlace2 (F F' : Flat) (r₀ : TaggedMatrixRank (PartitionPath BinaryIndex) (PartitionPath BinaryIndex)) : Prop where
+structure ComparisonData (F F' : Flat) (r₀ : TaggedMatrixRank (PartitionPath BinaryIndex) (PartitionPath BinaryIndex)) : Prop where
   mirror : IsVerticalReflection F F'
   of_le_const_level : F.PositivelyHomogeneous
   hHomogeneous2 : F'.PositivelyHomogeneous
   hRegular4 : IsLimitRelation F r₀
   initial_state : PartitionFiltrationModel r₀
 
-variable {r₀ : TaggedMatrixRank (PartitionPath BinaryIndex) (PartitionPath BinaryIndex)} (S : FinitePlace2 F F' r₀) (h : IsLevelLimit F F' I r)
+variable {r₀ : TaggedMatrixRank (PartitionPath BinaryIndex) (PartitionPath BinaryIndex)} (S : ComparisonData F F' r₀) (h : IsLevelLimit F F' I r)
 include S h
 
-theorem FinitePlace2.lineDiagonalTensor (x : PartitionPath BinaryIndex) (b : ℝ) (hx : IsAdmissible I x) (hσ : 0 < quantileNorm I x) :
+theorem ComparisonData.lineDiagonalTensor (x : PartitionPath BinaryIndex) (b : ℝ) (hx : IsAdmissible I x) (hσ : 0 < quantileNorm I x) :
     LowerCut r (pathIndex I PartitionPath.topPath) (fun y => pathIndex I (shift3 x y)) (quantileNorm I x) b (parameterIndex I x (-b)) :=
   source_of_reflected_target hσ (IsLevelLimit.target S.hHomogeneous2 (IsLevelLimit.reflect2 S.mirror @h) hx hσ
     (mirror_path_limits S.mirror S.hRegular4 S.initial_state hx) (-b))
 
-theorem FinitePlace2.target (x : PartitionPath BinaryIndex) (b : ℝ) (hx : IsAdmissible I x) (hσ : 0 < quantileNorm I x) :
+theorem ComparisonData.target (x : PartitionPath BinaryIndex) (b : ℝ) (hx : IsAdmissible I x) (hσ : 0 < quantileNorm I x) :
     UpperCut r (pathIndex I PartitionPath.topPath) (fun y => pathIndex I (shift3 x y)) (quantileNorm I x) b (parameterIndex I x b) :=
   IsLevelLimit.target S.of_le_const_level @h hx hσ (path_limits_of_matrix_laws S.hRegular4 S.initial_state hx) b
 
 omit S h in
-def FinitePlace2.descend_point_through_preimmersion (S : FinitePlace2 F F' r₀) (h : IsLevelLimit F F' I r) (hs : r.IsEigen) : CoordinateExtension r₀ I where
+def ComparisonData.descend_point_through_preimmersion (S : ComparisonData F F' r₀) (h : IsLevelLimit F F' I r) (hs : r.IsEigen) : CoordinateExtension r₀ I where
   C := LevelIndex I
   R := LevelIndex I
   r := r

@@ -43,14 +43,14 @@ namespace SaturatedFamily
 variable (𝔟 : SaturatedFamily M) {g : Matrix (Fin 2) (Fin 2) K}
 
 def jetIntersectionDim (g : Matrix (Fin 2) (Fin 2) K) (q : ℕ) (X : ℕ → M.Sub Unit) : ℝ :=
-  FiniteRankModel.size2 (M := M) (𝔟.jets g q ⊓ sigmaTensor fun i : Fin q => X i)
+  FiniteRankModel.size2 (M := M) (𝔟.jets g q ⊓ productSub fun i : Fin q => X i)
 
 theorem jet_intersection_dim_zero (X : ℕ → M.Sub Unit) : 𝔟.jetIntersectionDim g 0 X = 0 := by
   rw [jetIntersectionDim, eq_of_isEmpty (_ ⊓ _) ⊥, FiniteRankModel.dim_bot]
 
 theorem jet_intersection_dim_succ_of_top (hg : g.det ≠ 0) {q : ℕ} {X : ℕ → M.Sub Unit} (h : X q = ⊤) :
     𝔟.jetIntersectionDim g (q + 1) X = 𝔟.jetIntersectionDim g q X + 𝔟.growthRate := by
-  have pre : (sigmaTensor fun i : Fin (q + 1) => X i) = (sigmaTensor fun i : Fin q => X i).comap2 (trunc K q (q + 1)) := by
+  have pre : (productSub fun i : Fin (q + 1) => X i) = (productSub fun i : Fin q => X i).comap2 (trunc K q (q + 1)) := by
     refine ext2 fun x => ?_
     simp only [Sub.mem_comap2, mem_sigmaTensor_iff, trunc_action_eq_restrict, Fin.forall_fin_succ', Fin.val_last, h, Sub.mem_top2, and_true]
     refine forall_congr' fun i => ?_

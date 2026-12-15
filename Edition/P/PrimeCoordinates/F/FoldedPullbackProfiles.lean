@@ -70,10 +70,10 @@ theorem pull_indicator_extremal [IsAlgClosed K] (hM : M.mass2 = 1) (I : Set ℝ)
   have hT : MeasurableSet T := (γ.2.1.comp measurable_foldToWindow) (measurableSet_singleton 0).compl
   have hA : MeasurableSet (T ∩ Iio (p : ℝ)) := hT.inter measurableSet_Iio
   have hB : MeasurableSet (T ∩ Ici (p : ℝ)) := hT.inter measurableSet_Ici
-  have hScaledIndicator := (a₁.indicator3 hB).smul ((p : ℝ≥0) ^ (-1 : ℤ))
-  refine IsExtremal.sum2 hM (S.J.sum_certificate_of_ae_add (a₁.indicator3 hA) hScaledIndicator (S.pull_admissible h₁ h₂ γ) ?_) ?_ (S.indicator_image_extremal hM hA)
+  have hInvPSmul := (a₁.indicator3 hB).smul ((p : ℝ≥0) ^ (-1 : ℤ))
+  refine IsExtremal.sum2 hM (S.J.sum_certificate_of_ae_add (a₁.indicator3 hA) hInvPSmul (S.pull_admissible h₁ h₂ γ) ?_) ?_ (S.indicator_image_extremal hM hA)
     (((S.indicator_image_extremal hM hB).smul_zpow_p hM (-1)).congr hM
-      (eqv_symm (S.J.eqv_smul _ (a₁.indicator3 hB) hScaledIndicator (.of_forall fun _ => rfl))))
+      (eqv_symm (S.J.eqv_smul _ (a₁.indicator3 hB) hInvPSmul (.of_forall fun _ => rfl))))
   · filter_upwards [S.supp] with x hx
     have hx0 : x ≠ 0 := by linarith [hx.1]
     by_cases hxScale : x ∈ T
@@ -89,7 +89,7 @@ theorem pull_indicator_extremal [IsAlgClosed K] (hM : M.mass2 = 1) (I : Set ℝ)
         ring
     · have h0 : γ.1 (foldToWindow p x) = 0 := not_not.1 hxScale
       simp [pull, hxScale, h0]
-  · rw [S.J.pairing2 (a₁.indicator3 hA) hScaledIndicator]
+  · rw [S.J.pairing2 (a₁.indicator3 hA) hInvPSmul]
     refine integral_eq_zero_of_ae (.of_forall fun x => ?_)
     by_cases hx : x < p <;> simp [hx]
 

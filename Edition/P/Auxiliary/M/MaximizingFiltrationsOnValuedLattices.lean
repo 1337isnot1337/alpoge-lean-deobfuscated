@@ -118,16 +118,16 @@ theorem eval_discrepancy_le_compl_rank {a : ℝ} (h : DifferentiableAt ℝ (degr
 
 theorem exists_maximizer_of_differentiableAt {a : ℝ} (h : DifferentiableAt ℝ (degreeEnvelope P d) a) : ∃ S, IsMaximizer P d a S := by
   choose S hS controlled_approx_of_same_point using fun n : ℕ => hd.exists_approx_energy a (Nat.one_div_pos_of_nat (α := ℝ) (n := n))
-  have hTendstoZero := tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)
+  have hRecipSuccTendsto := tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)
   obtain ⟨T, hT⟩ := exists_limit_of_cauchy S fun η hη => by
     obtain ⟨ε, hε, close⟩ := hd.eval_discrepancy_le_compl_rank h hη
-    obtain ⟨k, hk⟩ := eventually_atTop.1 (hTendstoZero.eventually_lt_const hε)
+    obtain ⟨k, hk⟩ := eventually_atTop.1 (hRecipSuccTendsto.eventually_lt_const hε)
     exact ⟨k, fun m hm n hn => close _ (hS m) _ (hS n) (by linarith [controlled_approx_of_same_point m, hk m hm])
       (by linarith [controlled_approx_of_same_point n, hk n hn])⟩
   have hTendstoVal : Tendsto (fun n => val (S n)) atTop (𝓝 (val T)) :=
     tendsto_iff_dist_tendsto_zero.2 (squeeze_zero (fun _ => dist_nonneg) (fun n => abs_val_sub_le_valDist _ _) hT)
   have := hd.mem_and_le_degree_of_tendsto (u := fun n : ℕ => degreeEnvelope P d a - 1 / (n + 1) + a * val (S n))
-    (.of_forall fun n => ⟨hS n, by linarith [controlled_approx_of_same_point n]⟩) hT ((hTendstoZero.const_sub _).add (hTendstoVal.const_mul a))
+    (.of_forall fun n => ⟨hS n, by linarith [controlled_approx_of_same_point n]⟩) hT ((hRecipSuccTendsto.const_sub _).add (hTendstoVal.const_mul a))
   exact ⟨T, this.1, fun U hU => by linarith [hd.degree_sub_mul_val_le_envelope a hU, this.2]⟩
 
 theorem dense_exists_maximizer : Dense {a | ∃ S, IsMaximizer P d a S} := by
@@ -147,14 +147,14 @@ theorem isMaximizer_iInf_left_of_dense {G : Set ℝ} (hG : Dense G) {m : ℝ →
   have : Nonempty (G ∩ Iio a :) := (ne.nonempty_of_mem self_mem_nhdsWithin).to_subtype
   have dir : Directed (· ≥ ·) fun b : (G ∩ Iio a :) => m b := fun b c =>
     ⟨max b c, anti _ b.2.1 _ (max b c).2.1 (le_max_left b c), anti _ c.2.1 _ (max b c).2.1 (le_max_right b c)⟩
-  have hGlb := CompleteValuedLattice.isGLB_val_iInf dir
-  rw [iInf_subtype''] at hGlb
-  generalize hT : ⨅ b ∈ G ∩ Iio a, m b = T at hGlb ⊢
+  have hDirInf := CompleteValuedLattice.isGLB_val_iInf dir
+  rw [iInf_subtype''] at hDirInf
+  generalize hT : ⨅ b ∈ G ∩ Iio a, m b = T at hDirInf ⊢
   have le : ∀ b ∈ G ∩ Iio a, T ≤ m b := fun b hb => hT ▸ iInf₂_le b hb
   have hTendstoVal : Tendsto (fun b => val (m b)) (𝓝[G ∩ Iio a] a) (𝓝 (val T)) := by
     refine tendsto_order.2 ⟨fun c hc => eventually_nhdsWithin_of_forall fun b hb =>
       hc.trans_le (val_mono (le b hb)), fun c hc => ?_⟩
-    obtain ⟨_, ⟨b, rfl⟩, -, hb⟩ := hGlb.exists_between hc
+    obtain ⟨_, ⟨b, rfl⟩, -, hb⟩ := hDirInf.exists_between hc
     filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds (Ioi_mem_nhds b.2.2)] with b' h₁ h₂
     exact (val_mono (anti _ b.2.1 _ h₁.1 (le_of_lt h₂))).trans_lt hb
   have hTendstoDist : Tendsto (fun b => dist2 (m b) T) (𝓝[G ∩ Iio a] a) (𝓝 0) := by

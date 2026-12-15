@@ -41,9 +41,9 @@ theorem exists_weak_ultralimit_of_moment_le [ProperSpace E] (𝒰 : Ultrafilter 
     rw [← Real.toNNReal_zero]
     refine (continuous_real_toNNReal.tendsto 0).comp (Tendsto.const_div_atTop ?_ M)
     exact (tendsto_pow_atTop two_ne_zero).comp (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds)
-  have hCompact2 := isCompact_setOfPred_finiteMeasure_mass_le_compl_isCompact_le (E := E) C.toNNReal lim
+  have hCompactMeasures := isCompact_setOfPred_finiteMeasure_mass_le_compl_isCompact_le (E := E) C.toNNReal lim
     (K := fun n => Metric.closedBall 0 ((n : ℝ) + 1)) (fun n => isCompact_closedBall _ _) (Or.inl inferInstance)
-  obtain ⟨γ, -, hγ⟩ := hCompact2.ultrafilter_le_nhds (𝒰.map ν) (le_principal_iff.2 ((hC.and hM).mono fun i hi =>
+  obtain ⟨γ, -, hγ⟩ := hCompactMeasures.ultrafilter_le_nhds (𝒰.map ν) (le_principal_iff.2 ((hC.and hM).mono fun i hi =>
     ⟨NNReal.coe_le_coe.1 (hi.1.trans (Real.le_coe_toNNReal C)), fun n => NNReal.coe_le_coe.1 <|
       ((measure_compl_closedBall_le_moment (int i) (by positivity)).trans
         (div_le_div_of_nonneg_right hi.2 (sq_nonneg _))).trans (Real.le_coe_toNNReal _)⟩))
@@ -63,7 +63,7 @@ theorem WeaklyConverges.integrable_and_integral_le_of_nonneg (h : WeaklyConverge
   have le : ∀ n : ℕ, ∫ p, min (g p) n ∂γ ≤ M := fun n => le_of_tendsto (h _ (cont n) n (bound n))
     (hM.mono fun i hi => (integral_mono (integrable_of_continuous_bounded (cont n) (bound n)) (int i)
       fun p => min_le_left _ _).trans hi)
-  have hMBound : 0 ≤ M := le_trans (integral_nonneg fun p => le_min (h0 p) (Nat.cast_nonneg 0)) (le 0)
+  have hMNonneg : 0 ≤ M := le_trans (integral_nonneg fun p => le_min (h0 p) (Nat.cast_nonneg 0)) (le 0)
   have lim : Tendsto (fun n : ℕ => ∫⁻ p, ENNReal.ofReal (min (g p) n) ∂γ) atTop
       (𝓝 (∫⁻ p, ENNReal.ofReal (g p) ∂γ)) := by
     refine lintegral_tendsto_of_tendsto_of_monotone (fun n => (cont n).measurable.ennreal_ofReal.aemeasurable)
@@ -78,7 +78,7 @@ theorem WeaklyConverges.integrable_and_integral_le_of_nonneg (h : WeaklyConverge
   have hIntGamma : Integrable g γ := ⟨hg.aestronglyMeasurable,
     (hasFiniteIntegral_iff_ofReal (ae_of_all _ h0)).2 (key.trans_lt ENNReal.ofReal_lt_top)⟩
   rw [← ofReal_integral_eq_lintegral_ofReal hIntGamma (ae_of_all _ h0)] at key
-  exact ⟨hIntGamma, (ENNReal.ofReal_le_ofReal_iff hMBound).1 key⟩
+  exact ⟨hIntGamma, (ENNReal.ofReal_le_ofReal_iff hMNonneg).1 key⟩
 
 def reductionDefect (A : ℝ) (p : E) : ℝ := max (‖p‖ - A) 0 ^ 2
 
@@ -123,11 +123,11 @@ private theorem integral_clip_error_le {ν : Measure E} [IsFiniteMeasure ν] (in
   set T := K * (1 + 2 * A ^ 2) with hT
   have hT0 : 0 ≤ T := by positivity
   have hIntNu : Integrable f ν := integrable_of_quadratic_growth int hf (K := K) (K' := K) fun p => by linarith [hK p]
-  have hIntegral3 : Integrable (fun p => max (-T) (min T (f p))) ν :=
+  have hTruncIntegrable : Integrable (fun p => max (-T) (min T (f p))) ν :=
     integrable_of_continuous_bounded (B := T) (by fun_prop) fun p =>
       abs_le.2 ⟨le_max_left _ _, max_le (by linarith) (min_le_left _ _)⟩
-  rw [← integral_sub hIntNu hIntegral3, ← integral_const_mul]
-  refine abs_integral_le_integral_abs.trans (integral_mono (hIntNu.sub hIntegral3).abs ((integrable_squaredExcess int A).const_mul _)
+  rw [← integral_sub hIntNu hTruncIntegrable, ← integral_const_mul]
+  refine abs_integral_le_integral_abs.trans (integral_mono (hIntNu.sub hTruncIntegrable).abs ((integrable_squaredExcess int A).const_mul _)
     fun p => ?_)
   have h₁ := abs_le.1 ((hK p).trans (mul_le_mul_of_nonneg_left (add_le_add_right (norm_sq_le_add_squaredExcess A p) 1) hK0))
   have h₂ : 0 ≤ K * reductionDefect A p := mul_nonneg hK0 (sq_nonneg _)

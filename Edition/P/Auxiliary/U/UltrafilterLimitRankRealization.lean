@@ -53,7 +53,7 @@ private theorem tendsto_val_mul_top_path (I' : Finset BinaryIndex) {b : κ → T
     have := CMFieldProperties2.nonempty_of_card_le2 (max_le_iff.1 hj).2
     have hb : 0 ≤ ∑ k, (canonicalConfig I j (b k).c).radius2 := sum_nonneg fun _ _ => Compatibility.radius_nonneg _
     have ha : 0 ≤ ∑ i, (canonicalConfig I j (a i).c).radius2 := sum_nonneg fun _ _ => Compatibility.radius_nonneg _
-    have hp : (Compatibility.basis2 (CMFieldProperties2 I' j)).radius2 ≤ R j := (trivial_radius_eq_zero _).trans_le (add_nonneg hb ha)
+    have hp : (Compatibility.basis2 (CMFieldProperties2 I' j)).radius2 ≤ R j := (basis_radius2 _).trans_le (add_nonneg hb ha)
     have H := matrix_pair_kronecker_estimate F (s := 1) (R := R j) one_pos (fun k => (canonicalConfig I j (b k).c).up (-(b k).h))
       (fun i => (canonicalConfig I j (a i).c).up (a i).h) m (fun _ : Unit => Compatibility.basis2 (CMFieldProperties2 I' j))
       (fun _ : Unit => Compatibility.basis2 _) 1 (add_nonneg hb ha)
@@ -114,7 +114,7 @@ omit [Fintype ι] in
 private theorem map_truncate_eq_of_admissible {a : ι → Tag (PartitionPath BinaryIndex)} (ha : ∀ i, IsAdmissible I (a i).c) : Tag.map (truncatePath I) ∘ a = a :=
   funext fun i => Tag.ext (truncate_path_eq_of_admissible (ha i)) rfl
 
-theorem LimitRealization.tendsto_pairing {r} (h : LimitRealization F I r) {b : κ → Tag (PartitionPath BinaryIndex)} {a : ι → Tag (PartitionPath BinaryIndex)}
+theorem LimitRealization.tendsto_val {r} (h : LimitRealization F I r) {b : κ → Tag (PartitionPath BinaryIndex)} {a : ι → Tag (PartitionPath BinaryIndex)}
     (hb : ∀ k, IsAdmissible I (b k).c) (ha : ∀ i, IsAdmissible I (a i).c) (m : Matrix κ ι ℚ) :
     Tendsto (val F I b a m) hyperUltrafilter (𝓝 (r.N b a m)) := by
   have := h.lim b a m
@@ -129,13 +129,13 @@ theorem LimitRealization.tendsto_of_subset {r} (h : LimitRealization F J r) (hIn
       m.submatrix (Equiv.prodPUnit κ) (Equiv.prodPUnit ι) := by
     ext k i
     simp
-  have H := h.tendsto_pairing (b := fun k : κ × Unit => b k.1) (a := fun i : ι × Unit => a i.1)
+  have H := h.tendsto_val (b := fun k : κ × Unit => b k.1) (a := fun i : ι × Unit => a i.1)
     (fun k => (hb k.1).mono hIndexJ) (fun i => (ha i.1).mono hIndexJ) (Matrix.kroneckerMap (· * ·) m (1 : Matrix Unit Unit ℚ))
   have H' : r.N (fun k : κ × Unit => b k.1) (fun i : ι × Unit => a i.1)
       (Matrix.kroneckerMap (· * ·) m (1 : Matrix Unit Unit ℚ)) = r.N b a m :=
     hm ▸ r.reindex3 b a m (Equiv.prodPUnit ι) (Equiv.prodPUnit κ)
-  rw [← H', limit_val_union_eq hd hb ha (hr'.tendsto_pairing hb ha m) H]
-  exact hr'.tendsto_pairing hb ha m
+  rw [← H', limit_val_union_eq hd hb ha (hr'.tendsto_val hb ha m) H]
+  exact hr'.tendsto_val hb ha m
 
 private theorem exists_stable_truncation (x : PartitionPath BinaryIndex) : ∃ I x', IsAdmissible I x' ∧ ∀ J, I ⊆ J → truncatePath J x = x' := by
   by_cases h : ∃ I, IsAdmissible I x
@@ -161,8 +161,8 @@ private theorem eventually_const_rank_limit {r : Finset BinaryIndex → TaggedMa
   have hTruncA : Tag.map (truncatePath J) ∘ a = a' := funext fun i => Tag.ext (ha' i J ((hIaSubset i).trans hIndexJ)) rfl
   have h₁ := (h J).lim b a m
   rw [hTruncB, hTruncA] at h₁
-  exact (tendsto_nhds_unique h₁ ((h J).tendsto_pairing (fun k => (pb k).mono hIndexJ) (fun i => (pa i).mono hIndexJ) m)).trans
-    (tendsto_nhds_unique ((h J).tendsto_of_subset hIndexJ pb pa m) ((h I).tendsto_pairing pb pa m))
+  exact (tendsto_nhds_unique h₁ ((h J).tendsto_val (fun k => (pb k).mono hIndexJ) (fun i => (pa i).mono hIndexJ) m)).trans
+    (tendsto_nhds_unique ((h J).tendsto_of_subset hIndexJ pb pa m) ((h I).tendsto_val pb pa m))
 
 theorem exists_eigen_rank_limit (F : Flat) : ∃ r, IsLimitRelation F r ∧ r.IsEigen := by
   choose r hr hs using exists_limit_realization F

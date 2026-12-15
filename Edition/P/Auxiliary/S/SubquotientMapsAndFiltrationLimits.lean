@@ -25,7 +25,7 @@ structure ContractiveSupHom (M N : FiniteRankModel.{0} K) where
   app : ∀ (ι : Type) [Fintype ι], M.Sub ι →o N.Sub ι
   app_sup : ∀ {ι} [Fintype ι] (A B : M.Sub ι), app ι (A ⊔ B) = app ι A ⊔ app ι B
   mapCompat : ∀ {ι κ} [Fintype ι] [Fintype κ] (t : Matrix κ ι K) (A : M.Sub ι), app κ (A.map t) = (app ι A).map t
-  profile_le_add_abs : ∀ {ι} [Fintype ι] {A B : M.Sub ι}, B ≤ A → FiniteRankModel.size2 (app ι A) - FiniteRankModel.size2 (app ι B) ≤ FiniteRankModel.size2 A - FiniteRankModel.size2 B
+  distBound2 : ∀ {ι} [Fintype ι] {A B : M.Sub ι}, B ≤ A → FiniteRankModel.size2 (app ι A) - FiniteRankModel.size2 (app ι B) ≤ FiniteRankModel.size2 A - FiniteRankModel.size2 B
   app_bot : ∀ ι [Fintype ι], app ι ⊥ = ⊥
 theorem ContractiveSupHom.app_comap_le (π : ContractiveSupHom M N) {ι κ : Type} [Fintype ι] [Fintype κ] (t : Matrix κ ι K) (B : M.Sub κ) :
     π.app ι (B.comap2 t) ≤ (π.app κ B).comap2 t :=
@@ -35,22 +35,22 @@ private theorem ContractiveSupHom.app_iSup (π : ContractiveSupHom M N) {ι J : 
   rw [← Finset.sup_univ_eq_iSup, ← Finset.sup_univ_eq_iSup]
   exact Finset.apply_sup_eq_sup_comp (π.app ι) π.app_sup (π.app_bot ι)
 private theorem ContractiveSupHom.app_product_le (π : ContractiveSupHom M N) {J : Type} [Fintype J] {A : J → M.Sub Unit} {A' : J → N.Sub Unit}
-    (h : ∀ j, π.app Unit (A j) ≤ A' j) : π.app J (sigmaTensor A) ≤ sigmaTensor A' :=
+    (h : ∀ j, π.app Unit (A j) ≤ A' j) : π.app J (productSub A) ≤ productSub A' :=
   le_iInf fun j => ((π.app J).mono (iInf_le _ j)).trans ((π.app_comap_le _ _).trans (SubmoduleModel.Sub.comap_mono2 _ (h j)))
 private theorem ContractiveSupHom.app_data_component_le (π : ContractiveSupHom M N) {k : ℕ} {D : Data2 M k} {D' : Data2 N k} (hg : D'.g = D.g)
     (hR : D'.R = D.R) (hz : ∀ v a, π.app Unit ((D.z v).step a) ≤ (D'.z v).step a) (e e' : ℕ) :
     π.app _ (D.product_le_saturatedFamily e e') ≤ D'.product_le_saturatedFamily e e' := by
-  have indicatorWeight : ∀ e, π.app _ (D.product_le_sections e) ≤ D'.product_le_sections e := fun e => le_iInf fun v => by
+  have hMapSectionsLe : ∀ e, π.app _ (D.product_le_sections e) ≤ D'.product_le_sections e := fun e => le_iInf fun v => by
     refine ((π.app _).mono (iInf_le _ v)).trans ((π.mapCompat _ _).trans_le ?_)
     rw [hg, hR]
     exact SubmoduleModel.Sub.map_mono2 _ (π.app_product_le fun j => hz v _)
-  have hShiftSpan : ∀ e e', π.app _ (D.product_le_shiftSpan e e') ≤ D'.product_le_shiftSpan e e' := fun e e' =>
-    (π.app_iSup _).trans_le (iSup_mono fun i => (π.mapCompat _ _).trans_le (SubmoduleModel.Sub.map_mono2 _ (indicatorWeight e)))
-  have hRadius : D'.degree2 = D.degree2 := by rw [Data2.degree2, Data2.degree2, hR]
+  have hMapShiftSpanLe : ∀ e e', π.app _ (D.product_le_shiftSpan e e') ≤ D'.product_le_shiftSpan e e' := fun e e' =>
+    (π.app_iSup _).trans_le (iSup_mono fun i => (π.mapCompat _ _).trans_le (SubmoduleModel.Sub.map_mono2 _ (hMapSectionsLe e)))
+  have hTotalRadiusEq : D'.degree2 = D.degree2 := by rw [Data2.degree2, Data2.degree2, hR]
   have hl : D'.productPolynomial_mul = D.productPolynomial_mul := by rw [Data2.productPolynomial_mul, Data2.productPolynomial_mul, hg, hR]
-  rw [Data2.product_le_saturatedFamily, Data2.product_le_saturatedFamily, hRadius, hl]
-  exact (π.app_comap_le _ _).trans (SubmoduleModel.Sub.comap_mono2 _ (hShiftSpan _ _))
-private theorem exists_radius [Infinite K] {k : ℕ} (D : Data2 M k) {R : Fin k → ℕ} (hR : ∀ v, D.R v ≤ R v) :
+  rw [Data2.product_le_saturatedFamily, Data2.product_le_saturatedFamily, hTotalRadiusEq, hl]
+  exact (π.app_comap_le _ _).trans (SubmoduleModel.Sub.comap_mono2 _ (hMapShiftSpanLe _ _))
+private theorem exists_data_with_R [Infinite K] {k : ℕ} (D : Data2 M k) {R : Fin k → ℕ} (hR : ∀ v, D.R v ≤ R v) :
     ∃ D' : Data2 M k, D'.g = D.g ∧ D'.z = D.z ∧ D'.R = R ∧ ∀ p, D'.supportFiltration.eval2 p = D.supportFiltration.eval2 p := by
   refine ⟨{ D with R := R, int := fun v => (D.int v).mono (hR v) }, rfl, rfl, rfl, fun p => ?_⟩
   simpa using support_genericFiber_reindex_translate D { D with R := R, int := fun v => (D.int v).mono (hR v) } (Function.Embedding.refl _) 0
@@ -58,24 +58,24 @@ private theorem exists_radius [Infinite K] {k : ℕ} (D : Data2 M k) {R : Fin k 
 theorem ContractiveSupHom.app_eval_step_le [Infinite K] (π : ContractiveSupHom M N) {k : ℕ} (D : Data2 M k) (D' : Data2 N k) (hg : D'.g = D.g)
     (hz : ∀ v a, π.app Unit ((D.z v).step a) ≤ (D'.z v).step a) {p : K × K} (hp : p ≠ 0) (a : ℝ) :
     π.app Unit ((D.supportFiltration.eval2 p).step a) ≤ (D'.supportFiltration.eval2 p).step a := by
-  obtain ⟨E, hRankEq, hR6, hUnit4, hBoundE⟩ := exists_radius D (R := D.R ⊔ D'.R) fun v => le_sup_left
-  obtain ⟨E', hRadiusEPrime, hMonoEPrime, hLeEPrime, hBoundEPrime⟩ := exists_radius D' (R := D.R ⊔ D'.R) fun v => le_sup_right
-  have hR : E'.R = E.R := hLeEPrime.trans hUnit4.symm
+  obtain ⟨E, hRadius2, hR6, hRadiusSpec, hBoundE⟩ := exists_data_with_R D (R := D.R ⊔ D'.R) fun v => le_sup_left
+  obtain ⟨E', hRadiusEPrime, hMonoEPrime, hLeEPrime, hBoundEPrime⟩ := exists_data_with_R D' (R := D.R ⊔ D'.R) fun v => le_sup_right
+  have hR : E'.R = E.R := hLeEPrime.trans hRadiusSpec.symm
   have idx : E'.stepIndex a = E.stepIndex a := by rw [Data2.stepIndex, Data2.stepIndex, Data2.degree2, Data2.degree2, hR]
   rw [← hBoundE, ← hBoundEPrime, Data2.supportFiltration_eval_step, Data2.supportFiltration_eval_step, idx, Data2.eval_generatedFamily_eq_diagonal _ _ hp, Data2.eval_generatedFamily_eq_diagonal _ _ hp, π.mapCompat]
-  exact SubmoduleModel.Sub.map_mono2 _ (π.app_data_component_le (by rw [hRankEq, hRadiusEPrime, hg]) hR (by rwa [hR6, hMonoEPrime]) _ _)
+  exact SubmoduleModel.Sub.map_mono2 _ (π.app_data_component_le (by rw [hRadius2, hRadiusEPrime, hg]) hR (by rwa [hR6, hMonoEPrime]) _ _)
 
 abbrev exists_lattice_matrix_factorization (A B : M.Sub Unit) (h : B ≤ A) : FiniteRankModel.{0} K := M.toStrictMeasuredSystem.exists_lattice_matrix_factorization A B h (FiniteRankModel.rel_ne_top _ _)
-private theorem const_product_eq_pow (ι : Type) [Fintype ι] (A : M.Sub Unit) : (sigmaTensor fun _ : ι => A) = A.pow ι :=
+private theorem const_product_eq_pow (ι : Type) [Fintype ι] (A : M.Sub Unit) : (productSub fun _ : ι => A) = A.pow ι :=
   SubmoduleModel.Sub.ext fun x => (mem_sigmaTensor_iff _ x).trans SubmoduleModel.Sub.mem_step_iff_fixed.symm
 private theorem mem_lift_subquotient {A B : M.Sub Unit} (h : B ≤ A) {ι : Type} [Fintype ι] (S : M.Sub ι)
     (x : ι × Unit → M.W) : x ∈ SubmoduleModel.quotientLift A B (FiniteRankModel.intervalMap h ι S).1 ↔
-      (fun i => x (i, ())) ∈ ((S ⊓ sigmaTensor fun _ => A) ⊔ sigmaTensor fun _ => B).1 := by
+      (fun i => x (i, ())) ∈ ((S ⊓ productSub fun _ => A) ⊔ productSub fun _ => B).1 := by
   rw [const_product_eq_pow, const_product_eq_pow, ← DimensionConstructions.interval_lift_interval_map (h := h), DimensionConstructions.mem_gradedLift]
   rfl
 theorem exists_subquotient_orderHom (A B : M.Sub Unit) (h : B ≤ A) : ∃ r : ∀ (ι : Type) [Fintype ι], M.Sub ι →o (exists_lattice_matrix_factorization A B h).Sub ι,
     ∀ ι [Fintype ι] (S : M.Sub ι) (x : ι × Unit → M.W), x ∈ SubmoduleModel.quotientLift A B (r ι S).1 ↔
-      (fun i => x (i, ())) ∈ ((S ⊓ sigmaTensor fun _ => A) ⊔ sigmaTensor fun _ => B).1 :=
+      (fun i => x (i, ())) ∈ ((S ⊓ productSub fun _ => A) ⊔ productSub fun _ => B).1 :=
   ⟨FiniteRankModel.intervalMap h, fun _ _ => mem_lift_subquotient h⟩
 def upper_companion (A B : M.Sub Unit) (h : B ≤ A) (ι : Type) [Fintype ι] : M.Sub ι →o (exists_lattice_matrix_factorization A B h).Sub ι :=
   (exists_subquotient_orderHom A B h).choose ι
@@ -83,7 +83,7 @@ theorem subquotientMap_eq_canonical (A B : M.Sub Unit) (h : B ≤ A) (ι : Type)
   OrderHom.ext _ _ (funext fun S => StrictMeasuredSystem.lift_injective2 (SubmoduleModel.Sub.ext fun x =>
     ((exists_subquotient_orderHom A B h).choose_spec ι S x).trans (mem_lift_subquotient h S x).symm))
 theorem val_subquotientMap (A B : M.Sub Unit) (h : B ≤ A) {ι : Type} [Fintype ι] (S : M.Sub ι) : FiniteRankModel.size2 (upper_companion A B h ι S) =
-    FiniteRankModel.size2 (M := M) (S ⊓ sigmaTensor fun _ => A) - FiniteRankModel.size2 (M := M) (S ⊓ sigmaTensor fun _ => B) := by
+    FiniteRankModel.size2 (M := M) (S ⊓ productSub fun _ => A) - FiniteRankModel.size2 (M := M) (S ⊓ productSub fun _ => B) := by
   rw [subquotientMap_eq_canonical, const_product_eq_pow, const_product_eq_pow]
   exact FiniteRankModel.dimension_interval_map h S
 theorem surjective_subquotientMap (A B : M.Sub Unit) (h : B ≤ A) (ι : Type) [Fintype ι] :
@@ -111,7 +111,7 @@ theorem exists_quotient_contractingHom (B : M.Sub Unit) :
     app := FiniteRankModel.intervalMap le_top
     app_sup S T := FiniteRankModel.quotient_sup_of_le le_top (le_top.trans SubmoduleModel.Sub.pow_top.ge)
     mapCompat t S := FiniteRankModel.quotient_map_of_le le_top t (le_top.trans SubmoduleModel.Sub.pow_top.ge)
-    profile_le_add_abs {ι} _ S T l := ?_
+    distBound2 {ι} _ S T l := ?_
     app_bot := FiniteRankModel.interval_map_bot le_top }, fun ι _ => (subquotientMap_eq_canonical ⊤ B le_top ι).symm⟩
   have mono : FiniteRankModel.size2 (M := M) (T ⊓ B.pow ι) ≤ FiniteRankModel.size2 (M := M) (S ⊓ B.pow ι) :=
     FiniteRankModel.dim_strictMono.monotone (inf_le_inf_right _ l)
@@ -119,7 +119,7 @@ theorem exists_quotient_contractingHom (B : M.Sub Unit) :
   rw [SubmoduleModel.Sub.pow_top, inf_top_eq, inf_top_eq]
   linarith
 theorem exists_inclusion_contractingHom (A : M.Sub Unit) : ∃ π : ContractiveSupHom (exists_lattice_matrix_factorization A ⊥ bot_le) M,
-    ∀ ι [Fintype ι] (S : M.Sub ι), π.app ι (upper_companion A ⊥ bot_le ι S) = S ⊓ sigmaTensor fun _ => A := by
+    ∀ ι [Fintype ι] (S : M.Sub ι), π.app ι (upper_companion A ⊥ bot_le ι S) = S ⊓ productSub fun _ => A := by
   have above : ∀ ι [Fintype ι] (S : M.Sub ι), DimensionConstructions.four_point_height_bound (FiniteRankModel.intervalMap (bot_le : ⊥ ≤ A) ι S) = S ⊓ A.pow ι :=
     fun ι _ S => by rw [DimensionConstructions.interval_lift_interval_map, SubmoduleModel.Sub.pow_bot, sup_bot_eq]
   have len : ∀ ι [Fintype ι] (T : (M.interval ⊥ A bot_le).Sub ι), FiniteRankModel.size2 (DimensionConstructions.four_point_height_bound T) = FiniteRankModel.size2 T := fun ι _ T => by
@@ -129,7 +129,7 @@ theorem exists_inclusion_contractingHom (A : M.Sub Unit) : ∃ π : ContractiveS
     app ι _ := ⟨DimensionConstructions.four_point_height_bound (h := bot_le), fun _ _ => DimensionConstructions.graded_lift_le_iff.2⟩
     app_sup := DimensionConstructions.above_sup
     mapCompat t S := (DimensionConstructions.interval_lift_map t S).trans (by rw [SubmoduleModel.Sub.pow_bot, sup_bot_eq]; rfl)
-    profile_le_add_abs {ι} _ S T _ := (congrArg₂ (· - ·) (len ι S) (len ι T)).le
+    distBound2 {ι} _ S T _ := (congrArg₂ (· - ·) (len ι S) (len ι T)).le
     app_bot ι _ := ?_ }, fun ι _ S => ?_⟩
   · exact (congrArg DimensionConstructions.four_point_height_bound (FiniteRankModel.interval_map_bot bot_le ι).symm).trans ((above ι ⊥).trans (bot_inf_eq _))
   · rw [subquotientMap_eq_canonical, const_product_eq_pow]
@@ -154,8 +154,8 @@ theorem small_quotient_sum_dist_le (x y : M.F) {ε : ℝ} (hε : 0 < ε) : ∃ �
   obtain ⟨δ, hδ, h⟩ := dist_le_dist_small_quotient_add x y (ε := ε ^ 2 / (2 * dist x y + 1)) (by positivity)
   refine ⟨δ, hδ, fun O hO => (abs_le_of_sq_le_sq' ?_ hε.le).2⟩
   refine (FiltrationDistanceComparison.dist_sq_map_box_le_dist_sq_loss (dist_subquotient_le ⊤ O le_top) (subquotientFiltration_smul ⊤ O le_top) x y).trans ?_
-  have controlled_approx_of_same_point := h O hO
-  rw [← sub_le_iff_le_add', le_div_iff₀ (by positivity)] at controlled_approx_of_same_point
+  have hBoundAtO := h O hO
+  rw [← sub_le_iff_le_add', le_div_iff₀ (by positivity)] at hBoundAtO
   have short := sub_nonneg.2 (dist_subquotient_le ⊤ O le_top x y)
   nlinarith [mul_nonneg short short]
 

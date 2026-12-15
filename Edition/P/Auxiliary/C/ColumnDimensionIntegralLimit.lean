@@ -25,7 +25,7 @@ theorem integrable_and_scheme_eq_integral (h : PartitionFiltrationModel r) {ρ :
       Set.univ ∧
     schemeValue r s a = ∫ β, a * Real.exp (a * β) * FiniteRankModel.size2 (columnSpan s.v fun i => (m.F (s.x i)).step (β - s.β i)) := by
   obtain ⟨ρ'⟩ := A.r.nonempty_associated_structure
-  obtain ⟨hi, e⟩ := PartitionRankIntegral.wordTerm_eq_sum_extensions ρ' (s.v.map (↑)) s.β h hs.1 ha
+  obtain ⟨hi, e⟩ := PartitionRankIntegral.integrable_and_rank_eq_ray_cut_integral ρ' (s.v.map (↑)) s.β h hs.1 ha
   simp only [PartitionRankIntegral.dim_filtration_span_eq_rayCutRank m ρ' s.v hs.1]
   refine ⟨integrableOn_univ.2 ((hi.const_mul a⁻¹).congr (.of_forall fun β => ?_)), Eq.trans ?_ e⟩
   · simp only [← mul_assoc, inv_mul_cancel₀ ha.ne', one_mul]

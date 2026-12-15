@@ -29,7 +29,7 @@ theorem GradedSL2Data.exists_sl_two_representation (S : GradedSL2Data M) : ∃ S
 theorem GradedSL2Data.exists_small_invariant_covering_tails (S : GradedSL2Data M) {ε : ℝ} (hε : 0 < ε) : ∃ (O : M.Sub Unit) (n : ℕ), S.BoundedTensorSublattice O ∧
     FiniteRankModel.size2 O ≤ ε ∧ S.toIntegerGrading.upperTail n ≤ O ∧ S.toIntegerGrading.lowerTail (-n) ≤ O := by
   obtain ⟨N, hN⟩ := S.exists_coordinateTail_dim_le hε
-  exact ⟨S.coordinateTail N, N, S.coordinateTail_invariant N, hN, S.upperTail_le_coordinateTail N, S.lowerTail_le_coordinateTail N⟩
+  exact ⟨S.aggregate N, N, S.coordinateTail_invariant N, hN, S.upperTail_le_coordinateTail N, S.lowerTail_le_coordinateTail N⟩
 namespace SL2GradedModel
 variable (S : SL2GradedModel M)
 omit [Infinite K]
@@ -62,7 +62,7 @@ theorem unit_action_eq_projective_filtration (g : SpecialLinearGroup (Fin 2) K) 
     rw [map_mul, Units.val_mul, S.rhoDiag, S.rhoLower]
     exact (S.toIntegerGrading.diagonal_stab_graded_span _ _).mul ((S.lower_unit_is_unitriangular β).diagonal_equalizer_stable _)
   rw [pointFiltration, ← congrArg (unitAction (S.ρ (weylOrUnipotent _))) fix, ← unitAction_mul, ← map_mul, ← e, mul_inv_cancel_left]
-private theorem exists_jointly_surjective_system {s s' : OnePoint K} (h : s ≠ s') : ∃ g : SpecialLinearGroup (Fin 2) K,
+private theorem exists_sl_map_pair_of_ne {s s' : OnePoint K} (h : s ≠ s') : ∃ g : SpecialLinearGroup (Fin 2) K,
     S.pointFiltration s = unitAction (S.ρ g) S.toIntegerGrading.filtration ∧ S.pointFiltration s' = unitAction (S.ρ g) S.toIntegerGrading.w' := by
   obtain ⟨g, rfl, rfl⟩ := exists_sl2_of_distinct_column_ratios h
   refine ⟨g, (S.unit_action_eq_projective_filtration g).symm, ?_⟩
@@ -70,12 +70,12 @@ private theorem exists_jointly_surjective_system {s s' : OnePoint K} (h : s ≠ 
   rw [map_mul, unitAction_mul, ← pointFiltration, S.projective_filtration_infty] at e
   simpa [projective_rep_infty_val, Matrix.mul_apply, Fin.sum_univ_two] using e.symm
 theorem opposite_of_distinct_points {s s' : OnePoint K} (h : s ≠ s') : Filtration2.IsOpposite (S.pointFiltration s) (S.pointFiltration s') := by
-  obtain ⟨g, e, e'⟩ := S.exists_jointly_surjective_system h
+  obtain ⟨g, e, e'⟩ := S.exists_sl_map_pair_of_ne h
   rw [e, e']
   exact is_opposite_unit_action _ S.toIntegerGrading.isOpposite_filtrations
 theorem cell_split_of_invariant {T : M.Sub Unit} (hT : S.BoundedTensorSublattice T) {s s' : OnePoint K} (h : s ≠ s') :
     Filtration2.IsCellSplit (S.pointFiltration s) (S.pointFiltration s') T := by
-  obtain ⟨g, e, e'⟩ := S.exists_jointly_surjective_system h
+  obtain ⟨g, e, e'⟩ := S.exists_sl_map_pair_of_ne h
   rw [e, e']
   exact is_cell_split_unit_action_of_stab (S.stab_of_invariant hT g) ((S.toIntegerGrading.isCellSplit_iff T).2 hT.1)
 theorem exists_bounded_quotient_grading {O : M.Sub Unit} (hO : S.BoundedTensorSublattice O) {n : ℕ} (h₁ : S.toIntegerGrading.upperTail n ≤ O) (h₂ : S.toIntegerGrading.lowerTail (-n) ≤ O) :

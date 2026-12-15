@@ -34,7 +34,7 @@ abbrev SquareMatrix (P : Orthogonal2) : FiniteRankModel.{0} (PrimeFieldClosure2 
 abbrev translateWitt (P : Orthogonal2) (S : Ω.Sub Unit) : (X.SquareMatrix P).Sub Unit := intervalMap (X.baseKernel_le_main P) Unit S
 def dependsOn (P : Orthogonal2) (D : ℕ) (ω : logT B) (β : B) : ℤ := ⌊(P.A + P.Δ) * (p : ℝ) ^ D⌋ - ⌊(ω β).1 * (p : ℝ) ^ D⌋
 
-private theorem leadingCoeffSpace_le_intStep {E F : Set (logT B)} (hE : MeasurableSet E) (hF : MeasurableSet F) (h : E ⊆ F) :
+private theorem cell_mono2 {E F : Set (logT B)} (hE : MeasurableSet E) (hF : MeasurableSet F) (h : E ⊆ F) :
     X.C.cell E ≤ X.C.cell F := X.C.cell_mono_ae hE hF h.eventuallyLE
 
 private theorem map_cell_projection_eq_inter {E F : Set (logT B)} (hE : MeasurableSet E) (hF : MeasurableSet F) :
@@ -118,7 +118,7 @@ private theorem interval_cell_le_of_strip_subset (P : Orthogonal2) {E F : Set (l
   have hK := hM.diff P.measurableSet_truncated_strip
   rw [IntervalAction.quotient_image_le_iff, M, baseKernel, ← X.C.cellInter _ _ hE hM, ← X.C.cellInter _ _ hF hM,
     ← X.C.cellUnion _ _ (hF.inter hM) hK]
-  refine X.leadingCoeffSpace_le_intStep (hE.inter hM) ((hF.inter hM).union hK) fun ω hω => ?_
+  refine X.cell_mono2 (hE.inter hM) ((hF.inter hM).union hK) fun ω hω => ?_
   by_cases hR : ω ∈ P.boundedStrip
   exacts [Or.inl ⟨h ⟨hω.1, hR⟩, hω.2⟩, Or.inr ⟨hω.2, hR⟩]
 
@@ -237,17 +237,17 @@ private theorem mem_box_of_projection_ne_zero (P : Orthogonal2) (D : ℕ) (h : B
   rintro ω ⟨⟨h', ⟨rfl, hb⟩, -⟩, -⟩
   exact hh hb
 
-private def gradedRepresentative (P : Orthogonal2) (D : ℕ) : (B → ℕ) →₀ (X.SquareMatrix P).toSubmoduleModel.endomorphismAlgebra :=
+private def boxProjections (P : Orthogonal2) (D : ℕ) : (B → ℕ) →₀ (X.SquareMatrix P).toSubmoduleModel.endomorphismAlgebra :=
   Finsupp.onFinset (box B p P D) (fun h => X.intervalProjection2 P (eval2 p P D {h})) (X.mem_box_of_projection_ne_zero P D)
 
-private theorem sum_graded_projections_eq_one (P : Orthogonal2) (D : ℕ) : (X.gradedRepresentative P D).sum (fun _ f => f) = 1 := by
-  rw [gradedRepresentative, Finsupp.onFinset_sum _ fun _ => rfl, sum_singleton_intervalProjections,
+private theorem sum_graded_projections_eq_one (P : Orthogonal2) (D : ℕ) : (X.boxProjections P D).sum (fun _ f => f) = 1 := by
+  rw [boxProjections, Finsupp.onFinset_sum _ fun _ => rfl, sum_singleton_intervalProjections,
     X.intervalProjection_eq_of_strip_eq P (measurableSet_degree_fiber P D _) .univ, intervalProjection2, X.cell_projection_spec.1, IntervalAction.arithmeticAction_one_apply]
   rw [Set.univ_inter, Set.inter_eq_right]
   exact fun ω => mem_box_fiber_of_mem_boundedStrip P D
 
 private def intervalGrading (P : Orthogonal2) (D : ℕ) : respectsWeights (X.SquareMatrix P) (B → ℕ) where
-  π := X.gradedRepresentative P D
+  π := X.boxProjections P D
   idem h := (X.intervalProjection_inter P (measurableSet_degree_fiber P D _) (measurableSet_degree_fiber P D _)).symm.trans (by rw [Set.inter_self]; rfl)
   trace_zero_on_real_span h h' ne := (X.intervalProjection_inter P (measurableSet_degree_fiber P D _) (measurableSet_degree_fiber P D _)).symm.trans (by
     rw [(degree_fiber_disjoint P D (Set.disjoint_singleton.2 ne)).inter_eq]
@@ -263,19 +263,19 @@ private theorem intervalGrading_sub_eq (P : Orthogonal2) (D : ℕ) (H : Set (B �
     (X.intervalGrading P D).sub2 H = X.translateWitt P (X.C.cell (eval2 p P D H)) := by
   classical
   have pr : (X.intervalGrading P D).prob H = X.intervalProjection2 P (eval2 p P D H) := by
-    change (X.gradedRepresentative P D).sum _ = _
-    rw [gradedRepresentative, Finsupp.onFinset_sum _ fun _ => by simp, ← Finset.sum_filter, sum_singleton_intervalProjections]
+    change (X.boxProjections P D).sum _ = _
+    rw [boxProjections, Finsupp.onFinset_sum _ fun _ => by simp, ← Finset.sum_filter, sum_singleton_intervalProjections]
     refine X.intervalProjection_eq_of_strip_eq P (measurableSet_degree_fiber P D _) (measurableSet_degree_fiber P D _) ?_
     rw [← fiber_inter_box_on_boundedStrip P D H, Finset.coe_filter, Set.inter_comm H]
     rfl
   rw [respectsWeights.sub2, pr, X.intervalProjection_map_top P (measurableSet_degree_fiber P D H)]
 
-private theorem exists_fixed_partition_complement (P : Orthogonal2) {D : ℕ} {F : WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p) → Ω.toSubmoduleModel.endomorphismAlgebra} (hF : X.HasGradedPolynomialBlocks D F)
+private theorem exists_graded_interval_action_coeffs (P : Orthogonal2) {D : ℕ} {F : WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p) → Ω.toSubmoduleModel.endomorphismAlgebra} (hF : X.HasGradedPolynomialBlocks D F)
     (keep : ∀ ξ, F ξ ∈ intervalStabilizer (X.baseKernel P) (X.M P)) :
-    ∃ co : WittPolynomials.WittMultiIndex (slotLengths j) →₀ (X.SquareMatrix P).toSubmoduleModel.endomorphismAlgebra, (∀ ξ, IntervalAction.act2 (X.baseKernel_le_main P) (F ξ) = curveParamPoint co ξ) ∧
+    ∃ co : WittPolynomials.WittMultiIndex (slotLengths j) →₀ (X.SquareMatrix P).toSubmoduleModel.endomorphismAlgebra, (∀ ξ, IntervalAction.act2 (X.baseKernel_le_main P) (F ξ) = evaluate2 co ξ) ∧
       ∀ I h h', (X.intervalGrading P D).π h' * co I * (X.intervalGrading P D).π h ≠ 0 →
         ∀ β, h' β * p ^ j β = h β * p ^ j β + WittPolynomials.slotDegree p I β := by
-  refine IntervalAction.exists_relation_leading_coeff_ne_zero (X.intervalGrading P D) _ (fun I h h' => ∀ β, h' β * p ^ j β = h β * p ^ j β + WittPolynomials.slotDegree p I β)
+  refine IntervalAction.exists_coeffs_of_block_expansions (X.intervalGrading P D) _ (fun I h h' => ∀ β, h' β * p ^ j β = h β * p ^ j β + WittPolynomials.slotDegree p I β)
     fun h h' => ?_
   obtain ⟨co, supp, val⟩ := hF (level2 p P D h) (level2 p P D h')
   have m := X.cell_projection_mem_stabilizer P (measurableSet_weight (p := p) D (level2 p P D h))
@@ -297,12 +297,12 @@ private theorem block_eq_zero_of_first_coord_gap {D c : ℕ} {f : Ω.toSubmodule
   have m : ∀ a : ℝ, MeasurableSet {ω : logT B | a ≤ (ω β).1} := fun a =>
     measurableSet_le measurable_const (measurable_first_coord β)
   have up : X.C.cell (grading_rep (p := p) D k) ≤ X.C.cell {ω | k β / (p : ℝ) ^ D ≤ (ω β).1} :=
-    X.leadingCoeffSpace_le_intStep (measurableSet_weight D k) (m _) fun ω hω => (div_le_iff₀ hq).2 (hω β ▸ Int.floor_le _)
+    X.cell_mono2 (measurableSet_weight D k) (m _) fun ω hω => (div_le_iff₀ hq).2 (hω β ▸ Int.floor_le _)
   rw [← EndomorphismTheory.endoMap_top_eq_bot_iff, Sub.mapEnd_mul, Sub.mapEnd_mul, X.cell_projection_spec.2.2.2.1 _ (measurableSet_weight D k),
     ← le_bot_iff]
   refine (EndomorphismTheory.map_end_mono _ ((EndomorphismTheory.map_end_mono f up).trans (hf _))).trans ?_
   rw [X.map_cell_projection_eq_inter (measurableSet_weight D k') (m _), ← X.C.cell_empty]
-  refine X.leadingCoeffSpace_le_intStep ((measurableSet_weight D k').inter (m _)) .empty fun ω hω => ?_
+  refine X.cell_mono2 ((measurableSet_weight D k').inter (m _)) .empty fun ω hω => ?_
   have low : k β / (p : ℝ) ^ D - c / (p : ℝ) ^ D ≤ (ω β).1 := hω.2
   rw [← sub_div, div_le_iff₀ hq] at low
   have : k β - c ≤ ⌊(ω β).1 * (p : ℝ) ^ D⌋ := Int.le_floor.2 (by exact_mod_cast low)
@@ -312,24 +312,24 @@ end GeometricPoint2
 
 namespace ApproximateWittAction
 variable {X : GeometricPoint2 p Ω j κ} {D c : ℕ} (u : ApproximateWittAction X D c) (P : Orthogonal2)
-private theorem U_mem_lattice (ξ : WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p)) : (u.U ξ).1 ∈ intervalStabilizer (X.baseKernel P) (X.M P) :=
+private theorem mem_interval_stabilizer (ξ : WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p)) : (u.U ξ).1 ∈ intervalStabilizer (X.baseKernel P) (X.M P) :=
   X.mem_stabilizer_of_coord_stability P (u.over2 ξ) fun β a => (u.compat4 ξ β a).le
 
-private theorem inv_mem_regularSubalgebra (ξ : WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p)) : (u.U ξ)⁻¹.1 ∈ intervalStabilizer (X.baseKernel P) (X.M P) :=
+private theorem inv_mem_interval_stabilizer (ξ : WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p)) : (u.U ξ)⁻¹.1 ∈ intervalStabilizer (X.baseKernel P) (X.M P) :=
   X.mem_stabilizer_of_coord_stability P (fun F hF => (u.over2 ξ F hF).units_inv_left) fun β a => by
     conv_lhs => rw [← u.compat4 ξ β a]
     rw [← Sub.mapEnd_mul, Units.inv_mul, Sub.mapEnd_one]
 
-private def intervalUnit (ξ : WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p)) : (X.SquareMatrix P).toSubmoduleModel.endomorphismAlgebraˣ := IntervalAction.intervalUnit2 (u.U ξ) (u.U_mem_lattice P ξ) (u.inv_mem_regularSubalgebra P ξ)
+private def intervalUnit (ξ : WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p)) : (X.SquareMatrix P).toSubmoduleModel.endomorphismAlgebraˣ := IntervalAction.intervalUnit2 (u.U ξ) (u.mem_interval_stabilizer P ξ) (u.inv_mem_interval_stabilizer P ξ)
 
 private theorem interval_defect_block_eq_zero (ξ ε : WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p)) (h h' : B → ℕ) (β : B) (hh : h β + (c + 1) < h' β) :
     (X.intervalGrading P D).π h' * ((u.intervalUnit P ε)⁻¹ * (u.intervalUnit P ξ)⁻¹ * u.intervalUnit P (ξ + ε)).1 * (X.intervalGrading P D).π h = 0 := by
   have m := fun h => X.cell_projection_mem_stabilizer P (GeometricPoint2.measurableSet_weight (p := p) D (GeometricPoint2.level2 p P D h))
-  have m768693 := mul_mem (u.inv_mem_regularSubalgebra P ε) (u.inv_mem_regularSubalgebra P ξ)
-  have hProductMem := mul_mem m768693 (u.U_mem_lattice P (ξ + ε))
+  have m768693 := mul_mem (u.inv_mem_interval_stabilizer P ε) (u.inv_mem_interval_stabilizer P ξ)
+  have hProductMem := mul_mem m768693 (u.mem_interval_stabilizer P (ξ + ε))
   have eq : ((u.intervalUnit P ε)⁻¹ * (u.intervalUnit P ξ)⁻¹ * u.intervalUnit P (ξ + ε)).1 =
       IntervalAction.act2 (X.baseKernel_le_main P) ((u.U ε)⁻¹.1 * (u.U ξ)⁻¹.1 * (u.U (ξ + ε)).1) := by
-    rw [IntervalAction.arithmeticAction_mul_apply m768693 (u.U_mem_lattice P _), IntervalAction.arithmeticAction_mul_apply (u.inv_mem_regularSubalgebra P ε) (u.inv_mem_regularSubalgebra P ξ)]
+    rw [IntervalAction.arithmeticAction_mul_apply m768693 (u.mem_interval_stabilizer P _), IntervalAction.arithmeticAction_mul_apply (u.inv_mem_interval_stabilizer P ε) (u.inv_mem_interval_stabilizer P ξ)]
     rfl
   rw [eq, GeometricPoint2.intervalGrading_proj_eq, GeometricPoint2.intervalGrading_proj_eq, ← IntervalAction.arithmeticAction_mul_apply (m h') hProductMem, ← IntervalAction.arithmeticAction_mul_apply (mul_mem (m h') hProductMem) (m h),
     ← Units.val_mul, ← Units.val_mul, X.block_eq_zero_of_first_coord_gap (u.spliceComm ξ ε β) (by simp only [GeometricPoint2.level2]; omega), IntervalAction.arithmeticAction_zero_apply]
@@ -339,11 +339,11 @@ theorem nonempty_interval_dimension_model {X : GeometricPoint2 p Ω j κ} {D c :
     ∃ w : IntervalDimensionModel (X.SquareMatrix P) j (c + 1),
       (∀ H : Set (B → ℕ), w.G.sub2 H = X.translateWitt P (X.C.cell {ω | ∃ h ∈ H, ∀ β, GeometricPoint2.dependsOn (p := p) P D ω β = h β})) ∧
       ∀ ξ S, S ≤ X.M P → (X.translateWitt P S).mapEnd (w.U ξ).1 = X.translateWitt P (S.mapEnd (u.U ξ).1) := by
-  obtain ⟨co, val, hom⟩ := X.exists_fixed_partition_complement P u.poly (u.U_mem_lattice P)
-  obtain ⟨intervalMap2, val', hom'⟩ := X.exists_fixed_partition_complement P u.inv3 (u.inv_mem_regularSubalgebra P)
+  obtain ⟨co, val, hom⟩ := X.exists_graded_interval_action_coeffs P u.poly (u.mem_interval_stabilizer P)
+  obtain ⟨intervalMap2, val', hom'⟩ := X.exists_graded_interval_action_coeffs P u.inv3 (u.inv_mem_interval_stabilizer P)
   have zero : u.intervalUnit P 0 = 1 := Units.ext ((congrArg (fun v : Ω.toSubmoduleModel.endomorphismAlgebraˣ => IntervalAction.act2 _ v.1) u.zero).trans IntervalAction.arithmeticAction_one_apply)
   exact ⟨⟨X.intervalGrading P D, u.intervalUnit P, zero, co, intervalMap2, val, val', fun I h h' ne => ne.elim (hom I h h') (hom' I h h'),
-    u.interval_defect_block_eq_zero P⟩, X.intervalGrading_sub_eq P D, fun ξ S hS => IntervalAction.interval_map_map_action (u.U_mem_lattice P ξ) hS⟩
+    u.interval_defect_block_eq_zero P⟩, X.intervalGrading_sub_eq P D, fun ξ S hS => IntervalAction.interval_map_map_action (u.mem_interval_stabilizer P ξ) hS⟩
 
 omit [Fintype B] [DecidableEq B] [Fact p.Prime] in
 private theorem scaled_reflected_coord_error_lt_one (P : Orthogonal2) (D : ℕ) {ω : logT B} {β : B} {h : ℕ} (e : GeometricPoint2.dependsOn (p := p) P D ω β = h) :
@@ -461,7 +461,7 @@ private theorem top (hs : s ≤ p ^ D) (d : B → ℕ) (hd : g.a.G.π d ≠ 0) (
 private theorem move (u : ApproximateWittAction X D c) (hc : c + 2 ≤ p ^ D)
     (hU : ∀ ξ S, S ≤ X.M P → (X.translateWitt P S).mapEnd (w.U ξ).1 = X.translateWitt P (S.mapEnd (u.U ξ).1))
     (z : B → ℤ) (T : Finset B) (d : B → ℕ) (a : ℝ) (ha : a ≤ ∑ β ∈ T, (P.A + P.Δ - 3 - relativeDimensionGain p j D d β)) :
-    (g.a.G.sub2 {d}).mapEnd (curveParamPoint g.a.T (WittPolynomials.integerWittPoint p (PrimeFieldClosure2 p) z)) ≤ g.lift (X.translateWitt P (X.Y z (ratIndicator T) 0 a)) := by
+    (g.a.G.sub2 {d}).mapEnd (evaluate2 g.a.T (WittPolynomials.integerWittPoint p (PrimeFieldClosure2 p) z)) ≤ g.lift (X.translateWitt P (X.Y z (ratIndicator T) 0 a)) := by
   have hq : (0 : ℝ) < (p : ℝ) ^ D := pow_pos (Nat.cast_pos.2 (Fact.out : p.Prime).pos) D
   have hc' : (c : ℝ) + 2 ≤ (p : ℝ) ^ D := by exact_mod_cast hc
   rcases T.eq_empty_or_nonempty with rfl | hT

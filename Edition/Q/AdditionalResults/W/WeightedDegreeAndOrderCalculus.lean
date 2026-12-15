@@ -261,20 +261,20 @@ theorem C_mem_weightFiltration (u : σ → ℤ) (c : R) : C c ∈ (weightFiltrat
   mem_weightFiltration_iff.2 fun a ha => by rw [eq_zero_of_mem_support_C ha]; simp
 theorem X_mem_weightFiltration (u : σ → ℤ) (v : σ) : X v ∈ (weightFiltration2 R u).F (u v) :=
   mem_weightFiltration_iff.2 fun a ha => by rw [eq_single_of_mem_support_X ha, weight_single_one]
-theorem weight_natCast (a : σ →₀ ℕ) :
+theorem weight_nat_cast (a : σ →₀ ℕ) :
     Finsupp.weight (fun v => (w v : ℤ)) a = (Finsupp.weight w a : ℕ) := by
   simp [Finsupp.weight_apply, Finsupp.sum, Nat.cast_sum, nsmul_eq_mul]
 theorem mem_weightFiltration_iff_degree {N : ℕ} {P : MvPolynomial σ R} :
     P ∈ (weightFiltration2 R fun v => (w v : ℤ)).F N ↔ WeightedDegeneration w N P := by
   rw [mem_weightFiltration_iff]
   refine forall₂_congr fun a _ => ?_
-  rw [weight_natCast, Nat.cast_le]
+  rw [weight_nat_cast, Nat.cast_le]
 theorem mem_negWeightFiltration_iff_order {s : ℕ} {P : MvPolynomial σ R} :
     P ∈ (weightFiltration2 R fun v => -(w v : ℤ)).F (-s) ↔ WeightedOrderAtLeast w s P := by
   rw [mem_weightFiltration_iff]
   refine forall₂_congr fun a _ => ?_
   have : Finsupp.weight (fun v => -(w v : ℤ)) a = -(Finsupp.weight w a : ℤ) := by
-    rw [← weight_natCast]
+    rw [← weight_nat_cast]
     simp [Finsupp.weight_apply, Finsupp.sum, Finset.sum_neg_distrib]
   rw [this, neg_le_neg_iff, Nat.cast_le]
 

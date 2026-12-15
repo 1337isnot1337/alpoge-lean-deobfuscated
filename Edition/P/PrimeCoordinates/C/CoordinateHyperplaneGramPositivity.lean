@@ -48,7 +48,7 @@ theorem gram_indicator_zero_of_cell_split (X : EquivariantFiltrationPair a) {A :
   exact ⟨(X.gram_indicator_zero_of_cellSplit (.inr (admissible_coordForm 2)) hA h hψ (h₁ ▸ one_ne_zero)).1,
     (X.gram_indicator_zero_of_cellSplit (.inr (admissible_coordForm 2)) hA hj (admissible_vectorToForm hWitness) h₂).2⟩
 
-variable [Infinite K] [CharP K p] [PerfectRing K p] [Algebra (ZMod p) K] {X : EquivariantFiltrationPair a₂} (Φ : StepFiber X 0)
+variable [Infinite K] [CharP K p] [PerfectRing K p] [Algebra (ZMod p) K] {X : EquivariantFiltrationPair a₂} (Φ : EquivariantFamilyData X 0)
 variable {i : EquivariantEmbedding a a₂} (hΦ : Φ.Good i) {z : M.F} (h₀ : pairing2 (i.toFiltration3 z) (X.h 0) = 0)
   (hz : ∀ v ≠ 0, coordForm2 p 2 v = 0 → pairing2 (i.toFiltration3 z) (X.F v) = 0)
 include hΦ h₀ hz
@@ -66,7 +66,7 @@ theorem gram_basis_dual_nonneg_of_ne_one {n : ℕ} (hn : n ≠ 1) : 0 ≤ pairin
       exact hz _ (by simpa using projectiveVector_ne_zero s) (coord_two_reindexed_swap_eq_zero hn s)
   · rw [inner_comm, move, inner_comm _ (X.h 0), move, action_reindexSucc_f_zero, action_reindexSucc_h_zero, h₀, hz _ (e_ne_zero2 0) (by simp), add_zero]
 theorem gram_shifted_vertex_nonneg : 0 ≤ pairing2 (i.toFiltration3 z) Φ.shiftedVertexProduct := by
-  have hb : 0 ≤ pairing2 Φ.b (i.toFiltration3 z) := Φ.swapSupport.le_inner_limit_of_eventually <| by
+  have hb : 0 ≤ pairing2 Φ.b (i.toFiltration3 z) := Φ.pairwise_H_basis.le_inner_limit_of_eventually <| by
     filter_upwards [eventually_ne_atTop 1] with n hn
     exact (gram_basis_dual_nonneg_of_ne_one Φ hΦ h₀ hz hn).trans_eq (inner_comm _ _)
   refine le_trans ?_ (inner_box_left_of_compatible _ _ _)

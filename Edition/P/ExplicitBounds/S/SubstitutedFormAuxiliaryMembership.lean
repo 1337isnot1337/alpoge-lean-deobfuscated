@@ -34,7 +34,7 @@ private def torusPairPoly (K : Type) [Field K] (r : ℕ) : Fin 2 → MvPolynomia
   ![X ArithmeticCore.HeightElimination.AuxVar2.unitA ^ r * X ArithmeticCore.HeightElimination.AuxVar2.prodA, X ArithmeticCore.HeightElimination.AuxVar2.unitB ^ r * X
       ArithmeticCore.HeightElimination.AuxVar2.prodB]
 
-private theorem frobeniusLift_X (y : ArithmeticCore.HeightElimination.AuxVar2 r) :
+private theorem frobenius_lift_X_eq_coeff_zero_pow (y : ArithmeticCore.HeightElimination.AuxVar2 r) :
     transferMap p (uniformDepth r m) K (X y) = (wittVariables p (uniformDepth r m) K y).coeff 0 ^ p ^ m := by
   rw [transferMap, aeval_X, Nat.add_sub_cancel]
 
@@ -54,7 +54,7 @@ private theorem ev_torusPair_frobenius [Fact p.Prime] (h : MvPolynomial (Fin 2) 
   rw [AlgHom.comp_apply, AlgHom.comp_apply, aeval_X, ev_frobenius_X]
   fin_cases i <;>
     simp only [torusPairFamily, torusPairPoly, Fin.zero_eta, Fin.mk_one, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.cons_val_fin_one, map_mul, map_pow, frobeniusLift_X,
+      Matrix.cons_val_one, Matrix.cons_val_fin_one, map_mul, map_pow, frobenius_lift_X_eq_coeff_zero_pow,
       ← WittVector.constantCoeff_apply] <;>
     ring
 
@@ -93,8 +93,8 @@ private theorem frobenius_subst_sub_mem_relation [Fact p.Prime] {k : ℕ} (hk : 
     simp [ArithmeticCore.HeightElimination.rel, torusPairPoly]
     ring
   rw [comp_aeval_apply, comp_aeval_apply]
-  refine aeval_sub_aeval_mem_degreeIdeal _ (by positivity) _ _
-    (fun j => mem_weightAtMost_of_le (frobenius_substVar_mem j) (le_add_of_nonneg_left r.cast_nonneg))
+  refine aeval_sub_aeval_mem_mul_weight_at_most _ (by positivity) _ _
+    (fun j => mem_weight_at_most_of_le (frobenius_substVar_mem j) (le_add_of_nonneg_left r.cast_nonneg))
     frobenius_torusPairPoly_mem (Fin.forall_fin_two.2 ⟨?_, ?_⟩) h δ hh <;>
     refine mem_mul_weightAtMost_zero _ ?_ <;> rw [← map_sub]
   · rw [e₀]
@@ -146,7 +146,7 @@ private theorem mem_weightAtMost_of_indicator_bounds [Fact p.Prime] {Q : CoordPo
     mul_le_mul_of_nonneg_left (mem_weightAtMost_iff.1 h₄ a ha) (hτ ArithmeticCore.HeightElimination.AuxVar2.unitB),
     mul_le_mul_of_nonneg_left (mem_weightAtMost_iff.1 h₅ a ha) hS]
 
-private theorem torusPair_witt_degree_bound [Fact p.Prime] (j : Fin 2) :
+private theorem has_witt_degree_bound_pair_entry [Fact p.Prime] (j : Fin 2) :
     WittAuxiliary.HasWittDegreeBound (weightFiltration p (uniformDepth r m) (PrimeFieldClosure p) (m + 1) Finset.univ) ((r + 1 : ℕ) : ℤ) m
       (torusPairFamily p (PrimeFieldClosure p) r m j) := by
   have hu (y : ArithmeticCore.HeightElimination.AuxVar2 r) : WittAuxiliary.HasWittDegreeBound (weightFiltration p (uniformDepth r m) (PrimeFieldClosure p) (m + 1) Finset.univ) 1 m
@@ -175,7 +175,7 @@ private theorem ev_torusPair_mem_span_aux [Fact p.Prime] {s l k : ℕ} (hr : 2 �
     Nat.mul_le_mul_right _ (by have := Nat.le_self_pow (by norm_num : 4 ≠ 0) r; omega)
   have hPAux : CoordinateFamily ∈ auxiliaryGenerators p r s l m k τ :=
     ⟨shearInverse_mem_aux_sup p r s l m k P CoordinateFamily hr hl hp hk hP hE,
-      mem_weightAtMost_of_le (weightAtMost_pair_of_singletons p r s l m CoordinateFamily hr hl h₁ h₂ h₃ h₄ h₅).1
+      mem_weight_at_most_of_le (weightAtMost_pair_of_singletons p r s l m CoordinateFamily hr hl h₁ h₂ h₃ h₄ h₅).1
         (by exact_mod_cast hdeg),
       mem_weightAtMost_of_indicator_bounds τ hτ h₁ h₂ h₃ h₄ h₅⟩
   have hX (y : ArithmeticCore.HeightElimination.AuxVar2 r) : frobeniusVar p (PrimeFieldClosure p) r m y ∈ weightAtMost p (uniformDepth r m) (PrimeFieldClosure p) 1 1 :=
@@ -183,10 +183,10 @@ private theorem ev_torusPair_mem_span_aux [Fact p.Prime] {s l k : ℕ} (hr : 2 �
     unfold frobeniusVar
     simpa using frobeniusLift_mem_weightAtMost2 (p := p) (fun _ => Nat.le_add_left 1 m)
       (isHomogeneous_X (PrimeFieldClosure p) y)
-  have hMapEq6 := SevenSlotEmbedding.ev_mem_degreeSubmodule (fun _ => le_rfl) (torusPair_witt_degree_bound (r := r)) hA
+  have hMapEq6 := SevenSlotEmbedding.ev_mem_degreeSubmodule (fun _ => le_rfl) (has_witt_degree_bound_pair_entry (r := r)) hA
   rw [hE, mul_assoc, mul_left_comm]
   refine Submodule.mul_mem_mul (Submodule.subset_span hPAux)
-    (mem_weightAtMost_of_le (mul_mem_weightAtMost (pow_mem_weight_le (mul_mem_weightAtMost (hX _) (hX _)) _) hMapEq6) (le_of_eq ?_))
+    (mem_weight_at_most_of_le (mul_mem_weightAtMost (pow_mem_weight_le (mul_mem_weightAtMost (hX _) (hX _)) _) hMapEq6) (le_of_eq ?_))
   push_cast
   ring
 

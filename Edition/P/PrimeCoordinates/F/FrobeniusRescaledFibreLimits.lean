@@ -17,14 +17,14 @@ namespace AuxiliaryTheory.PrimeCoordinates.FibreLimits
 open MetricCone CompleteCATZeroSpace LocalModels
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K} {k : ℕ}
 
-section ClassWord
+section AdmissibleFamily
 variable (Λ : FrobeniusData K)
 
 theorem frobeniusScale_ne_zero (f : ℕ) : Λ.Q f ≠ 0 := (Λ.qpow_pos f).ne'
 theorem frobeniusScale_add (f e : ℕ) : Λ.Q (f + e) = Λ.Q e * Λ.Q f := by simp [FrobeniusData.Q, pow_add, mul_comm]
 theorem scale_smul_inv_smul (f : ℕ) (x : TriBits M) : Λ.Q f • (Λ.Q f)⁻¹ • x = x := by
   rw [← mul_smul, mul_inv_cancel₀ (frobeniusScale_ne_zero Λ f), one_smul]
-theorem inv_frobenius_scale_add (f : ℕ) (x : TriBits M) : (Λ.Q f)⁻¹ • Λ.Q f • x = x := by
+theorem inv_Q_smul_Q_smul (f : ℕ) (x : TriBits M) : (Λ.Q f)⁻¹ • Λ.Q f • x = x := by
   rw [← mul_smul, inv_mul_cancel₀ (frobeniusScale_ne_zero Λ f), one_smul]
 
 theorem frobIter_add (f e : ℕ) (s : OnePoint K) : Λ.exists_root_of_pow_eq (f + e) s = Λ.exists_root_of_pow_eq f (Λ.exists_root_of_pow_eq e s) := by
@@ -56,7 +56,7 @@ theorem dist_shiftedStep_le (f : ℕ) (x : TriBits M) : dist x (component2 Λ f 
     rw [← Filtration2.truncate_smul (frobeniusScale_ne_zero Λ f), Nat.cast_mul, mul_comm]
     rfl
   have round : dist (x.truncate2 f) (component2 Λ f x) ≤ √M.mass2 / Λ.Q f := by
-    rw [← inv_frobenius_scale_add Λ f (x.truncate2 f), component2, MetricCone.dist_smul_smul, normalizeTrunc, clip, NNReal.coe_inv, div_eq_inv_mul]
+    rw [← inv_Q_smul_Q_smul Λ f (x.truncate2 f), component2, MetricCone.dist_smul_smul, normalizeTrunc, clip, NNReal.coe_inv, div_eq_inv_mul]
     exact mul_le_mul_of_nonneg_left ((Filtration2.dist_discretize_le one_pos _).trans_eq (one_mul _)) (by positivity)
   linarith [dist_triangle x (x.truncate2 f) (component2 Λ f x)]
 
@@ -82,8 +82,8 @@ theorem dist_scaledInterp_le {f R R' : ℕ} {w w' : Fin k → TriBits M} (h : Ex
   refine (mul_le_mul_of_nonneg_left (dist_chartInterp_le ..) (by positivity)).trans_eq ?_
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun v _ => ?_
-  rw [(h v).normalizeTrunc, (h' v).normalizeTrunc, ← MetricCone.dist_smul_smul, inv_frobenius_scale_add, inv_frobenius_scale_add]
-end ClassWord
+  rw [(h v).normalizeTrunc, (h' v).normalizeTrunc, ← MetricCone.dist_smul_smul, inv_Q_smul_Q_smul, inv_Q_smul_Q_smul]
+end AdmissibleFamily
 
 variable [Infinite K] (p : ℕ) [Fact p.Prime] [CharP K p] [PerfectRing K p]
 local notation "Λ" => FrobeniusData.iterateFrobenius2 K p
@@ -109,7 +109,7 @@ theorem scaledInterp_lift {f R : ℕ} {w : Fin k → TriBits M} (h : ExtendedGri
     binaryEquiv Λ (f + e) nd w (p ^ e * R) s = binaryEquiv Λ f nd w R s := by
   rw [binaryEquiv, binaryEquiv, chartInterp_frobenius_scale (nd.trans (frobIterEmbedding Λ f)) (fun v => (Λ).Q f • w v) _ R _ _ p e
     (newNodes := nd.trans (frobIterEmbedding Λ (f + e))) (fun v => (up_frobIter_add Λ f e _).symm) fun v => ?_, up_frobIter_add,
-    ← frobeniusScale_eq_pow (K := K), frobeniusScale_add, mul_inv_rev, mul_smul, inv_frobenius_scale_add]
+    ← frobeniusScale_eq_pow (K := K), frobeniusScale_add, mul_inv_rev, mul_smul, inv_Q_smul_Q_smul]
   rw [(h v).normalizeTrunc, ← frobeniusScale_eq_pow (K := K), ← mul_smul, ← frobeniusScale_add]
   exact (h.lift e v).normalizeTrunc
 

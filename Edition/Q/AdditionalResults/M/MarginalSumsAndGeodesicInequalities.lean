@@ -23,27 +23,27 @@ noncomputable section
 variable {K V J X Y : Type} [Field K] [Fintype V] [DecidableEq V] [Inhabited V] [Fintype J] [DecidableEq J]
   [Fintype X] [Fintype Y] {φ : FiniteTensor K V → ℝ}
 instance : Inhabited (V ⊕ J) := ⟨.inl default⟩
-def powAct (f : J → X → K) (T : (V ⊕ J → X) → K) (x : V → X) : K := ∑ t : J → X, (∏ j, f j (t j)) * T (Sum.elim x t)
+def contractRight (f : J → X → K) (T : (V ⊕ J → X) → K) (x : V → X) : K := ∑ t : J → X, (∏ j, f j (t j)) * T (Sum.elim x t)
 def ignoreExtra (J : Type) (T : (V → X) → K) (z : V ⊕ J → X) : K := T fun v => z (.inl v)
-lemma exists_related_marginal {S : (V ⊕ J → X) → K} {T : (V ⊕ J → Y) → K} (h : RatRestricts S T) (f) : ∃ f', RatRestricts (powAct f S) (powAct f' T) := by
+lemma exists_related_marginal {S : (V ⊕ J → X) → K} {T : (V ⊕ J → Y) → K} (h : RatRestricts S T) (f) : ∃ f', RatRestricts (contractRight f S) (contractRight f' T) := by
   obtain ⟨A, hA⟩ := h
   refine ⟨fun j s => ∑ t, f j t * A (.inr j) t s, fun v => A (.inl v), fun x => ?_⟩
-  simp only [powAct, hA, Fintype.prod_sum, mul_sum, sum_mul]
+  simp only [contractRight, hA, Fintype.prod_sum, mul_sum, sum_mul]
   rw [sum_comm, ← (Equiv.sumArrowEquivProdArrow V J Y).symm.sum_comp, Fintype.sum_prod_type]
   refine sum_congr rfl fun y _ => sum_congr rfl fun s _ => sum_congr rfl fun t _ => ?_
   rw [Fintype.prod_sum_type, prod_mul_distrib]
   show _ * ((∏ v, A _ (x v) (y v)) * (∏ j, A _ (t j) (s j)) * T (Sum.elim y s)) = _
   ring
-lemma marginal_prod_apply (f : J → X × Y → K) (S : (V ⊕ J → X) → K) (T : (V ⊕ J → Y) → K) (x) : powAct f (tensor2 S T) x =
+lemma marginal_prod_apply (f : J → X × Y → K) (S : (V ⊕ J → X) → K) (T : (V ⊕ J → Y) → K) (x) : contractRight f (tensor2 S T) x =
     ∑ s : J → X, ∑ t : J → Y, (∏ j, f j (s j, t j)) * (S (Sum.elim (fun v => (x v).1) s) *
       T (Sum.elim (fun v => (x v).2) t)) := by
-  rw [powAct, ← (Equiv.arrowProdEquivProdArrow J (fun _ => X) (fun _ => Y)).symm.sum_comp, Fintype.sum_prod_type]
+  rw [contractRight, ← (Equiv.arrowProdEquivProdArrow J (fun _ => X) (fun _ => Y)).symm.sum_comp, Fintype.sum_prod_type]
   refine sum_congr rfl fun s _ => sum_congr rfl fun t _ => ?_
   simp only [tensor2]; congr 3 <;> ext (_ | _) <;> rfl
 lemma marginal_prod_ignoreExtra (f : J → X × Y → K) (S : (V → X) → K) (T : (V ⊕ J → Y) → K) :
-    powAct f (tensor2 (ignoreExtra J S) T) = tensor2 S (powAct (fun j t => ∑ s, f j (s, t)) T) := funext fun x => by
+    contractRight f (tensor2 (ignoreExtra J S) T) = tensor2 S (contractRight (fun j t => ∑ s, f j (s, t)) T) := funext fun x => by
   rw [marginal_prod_apply, sum_comm]
-  simp only [tensor2, powAct, Fintype.prod_sum, mul_sum, sum_mul]
+  simp only [tensor2, contractRight, Fintype.prod_sum, mul_sum, sum_mul]
   exact sum_congr rfl fun s _ => sum_congr rfl fun t _ => mul_left_comm ..
 
 variable {Z : Type} {D : Z → Z → ℝ} (h : Spec K Z D)

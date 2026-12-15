@@ -84,7 +84,7 @@ theorem HasLogSliceBound.degeneration_le_with_log_error (h : φ.HasLogSliceBound
     fun z hz => by rw [hsum, ite_eq_right hz.not_ge]
   have h1 := φ.sum_le U (s := n * s + C * Real.log (n + 1) - w) (fun τ hτ => ?_) (hA.ne_zero_of_ne_zero h0)
   · rw [log_card_frequency_profiles] at h1
-    have h2 := φ.pushforward2 hA h0
+    have h2 := φ.val_le_of_degenerates_with hA h0
     linarith
   · simp only [hU] at hτ ⊢
     split_ifs at hτ ⊢ with hw

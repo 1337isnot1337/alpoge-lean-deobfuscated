@@ -29,7 +29,7 @@ private theorem lD_nonneg : 0 ≤ ArithmeticCore.HeightElimination.lD2 F := by
   unfold ArithmeticCore.HeightElimination.lD2
   linarith [Real.log_nonneg h]
 
-private theorem sum_log_groups_mul_ex_le {r : ℕ} (hr : 2 ≤ r) : ∑ j, ex r j ≤ r ^ 4 := by
+private theorem sum_ex_le_fourth_pow {r : ℕ} (hr : 2 ≤ r) : ∑ j, ex r j ≤ r ^ 4 := by
   have h : ∑ j, ex r j = r + ∑ i ∈ Finset.range (r ^ 2 + 1), i := by
     have h1 : ∀ i : Fin (r ^ 2), ex r i.succ = (i : ℕ) + 1 := fun i => by
       simp [ex, Fin.succ_ne_zero]
@@ -151,7 +151,7 @@ theorem exists_splitting_of_ker_le_range {F : Type} [Field F] [NumberField F] (r
       _ = ((∑ j, ex r j : ℕ) : ℝ) * (finrank ℚ F * ArithmeticCore.HeightElimination.lD2 F) :=
           by rw [Nat.cast_sum, Finset.sum_mul]
       _ ≤ ((r ^ 4 : ℕ) : ℝ) * (finrank ℚ F * ArithmeticCore.HeightElimination.lD2 F) :=
-          mul_le_mul_of_nonneg_right (by exact_mod_cast sum_log_groups_mul_ex_le hr)
+          mul_le_mul_of_nonneg_right (by exact_mod_cast sum_ex_le_fourth_pow hr)
             (mul_nonneg hd.le lD_nonneg)
       _ = _ := by rw [Nat.cast_pow]; ring
   · have hyh := (logAbsNorm_bounds y hy).2
@@ -169,7 +169,7 @@ theorem exists_splitting_of_ker_le_range {F : Type} [Field F] [NumberField F] (r
           rw [Nat.cast_sum, Finset.sum_div, Finset.sum_mul, ← Finset.sum_add_distrib]
           exact Finset.sum_congr rfl fun j _ => by ring
       _ ≤ ((r ^ 4 : ℕ) : ℝ) * ArithmeticCore.HeightElimination.lD2 F + logNorm2 y / finrank ℚ F :=
-          add_le_add (mul_le_mul_of_nonneg_right (by exact_mod_cast sum_log_groups_mul_ex_le hr) lD_nonneg)
+          add_le_add (mul_le_mul_of_nonneg_right (by exact_mod_cast sum_ex_le_fourth_pow hr) lD_nonneg)
             (div_le_div_of_nonneg_right hLogNormSumLe hd.le)
       _ ≤ (r : ℝ) ^ 4 * ArithmeticCore.HeightElimination.lD2 F + ArithmeticCore.HeightElimination.logHouse y := by
           rw [Nat.cast_pow]

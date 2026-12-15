@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 
 import edition
+import routes
 
 
 def check(condition, message):
@@ -123,7 +124,10 @@ def main():
     readme = Path("README.md").read_text()
     check_count(readme, "upstream modules", upstream, "README.md")
     library = edition.Library()
-    library.verify()
+    graph, sizes = routes.inputs()
+    library.verify(graph)
+    check(routes.status(library, graph, sizes) == routes.STATUS.read_text(),
+          "Update proof coverage with python3 scripts/routes.py --update")
     recovered = len(library.by_source)
     check(f"{recovered:,} of {len(sources):,} original paths" in readme, "Update path coverage in README.md")
     check_count(readme, "reading modules", len(library.by_name), "README.md")

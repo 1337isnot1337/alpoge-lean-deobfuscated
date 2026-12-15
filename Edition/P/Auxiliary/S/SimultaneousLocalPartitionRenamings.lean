@@ -12,31 +12,31 @@ public import P.AdditionalResults.S.SingleModuleReexportH
 noncomputable section
 namespace AuxiliaryTheory.PartitionCopies
 
-private theorem agree_on_iff {I : Finset CoordSlot} {ω ω' : Config CoordSlot} : agreeOn I ω ω' ↔ ∀ n ∈ I, ω n = ω' n :=
+private theorem agreeOn_iff {I : Finset CoordSlot} {ω ω' : Config CoordSlot} : agreeOn I ω ω' ↔ ∀ n ∈ I, ω n = ω' n :=
   funext_iff.trans Subtype.forall
 
-private theorem agree_off_iff {I : Finset CoordSlot} {ω ω' : Config CoordSlot} : agreeOff I ω ω' ↔ ∀ n ∉ I, ω n = ω' n :=
+private theorem agreeOff_iff {I : Finset CoordSlot} {ω ω' : Config CoordSlot} : agreeOff I ω ω' ↔ ∀ n ∉ I, ω n = ω' n :=
   funext_iff.trans Subtype.forall
 
 structure AffineCompatible (g : Equiv.Perm (Config CoordSlot)) (I B : Finset CoordSlot) : Prop where
-  move_agreeOn : (agreeOn I).move g = agreeOn B
+  exists_uniform_gram_eq : (agreeOn I).move g = agreeOn B
   move_agree : (agreeOff I).move g = agreeOff B
 
 namespace AffineCompatible
 variable {g g' : Equiv.Perm (Config CoordSlot)} {I B B' : Finset CoordSlot}
 
 theorem mul (h' : AffineCompatible g' B B') (h : AffineCompatible g I B) : AffineCompatible (g' * g) I B' :=
-  ⟨by rw [CoordIndex.move_mul, h.move_agreeOn, h'.move_agreeOn], by rw [CoordIndex.move_mul, h.move_agree, h'.move_agree]⟩
+  ⟨by rw [CoordIndex.move_mul, h.exists_uniform_gram_eq, h'.exists_uniform_gram_eq], by rw [CoordIndex.move_mul, h.move_agree, h'.move_agree]⟩
 
 theorem inv2 (h : AffineCompatible g I B) : AffineCompatible g⁻¹ B I :=
-  ⟨by rw [← h.move_agreeOn, ← CoordIndex.move_mul, inv_mul_cancel, CoordIndex.move_one],
+  ⟨by rw [← h.exists_uniform_gram_eq, ← CoordIndex.move_mul, inv_mul_cancel, CoordIndex.move_one],
     by rw [← h.move_agree, ← CoordIndex.move_mul, inv_mul_cancel, CoordIndex.move_one]⟩
 
-theorem adapted_path_of_steps (h : AffineCompatible g I B) {x : PartitionPath CoordSlot} (hx : x.Adapted2 I) : (x.move g).Adapted2 B := hx.move h.move_agreeOn h.move_agree
+theorem adapted_path_of_steps (h : AffineCompatible g I B) {x : PartitionPath CoordSlot} (hx : x.Adapted2 I) : (x.move g).Adapted2 B := hx.move h.exists_uniform_gram_eq h.move_agree
 
-theorem agree_through_iff_coeff_eq (h : AffineCompatible g I B) {ω ω' : Config CoordSlot} :
+theorem agreeOn_iff_of_compatible (h : AffineCompatible g I B) {ω ω' : Config CoordSlot} :
     (∀ n ∈ B, g ω n = g ω' n) ↔ ∀ n ∈ I, ω n = ω' n := by
-  rw [← agree_on_iff, ← agree_on_iff, ← h.move_agreeOn]
+  rw [← agreeOn_iff, ← agreeOn_iff, ← h.exists_uniform_gram_eq]
   change agreeOn I (g.symm (g ω)) (g.symm (g ω')) ↔ _
   rw [g.symm_apply_apply, g.symm_apply_apply]
 end AffineCompatible
@@ -44,61 +44,61 @@ end AffineCompatible
 section Swap
 variable {u : Equiv.Perm (Config CoordSlot)} {B B' : Finset CoordSlot}
 
-private def swapWithImage (u : Equiv.Perm (Config CoordSlot)) (B B' : Finset CoordSlot) (ω : Config CoordSlot) : Config CoordSlot :=
+private def swapConfig (u : Equiv.Perm (Config CoordSlot)) (B B' : Finset CoordSlot) (ω : Config CoordSlot) : Config CoordSlot :=
   fun n => if n ∈ B' then u ω n else if n ∈ B then u⁻¹ ω n else ω n
 
-private theorem swap_with_image_apply_target {n : CoordSlot} (hn : n ∈ B') (ω : Config CoordSlot) : swapWithImage u B B' ω n = u ω n :=
+private theorem swap_with_image_apply_target {n : CoordSlot} (hn : n ∈ B') (ω : Config CoordSlot) : swapConfig u B B' ω n = u ω n :=
   ite_eq_left hn
 
 private theorem swap_with_image_apply_source (hd : Disjoint B B') {n : CoordSlot} (hn : n ∈ B) (ω : Config CoordSlot) :
-    swapWithImage u B B' ω n = u⁻¹ ω n := by
-  rw [swapWithImage, ite_eq_right (Finset.disjoint_left.1 hd hn), ite_eq_left hn]
+    swapConfig u B B' ω n = u⁻¹ ω n := by
+  rw [swapConfig, ite_eq_right (Finset.disjoint_left.1 hd hn), ite_eq_left hn]
 
 private theorem swap_with_image_apply_outside {n : CoordSlot} (hn : n ∉ B) (hn' : n ∉ B') (ω : Config CoordSlot) :
-    swapWithImage u B B' ω n = ω n := by
-  rw [swapWithImage, ite_eq_right hn', ite_eq_right hn]
+    swapConfig u B B' ω n = ω n := by
+  rw [swapConfig, ite_eq_right hn', ite_eq_right hn]
 
-private theorem swap_with_image_involutive (hu : AffineCompatible u B B') (hd : Disjoint B B') :
-    Function.Involutive (swapWithImage u B B') := fun ω => funext fun n => by
+private theorem swapConfig_involutive (hu : AffineCompatible u B B') (hd : Disjoint B B') :
+    Function.Involutive (swapConfig u B B') := fun ω => funext fun n => by
   by_cases hn' : n ∈ B'
-  · rw [swap_with_image_apply_target hn', hu.agree_through_iff_coeff_eq.2 (fun m hm => swap_with_image_apply_source hd hm ω) n hn']
+  · rw [swap_with_image_apply_target hn', hu.agreeOn_iff_of_compatible.2 (fun m hm => swap_with_image_apply_source hd hm ω) n hn']
     simp
   by_cases hn : n ∈ B
-  · rw [swap_with_image_apply_source hd hn, hu.inv2.agree_through_iff_coeff_eq.2 (fun m hm => swap_with_image_apply_target hm ω) n hn]
+  · rw [swap_with_image_apply_source hd hn, hu.inv2.agreeOn_iff_of_compatible.2 (fun m hm => swap_with_image_apply_target hm ω) n hn]
     simp
   · rw [swap_with_image_apply_outside hn hn', swap_with_image_apply_outside hn hn']
 
 theorem AffineCompatible.exists_renaming_of_perm (hu : AffineCompatible u B B') (hd : Disjoint B B') :
     ∃ h, Renaming h (B ∪ B') ∧ ∀ x : PartitionPath CoordSlot, x.Adapted2 B → x.move h = x.move u := by
-  have inv := swap_with_image_involutive hu hd
+  have inv := swapConfig_involutive hu hd
   have on : ∀ Y : CoordIndex CoordSlot, Y.On2 B → Y.move inv.toPerm = Y.move u := fun Y hY => by
-    have controlled_approx_of_same_point : ∀ ω, Y (swapWithImage u B B' ω) (u⁻¹ ω) := fun ω => hY (agree_on_iff.2 fun n hn => swap_with_image_apply_source hd hn ω)
+    have hYInv : ∀ ω, Y (swapConfig u B B' ω) (u⁻¹ ω) := fun ω => hY (agreeOn_iff.2 fun n hn => swap_with_image_apply_source hd hn ω)
     ext ω ω'
-    exact ⟨fun e => Y.trans' (Y.symm' (controlled_approx_of_same_point ω)) (Y.trans' e (controlled_approx_of_same_point ω')),
-      fun e => Y.trans' (controlled_approx_of_same_point ω) (Y.trans' e (Y.symm' (controlled_approx_of_same_point ω')))⟩
+    exact ⟨fun e => Y.trans' (Y.symm' (hYInv ω)) (Y.trans' e (hYInv ω')),
+      fun e => Y.trans' (hYInv ω) (Y.trans' e (Y.symm' (hYInv ω')))⟩
   have away : (agreeOff B).move inv.toPerm = agreeOff B' := by
     ext ω ω'
-    change agreeOff B (swapWithImage u B B' ω) (swapWithImage u B B' ω') ↔ _
-    rw [agree_off_iff, agree_off_iff]
+    change agreeOff B (swapConfig u B B' ω) (swapConfig u B B' ω') ↔ _
+    rw [agreeOff_iff, agreeOff_iff]
     refine ⟨fun e n hn' => ?_, fun e n hn => ?_⟩
     · by_cases hn : n ∈ B
-      · refine hu.agree_through_iff_coeff_eq.1 (fun m hm => ?_) n hn
+      · refine hu.agreeOn_iff_of_compatible.1 (fun m hm => ?_) n hn
         simpa only [swap_with_image_apply_target hm] using e m (Finset.disjoint_right.1 hd hm)
       · simpa only [swap_with_image_apply_outside hn hn'] using e n hn
     · by_cases hn' : n ∈ B'
       · rw [swap_with_image_apply_target hn', swap_with_image_apply_target hn']
-        exact hu.agree_through_iff_coeff_eq.2 (fun m hm => e m (Finset.disjoint_left.1 hd hm)) n hn'
+        exact hu.agreeOn_iff_of_compatible.2 (fun m hm => e m (Finset.disjoint_left.1 hd hm)) n hn'
       · rw [swap_with_image_apply_outside hn hn', swap_with_image_apply_outside hn hn', e n hn']
-  refine ⟨inv.toPerm, ⟨fun ω => agree_off_iff.2 fun n hn => ?_, fun ω ω' e => agree_on_iff.2 fun n hn => ?_⟩, fun x hx => ?_⟩
+  refine ⟨inv.toPerm, ⟨fun ω => agreeOff_iff.2 fun n hn => ?_, fun ω ω' e => agreeOn_iff.2 fun n hn => ?_⟩, fun x hx => ?_⟩
   · rw [Finset.notMem_union] at hn
     exact swap_with_image_apply_outside hn.1 hn.2 ω
-  · rw [agree_on_iff] at e
-    change swapWithImage u B B' ω n = swapWithImage u B B' ω' n
+  · rw [agreeOn_iff] at e
+    change swapConfig u B B' ω n = swapConfig u B B' ω' n
     rcases Finset.mem_union.1 hn with hn | hn
     · rw [swap_with_image_apply_source hd hn, swap_with_image_apply_source hd hn]
-      exact hu.inv2.agree_through_iff_coeff_eq.2 (fun m hm => e m (Finset.mem_union_right _ hm)) n hn
+      exact hu.inv2.agreeOn_iff_of_compatible.2 (fun m hm => e m (Finset.mem_union_right _ hm)) n hn
     · rw [swap_with_image_apply_target hn, swap_with_image_apply_target hn]
-      exact hu.agree_through_iff_coeff_eq.2 (fun m hm => e m (Finset.mem_union_left _ hm)) n hn
+      exact hu.agreeOn_iff_of_compatible.2 (fun m hm => e m (Finset.mem_union_left _ hm)) n hn
   · funext t
     rcases le_or_gt t 0 with ht | ht
     · rw [PartitionPath.move, PartitionPath.move, hx.neg t ht, CoordIndex.move_inf, CoordIndex.move_inf, away, hu.move_agree,
@@ -133,10 +133,10 @@ private theorem exists_renaming_disjoint_unions (hu : ∀ a ∈ s, AffineCompati
 theorem exists_simultaneous_local_renaming (hu : ∀ a ∈ s, AffineCompatible (u a) (B a) (B' a)) (hB : (s : Set A).PairwiseDisjoint B)
     (hB' : (s : Set A).PairwiseDisjoint B') :
     ∃ h, IsLocalRenaming h ∧ ∀ a ∈ s, ∀ x : PartitionPath CoordSlot, x.Adapted2 (B a) → x.move h = x.move (u a) := by
-  obtain ⟨σ, size, -, remove_basic_tensor, fix⟩ := exists_disjoint_copy_involution (s.biUnion B') (s.biUnion B)
+  obtain ⟨σ, size, -, hSigmaMap, fix⟩ := exists_disjoint_copy_involution (s.biUnion B') (s.biUnion B)
   obtain ⟨τ, reindex2, -, carry⟩ := exists_renaming_of_index_perm σ (fun n => congrArg (· + 2) (size n)) _ fix
   have pairwise_first_rows_independent : ∀ a ∈ s, ∀ b ∈ s, Disjoint (B a) ((B' b).image σ) := fun a ha b hb =>
-    remove_basic_tensor.symm.mono ((Finset.subset_biUnion_of_mem B ha).trans Finset.subset_union_left)
+    hSigmaMap.symm.mono ((Finset.subset_biUnion_of_mem B ha).trans Finset.subset_union_left)
       (Finset.image_subset_image (Finset.subset_biUnion_of_mem B' hb))
   obtain ⟨h, hRenameScaled, e⟩ := exists_renaming_disjoint_unions (u := fun a => τ * u a) (B' := fun a => (B' a).image σ)
     (fun a ha => AffineCompatible.mul ⟨(carry _).1, (carry _).2⟩ (hu a ha)) (fun a ha => pairwise_first_rows_independent a ha a ha)
@@ -173,7 +173,7 @@ theorem copy_filtration (c : ℕ) (I : Finset CoordSlot) : IsLocalCopy (Partitio
 
 theorem disjoint_copy_move {m : ℕ} (c : DisjointCopySystem m) (j : Fin m) (k : Fin (c.q j)) :
     IsLocalCopy (PartitionPath.move (c.g j k).1) (c.I j) (c.I' j k) :=
-  ⟨_, (c.g j k).2, ⟨c.move_agreeOn j k, c.move_agree j k⟩, fun _ _ => rfl⟩
+  ⟨_, (c.g j k).2, ⟨c.exists_uniform_gram_eq j k, c.move_agree j k⟩, fun _ _ => rfl⟩
 
 theorem exists_renaming_between_copy_families {I : A → Finset CoordSlot} {φ φ' : A → PartitionPath CoordSlot → PartitionPath CoordSlot}
     (h : ∀ a ∈ s, IsLocalCopy (φ a) (I a) (B a)) (h' : ∀ a ∈ s, IsLocalCopy (φ' a) (I a) (B' a))

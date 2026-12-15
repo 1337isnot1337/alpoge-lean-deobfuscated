@@ -23,7 +23,7 @@ instance : MulAction M.toSubmoduleModel.endomorphismAlgebraˣ (GradedFlag M) whe
 
 theorem GradedFlag.smul_apply3 (g : M.toSubmoduleModel.endomorphismAlgebraˣ) (w : GradedFlag M) (i : ℤ) : (g • w) i = (w i).mapEnd g.1 := rfl
 
-theorem GradedFlag.smul_eq_of_left_inverse_mulVec {g : M.toSubmoduleModel.endomorphismAlgebraˣ} {w : GradedFlag M} (h : ∀ i, Stab g.1 (w i)) : g • w = w :=
+theorem GradedFlag.smul_eq_self {g : M.toSubmoduleModel.endomorphismAlgebraˣ} {w : GradedFlag M} (h : ∀ i, Stab g.1 (w i)) : g • w = w :=
   funext fun i => (h i).endo_map_eq_of_unit
 
 namespace IntegerGrading
@@ -62,9 +62,9 @@ theorem tor_add_weights (c d : ℤ → ℤ) (t : Kˣ) : G.tor (c + d) t = G.tor 
   funext i
   simp [zpow_add₀]
 
-theorem tor_smul_upper_flag (c : ℤ → ℤ) (t : Kˣ) : G.tor c t • G.w₀ = G.w₀ := GradedFlag.smul_eq_of_left_inverse_mulVec fun _ => G.diagonal_stab_graded_span _ _
+theorem tor_smul_upper_flag (c : ℤ → ℤ) (t : Kˣ) : G.tor c t • G.w₀ = G.w₀ := GradedFlag.smul_eq_self fun _ => G.diagonal_stab_graded_span _ _
 
-theorem tor_smul_opposite_flag (c : ℤ → ℤ) (t : Kˣ) : G.tor c t • G.oppositeFlag = G.oppositeFlag := GradedFlag.smul_eq_of_left_inverse_mulVec fun _ => G.diagonal_stab_graded_span _ _
+theorem tor_smul_opposite_flag (c : ℤ → ℤ) (t : Kˣ) : G.tor c t • G.oppositeFlag = G.oppositeFlag := GradedFlag.smul_eq_self fun _ => G.diagonal_stab_graded_span _ _
 
 variable {G} {n : M.toSubmoduleModel.endomorphismAlgebraˣ}
 
@@ -110,9 +110,9 @@ theorem lower_unit_is_unitriangular (β : K) : S.toIntegerGrading.IsLowerUnitria
   · rw [S.vUpperZero β a b hlt, S.trace_zero_on_real_span a b hlt.ne]
 
 theorem upper_unit_smul_opposite_flag (α : K) : S.upperUnit α • S.toIntegerGrading.oppositeFlag = S.toIntegerGrading.oppositeFlag :=
-  GradedFlag.smul_eq_of_left_inverse_mulVec fun _ => S.toIntegerGrading.map_lower_tail_le_iff.2 fun a ha b hb => S.upper_triangular α a b (hb.trans_le ha)
+  GradedFlag.smul_eq_self fun _ => S.toIntegerGrading.map_lower_tail_le_iff.2 fun a ha b hb => S.upper_triangular α a b (hb.trans_le ha)
 
-theorem lower_unit_smul_upper_flag (β : K) : S.lowerUnit β • S.toIntegerGrading.w₀ = S.toIntegerGrading.w₀ := GradedFlag.smul_eq_of_left_inverse_mulVec (S.lower_unit_is_unitriangular β).diagonal_equalizer_stable
+theorem lower_unit_smul_upper_flag (β : K) : S.lowerUnit β • S.toIntegerGrading.w₀ = S.toIntegerGrading.w₀ := GradedFlag.smul_eq_self (S.lower_unit_is_unitriangular β).diagonal_equalizer_stable
 
 theorem upper_smul_eq_inv_lower_smul {s : K} (hs : s ≠ 0) : S.upperUnit s • S.toIntegerGrading.w₀ = S.lowerUnit s⁻¹ • S.toIntegerGrading.oppositeFlag := by
   have join : S.upperUnit 1 • S.toIntegerGrading.w₀ = S.lowerUnit 1 • S.toIntegerGrading.oppositeFlag := funext S.join
@@ -179,7 +179,7 @@ theorem conj_upper_unit_is_unitriangular {n : M.toSubmoduleModel.endomorphismAlg
     rw [IntegerGrading.swap_flags_mul_proj h₀ h₁, Units.mul_inv_cancel_right]
     simp
   intro i j hij
-  have matrixBlock : S.π (-i - 1) * S.u a * S.π (-j - 1) = S.π (-i - 1) * S.π (-j - 1) := by
+  have hPiMulEq : S.π (-i - 1) * S.u a * S.π (-j - 1) = S.π (-i - 1) * S.π (-j - 1) := by
     rcases hij.eq_or_lt with rfl | hlt
     · rw [S.upper_signed_family.diagonal2, S.idem]
     · rw [S.upper_triangular a _ _ (by omega), S.trace_zero_on_real_span _ _ (by omega)]
@@ -188,7 +188,7 @@ theorem conj_upper_unit_is_unitriangular {n : M.toSubmoduleModel.endomorphismAlg
         simp only [Units.val_mul, mul_assoc, Units.inv_mul_cancel_left]
         rfl
     _ = S.π i * S.π j := by
-        rw [matrixBlock, conj i, conj j]
+        rw [hPiMulEq, conj i, conj j]
         simp only [mul_assoc, Units.inv_mul_cancel_left]
 
 theorem weyl_mul_upper_unit {t : K} (ht : t ≠ 0) (a : K) :
@@ -198,7 +198,7 @@ theorem weyl_mul_upper_unit {t : K} (ht : t ≠ 0) (a : K) :
   have fix : ((S.lowerUnit (-a / t ^ 2))⁻¹ * (n * S.upperUnit a * n⁻¹)) • S.toIntegerGrading.oppositeFlag = S.toIntegerGrading.oppositeFlag := by
     rw [mul_smul, mul_smul, mul_smul, inv_smul_eq_iff.2 h₀.symm, S.weyl_smul_upper_orbit ht, inv_smul_smul]
   have one : (S.lowerUnit (-a / t ^ 2))⁻¹ * (n * S.upperUnit a * n⁻¹) = 1 := by
-    refine Units.ext (IntegerGrading.IsLowerUnitriangular.projector_eq_one_of_le_neg_radius ((S.lower_unit_is_unitriangular _).mul (S.conj_upper_unit_is_unitriangular h₀ (S.weyl_smul_opposite_flag ht) a)) fun i => ?_)
+    refine Units.ext (IntegerGrading.IsLowerUnitriangular.eq_one_of_stabilizes_grading ((S.lower_unit_is_unitriangular _).mul (S.conj_upper_unit_is_unitriangular h₀ (S.weyl_smul_opposite_flag ht) a)) fun i => ?_)
     simpa only [Stab, GradedFlag.smul_apply3, IntegerGrading.oppositeFlag, neg_neg] using (congrFun fix (-i)).le
   rw [← mul_inv_eq_iff_eq_mul, eq_comm, ← inv_mul_eq_one, one]
 

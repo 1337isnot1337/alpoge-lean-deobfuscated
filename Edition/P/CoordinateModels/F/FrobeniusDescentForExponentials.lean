@@ -103,9 +103,9 @@ theorem exists_expand_of_pderiv_zero {σ : Type} (hp : (p : A) = 0) {T : MvPolyn
   classical
   have hd : ∀ a ∈ T.support, ∀ v, p ∣ a v := fun a ha v => by
     by_contra hWitness
-    have hNz2 : a v ≠ 0 := fun h0 => hWitness (h0 ▸ dvd_zero p)
+    have hAvNe : a v ≠ 0 := fun h0 => hWitness (h0 ▸ dvd_zero p)
     have e : a - Finsupp.single v 1 + Finsupp.single v 1 = a :=
-      tsub_add_cancel_of_le (Finsupp.single_le_iff.2 (Nat.one_le_iff_ne_zero.2 hNz2))
+      tsub_add_cancel_of_le (Finsupp.single_le_iff.2 (Nat.one_le_iff_ne_zero.2 hAvNe))
     have e' : (((a - Finsupp.single v 1 : σ →₀ ℕ) v : ℕ) : A) + 1 = (a v : A) := by
       have := congrArg (fun f : σ →₀ ℕ => ((f v : ℕ) : A)) e
       simpa using this

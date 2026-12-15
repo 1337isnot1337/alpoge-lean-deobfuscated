@@ -105,9 +105,9 @@ private theorem ray_map (y : Filtration2 𝔏) : isConstSpeedGeodesic (fun ξ : 
   · have := abs_dist_sub_le (v.lubMap (s • y)) (v.lubMap (t • y)) ImportedChain.o
     rwa [dist_map_origin, dist_map_origin, normOf_smul, normOf_smul, ← sub_mul, abs_mul, abs_of_nonneg (normOf_nonneg y),
       mul_comm] at this
-private theorem placeData_actOn (ξ : ℝ≥0) (y : Filtration2 𝔏) : v.nu2 (ξ • y) = v.lubMap (ξ • y.center2) := by rw [nu2, Filtration2.truncation_smul]
+private theorem map_smul5 (ξ : ℝ≥0) (y : Filtration2 𝔏) : v.nu2 (ξ • y) = v.lubMap (ξ • y.center2) := by rw [nu2, Filtration2.truncation_smul]
 private theorem ray_center (y : Filtration2 𝔏) : isConstSpeedGeodesic (fun ξ : ℝ≥0 => v.nu2 (ξ • y)) (norm2 y.center2) := by
-  simp only [placeData_actOn]
+  simp only [map_smul5]
   exact v.ray_map y.center2
 private theorem center_zero_smul (y : Filtration2 𝔏) : v.nu2 ((0 : ℝ≥0) • y) = ImportedChain.o := by rw [MetricCone.zero_smul2, center_zero]
 
@@ -119,7 +119,7 @@ theorem busemann_eq_integral (y : Filtration2 𝔏) (hy : (Set.range y.step).Fin
   · refine integral_congr_ae (.of_forall fun β => ?_)
     rw [heightIntegrand, show v.T.toMeasuredLattice.volume3 n.pt.1 = 0 from h0, ite_self, sub_zero]
     rfl
-  · rw [placeData_actOn]
+  · rw [map_smul5]
     exact v.pre_spec (Filtration2.finite_range_smul hy' ξ)
 theorem center_properties (y y' : Filtration2 𝔏) : dist (v.nu2 y) (v.nu2 y') ≤ dist y.center2 y'.center2 ∧ v.volume3 (v.nu2 y) = 0 ∧
     isConstSpeedGeodesic (fun ξ : ℝ≥0 => v.nu2 (ξ • y)) (norm2 y.center2) ∧ v.nu2 ((0 : ℝ≥0) • y) = ImportedChain.o ∧
@@ -135,7 +135,7 @@ theorem busemann_origin (y : Filtration2 𝔏) : v.b y ImportedChain.o = 0 := by
   exact rayPairing_basepoint fun ξ : ℝ≥0 => v.nu2 (ξ • y)
 theorem busemann_smul_shift (ξ : ℝ≥0) (c : ℝ) (y : Filtration2 𝔏) (n) : v.b ((ξ • y).translate2 c) n = ξ * v.b y n := by
   have e : (fun t : ℝ≥0 => v.nu2 (t • (ξ • y).translate2 c)) = fun t : ℝ≥0 => v.nu2 ((t * ξ) • y) := funext fun t => by
-    rw [v.placeData_actOn t, v.placeData_actOn (t * ξ), Filtration2.truncation_translate v.mass_eq_one, Filtration2.truncation_smul ξ, mul_smul t ξ]
+    rw [v.map_smul5 t, v.map_smul5 (t * ξ), Filtration2.truncation_translate v.mass_eq_one, Filtration2.truncation_smul ξ, mul_smul t ξ]
   rw [b, e]
   exact (v.ray_center y).rayPairing_reparametrize ξ n
 theorem busemann_regular (y : Filtration2 𝔏) : isGeodesicConcave (v.b y) := fun n n' t ht => by
@@ -154,7 +154,7 @@ theorem inner_le_busemann (y z : Filtration2 𝔏) : pairing2 y.center2 z.center
     refine le_of_tendsto_of_tendsto' ((smul_ray_constant_speed y.center2).tendsto_rayPairingApprox z.center2) ((v.ray_center y).tendsto_rayPairingApprox (v.nu2 z))
       fun t => ?_
     have short : dist (v.nu2 z) (v.nu2 (t • y)) ≤ dist z.center2 (t • y.center2) := Filtration2.truncation_smul t y ▸ (v.center_properties z (t • y)).1
-    rw [rayPairingApprox, rayPairingApprox, (smul_ray_constant_speed y.center2).dist_paired_base_eq, (v.ray_center y).dist_paired_base_eq]
+    rw [rayPairingApprox, rayPairingApprox, (smul_ray_constant_speed y.center2).dist_zero_left2, (v.ray_center y).dist_zero_left2]
     gcongr
   · intro n _
     have := (v.ray_center y).dist_sq_at_one_le n

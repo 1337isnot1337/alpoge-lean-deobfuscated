@@ -110,7 +110,7 @@ theorem integral_val_step_sub_le_dist {x y : Filtration2 L} {R : ℝ} (hm : mass
 theorem tendsto_truncate (x : Filtration2 L) : Tendsto (fun n : ℕ => x.truncate2 n) atTop (𝓝 x) := by
   have hsq : Tendsto (fun n : ℕ => ∫ a, (max (|a| - (n : ℝ≥0)) 0) ^ 2 ∂x.extendedGroupLaw) atTop (𝓝 (∫ _, (0 : ℝ) ∂x.extendedGroupLaw)) := by
     refine tendsto_integral_of_dominated_convergence (fun a => a ^ 2) (fun n => by fun_prop)
-      (memLp_two_weighted_sum x).integrable_sq (fun n => ae_of_all _ fun a => ?_) (ae_of_all _ fun a => ?_)
+      (memLp_two_id2 x).integrable_sq (fun n => ae_of_all _ fun a => ?_) (ae_of_all _ fun a => ?_)
     · rw [Real.norm_eq_abs, abs_sq, ← sq_abs a]
       exact pow_le_pow_left₀ (le_max_right _ _) (max_le (sub_le_self _ (NNReal.coe_nonneg _)) (abs_nonneg a)) 2
     · refine tendsto_const_nhds.congr' ?_

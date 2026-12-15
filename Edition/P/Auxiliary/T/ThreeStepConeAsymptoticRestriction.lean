@@ -70,9 +70,9 @@ theorem eventually_tensorPower_estimate (hL : Split2 L e b) (hSumLe : 3 ^ (ρ + 
     (fun p => totalMultiplicity p / (2 * m * h : ℕ)) (gluingError ε q) (fun _ => by positivity) (gluingError_nonneg hε) (hB h _ hh)
   refine ⟨r, hr.mono fun j hj α β hα hβ θ => ?_⟩
   set M := j * k * (2 * m * h) ^ 2 with hM
-  obtain ⟨θ₁, Z, hDataZ⟩ := exists_approx_sum_multiplicity (m := m) (h := h) (k := k * (ρ + 2)) (q := q) (j := j) hL M (ρ * M) θ
+  obtain ⟨θ₁, Z, hThetaProp⟩ := exists_approx_sum_multiplicity (m := m) (h := h) (k := k * (ρ + 2)) (q := q) (j := j) hL M (ρ * M) θ
   have hN : j * (k * (ρ + 2)) * (2 * m * h) ^ 2 = (ρ + 2) * M := by rw [hM]; ring
-  refine (boundedExpansion_of_sum_decomp (J := Real.exp j) _ _ (fun τ hτ => ?_) θ₁ Z hDataZ).mono (combined_error_le_geometric hL hSumLe hN) ?_ le_rfl
+  refine (boundedExpansion_of_sum_decomp (J := Real.exp j) _ _ (fun τ hτ => ?_) θ₁ Z hThetaProp).mono (combined_error_le_geometric hL hSumLe hN) ?_ le_rfl
   · obtain ⟨ω, hFixOmega, hω⟩ := exists_step_bounds_extension (M := M) hτ (by rw [hN]; exact le_of_eq (by ring))
     simpa only [hFixOmega] using hj ω α β (by rwa [sum_normalized_cone_weights hm hh hω]) (by rwa [sum_secondary_coefficients hh hω])
   · rw [add_mul, one_mul, Real.exp_add, ← Nat.cast_mul]
@@ -95,7 +95,7 @@ theorem asympRestricts_of_cone_bounds [Nonempty Q] (hL : Split2 L e b) (hSumLe :
     {β : ℕ} (hβ : secondaryExponentRate ε m q (ρ + 2) + 1 ≤ β) :
     AsympRestricts GrowthClass.allFunctions (lineDiagonalTensor m (Fin (ρ + 2) → Q) (Fin ((ρ + 2) * q) → Q)) (tensor2 (scale2 (2 * m + 1) T₁) (scale2 β T₂)) := by
   refine asympRestricts_of_bounded_expansion ((h₁.1.scale2 _).tensor2 (h₂.1.scale2 _)) fun η hη C hC => ?_
-  obtain ⟨h, hh, hCBound⟩ : ∃ h : ℕ, 0 < h ∧ 2 * C ≤ h := ⟨⌈2 * C⌉₊, Nat.ceil_pos.2 (by linarith), Nat.le_ceil _⟩
+  obtain ⟨h, hh, hTwoCLeH⟩ : ∃ h : ℕ, 0 < h ∧ 2 * C ≤ h := ⟨⌈2 * C⌉₊, Nat.ceil_pos.2 (by linarith), Nat.le_ceil _⟩
   obtain ⟨k, hk, hΛ⟩ := exists_log_le_linear (3 * (2 * m * h : ℕ) ^ 2) (ρ + 2) (half_pos hη)
   obtain ⟨r, hr⟩ := eventually_tensorPower_estimate hL hSumLe hB h₁ h₂ hε hm hh k
   have hw : 2 ≤ h * k := hk.trans (Nat.le_mul_of_pos_left k hh)
@@ -111,7 +111,7 @@ theorem asympRestricts_of_cone_bounds [Nonempty Q] (hL : Split2 L e b) (hSumLe :
   have hTwoJLe : (2 * j : ℝ) ≤ n + 2 := by exact_mod_cast hn₃
   have hm0 : (0 : ℝ) ≤ m := m.cast_nonneg
   have hw0 : (0 : ℝ) ≤ (h * k : ℕ) := Nat.cast_nonneg _
-  have hnNonneg : (0 : ℝ) ≤ n := n.cast_nonneg
+  have hNNonneg : (0 : ℝ) ≤ n := n.cast_nonneg
   obtain ⟨s, hs⟩ := exists_tensorPow_reduction (Q := Q) (m := m) (q := q) (ϱ := ρ + 2) hn₁
   have happ := hn (n * (2 * m + 1)) (n * β)
     (by rw [Nat.cast_mul n]; push_cast at *; nlinarith [mul_nonneg hR hw0])
@@ -128,7 +128,7 @@ theorem asympRestricts_of_cone_bounds [Nonempty Q] (hL : Split2 L e b) (hSumLe :
     have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast (by omega : 1 ≤ n)
     rw [neg_mul]
     exact two_div_pow_le_exp_neg (one_le_mul_of_one_le_of_one_le hC hn1)
-      (by linarith [mul_le_mul_of_nonneg_right hCBound hnNonneg])
+      (by linarith [mul_le_mul_of_nonneg_right hTwoCLeH hNNonneg])
   ·
     have hkj : k * j ≤ 2 * n := by
       have := Nat.mul_le_mul_right j (Nat.le_mul_of_pos_left k hh)

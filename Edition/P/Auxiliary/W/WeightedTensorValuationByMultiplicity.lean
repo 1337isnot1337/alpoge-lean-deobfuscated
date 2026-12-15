@@ -45,7 +45,7 @@ theorem multiplicity_slice_apply (T : (∀ v, X v) → ℚ) (n : ℕ) (τ : ∀ 
   unfold coordinateSubmodule HasMultiplicity
   congr
 
-theorem HasMultiplicity.sum_eq_sum_enum {n : ℕ} {a : Fin n → A} {τ : A → ℕ} (h : HasMultiplicity a τ) (w : A → ℝ) :
+theorem HasMultiplicity.sum_weights_eq {n : ℕ} {a : Fin n → A} {τ : A → ℕ} (h : HasMultiplicity a τ) (w : A → ℝ) :
     ∑ i, w (a i) = ∑ l, w l * τ l := by
   classical
   rw [sum_eq_sum_mul_fiber_card]
@@ -62,7 +62,7 @@ theorem of_multiplicity_slice_ne_zero {T : (∀ v, X v) → ℚ} {n : ℕ} {τ :
 omit [DecidableEq V] in
 theorem weight_sum_of_slice_ne_zero {T : (∀ v, X v) → ℚ} {n : ℕ} {τ : ∀ v, X v → ℕ} {z : ∀ v, Fin n → X v}
     (h : coordinateSubmodule (fun _ a => a) T n τ z ≠ 0) (wt : ∀ v, X v → ℝ) : ∑ v, ∑ i, wt v (z v i) = frequencyWeight wt τ :=
-  sum_congr rfl fun v _ => ((of_multiplicity_slice_ne_zero h).1 v).sum_eq_sum_enum (wt v)
+  sum_congr rfl fun v _ => ((of_multiplicity_slice_ne_zero h).1 v).sum_weights_eq (wt v)
 
 def cut2 (T : (∀ v, X v) → ℚ) (wt : ∀ v, X v → ℝ) (n : ℕ) (c : V → ℝ) (z : ∀ v, Fin n → X v) : ℚ :=
   open Classical in

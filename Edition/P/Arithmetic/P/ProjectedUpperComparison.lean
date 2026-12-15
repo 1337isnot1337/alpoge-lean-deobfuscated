@@ -52,7 +52,7 @@ private theorem scaled_pair_partition_dist_le_one {n j Q : ℕ} [NeZero Q] {l θ
         linarith
     _ ≤ 1 := by nlinarith
 
-private theorem splitPowerCoordinates {j : ℕ} {Δ Γ : Type} {q : LevelFunction W j} (hq : EquivariantPolarFamily q) (l : ℝ≥0) {A B : SampleDomain → ZMod (p ^ j)}
+private theorem add_partition_elements_eq_add_pair {j : ℕ} {Δ Γ : Type} {q : LevelFunction W j} (hq : EquivariantPolarFamily q) (l : ℝ≥0) {A B : SampleDomain → ZMod (p ^ j)}
     {K : SampleDomain → Δ} {V : SampleDomain → Γ} (hAB : Uniform2 (pair2 A B)) (hK : Indep (pair2 A B) K) (hV : determinedBy V K) {a : W.M.F}
     (ha : Invariant2 K a) : (q B ⊞₂ l • partitionValue W (fun ω => A ω + B ω)) ⊞₂ (a ⊞₂ l • partitionValue W V) =
       (q B ⊞₂ a) ⊞₂ l • partitionValue W (pair2 (fun ω => A ω + B ω) V) := by
@@ -188,13 +188,13 @@ theorem compare_scaled_model : ProjectedUpperComparison := by
       exact hScaledRenameDist
   have k₁ := key hEANondegenerate hEAIndepZ hABIndepZShift
   have k₂ := key hENondegenerate hEIndepZ hABIndepZE
-  rw [splitPowerCoordinates hq l hUNondegenerate hABIndepZShift (by solveDeterminedBy) (hS.fix.mono (TowerApproximation.fst_factors_through_pair _ _)),
+  rw [add_partition_elements_eq_add_pair hq l hUNondegenerate hABIndepZShift (by solveDeterminedBy) (hS.fix.mono (TowerApproximation.fst_factors_through_pair _ _)),
     stabilizer_proj_eq_of_mutual_dep (Z' := pair2 A E) (fun ω ω' e => by
       simp only [pair2, Prod.mk.injEq] at e ⊢
       exact ⟨e.1, by simp [e.1, e.2]⟩) (fun ω ω' e => by
       simp only [pair2, Prod.mk.injEq] at e ⊢
       exact ⟨e.1, add_right_cancel (by rw [← e.1] at e; exact e.2)⟩)] at k₁
-  rw [splitPowerCoordinates hq l hUNondegenerate hABIndepZE (by solveDeterminedBy) (hS.fix.mono (TowerApproximation.fst_factors_through_pair _ _))] at k₂
+  rw [add_partition_elements_eq_add_pair hq l hUNondegenerate hABIndepZE (by solveDeterminedBy) (hS.fix.mono (TowerApproximation.fst_factors_through_pair _ _))] at k₂
   have hPairAction := fixed_proj (pair2 A E)
     ((q B ⊞₂ a) ⊞₂ l • partitionValue W (pair2 (fun ω => A ω + B ω) (shift2 (x ∘ Z) (lift2 fun ω => E ω + A ω)))) g (hFixFactors (by solveDeterminedBy))
   rw [smul_stabilizer_proj, hFixFactors (by solveDeterminedBy)] at hPairAction

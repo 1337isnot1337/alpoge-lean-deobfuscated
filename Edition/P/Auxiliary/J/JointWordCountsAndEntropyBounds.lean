@@ -46,34 +46,34 @@ theorem sum_counts_eq_length (a : Fin n → A) : ∑ l, left_independent_input_p
   simp only [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one, one_mul] at h
   exact_mod_cast h.symm
 
-def combinedPresentationMatrix (r : Fin n → A) (i : Fin n → B) (a : A) (b : B) : ℕ := left_independent_input_proof (fun x => x) (fun k => (r k, i k)) (a, b)
+def jointMultiplicity (r : Fin n → A) (i : Fin n → B) (a : A) (b : B) : ℕ := left_independent_input_proof (fun x => x) (fun k => (r k, i k)) (a, b)
 
 theorem sum_eq_sum_mul_joint_count (r : Fin n → A) (i : Fin n → B) (f : A → B → ℝ) :
-    ∑ k, f (r k) (i k) = ∑ a, ∑ b, f a b * combinedPresentationMatrix r i a b := by
+    ∑ k, f (r k) (i k) = ∑ a, ∑ b, f a b * jointMultiplicity r i a b := by
   rw [sum_eq_sum_mul_count (fun x => x) (fun k => (r k, i k)) fun p => f p.1 p.2, Fintype.sum_prod_type]
   rfl
 
 omit [Fintype A] [Fintype B] in
 theorem joint_count_eq_zero_iff {r : Fin n → A} {i : Fin n → B} {a : A} {b : B} :
-    combinedPresentationMatrix r i a b = 0 ↔ ∀ k, r k = a → i k ≠ b := by
-  simp [combinedPresentationMatrix, left_independent_input_proof]
+    jointMultiplicity r i a b = 0 ↔ ∀ k, r k = a → i k ≠ b := by
+  simp [jointMultiplicity, left_independent_input_proof]
 
 omit [Fintype A] in
-theorem sum_joint_count_row (r : Fin n → A) (i : Fin n → B) (a : A) : ∑ b, combinedPresentationMatrix r i a b = left_independent_input_proof (fun x => x) r a := by
+theorem sum_joint_count_row (r : Fin n → A) (i : Fin n → B) (a : A) : ∑ b, jointMultiplicity r i a b = left_independent_input_proof (fun x => x) r a := by
   classical
   rw [left_independent_input_proof, card_eq_sum_card_fiberwise (f := i) (t := univ) fun _ _ => mem_univ _]
   refine sum_congr rfl fun b _ => ?_
-  rw [combinedPresentationMatrix, left_independent_input_proof]
+  rw [jointMultiplicity, left_independent_input_proof]
   congr 1
   ext k
   simp
 
 omit [Fintype B] in
-theorem sum_joint_count_col (r : Fin n → A) (i : Fin n → B) (b : B) : ∑ a, combinedPresentationMatrix r i a b = left_independent_input_proof (fun x => x) i b := by
+theorem sum_joint_count_col (r : Fin n → A) (i : Fin n → B) (b : B) : ∑ a, jointMultiplicity r i a b = left_independent_input_proof (fun x => x) i b := by
   classical
   rw [left_independent_input_proof, card_eq_sum_card_fiberwise (f := r) (t := univ) fun _ _ => mem_univ _]
   refine sum_congr rfl fun a _ => ?_
-  rw [combinedPresentationMatrix, left_independent_input_proof]
+  rw [jointMultiplicity, left_independent_input_proof]
   congr 1
   ext k
   simp [and_comm]
@@ -97,10 +97,10 @@ theorem weighted_conditional_entropy_eq (w : A → B → ℝ) (hn : 0 < n) (π :
   rw [weightedConditionalEntropy, ← sum_sub_distrib, ← sum_sub_distrib, mul_sum]
   refine sum_congr rfl fun a _ => ?_
   set m : ℕ := ∑ b, π a b with hm
-  have hAction4 : n * Real.negMulLog (m / n) = ∑ b, -(Real.log (m / n) * π a b) := by
+  have hNegMulLogSum : n * Real.negMulLog (m / n) = ∑ b, -(Real.log (m / n) * π a b) := by
     rw [sum_neg_distrib, ← mul_sum, ← Nat.cast_sum, ← hm, Real.negMulLog]
     field_simp
-  rw [mul_sub, hAction4, mul_sum, ← sum_sub_distrib, ← sum_sub_distrib]
+  rw [mul_sub, hNegMulLogSum, mul_sum, ← sum_sub_distrib, ← sum_sub_distrib]
   refine sum_congr rfl fun b _ => ?_
   rcases eq_or_ne (π a b) 0 with h0 | h0
   · simp [h0]
@@ -113,10 +113,10 @@ theorem weighted_conditional_entropy_eq (w : A → B → ℝ) (hn : 0 < n) (π :
   ring
 
 theorem sum_prod_le_exp_weighted_entropy (w : A → B → ℝ) (hn : 0 < n) (r : Fin n → A) (π : A → B → ℕ) (W : Finset (Fin n → B))
-    (hπ : ∀ i ∈ W, combinedPresentationMatrix r i = π) (hw : ∀ i ∈ W, ∀ k, 0 < w (r k) (i k)) :
+    (hπ : ∀ i ∈ W, jointMultiplicity r i = π) (hw : ∀ i ∈ W, ∀ k, 0 < w (r k) (i k)) :
     ∑ i ∈ W, ∏ k, w (r k) (i k) ≤ Real.exp (weightedConditionalEntropy w n π) := by
   set p : A → B → ℝ := fun a b => π a b / (∑ b, π a b : ℕ) with hp
-  have hPointwise : ∀ i ∈ W, ∏ k, w (r k) (i k) = Real.exp (weightedConditionalEntropy w n π) * ∏ k, p (r k) (i k) := fun i hi => by
+  have hProdWeights : ∀ i ∈ W, ∏ k, w (r k) (i k) = Real.exp (weightedConditionalEntropy w n π) * ∏ k, p (r k) (i k) := fun i hi => by
     have hpos (k : Fin n) : 0 < p (r k) (i k) := by
       have h0 : π (r k) (i k) ≠ 0 := fun h => joint_count_eq_zero_iff.1 (hπ i hi ▸ h) k rfl rfl
       have h1 : π (r k) (i k) ≤ ∑ b, π (r k) b :=
@@ -127,7 +127,7 @@ theorem sum_prod_le_exp_weighted_entropy (w : A → B → ℝ) (hn : 0 < n) (r :
         hπ i hi, weighted_conditional_entropy_eq w hn, sub_add_cancel]
     rw [← prod_congr rfl fun k _ => Real.exp_log (hw i hi k), ← prod_congr rfl fun k _ => Real.exp_log (hpos k),
       ← Real.exp_sum, ← Real.exp_sum, ← Real.exp_add, hsum]
-  rw [sum_congr rfl hPointwise, ← mul_sum]
+  rw [sum_congr rfl hProdWeights, ← mul_sum]
   refine mul_le_of_le_one_right (Real.exp_pos _).le (sum_prod_le_one_of_row_sum_le_one p (fun _ _ => by positivity) (fun a => ?_) r W)
   rw [← sum_div, ← Nat.cast_sum]
   exact div_self_le_one _
@@ -144,17 +144,17 @@ theorem card_type_class_le_exp_entropy (hn : 0 < n) (ν : B → ℕ) (W : Finset
   simpa [weightedConditionalEntropy, hsum, hn'] using h
 
 theorem sum_le_of_joint_count_fiber_bound (r : Fin n → A) (W : Finset (Fin n → B)) (f : (Fin n → B) → ℝ) {M : ℝ} (hM : 0 ≤ M)
-    (h : ∀ i ∈ W, open Classical in ∑ i' ∈ W with combinedPresentationMatrix r i' = combinedPresentationMatrix r i, f i' ≤ M) :
+    (h : ∀ i ∈ W, open Classical in ∑ i' ∈ W with jointMultiplicity r i' = jointMultiplicity r i, f i' ≤ M) :
     ∑ i ∈ W, f i ≤ (n + 1) ^ (Fintype.card A * Fintype.card B) * M := by
   classical
-  let cl : (Fin n → B) → A → B → Fin (n + 1) := fun i a b => ⟨combinedPresentationMatrix r i a b, count_lt_length_succ ..⟩
-  have hClosed4 (i i' : Fin n → B) : cl i = cl i' ↔ combinedPresentationMatrix r i = combinedPresentationMatrix r i' := by simp only [cl, funext_iff, Fin.ext_iff]
+  let cl : (Fin n → B) → A → B → Fin (n + 1) := fun i a b => ⟨jointMultiplicity r i a b, count_lt_length_succ ..⟩
+  have hClassEqIff (i i' : Fin n → B) : cl i = cl i' ↔ jointMultiplicity r i = jointMultiplicity r i' := by simp only [cl, funext_iff, Fin.ext_iff]
   rw [← sum_fiberwise W cl]
   refine (sum_le_card_nsmul _ _ M fun π _ => ?_).trans_eq ?_
   · rcases (W.filter fun i => cl i = π).eq_empty_or_nonempty with h0 | ⟨i, hi⟩
     · simpa [h0] using hM
-    · obtain ⟨hW5, rfl⟩ := mem_filter.1 hi
-      simpa only [hClosed4] using h i hW5
+    · obtain ⟨hMem, rfl⟩ := mem_filter.1 hi
+      simpa only [hClassEqIff] using h i hMem
   · simp [← pow_mul, mul_comm]
 
 end AuxiliaryTheory.PlanarValuation.SchemeSliceEstimates

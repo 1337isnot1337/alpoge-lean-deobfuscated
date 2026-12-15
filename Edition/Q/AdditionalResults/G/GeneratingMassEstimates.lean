@@ -79,7 +79,7 @@ theorem ratio_const_of_sq_eq {x : ℝ≥0∞} (hx : x < 1) {c d e : ℕ} (he : 0
   rw [mul_comm (c : ℝ≥0∞) e, mul_comm (d : ℝ≥0∞) e, mul_assoc, mul_assoc] at this
   exact (ENNReal.mul_le_mul_iff_right hNonzero (ENNReal.natCast_ne_top _)).1 this
 
-theorem wt_add {n m : ℕ} (w : V n → ℕ) (a b : WittMultiIndex n m) : WittMultiIndex.wt w (a + b) = WittMultiIndex.wt w a + WittMultiIndex.wt w b := by
+theorem weight_add {n m : ℕ} (w : V n → ℕ) (a b : WittMultiIndex n m) : WittMultiIndex.wt w (a + b) = WittMultiIndex.wt w a + WittMultiIndex.wt w b := by
   unfold WittMultiIndex.wt; simp [add_mul, sum_add_distrib]
 
 theorem mass_bound_by_product {n m : ℕ} {x c : ℝ≥0∞} (hx : x ≤ 1) (w D : V n → ℕ) (K : ℕ) (A : WittMultiIndex n m → Prop)
@@ -117,7 +117,7 @@ theorem mass_univ_eq_prod2 {n m : ℕ} (z : ℝ≥0∞) (w : V n → ℕ) :
 end MassEstimates
 
 open MassEstimates in
-theorem gram_partition_eq_of_fixed_reduction {n m p T u h : ℕ} (hp : 0 < p) {z : ℝ≥0∞} (hz : z ^ (2 * T) = 2⁻¹)
+theorem two_pow_mul_mass_bound {n m p T u h : ℕ} (hp : 0 < p) {z : ℝ≥0∞} (hz : z ^ (2 * T) = 2⁻¹)
     (hh : m + 1 ≤ 4 ^ h) (i : Fin n) :
     2 ^ u * mass2 (m := m) (z ^ 2) (linearSlotWeight p) (fun a => 2 * u * T < a.wt (copyWeight p i)) ≤
       2 * 2 ^ h * mass2 (n := n) (m := m) (z ^ 2) (linearSlotWeight p) (fun _ => True) := by
@@ -175,8 +175,8 @@ theorem pole_mass_bound {n m p T u h l : ℕ} (hp : 0 < p) {z : ℝ≥0∞} (hz 
     · refine ENNReal.tsum_le_tsum fun b => ?_
       by_cases hb : (∀ i, l * T ≤ (b + s) (i, 0)) ∧ 2 * u * T < (b + s).wt (copyTailWeight p i0)
       · rw [if_pos hb]
-        rw [wt_add, hwy, add_zero] at hb
-        rw [if_pos hb.2, wt_add, hws, pow_add]
+        rw [weight_add, hwy, add_zero] at hb
+        rw [if_pos hb.2, weight_add, hws, pow_add]
         have e : (z ^ 2) ^ (n * (l * T)) = z ^ (2 * (l * n) * T) := by
           rw [← pow_mul]; congr 1; ring
         rw [e, mul_left_comm, two_pow_mul_pow_eq_one hz, mul_one]

@@ -75,9 +75,9 @@ theorem isAdapted_of_disjoint_support {g : LinearGroup p j} {i n : ℕ} (hg : fi
   rw [SignedDigitExpansion.IsAdapted, coordinateExpansion, fix]
   exact hy.agreeOff (hI.mono_left (Finset.singleton_subset_iff.2 (mem_initialCoordSet_iff.2 hi)))
 
-theorem gram_box_eq_of_adapted {B : SignedDigitExpansion} {x y u : W.M.F} (hN : InFixedPolar x) (hx : B.On2 x) (hy : B.IsAdapted W y) (hu : B.IsAdapted W u) :
+theorem gram_box_add_left_eq_of_adapted {B : SignedDigitExpansion} {x y u : W.M.F} (hN : InFixedPolar x) (hx : B.On2 x) (hy : B.IsAdapted W y) (hu : B.IsAdapted W u) :
     pairing2 (x ⊞₂ y) u = pairing2 y u := by
-  have cone : TangentRealization (Set.range fun c : ℝ≥0 => c • x) :=
+  have cone : IsBoxCone (Set.range fun c : ℝ≥0 => c • x) :=
     ⟨⟨0, MetricCone.zero_smul2 x⟩, by rintro c _ ⟨a, rfl⟩; exact ⟨c * a, mul_smul c a x⟩,
       by rintro _ ⟨a, rfl⟩ _ ⟨b, rfl⟩; exact ⟨a + b, (smul_box_smul_same a b x).symm⟩⟩
   have := subcone_adapted_product_formulas (B := B) cone (by rintro _ ⟨c, rfl⟩; exact ⟨hN.smul c, (on_closed_subcone B).1.smul c _ hx⟩)
@@ -136,7 +136,7 @@ theorem isAdapted_erase_sum (g : LinearGroup p j) (i : ℕ) (s : Finset ℕ) : (
     isAdapted_of_fixed_ne_index (Finset.ne_of_mem_erase hk) (up_polar_fixed h hG (reduce_basis_image_ne_zero g k)).2
 
 theorem hasOppositePairs_eventually_split (g : LinearGroup p j) (i : ℕ) : ∀ᶠ n in atTop,
-    hasOppositePairs G n = G.up (j + 1) (evenLinearForm (survives g i)) ⊞₂ transformedGrowthSum G g ((Finset.range n).erase i) := by
+    truncatedSum G n = G.up (j + 1) (evenLinearForm (survives g i)) ⊞₂ transformedGrowthSum G g ((Finset.range n).erase i) := by
   filter_upwards [eventually_fixed_and_eq_generatorSum h hG g, eventually_gt_atTop i] with n hn hi
   rw [hn.2]
   exact finsetBoxSum_erase_index g (Finset.mem_range.2 hi) fun k => up_polar_fixed h hG (reduce_basis_image_ne_zero g k)
@@ -151,38 +151,38 @@ theorem spanLiftSum_eventually_split (g : LinearGroup p j) (i : ℕ) : ∀ᶠ n 
     exacts [lift_polar_fixed h hG (reduce_basis_image_ne_zero g k), up_polar_fixed h hG (reduce_basis_image_ne_zero g k)]
 
 theorem gram_spanLiftSum_eventually_eq {g : LinearGroup p j} {i : ℕ} {u : W.M.F} (hu : (coordinateExpansion evenEmbedding g i).IsAdapted W u) : ∀ᶠ n in atTop,
-    pairing2 (subspaceLiftSum G (Submodule.span (ZMod p) {reduceCoeffs (survives g i)}) n) u = pairing2 (hasOppositePairs G n) u ∧
-    pairing2 (transformedGrowthSum G g ((Finset.range n).erase i)) u = pairing2 (hasOppositePairs G n) u := by
+    pairing2 (subspaceLiftSum G (Submodule.span (ZMod p) {reduceCoeffs (survives g i)}) n) u = pairing2 (truncatedSum G n) u ∧
+    pairing2 (transformedGrowthSum G g ((Finset.range n).erase i)) u = pairing2 (truncatedSum G n) u := by
   filter_upwards [hasOppositePairs_eventually_split h hG g i, spanLiftSum_eventually_split h hG g i] with n hV hz
   have hf := lift_polar_fixed h hG (reduce_basis_image_ne_zero g i)
   have hG' := up_polar_fixed h hG (reduce_basis_image_ne_zero g i)
-  rw [hV, hz, gram_box_eq_of_adapted hf.1 (adapted_of_fixed_coord hf.2) (isAdapted_erase_sum h hG g i _) hu,
-    gram_box_eq_of_adapted hG'.1 (adapted_of_fixed_coord hG'.2) (isAdapted_erase_sum h hG g i _) hu]
+  rw [hV, hz, gram_box_add_left_eq_of_adapted hf.1 (adapted_of_fixed_coord hf.2) (isAdapted_erase_sum h hG g i _) hu,
+    gram_box_add_left_eq_of_adapted hG'.1 (adapted_of_fixed_coord hG'.2) (isAdapted_erase_sum h hG g i _) hu]
   exact ⟨rfl, rfl⟩
 
 theorem gram_hasOppositePairs_eventually {a : LevelVector p j} (ha : reduceCoeffs a ≠ 0) {x : LevelFunction W (j + 1)} (hx : Eqv x) (hle : Le x (partitionValue W))
-    (hip : ∀ L, Uniform2 L → pairing2 (x L) (G.up (j + 1) L) = j * dyadicScale η) : ∀ᶠ n in atTop, pairing2 (hasOppositePairs G n) (x (evenLinearForm a)) = j * dyadicScale η := by
+    (hip : ∀ L, Uniform2 L → pairing2 (x L) (G.up (j + 1) L) = j * dyadicScale η) : ∀ᶠ n in atTop, pairing2 (truncatedSum G n) (x (evenLinearForm a)) = j * dyadicScale η := by
   obtain ⟨g, rfl⟩ := exists_first_basis_image ha
   filter_upwards [eventualEquality_single_weight h hG g 0 hx (ϱ := 1) (by simpa using hle) (by simpa using hip),
     eventually_gram_weightedSum h hG g (Finsupp.single 0 ((1 : ℝ≥0) : ℝ))] with n hn e
   rw [hn.2, e]
   simp
 
-theorem gram_lift_eventually {a : LevelVector p j} (ha : reduceCoeffs a ≠ 0) : ∀ᶠ n in atTop, pairing2 (hasOppositePairs G n) (prependDigit G (evenLinearForm a)) = j * dyadicScale η :=
+theorem gram_lift_eventually {a : LevelVector p j} (ha : reduceCoeffs a ≠ 0) : ∀ᶠ n in atTop, pairing2 (truncatedSum G n) (prependDigit G (evenLinearForm a)) = j * dyadicScale η :=
   gram_hasOppositePairs_eventually h hG ha (hG.prepend_digit_symmetric h).eqv (hG.prepend_digit_le_partition h) fun _ hL => (hG.prepend_up_gram_and_nonpositive h hL).1
 
-theorem gram_partitionElement_eventually {a : LevelVector p j} (ha : reduceCoeffs a ≠ 0) : ∀ᶠ n in atTop, pairing2 (hasOppositePairs G n) (partitionValue W (evenLinearForm a)) = j * dyadicScale η :=
+theorem gram_partitionElement_eventually {a : LevelVector p j} (ha : reduceCoeffs a ≠ 0) : ∀ᶠ n in atTop, pairing2 (truncatedSum G n) (partitionValue W (evenLinearForm a)) = j * dyadicScale η :=
   gram_hasOppositePairs_eventually h hG ha partitionElement_equivariant partition_element_le_self (hG.up_properties h j.le_succ).2.2.2.2.1
 
-theorem gram_up_eventually {a : LevelVector p j} (ha : reduceCoeffs a ≠ 0) : ∀ᶠ n in atTop, pairing2 (hasOppositePairs G n) (G.up (j + 1) (evenLinearForm a)) = j * dyadicScale η :=
+theorem gram_up_eventually {a : LevelVector p j} (ha : reduceCoeffs a ≠ 0) : ∀ᶠ n in atTop, pairing2 (truncatedSum G n) (G.up (j + 1) (evenLinearForm a)) = j * dyadicScale η :=
   (eventually_support_subset_range a).mono fun n hn => by rw [← submoduleValue_bot h hG, gram_submoduleValue_up h hG bot_le ha hn]
 
-theorem gram_hasOppositePairs_self (n : ℕ) : pairing2 (hasOppositePairs G n) (hasOppositePairs G n) = n * (j * dyadicScale η) := by
+theorem gram_hasOppositePairs_self (n : ℕ) : pairing2 (truncatedSum G n) (truncatedSum G n) = n * (j * dyadicScale η) := by
   rw [← submoduleValue_bot h hG, (submoduleValue_gram_and_sup_inf h hG bot_le bot_le).1]
   simp
 
 theorem gram_subspaceLiftSum {ExpansionTermIndex : Submodule (ZMod p) (CoordSpace p)} {n : ℕ} (hB : ExpansionTermIndex ≤ firstCoordsSubmodule p n) :
-    pairing2 (hasOppositePairs G n) (subspaceLiftSum G ExpansionTermIndex n) = n * (j * dyadicScale η) := by
+    pairing2 (truncatedSum G n) (subspaceLiftSum G ExpansionTermIndex n) = n * (j * dyadicScale η) := by
   rw [← submoduleValue_bot h hG, (submoduleValue_gram_and_sup_inf h hG bot_le hB).1]
   simp
 
@@ -191,7 +191,7 @@ theorem norm_sq_spanLiftSum {d : CoordSpace p} (hd : d ≠ 0) {n : ℕ} (hB : Su
   rw [← inner_self, (submoduleValue_gram_and_sup_inf h hG hB hB).1, inf_idem, finrank_span_singleton hd]
   simp
 
-theorem isAdmissibleExtension_span (d : CoordSpace p) : IsAdmissibleExtension (hasOppositePairs G) (subspaceLiftSum G (Submodule.span (ZMod p) {d})) :=
+theorem isAdmissibleExtension_span (d : CoordSpace p) : IsAdmissibleExtension (truncatedSum G) (subspaceLiftSum G (Submodule.span (ZMod p) {d})) :=
   let ⟨_, hn⟩ := (eventually_span_le_prefix d).exists
   admissibleExtension_base h hG hn
 

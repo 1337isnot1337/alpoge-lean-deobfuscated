@@ -12,7 +12,7 @@ import P.PrimeCoordinates.P.PrimePowerReductionAndLevelLifts
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.PreliminaryApproximation
-open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates AuxiliaryTheory.PrimeCoordinates.EquivariantPartitions AuxiliaryTheory.PrimeCoordinates.SharedIntervalData AuxiliaryTheory.PrimeCoordinates.RowInterpolation MetricCone
+open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates AuxiliaryTheory.PrimeCoordinates.EquivariantPartitions AuxiliaryTheory.PrimeCoordinates.WeightedStepFiberCompatibility AuxiliaryTheory.PrimeCoordinates.RowInterpolation MetricCone
 
 theorem line_average_distance : InterpolationLineSplit := by
   intro p _ _ W _ n j k l η Δ D L c E₁ E₂ Z y x h hj hk hc hE hi hy hx s

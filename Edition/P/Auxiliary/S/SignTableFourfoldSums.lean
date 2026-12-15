@@ -71,7 +71,7 @@ theorem oppositeSideDelta_eq_diagonalIndicator (z : CellSide → Fin (2 ^ u)) : 
   rw [oppositeSideDelta, diagonalIndicator2, Int.cast_ite, Int.cast_one, Int.cast_zero]
   exact if_congr (by simp [orderedCellSides, Fin.forall_fin_two, eq_comm]) rfl rfl
 
-theorem sum_abs_le_card_pow {T : (CellSide → Fin (2 ^ u)) → ℚ} {b : ℝ} (h : ∀ z, |(T z : ℝ)| ≤ b) :
+theorem sum_abs_le_card_mul {T : (CellSide → Fin (2 ^ u)) → ℚ} {b : ℝ} (h : ∀ z, |(T z : ℝ)| ≤ b) :
     ∑ z, |(T z : ℝ)| ≤ 2 ^ (4 * u) * b :=
   (sum_le_sum fun z _ => h z).trans_eq (by simp [pow_mul'])
 
@@ -120,9 +120,9 @@ theorem exists_split_of_approxBySignTables {J C₀ : ℕ} (hu : 2 ≤ u) (hIndex
   have hPowLe : (2 : ℝ) ^ (4 * u) * (4 * 2 ^ (3 * u)) ≤ 2 ^ (8 * u) := by
     rw [show 8 * u = 4 * u + (u + 3 * u) by ring, pow_add, pow_add]
     gcongr
-  refine ⟨![D, oppositeSideDelta _ - D - Z', Z'], t, rfl, ?_, fun z => ⟨_, rfl⟩, (sum_abs_le_card_pow hE).trans ?_,
-    div_le_self zero_le_one (hOneLePow _), hOneLePow _, (sum_abs_le_card_pow hDBound).trans (le_trans (by gcongr; norm_num) hPowLe),
-    (sum_abs_le_card_pow hZBound).trans hPowLe⟩
+  refine ⟨![D, oppositeSideDelta _ - D - Z', Z'], t, rfl, ?_, fun z => ⟨_, rfl⟩, (sum_abs_le_card_mul hE).trans ?_,
+    div_le_self zero_le_one (hOneLePow _), hOneLePow _, (sum_abs_le_card_mul hDBound).trans (le_trans (by gcongr; norm_num) hPowLe),
+    (sum_abs_le_card_mul hZBound).trans hPowLe⟩
   · exact (add_assoc ..).trans (by simp)
   · rw [show (C₀ + 5) * u = C₀ * u + 4 * u + u by ring, pow_add, pow_add]
     field_simp

@@ -111,7 +111,7 @@ def initialAgreementFactor (p : V ⊕ Q D) (h : InitialState Z₀ W₀ X X₀ t)
 def input_bound_double_exp (Z₀ V : Type) [Fintype Z₀] [DecidableEq Z₀] [Fintype V] : (V ⊕ Q D → D.J → Z₀ → t.Db) → ℚ :=
   combinedTensor (fun _ : D.J => Z₀ → t.Db) fun j => indexSet V fun q : Q D => q = .inr (.inl j) ∨ q = .inr (.inr j)
 
-def splitInitialState : LabelSpace Z₀ W₀ X X₀ t ≃ InitialState Z₀ W₀ X X₀ t × (D.J → Z₀ → t.Db) where
+def splitInitialState : CombinedTensorIndex Z₀ W₀ X X₀ t ≃ InitialState Z₀ W₀ X X₀ t × (D.J → Z₀ → t.Db) where
   toFun h := ((h.1, fun b ι => (h.2 ι).1 b), fun j ι => (h.2 ι).2 j)
   invFun h := (h.1.1, fun ι => (fun b => h.1.2 b ι, fun j => h.2 j ι))
   left_inv _ := rfl
@@ -185,7 +185,7 @@ theorem val_initial_tensor_le [Fintype W] (hΦ : HasLabelCostBound F.toTensorVal
     (sum_nonpos (s := univ) fun b _ => sub_nonpos.2 (halfPerimeter_node_subset_le (r := fun q => auxNode D q = b) hD fun _ h => h))
     (Real.log_natCast_nonneg (Fintype.card (Option (InitialLabel Z₀ W₀ t))))
   have v6 : F.val (mkLabeled (input_bound_double_exp t Z₀ V) (D.extendedPositions y)) =
-      Fintype.card Z₀ * ∑ j, D.residueCount j * Real.log (Fintype.card t.Db) := by
+      Fintype.card Z₀ * ∑ j, D.segmentLength j * Real.log (Fintype.card t.Db) := by
     simp only [input_bound_double_exp, val_multiCopy, extendedPositions_image_indexSet, halfPerimeter_segment_endpoints, Fintype.card_fun, Nat.cast_pow, Real.log_pow, mul_sum,
       mul_left_comm]
   have hValLe : F.val (mkLabeled (growthTensor t T T₀ s ∅) (D.extendedPositions y)) ≤ _ := (F.upper_companion hres _).trans (F.val_prod_le_add ..)

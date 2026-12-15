@@ -78,7 +78,7 @@ theorem map_eq_ultraproduct_of_fixed {L₀ : Type*} [CompleteValuedLattice L₀]
     (ht : ∀ i, f i ⊤ = ⊤) (F : L₀ →o N) (hV : ∀ a, val (F a) = val a) (hT : F ⊤ = ⊤)
     (hF : ∀ a, F a = U.cls fun i => f i a) (z : Filtration2 L₀) :
     Filtration2.map2 F hV hT z = U.ultralimitFiltration fun i => Filtration2.map2 (f i) (hWitness i) (ht i) z :=
-  (U.approximable_and_limit_eq (.of_coordinate_maps f hWitness ht F hV hT hF z)).2.symm
+  (U.approximable_and_limit_eq (.transfer5 f hWitness ht F hV hT hF z)).2.symm
 theorem exists_filtration_ultralimit (C : ℝ) (_h : ∀ i, mass2 (L i) ≤ C) : ∃ lim : (∀ i, Filtration2 (L i)) → Filtration2 N,
     ∀ x y, (∀ ε > 0, ∃ A, ∀ᶠ i in (𝒰 : Filter I), dist (x i) ((x i).truncate2 A) ≤ ε ∧ dist (y i) ((y i).truncate2 A) ≤ ε) →
       pairing2 (lim x) (lim y) = exists_ultrafilter_limit 𝒰 (fun i => pairing2 (x i) (y i)) ∧ lim (fun i => x i ⊞₂ y i) = lim x ⊞₂ lim y ∧

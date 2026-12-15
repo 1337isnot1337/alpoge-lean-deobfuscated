@@ -37,13 +37,13 @@ private lemma sixth_pow_mul_two_pow_le (j : ℕ) : (j + 1) ^ 6 * 2 ^ j ≤ 64 * 
     _ = 64 * 8 ^ j := by rw [show 8 ^ j = 2 ^ j * 2 ^ j * 2 ^ j by rw [← mul_pow, ← mul_pow]; rfl]; ring
 
 private lemma prod_scheme_pair_indicator {a j n : ℕ} (h : n ≤ 2 ^ j * a) {J CodeBit Kv : Type} (y : J × WeightClassCompression.ComplexSubfield CodeBit Kv → F) :
-    (∏ κ : Fin (j + 1), if WeightClassCompression.SchemeClass a κ n then pairConsistencyIndicator y else 1) = pairConsistencyIndicator y := by
+    (∏ κ : Fin (j + 1), if WeightClassCompression.InThresholdInterval a κ n then pairConsistencyIndicator y else 1) = pairConsistencyIndicator y := by
   obtain ⟨κ, hκ⟩ := WeightClassCompression.exists_weightClass h
   unfold pairConsistencyIndicator
   generalize (_ ∧ _ : Prop) = p
   by_cases q : p
   · simp [q]
-  · rw [boolIndicator_of_false q]
+  · rw [bool_indicator_of_false q]
     exact prod_eq_zero (mem_univ κ) (by simp [hκ])
 
 theorem exists_sparse_pair_reduction : ∃ c, ∀ (T W a j k : ℕ) (Q J CodeBit Kv : Type) [Fintype Q] [Fintype J] [Fintype CodeBit] [Fintype Kv],
@@ -57,7 +57,7 @@ theorem exists_sparse_pair_reduction : ∃ c, ∀ (T W a j k : ℕ) (Q J CodeBit
           indicator2 (Good fun p => x p.1 (p.2.1, p.2.2, .inl (.inl true))) * flaggedConsistencyProduct x)
         (flaggedConsistencyProduct (Q := Q') (J := J') (CodeBit := Fin j ⊕ CodeBit) (Kv := Kv)) := by
   obtain ⟨c, H⟩ := WeightClassCompression.pair_consistency_forward_step
-  refine ⟨128 * (c + 1) ^ 2, fun T W a j k Q J CodeBit Kv _ _ _ _ hQ hIndexJ hk hW hW' _ hT => ?_⟩
+  refine ⟨128 * (c + 1) ^ 2, fun T W a j k Q J CodeBit Kv _ _ _ _ hQ hJ hk hW hW' _ hT => ?_⟩
   rcases isEmpty_or_nonempty (Q × J × WeightClassCompression.ComplexSubfield CodeBit Kv) with hE | hE
   ·
     refine ⟨Empty, Empty, inferInstance, inferInstance, fun _ => True, by simp, by simp, fun _ _ => trivial, ?_⟩
@@ -67,10 +67,10 @@ theorem exists_sparse_pair_reduction : ∃ c, ∀ (T W a j k : ℕ) (Q J CodeBit
     exact prod_eq_one fun g _ => prod_eq_one fun q _ => WeightClassCompression.pairConsistency_eq_one_of_inactive fun i => hE.elim (q, i, WeightClassCompression.act2)
   have hj : T / 2 + 1 + j ≤ T := (Nat.pow_le_pow_iff_right one_lt_two).1 (hW.trans hW')
   have a0 : 0 < a := Nat.pos_of_mul_pos_right (lt_of_lt_of_le (by omega) hT)
-  have hJInv : 2 ^ j ≤ W := (Nat.pow_le_pow_right two_pos (by omega)).trans hW
+  have hPowJLeW : 2 ^ j ≤ W := (Nat.pow_le_pow_right two_pos (by omega)).trans hW
   have hκ : ∀ κ : Fin (j + 1), κ.1 ≤ j := fun κ => Nat.le_of_lt_succ κ.2
   choose Q₁ J₁ _ _ Good Z b1 b2 first_index_card_le_two_pow_T first_construction_cost_le_size first_size_le_two_pow_T using fun κ : Fin (j + 1) =>
-    H T W a j k κ Q J CodeBit Kv hQ hIndexJ hk a0 (hκ κ) hW hW' hT
+    H T W a j k κ Q J CodeBit Kv hQ hJ hk a0 (hκ κ) hW hW' hT
   choose m ρ r1 r2 using fun κ : Fin (j + 1) => WeightClassCompression.exists_bucket_regrouping (Q := Q₁ κ) (J := J₁ κ) (CodeBit := CodeBit) (Kv := Kv)
     (N := c * (j + 1) * 2 ^ j * a) (hκ κ) ((Nat.mul_le_mul_left _ (b2 κ)).trans_eq (by
       rw [← pow_sub_mul_pow 2 (hκ κ)]; ring))
@@ -107,7 +107,7 @@ theorem exists_sparse_pair_reduction : ∃ c, ∀ (T W a j k : ℕ) (Q J CodeBit
         gcongr ?_ * ?_ * _ * _ * _; exacts [by nlinarith, sixth_pow_mul_two_pow_le j]
       _ = _ := by ring
   · rw [prod_boolIndicator]
-    exact boolIndicator_congr ⟨fun h => ⟨fun κ => (h κ).1, funext₂ fun g p => congrFun₂ (h p.1).2 g p.2⟩,
+    exact bool_indicator_congr ⟨fun h => ⟨fun κ => (h κ).1, funext₂ fun g p => congrFun₂ (h p.1).2 g p.2⟩,
       fun h κ => ⟨h.1 κ, funext₂ fun g p => congrFun₂ h.2 g ⟨κ, p⟩⟩⟩
   · cases ρ p.1.1 (p.1.2, p.2)
     exacts [.const _, .coord3 _]
@@ -118,7 +118,7 @@ theorem exists_sparse_pair_reduction : ∃ c, ∀ (T W a j k : ℕ) (Q J CodeBit
     rw [prod_comm (s := univ (α := Fin (j + 1)))]
     refine prod_congr rfl fun g _ => ?_
     rw [prod_comm]
-    exact prod_congr rfl fun q _ => (prod_scheme_pair_indicator ((card_le_univ _).trans hIndexJ) _).symm
+    exact prod_congr rfl fun q _ => (prod_scheme_pair_indicator ((card_le_univ _).trans hJ) _).symm
 
 end
 end AuxiliaryTheory.SignedSumProduct

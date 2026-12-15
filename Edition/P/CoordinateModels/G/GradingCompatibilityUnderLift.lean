@@ -43,7 +43,7 @@ theorem lift_graded_le {t : ℕ} (ht : ∀ β, s β + c * p ^ j β ≤ t) (H : S
   rw [ha.intervalGrading, degree_matrix_apply_fiber, ← (mem_sub_iff w.G).1 ((Z.mem_lift _ y).1 hy I), set_proj_apply_set_proj, empty, set_proj_empty, map_zero]
   rfl
 
-theorem move (ε : WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p)) (d : B → ℕ) : (a.G.sub2 {d}).mapEnd (curveParamPoint a.T ε) ≤
+theorem move (ε : WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p)) (d : B → ℕ) : (a.G.sub2 {d}).mapEnd (evaluate2 a.T ε) ≤
     Z.lift ((w.G.sub2 {h | ∀ β, h β * p ^ j β ≤ d β + c * p ^ j β}).mapEnd (w.U ε).1) := by
   rintro _ ⟨y, hy, rfl⟩
   have low : ∀ I, (fun _ : Unit => Z.rep (y ()) I) ∈ (w.G.sub2 {h | ∀ β, h β * p ^ j β ≤ d β}).1 := fun I => by
@@ -51,7 +51,7 @@ theorem move (ε : WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p)) 
     rintro h rfl - β
     exact (shifted_degree_bounds I h β).1
   have values : ∀ ξ : WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p),
-      (fun _ : Unit => evalBounded ξ fun I => (w.U ε)⁻¹.1.1 (Z.rep ((curveParamPoint a.T ε).1 (y ())) I)) ∈
+      (fun _ : Unit => evalBounded ξ fun I => (w.U ε)⁻¹.1.1 (Z.rep ((evaluate2 a.T ε).1 (y ())) I)) ∈
         (w.G.sub2 {h | ∀ β, h β * p ^ j β ≤ d β + c * p ^ j β}).1 := fun ξ => by
     rw [combine_apply_endo, ha.val]
     refine apply_mem_graded_of_blocks w.G (f := ((w.U ε)⁻¹ * (w.U ξ)⁻¹ * w.U (ξ + ε)).1) (fun h hh h' hh' => ?_)

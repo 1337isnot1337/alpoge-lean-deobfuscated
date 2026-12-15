@@ -31,7 +31,7 @@ def liftedKey (w : ℕ) (d : J → Bool ⊕ CodeBit → F) (z : J × Bool) : Cod
 
 lemma lifted_key_role_pairing {w : ℕ} (hw : card J + 2 ≤ 2 ^ w) {d : J → Bool ⊕ CodeBit → F} {π : J → J} (h : isPairingInvolution d π) :
     SquareMatrix (liftedKey w d) (liftedRole d) (liftedPartner d π) := by
-  have hDecodeInj : ∀ a b, a < card J + 2 → b < card J + 2 → ((fun i => binaryDecode w a i) = (fun i => binaryDecode w b i) ↔ a = b) :=
+  have hRowEqIff : ∀ a b, a < card J + 2 → b < card J + 2 → ((fun i => binaryDecode w a i) = (fun i => binaryDecode w b i) ↔ a = b) :=
     fun a b ha hb => ⟨fun e => by rw [← binaryEncode_binaryDecode (ha.trans_le hw), show binaryDecode w a = binaryDecode w b from e, binaryEncode_binaryDecode (hb.trans_le hw)],
       fun e => by rw [e]⟩
   have small : ∀ b : Bool, cond b 1 0 < 2 := by decide
@@ -39,7 +39,7 @@ lemma lifted_key_role_pairing {w : ℕ} (hw : card J + 2 ≤ 2 ^ w) {d : J → B
   have := finiteIndex_lt_card i; have := finiteIndex_lt_card j; have := small a; have := small b
   simp only [liftedKey, liftedRole, liftedPartner, Sum.elim_eq_iff]
   by_cases hi : d i (.inl true) = 1 <;> by_cases hj : d j (.inl true) = 1 <;>
-    simp only [hi, hj, ite_true, ite_false, Prod.mk.injEq] <;> rw [hDecodeInj _ _ (by omega) (by omega)]
+    simp only [hi, hj, ite_true, ite_false, Prod.mk.injEq] <;> rw [hRowEqIff _ _ (by omega) (by omega)]
   · obtain ⟨r, m⟩ := (h i).2.2 hi
     have m := m j
     simp only [sameActiveKey, hi, hj, true_and, ← funext_iff] at m
@@ -76,10 +76,10 @@ lemma twice_color_class_card_le {A C : Finset J} {σ : J × Bool → J × Bool} 
     h1 i (hA i (mem_filter.1 hi).1).1 j (hA j (mem_filter.1 hj).1).1 (mem_filter.1 hi).2 (mem_filter.1 hj).2
   have d : #{j ∈ A | ¬ (σ (j, false)).2 = true} ≤ #(C \ A) := by
     refine card_le_card_of_injOn (fun j => (σ (j, false)).1) (fun j hj => ?_) fun i hi j hj e => ?_
-    · obtain ⟨hFirstCond, hSum8⟩ := mem_filter.1 hj
-      refine mem_sdiff.2 ⟨hC j (hA j hFirstCond).1, fun h => ?_⟩
+    · obtain ⟨hJMem, hJFilter⟩ := mem_filter.1 hj
+      refine mem_sdiff.2 ⟨hC j (hA j hJMem).1, fun h => ?_⟩
       have := (hA _ h).2
-      rw [fst j hSum8, hs, (hA j hFirstCond).2] at this
+      rw [fst j hJFilter, hs, (hA j hJMem).2] at this
       simp at this
     · refine congrArg Prod.fst (hσ ?_ : (i, false) = (j, false))
       rw [← fst i (mem_filter.1 hi).2, ← fst j (mem_filter.1 hj).2, show (σ (i, false)).1 = _ from e]
@@ -133,17 +133,17 @@ lemma balanced_bit_verification_size_bound {σ : ℕ} (hIndexJ : card J ≤ 2 ^ 
       fun o a r => o = if a = 1 then r else cond z.2 1 0
   have f2 := rank_check_plain_size_bound hX doubledIndex_injective hd (k := fun x z => change_support_weight_bound (c x) z.1) (p := fun x z i => u x z (.inr i))
     (fun _ _ => .coord3 _) fun _ _ => .coord3 _
-  have hCombined3 := color_verification_size_bound hX (T := fun x => liftedKey (σ + 2) (d x)) (S := fun x z (i : Fin (σ + 1)) => u x z (.inr i.succ))
+  have hShiftedIndexAux := color_verification_size_bound hX (T := fun x => liftedKey (σ + 2) (d x)) (S := fun x z (i : Fin (σ + 1)) => u x z (.inr i.succ))
     (r := fun x z => u x z (.inl false)) (r' := fun x z => u x z (.inr 0)) (o := fun x z => u x z (.inl true))
     (by
       rintro z (k | i)
       exacts [.coord3 _, DependsOnOneCoord.map (Φ := (d · z.1 (.inl true))) (.coord3 _) fun a => if a = 1 then _ else _])
     (fun _ _ => .coord3 _) (fun _ => .coord3 _) (fun _ => .coord3 _) (fun _ => .coord3 _)
     (fun x => liftedPartner (d x) (π (c x))) fun x => ν (c x)
-  have hConstraint : hasPlainSizeBound _ fun x : ι → F => indicator2 (∀ j, x (.inl (.inr j)) = u x (j, false) (.inl true) + d x j (.inl false)) :=
+  have hSumIndicator : hasPlainSizeBound _ fun x : ι → F => indicator2 (∀ j, x (.inl (.inr j)) = u x (j, false) (.inl true) + d x j (.inl false)) :=
     indicator_forall fun j => atom_relation (.coord3 _) (.coord3 _) (.coord3 _) fun o a r => o = a + r
-  refine (SubmoduleModel.elim ((SubmoduleModel.of_dist_le2 (indicator_and f1 f2) fun _ _ => .rfl).conj2 ((hCombined3.mono le_rfl (fun x h => ⟨?_, ?_⟩)
-    fun _ _ => .rfl).conj2 (SubmoduleModel.of_dist_le2 hConstraint fun _ _ => .rfl)))
+  refine (SubmoduleModel.elim ((SubmoduleModel.of_dist_le2 (indicator_and f1 f2) fun _ _ => .rfl).and_intro ((hShiftedIndexAux.mono le_rfl (fun x h => ⟨?_, ?_⟩)
+    fun _ _ => .rfl).and_intro (SubmoduleModel.of_dist_le2 hSumIndicator fun _ _ => .rfl)))
     (fun x t => t.2.elim (fun b => cond b (homogeneous_vanish_of_generic (liftedPartner (fun j k => x (.inl (j, .inl k))) (π fun i => x (.inl i)))
       (ν fun i => x (.inl i)) t.1) (liftedRole (fun j k => x (.inl (j, .inl k))) t.1))
       (binaryDecode (σ + 2) (scaled_adjoint_product_nonneg (fun z => binaryEncode (change_support_weight_bound (fun i => x (.inl i)) z.1) * 2 ^ (σ + 2) + doubledIndex z) t.1)))
@@ -168,7 +168,7 @@ lemma balanced_bit_verification_size_bound {σ : ℕ} (hIndexJ : card J ≤ 2 ^ 
   · subst h1
     exact ⟨⟨fun _ => rfl, fun z => binaryEncode_binaryDecode ((rank_le_card _ z).trans_lt hX)⟩, fun _ => rfl, congrFun h2⟩
 
-lemma discretize {σ : ℕ} (hIndexJ : card J ≤ 2 ^ σ) : ∃ t : (J × ((Bool ⊕ CodeBit) ⊕ Kg) → F) → J → F,
+lemma exists_balanced_key_labeling {σ : ℕ} (hIndexJ : card J ≤ 2 ^ σ) : ∃ t : (J × ((Bool ⊕ CodeBit) ⊕ Kg) → F) → J → F,
     hasGraphSizeBound (10 ^ 8 * card J * (card CodeBit + card Kg + σ + 1) ^ 3) t ∧ ∀ c, hasOppositePairs (fun j k => c (j, .inl k)) →
       (∀ i j, sameActiveKey (fun j k => c (j, .inl k)) i j → t c i = t c j) ∧ ∀ (γ : Kg → F) (ρ v : F),
         2 * #{j | (c (j, .inl (.inl true)) = 1 ∧ c (j, .inl (.inl false)) = ρ ∧ ∀ k, c (j, .inr k) = γ k) ∧ t c j = v} ≤
@@ -180,12 +180,12 @@ lemma discretize {σ : ℕ} (hIndexJ : card J ≤ 2 ^ σ) : ∃ t : (J × ((Bool
     (W := 2 ^ (σ + 2)) (fun z => (doubledIndex_lt_twice_card z).trans (width_params_exist hIndexJ).1) fun i j => by
       have := finiteIndex_lt_card i
       simp only [doubledIndex, cond]; omega
-  have hOpp3 : hasPlainSizeBound _ fun c : J × ((Bool ⊕ CodeBit) ⊕ Kg) → F => indicator2 (hasOppositePairs fun j k => c (j, .inl k)) :=
+  have hConditionIndicator : hasPlainSizeBound _ fun c : J × ((Bool ⊕ CodeBit) ⊕ Kg) → F => indicator2 (hasOppositePairs fun j k => c (j, .inl k)) :=
     congr_fun2 (reindex_vars (flagged_consistency_cost_bound (Kv := Empty) le_rfl hIndexJ le_rfl) fun p => (p.1, p.2.map id Empty.elim)) fun c => by
       simp [pairConsistencyIndicator]
-  have combinedTensor := SubmoduleModel.total_layout_size_le (g := fun c j => homogeneous_vanish_of_generic (liftedPartner (fun j k => c (j, .inl k)) (π c)) (ν c) (j, false) +
-    c (j, .inl (.inl false))) hOpp3 ((balanced_bit_verification_size_bound hIndexJ π ν hLowerBound2).mono le_rfl (fun _ h => hπ _ h) fun _ _ => .rfl)
-  refine ⟨_, graph_size_mono combinedTensor ?_, fun c hc => ?_⟩
+  have hCombinedMap := SubmoduleModel.total_layout_size_le (g := fun c j => homogeneous_vanish_of_generic (liftedPartner (fun j k => c (j, .inl k)) (π c)) (ν c) (j, false) +
+    c (j, .inl (.inl false))) hConditionIndicator ((balanced_bit_verification_size_bound hIndexJ π ν hLowerBound2).mono le_rfl (fun _ h => hπ _ h) fun _ _ => .rfl)
+  refine ⟨_, graph_size_mono hCombinedMap ?_, fun c hc => ?_⟩
   · have := Fintype.card_pos (α := J)
     simp only [Fintype.card_empty]
     generalize card J = n, card CodeBit = k, card Kg = g at *
@@ -195,9 +195,9 @@ lemma discretize {σ : ℕ} (hIndexJ : card J ≤ 2 ^ σ) : ∃ t : (J × ((Bool
     rw [← hβ]
     nlinarith
   have m1 := lifted_key_role_pairing (width_params_exist hIndexJ).2 (hπ c hc)
-  have rho_inv_mul_rho := binary_tail_parity_pairing (w := σ + 1) (fun z => binaryEncode_binaryDecode ((rank_le_card _ z).trans_lt
+  have hWidthAux := binary_tail_parity_pairing (w := σ + 1) (fun z => binaryEncode_binaryDecode ((rank_le_card _ z).trans_lt
     (by simpa [mul_comm] using (width_params_exist hIndexJ).1))) (hLowerBound2 c)
-  have fl := color_flips_under_both_involutions m1.pairing_involutive m1.discriminant_ne_zero_of_adjoint rho_inv_mul_rho.pairing_involutive rho_inv_mul_rho.discriminant_ne_zero_of_adjoint
+  have fl := color_flips_under_both_involutions m1.pairing_involutive m1.apply_ne_self hWidthAux.pairing_involutive hWidthAux.apply_ne_self
   simp only [ite_eq_left hc]
   refine ⟨fun i j m => ?_, fun γ ρ v => ?_⟩
   · obtain ⟨r, e⟩ := (hπ c hc i).2.2 m.1
@@ -207,7 +207,7 @@ lemma discretize {σ : ℕ} (hIndexJ : card J ≤ 2 ^ σ) : ∃ t : (J × ((Bool
     rw [liftedPartner, ite_eq_left m.1] at this
     have two : ∀ s a b : F, a ≠ b → s + a = s + 1 + b := by decide
     exact this ▸ two _ _ _ r
-  · refine twice_color_class_card_le (v := v - ρ) (Function.Involutive.injective rho_inv_mul_rho.pairing_involutive) (fun z => (fl z).2) (fun j h => ?_)
+  · refine twice_color_class_card_le (v := v - ρ) (Function.Involutive.injective hWidthAux.pairing_involutive) (fun z => (fl z).2) (fun j h => ?_)
       (fun i a j b => ?_) fun j h => ?_ <;> simp only [mem_filter, mem_univ, true_and] at *
     · have := (encoded_class_eq_iff c _ _).1 (hRLe c (j, false))
       simpa only [this.1, this.2] using h

@@ -18,7 +18,7 @@ open MetricCone CompleteCATZeroSpace ArithmeticModel GeneratedSubmoduleCone
 
 theorem degreeTheory_nonempty (A : ArithmeticModel) : Nonempty (DegreeTheory A) := by
   classical
-  obtain ⟨f, hG, φ, hφ, hAction4⟩ := exists_jacobian_solution A
+  obtain ⟨f, hG, φ, hφ, hPhiCondition⟩ := exists_jacobian_solution A
   refine ⟨{
     deg := fun S => if h : A.Generated S then f (weightLevelSet S h) else 0
     summable := fun t S h => matrix_cost_ne_top_of_generated t h
@@ -29,24 +29,24 @@ theorem degreeTheory_nonempty (A : ArithmeticModel) : Nonempty (DegreeTheory A) 
     step := fun U hU => ?_
     commutant_bound_of_pow_sub := fun g S h hg => ?_
     cut := fun S h => ?_ }⟩
-  · have := hAction4 _ _ (.neg (weightLevelSet S h))
+  · have := hPhiCondition _ _ (.neg (weightLevelSet S h))
     rw [map_neg, hφ] at this
     rw [dite_eq_left h]
     linarith
-  · have h₁ := hAction4 _ _ (.add (weightLevelSet S h) (weightLevelSet S' h'))
-    have h₂ := hAction4 _ _ (.sub (weightLevelSet S h) (weightLevelSet S' h'))
+  · have h₁ := hPhiCondition _ _ (.add (weightLevelSet S h) (weightLevelSet S' h'))
+    have h₂ := hPhiCondition _ _ (.sub (weightLevelSet S h) (weightLevelSet S' h'))
     simp only [map_sub, map_add, hφ] at h₁ h₂
     rw [dite_eq_left h, dite_eq_left h', dite_eq_left (generated_direct_sum h h'), class_directSum h h']
     linarith
   · rw [dite_eq_left h, dite_eq_left (generated_map _ h), class_reindex e h]
   · rw [dite_eq_left h, dite_eq_left (generated_action g h), ← smul_class g h, hG]
   · rw [dite_eq_left (generated_of_mem hU), ← hφ]
-    exact hAction4 _ _ (.step hU)
-  · have := hAction4 _ _ (.commutant_bound_of_pow_sub hg h)
+    exact hPhiCondition _ _ (.step hU)
+  · have := hPhiCondition _ _ (.commutant_bound_of_pow_sub hg h)
     rw [map_sub, hφ, hφ] at this
     rw [dite_eq_left h, dite_eq_left (generated_map _ h)]
     linarith
-  · have := hAction4 _ _ (.cut h)
+  · have := hPhiCondition _ _ (.cut h)
     rw [map_sub, map_add, hφ, hφ, hφ] at this
     rw [dite_eq_left h, dite_eq_left (generated_map _ h), dite_eq_left (generated_comap _ h)]
     linarith

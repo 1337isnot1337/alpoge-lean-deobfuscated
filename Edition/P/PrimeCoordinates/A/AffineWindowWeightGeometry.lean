@@ -21,18 +21,18 @@ theorem window_indicator_of_not_mem {μ : ℝ} (hμ : μ ∉ joinShiftedUnit η 
 omit [Fact p.Prime] in
 theorem lo_pos (h : Orthogonal2 p η l) : 0 < lo η l := mul_pos (by linarith [h.routing_lower_bound]) (by linarith [h.hEtaLt])
 omit [Fact p.Prime] in
-theorem upper_scale_eq_lo_mul_exp_variance (h : Orthogonal2 p η l) : hi2 η l = lo η l * Real.exp (dyadicScale η) := by
+theorem upper_scale_eq_lo_mul_exp_variance (h : Orthogonal2 p η l) : upperWindow η l = lo η l * Real.exp (dyadicScale η) := by
   have : 0 < 1 - η / 4 := by linarith [h.hEtaLt]
-  rw [dyadicScale, Real.exp_log (div_pos (by linarith [h.hEtaPos]) this), hi2, lo, mul_assoc, mul_div_cancel₀ _ this.ne']
+  rw [dyadicScale, Real.exp_log (div_pos (by linarith [h.hEtaPos]) this), upperWindow, lo, mul_assoc, mul_div_cancel₀ _ this.ne']
 
 section Dist
 variable (B : TransportedFamily p M) (hm : B.m = logMeasure p) (h : Orthogonal2 p η l) {d : CoordSpace p} (hd : d ≠ 0) {a a' : ℝ → ℝ≥0}
   (ha : isAdmissibleWeight p a) (ha' : isAdmissibleWeight p a')
-private theorem ae_mem_interval : ∀ᵐ μ ∂B.m, μ ∈ Set.Ico (1 : ℝ) p := B.measure_compl_support_eq_zero
-private theorem integrable_weighted_support_abs_pow (n : ℕ) : Integrable (fun μ => μ ^ n * (windowIndicator η l μ : ℝ)) B.m := by
+private theorem ae_mem_Ico_one_prime2 : ∀ᵐ μ ∂B.m, μ ∈ Set.Ico (1 : ℝ) p := B.measure_compl_support_eq_zero
+private theorem integrable_pow_mul_window_indicator (n : ℕ) : Integrable (fun μ => μ ^ n * (windowIndicator η l μ : ℝ)) B.m := by
   refine Integrable.of_bound (C := p ^ n) (Measurable.aestronglyMeasurable
     ((measurable_id.pow_const n).mul (measurable_coe_nnreal_real.comp (window_indicator_admissible (p := p) η l).1))) ?_
-  filter_upwards [ae_mem_interval B] with μ hμ
+  filter_upwards [ae_mem_Ico_one_prime2 B] with μ hμ
   have h0 : 0 ≤ μ := zero_le_one.trans hμ.1
   by_cases hw : μ ∈ joinShiftedUnit η l
   · simpa [window_indicator_of_mem hw, abs_of_nonneg h0] using pow_le_pow_left₀ h0 hμ.2.le n
@@ -40,15 +40,15 @@ private theorem integrable_weighted_support_abs_pow (n : ℕ) : Integrable (fun 
 include hm h hd ha ha'
 theorem dist_sq_of_affine_window_diff (A b : ℝ) (e : ∀ μ ∈ Set.Ico (1 : ℝ) p, (a μ : ℝ) - a' μ = (A + b * μ) * windowIndicator η l μ) :
     dist (B.F a d) (B.F a' d) ^ 2 =
-      A ^ 2 * dyadicScale η + 2 * A * b * (hi2 η l - lo η l) + b ^ 2 * ((hi2 η l ^ 2 - lo η l ^ 2) / 2) := by
+      A ^ 2 * dyadicScale η + 2 * A * b * (upperWindow η l - lo η l) + b ^ 2 * ((upperWindow η l ^ 2 - lo η l ^ 2) / 2) := by
   obtain ⟨i₀, i₁, i₂⟩ := h.window_indicator_moments
-  have n₀ : Integrable (fun μ => (windowIndicator η l μ : ℝ)) B.m := by simpa using integrable_weighted_support_abs_pow (η := η) (l := l) B 0
-  have n₁ : Integrable (fun μ => μ * (windowIndicator η l μ : ℝ)) B.m := by simpa using integrable_weighted_support_abs_pow (η := η) (l := l) B 1
-  rw [dist_filtration_eq B ha ha' hd, ← i₀, ← i₁, ← i₂, ← hm, ← integral_const_mul, ← integral_const_mul, ← integral_const_mul,
+  have n₀ : Integrable (fun μ => (windowIndicator η l μ : ℝ)) B.m := by simpa using integrable_pow_mul_window_indicator (η := η) (l := l) B 0
+  have n₁ : Integrable (fun μ => μ * (windowIndicator η l μ : ℝ)) B.m := by simpa using integrable_pow_mul_window_indicator (η := η) (l := l) B 1
+  rw [dist_F_sq_eq_integral_sq_sub B ha ha' hd, ← i₀, ← i₁, ← i₂, ← hm, ← integral_const_mul, ← integral_const_mul, ← integral_const_mul,
     ← integral_add (n₀.const_mul _) (n₁.const_mul _)]
   refine Eq.trans (integral_congr_ae ?_)
-    (integral_add ((n₀.const_mul _).add (n₁.const_mul _)) ((integrable_weighted_support_abs_pow B 2).const_mul _))
-  filter_upwards [ae_mem_interval B] with μ hμ
+    (integral_add ((n₀.const_mul _).add (n₁.const_mul _)) ((integrable_pow_mul_window_indicator B 2).const_mul _))
+  filter_upwards [ae_mem_Ico_one_prime2 B] with μ hμ
   rw [e μ hμ]
   by_cases hw : μ ∈ joinShiftedUnit η l
   · rw [window_indicator_of_mem hw, NNReal.coe_one]
@@ -56,17 +56,17 @@ theorem dist_sq_of_affine_window_diff (A b : ℝ) (e : ∀ μ ∈ Set.Ico (1 : �
   · simp [window_indicator_of_not_mem hw]
 omit ha' in
 theorem norm_sq_of_affine_window (A b : ℝ) (e : ∀ μ ∈ Set.Ico (1 : ℝ) p, (a μ : ℝ) = (A + b * μ) * windowIndicator η l μ) :
-    norm2 (B.F a d) ^ 2 = A ^ 2 * dyadicScale η + 2 * A * b * (hi2 η l - lo η l) + b ^ 2 * ((hi2 η l ^ 2 - lo η l ^ 2) / 2) := by
+    norm2 (B.F a d) ^ 2 = A ^ 2 * dyadicScale η + 2 * A * b * (upperWindow η l - lo η l) + b ^ 2 * ((upperWindow η l ^ 2 - lo η l ^ 2) / 2) := by
   rw [norm2, ← embed_base_eq_zero B hd]
   exact dist_sq_of_affine_window_diff B hm h hd ha zero_weight_admissible A b fun μ hμ => by simpa using e μ hμ
 theorem dist_embed_le_sqrt_sum {c : ℝ} (hc : 0 ≤ c) (e : ∀ μ ∈ Set.Ico (1 : ℝ) p, |(a μ : ℝ) - a' μ| ≤ c * windowIndicator η l μ) :
     dist (B.F a d) (B.F a' d) ≤ c * √(dyadicScale η) := by
-  have n₀ : Integrable (fun μ => (windowIndicator η l μ : ℝ)) B.m := by simpa using integrable_weighted_support_abs_pow (η := η) (l := l) B 0
+  have n₀ : Integrable (fun μ => (windowIndicator η l μ : ℝ)) B.m := by simpa using integrable_pow_mul_window_indicator (η := η) (l := l) B 0
   rw [← Real.sqrt_sq hc, ← Real.sqrt_mul (sq_nonneg c)]
   refine Real.le_sqrt_of_sq_le ?_
-  rw [dist_filtration_eq B ha ha' hd, ← h.window_indicator_moments.1, ← hm, ← integral_const_mul]
+  rw [dist_F_sq_eq_integral_sq_sub B ha ha' hd, ← h.window_indicator_moments.1, ← hm, ← integral_const_mul]
   refine integral_mono_of_nonneg (.of_forall fun μ => sq_nonneg _) (n₀.const_mul _) ?_
-  filter_upwards [ae_mem_interval B] with μ hμ
+  filter_upwards [ae_mem_Ico_one_prime2 B] with μ hμ
   refine (sq_le_sq.2 ((e μ hμ).trans (le_abs_self _))).trans_eq ?_
   by_cases hw : μ ∈ joinShiftedUnit η l
   · simp [window_indicator_of_mem hw]

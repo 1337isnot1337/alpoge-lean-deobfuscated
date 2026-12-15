@@ -15,24 +15,24 @@ namespace ArithBounds.Symmetrization
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
 
 theorem exists_indep_mod_approx (hV : CouplingLaws) : ExistsIndepModApprox := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hComponent2, -⟩ := hV
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hVAux2, -⟩ := hV
   intro σ _ _ q _ V I I' E₀ p hVAux hSeparation hEZero
-  obtain ⟨⟨J, hIndexJ⟩, -⟩ := hEZero.1
+  obtain ⟨⟨J, hBound⟩, -⟩ := hEZero.1
   obtain ⟨g, K, hK, hex⟩ := PrimeCoordinates.exists_involutive_swap_disjoint (J \ I') (I ∪ I')
-  obtain ⟨-, hKI, hDisjointKIPrime⟩ : Disjoint K (J \ I') ∧ Disjoint K I ∧ Disjoint K I' := by
+  obtain ⟨-, hKI, hKDisjointOther⟩ : Disjoint K (J \ I') ∧ Disjoint K I ∧ Disjoint K I' := by
     simpa [Finset.disjoint_union_right] using hK
   have hfix : renameFamily g V = V := funext fun α =>
     PrimeCoordinates.Renaming.rename_eq_of_disjoint (PrimeCoordinates.isInvolutiveSwap.renaming hex).1
-      (Finset.disjoint_union_left.2 ⟨Finset.sdiff_disjoint, hDisjointKIPrime⟩) (hVAux α)
-  have hRes := hComponent2 q V E₀ p hEZero (fun α => ⟨I', hVAux α⟩) g
-  rw [hfix] at hRes
-  refine ⟨fun α => rename2 g (E₀ α), hRes, ?_⟩
+      (Finset.disjoint_union_left.2 ⟨Finset.sdiff_disjoint, hKDisjointOther⟩) (hVAux α)
+  have hRenamedEvent := hVAux2 q V E₀ p hEZero (fun α => ⟨I', hVAux α⟩) g
+  rw [hfix] at hRenamedEvent
+  refine ⟨fun α => rename2 g (E₀ α), hRenamedEvent, ?_⟩
   have hJ' : DependsOn (fun ω α => E₀ α ω) ((J ∩ I' ∪ J \ I' : Finset CoordSlot) : Set CoordSlot) := by
     rwa [Finset.union_comm, Finset.sdiff_union_inter]
-  have hJAux2 : Disjoint (J ∩ I') (J \ I' ∪ K) :=
+  have hInterDisjointUnion : Disjoint (J ∩ I') (J \ I' ∪ K) :=
     Finset.disjoint_union_right.2
-      ⟨(Finset.disjoint_sdiff_inter J I').symm, (hDisjointKIPrime.mono_right Finset.inter_subset_right).symm⟩
-  refine PrimeCoordinates.indep_of_disjoint_supports (PrimeCoordinates.isInvolutiveSwap.depends_on_rename hex hJAux2 hJ')
+      ⟨(Finset.disjoint_sdiff_inter J I').symm, (hKDisjointOther.mono_right Finset.inter_subset_right).symm⟩
+  refine PrimeCoordinates.indep_of_disjoint_supports (PrimeCoordinates.isInvolutiveSwap.depends_on_rename hex hInterDisjointUnion hJ')
     (PrimeCoordinates.RenamingInvariance.restrict_dependsOn I) ?_
   exact Finset.disjoint_union_left.2
     ⟨hSeparation.symm.mono_left Finset.inter_subset_right, hKI⟩

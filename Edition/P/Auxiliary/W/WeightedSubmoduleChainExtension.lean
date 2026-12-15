@@ -169,9 +169,9 @@ theorem WeightedChain.prepend [DecidableEq ι] [DecidableEq κ] (e : Option κ �
     rw [Nat.cast_add (c (e none)), Nat.cast_one, add_comm (c (e none) : ℝ)]
     ring
 
-theorem WeightedChain.val_pi_le {U : ι → A.M.Sub Unit} (hU : ∀ j, U j ∈ A.basicSubs) {a : ι → ℝ} {c : ι → ℕ} {X : ℝ≥0∞}
+theorem WeightedChain.ne_top_and_to_real_add_le {U : ι → A.M.Sub Unit} (hU : ∀ j, U j ∈ A.basicSubs) {a : ι → ℝ} {c : ι → ℕ} {X : ℝ≥0∞}
     {y : ℝ} {n : ℕ} {v : Matrix ι (Fin n) ℤ} {T : ℕ → A.M.Sub ι} {lam : Fin n → ℝ}
-    (h : WeightedChain (LocalModels.sigmaTensor U) a c X y v T lam) :
+    (h : WeightedChain (LocalModels.productSub U) a c X y v T lam) :
     X ≠ ∞ ∧ X.toReal + y ≤ ∑ j, (a j * FiniteRankModel.size2 (U j) + Real.binEntropy (FiniteRankModel.size2 (U j))) := by
   classical
   obtain ⟨w, hw, hle⟩ := A.baseData n U v T hU h.first h.next h.last

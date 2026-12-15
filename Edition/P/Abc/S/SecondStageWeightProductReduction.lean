@@ -65,7 +65,7 @@ theorem second_stage_membership : SecondStageReduction := by
           (2 * (2 * κ + 1) - (3 * κ + 2)) →
       (X 1 * (X 0 + X 1)) ^ (2 * κ + 1) = h * q₁ + ℓ ^ (3 * κ + 2) * q₂ →
       ∀ V, V = transferMap p _ (PrimeFieldClosure p) (rename Sum.inl ℓ) ^ (3 * κ + 2) →
-      T ∈ (Submodule.span (PrimeFieldClosure p) {V} ⊔ relationSpace p (PrimeFieldClosure p) (m + 1) k (relationWittTuple p (PrimeFieldClosure p) r m) ⊔
+      T ∈ (Submodule.span (PrimeFieldClosure p) {V} ⊔ relationSpace p (PrimeFieldClosure p) (m + 1) k (evaluatedWittTriple p (PrimeFieldClosure p) r m) ⊔
         stageSpace p (PrimeFieldClosure p) r m D N κ k τ 1) * weightAtMost p _ (PrimeFieldClosure p) 1 k := by
     intro ℓ q₁ q₂ hℓ hq₁ hq₂ e V hV
     have hTEq : T = embedTwoVariables p (PrimeFieldClosure p) r m (transferMap p _ (PrimeFieldClosure p) h) * transferMap p _ (PrimeFieldClosure p) (rename Sum.inl q₁) +

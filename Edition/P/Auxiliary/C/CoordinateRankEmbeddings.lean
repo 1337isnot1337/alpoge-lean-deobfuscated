@@ -23,7 +23,7 @@ variable {r₀ : TaggedMatrixRank (PartitionPath BinaryIndex) (PartitionPath Bin
 def IsCoordinateColumn (u : F.C) : Prop := u = F.pc PartitionPath.topPath ∨ ∃ x b, IsAdmissible I x ∧ 0 < quantileNorm I x ∧ u = F.pathValue x b
 def IsCoordinateRow (τ : F.R) : Prop := τ = F.pr PartitionPath.topPath ∨ ∃ x b, IsAdmissible I x ∧ 0 < quantileNorm I x ∧ τ = F.sτ x b
 
-theorem unit_rank_bound (μ : Type) [Fintype μ] [DecidableEq μ] :
+theorem rank_one_top_path_eq_card (μ : Type) [Fintype μ] [DecidableEq μ] :
     (F.r.N (level2 0 fun _ => F.pr PartitionPath.topPath) (level2 0 fun _ => F.pc PartitionPath.topPath) (1 : Matrix μ μ ℚ) : ℝ) =
       Fintype.card μ := by
   have h := F.identity_columns_formula (ρ := μ) (Empty.elim : Empty → F.C) 0 0 le_rfl fun i => i.elim
@@ -49,7 +49,7 @@ variable {F} {C R : Type} {r : TaggedMatrixRank C R} {toPoint2 : F.C → C} {fr 
 def IsCoordinateSubspace (toPoint2 : F.C → C) (fr : F.R → R) {c₀ : C} {t₀ : R} (W : UnitIntervalModel ρ c₀ t₀) (U : W.N.Sub Unit) : Prop :=
   U = ⊥ ∨ U = ⊤ ∨ ∃ u τ, IsCoordinateColumn F u ∧ IsCoordinateRow F τ ∧ U = commutant_bound_of_pow_sub W (toPoint2 u) ∧ U = nsmul_eq_zero_of_mem_kernel W (fr τ)
 
-theorem gaussian_tail_zero_scale (b : ℝ) : gaussianTail 0 b = 0 ∨ gaussianTail 0 b = 1 := by
+theorem gaussian_tail_zero_eq_zero_or_one (b : ℝ) : gaussianTail 0 b = 0 ∨ gaussianTail 0 b = 1 := by
   unfold gaussianTail
   by_cases hb : b ≤ 0
   · right; simp [hb]
@@ -63,21 +63,21 @@ theorem one_eq_exp (b : Tag F.R) (a : Tag F.C) : r.one2 (b.map fr) (a.map toPoin
   congrArg NNReal.toReal (E.matrix_agree (fun _ : Unit => b) (fun _ : Unit => a) 1)
 
 theorem dim_sigma_col_read_eq_rank {a : ι → F.C} (ha : ∀ i, IsCoordinateColumn F (a i)) (q : Matrix μ ι ℚ) :
-    FiniteRankModel.size2 (M := W.N) (sigmaMatrices q fun i => commutant_bound_of_pow_sub W (toPoint2 (a i))) = F.r.N (level2 0 fun _ => F.pr PartitionPath.topPath) (level2 0 a) q := by
+    FiniteRankModel.size2 (M := W.N) (span2 q fun i => commutant_bound_of_pow_sub W (toPoint2 (a i))) = F.r.N (level2 0 fun _ => F.pr PartitionPath.topPath) (level2 0 a) q := by
   rw [ProductRank.dim_sigma_col_read_eq_rank (fun i => E.parameter_column_below_top _ (ha i)), ← E.matrix_agree]
   rfl
 
 theorem dim_jump_row_read_eq_rank [DecidableEq μ] {b : κ → F.R} (hb : ∀ k, IsCoordinateRow F (b k)) (p : Matrix κ μ ℚ) :
     FiniteRankModel.size2 (M := W.N) (importedIteratedJumpAckermannBound p fun k => nsmul_eq_zero_of_mem_kernel W (fr (b k))) =
       Fintype.card μ - F.r.N (level2 0 b) (level2 0 fun _ => F.pc PartitionPath.topPath) p := by
-  rw [ProductRank.dim_jump_row_read_eq_rank (fun k => E.row_le_of_nonpos_score _ (hb k)), ← unit_rank_bound F μ, ← E.matrix_agree, ← E.matrix_agree]
+  rw [ProductRank.dim_jump_row_read_eq_rank (fun k => E.row_le_of_nonpos_score _ (hb k)), ← rank_one_top_path_eq_card F μ, ← E.matrix_agree, ← E.matrix_agree]
   rfl
 
 theorem dim_top : FiniteRankModel.size2 (⊤ : W.N.Sub Unit) = 1 := by
   have h := E.dim_jump_row_read_eq_rank W (μ := Unit) (b := (Empty.elim : Empty → F.R)) (fun k => k.elim) 0
   simpa [cutOut_of_isEmpty, F.r.zero] using h
 
-theorem shifted_path_model_condition (h : PartitionFiltrationModel r₀) {x : PartitionPath BinaryIndex} (hx : IsAdmissible I x) :
+theorem gaussian_realizable_mapped_shift (h : PartitionFiltrationModel r₀) {x : PartitionPath BinaryIndex} (hx : IsAdmissible I x) :
     IsGaussianRealizable r (fun (_ : Bool) y => toPoint2 (F.pc (shift3 x y))) (fun _ y => fr (F.pr (shift3 x y)))
       fun _ _ => PartitionPath.quantileInner I x x := by
   obtain ⟨q, ξ, r', hf, hG, hN⟩ := h.chain I (fun _ => x) (fun _ => hx.1) hx.comparable_self
@@ -88,7 +88,7 @@ theorem shifted_path_model_condition (h : PartitionFiltrationModel r₀) {x : Pa
 theorem cut_is_coordinate_subspace (h : PartitionFiltrationModel r₀) {x : PartitionPath BinaryIndex} (hx : IsAdmissible I x) (b : ℝ) :
     IsCoordinateSubspace toPoint2 fr W (W.read Unit (ρ.cut2 ⟨fr (F.pr PartitionPath.topPath), 0⟩ (fun y => toPoint2 (F.pc (shift3 x y))) 0 b)) := by
   have h0 : shift3 x 0 = PartitionPath.topPath := ite_eq_left le_rfl
-  have hF := E.shifted_path_model_condition h hx
+  have hF := E.gaussian_realizable_mapped_shift h hx
   have hc : ∀ _ : Bool, toPoint2 (F.pc (shift3 x 0)) = toPoint2 (F.pc PartitionPath.topPath) := fun _ => by rw [h0]
   have hr : ∀ _ : Bool, fr (F.pr (shift3 x 0)) = fr (F.pr PartitionPath.topPath) := fun _ => by rw [h0]
   rcases (Real.sqrt_nonneg (PartitionPath.quantileInner I x x)).eq_or_lt with hσ | hσ
@@ -96,7 +96,7 @@ theorem cut_is_coordinate_subspace (h : PartitionFiltrationModel r₀) {x : Part
     rw [h0] at hb
     have hl := dim_read_eq_rel W le_sup_right ((pow_unit _).le.trans hb.1) (hb.2.trans (pow_unit _).ge)
     rw [pow_unit, hF.rel_cut_eq hc hr ρ true, ← hσ, Real.exp_zero, one_mul] at hl
-    rcases gaussian_tail_zero_scale b with e | e <;> rw [e] at hl
+    rcases gaussian_tail_zero_eq_zero_or_one b with e | e <;> rw [e] at hl
     · exact .inl (FiniteRankModel.eq_of_le_of_dim_le bot_le (by simp [hl, FiniteRankModel.dim_bot])).symm
     · exact .inr (.inl (FiniteRankModel.eq_of_le_of_dim_le le_top (by simp [hl, E.dim_top W])))
   · have hu : IsCoordinateColumn F (F.pathValue x b) := .inr ⟨x, b, hx, hσ, rfl⟩
@@ -115,7 +115,7 @@ end CoordinateRankEmbedding
 variable {W : UnitIntervalModel ρ (toPoint2 (F.pc PartitionPath.topPath)) (fr (F.pr PartitionPath.topPath))}
 
 theorem exists_column_sum_representation {U : ι → W.N.Sub Unit} (hU : ∀ i, IsCoordinateSubspace toPoint2 fr W (U i)) (q : Matrix μ ι ℚ) :
-    ∃ (a : ι → F.C) (q' : Matrix μ ι ℚ), (∀ i, IsCoordinateColumn F (a i)) ∧ sigmaMatrices q U = sigmaMatrices q' fun i => commutant_bound_of_pow_sub W (toPoint2 (a i)) := by
+    ∃ (a : ι → F.C) (q' : Matrix μ ι ℚ), (∀ i, IsCoordinateColumn F (a i)) ∧ span2 q U = span2 q' fun i => commutant_bound_of_pow_sub W (toPoint2 (a i)) := by
   have : ∀ i, ∃ (u : F.C) (v : μ → ℚ), IsCoordinateColumn F u ∧ mapVector (fun m => q m i) (U i) = mapVector v (commutant_bound_of_pow_sub W (toPoint2 u)) := fun i => by
     rcases hU i with h | h | ⟨u, τ, hu, -, h, -⟩
     · refine ⟨_, 0, .inl rfl, ?_⟩

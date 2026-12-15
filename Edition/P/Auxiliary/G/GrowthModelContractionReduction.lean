@@ -21,7 +21,7 @@ theorem exists_restriction_of_pullback (t : Decoration D Z' W') {S : StructuralD
     (k : W' → W) (g : ∀ v, X' v → X v)
     (h : ∀ z w x, S z w x = T (fun b => e (z b)) (fun b => k (w b)) fun v => g v (x v)) :
     ∃ t' : Decoration D Z W, (∀ b, t'.nodeEntropy b = t.nodeEntropy b) ∧ (∀ i, t'.componentEntropy i = t.componentEntropy i) ∧
-      RatRestricts (t.embedBranch S) (t'.embedBranch T) := by
+      RatRestricts (t.weightedLabelSum S) (t'.weightedLabelSum T) := by
   let t' : Decoration D Z W :=
     { ExtendedLabel := t.ExtendedLabel, Db := t.Db, Dc := t.Dc, η := t.η
       u := fun b l z => k (t.u b l (e.symm z))
@@ -44,11 +44,11 @@ def fillSegmentVertices (l : B → Fin n → ExtendedLabel) (x : ∀ p, Fin n �
 
 open Classical in
 theorem growth_model_tensor_pow_apply (T : StructuralData B Z W V X) (z : B → Fin n → Z × ExtendedLabel) (w : B → Fin n → W)
-    (x : ∀ p, Fin n → growthModelFiber D ExtendedLabel Db Dc X p) : (modelOver D ExtendedLabel Db Dc T).scale2 n z w x =
+    (x : ∀ p, Fin n → growthModelFiber D ExtendedLabel Db Dc X p) : (extendGradedFamily D ExtendedLabel Db Dc T).scale2 n z w x =
       if x = fillSegmentVertices (fun b i => (z b i).2) x ∧
           ∀ a, D.indexOf a = none → x (.inl (.inr (.inl a))) = fun i => (z (D.node a) i).2 then
         T.scale2 n (fun b i => (z b i).1) w fun v => x (.inl (.inl v)) else 0 := by
-  simp only [StructuralData.scale2, modelOver, Fintype.prod_ite_zero]
+  simp only [StructuralData.scale2, extendGradedFamily, Fintype.prod_ite_zero]
   refine ite_congr (propext ⟨fun h => ⟨funext ?_, fun a ha => funext fun i => (h i).1 a ha⟩,
     fun h i => ⟨fun a ha => congrFun (h.2 a ha) i, fun j => congrFun (congrFun h.1 (.inr j)) i⟩⟩)
     (fun _ => rfl) fun _ => rfl
@@ -89,8 +89,8 @@ theorem contract_growth_model_tensor_pow {P₀ : Type} (T : StructuralData B Z W
     (u : B → (Fin n → Z × ExtendedLabel) → Fin n → W) (θ : B → (Fin n → Z × ExtendedLabel) → ℚ)
     {φ : D.J → (∀ p, Fin n → growthModelFiber D ExtendedLabel Db Dc X p) → ℚ} (hφ : DependsOnFibers (Sum.map pl id) φ)
     (x₀ x : ∀ p, Fin n → growthModelFiber D ExtendedLabel Db Dc X p) :
-    contractFibers (Sum.map pl id) φ (((modelOver D ExtendedLabel Db Dc T).scale2 n).weightedContraction u θ) x =
-      (contractionDataOfTensorPower u θ φ x₀).embedBranch (T.scale2 n) fun p => contractionFiberMap u θ φ x₀ p (x (.inl p)) := by
+    contractFibers (Sum.map pl id) φ (((extendGradedFamily D ExtendedLabel Db Dc T).scale2 n).weightedContraction u θ) x =
+      (contractionDataOfTensorPower u θ φ x₀).weightedLabelSum (T.scale2 n) fun p => contractionFiberMap u θ φ x₀ p (x (.inl p)) := by
   classical
   have hForAllInputs : ∀ (l : B → Fin n → ExtendedLabel) (x' : ∀ p, Fin n → growthModelFiber D ExtendedLabel Db Dc X p),
       (∀ p, (Sum.map pl id p).isLeft → x' p = x p) → x' = fillSegmentVertices l x' → x' = fillSegmentVertices l x := fun l x' h1 h2 => by
@@ -111,7 +111,7 @@ theorem contract_growth_model_tensor_pow {P₀ : Type} (T : StructuralData B Z W
     · obtain rfl : j' = j := by simpa using hp
       rw [Function.update_self]
       rfl
-  simp only [contractFibers, StructuralData.weightedContraction, mul_sum, Decoration.embedBranch]
+  simp only [contractFibers, StructuralData.weightedContraction, mul_sum, Decoration.weightedLabelSum]
   simp only [ite_sum_zero_eq_sum_ite]
   rw [sum_comm, ← (importedSplittingProperties (B := B) (Z := Z) (ExtendedLabel := ExtendedLabel) (n := n)).sum_comp, Fintype.sum_prod_type]
   refine sum_congr rfl fun l _ => sum_congr rfl fun z _ => ?_

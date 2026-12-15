@@ -68,20 +68,20 @@ theorem IsFlatAt.cycle_midpoint {z x y : X} (h : IsFlatAt z x y (1 / 2)) : IsFla
 
 theorem half_mem_Ioo : (1 / 2 : ℝ) ∈ Ioo (0:ℝ) 1 := ⟨by norm_num, by norm_num⟩
 
-theorem IsFlatAt.rotate2 {z x y : X} {τ t : ℝ} (h : IsFlatAt z x y τ) (hτ : τ ∈ Ioo (0:ℝ) 1) (ht : t ∈ Icc (0:ℝ) 1) :
+theorem IsFlatAt.cyclic_of_mem_Ioo {z x y : X} {τ t : ℝ} (h : IsFlatAt z x y τ) (hτ : τ ∈ Ioo (0:ℝ) 1) (ht : t ∈ Icc (0:ℝ) 1) :
     IsFlatAt y z x t := (h.all hτ half_mem_Icc).cycle_midpoint.all half_mem_Ioo ht
 
 theorem dist_geodesic_sq_of_interior_eq {x y z : X} {τ : ℝ} (hτ : τ ∈ Ioo (0:ℝ) 1) (h : IsFlatAt z x y τ) {s t : ℝ}
     (hs : s ∈ Icc (0:ℝ) 1) (ht : t ∈ Icc (0:ℝ) 1) : dist (interp z x s) (interp z y t) ^ 2 =
       s ^ 2 * dist z x ^ 2 + t ^ 2 * dist z y ^ 2 - s * t * (dist z x ^ 2 + dist z y ^ 2 - dist x y ^ 2) := by
-  have h₁ : IsFlatAt y z x s := h.rotate2 hτ hs
-  have h₂ : IsFlatAt y z x (1 / 2 * s) := h.rotate2 hτ ⟨by linarith [hs.1], by linarith [hs.2]⟩
+  have h₁ : IsFlatAt y z x s := h.cyclic_of_mem_Ioo hτ hs
+  have h₂ : IsFlatAt y z x (1 / 2 * s) := h.cyclic_of_mem_Ioo hτ ⟨by linarith [hs.1], by linarith [hs.2]⟩
   have e := interp_interp z x (left_mem_Icc.2 zero_le_one) hs half_mem_Icc
   rw [interp_zero, mul_zero, zero_add] at e
   have h₃ : IsFlatAt y z (interp z x s) (1 / 2) := by
     rw [IsFlatAt, e, h₂, h₁, dist_left_geodesic z x hs]
     ring
-  have h₄ := (h₃.rotate2 half_mem_Ioo (t := 1 - t) ⟨by linarith [ht.2], by linarith [ht.1]⟩)
+  have h₄ := (h₃.cyclic_of_mem_Ioo half_mem_Ioo (t := 1 - t) ⟨by linarith [ht.2], by linarith [ht.1]⟩)
   rw [IsFlatAt, ← interp_symm z y ht, dist_comm (interp z x s) y, h₁, dist_comm (interp z x s) z,
     dist_left_geodesic z x hs] at h₄
   rw [h₄, dist_comm y z, dist_comm y x]

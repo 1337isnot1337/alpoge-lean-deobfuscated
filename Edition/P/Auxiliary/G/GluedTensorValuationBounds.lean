@@ -70,7 +70,7 @@ theorem glued_val_le_of_uniform_bound [Nonempty Q] (hb : GluingValuationBound ε
     F.val (mkLabeled (boundaryTensorWithDiagonal q (glue2 L p.1.1)) id) ≤
       totalMultiplicity p / (2 * m * h : ℕ) * σ + gluingError ε q p * Real.log (Fintype.card Q) := by
   refine (boundaryTensorWithDiagonal_val_le F _).trans ((hb h k hh Q L p.1.1 (fun s => p.1.2 s) p.2 F σ hF hσ).trans ?_)
-  have hTile := sum_log_choose_le (fun s => (p.1.2 s : ℕ)) fun s => Nat.lt_succ_iff.1 (p.1.2 s).2
+  have hIndexBound := sum_log_choose_le (fun s => (p.1.2 s : ℕ)) fun s => Nat.lt_succ_iff.1 (p.1.2 s).2
   rw [← Nat.cast_sum, ← totalMultiplicity, gluingError]
   have hg : (0 : ℝ) < (2 * m * h : ℕ) := by positivity
   generalize ((2 * m * h : ℕ) : ℝ) = g at *
@@ -94,7 +94,7 @@ theorem glued_val_le_of_comparison [Nonempty Q] (hb : GluingValuationBound ε m 
   obtain ⟨s, hs, hd, hgauge⟩ := F.exists_edge_slope_lower_bound (pairDist_pos hm)
   have hu0 : 0 ≤ Real.log (Fintype.card Q) := Real.log_natCast_nonneg _
   have hc := gluingError_nonneg (q := q) hε p
-  have hLogTwo2 := mul_le_mul_of_nonneg_left (hgauge _ hu0) hc
+  have hScaledGaugeLe := mul_le_mul_of_nonneg_left (hgauge _ hu0) hc
   have key : ∀ s', s < s' → F.val (mkLabeled (boundaryTensorWithDiagonal q (glue2 L p.1.1)) id) ≤
       totalMultiplicity p / (2 * m * h : ℕ) * F.val (mkLabeled (gradedFamily m D) id) + gluingError ε q p * Real.log (Fintype.card Q) * s' := by
     intro s' hs'

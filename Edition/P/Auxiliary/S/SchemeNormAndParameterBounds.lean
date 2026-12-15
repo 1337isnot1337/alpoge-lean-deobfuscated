@@ -51,19 +51,19 @@ theorem box_of_scheme [V : Val] {E squareCoords Y Index4 complementDigitSum : Ty
     (h1 : card Index4 + 1 ≤ Z) (h2 : w ≤ Z) (h3 : card (Index4 × E) + (x + 1) * w ≤ Z) (h4 : card (Index4 × E) + N ≤ Z)
     (hσ : Z ≤ 2 ^ σ) (hs : 10 ^ 6 * (card squareCoords + 1) * Z * (σ + 2) ^ 3 ≤ s) (hs' : s ≤ s')
     (hp : x + w + 4 * ((x + 1) * w) + 8 * s ≤ p.m)
-    (degree_blockSum_ge : ∀ X : Fin 4 × BlockCoordinate x w → F, (∀ t, norm2 D (S.generated_app i (Q t) fun b v r => X (v, e (b, r))) ≤ 2 ^ p.m) →
+    (degree_blockSum_ge : ∀ X : Fin 4 × BlockCoordinate x w → F, (∀ t, norm2 D (S.evaluate i (Q t) fun b v r => X (v, e (b, r))) ≤ 2 ^ p.m) →
       IsSplitGadget D i p ((∀ j, X (0, j) = X (2, j)) ∧ ∀ j, X (1, j) = X (3, j))
-        fun t => S.generated_app i (Q t) fun b v r => X (v, e (b, r))) : HasFourVertexRepresentation D i p x w s' := by
+        fun t => S.evaluate i (Q t) fun b v r => X (v, e (b, r))) : HasFourVertexRepresentation D i p x w s' := by
   obtain ⟨q⟩ : Nonempty (Index4 × complementDigitSum ⊕ Fin N ↪ Fin w) := Function.Embedding.nonempty_of_card_le (by simpa using hq)
   have ok : (one2 i φ).withinBounds D i (i + 1) := fun _ => ⟨le_rfl, Nat.lt_succ_self _, hD⟩
   have le : (one2 i φ).Le V := fun _ => hφ
-  have gatherAt : S.LocallyRealizable (one2 i φ) i := hS _ _ ⟨(), Function.Embedding.refl _, rfl, fun _ => rfl⟩
-  have hAll2 : ∀ c v, @hasSizeBound (one2 i φ) _ s (S.ring i (Q none) q e c v) := fun c v =>
-    @of_size_le (one2 i φ) _ _ _ _ (Scheme2.ring_size_bound (V := one2 i φ) gatherAt hw h1 h2 h3 h4 hσ c v) hs
-  have hPointwise6 : ∀ b, @hasSizeBound (one2 i φ) _ s fun X : Fin 4 × BlockCoordinate x w → F =>
-      S.generated_app i (Q (some b)) fun b v r => X (v, e (b, r)) := fun b => by
+  have hOneSpec : S.LocallyRealizable (one2 i φ) i := hS _ _ ⟨(), Function.Embedding.refl _, rfl, fun _ => rfl⟩
+  have hRingSize : ∀ c v, @hasSizeBound (one2 i φ) _ s (S.ring i (Q none) q e c v) := fun c v =>
+    @of_size_le (one2 i φ) _ _ _ _ (Scheme2.ring_size_bound (V := one2 i φ) hOneSpec hw h1 h2 h3 h4 hσ c v) hs
+  have hFamilySize : ∀ b, @hasSizeBound (one2 i φ) _ s fun X : Fin 4 × BlockCoordinate x w → F =>
+      S.evaluate i (Q (some b)) fun b v r => X (v, e (b, r)) := fun b => by
     let _ := one2 i φ
-    refine of_size_le (circuit_partial_apply (Scheme2.generated_size_bound (ι := Unit ⊕ Fin 4 × BlockCoordinate x w) gatherAt (Q (some b))
+    refine of_size_le (circuit_partial_apply (Scheme2.generated_size_bound (ι := Unit ⊕ Fin 4 × BlockCoordinate x w) hOneSpec (Q (some b))
       (y := fun X b v r => X (.inr (v, e (b, r)))) fun _ _ _ => DependsOnOneCoord.coord3 _) 0) (le_trans ?_ hs)
     have a1 : (card squareCoords + 1) * Z * 1 ≤ (card squareCoords + 1) * Z * (σ + 2) ^ 3 :=
       Nat.mul_le_mul_left _ (Nat.pow_pos (by omega))
@@ -71,14 +71,14 @@ theorem box_of_scheme [V : Val] {E squareCoords Y Index4 complementDigitSum : Ty
     rw [Fintype.card_prod Index4 complementDigitSum]
     nlinarith [Nat.zero_le (card squareCoords * Z)]
   have up : (2 : ℝ) ^ (2 * s) ≤ 2 ^ (2 * s') := pow_le_pow_right₀ one_le_two (by omega)
-  have n746359 := fun c v y => @hasSizeBound.norm_le_of_boundedBy (one2 i φ) _ _ _ _ _ _ (hAll2 c v) ok y
-  have hGBound := fun b y => @hasSizeBound.norm_le_of_boundedBy (one2 i φ) _ _ _ _ _ _ (hPointwise6 b) ok y
-  refine ⟨S.ring i (Q none) q e, fun b X => S.generated_app i (Q (some b)) fun b v r => X (v, e (b, r)),
-    fun c v => of_size_le ((hAll2 c v).lift' le) hs', fun b => of_size_le ((hPointwise6 b).lift' le) hs',
-    fun c v y => ⟨@hasSizeBound.f670928 (one2 i φ) _ _ _ _ _ _ (hAll2 c v) ok y, (n746359 c v y).trans up⟩, fun b y => (hGBound b y).trans up,
+  have n746359 := fun c v y => @hasSizeBound.norm_from_zero_le (one2 i φ) _ _ _ _ _ _ (hRingSize c v) ok y
+  have hSizeAt := fun b y => @hasSizeBound.norm_from_zero_le (one2 i φ) _ _ _ _ _ _ (hFamilySize b) ok y
+  refine ⟨S.ring i (Q none) q e, fun b X => S.evaluate i (Q (some b)) fun b v r => X (v, e (b, r)),
+    fun c v => of_size_le ((hRingSize c v).lift' le) hs', fun b => of_size_le ((hFamilySize b).lift' le) hs',
+    fun c v y => ⟨@hasSizeBound.f670928 (one2 i φ) _ _ _ _ _ _ (hRingSize c v) ok y, (n746359 c v y).trans up⟩, fun b y => (hSizeAt b y).trans up,
     fun _ _ _ _ _ _ => Scheme2.ring_cutoff_unique, fun _ _ _ => Scheme2.ring_unused_coordinate_zero hm, fun X => ?_⟩
-  have key : fourVertexEvaluation (S.ring i (Q none) q e) (fun b X => S.generated_app i (Q (some b)) fun b v r => X (v, e (b, r))) X =
-      fun t => S.generated_app i (Q t) fun b v r => X (v, e (b, r)) := by
+  have key : fourVertexEvaluation (S.ring i (Q none) q e) (fun b X => S.evaluate i (Q (some b)) fun b v r => X (v, e (b, r))) X =
+      fun t => S.evaluate i (Q t) fun b v r => X (v, e (b, r)) := by
     funext t
     rcases t with _ | b
     exacts [Scheme2.sum_ring_products_eq_generated hw hm hN X, rfl]
@@ -87,7 +87,7 @@ theorem box_of_scheme [V : Val] {E squareCoords Y Index4 complementDigitSum : Ty
   rcases t with _ | b
   · rw [← congrFun key none]
     exact (norm_combine_le _ n746359 X).trans (pow_le_pow_right₀ one_le_two hp)
-  · exact (hGBound b X).trans (pow_le_pow_right₀ one_le_two (by omega))
+  · exact (hSizeAt b X).trans (pow_le_pow_right₀ one_le_two (by omega))
 
 lemma intermediate_bounds_of_final_bound (x w : ℕ) : ∃ σ, 8 * (x + 1) * w ≤ 2 ^ σ ∧ (σ + 2) ^ 3 ≤ (x + 6) ^ 3 * size2 w := by
   refine ⟨3 + x + (Nat.log 2 w + 1), ?_, ?_⟩
@@ -98,11 +98,11 @@ lemma intermediate_bounds_of_final_bound (x w : ℕ) : ∃ σ, 8 * (x + 1) * w �
 
 lemma width_params_exist {x x' b n m w : ℕ} (hb : 11 ≤ b) (hn : 6 * (x + 1) * b ≤ n) (hm : w = n * m) (hw : 48 * n ≤ w)
     (hx : x' ≤ x) : 0 < w ∧ 64 * (x' * m) ≤ w ∧ ∃ κ, x' * m * (b + 2) + 8 * (n * κ) ≤ w ∧ w ≤ 16 * (n * κ) := by
-  have hFirstBound4 : 66 * (x + 1) ≤ n := le_trans (by nlinarith) hn
-  have sampleDegrees : 3 * x' * (b + 2) ≤ n := (Nat.mul_le_mul (show _ ≤ 3 * (x + 1) by omega) (show _ ≤ 2 * b by omega)).trans
+  have hScaledSuccLeN : 66 * (x + 1) ≤ n := le_trans (by nlinarith) hn
+  have hTripleProdLeN : 3 * x' * (b + 2) ≤ n := (Nat.mul_le_mul (show _ ≤ 3 * (x + 1) by omega) (show _ ≤ 2 * b by omega)).trans
     (by linarith)
   have hMul7 := Nat.mul_le_mul_right m (show 64 * x' ≤ n by omega)
-  have hScaleLe4 := Nat.mul_le_mul_right m sampleDegrees
+  have hMulRightM := Nat.mul_le_mul_right m hTripleProdLeN
   have k1_2 := Nat.div_mul_le_self w (12 * n)
   have k2 := Nat.lt_div_mul_add (a := w) (show 0 < 12 * n by omega)
   exact ⟨by omega, by linarith, w / (12 * n), by linarith, by linarith⟩
@@ -111,10 +111,10 @@ lemma budget_bounds {x C C' β N L V w : ℕ} (hC : 1 ≤ C) (hC' : 32 * (x + 1)
     (h2 : w ≤ 16 * L) (h3 : V ≤ (C + β) * x * w) : C * w / 32 + 2 * N ≤ C * L ∧ C' * w / 32 + V ≤ C' * L := by
   have c1 := Nat.div_mul_le_self (C * w) 32
   have c2 := Nat.div_mul_le_self (C' * w) 32
-  have finiteness_branch_of_auxiliary_results := Nat.mul_le_mul_left C h2
-  have slotLabels := Nat.mul_le_mul_left C' h2
-  have widthFactor := Nat.mul_le_mul_right w hC
-  have hPowerLower2 := Nat.mul_le_mul_right w ((Nat.mul_le_mul_right _ (show 32 * x ≤ _ by omega)).trans hC')
+  have hMulLeftC := Nat.mul_le_mul_left C h2
+  have hMulLeftCPrime := Nat.mul_le_mul_left C' h2
+  have hCMulW := Nat.mul_le_mul_right w hC
+  have hScaledCPrimeMulW := Nat.mul_le_mul_right w ((Nat.mul_le_mul_right _ (show 32 * x ≤ _ by omega)).trans hC')
   exact ⟨by linarith, by linarith⟩
 
 lemma size_le_linear {x x' w l K : ℕ} (hx : x' ≤ x) (hw : 0 < w) (hl : 0 < l) :
@@ -130,7 +130,7 @@ theorem main_box_bound {x C C' β n b J K : ℕ} {B : SignedDigitExpansion (Fin 
     (hC' : 32 * (x + 1) * (C + β) ≤ C') (hb : 11 ≤ b) (hn : 6 * (x + 1) * b ≤ n)
     (hIndexJ : card (ExpansionTermIndex J (β * n)) ≤ 2 ^ (b + 2)) (hK : K = 48 * 10 ^ 6 * (x + 1) * (x + 6) ^ 3) :
     ∃ φ, UniformFourVertexRepresentation x (8 * K + 6 * (x + 1)) C C' β n φ := by
-  obtain ⟨S, sf, st, scaleChain, hCount5, projectiveStarNorm⟩ := scheme_bound (R := (C + C' + β) * n) hG hB (Nat.mul_le_mul_right _ (by omega))
+  obtain ⟨S, sf, st, hSchemeSpec, hSchemeSize, hSchemeBound⟩ := scheme_bound (R := (C + C' + β) * n) hG hB (Nat.mul_le_mul_right _ (by omega))
     ((add_mul ..).ge.trans (Nat.mul_le_mul_right _ (by omega)))
   obtain ⟨enc⟩ : Nonempty (ExpansionTermIndex J (β * n) ↪ (Fin (b + 2) → F)) :=
     Function.Embedding.nonempty_of_card_le (by simpa only [Fintype.card_fun, ZMod.card, Fintype.card_fin] using hIndexJ)
@@ -141,36 +141,36 @@ theorem main_box_bound {x C C' β n b J K : ℕ} {B : SignedDigitExpansion (Fin 
     (by simp; omega) fun v c y d => by
       simp only [Scheme2.centeredMatrixOfCode]
       split_ifs
-      exacts [projectiveStarNorm .., Int.natCast_nonneg _]
+      exacts [hSchemeBound .., Int.natCast_nonneg _]
   refine ⟨φ, f1, fun V D i w x' hφ hD ⟨m, hm⟩ hw hx => ?_⟩
   obtain ⟨σ, s1, s2⟩ := intermediate_bounds_of_final_bound x w
   obtain ⟨e⟩ : Nonempty (Fin (x' * m) × Fin n ≃ BlockCoordinate x' w) := Fintype.card_eq.1 (by simp [hm]; ring)
-  obtain ⟨w0, hMul7, κ, k1_2, k2⟩ := width_params_exist hb hn hm hw hx
-  have hWidthBound : x' * m * n = x' * w := by rw [hm]; ring
-  have two_mul_dist_le_of_geodesics : x' * w ≤ x * w := Nat.mul_le_mul_right _ hx
-  have hAddBound : card (Fin (x' * m) × ComplexSubfield n) = 6 * (x' * w) := by simp [← hWidthBound]; ring
-  have hWidth : 8 * (x + 1) * w = 8 * (x * w) + 8 * w := by ring
+  obtain ⟨schemeData, hMul7, κ, k1_2, k2⟩ := width_params_exist hb hn hm hw hx
+  have hProdEqW : x' * m * n = x' * w := by rw [hm]; ring
+  have hXPrimeMulWLe : x' * w ≤ x * w := Nat.mul_le_mul_right _ hx
+  have hProdCard : card (Fin (x' * m) × ComplexSubfield n) = 6 * (x' * w) := by simp [← hProdEqW]; ring
+  have hEightMulExpand : 8 * (x + 1) * w = 8 * (x * w) + 8 * w := by ring
   refine box_of_scheme (N := 8 * (n * κ)) (Z := 8 * (x + 1) * w) (s := K * w * size2 w)
-    hφ (fun y => (f1 y).trans (by exact_mod_cast hD)) f2 (flagCondition κ) e w0 (by simpa using k1_2) (fun cd => ?_)
-    (fun cd h => ?_) (by rw [Fintype.card_fin]; omega) (by omega) (by rw [hAddBound, add_mul x']; omega)
-    (by rw [hAddBound]; omega) s1 ((Nat.mul_le_mul_left _ s2).trans_eq (by simp [hK]; ring)) (by gcongr; omega)
-    (size_le_linear hx w0 (Nat.pow_pos (by omega))) fun X h => ?_
+    hφ (fun y => (f1 y).trans (by exact_mod_cast hD)) f2 (flagCondition κ) e schemeData (by simpa using k1_2) (fun cd => ?_)
+    (fun cd h => ?_) (by rw [Fintype.card_fin]; omega) (by omega) (by rw [hProdCard, add_mul x']; omega)
+    (by rw [hProdCard]; omega) s1 ((Nat.mul_le_mul_left _ s2).trans_eq (by simp [hK]; ring)) (by gcongr; omega)
+    (size_le_linear hx schemeData (Nat.pow_pos (by omega))) fun X h => ?_
   · rw [Scheme2.wt_combined_mask, Scheme2.wt_combined_mask, ← sum_add_distrib]
-    exact (sum_le_card_nsmul _ _ n fun c _ => scaleChain _).trans_eq (by simp [hWidthBound])
+    exact (sum_le_card_nsmul _ _ n fun c _ => hSchemeSpec _).trans_eq (by simp [hProdEqW])
   · have h' : admissibleTermAssignment κ none fun c => dec (cd c) := (flagCondition_iff ..).1 (by simpa only [Scheme2.flagWeightsSatisfy, Scheme2.centeredMatrixOfCode, sf] using h)
     rw [Scheme2.wt_combined_mask]
-    refine (sum_le_sum fun c _ => hCount5 (dec (cd c))).trans ?_
+    refine (sum_le_sum fun c _ => hSchemeSize (dec (cd c))).trans ?_
     rw [← sum_filter, sum_const, smul_eq_mul]
     exact (Nat.mul_le_mul_right _ (card_right_le h')).trans_eq (by ring)
-  have key : ∀ t, (S.centeredMatrixOfCode enc dec).generated_app i (flagCondition κ t) (fun c v r => X (v, e (c, r))) = B.generated_app ((C + β) * n) (C' * n)
+  have key : ∀ t, (S.centeredMatrixOfCode enc dec).evaluate i (flagCondition κ t) (fun c v r => X (v, e (c, r))) = B.evaluate ((C + β) * n) (C' * n)
       i κ (fun y => y 0 = y 2 ∧ y 1 = y 3) (fun c v => binaryEquiv n fun r => X (v, e (c, r))) t := fun t => by
     rw [Scheme2.generated_eq_of_state_encoding _ hd]
-    simp only [Scheme2.generated_app, SignedDigitExpansion.generated_app, st, Scheme2.flagWeightsSatisfy, sf, flagCondition_iff]
+    simp only [Scheme2.evaluate, SignedDigitExpansion.evaluate, st, Scheme2.flagWeightsSatisfy, sf, flagCondition_iff]
   simp only [key] at h ⊢
-  have hLowerBound6 : (C + β) * n * (x' * m) ≤ (C + β) * x * w := by
-    rw [mul_assoc, mul_assoc, mul_comm n, hWidthBound]
-    exact Nat.mul_le_mul_left _ two_mul_dist_le_of_geodesics
-  obtain ⟨c1, c2⟩ := budget_bounds hC hC' hMul7 k2 hLowerBound6
+  have hScaledProdLe : (C + β) * n * (x' * m) ≤ (C + β) * x * w := by
+    rw [mul_assoc, mul_assoc, mul_comm n, hProdEqW]
+    exact Nat.mul_le_mul_left _ hXPrimeMulWLe
+  obtain ⟨c1, c2⟩ := budget_bounds hC hC' hMul7 k2 hScaledProdLe
   convert conjunction_expansion_of_spec hB (by rwa [Fintype.card_fin, mul_assoc C]) (by rwa [Fintype.card_fin])
     (by rwa [Fintype.card_fin, mul_assoc C']) _ h using 1
   simp only [(binaryEquiv n).injective.eq_iff, funext_iff, e.surjective.forall, Prod.forall, forall_and]

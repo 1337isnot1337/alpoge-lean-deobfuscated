@@ -21,7 +21,7 @@ set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
 noncomputable section
 
-lemma exists_cycle_labels_and_involutions (α : Type) [Fintype α] : ∃ c : Equiv.Perm α, ∀ (β : Type) (f : α → β), (∀ a, f a = f (c a)) →
+lemma exists_perm_invariant_implies_const (α : Type) [Fintype α] : ∃ c : Equiv.Perm α, ∀ (β : Type) (f : α → β), (∀ a, f a = f (c a)) →
     ∀ a b, f a = f b := by
   obtain ⟨c, h, -⟩ := (univ : Finset α).exists_cycleOn
   refine ⟨c, fun β f hf a b => ?_⟩
@@ -32,7 +32,7 @@ lemma exists_cycle_labels_and_involutions (α : Type) [Fintype α] : ∃ c : Equ
 
 lemma exists_fiberwise_cyclic_perm {Y Z : Type} [Fintype Y] (v : Y → Z) : ∃ σ : Equiv.Perm Y, (∀ p, v (σ p) = v p) ∧
     ∀ (β : Type) (w : Y → β), (∀ p, w p = w (σ p)) → ∀ p q, v q = v p → w p = w q := by
-  choose c hc using fun z => exists_cycle_labels_and_involutions {p // v p = z}
+  choose c hc using fun z => exists_perm_invariant_implies_const {p // v p = z}
   refine ⟨(Equiv.sigmaFiberEquiv v).permCongr (Equiv.Perm.sigmaCongrRight c), fun p => (c (v p) ⟨p, rfl⟩).2,
     fun β w h p q e => hc (v p) _ (fun q => w q) (fun ⟨q, e⟩ => ?_) ⟨p, rfl⟩ ⟨q, e⟩⟩
   generalize v p = z at e
@@ -121,8 +121,8 @@ lemma sum_identify_eq (s1 : ∀ p, variableLabel arg (σ p) = variableLabel arg 
     (Φ : (boxTensor C A Pl U × BinaryVector T' → Option A → LatticeExpression l) → LaurentPoly) :
     ∑ u, Φ (packInputs ε arg x u) = ∑ a, indicator2 (Deduction2 ε arg x σ ρ a) * Φ a :=
   Fintype.sum_of_injective _ (canonical_assignment_injective ε arg x) _ _
-    (fun a ha => by rw [boolIndicator_of_false fun h => ha ⟨_, (h.eq_canonical_assignment s2 r2).symm⟩, zero_mul])
-    fun u => by rw [boolIndicator_of_true (canonical_assignment_consistent ε arg x s1 u), one_mul]
+    (fun a ha => by rw [bool_indicator_of_false fun h => ha ⟨_, (h.eq_canonical_assignment s2 r2).symm⟩, zero_mul])
+    fun u => by rw [bool_indicator_of_true (canonical_assignment_consistent ε arg x s1 u), one_mul]
 
 lemma prod_shifted_factors_eq (φ : C → (A → F) → LaurentPoly) (t₀ : A) (u : BinaryVector T → U → F) :
     ∏ g, ∏ c, ∏ q, φ c (fun r => packInputs ε arg x u (.inl (c, t₀), g) (some r) (q + (ε.symm (arg c r).1).2)) =

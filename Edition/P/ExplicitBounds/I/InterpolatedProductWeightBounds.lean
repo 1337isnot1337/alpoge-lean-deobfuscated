@@ -40,7 +40,7 @@ private theorem frobenius_substForm_mem {M : ℝ} {h : MvPolynomial (Fin 2) K} {
         (ArithmeticCore.HeightElimination.AuxVar2.c, i) ≤ M) :
     transferMap p (uniformDepthProd d r m) K (substFormCopy K d r h i) ∈
       weightAtMost p (uniformDepthProd d r m) K ω (δ * M) := by
-  have hX (x) (hx : ω x ≤ M) := mem_weightAtMost_of_le (frobenius_X_mem_weightAtMost (p := p) (K := K) (m := m) ω x) hx
+  have hX (x) (hx : ω x ≤ M) := mem_weight_at_most_of_le (frobenius_X_mem_weightAtMost (p := p) (K := K) (m := m) ω x) hx
   rw [substFormCopy, ← AlgHom.comp_apply]
   refine algHom_homogeneous_mem_weightAtMost _ (fun k => ?_) hh
   fin_cases k
@@ -68,10 +68,10 @@ private theorem frobenius_interpolatedProduct_mem {M E : ℝ} {h : MvPolynomial 
       weightAtMost p (uniformDepthProd d r m) K ω
         (d * δ * M + E * ∑ k ∈ Finset.range j, (ArithmeticCore.HeightElimination.finiteRenamingGroup d κ (k + 1) : ℝ)) := by
   rw [interpolatedProduct, map_mul, map_prod, map_prod]
-  refine mem_weightAtMost_of_le (mul_mem_weightAtMost
+  refine mem_weight_at_most_of_le (mul_mem_weightAtMost
     (prod_mem_weightAtMost _ _ (fun _ => δ * M) fun i _ => frobenius_substForm_mem ω hh i (ha i) (hc i))
     (prod_mem_weightAtMost _ _ (fun i => δ * M + renamingExponent d κ i * E) fun i _ =>
-      mem_weightAtMost_of_le (frobenius_monomialFactor_mem ω κ δ i) (by gcongr; exacts [hc i, hE i]))) ?_
+      mem_weight_at_most_of_le (frobenius_monomialFactor_mem ω κ δ i) (by gcongr; exacts [hc i, hE i]))) ?_
   have hsum : ∑ i ∈ Finset.univ.filter (fun i : Fin d => (i : ℕ) < j),
       (renamingExponent d κ i : ℝ) * E = E * ∑ k ∈ Finset.range j, (ArithmeticCore.HeightElimination.finiteRenamingGroup d κ (k + 1) : ℝ) := by
     rw [← Finset.sum_mul, mul_comm, Finset.sum_filter]
@@ -87,10 +87,10 @@ private theorem frobenius_interpolatedProduct_mem {M E : ℝ} {h : MvPolynomial 
     (fun i : Fin d => j ≤ (i : ℕ))
   simp only [not_le, Finset.card_univ, Fintype.card_fin] at hcard
   rw [Finset.sum_add_distrib, hsum, Finset.sum_const, Finset.sum_const, nsmul_eq_mul, nsmul_eq_mul]
-  have hCardCast : ((Finset.univ.filter fun i : Fin d => j ≤ (i : ℕ)).card : ℝ) +
+  have hCardSum : ((Finset.univ.filter fun i : Fin d => j ≤ (i : ℕ)).card : ℝ) +
       (Finset.univ.filter fun i : Fin d => (i : ℕ) < j).card = d := by exact_mod_cast hcard
   apply le_of_eq
-  linear_combination (δ * M) * hCardCast
+  linear_combination (δ * M) * hCardSum
 
 end Weights
 
@@ -108,11 +108,11 @@ theorem interpolatedProduct_weight_bounds (s l m κ d r : ℕ) (hd : 1 ≤ d) (h
       transferMap p (uniformDepthProd d r m) _ (interpolatedProduct (PrimeFieldClosure p) d r h κ δ j) ∈
         weightAtMost p (uniformDepthProd d r m) _ (fun x => τ x.1) (ArithmeticCore.HeightElimination.indicatorWeight d r s l m κ τ j) := by
   obtain ⟨j, rfl⟩ : ∃ j', j = j' + 1 := ⟨j - 1, by omega⟩
-  have hErase (c : ℝ) (i : Fin d) : ∑ _i' ∈ Finset.univ.erase i, c = ((d : ℝ) - 1) * c := by
+  have hSumConst (c : ℝ) (i : Fin d) : ∑ _i' ∈ Finset.univ.erase i, c = ((d : ℝ) - 1) * c := by
     simp [Finset.card_erase_of_mem, Nat.cast_sub hd]
   constructor
-  · refine mem_weightAtMost_of_le (frobenius_interpolatedProduct_mem (M := 1) (E := d) 1 hh κ (j + 1) hjBound2
-      (fun _ => le_rfl) (fun _ => le_rfl) fun i => by simp [hErase]) ?_
+  · refine mem_weight_at_most_of_le (frobenius_interpolatedProduct_mem (M := 1) (E := d) 1 hh κ (j + 1) hjBound2
+      (fun _ => le_rfl) (fun _ => le_rfl) fun i => by simp [hSumConst]) ?_
     have h1 := scaled_sum_le_next_weight hd κ (j + 1)
     have h2 := weight_mono hd κ (show j + 1 + 1 ≤ d + 1 by omega)
     have h3 := weight_succ_lower_bound hd κ d
@@ -128,12 +128,12 @@ theorem interpolatedProduct_weight_bounds (s l m κ d r : ℕ) (hd : 1 ≤ d) (h
     exact_mod_cast this
   · have hM : 0 ≤ max (τ ArithmeticCore.HeightElimination.AuxVar2.a) (max (τ ArithmeticCore.HeightElimination.AuxVar2.b) (τ ArithmeticCore.HeightElimination.AuxVar2.c)) := (hτ
       _).trans (le_max_left _ _)
-    refine mem_weightAtMost_of_le (frobenius_interpolatedProduct_mem (M := max (τ ArithmeticCore.HeightElimination.AuxVar2.a) (max (τ
+    refine mem_weight_at_most_of_le (frobenius_interpolatedProduct_mem (M := max (τ ArithmeticCore.HeightElimination.AuxVar2.a) (max (τ
         ArithmeticCore.HeightElimination.AuxVar2.b) (τ ArithmeticCore.HeightElimination.AuxVar2.c)))
       (E := (d - 1) * τ ArithmeticCore.HeightElimination.AuxVar2.c + τ ArithmeticCore.HeightElimination.AuxVar2.m) (fun x => τ x.1) hh
       κ (j + 1) hjBound2 (fun _ => le_max_left _ _)
       (fun _ => (le_max_right _ _).trans (le_max_right _ _))
-      fun i => by simp [hErase]; linarith) ?_
+      fun i => by simp [hSumConst]; linarith) ?_
     rw [ArithmeticCore.HeightElimination.indicatorWeight]
     gcongr
 

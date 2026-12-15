@@ -21,7 +21,7 @@ variable {A : Type} [Ring A] [Algebra (PrimeFieldClosure2 p) A]
 
 variable (p j A) in
 def ArithmeticCompatibleForms (w : B → ℤ) : AddSubmonoid (WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p) → A) where
-  carrier := {F | ∃ co : WittPolynomials.WittMultiIndex (slotLengths j) →₀ A, (∀ I ∈ co.support, ∀ β, (WittPolynomials.slotDegree p I β : ℤ) = w β) ∧ ∀ ξ, F ξ = curveParamPoint co ξ}
+  carrier := {F | ∃ co : WittPolynomials.WittMultiIndex (slotLengths j) →₀ A, (∀ I ∈ co.support, ∀ β, (WittPolynomials.slotDegree p I β : ℤ) = w β) ∧ ∀ ξ, F ξ = evaluate2 co ξ}
   zero_mem' := ⟨0, by simp, fun ξ => by simp [WittPolynomials.val]⟩
   add_mem' := by
     classical
@@ -34,7 +34,7 @@ theorem monomial_smul_mem_forms {w : B → ℤ} {I : WittPolynomials.WittMultiIn
     (fun ξ => WittPolynomials.ev (PrimeFieldClosure2 p) (slotLengths j) ξ (MvPolynomial.monomial I 1) • a) ∈ ArithmeticCompatibleForms p j A w := by
   refine ⟨Finsupp.single I a, fun J hIndexJ => ?_, fun ξ => ?_⟩
   · rwa [Finset.mem_singleton.1 (Finsupp.support_single_subset hIndexJ)]
-  · rw [curveParamPoint, WittPolynomials.val, Finsupp.sum_single_index (by exact smul_zero _)]
+  · rw [evaluate2, WittPolynomials.val, Finsupp.sum_single_index (by exact smul_zero _)]
 
 theorem one_mem_forms_zero : 1 ∈ ArithmeticCompatibleForms p j A 0 := by
   have := monomial_smul_mem_forms (p := p) (j := j) (w := 0) (I := 0) (fun β => by simp [WittPolynomials.slotDegree]) (1 : A)

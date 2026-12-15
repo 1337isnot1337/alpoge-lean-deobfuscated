@@ -206,11 +206,11 @@ theorem truncate_teichmuller_pow_mul [CharP K p] (e f : ℕ) (hef : e * f % p ^ 
   set d := WittVector.truncate (m + 1) (WittAuxiliary.oneUnitWitt p (wittVariables p (constantDepth 3 (m + 1)) K 2).coeff)
   have hcoeff : (WittAuxiliary.oneUnitWitt p (wittVariables p (constantDepth 3 (m + 1)) K 2).coeff).coeff 0 = 1 := by
     simp [WittAuxiliary.oneUnitWitt]
-  have hPowBound8 : d ^ (e * f) = d := by
+  have hPowEq : d ^ (e * f) = d := by
     simp only [d, ← map_pow]
     rw [WittAuxiliary.WittChartRepresentation.truncate_pow_eq_pow_mod hcoeff, hef, ← WittAuxiliary.WittChartRepresentation.truncate_pow_eq_pow_mod hcoeff 1, pow_one]
   calc _ = a ^ e * b * c ^ e * d := by simp only [a, b, c, d, map_mul, map_pow]; ring
-    _ = a ^ e * b * c ^ e * d ^ (e * f) := by rw [hPowBound8]
+    _ = a ^ e * b * c ^ e * d ^ (e * f) := by rw [hPowEq]
     _ = _ := by simp only [a, b, c, d, unitProduct, map_mul, map_pow]; ring
 
 private theorem algHom_coeff_eq_map {R S : Type} [CommRing R] [CommRing S] [Algebra K R] [Algebra K S]
@@ -228,7 +228,7 @@ theorem liftHom_comp_eval [CharP K p] (e f : ℕ) (hef : e * f % p ^ m = 1 % p ^
   have hjm : j < m + 1 := hj
   fin_cases l
   · simp only [Fin.zero_eta, Matrix.cons_val_zero]
-    have hZeroTerm : aeval (chartSubst p m K e f) ((wittVariables p (constantDepth 2 (m + 1)) K 0).coeff 0) =
+    have hAevalCoeff : aeval (chartSubst p m K e f) ((wittVariables p (constantDepth 2 (m + 1)) K 0).coeff 0) =
         X (parameterCoord m) ^ e * X (auxCoord m) := by
       simp only [witt_variable_coeff_of_lt, show 0 < constantDepth 2 (m + 1) 0 from Nat.succ_pos m, dite_true]
       refine (aeval_X _ _).trans ?_
@@ -237,7 +237,7 @@ theorem liftHom_comp_eval [CharP K p] (e f : ℕ) (hef : e * f % p ^ m = 1 % p ^
       WittVector.map_teichmuller, WittAuxiliary.map_oneUnitWitt]
     refine AdditionPullback.truncate_eq_iff_coeff.1 ?_ j hjm
     rw [truncate_teichmuller_pow_mul p m K e f hef]
-    simp only [RingHom.coe_coe, hZeroTerm, map_mul, map_pow, truncate_chartSubst_eq]
+    simp only [RingHom.coe_coe, hAevalCoeff, map_mul, map_pow, truncate_chartSubst_eq]
   · simp only [Fin.mk_one, Matrix.cons_val_one, Matrix.cons_val_zero, witt_variable_coeff_of_lt,
       show j < constantDepth 3 (m + 1) 0 from hjm, dite_true]
     refine (liftHom_X p m K _).trans (Eq.trans ?_ (aeval_X _ _).symm)
@@ -307,8 +307,8 @@ theorem supportToDivisibility : chartOrderDivisibility := by
   refine SevenSlotEmbedding.exists_X_pow_mul_of_support_le fun a ha => ?_
   have hlift : lift p m a ∈ (liftHom p m K F).support := by
     rwa [mem_support_iff, coeff_liftHom_lift, ← mem_support_iff]
-  have hPowProd := WittAuxiliary.mem_weightFiltration_iff.1 hmem _ hlift
-  rw [weight_paramWeight_lift] at hPowProd
+  have hWeightMem := WittAuxiliary.mem_weightFiltration_iff.1 hmem _ hlift
+  rw [weight_paramWeight_lift] at hWeightMem
   omega
 
 end ArithmeticCore.AuxiliaryPolynomials

@@ -51,7 +51,7 @@ private theorem localPairing_sub_le_gram_gen (y : M.F) (i : ℕ) (𝔟 : Saturat
     rw [mul_right_comm, mul_inv_cancel₀ this, one_mul]
   have pushforward2 : ∀ w, (c.smul (Λ.q ^ i)).pushforward2.toFiltration3 w = c.pushforward2.toFiltration3 w := fun w =>
     Filtration2.ext (funext fun a => hF.smul_pow_eval_eq i _)
-  have count := 𝔟.localPairing_sub_le_inner_gradedJet (chart_matrix_det_ne_zero (Λ.exists_root_of_pow_eq (j + i) s)) (c.smul (Λ.q ^ i)) (Λ.Q (j + i) • y)
+  have count := 𝔟.localPairing_sub_le_inner_gradedJet (det_ne_zero2 (Λ.exists_root_of_pow_eq (j + i) s)) (c.smul (Λ.q ^ i)) (Λ.Q (j + i) • y)
   rw [pushforward2, smul_fst_filtration, smul_snd_filtration, scale, scale, FiniteRankModel.DimensionPreservingMap.toFiltration3, Filtration2.map_smul2, ← smul_box, inner_smul_right2] at count
   rw [ApproximableFamily.extension_gen, ApproximableFamily.extension_gen, hF.gen, SaturatedFamily.normalizedEvalAt, SaturatedFamily.normalizedEvalAt, ← sub_div, div_le_iff₀' (NNReal.coe_pos.2 (Λ.qpow_pos _))]
   exact count

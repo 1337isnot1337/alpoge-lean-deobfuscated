@@ -84,7 +84,7 @@ theorem provide_lifts : LiftFamily := by
   have hSuccCol : SuccessorColumn := successor_column hPrime2 hScale2 (combine_adjacent_models hPrime2 hScale2 hExtend preserve_distance_under_projection) hRatApprox
     choose_fourth_term control_fourth_term choose_intermediate_model hIterPre transfer_model_error (scaled_model_estimates hExtend) choose_model compare_approximation_to_model compare_scaled_model
   have hInvariant : DiagonalApproximation := approximation_on_diagonal hPrime2 hScale2 compare_scales
-  exact @assemble_lifts hPrime2 hInitialColumn hSuccCol hInvariant half_scale_distance choose_test_family tail_distance line_estimates adjacent_level_order numerical_error_bound parameters_at_each_prime
+  exact @assemble_lifts hPrime2 hInitialColumn hSuccCol hInvariant half_scale_distance choose_test_family tail_distance level_induction_of_width_params adjacent_level_order line_norm_bounds parameters_at_each_prime
     approximate_weighted_points reduction_distance control_sum_defect two_point_identities normalized_average_distance approximate_weighted_sum approximate_fibre extend_to_larger_size small_size_lifts
     induct_on_size conclude_lift_family
 

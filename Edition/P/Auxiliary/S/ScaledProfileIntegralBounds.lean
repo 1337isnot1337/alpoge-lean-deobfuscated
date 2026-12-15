@@ -35,7 +35,7 @@ theorem profileIntegral_toFiltration_le {M' : FiniteRankModel.{u} K} (d : Finite
     fun _ => sub_le_sub_right (ColumnSpanTheory2.dim_columnSpan_map_le d _) _
 theorem antitone_profileIntegral_scaled_add {z : M.F} (hz : z.mean2 = 0) (y : κ → M.F) (β : κ → ℝ) :
     Antitone fun ϱ : ℝ≥0 => integratedStepDimension v (fun i => ϱ • z ⊞₂ y i) β := by
-  intro ϱ rhoPrime h
+  intro ϱ hPos h
   obtain ⟨η, rfl⟩ := exists_add_of_le h
   have split : ∀ i, (ϱ + η) • z ⊞₂ y i = η • z ⊞₂ (ϱ • z ⊞₂ y i) := fun i => by
     rw [box_comm, ← Filtration2.box_smul_add, box_comm, box_comm (y i)]
@@ -44,11 +44,11 @@ theorem antitone_profileIntegral_scaled_add {z : M.F} (hz : z.mean2 = 0) (y : κ
 private theorem graded_scaled_add_le {z : M.F} (hz : z.mean2 = 0) (C : M.DescendingFlag)
     (hC : ∀ j, C.c j = ⊤ ∨ C.c j = ⊥ ∨ ∃ a, C.c j = z.step a) (y : κ → M.F) (β : κ → ℝ) (ϱ : ℝ≥0) :
     integratedStepDimension v (fun i => C.gradedFiltration (ϱ • z ⊞₂ y i)) β ≤ integratedStepDimension v (fun i => C.gradedFiltration (y i)) β := by
-  have admissibleMultiplicityFamilies : ∀ x, pairing2 (C.pushforward2.toFiltration3 z) (C.pushforward2.toFiltration3 x) = pairing2 z x := fun x => C.preserves_pairing_of_additivity hC (by
+  have hGramPreserved : ∀ x, pairing2 (C.pushforward2.toFiltration3 z) (C.pushforward2.toFiltration3 x) = pairing2 z x := fun x => C.preserves_pairing_of_additivity hC (by
     rw [pairing2, dist_self_box, normOf_box_sq, inner_self]
     ring)
   have box : ∀ i, C.gradedFiltration (ϱ • z ⊞₂ y i) = C.pushforward2.toFiltration3 (ϱ • z) ⊞₂ C.gradedFiltration (y i) := fun i =>
-    C.pushforward2.transfer_add_of_inner_eq (by rw [C.pushforward2.transfer_smul, inner_smul_left2, inner_smul_left2, admissibleMultiplicityFamilies])
+    C.pushforward2.transfer_add_of_inner_eq (by rw [C.pushforward2.transfer_smul, inner_smul_left2, inner_smul_left2, hGramPreserved])
   simp only [box]
   simpa [C.pushforward2.transfer_preserves_degree, Filtration2.degree_smul, hz] using
     profileIntegral_add_left_le (C.pushforward2.mass2.trans hm) hWitness (C.pushforward2.toFiltration3 (ϱ • z)) (fun i => C.gradedFiltration (y i)) β
@@ -77,7 +77,7 @@ theorem eventually_scaled_le_graded {z : M.F} (hz : z.mean2 = 0) (hAtom : ∀ a,
     simpa [FiniteRankModel.DescendingFlag.induced_eq_graded_filtration, dist_comm] using C.pushforward2.lipschitz_one_transfer.dist_le_mul (x i) ((x i).truncate2 n)
   filter_upwards [eventually_scaled_le_graded_zero hm hWitness hz hAtom C hC (fun i => Filtration2.truncate_supportedIn (x i) n)
     (show 0 < ε / 3 by positivity)] with ϱ bounded
-  have controlled_approx_of_same_point : integratedStepDimension v (fun i => ϱ • z ⊞₂ x i) 0 - integratedStepDimension v (fun i => ϱ • z ⊞₂ (x i).truncate2 n) 0 ≤
+  have hDimDiff : integratedStepDimension v (fun i => ϱ • z ⊞₂ x i) 0 - integratedStepDimension v (fun i => ϱ • z ⊞₂ (x i).truncate2 n) 0 ≤
       ∑ i, dist (x i) ((x i).truncate2 n) := by
     refine (le_abs_self _).trans ((abs_column_integral_sub_le_sum_dist hm hWitness _ _ 0).trans (Finset.sum_le_sum fun i _ => ?_))
     simpa using dist_box_eq_of_compatible (ϱ • z) (x i) (ϱ • z) ((x i).truncate2 n)

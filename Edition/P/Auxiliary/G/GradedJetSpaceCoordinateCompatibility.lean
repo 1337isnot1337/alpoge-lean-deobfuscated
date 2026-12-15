@@ -18,7 +18,7 @@ open MetricCone CompleteCATZeroSpace SubmoduleModel SubmoduleModel.Sub
 namespace LocalModels.LevelMap
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K}
 
-theorem chart_matrix_det_ne_zero (s : OnePoint K) : (chartMatrix s).det ≠ 0 := by rw [det_chartMatrix]; exact one_ne_zero
+theorem det_ne_zero2 (s : OnePoint K) : (chartMatrix s).det ≠ 0 := by rw [det_chartMatrix]; exact one_ne_zero
 
 theorem smul_fst_filtration (c : CellDecomposition M) (n : ℕ) : (c.smul n).z = (n : ℝ≥0) • c.z := rfl
 theorem smul_snd_filtration (c : CellDecomposition M) (n : ℕ) : (c.smul n).z' = (n : ℝ≥0) • c.z' := rfl
@@ -42,10 +42,10 @@ theorem gradedJetSpace_changeCoordinates [DecidableEq K] (γ : GL (Fin 2) K) (s 
     (𝔟.changeCoordinates γ).gradedJetSpace (chartMatrix s) c = 𝔟.gradedJetSpace (chartMatrix (γ • s)) c := by
   have det : (chartMatrix (γ • s) * (γ : Matrix (Fin 2) (Fin 2) K)).det ≠ 0 := by
     rw [Matrix.det_mul]
-    exact mul_ne_zero (chart_matrix_det_ne_zero _) γ.det_ne_zero
+    exact mul_ne_zero (det_ne_zero2 _) γ.det_ne_zero
   obtain ⟨u, -, hu⟩ := exists_smul_pointToModel_action γ s
   have zero := (chart_first_coord_eq_zero_iff (γ • s) (γ • s)).2 rfl
-  have transfer_coefficient_sum_vanishing : (chartMatrix (γ • s) * (γ : Matrix (Fin 2) (Fin 2) K)) 0 0 * (point2 s).1 +
+  have hFirstRowIdentity : (chartMatrix (γ • s) * (γ : Matrix (Fin 2) (Fin 2) K)) 0 0 * (point2 s).1 +
       (chartMatrix (γ • s) * (γ : Matrix (Fin 2) (Fin 2) K)) 0 1 * (point2 s).2 = 0 := by
     simp only [Matrix.mul_apply, Fin.sum_univ_two]
     have h₁ := congrArg Prod.fst hu
@@ -53,14 +53,14 @@ theorem gradedJetSpace_changeCoordinates [DecidableEq K] (γ : GL (Fin 2) K) (s 
     simp only [Prod.smul_fst, Prod.smul_snd, smul_eq_mul] at h₁ h₂
     linear_combination chartMatrix (γ • s) 0 0 * h₁ + chartMatrix (γ • s) 0 1 * h₂ + u * zero
   obtain ⟨a, ha⟩ : ∃ a : K, (chartMatrix (γ • s) * (γ : Matrix (Fin 2) (Fin 2) K)) 0 = a • chartMatrix s 0 := by
-    generalize chartMatrix (γ • s) * (γ : Matrix (Fin 2) (Fin 2) K) = t at transfer_coefficient_sum_vanishing
+    generalize chartMatrix (γ • s) * (γ : Matrix (Fin 2) (Fin 2) K) = t at hFirstRowIdentity
     cases s with
-    | infty => exact ⟨t 0 1, funext (Fin.forall_fin_two.2 ⟨by simpa [point2, chartMatrix] using transfer_coefficient_sum_vanishing, by simp [chartMatrix]⟩)⟩
+    | infty => exact ⟨t 0 1, funext (Fin.forall_fin_two.2 ⟨by simpa [point2, chartMatrix] using hFirstRowIdentity, by simp [chartMatrix]⟩)⟩
     | coe b =>
       refine ⟨t 0 0, funext (Fin.forall_fin_two.2 ⟨by simp [chartMatrix], ?_⟩)⟩
-      simpa [point2, chartMatrix] using eq_neg_of_add_eq_zero_right transfer_coefficient_sum_vanishing
-  rw [← 𝔟.gradedJetSpace_changeCoordinates (chart_matrix_det_ne_zero _) c γ]
-  exact ((𝔟.changeCoordinates γ).gradedJetSpace_translate (chart_matrix_det_ne_zero s) c det ha c 0 (by simp) (by simp)).symm
+      simpa [point2, chartMatrix] using eq_neg_of_add_eq_zero_right hFirstRowIdentity
+  rw [← 𝔟.gradedJetSpace_changeCoordinates (det_ne_zero2 _) c γ]
+  exact ((𝔟.changeCoordinates γ).gradedJetSpace_translate (det_ne_zero2 s) c det ha c 0 (by simp) (by simp)).symm
 
 end LocalModels.LevelMap
 end AuxiliaryTheory

@@ -18,7 +18,7 @@ open MetricCone CompleteCATZeroSpace
 section Cone
 variable {X : Type} [MetricSpace X] [MetricCone X] [CompleteCATZeroSpace X] {𝒦 : Set X}
 
-theorem norm_proj_le (h : TangentRealization 𝒦) (hc : IsClosed 𝒦) {z z' : X} (e : ∀ u ∈ 𝒦, pairing2 z u ≤ pairing2 z' u) :
+theorem norm_proj_le (h : IsBoxCone 𝒦) (hc : IsClosed 𝒦) {z z' : X} (e : ∀ u ∈ 𝒦, pairing2 z u ≤ pairing2 z' u) :
     norm2 (proj 𝒦 z) ≤ norm2 (proj 𝒦 z') := by
   obtain ⟨mem, sq, -⟩ := subcone_projection_estimates h hc z
   have h₁ := (subcone_projection_estimates h hc z').2.2.1 _ mem
@@ -27,7 +27,7 @@ theorem norm_proj_le (h : TangentRealization 𝒦) (hc : IsClosed 𝒦) {z z' : 
   refine le_of_not_gt fun lt => ?_
   nlinarith [normOf_nonneg (proj 𝒦 z')]
 
-theorem proj_eq_of_gram_bounds (h : TangentRealization 𝒦) (hc : IsClosed 𝒦) {z u : X} (hu : u ∈ 𝒦) (e : ∀ v ∈ 𝒦, pairing2 z v ≤ pairing2 u v)
+theorem proj_eq_of_gram_bounds (h : IsBoxCone 𝒦) (hc : IsClosed 𝒦) {z u : X} (hu : u ∈ 𝒦) (e : ∀ v ∈ 𝒦, pairing2 z v ≤ pairing2 u v)
     (e' : norm2 u ^ 2 ≤ pairing2 z u) : proj 𝒦 z = u := by
   have short := norm_proj_le h hc e
   rw [proj_eq_self (h.closed_convex_nonempty hc) hu] at short
@@ -35,7 +35,7 @@ theorem proj_eq_of_gram_bounds (h : TangentRealization 𝒦) (hc : IsClosed 𝒦
   have sq := pow_le_pow_left₀ (normOf_nonneg _) short 2
   exact (dist_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 (le_antisymm (by linarith) (sq_nonneg _)))).symm
 
-theorem norm_sq_eq_proj_sq_add_dist_sq (h : TangentRealization 𝒦) (hc : IsClosed 𝒦) (z : X) :
+theorem norm_sq_eq_proj_sq_add_dist_sq (h : IsBoxCone 𝒦) (hc : IsClosed 𝒦) (z : X) :
     norm2 z ^ 2 = norm2 (proj 𝒦 z) ^ 2 + dist z (proj 𝒦 z) ^ 2 := by
   rw [dist_sq_eq_norm_sq_sub_inner, (subcone_projection_estimates h hc z).2.1]
   ring

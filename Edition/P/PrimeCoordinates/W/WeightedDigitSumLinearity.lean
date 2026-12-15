@@ -61,8 +61,8 @@ theorem le_vectorTimesRow {x x' : (SampleDomain → Γ) → W.M.F} {y y' : (Samp
   intro e e' he
   obtain ⟨u, u', i⟩ := nondegenerate_pair_iff.1 he
   have sh := Indep.shearMatrix u i fun z => Equiv.addRight z
-  obtain ⟨e₂, u₁, secondVolume⟩ := box_box_comm e e' he
-  rw [e₂, (box_box_comm (fun ω => e ω + e' ω) e' (nondegenerate_pair_iff.2 ⟨sh.1, u', sh.2⟩)).1, ← h _ _ u₁, ← h' _ _ secondVolume]
+  obtain ⟨e₂, u₁, hBoxSecond⟩ := box_box_comm e e' he
+  rw [e₂, (box_box_comm (fun ω => e ω + e' ω) e' (nondegenerate_pair_iff.2 ⟨sh.1, u', sh.2⟩)).1, ← h _ _ u₁, ← h' _ _ hBoxSecond]
   rfl
 
 theorem ThetaSplitting.vectorTimesRow {θ : ℝ≥0} {M P : (SampleDomain → Γ) → W.M.F} {M' P' : (SampleDomain → Δ) → W.M.F} (h : ThetaSplitting θ M P)
@@ -85,11 +85,11 @@ def digitsEquiv (p : ℕ) [Fact p.Prime] (n : ℕ) : ZMod (p ^ n) ≃ (Fin n →
 def bracket2 (c c' : ZMod p) (L L' : SampleDomain → ZMod (p ^ n)) : SampleDomain → ZMod (p ^ n) := fun ω =>
   (digitsEquiv p n).symm (c • digitsEquiv p n (L ω) + c' • digitsEquiv p n (L' ω))
 
-theorem digit_digitsEquiv_symm (v : Fin n → ZMod p) {i : ℕ} (hi : i < n) : slotCompression p i ((digitsEquiv p n).symm v) = v ⟨i, hi⟩ :=
+theorem slot_compression_digit_equiv_symm (v : Fin n → ZMod p) {i : ℕ} (hi : i < n) : slotCompression p i ((digitsEquiv p n).symm v) = v ⟨i, hi⟩ :=
   congrFun ((digitsEquiv p n).apply_symm_apply v) ⟨i, hi⟩
 theorem slot_digitLinearCombo (c c' : ZMod p) (L L' : SampleDomain → ZMod (p ^ n)) {i : ℕ} (hi : i < n) :
     slotCompression p i ∘ bracket2 c c' L L' = fun ω => c * slotCompression p i (L ω) + c' * slotCompression p i (L' ω) :=
-  funext fun _ => digit_digitsEquiv_symm _ hi
+  funext fun _ => slot_compression_digit_equiv_symm _ hi
 theorem nondegenerate_combo_pair {c : ZMod p} (hc : c ≠ 0) (c' : ZMod p) {L L' : SampleDomain → ZMod (p ^ n)} (h : Uniform2 (pair2 L L')) :
     Uniform2 (pair2 (bracket2 c c' L L') L') :=
   nondegenerate_comp_bijective h (f := fun x => ((digitsEquiv p n).symm (c • digitsEquiv p n x.1 + c' • digitsEquiv p n x.2), x.2))
@@ -114,7 +114,7 @@ theorem nondegenerate_fin_two {Γ : Type} [Fintype Γ] {e e' : SampleDomain → 
 variable [W.IsDense] (D : WeightedSupportSystem W) {γ γ' δ δ' : ℕ → ℝ → ℝ≥0} {L L' : SampleDomain → ZMod (p ^ n)}
 theorem weightedSupport_combo_eq {γ γ' : ℝ → ℝ≥0} (hγ : isAdmissibleWeight p γ) (hγ' : isAdmissibleWeight p γ')
     (h : ∀ μ ∈ Set.Ico (1 : ℝ) p, γ μ ≤ γ' μ) {e e' : SampleDomain → ZMod p} (he : Uniform2 (pair2 e e')) {c : ZMod p} (hc : c ≠ 0)
-    (c' : ZMod p) : D.weightedSupport γ (fun ω => c * e ω + c' * e' ω) ⊞₂ D.weightedSupport γ' e' = D.weightedSupport γ e ⊞₂ D.weightedSupport γ' e' := by
+    (c' : ZMod p) : D.fibre_interp_indicator_eq_box_add γ (fun ω => c * e ω + c' * e' ω) ⊞₂ D.fibre_interp_indicator_eq_box_add γ' e' = D.fibre_interp_indicator_eq_box_add γ e ⊞₂ D.fibre_interp_indicator_eq_box_add γ' e' := by
   obtain ⟨u, u', i⟩ := nondegenerate_pair_iff.1 he
   have sh := Indep.shearMatrix u i fun _ => Equiv.mulLeft₀ c hc
   have := (D.le hγ hγ' h).shift_nsmul (D.eqv γ hγ) (D.eqv γ' hγ') c'.val (nondegenerate_pair_iff.2 ⟨sh.1, u', sh.2⟩)
@@ -122,7 +122,7 @@ theorem weightedSupport_combo_eq {γ γ' : ℝ → ℝ≥0} (hγ : isAdmissibleW
 
 theorem weighted_digit_sum_pair_eq_box_sum (hγ : ∀ i, isAdmissibleWeight p (γ i)) (hγ' : ∀ i, isAdmissibleWeight p (γ' i)) (h : Uniform2 (pair2 L L')) :
     weighted_digit_sum_mem D n γ L ⊞₂ weighted_digit_sum_mem D n γ' L' =
-      coneSum (Finset.range n) fun i => D.weightedSupport (γ i) (slotCompression p i ∘ L) ⊞₂ D.weightedSupport (γ' i) (slotCompression p i ∘ L') := by
+      coneSum (Finset.range n) fun i => D.fibre_interp_indicator_eq_box_add (γ i) (slotCompression p i ∘ L) ⊞₂ D.fibre_interp_indicator_eq_box_add (γ' i) (slotCompression p i ∘ L') := by
   have u := h.comp (uniform_fibers_equiv (((digitsEquiv p n).prodCongr (digitsEquiv p n)).trans
     (Equiv.sumArrowEquivProdArrow _ _ _).symm))
   obtain ⟨𝒦, flat, mem, -⟩ := D.flat (σ := Fin n ⊕ Fin n)
@@ -147,9 +147,9 @@ theorem weighted_digit_sum_congr (hγ : ∀ i, isAdmissibleWeight p (γ i)) (hγ
   filter_upwards [show Set.Ico (1 : ℝ) p ∈ ae D.m from D.measure_finite_support_mass.2.1] with μ hμ using h i (Finset.mem_range.1 hi) μ hμ
 
 theorem weightedDigitSum_single {m : ℕ} (hm : m < n) (a : ℝ → ℝ≥0) (hL : Uniform2 L) :
-    weighted_digit_sum_mem D n (fun i => if i = m then a else 0) L = D.weightedSupport a (slotCompression p m ∘ L) := by
-  rw [weighted_digit_sum_mem, box_sum_eq_single (Finset.mem_range.2 hm) fun i hi hNonzero => by
-    rw [ite_eq_right hNonzero, D.topPath (hL.comp (balanced_digit (Finset.mem_range.1 hi)))], ite_eq_left rfl]
+    weighted_digit_sum_mem D n (fun i => if i = m then a else 0) L = D.fibre_interp_indicator_eq_box_add a (slotCompression p m ∘ L) := by
+  rw [weighted_digit_sum_mem, finsetBoxSum_eq_single (Finset.mem_range.2 hm) fun i hi hINe => by
+    rw [ite_eq_right hINe, D.topPath (hL.comp (balanced_digit (Finset.mem_range.1 hi)))], ite_eq_left rfl]
 
 theorem weighted_digit_sum_zero (hL : Uniform2 L) : weighted_digit_sum_mem D n 0 L = 0 :=
   finsetBoxSum_eq_zero fun _ hi => D.topPath (hL.comp (balanced_digit (Finset.mem_range.1 hi)))
@@ -203,6 +203,6 @@ theorem splitting_digitVectorSum (hγ : ∀ i, isAdmissibleWeight p (γ i)) (θ 
       (neg_ne_zero.2 one_ne_zero)]
     congr 1
     funext ω
-    simp [digit_digitsEquiv_symm _ hi]
+    simp [slot_compression_digit_equiv_symm _ hi]
 
 end AuxiliaryTheory.PrimeCoordinates.DigitPartitions

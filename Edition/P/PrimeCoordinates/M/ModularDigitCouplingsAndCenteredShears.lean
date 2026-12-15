@@ -83,7 +83,7 @@ theorem exists_coupled_digits_with_carry {Q : ℕ} [NeZero Q] (hk : q / Q = k) {
   rw [h₁, h₂]
   ring
 
-section MainResults2
+section IsSingularPoint
 variable {A B Q : ℕ} [NeZero Q] {X : SampleDomain → ZMod (2 * A + 1)} {Y : SampleDomain → ZMod (2 * B + 1)}
 
 open Classical in
@@ -138,6 +138,6 @@ theorem exists_approx_centered_shear_renaming (h : Uniform2 (pair2 X Y)) (v : �
   have hYInvariantAtOmega : Y (g.1.symm ω) = Y ω := congrFun hYInvariant ω
   simp only [Function.comp, hXActionAtOmega, hYInvariantAtOmega, e]
   ring_nf
-end MainResults2
+end IsSingularPoint
 
 end AuxiliaryTheory.PrimeCoordinates.FiniteProbability

@@ -24,7 +24,7 @@ def entriesBoundedBy {ι κ : Type} (t : Matrix κ ι ℚ) (N : ℝ) : Prop := �
 def GridBounded {L : Type} [CompleteValuedLattice L] (y : Filtration2 L) (δ R : ℝ) : Prop :=
   (∀ a, y.step a = y.step (δ * ⌈a / δ⌉)) ∧ y.step (-R) = ⊤ ∧ ∀ a > R, y.step a = ⊥
 def ht (p : ℤ × ℤ) : ℝ := Real.log (max p.1.natAbs p.2.natAbs : ℕ)
-def discriminantSecondFactor (p : ℤ × ℤ) : ℚ × ℚ := (p.1, p.2)
+def intPairToRat (p : ℤ × ℤ) : ℚ × ℚ := (p.1, p.2)
 
 namespace ArithmeticModel
 variable (A : ArithmeticModel)
@@ -67,7 +67,7 @@ def rationalVolume (S : A.M.Sub ι) (t : Matrix κ ι ℚ) : ℝ :=
   d.volume3 S (clearDenominators t) - FiniteRankModel.size2 (M := A.M) (S.map t) * Real.log (denominatorProduct t)
 def restrictedVolume (S₀ : A.M.Sub ι) (t : Matrix Unit ι ℚ) (S : A.M.Sub Unit) : ℝ := d.rationalVolume (S₀ ⊓ S.comap2 t) t
 def _root_.AuxiliaryTheory.ArithmeticModel.stepTensor (z : A.M.F) (R : ℕ) : A.M.Sub (Fin (2 * R + 1)) :=
-  LocalModels.sigmaTensor fun i => z.step (((i : ℕ) : ℝ) - R)
+  LocalModels.productSub fun i => z.step (((i : ℕ) : ℝ) - R)
 def _root_.AuxiliaryTheory.laurentEvaluation (x : ℚ) (R : ℕ) : Matrix Unit (Fin (2 * R + 1)) ℚ := fun _ i => x ^ (((i : ℕ) : ℤ) - R)
 def laurentVolumeCorrection (y z : A.M.F) (R' R : ℕ) (x : ℚ) : ℝ :=
   ∑ i ∈ Finset.Ioc (-(R' : ℤ)) R', (d.restrictedVolume (stepTensor z R) (laurentEvaluation x R) (y.step i) -
@@ -93,25 +93,25 @@ def DisjointBlockDegreeBound : Prop :=
     ∀ y (R : ℕ), A.isFiniteBasic y → LocalModels.IsIntegerStep y R → -d.adjustedD ν y ≤
       5 * (B : ℝ) ^ (3 / 4 : ℝ) * a * norm2 y.center2 + C * (B : ℝ) ^ (3 / 2 : ℝ) * R * Real.log (2 + R * B * a)
 
-def EvaluationDegreeBound : Prop := ∀ {k} (E : IntegralSupportData A k) (p : ℤ × ℤ), IsCoprime p.1 p.2 → E.IsAdapted (discriminantSecondFactor p) →
-  d.D (E.eval2 (discriminantSecondFactor p)) ≤ ∑ v, d.D (E.z v) + E.degree2 ^ 2 * ht p + C * E.degree2 ^ 2 * Real.log (2 * E.H * E.degree2)
+def EvaluationDegreeBound : Prop := ∀ {k} (E : IntegralSupportData A k) (p : ℤ × ℤ), IsCoprime p.1 p.2 → E.IsAdapted (intPairToRat p) →
+  d.D (E.eval2 (intPairToRat p)) ≤ ∑ v, d.D (E.z v) + E.degree2 ^ 2 * ht p + C * E.degree2 ^ 2 * Real.log (2 * E.H * E.degree2)
 
 def _root_.AuxiliaryTheory.evaluationError (C : ℝ) (k R H : ℕ) : ℝ :=
   C * k ^ 3 * R ^ 2 * Real.log (2 * H) + C * (k * R) ^ 2 * Real.log (2 * k * R)
 
 def LocalEvaluationBounds : Prop :=
   ∀ {k} (E : IntegralSupportData A k) (R : ℕ) (p : ℤ × ℤ) (ν : LocalPointData A), (∀ v, E.R v = R) → IsCoprime p.1 p.2 →
-    E.IsAdapted (discriminantSecondFactor p) → (∀ ℓ ∈ ν.supp, ∀ v, ¬ ((ℓ : ℕ) : ℤ) ∣ E.u v p) →
-    (ht p * norm2 (E.eval2 (discriminantSecondFactor p)).center2 ^ 2 - ∑ v, d.adjustedD ν (E.z v) - evaluationError C k R E.H -
+    E.IsAdapted (intPairToRat p) → (∀ ℓ ∈ ν.supp, ∀ v, ¬ ((ℓ : ℕ) : ℤ) ∣ E.u v p) →
+    (ht p * norm2 (E.eval2 (intPairToRat p)).center2 ^ 2 - ∑ v, d.adjustedD ν (E.z v) - evaluationError C k R E.H -
         4 * k * R ^ 2 * ∑ v, max (ht p - Real.log |(E.u v p : ℝ)|) 0 ≤
-      ∑ v, A.auxiliary_structure_of_components (E.u v p) (E.eval2 (discriminantSecondFactor p)) (E.z v) - d.adjustedD ν (E.eval2 (discriminantSecondFactor p))) ∧
-    (∀ v, A.auxiliary_structure_of_components (E.u v p) (E.eval2 (discriminantSecondFactor p)) (E.z v) ≤
-      ht p * norm2 (E.z v).center2 * norm2 (E.eval2 (discriminantSecondFactor p)).center2 + evaluationError C k R E.H) ∧
+      ∑ v, A.auxiliary_structure_of_components (E.u v p) (E.eval2 (intPairToRat p)) (E.z v) - d.adjustedD ν (E.eval2 (intPairToRat p))) ∧
+    (∀ v, A.auxiliary_structure_of_components (E.u v p) (E.eval2 (intPairToRat p)) (E.z v) ≤
+      ht p * norm2 (E.z v).center2 * norm2 (E.eval2 (intPairToRat p)).center2 + evaluationError C k R E.H) ∧
     ∀ v₀, E.mappedLift v₀ = 1 → p.1.natAbs < p.2.natAbs →
-      ht p * norm2 (E.eval2 (discriminantSecondFactor p)).center2 ^ 2 - ∑ v, d.adjustedD ν (E.z v) - evaluationError C k R E.H -
+      ht p * norm2 (E.eval2 (intPairToRat p)).center2 ^ 2 - ∑ v, d.adjustedD ν (E.z v) - evaluationError C k R E.H -
         4 * k * R ^ 2 * ∑ v with v ≠ v₀, max (ht p - Real.log |(E.u v p : ℝ)|) 0 ≤
-      ∑ v, A.auxiliary_structure_of_components (E.u v p) (E.eval2 (discriminantSecondFactor p)) (E.z v) +
-        d.laurentVolumeCorrection (E.eval2 (discriminantSecondFactor p)) (E.z v₀) (k * R) R (p.2 / p.1) - d.adjustedD ν (E.eval2 (discriminantSecondFactor p))
+      ∑ v, A.auxiliary_structure_of_components (E.u v p) (E.eval2 (intPairToRat p)) (E.z v) +
+        d.laurentVolumeCorrection (E.eval2 (intPairToRat p)) (E.z v₀) (k * R) R (p.2 / p.1) - d.adjustedD ν (E.eval2 (intPairToRat p))
 
 def GoodReductionBound : Prop := ∀ {k} (E : IntegralSupportData A k), ∃ reductionDefect : Nat.Primes → ℝ, (∀ P, 0 ≤ reductionDefect P) ∧
   (∀ s : Finset Nat.Primes, ∑ P ∈ s, reductionDefect P * Real.log P ≤
@@ -120,17 +120,17 @@ def GoodReductionBound : Prop := ∀ {k} (E : IntegralSupportData A k), ∃ redu
     (∀ (p : ℚ × ℚ) (p' : algClosureZMod P × algClosureZMod P), p ≠ 0 → p' ≠ 0 →
       norm2 ((E'.h (A.res P).mass).eval2 p') ^ 2 = norm2 ((E.h A.mass).eval2 p) ^ 2 + 2 * reductionDefect P) ∧
     ∀ p : ℤ × ℤ, E'.IsAdapted (p.1, p.2) →
-      dist (A.restrictValue P (E.eval2 (discriminantSecondFactor p))) (E'.eval2 (p.1, p.2)) ^ 2 ≤ 4 * E.degree2 * reductionDefect P
+      dist (A.restrictValue P (E.eval2 (intPairToRat p))) (E'.eval2 (p.1, p.2)) ^ 2 ≤ 4 * E.degree2 * reductionDefect P
 
 def nodeErrorBound {k} (E : IntegralSupportData A k) (p : ℤ × ℤ) : ℝ :=
   C * (E.degree2 + 1) ^ 2 * (∑ v, d.D (E.z v) + (E.degree2 + 1) ^ 2 * (Real.log (2 * E.H * (E.degree2 + 1)) + ht p))
 
 def NodeEvaluationBound : Prop := ∀ {k} (E : IntegralSupportData A k) (p : ℤ × ℤ), IsCoprime p.1 p.2 →
-  A.isFiniteBasic ((E.h A.mass).eval2 (discriminantSecondFactor p)) ∧ d.D ((E.h A.mass).eval2 (discriminantSecondFactor p)) ≤ d.nodeErrorBound C E p ∧
+  A.isFiniteBasic ((E.h A.mass).eval2 (intPairToRat p)) ∧ d.D ((E.h A.mass).eval2 (intPairToRat p)) ≤ d.nodeErrorBound C E p ∧
   ∃ err : Nat.Primes → ℝ, (∀ P, 0 ≤ err P) ∧
     (∀ s : Finset Nat.Primes, ∑ P ∈ s, err P * Real.log P ≤ d.nodeErrorBound C E p) ∧
     ∀ P (E' : LocalModels.Data2 (A.res P).M k), E.IsReduction P E' →
-      dist (A.restrictValue P ((E.h A.mass).eval2 (discriminantSecondFactor p))) ((E'.h (A.res P).mass).eval2 (p.1, p.2)) ^ 2 ≤ 4 * E.degree2 * err P
+      dist (A.restrictValue P ((E.h A.mass).eval2 (intPairToRat p))) ((E'.h (A.res P).mass).eval2 (p.1, p.2)) ^ 2 ≤ 4 * E.degree2 * err P
 
 def ValuationPairingLowerBound : Prop := ∀ {k} (E : IntegralSupportData A k), E.IsAdapted (0, 1) → ∃ τ₀ : Nat.Primes → ℝ, (∀ ℓ, 0 ≤ τ₀ ℓ) ∧
   (∀ s : Finset Nat.Primes, ∑ ℓ ∈ s, τ₀ ℓ * Real.log ℓ ≤
@@ -152,7 +152,7 @@ def FourPointAbcBound : Prop :=
 
 structure DegreeEstimates : Prop where
   nonneg : 0 ≤ C
-  eventually_local : d.DiscretizationBound C
+  scaledPartitionFamily : d.DiscretizationBound C
   box : d.BoxDefectLowerBound C
   disjointBlock : d.DisjointBlockDegreeBound C
   evaluationDegree : d.EvaluationDegreeBound C
@@ -182,7 +182,7 @@ structure ConeLimitData (𝒰 : Ultrafilter ℕ) (u lam : ℕ → ℕ) where
     Tendsto (fun J => dist (ξ • y J) (z J) / lam J) 𝒰 (𝓝 (dist (ξ • cls y) (cls z)))
   nu_action : ∀ c y (g : ℕ → finiteRenamingGroup CoordSlot), A.UniformlyBounded lam c y →
     v.nu2 (cls fun J => A.toEquivariantModel.modularAction (g J) (y J)) = mv g (v.nu2 (cls y))
-  pairing_smul_smul : ∀ c y (g : ℕ → finiteRenamingGroup CoordSlot) n, A.UniformlyBounded lam c y →
+  pairing_action_invariant : ∀ c y (g : ℕ → finiteRenamingGroup CoordSlot) n, A.UniformlyBounded lam c y →
     v.b (cls fun J => A.toEquivariantModel.modularAction (g J) (y J)) (mv g n) = v.b (cls y) n
   logLimit : ∀ (c : ℕ) (y z : ℕ → A.M.F) (R' R : ℕ → ℕ) (x : ℕ → ℚ) (ξ : ℝ≥0),
     (∀ J, A.isFiniteBasic (y J) ∧ A.isFiniteBasic (z J) ∧ LocalModels.IsIntegerStep (y J) (R' J) ∧ LocalModels.IsIntegerStep (z J) (R J) ∧

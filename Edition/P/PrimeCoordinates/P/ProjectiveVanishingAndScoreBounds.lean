@@ -85,19 +85,19 @@ theorem pairDegree_zero_of_target_zero {f g : k[X]} (h : IsCoprime f g) {l : One
 
 theorem target_unique_of_eq_zero {f g : k[X]} (h : IsCoprime f g) {l l' : OnePoint k} (hl : targetPolynomial l f g = 0)
     (hl' : targetPolynomial l' f g = 0) : l = l' := by
-  have hNonzero : ¬ (f = 0 ∧ g = 0) := fun e => not_isCoprime_zero_zero (e.1 ▸ e.2 ▸ h)
+  have hNotBothZero : ¬ (f = 0 ∧ g = 0) := fun e => not_isCoprime_zero_zero (e.1 ▸ e.2 ▸ h)
   induction l using OnePoint.rec with
   | infty =>
     induction l' using OnePoint.rec with
     | infty => rfl
-    | coe w => exact absurd ⟨hl, by simpa [show f = 0 from hl] using hl'⟩ hNonzero
+    | coe w => exact absurd ⟨hl, by simpa [show f = 0 from hl] using hl'⟩ hNotBothZero
   | coe v =>
     induction l' using OnePoint.rec with
-    | infty => exact absurd ⟨hl', by simpa [show f = 0 from hl'] using hl⟩ hNonzero
+    | infty => exact absurd ⟨hl', by simpa [show f = 0 from hl'] using hl⟩ hNotBothZero
     | coe w =>
       have e : g = C v * f := sub_eq_zero.1 hl
       have e' : g = C w * f := sub_eq_zero.1 hl'
-      have hf : f ≠ 0 := fun h0 => hNonzero ⟨h0, by simp [e, h0]⟩
+      have hf : f ≠ 0 := fun h0 => hNotBothZero ⟨h0, by simp [e, h0]⟩
       rw [C_injective (mul_right_cancel₀ hf (e.symm.trans e'))]
 
 theorem localPairScore_of_target_ne_zero (a : ℕ) (b l : OnePoint k) {f g : k[X]} (hl : targetPolynomial l f g ≠ 0) :
@@ -126,7 +126,7 @@ theorem diagonalScore_le_of_degree_zero (a : ℕ) (N : Finset (OnePoint k)) {f g
   have hs := Finset.sum_le_sum hc
   rw [Finset.sum_sub_distrib, ← Finset.sum_filter, Finset.sum_const, Finset.sum_const, nsmul_eq_mul,
     nsmul_eq_mul] at hs
-  have hCardCast : ((N.filter fun v => targetPolynomial v f g = 0).card : ℤ) ≤ 1 := by exact_mod_cast hcard
+  have hCardLe : ((N.filter fun v => targetPolynomial v f g = 0).card : ℤ) ≤ 1 := by exact_mod_cast hcard
   have ha : (0 : ℤ) ≤ a := Int.natCast_nonneg a
   simp only [diagonalPairScore, pairScore, id, hD]
   nlinarith

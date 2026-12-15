@@ -145,7 +145,7 @@ theorem coeffSpan_gradedMonoid (h : IsWittExponential p T) : SetLike.GradedMonoi
   one_mem := by
     have := coeff_mem_coeffSpan (p := p) K T 0
     rwa [slot_degree_zero, ← constantCoeff_eq, h.zero] at this
-  mul_mem := fun _ _ _ _ hx hy => h.mul_mem_endomorphisms K hx hy
+  mul_mem := fun _ _ _ _ hx hy => h.mul_mem2 K hx hy
 
 theorem linear_coeff_eq_pow (hp : (p : A) = 0) (h : IsWittExponential p T) (l : ι) (h0 : 0 < dep l) (k : ℕ) (hk : k < dep l) :
     T.coeff (Finsupp.single (coord3 l k hk) 1) = T.coeff (Finsupp.single (coord3 l 0 h0) 1) ^ p ^ k := by

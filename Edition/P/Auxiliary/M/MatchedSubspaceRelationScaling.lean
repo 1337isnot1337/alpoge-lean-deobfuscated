@@ -37,7 +37,7 @@ theorem rel_inf_eq_add {M : MeasuredSystem.{0} ℚ} (X P P' : M.toSubmoduleModel
   rw [← M.rel_refl, ← inf_assoc, M.rel_add (inf_le_left : X ⊓ P ⊓ P' ≤ X ⊓ P) inf_le_left, M.rel_refl, M.rel_refl]
 
 theorem norm_add_rel_eq_fromRows (a : ι → C) (b : κ → R) (b' : κ' → R) (q : Matrix ν ι ℚ) (p : Matrix κ ν ℚ) (p' : Matrix κ' ν ℚ) :
-    r.N b a (p * q) + ρ.M.rel (sigmaMatrices q (ρ.U ∘ a) ⊓ importedIteratedJumpAckermannBound p (ρ.K ∘ b)) (importedIteratedJumpAckermannBound p' (ρ.K ∘ b')) =
+    r.N b a (p * q) + ρ.M.rel (span2 q (ρ.U ∘ a) ⊓ importedIteratedJumpAckermannBound p (ρ.K ∘ b)) (importedIteratedJumpAckermannBound p' (ρ.K ∘ b')) =
       r.N (Sum.elim b b') a (fromRows p p' * q) := by
   rw [← ρ.rel_eq, ← ρ.rel_eq, Sum.comp_elim, cutOut_fromRows, rel_inf_eq_add]
 
@@ -50,7 +50,7 @@ variable (ρ : RankRealization r) (ρ' : RankRealization r') (b₀ : kappa → R
 
 inductive MatchedBasic : ρ.Sub ν → ρ'.Sub ν → Prop
   | mk {ι κ : Type} [Fintype ι] [Fintype κ] (a : ι → C) (b : κ → R) (q : Matrix ν ι ℚ) (p : Matrix κ ν ℚ) :
-      MatchedBasic (sigmaMatrices q (ρ.U ∘ a) ⊓ importedIteratedJumpAckermannBound p (ρ.K ∘ b)) (sigmaMatrices q (ρ'.U ∘ a) ⊓ importedIteratedJumpAckermannBound p (ρ'.K ∘ b))
+      MatchedBasic (span2 q (ρ.U ∘ a) ⊓ importedIteratedJumpAckermannBound p (ρ.K ∘ b)) (span2 q (ρ'.U ∘ a) ⊓ importedIteratedJumpAckermannBound p (ρ'.K ∘ b))
 
 inductive MatchedGenerated : ρ.Sub μ → ρ'.Sub μ → Prop
   | mk {ν : Type} [Fintype ν] {X : ρ.Sub ν} {X' : ρ'.Sub ν} (h : MatchedBasic ρ ρ' X X') (m : Matrix μ ν ℚ) :

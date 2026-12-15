@@ -37,7 +37,7 @@ theorem HasWeightedRepresentation.ex_extension_le [Nonempty M] (ha : HasWeighted
     exact ⟨u, rfl⟩
   have hmem : ∀ u, (.inr u : a₁.V) ∈ T := fun u => mem_map.2 ⟨u, mem_univ u, rfl⟩
   have hNext : a₁.LabelsAgreeOnSupport T c := fun x hx u hu v hWitness => by
-    obtain ⟨s, rfl⟩ := h₁.exists_succ_eq_of_mem hx
+    obtain ⟨s, rfl⟩ := h₁.exists_preimage_of_ne_zero hx
     obtain ⟨u, rfl⟩ := hT u hu
     obtain ⟨v, rfl⟩ := hT v hWitness
     rfl

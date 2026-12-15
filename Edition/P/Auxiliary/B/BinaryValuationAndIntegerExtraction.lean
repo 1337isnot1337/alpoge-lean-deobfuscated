@@ -28,10 +28,10 @@ noncomputable section
 theorem representable_by_binary_valuation {V : Val} {T s α r b D : ℕ} {ι I : Type} {Φ : I → (BinaryVector T → ι → F) → LaurentPoly} (hV : V.withinBounds D 0 r)
     (h1 : card V.Target3 * 2 ^ V.a ≤ 2 ^ b) (h2 : 2 * D < 2 ^ b) (h : @hasFamilySizeWithAdvice V _ _ _ s α Φ) :
     @hasFamilySizeWithAdvice (Val.binaryValuation r b D) _ _ _ (10 ^ 5 * (s + 2 ^ b) * (b + 1) ^ 3) α Φ := by
-  have reindex_pullback : (Val.binaryValuation r b D).IsLocalMap V ((Val.binaryValuation (r + 1) b D).φ (0 : Fin (r + 1))) (encodeSignedExponent b D) :=
+  have hValuationStep : (Val.binaryValuation r b D).IsCompatibleEncoding V ((Val.binaryValuation (r + 1) b D).φ (0 : Fin (r + 1))) (encodeSignedExponent b D) :=
     ⟨fun t => ⟨(⟨V.var t, (hV t).2.1⟩ : Fin r), Function.Embedding.refl _, rfl, fun _ => rfl⟩,
       fun t v => decode_encodeSignedExponent h2 ((hV t).2.2 v)⟩
-  exact hasFamilySizeWithAdvice.change_valuation reindex_pullback h1 (Fintype.card_fin _) h
+  exact hasFamilySizeWithAdvice.change_valuation hValuationStep h1 (Fintype.card_fin _) h
 
 private lemma exists_binary_relation_decomposition {r b D : ℕ} (h4 : D ≤ 2 ^ b) (f : @LocalRelation (Val.binaryValuation (r + 1) b D)) :
     ∃ (j : Fin (r + 1)) (sg : (Fin 3 ⊕ Fin (b + 2) → F) → SignType) (nb : (Fin 3 ⊕ Fin (b + 2) → F) → Fin (b + 1) → F),
@@ -73,7 +73,7 @@ theorem exists_scaled_integer_representation {T s α r b D w h₀ : ℕ} {H : �
     (h4 : D ≤ 2 ^ b) (h : @hasFamilySizeWithAdvice (Val.binaryValuation r b D) _ _ _ s α Φ) :
     ∃ Ψ : I → (BinaryVector T → ι → F) → ℤ, @hasFamilySizeWithAdvice Val.empty2 _ _ _
       (10 ^ 5 * (s * (b + 1) + r * (T + r + 1) * (w + r + 1) + h₀)) (α + T) (fun i x => (Ψ i x : LaurentPoly)) ∧
-      ∀ i x, (Ψ i x : ℚ) = 2 ^ H 0 * admissibleMultiplicityFamilies H r (monomialOf (Finsupp.single 0 (H 0)) * Φ i x) := by
+      ∀ i x, (Ψ i x : ℚ) = 2 ^ H 0 * frameEval H r (monomialOf (Finsupp.single 0 (H 0)) * Φ i x) := by
   let _ := Val.empty2
   obtain ⟨r, rfl⟩ : ∃ r', r = r' + 1 := ⟨r - 1, by omega⟩
   choose j sg nb c1 c2 finiteness_branch_of_auxiliary_results slotLabels using exists_binary_relation_decomposition (r := r) h4
@@ -81,8 +81,8 @@ theorem exists_scaled_integer_representation {T s α r b D w h₀ : ℕ} {H : �
   have hm : 2 ^ T * (s * 2 ^ b) < 2 ^ w := by
     refine lt_of_le_of_lt ?_ h3
     rw [pow_add]; nlinarith [Nat.zero_le (2 ^ b * 2 ^ T)]
-  obtain ⟨Ψ, k1_2, k2⟩ := SubringCounting.exists_integer_family_with_advice (r := r) (V := Val.binaryValuation (r + 1) b D) h1 h0 hw hm h4 ⟨j, sg, nb, c1, c2, finiteness_branch_of_auxiliary_results⟩ slotLabels h
-  refine ⟨Ψ, k1_2.mono ?_ le_rfl fun _ _ => rfl, k2⟩
+  obtain ⟨Ψ, hPsiSpec, hPsiAdvice⟩ := SubringCounting.exists_integer_family_with_advice (r := r) (V := Val.binaryValuation (r + 1) b D) h1 h0 hw hm h4 ⟨j, sg, nb, c1, c2, finiteness_branch_of_auxiliary_results⟩ slotLabels h
+  refine ⟨Ψ, hPsiSpec.mono ?_ le_rfl fun _ _ => rfl, hPsiAdvice⟩
   have a1 : s * (b + 1 + 1) ≤ 3 * (s * (b + 1)) := by
     rw [mul_left_comm]; exact Nat.mul_le_mul_left _ (by omega)
   have a2 : (r + 1) * (T + r + 5) * (w + 1) ≤ 3 * ((r + 1) * (T + (r + 1) + 1) * (w + (r + 1) + 1)) := by

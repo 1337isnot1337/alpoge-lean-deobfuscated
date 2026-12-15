@@ -64,7 +64,7 @@ omit [Fact p.Prime] [Fintype ι] [DecidableEq ι] in
 theorem unitFunctional_mul (u u' : Module.End K (truncatedSpace p dep K N)) :
     is_trivial_scaling p K N (u * u') = u'.dualMap (is_trivial_scaling p K N u) := rfl
 
-theorem exists_model_at_tower_stage [CharP K p] [Infinite K] {c : ℕ → ℕ} (hc : IsWittCharacterSequence p c) (hN : N ≤ p) :
+theorem exists_truncation_map_annihilator [CharP K p] [Infinite K] {c : ℕ → ℕ} (hc : IsWittCharacterSequence p c) (hN : N ≤ p) :
     ∃ π : CoordPolynomial K dep →ₗ[K] TruncatedDual p dep K N,
       (∀ S : (ι → ℕ) → Prop, (restrictSupport K {a : WittMultiIndex dep | S (reversedSlotDegree p a)}).map π =
         truncatedAnnihilator p dep K N (restrictSupport K {a : WittMultiIndex dep | ¬ S (slotDegree p a)})) ∧
@@ -87,7 +87,7 @@ theorem exists_model_at_tower_stage [CharP K p] [Infinite K] {c : ℕ → ℕ} (
     refine (Submodule.span_eq_bot.2 ?_).le (hν l i)
     rintro _ ⟨I, hI, rfl⟩
     exact hZeroTerm I l i hi (by rw [hI, Pi.single_eq_same])
-  have hgr : weightedCoeffBound p K ν T := hProdBound ▸ weighted_coeff_bound_prod hp hSignBound _
+  have hgr : weightedCoeffBound p K ν T := hProdBound ▸ weightedCoeffBound_prod_branchSelector hp hSignBound _
   have hε : ∀ I, ((is_trivial_scaling p K N).comp f.toLinearMap) (T.coeff I) = conjugationEndomorphism p K N I := fun I => by
     refine LinearMap.ext fun Q => ?_
     rw [LinearMap.comp_apply, AlgHom.toLinearMap_apply, hTControl, coeffFunctional_apply, ← constant_coeff_diff (p := p), ← hTPow3]

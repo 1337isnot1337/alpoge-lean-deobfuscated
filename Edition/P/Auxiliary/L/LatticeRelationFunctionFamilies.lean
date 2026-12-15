@@ -53,44 +53,44 @@ lemma ContainsRelationProducts.eq_zero_of_zsmul_eq_zero {𝓜 : BaseFamily l} {V
   refine prod_congr rfl fun p _ => ?_
   by_cases e : q (i.elim 0 a p) (j.elim 0 a p) <;> simp [e]
 
-def IsBoundedGenerator (𝓜 : BaseFamily l) (D normExponent i : ℕ) (Λ : Type) (f : (Λ → LatticeExpression l) → LaurentPoly) : Prop :=
-  (f = 1 ∨ 𝓜.FieldInequalityAt Λ f) ∧ (∀ a, VarsInRange 0 i (f a)) ∧ ∀ a, norm2 D (f a) ≤ 2 ^ normExponent
+def IsBoundedGenerator (𝓜 : BaseFamily l) (D toExponent2 i : ℕ) (Λ : Type) (f : (Λ → LatticeExpression l) → LaurentPoly) : Prop :=
+  (f = 1 ∨ 𝓜.FieldInequalityAt Λ f) ∧ (∀ a, VarsInRange 0 i (f a)) ∧ ∀ a, norm2 D (f a) ≤ 2 ^ toExponent2
 
 section
-variable {𝓜 : BaseFamily l} {D normExponent i : ℕ} {V : Val}
-lemma IsBoundedGenerator.reindex2 {f : (Λ → LatticeExpression l) → LaurentPoly} (h : IsBoundedGenerator 𝓜 D normExponent i Λ f) (r : Λ → Option Λ') :
-    IsBoundedGenerator 𝓜 D normExponent i Λ' fun a => f fun j => (r j).elim 0 a := by
+variable {𝓜 : BaseFamily l} {D toExponent2 i : ℕ} {V : Val}
+lemma IsBoundedGenerator.reindex2 {f : (Λ → LatticeExpression l) → LaurentPoly} (h : IsBoundedGenerator 𝓜 D toExponent2 i Λ f) (r : Λ → Option Λ') :
+    IsBoundedGenerator 𝓜 D toExponent2 i Λ' fun a => f fun j => (r j).elim 0 a := by
   refine ⟨h.1.imp (fun e => by rw [e]; rfl) fun h => ?_, fun a => h.2.1 _, fun a => h.2.2 _⟩
   simpa using admissible_reindex_shift h r 0
-lemma IsBoundedGenerator.reindex_mul_scalar {f : (Λ → LatticeExpression l) → LaurentPoly} (h : f = 1 ∨ 𝓜.FieldInequalityAt Λ f) (hs : ∀ a, IsSign (f a)) : IsBoundedGenerator 𝓜 D normExponent i Λ f :=
-  ⟨h, fun a => (hs a).f670928, fun a => (hs a).norm_le_of_boundedBy.trans (one_le_pow₀ one_le_two)⟩
-lemma IsBoundedGenerator.one2 : IsBoundedGenerator 𝓜 D normExponent i Λ 1 := .reindex_mul_scalar (.inl rfl) fun _ => .one2
-lemma IsBoundedGenerator.eq (h : ContainsRelationProducts 𝓜 V) (j k : Λ) : IsBoundedGenerator 𝓜 D normExponent i Λ fun a => indicator2 (a j = a k) :=
-  .reindex_mul_scalar (.inr (by simpa [funext_iff] using h.eq_zero_of_zsmul_eq_zero Eq (some j) (some k))) fun _ => .indicator2 _
-lemma IsBoundedGenerator.constantLift (h : ContainsRelationProducts 𝓜 V) (c : LaurentPoly) (hc : c = 0 ∨ c = 1) : IsBoundedGenerator 𝓜 D normExponent i Λ fun _ => c := by
+lemma IsBoundedGenerator.of_one_or_height_bound {f : (Λ → LatticeExpression l) → LaurentPoly} (h : f = 1 ∨ 𝓜.FieldInequalityAt Λ f) (hs : ∀ a, IsSign (f a)) : IsBoundedGenerator 𝓜 D toExponent2 i Λ f :=
+  ⟨h, fun a => (hs a).f670928, fun a => (hs a).norm_from_zero_le.trans (one_le_pow₀ one_le_two)⟩
+lemma IsBoundedGenerator.one2 : IsBoundedGenerator 𝓜 D toExponent2 i Λ 1 := .of_one_or_height_bound (.inl rfl) fun _ => .one2
+lemma IsBoundedGenerator.eq (h : ContainsRelationProducts 𝓜 V) (j k : Λ) : IsBoundedGenerator 𝓜 D toExponent2 i Λ fun a => indicator2 (a j = a k) :=
+  .of_one_or_height_bound (.inr (by simpa [funext_iff] using h.eq_zero_of_zsmul_eq_zero Eq (some j) (some k))) fun _ => .indicator2 _
+lemma IsBoundedGenerator.constantLift (h : ContainsRelationProducts 𝓜 V) (c : LaurentPoly) (hc : c = 0 ∨ c = 1) : IsBoundedGenerator 𝓜 D toExponent2 i Λ fun _ => c := by
   rcases hc with rfl | rfl
-  · exact .reindex_mul_scalar (.inr (by simpa using h.eq_zero_of_zsmul_eq_zero (fun _ _ => False) none none)) fun _ => .topPath
+  · exact .of_one_or_height_bound (.inr (by simpa using h.eq_zero_of_zsmul_eq_zero (fun _ _ => False) none none)) fun _ => .topPath
   · exact .one2
-lemma IsBoundedGenerator.mono {i'} {f : (Λ → LatticeExpression l) → LaurentPoly} (e : i ≤ i') (h : IsBoundedGenerator 𝓜 D normExponent i Λ f) : IsBoundedGenerator 𝓜 D normExponent i' Λ f :=
+lemma IsBoundedGenerator.mono {i'} {f : (Λ → LatticeExpression l) → LaurentPoly} (e : i ≤ i') (h : IsBoundedGenerator 𝓜 D toExponent2 i Λ f) : IsBoundedGenerator 𝓜 D toExponent2 i' Λ f :=
   ⟨h.1, fun a => (h.2.1 a).mono le_rfl e, h.2.2⟩
-lemma IsBoundedGenerator.branchSelector (h : ContainsRelationProducts 𝓜 V) (hV : V.withinBounds D 0 i) (hm : 2 * 2 ^ l ≤ normExponent) (φ : @LocalRelation V) (r : @RelationInput V → Λ)
-    (t : @RelationInput V → BinaryVector l) : IsBoundedGenerator 𝓜 D normExponent i Λ fun a => coordinatewiseRelationProduct V φ fun j p => a (r j) (p + t j) :=
+lemma IsBoundedGenerator.branchSelector (h : ContainsRelationProducts 𝓜 V) (hV : V.withinBounds D 0 i) (hm : 2 * 2 ^ l ≤ toExponent2) (φ : @LocalRelation V) (r : @RelationInput V → Λ)
+    (t : @RelationInput V → BinaryVector l) : IsBoundedGenerator 𝓜 D toExponent2 i Λ fun a => coordinatewiseRelationProduct V φ fun j p => a (r j) (p + t j) :=
   ⟨.inr (admissible_reindex_shift (h φ) (fun j => some (r j)) t),
     fun a => hasSizeBound.f670928 (relation_product_cube_input_size V φ) hV fun q => a (r q.1) (q.2 + t q.1),
-    fun a => (hasSizeBound.norm_le_of_boundedBy (relation_product_cube_input_size V φ) hV fun q => a (r q.1) (q.2 + t q.1)).trans
+    fun a => (hasSizeBound.norm_from_zero_le (relation_product_cube_input_size V φ) hV fun q => a (r q.1) (q.2 + t q.1)).trans
       (pow_le_pow_right₀ one_le_two hm)⟩
 lemma card_lattice_expression_le : card (LatticeExpression l) ≤ 2 ^ 2 ^ l := by simp
 end
 
-abbrev boundedGeneratorFamily {𝓜 : BaseFamily l} {V : Val} (h : ContainsRelationProducts 𝓜 V) (D normExponent : ℕ) : GradedFunctionFamily where
+abbrev boundedGeneratorFamily {𝓜 : BaseFamily l} {V : Val} (h : ContainsRelationProducts 𝓜 V) (D toExponent2 : ℕ) : GradedFunctionFamily where
   W := LatticeExpression l
-  FieldInequalityAt := IsBoundedGenerator 𝓜 D normExponent
+  FieldInequalityAt := IsBoundedGenerator 𝓜 D toExponent2
   reindex2 := IsBoundedGenerator.reindex2
   eq := IsBoundedGenerator.eq h
   constantLift := IsBoundedGenerator.constantLift h
   mono := IsBoundedGenerator.mono
   D := D
-  normExponent := normExponent
+  toExponent2 := toExponent2
   lw := 2 ^ l
   f670928 h := h.2.1
   norm2 h := h.2.2

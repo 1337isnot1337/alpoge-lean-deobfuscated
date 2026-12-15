@@ -72,7 +72,7 @@ theorem boxCoord_le_of_le_mul (hs : s < h) {t m : ℤ} (hm : t ≤ 2 * (m * h)) 
   exact Int.le_of_lt_add_one (Int.ediv_lt_of_lt_mul (by positivity) (by nlinarith))
 
 theorem sum_abs_boxCoord_sub_shift_eq_one (hh : 0 < h) (t : ℤ) : ∑ s ∈ range h, |boxCoord h s t - boxCoord h s (t + 2)| = 1 := by
-  have hStep17 (s : ℕ) : |boxCoord h s t - boxCoord h s (t + 2)| = boxCoord h (s + 1) t - boxCoord h s t := by
+  have hBoxCoordDiff (s : ℕ) : |boxCoord h s t - boxCoord h s (t + 2)| = boxCoord h (s + 1) t - boxCoord h s t := by
     have e : boxCoord h s (t + 2) = boxCoord h (s + 1) t := by
       unfold boxCoord
       congr 1
@@ -82,7 +82,7 @@ theorem sum_abs_boxCoord_sub_shift_eq_one (hh : 0 < h) (t : ℤ) : ∑ s ∈ ran
   have hlast : boxCoord h h t = boxCoord h 0 t + 1 := by
     have := Int.add_mul_ediv_right t 1 (show (2 * h : ℤ) ≠ 0 by positivity)
     simpa [boxCoord] using this
-  rw [sum_congr rfl fun s _ => hStep17 s, sum_range_sub fun s => boxCoord h s t, hlast, add_sub_cancel_left]
+  rw [sum_congr rfl fun s _ => hBoxCoordDiff s, sum_range_sub fun s => boxCoord h s t, hlast, add_sub_cancel_left]
 
 def box (h s : ℕ) (p : ℤ × ℤ) : ℤ × ℤ := (boxCoord h s p.1, boxCoord h s p.2)
 
@@ -90,15 +90,15 @@ def ForwardStep (p q : ℤ × ℤ) : Prop := q = (p.1 + 2, p.2) ∨ q = (p.1, p.
 
 theorem ForwardStep.sum_dist_box_le (hh : 0 < h) {p q : ℤ × ℤ} (hpq : ForwardStep p q) :
     ∑ s ∈ range h, dist (stageFactor (box h s p)) (stageFactor (box h s q)) ≤ √2 / 2 := by
-  have hEstimate : ∑ s ∈ range h, (|(box h s p).1 - (box h s q).1| + |(box h s p).2 - (box h s q).2|) = 1 := by
+  have hSumEqOne : ∑ s ∈ range h, (|(box h s p).1 - (box h s q).1| + |(box h s p).2 - (box h s q).2|) = 1 := by
     rcases hpq with rfl | rfl <;> simpa [box] using sum_abs_boxCoord_sub_shift_eq_one hh _
   refine (sum_le_sum fun s _ => dist_stageFactor_le_l1 _ _).trans ?_
-  rw [← mul_sum, ← Int.cast_sum, hEstimate, Int.cast_one, mul_one]
+  rw [← mul_sum, ← Int.cast_sum, hSumEqOne, Int.cast_one, mul_one]
 
 theorem exists_shift_weighted_dist_le (hh : 0 < h) {W : Type} [Fintype W] (p q : W → ℤ × ℤ)
     (hpq : ∀ w, ForwardStep (p w) (q w) ∨ ForwardStep (q w) (p w)) (load : W → ℝ) (hl : ∀ w, 0 ≤ load w) :
     ∃ s < h, ∑ w, load w * dist (stageFactor (box h s (p w))) (stageFactor (box h s (q w))) ≤ √2 / (2 * h) * ∑ w, load w := by
-  have hIntegralZero (w : W) : ∑ s ∈ range h, dist (stageFactor (box h s (p w))) (stageFactor (box h s (q w))) ≤ √2 / 2 := by
+  have hDistSumLe (w : W) : ∑ s ∈ range h, dist (stageFactor (box h s (p w))) (stageFactor (box h s (q w))) ≤ √2 / 2 := by
     rcases hpq w with hw | hw
     · exact hw.sum_dist_box_le hh
     · simpa only [dist_comm] using hw.sum_dist_box_le hh
@@ -108,7 +108,7 @@ theorem exists_shift_weighted_dist_le (hh : 0 < h) {W : Type} [Fintype W] (p q :
     calc _ = ∑ w, load w * ∑ s ∈ range h, dist (stageFactor (box h s (p w))) (stageFactor (box h s (q w))) := by
           rw [sum_comm]
           simp only [mul_sum]
-      _ ≤ ∑ w, load w * (√2 / 2) := sum_le_sum fun w _ => mul_le_mul_of_nonneg_left (hIntegralZero w) (hl w)
+      _ ≤ ∑ w, load w * (√2 / 2) := sum_le_sum fun w _ => mul_le_mul_of_nonneg_left (hDistSumLe w) (hl w)
       _ = _ := by
           rw [← sum_mul, sum_const, card_range, nsmul_eq_mul]
           field_simp

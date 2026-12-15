@@ -23,10 +23,10 @@ theorem MetricCone.exists_flatSubcone_of_opposite_pairs {X : Type*} [MetricSpace
   · exact ⟨0, box_zero 0, fun j => compatible_zero _ _, fun j => compatible_zero _ _, fun z _ => by simp [Orthogonal2]⟩
   · rintro a y ⟨y', h, hy, hy', hz⟩
     exact ⟨a • y', smul_box_eq_zero h a, fun j => (hy j).smul a, fun j => (hy' j).smul a, fun z h => (hz z h).smul_left2 a⟩
-  · rintro y ⟨y', h, hy, hy', hz⟩ w ⟨w', k, hw, hw', hCompat9⟩
-    obtain ⟨h₁, h₂⟩ := box_opposite_pairs_compatible k h (hCompat9 y hy) (hCompat9 y' hy')
+  · rintro y ⟨y', h, hy, hy', hz⟩ w ⟨w', k, hw, hw', hwRel⟩
+    obtain ⟨h₁, h₂⟩ := box_opposite_pairs_compatible k h (hwRel y hy) (hwRel y' hy')
     exact ⟨y' ⊞₂ w', h₁, fun j => Orthogonal2.box (of_equiv2 j) (hy j) (hw j), fun j => Orthogonal2.box (of_equiv2 j) (hy' j) (hw' j),
-      fun z h => h₂ z (hCompat9 z h) (hz z h)⟩
+      fun z h => h₂ z (hwRel z h) (hz z h)⟩
   · rintro y ⟨-, -, hy, -⟩ w ⟨-, -, hw, -⟩ z ⟨z', h, -, -, hz⟩
     exact Orthogonal2.inner_box_of_compatible h (hz y hy) (hz w hw)
   · exact ⟨x' j, of_equiv2 j, fun i => (par i j).1, fun i => (par i j).2, fun z h => h j⟩

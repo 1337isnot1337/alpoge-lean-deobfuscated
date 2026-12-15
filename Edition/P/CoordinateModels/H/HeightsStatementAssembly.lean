@@ -36,7 +36,7 @@ section Prime
 variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ} {ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W n} {σ : ℝ}
   {E : IsPlaneNorm n → PrimeCoordinates.SampleDomain → ZMod (p ^ n)} (d : GaussianFiltrationData ζ (σ ^ 2) (coordLevel (CoordinateModels.WittPolynomials.sevenSlotDepth n)) (reindexSevenSlotFrame E)) {P : Orthogonal2}
 
-private theorem setup_exists (ok : P.withinBounds (coordLevel (CoordinateModels.WittPolynomials.sevenSlotDepth n)) (σ ^ 2)) (hEstimate : P.R + P.Δ + 3 ≤ p) (hp : p ≠ 2) :
+private theorem exists_depth_and_approximation (ok : P.withinBounds (coordLevel (CoordinateModels.WittPolynomials.sevenSlotDepth n)) (σ ^ 2)) (hEstimate : P.R + P.Δ + 3 ≤ p) (hp : p ≠ 2) :
     ∃ (D : ℕ) (m : AsympMonotone d.interp P D), Nonempty (WittLiftWithBasis p (dep := CoordinateModels.WittPolynomials.sevenSlotDepth n) m.a.T D P.N) := by
   obtain ⟨c, hc⟩ := d.exists_eventual_translation_data hp
   obtain ⟨D, hD, hD'⟩ := (hc.and (eventually_nonempty_geometric_lift d.interp ok c)).exists
@@ -56,7 +56,7 @@ private theorem pair2 (hn : 0 < n) {s : InfiniteDepthScaling} (hA : P.A = s.A * 
   | t z T θ => exact .inl ⟨fun l => ((z l).val : ℤ), T, θ * P.N, sevenSlot_coords_nonempty hn ha.1, eval_shift_constraint d hA hN hΔ z T θ, rfl⟩
   | c ω γ =>
     obtain ⟨l, hl⟩ := ha.2.1
-    obtain ⟨β, rfl⟩ := eventually_split_of_not_hardFineApprox hn l
+    obtain ⟨β, rfl⟩ := exists_coord_index_of_slot hn l
     exact .inr ⟨ω, γ * P.N, ha.1, ⟨β, hl⟩, eval_weight_constraint d hA hN hΔ ω γ, rfl⟩
 end Prime
 
@@ -97,7 +97,7 @@ theorem heights_statement_holds : ApproximatesDistance frameSpreadPredicate norm
     exact absurd (two.trans_le hp) (by norm_num)
   obtain ⟨blocks2⟩ := IsAdmissibleZeta.blocks ex (coordLevel (CoordinateModels.WittPolynomials.sevenSlotDepth n)) (reindexSevenSlotFrame E) (sevenSlot_level_lt hn) (nondegenerate_reindexSevenSlotFrame hUniformMultiplier)
   let d : GaussianFiltrationData ζ (σ ^ 2) (coordLevel (CoordinateModels.WittPolynomials.sevenSlotDepth n)) (reindexSevenSlotFrame E) := ⟨ex, sevenSlot_level_lt hn, nondegenerate_reindexSevenSlotFrame hUniformMultiplier, blocks2⟩
-  obtain ⟨D, m, ⟨h⟩⟩ := setup_exists d ok hEstimate hp2
+  obtain ⟨D, m, ⟨h⟩⟩ := exists_depth_and_approximation d ok hEstimate hp2
   let S := toWeightedSystem d ok hEstimate h
   have relativeMass : hValAux = S.X.relativeMass S.P := congrArg₂ ValuedLattice.rel (eval_M_eq_geometric_M d hParamBase) (eval_lower_eq_geometric_lower d hParamBase hNEq hDeltaEq)
   have pair := pair2 d ok hEstimate h hn (s := ⟨A, ε, hA, εpos⟩) hParamBase hNEq hDeltaEq

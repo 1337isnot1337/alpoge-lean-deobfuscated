@@ -29,20 +29,20 @@ structure PrimeFrameData {A : ArithmeticModel} (d : DegreeTheory A) (n : ℕ) wh
   κ' : ℝ
   hKappaNonneg : 0 ≤ κ
   frameApproximationError : ℝ
-  towerCombinationSystem : ∀ P : Nat.Primes, PrimePowerCombination (p := P) (A.res P) n
+  spanningFamily : ∀ P : Nat.Primes, PrimePowerCombination (p := P) (A.res P) n
   frame2 : ∀ P : Nat.Primes, PrimePowerCombination (p := P) (A.res P) n
-  hDependent : ∀ P ∈ primeDivisors, PrimePowerCombinationLaws (towerCombinationSystem P) κ κ₁ lam
+  hDependent : ∀ P ∈ primeDivisors, PrimePowerCombinationLaws (spanningFamily P) κ κ₁ lam
   hFourth3 : ∀ P ∈ primeDivisors, ∀ {σ : Type} [Fintype σ] [DecidableEq σ]
     (E : σ → SampleDomain → ZMod ((P : ℕ) ^ n)) a (β : σ → (ZMod ((P : ℕ) ^ n))ˣ),
-    Uniform2 (fun ω α => E α ω) → towerCombinationSystem P (fun α ω => β α * E α ω) a = towerCombinationSystem P E a
+    Uniform2 (fun ω α => E α ω) → spanningFamily P (fun α ω => β α * E α ω) a = spanningFamily P E a
   isExact : ∀ P ∈ primeDivisors, CoordinateModels.IsAdmissibleZeta (frame2 P) κ'
   hThird2 : ∀ P ∈ primeDivisors, ∀ {σ : Type} [Fintype σ] [DecidableEq σ]
     (E : σ → SampleDomain → ZMod ((P : ℕ) ^ n)) (a : σ × Fin n → ℝ≥0),
-    Uniform2 (fun ω α => E α ω) → dist (frame2 P E a) (towerCombinationSystem P E a) ≤ frameApproximationError * ∑ q, (a q : ℝ)
+    Uniform2 (fun ω α => E α ω) → dist (frame2 P E a) (spanningFamily P E a) ≤ frameApproximationError * ∑ q, (a q : ℝ)
   frameErrorBound : ℕ → ℝ → ℝ
   auxiliary_arithmetic_input : ∀ P ∈ primeDivisors, ∀ {σ : Type} [Fintype σ] [DecidableEq σ] (α γ : σ)
     (a : σ × Fin n → ℝ≥0) (k : ℕ), α ≠ γ → InterlacingTails (fun j => a (α, j)) (fun j => a (γ, j)) →
-    2 * k + 8 ≤ bound2 → CoordinateUpdateGramBound (towerCombinationSystem P) κ α γ a k (frameErrorBound k (∑ q, (a q : ℝ)))
+    2 * k + 8 ≤ bound2 → CoordinateUpdateGramBound (spanningFamily P) κ α γ a k (frameErrorBound k (∑ q, (a q : ℝ)))
   sizes : Finset ℝ
   sqLe : ∀ z ∈ sizes, 0 ≤ z
   logPowerCutoff : ℕ
@@ -54,7 +54,7 @@ structure PrimeFrameData {A : ArithmeticModel} (d : DegreeTheory A) (n : ℕ) wh
   lift_spec : ∀ z ∈ sizes, ∀ j : Fin n, A.isFiniteBasic (lift z j) ∧ LocalModels.IsIntegerStep (lift z j) logPowerCutoff ∧
     d.D (lift z j) ≤ (1 + inverseSqrtLogError) * ((j : ℕ) + 1) * κ * z + degreeBudget ∧
     ∀ P ∈ primeDivisors, ∃ E, NondegenerateModApprox ((P : ℕ) ^ n) (fun _ : Unit => PrimeCoordinates.centeredCoord z 0) E scale3 ∧
-      dist (A.restrictValue P (lift z j)) (towerCombinationSystem P E (Pi.single ((), j) 1)) ≤ logPowerBudget
+      dist (A.restrictValue P (lift z j)) (spanningFamily P E (Pi.single ((), j) 1)) ≤ logPowerBudget
   absSum : ℕ
   cutoffAt : ℝ
   η : ℝ
@@ -64,7 +64,7 @@ structure PrimeFrameData {A : ArithmeticModel} (d : DegreeTheory A) (n : ℕ) wh
 namespace PrimeFrameData
 variable {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : PrimeFrameData d n)
 
-def IsFiniteInf (y : A.M.F) : Prop := A.isFiniteBasic y ∧ LocalModels.IsIntegerStep y S.absSum ∧ d.D y ≤ S.cutoffAt
+def IsBoundedFiniteIntegerStep (y : A.M.F) : Prop := A.isFiniteBasic y ∧ LocalModels.IsIntegerStep y S.absSum ∧ d.D y ≤ S.cutoffAt
 
 def degreeErrorBudget : ℝ := 4 * (S.cutoffAt + S.scaleParameter2 * (S.absSum : ℝ) ^ 2) / S.η
 

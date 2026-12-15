@@ -35,7 +35,7 @@ theorem rank_le_of_ordered_selection {b : κ → R} {b' : κ' → R} {a : ι →
     ext k i
     exact (hm k i).symm
 
-theorem height_eq_of_reindex {b : κ → R} {b' : κ' → R} {a : ι → C} {a' : ι' → C} {m : Matrix κ ι ℚ} {m' : Matrix κ' ι' ℚ}
+theorem rank_congr_equiv {b : κ → R} {b' : κ' → R} {a : ι → C} {a' : ι' → C} {m : Matrix κ ι ℚ} {m' : Matrix κ' ι' ℚ}
     (f : κ' ≃ κ) (e : ι' ≃ ι) (hb : ∀ k, b' k = b (f k)) (ha : ∀ i, a' i = a (e i))
     (hm : ∀ k i, m' k i = m (f k) (e i)) : r.N b' a' m' = r.N b a m :=
   le_antisymm (rank_le_of_ordered_selection r f e (fun k => (hb k).ge) (fun i => (ha i).le) hm)

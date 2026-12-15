@@ -23,17 +23,17 @@ def SubmoduleModel (P : (ι → F) → Prop) (s : ℕ) (q : (ι → F) → Prop)
   ∃ Φ : (ι → F) → LaurentPoly, hasPlainSizeBound s Φ ∧ ∀ x, P x → Φ x = indicator2 (q x)
 
 lemma SubmoduleModel.of_dist_le2 (h : hasPlainSizeBound s fun x => indicator2 (p x)) (e : ∀ x, P x → (p x ↔ q x)) : SubmoduleModel P s q :=
-  ⟨_, h, fun x hx => boolIndicator_congr (e x hx)⟩
+  ⟨_, h, fun x hx => bool_indicator_congr (e x hx)⟩
 
 lemma SubmoduleModel.mono (h : SubmoduleModel P s q) (hs : s ≤ s') (hP : ∀ x, P' x → P x) (e : ∀ x, P' x → (q x ↔ q' x)) : SubmoduleModel P' s' q' :=
   let ⟨Φ, h1, h2⟩ := h
-  ⟨Φ, of_size_le h1 hs, fun x hx => (h2 x (hP x hx)).trans (boolIndicator_congr (e x hx))⟩
+  ⟨Φ, of_size_le h1 hs, fun x hx => (h2 x (hP x hx)).trans (bool_indicator_congr (e x hx))⟩
 
-lemma SubmoduleModel.conj2 (h : SubmoduleModel P s p) (h' : SubmoduleModel (fun x => P x ∧ p x) s' q) : SubmoduleModel P (s + s') fun x => p x ∧ q x := by
+lemma SubmoduleModel.and_intro (h : SubmoduleModel P s p) (h' : SubmoduleModel (fun x => P x ∧ p x) s' q) : SubmoduleModel P (s + s') fun x => p x ∧ q x := by
   obtain ⟨Φ, h1, h2⟩ := h
   obtain ⟨Ψ, hPsiBound, hPsiEq⟩ := h'
   refine ⟨_, h1.mul hPsiBound, fun x hx => ?_⟩
-  rw [h2 x hx, boolIndicator_and]
+  rw [h2 x hx, bool_indicator_and]
   by_cases hp : p x
   · rw [hPsiEq x ⟨hx, hp⟩]
   · simp [hp]
@@ -80,7 +80,7 @@ include h
 lemma pairing_involutive (x : X) : φ (φ x) = x :=
   have k := (h x _).2 rfl
   ((h _ x).1 ⟨k.1.symm, k.2.symm⟩).symm
-lemma discriminant_ne_zero_of_adjoint (x : X) : φ x ≠ x := fun e => ((h x x).2 e.symm).2 rfl
+lemma apply_ne_self (x : X) : φ x ≠ x := fun e => ((h x x).2 e.symm).2 rfl
 lemma target_matches {x y : X} (a : T x = T y) (b : r x = r y) : x = y := by
   have k := (h y _).2 rfl
   rw [← h.pairing_involutive y, (h x _).1 ⟨a.trans k.1, b ▸ k.2⟩, h.pairing_involutive]

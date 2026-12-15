@@ -56,19 +56,19 @@ private theorem sum_dim_leadingCoeff_inf_kernel_le : ∑ t ∈ gradedFamily (cli
   intro d hd _ β
   linarith [(relative_gain_bounds_of_mem_band hd β).2, hundred_delta_le_N S, S.eight_le_delta, show S.P.N ≤ S.sizeCeiling from Nat.le_ceil _]
 
-private theorem card_le_pow_two_of_fixed_squares {a : ℝ} (ha : 0 ≤ a) : (gradedFamily (clippedFloor S) a S.P.Δ).card ≤
+private theorem card_graded_family_le {a : ℝ} (ha : 0 ≤ a) : (gradedFamily (clippedFloor S) a S.P.Δ).card ≤
     (1 + 2 * Fintype.card (WittPolynomials.CoordIndex dep) * S.P.ε) * S.P.Δ ^ Fintype.card (WittPolynomials.CoordIndex dep) * S.degreeScale := by
   refine (card_box_le (one_le_level_weight S) ha (by linarith [S.eight_le_delta])).trans ?_
   rw [mul_comm]
   exact mul_le_mul_of_nonneg_right (add_pow_le_of_small (by linarith [S.eight_le_delta]) zero_le_one S.ok.ε_pos.le
-    (by linarith [S.ok.hundred_le_lam]) (by linarith [hundred_card_eps_add_le_one S, card_mul_bound_nonneg S, S.ok.ε_pos])) S.degreeScale_pos.le
+    (by linarith [S.ok.hundred_le_lam]) (by linarith [hundred_card_eps_add_le_one S, card_mul_epsilon_nonneg S, S.ok.ε_pos])) S.degreeScale_pos.le
 
-private theorem prime_le_encard_fixed_points {a : ℝ} (ha : 0 ≤ a) :
+private theorem le_card_graded_family {a : ℝ} (ha : 0 ≤ a) :
     (1 - Fintype.card (WittPolynomials.CoordIndex dep) * S.P.ε) * S.P.Δ ^ Fintype.card (WittPolynomials.CoordIndex dep) * S.degreeScale ≤
       (gradedFamily (clippedFloor S) a S.P.Δ).card := by
   refine le_trans ?_ (le_card_box (one_le_level_weight S) ha (by linarith [S.eight_le_delta]))
   rw [mul_comm]
-  exact mul_le_mul_of_nonneg_left (one_sub_mul_pow_le_sub_pow _ (by linarith [S.eight_le_delta]) (by linarith [epsilon_le_one_hundredth S])
+  exact mul_le_mul_of_nonneg_left (one_sub_mul_pow_le_sub_pow _ (by linarith [S.eight_le_delta]) (by linarith [epsilon_le_one_div_hundred S])
     (by linarith [S.ok.hundred_le_lam])) S.degreeScale_pos.le
 
 private theorem exists_good_leadingCoeffSpace {η : ℝ} (hη : η = (13 * Fintype.card (WittPolynomials.CoordIndex dep) + 1) * S.P.ε) :
@@ -77,7 +77,7 @@ private theorem exists_good_leadingCoeffSpace {η : ℝ} (hη : η = (13 * Finty
   have hΔ := S.eight_le_delta
   have hN := hundred_delta_le_N S
   have hb := hundred_card_eps_add_le_one S
-  have hb₀ := card_mul_bound_nonneg S
+  have hb₀ := card_mul_epsilon_nonneg S
   have hε := S.ok.ε_pos
   have hV : 0 < S.P.Δ ^ Fintype.card (WittPolynomials.CoordIndex dep) * S.degreeScale := mul_pos (pow_pos (by linarith) _) S.degreeScale_pos
   have total : S.P.Δ ^ Fintype.card (WittPolynomials.CoordIndex dep) * S.degreeScale * (S.P.r / S.degreeScale) =
@@ -85,12 +85,12 @@ private theorem exists_good_leadingCoeffSpace {η : ℝ} (hη : η = (13 * Finty
   have up : 1 + 2 * Fintype.card (WittPolynomials.CoordIndex dep) * S.P.ε ≤ 1 + η := by linarith
   have down : 1 - η ≤ 1 - Fintype.card (WittPolynomials.CoordIndex dep) * S.P.ε := by linarith
   have many : ∀ a, 0 ≤ a → (1 - η) * (S.P.Δ ^ Fintype.card (WittPolynomials.CoordIndex dep) * S.degreeScale) ≤ (gradedFamily (clippedFloor S) a S.P.Δ).card :=
-    fun a ha => by linarith [prime_le_encard_fixed_points S ha, mul_le_mul_of_nonneg_right down hV.le]
-  refine exists_growth_data_of_samples (T₂ := gradedFamily (clippedFloor S) (3 * S.P.Δ) S.P.Δ) (m := fun t => size2 (S.leadingCoefficientSpace t))
+    fun a ha => by linarith [le_card_graded_family S ha, mul_le_mul_of_nonneg_right down hV.le]
+  refine exists_close_with_small_error (T₂ := gradedFamily (clippedFloor S) (3 * S.P.Δ) S.P.Δ) (m := fun t => size2 (S.leadingCoefficientSpace t))
     (k := fun t => size2 (S.leadingCoefficientSpace t ⊓ S.nsmul_eq_zero_of_mem_kernel)) hV (div_pos S.ok.r_pos S.degreeScale_pos) (by linarith) (by linarith) hε
     (by linarith) (fun _ => dim_nonneg _) ?_ ?_ (many _ (by linarith)) ?_ ?_ ?_ fun _ ht _ ht' => dim_le_of_adjacent_graded_families S ht ht'
   · exact Finset.card_pos.1 (Nat.cast_pos.1 ((mul_pos (by linarith) hV).trans_le (many _ (by linarith))))
-  · linarith [card_le_pow_two_of_fixed_squares S (a := 2 * S.P.Δ) (by linarith), mul_le_mul_of_nonneg_right up hV.le]
+  · linarith [card_graded_family_le S (a := 2 * S.P.Δ) (by linarith), mul_le_mul_of_nonneg_right up hV.le]
   · rw [total, sum_dim_leadingCoeffSpace, hη]
     exact le_dim_band le_rfl (by linarith)
   · rw [total, sum_dim_leadingCoeffSpace, hη]

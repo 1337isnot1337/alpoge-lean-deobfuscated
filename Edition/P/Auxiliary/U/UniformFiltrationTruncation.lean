@@ -21,7 +21,7 @@ section One
 variable {L : Type*} [CompleteValuedLattice L]
 
 theorem integrable_norm_sq_distribution (x : Filtration2 L) : Integrable (fun a : ℝ => ‖a‖ ^ 2) x.extendedGroupLaw := by
-  simpa only [Real.norm_eq_abs, sq_abs] using (memLp_two_weighted_sum x).integrable_sq
+  simpa only [Real.norm_eq_abs, sq_abs] using (memLp_two_id2 x).integrable_sq
 
 theorem dist_sq_truncate_eq_integral (A : ℝ≥0) (x : Filtration2 L) : dist x (x.truncate2 A) ^ 2 = ∫ a, reductionDefect A a ∂x.extendedGroupLaw := dist_truncate_sq A x
 

@@ -85,7 +85,7 @@ theorem zeroHeightModel_boxEstimates : (zeroHeightModel P ι).BoxEstimates := by
   · refine eq_of_eq_on_bounded_reps (f := fun x => P.v.b (ι (g • x)) (P.mv g p.1)) (g := fun x => P.v.b (ι x) p.1)
       ((P.v.continuous_coord (g • p).2.2).comp (cont.comp (isometry_smul2 g).continuous))
       ((P.v.continuous_coord p.2.2).comp cont) (fun x c y hy sl => ?_) x
-    rw [hAction3 g x c y hy sl, val x c y hy sl, P.pairing_smul_smul c y g _ sl]
+    rw [hAction3 g x c y hy sl, val x c y hy sl, P.pairing_action_invariant c y g _ sl]
   · have := (P.v.center_properties (ι x) (ι y)).2.2.2.2 p.1 q.1 p.2.2 q.2.2
     rw [center2, center2, h.dist_eq3] at this
     exact (le_abs_self _).trans this

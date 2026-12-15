@@ -36,7 +36,7 @@ theorem gram_box_le_of_orthogonal (hx : norm2 x ^ 2 = n) (hy : norm2 y ^ 2 = n) 
   linarith
 theorem box_eq_of_le_gram_box (hx : norm2 x ^ 2 = n) (hy : norm2 y ^ 2 = n) (hz : norm2 z ^ 2 = n) (hxy : pairing2 x y = 0)
     (hxz : pairing2 x z = 0) (h : n ≤ pairing2 (x ⊞₂ y) z) : x ⊞₂ y = x ⊞₂ z := by
-  refine box_of_box (normFromZero_box_eq_of_orthogonal hx hy hz hxy hxz).le ?_
+  refine eq_add_of_norm_le (normFromZero_box_eq_of_orthogonal hx hy hz hxy hxz).le ?_
   have h₃ := le_gram_self_box_of_orthogonal hx hxy
   rw [inner_comm] at h₃
   rw [normFromZero_sq_box_eq_two_mul hx hz hxz]
@@ -59,7 +59,7 @@ theorem exists_analytic_tangent_curve (z : OnePoint (ZMod p) → M.F) : ∃ h : 
 theorem sum_starNorm_sub_mul_norm_box_nonpos [DecidableEq (OnePoint (ZMod p))] (z : OnePoint (ZMod p) → M.F) {a b : OnePoint (ZMod p)}
     (hab : a ≠ b) {c : ℝ≥0} (hc : (c : ℝ) = p - 1) : ∑ s ∈ (Finset.univ.erase a).erase b,
       (projectiveStarNorm z ^ 2 - projectiveStarNorm z * norm2 ((z a ⊞₂ z b) ⊞₂ c • z s)) ≤ 0 := by
-  obtain ⟨h, hfin, hn, hdeg⟩ := exists_analytic_tangent_curve z
+  obtain ⟨h, hfin, hn, hZSpec⟩ := exists_analytic_tangent_curve z
   set T := (Finset.univ.erase a).erase b with hT
   have hb : b ∈ Finset.univ.erase a := by simp [hab.symm]
   have hcard : (T.card : ℝ) = c := by
@@ -69,7 +69,7 @@ theorem sum_starNorm_sub_mul_norm_box_nonpos [DecidableEq (OnePoint (ZMod p))] (
     have : (T.card : ℝ) + 1 + 1 = p + 1 := by exact_mod_cast this
     linarith
   have two := local_pairing_pair_sub_degree_le_gram p ((embed2 (K := K) p).injective.ne hab) (z a) (z b) hfin
-  rw [← Finset.add_sum_erase _ _ (Finset.mem_univ a), ← Finset.add_sum_erase _ _ hb, ← hT] at hdeg
+  rw [← Finset.add_sum_erase _ _ (Finset.mem_univ a), ← Finset.add_sum_erase _ _ hb, ← hT] at hZSpec
   have node : ∀ s, pairing2 h (ProjectiveFiltration.constantLift _ (z a ⊞₂ z b)) + c * ProjectiveFiltration.localPairing (embed2 p s) (z s) h ≤
       projectiveStarNorm z * norm2 ((z a ⊞₂ z b) ⊞₂ c • z s) := fun s => by
     have h₁ := ProjectiveFiltration.gram_le_gram_genericFiber h (ProjectiveFiltration.constantLift _ (z a ⊞₂ z b)) (embed2 p s)
@@ -84,7 +84,7 @@ theorem sum_starNorm_sub_mul_norm_box_nonpos [DecidableEq (OnePoint (ZMod p))] (
   rw [Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul, ← Finset.mul_sum, hcard] at sum
   rw [Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul, hcard]
   have := mul_le_mul_of_nonneg_left two c.coe_nonneg
-  rw [hdeg]
+  rw [hZSpec]
   linarith
 
 theorem box_eq_of_starNorm_sq_ge (z : OnePoint (ZMod p) → M.F) {n : ℝ} (hn : ∀ s, norm2 (z s) ^ 2 = n)

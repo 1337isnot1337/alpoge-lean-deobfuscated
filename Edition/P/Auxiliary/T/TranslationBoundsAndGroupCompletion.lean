@@ -65,7 +65,7 @@ theorem le_of_shifted_translation_bound (hGrowthLin : ∀ a, 2 * q a ≤ q (a + 
   linarith [pow k, hw (2 ^ k • a)]
 
 theorem exists_subadditive_group_majorant (hsub : ∀ a b, q (a + b) ≤ q a + q b) (hGrowthLin : ∀ a, 2 * q a ≤ q (a + a))
-    (hLow4 : ∀ b, ∃ r, ∀ u, q u + r ≤ q (b + u)) :
+    (affine_height_le_projection_add_const : ∀ b, ∃ r, ∀ u, q u + r ≤ q (b + u)) :
     ∃ p : GrothendieckAddGroup M → ℝ, IsSubadditive p ∧
       (∀ a b c, IsTranslationBound q a b c → p (GrothendieckAddGroup.of a - GrothendieckAddGroup.of b) ≤ c) ∧
       ∀ a, q a ≤ p (GrothendieckAddGroup.of a) := by
@@ -73,7 +73,7 @@ theorem exists_subadditive_group_majorant (hsub : ∀ a b, q (a + b) ≤ q a + q
     {c | ∃ a b, ξ + GrothendieckAddGroup.of b = GrothendieckAddGroup.of a ∧ IsTranslationBound q a b c}
   have hNonzero : ∀ ξ, (S ξ).Nonempty := fun ξ => by
     obtain ⟨a, b, h⟩ := exists_add_of_eq_of ξ
-    obtain ⟨r, hr⟩ := hLow4 b
+    obtain ⟨r, hr⟩ := affine_height_le_projection_add_const b
     exact ⟨q a - r, a, b, h, fun u => by linarith [hsub a u, hr u]⟩
   have hAdd2 : ∀ ξ η, ∀ c ∈ S ξ, ∀ c' ∈ S η, c + c' ∈ S (ξ + η) := by
     rintro ξ η c ⟨a, b, h, hr⟩ c' ⟨a', b', h', hr'⟩
@@ -100,7 +100,7 @@ theorem exists_subadditive_group_majorant (hsub : ∀ a b, q (a + b) ≤ q a + q
     rintro c ⟨a', b, h, hr⟩
     rw [← map_add] at h
     obtain ⟨z, hz⟩ := grothendieck_of_eq_iff.1 h
-    obtain ⟨r, hw⟩ := hLow4 (z + b)
+    obtain ⟨r, hw⟩ := affine_height_le_projection_add_const (z + b)
     refine le_of_shifted_translation_bound hGrowthLin hw ?_
     rw [add_left_comm, hz]
     exact hr.add_left2 z

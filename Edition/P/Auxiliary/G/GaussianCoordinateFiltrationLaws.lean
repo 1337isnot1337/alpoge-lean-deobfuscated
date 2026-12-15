@@ -22,7 +22,7 @@ include h
 
 theorem step_pos_smul (e : E) {y : ℝ} (hy : 0 < y) (b : ℝ) :
     (importedProjectiveLevelBound h W (y • e)).step b = (importedProjectiveLevelBound h W e).step (b / y) := by
-  rw [weight_shift_le_of_one_le, weight_shift_le_of_one_le, ← coordinate_pos_smul ρ e hy, mul_div_cancel₀ b hy.ne']
+  rw [step_eq_read_coordinate_submodule, step_eq_read_coordinate_submodule, ← coordinate_pos_smul ρ e hy, mul_div_cancel₀ b hy.ne']
 
 theorem joint_measure_pos_smul (ξ η : E) {s t : ℝ} (hs : 0 < s) (ht : 0 < t) :
     Filtration2.jointMeasure (importedProjectiveLevelBound h W (s • ξ)) (importedProjectiveLevelBound h W (t • η)) =
@@ -35,7 +35,7 @@ theorem joint_measure_pos_smul (ξ η : E) {s t : ℝ} (hs : 0 < s) (ht : 0 < t)
     simp only [mem_preimage, mem_prod, mem_Ici, div_le_iff₀' hs, div_le_iff₀' ht]
 
 theorem measure_pos_smul (e : E) {y : ℝ} (hy : 0 < y) : (importedProjectiveLevelBound h W (y • e)).extendedGroupLaw = (importedProjectiveLevelBound h W e).extendedGroupLaw.map (y * ·) :=
-  Filtration2.compatible_group_law_unique _ fun b => by
+  Filtration2.extendedGroupLaw_eq_of_tail _ fun b => by
     rw [map_measureReal_apply (by fun_prop) measurableSet_Ici, step_pos_smul h W e hy, ← Filtration2.distribution_Ici]
     congr 1
     ext x
@@ -49,7 +49,7 @@ theorem measure_neg (e : E) : (importedProjectiveLevelBound h W (-e)).extendedGr
       ext x
       simp
   have lower : ∀ b, (importedProjectiveLevelBound h W e).extendedGroupLaw.real (Iio b) = 1 - coordinateTail ρ e b := fun b => by
-    rw [Filtration2.distribution_Iio, unit_interval_mass_eq_one h, weight_shift_le_of_one_le, val_read_coordinate_eq_tail]
+    rw [Filtration2.distribution_Iio, unit_interval_mass_eq_one h, step_eq_read_coordinate_submodule, val_read_coordinate_eq_tail]
   refine measure_eq_of_interlaced_tails (fun c c' hc => ?_) fun c c' hc => ?_
   · have := separated_tail_sum_le_one h ρ e (neg_lt_neg hc)
     rw [neg_neg] at this
@@ -100,7 +100,7 @@ theorem step_inf_eq_read_inf (ξ η : E) (a b : ℝ) : (importedProjectiveLevelB
 theorem measure_add_eq_map_joint (ξ η : E) :
     (importedProjectiveLevelBound h W (ξ + η)).extendedGroupLaw = (Filtration2.jointMeasure (importedProjectiveLevelBound h W ξ) (importedProjectiveLevelBound h W η)).map fun p => p.1 + p.2 := by
   refine Filtration2.distribution_eq_map_add (fun a b => ?_) (by simp [first_moment_eq_zero])
-  rw [step_inf_eq_read_inf, weight_shift_le_of_one_le]
+  rw [step_inf_eq_read_inf, step_eq_read_coordinate_submodule]
   exact (W.read Unit).mono (h.inf_cuts_le_cut_add ρ ξ η 0 a b)
 
 theorem joint_mgf_of_pos (ξ η : E) {s t : ℝ} (hs : 0 < s) (ht : 0 < t) :

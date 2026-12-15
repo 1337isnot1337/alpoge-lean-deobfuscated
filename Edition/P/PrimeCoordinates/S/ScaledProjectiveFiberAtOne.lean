@@ -37,7 +37,7 @@ theorem supportFiberLimit_smul_pow_one (hL : IsProjectiveTripleExtension p L) (e
     {((0 : ZMod p) : OnePoint (ZMod p)), ((1 : ZMod p) : OnePoint (ZMod p)), OnePoint.infty} e
   rwa [(frobenius_fixes_prime_points p e _).1, nodes, hL.compat6, primeFieldProjectiveEmbedding_one] at h
 
-theorem dist_genericFiber_le (hL : IsProjectiveTripleExtension p L) (e : ℕ) (T : CycleLabelStep M) : dist (T.exists_geometric_base_change.supportFiltration.eval2 (1, 1)) ((p : ℝ≥0) ^ e • L (1 : K)) ≤
+theorem dist_genericFiber_le (hL : IsProjectiveTripleExtension p L) (e : ℕ) (T : FiltrationConfiguration M) : dist (T.exists_geometric_base_change.supportFiltration.eval2 (1, 1)) ((p : ℝ≥0) ^ e • L (1 : K)) ≤
     dist T.x₀ ((p : ℝ≥0) ^ e • L (0 : K)) + dist T.x₁ ((p : ℝ≥0) ^ e • L (1 : K)) +
       dist T.x' ((p : ℝ≥0) ^ e • L OnePoint.infty) := by
   classical
@@ -47,8 +47,8 @@ theorem dist_genericFiber_le (hL : IsProjectiveTripleExtension p L) (e : ℕ) (T
     refine supportFiberLimit_eq_filtration p _ z _ T.exists_geometric_base_change ![(0 : K), OnePoint.infty, (1 : K)] (fun v => ?_) (fun v => ?_) fun v => ?_
     · simp
       tauto
-    · fin_cases v <;> simp [Data2.ratio_scalar_descends, CycleLabelStep.exists_geometric_base_change, CycleLabelStep.threeBranchMatrices, point2]
-    · fin_cases v <;> simp [CycleLabelStep.exists_geometric_base_change, z]
+    · fin_cases v <;> simp [Data2.ratio_scalar_descends, FiltrationConfiguration.exists_geometric_base_change, FiltrationConfiguration.threeBranchMatrices, point2]
+    · fin_cases v <;> simp [FiltrationConfiguration.exists_geometric_base_change, z]
   rw [← fib]
   conv_lhs => rw [← supportFiberLimit_smul_pow_one p hL e]
   refine (dist_supportFiberLimit_le p _ _ _ _).trans_eq ?_

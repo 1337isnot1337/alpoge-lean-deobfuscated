@@ -25,7 +25,7 @@ def normalizedFiberTransfer : Prop :=
         towerApproximation S Z a y e p m →
     ∑ x, (a x : ℝ) ≤ t ^ 3 → InterlacingTails (fun j => a (α, j)) (fun j => a (γ, j)) →
     0 < k ∧ (k : ℝ) ≤ t ^ 9 → (H : ℝ) ≤ t ^ 10 → (ρ : ℝ) ≤ t ^ (b + 16) →
-    d.D y ≤ J ^ (5 / 4 : ℝ) → F.IsBounded2 s → ht s ≤ J ^ (3 / 2 : ℝ) →
+    d.D y ≤ J ^ (5 / 4 : ℝ) → F.IsAdmissiblePair s → ht s ≤ J ^ (3 / 2 : ℝ) →
     F.degreeBudget3 S ≤ J ^ (3 / 2 : ℝ) ∧ d.D (F.fiber2 s) ≤ J ^ 2 ∧
         ((k * ρ : ℕ) : ℝ) ≤ J ^ (1 / 10 : ℝ) ∧
       towerApproximation S (updateLinearCombination Z α γ s.2 s.1) a ((k : ℝ≥0)⁻¹ • F.fiber2 s) (e + 1 + S.lam *
@@ -81,7 +81,7 @@ private lemma prime_error_le_pow_hundred {k P T η u : ℝ} (hu : 20 ≤ u) (hk 
   have h5 : u ^ 31 ≤ u ^ 99 := pow_le_pow_right₀ (by linarith) (by norm_num)
   linarith
 
-private lemma combined_error_le_geometric {k e r μ lam n : ℝ} (hk : 1 ≤ k) (hr : r ≤ 1) (hLamBound : 0 ≤ lam)
+private lemma div_add_sqrt_le {k e r μ lam n : ℝ} (hk : 1 ≤ k) (hr : r ≤ 1) (hLamBound : 0 ≤ lam)
     (hμ : 2 * μ ≤ lam ^ 2 * n) : (k * e + √r) / k + √(2 * μ / k) ≤ e + 1 + lam * √(n / k) := by
   have hkReal : 0 < k := by linarith
   have h1 : (k * e + √r) / k ≤ e + 1 := by
@@ -154,7 +154,7 @@ theorem normalized_fiber_transfer : normalizedFiberTransfer := by
   refine approx_mono S _ _ _ _ _ _ _ _ _
     (centered_fiber_norm_bounds F S s a e p m _ hn hαγ hL hy hR hI hkReal hp hs hT).1 ?_ le_rfl ?_
   ·
-    refine combined_error_le_geometric (Nat.one_le_cast.mpr hkReal) ?_ S.lam.coe_nonneg ?_
+    refine div_add_sqrt_le (Nat.one_le_cast.mpr hkReal) ?_ S.lam.coe_nonneg ?_
     · rw [hη, ← div_eq_mul_inv, div_le_one (by positivity)]
       have : 4 * u ^ 2 ≤ u ^ 3 := by rw [pow_succ' u 2]; gcongr; linarith
       have : u ^ 3 ≤ u ^ 40 := pow_le_pow_right₀ (by linarith) (by norm_num)

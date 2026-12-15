@@ -19,8 +19,8 @@ namespace ProjectiveStarData
 open SubmoduleModel.Sub FiniteRankModel
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K} {ι κ : Type} [Fintype ι] [Fintype κ]
 
-theorem arithmeticAction_mem_const_sigmaTensor (t : Matrix κ ι K) {S : M.Sub Unit} {x : ι → M.W} (hx : x ∈ (sigmaTensor fun _ : ι => S).1) :
-    act2 M.W t x ∈ (sigmaTensor fun _ : κ => S).1 := by
+theorem arithmeticAction_mem_const_sigmaTensor (t : Matrix κ ι K) {S : M.Sub Unit} {x : ι → M.W} (hx : x ∈ (productSub fun _ : ι => S).1) :
+    act2 M.W t x ∈ (productSub fun _ : κ => S).1 := by
   refine (mem_sigmaTensor_iff _ _).2 fun k => ?_
   have e : (fun _ : Unit => act2 M.W t x k) = ∑ i, t k i • fun _ : Unit => x i := by
     funext; simp [arithmeticAction_apply]
@@ -28,7 +28,7 @@ theorem arithmeticAction_mem_const_sigmaTensor (t : Matrix κ ι K) {S : M.Sub U
   exact S.1.sum_mem fun i _ => S.1.smul_mem _ ((mem_sigmaTensor_iff _ _).1 hx i)
 
 theorem mem_const_sigmaTensor_of_action_mem [DecidableEq ι] {t : Matrix ι ι K} (ht : t.det ≠ 0) {S : M.Sub Unit} {x : ι → M.W}
-    (hx : act2 M.W t x ∈ (sigmaTensor fun _ : ι => S).1) : x ∈ (sigmaTensor fun _ : ι => S).1 := by
+    (hx : act2 M.W t x ∈ (productSub fun _ : ι => S).1) : x ∈ (productSub fun _ : ι => S).1 := by
   have := arithmeticAction_mem_const_sigmaTensor t⁻¹ hx
   rwa [arithmeticAction_comp_apply, Matrix.nonsing_inv_mul t ht.isUnit, arithmeticAction_one_apply] at this
 
@@ -85,9 +85,9 @@ theorem natDegree_slotPolynomial_le (i : ℕ) : (slotPolynomial D i).natDegree �
   simpa [slotPolynomial] using natDegree_prod_linearForm_pow_le D Finset.univ i
 
 def slotDegree (S : M.Sub Unit) (i : ℕ) : StructuralData M := fun e =>
-  (D.product_le_sections (k * i + e) ⊓ sigmaTensor fun _ => S).comap2 (multMatrix (slotPolynomial D i) e (k * i + e))
+  (D.product_le_sections (k * i + e) ⊓ productSub fun _ => S).comap2 (multMatrix (slotPolynomial D i) e (k * i + e))
 
-theorem mem_slotDegree_of_mem_transformed {S : M.Sub Unit} {i e : ℕ} {x : Fin e → M.W} (hS : x ∈ (sigmaTensor fun _ => S).1)
+theorem mem_slotDegree_of_mem_transformed {S : M.Sub Unit} {i e : ℕ} {x : Fin e → M.W} (hS : x ∈ (productSub fun _ => S).1)
     (hx : ∀ v, x ∈ (PolynomialAction.transformedFamily (D.g v) (fun r => (D.z v).step (D.R v - (i + r : ℕ))) e).1) : x ∈ (slotDegree D S i e).1 := by
   refine mem_comap2.2 ⟨PolynomialTruncation.mem_iInf_iff.2 fun v => ?_, arithmeticAction_mem_const_sigmaTensor _ hS⟩
   refine PolynomialAction.map_transformed_family_le_of_factor (D.g v) (D.det v) (A' := fun r => (D.z v).step (D.R v - r))
@@ -103,7 +103,7 @@ theorem mem_slotDegree_of_mem_transformed {S : M.Sub Unit} {i e : ℕ} {x : Fin 
 
 variable [Infinite K]
 
-theorem exists_off_support_linear_ne_zero : ∃ s : K, ∀ v, (linearForm (D.g v) 0).eval s ≠ 0 := by
+theorem exists_eval_ne_zero : ∃ s : K, ∀ v, (linearForm (D.g v) 0).eval s ≠ 0 := by
   have h : ∏ v, linearForm (D.g v) 0 ≠ 0 := Finset.prod_ne_zero_iff.2 fun v _ h => D.det v (by
     have h₀ := congrArg (coeff · 0) h
     have h₁ := congrArg (coeff · 1) h
@@ -116,7 +116,7 @@ theorem exists_off_support_linear_ne_zero : ∃ s : K, ∀ v, (linearForm (D.g v
 
 theorem dim_slotDegree_le_sum_eval (S : M.Sub Unit) (i : ℕ) {p : K × K} (hp : p ≠ 0) (e : ℕ) :
     size2 (slotDegree D S i e) ≤ ∑ r ∈ Finset.range e, size2 (M := M) (S ⊓ (D.supportFiltration.eval2 p).step (D.degree2 - (k * i + r : ℕ))) := by
-  obtain ⟨s, hs⟩ := exists_off_support_linear_ne_zero D
+  obtain ⟨s, hs⟩ := exists_eval_ne_zero D
   have hs₀ : ((s, 1) : K × K) ≠ 0 := by simp
   have hoff : D.IsAdapted (-s, -1) := ⟨by simp, fun v h => hs v (by
     simp only [Data2.ratio_scalar_descends] at h
@@ -133,7 +133,7 @@ theorem dim_slotDegree_le_sum_eval (S : M.Sub Unit) (i : ℕ) {p : K × K} (hp :
         ← LinearMap.mulLeft_mul, ← LinearMap.mulLeft_mul, mul_comm (slotPolynomial D i)]
     intro x hx
     have hx' : act2 M.W (shiftMatrix 1 (-s) (k * i + e)) (act2 M.W (multMatrix (slotPolynomial D i) e (k * i + e)) x) ∈
-        (D.product_le_sections (k * i + e + 1) ⊓ sigmaTensor fun _ => S).1 := by
+        (D.product_le_sections (k * i + e + 1) ⊓ productSub fun _ => S).1 := by
       rw [arithmeticAction_comp_apply, ← comm, ← arithmeticAction_comp_apply]
       exact hx
     exact ⟨(D.sections_comap_linear (α := 1) (β := -s) hoff _).le hx'.1, (StructuralData.isSaturated_const S 1 (-s) _ (by simp)).le hx'.2⟩

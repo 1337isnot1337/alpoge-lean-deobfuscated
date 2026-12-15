@@ -58,15 +58,15 @@ private lemma potential_product_le {x d h c t lam : ℕ} {g y Ψ auxMap Φ hXBou
 lemma exists_product_transfer (D : Type) {G₁ G : Type} [Fintype D] [Fintype G₁] [Fintype G] [Nonempty G₁] [Nonempty G]
     {k lam β ld : ℕ} (hk : 2 ^ k ≤ 4 * card D) (port : D × Bool ↪ BinaryVector k) {f₁ : G₁ → Equiv.Perm (BinaryVector k)}
     {fl : G → Equiv.Perm (BinaryVector k)} (hh : ∀ 𝓕 p j, hyp 𝓕 p j → HasTranslationFactorizations 𝓕 p j fl β ld)
-    (hR : approxClosure f₁ (card G) β (ld + 1) lam) (c : ℕ) :
+    (hR : HasBoundedTranslationRouting f₁ (card G) β (ld + 1) lam) (c : ℕ) :
     ∃ t f, transferStep hyp D (productIndex G₁ G) 1 (192 * lam + 24) 1 c t f := by
   obtain ⟨c', h⟩ := product_step D fl port hR c
   obtain ⟨t, hc, hd, h1⟩ : ∃ t, 6 * c' ≤ t ∧ 4 * card D ≤ t ∧ 1 ≤ t :=
     ⟨6 * c' + 4 * card D + 1, by omega, by omega, by omega⟩
-  refine ⟨t, Module.finrank (ZMod 2) (BinaryVector k), fun 𝒜 nR N K hSymm s B hXBound Φ ok hy hkm2 sd hΦ H => ?_⟩
-  obtain ⟨X, _, _, π, Ψ, hSym, sym, state, distancePotential⟩ := H
+  refine ⟨t, Module.finrank (ZMod 2) (BinaryVector k), fun 𝒜 nR N K hSymm s B hXBound Φ ok hy hLiftAux sd hΦ H => ?_⟩
+  obtain ⟨X, _, _, π, Ψ, hPsi, sym, state, hStateAux⟩ := H
   obtain ⟨X', _, _, π', ε, v, lift, sym'⟩ := unfold sym (sd.levelBound_of_le (by omega))
-  have hXB : card X ≤ B := by exact_mod_cast hSym.trans sd.nodes
+  have hXB : card X ≤ B := by exact_mod_cast hPsi.trans sd.nodes
   have activeBoolBitCount := sd.active_bool_bit_count_le h1
   have hσ : 𝒜.σ₁ ≤ B := by
     have hz : 0 < 𝒜.z := lt_of_lt_of_le two_pos 𝒜.hz.out
@@ -75,17 +75,17 @@ lemma exists_product_transfer (D : Type) {G₁ G : Type} [Fintype D] [Fintype G�
     calc c' * (B + card X + 𝒜.σ₁) ≤ c' * (6 * B) := Nat.mul_le_mul_left _ (by omega)
       _ = 6 * c' * B := by ring
       _ ≤ t * B := Nat.mul_le_mul_right _ hc
-  obtain ⟨pm, hProjection, auxMap, hpPow, state', hConclusion2⟩ := h 𝒜 X X' π π' ε v nR N K B Ψ lift ok (by omega)
-    (hh _ _ _ (hy _ (Nat.le_add_right _ _) (by omega))) state (sd.load_of_le (by omega)) (distancePotential.trans hΦ)
+  obtain ⟨pm, hProjection, auxMap, hpPow, state', hStatePrimeAux⟩ := h 𝒜 X X' π π' ε v nR N K B Ψ lift ok (by omega)
+    (hh _ _ _ (hy _ (Nat.le_add_right _ _) (by omega))) state (sd.load_of_le (by omega)) (hStateAux.trans hΦ)
     sd.index_le (sd.size_le_of_le (le_trans (Nat.mul_le_mul_left _ (Nat.le_add_right _ _)) count) (by omega))
-  have hCardPow : card (BinaryVector k) = 2 ^ k := by simp
+  have hCardEqTwoPow : card (BinaryVector k) = 2 ^ k := by simp
   obtain ⟨Y, _, e, hSymCompat, comm⟩ := levelIndex_permuted sym' ε hProjection hpPow
   refine ⟨X, _, ‹_›, _, auxMap, by rwa [one_mul], ⟨Y, _, e, hSymCompat.trans (Nat.mul_le_mul_right _ (by omega)), comm⟩,
     state'.mono (by omega) (by gcongr; omega) (Nat.add_le_add_left count _) (Nat.mul_le_mul_right _ (by omega))
       le_rfl, ?_⟩
   rw [card_productIndex]
   push_cast
-  exact potential_product_le state.nonneg2 (hCardPow ▸ hk) hSym (by positivity) activeBoolBitCount distancePotential hc hConclusion2
+  exact potential_product_le state.nonneg2 (hCardEqTwoPow ▸ hk) hPsi (by positivity) activeBoolBitCount hStateAux hc hStatePrimeAux
 
 end
 end AuxiliaryTheory.SignedSumProduct.DecodeBudget

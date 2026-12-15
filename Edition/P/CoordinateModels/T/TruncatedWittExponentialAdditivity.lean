@@ -73,7 +73,7 @@ theorem truncWittExp_add_dvd [NoZeroDivisors T] [CharZero T] {b : ℕ → T} {n 
       ghostLogSeries p (fun j => WittVector.ghostComponent j (ξ + η)) n := by
     simp only [ghostLogSeries, map_add, add_mul, Finset.sum_add_distrib]
   rw [e] at h
-  refine (truncWittExp_isLogDerivMod hb (ξ + η)).unique2 h ?_ (ghostLogSeries_coeff_zero hp.out.ne_zero _ _)
+  refine (truncWittExp_isLogDerivMod hb (ξ + η)).X_pow_dvd_sub h ?_ (ghostLogSeries_coeff_zero hp.out.ne_zero _ _)
   simp only [mul_coeff_zero, truncWittExp_coeff_zero hNonneg6, mul_one]
 
 theorem truncWittExp_add_of_nilpotent {b : ℕ → ℤ_[p]} {n : ℕ} (hNonneg6 : b 0 = 1)

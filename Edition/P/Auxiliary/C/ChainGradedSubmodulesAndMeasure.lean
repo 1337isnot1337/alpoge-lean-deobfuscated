@@ -106,7 +106,7 @@ def matrixBlock (ι : Type) (j : Fin C.n) : (ι → C.UpperStack) →ₗ[R] (ι 
   map_smul' _ _ := rfl
 
 omit [Fintype ι] in
-theorem mkQ_compLeft_surjective : Function.Surjective (C.weightLevelSet ι) := fun z => by
+theorem quotient_map_surjective2 : Function.Surjective (C.weightLevelSet ι) := fun z => by
   choose x hx using fun i => Submodule.mkQ_surjective _ (z i)
   exact ⟨x, funext hx⟩
 theorem matrix_block_mem_up (x : ι → C.UpperStack) (j : Fin C.n) : C.matrixBlock ι j x ∈ (C.up ι j).1 :=
@@ -159,7 +159,7 @@ def gradedFamily (S : Fin C.n → M.Sub ι) : C.inducedMap.Sub ι := ⟨C.graded
 theorem quotient_mem_graded_family_iff {S : Fin C.n → M.Sub ι} {x : ι → C.UpperStack} :
     C.weightLevelSet ι x ∈ (C.gradedFamily S).1 ↔ ∀ j, C.matrixBlock ι j x ∈ (C.leadingCoefficientSpace j (S j)).1 := C.quotient_mem_graded_submodule_iff S x
 theorem le_of_quotient_mem {A B : C.inducedMap.Sub ι} (h : ∀ x, C.weightLevelSet ι x ∈ A.1 → C.weightLevelSet ι x ∈ B.1) : A ≤ B := fun z hz => by
-  obtain ⟨x, rfl⟩ := C.mkQ_compLeft_surjective z
+  obtain ⟨x, rfl⟩ := C.quotient_map_surjective2 z
   exact h x hz
 theorem ext_of_quotient_mem_iff {A B : C.inducedMap.Sub ι} (h : ∀ x, C.weightLevelSet ι x ∈ A.1 ↔ C.weightLevelSet ι x ∈ B.1) : A = B :=
   le_antisymm (C.le_of_quotient_mem fun x => (h x).1) (C.le_of_quotient_mem fun x => (h x).2)

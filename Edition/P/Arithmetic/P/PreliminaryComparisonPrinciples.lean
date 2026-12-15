@@ -123,7 +123,7 @@ def InterpolationLineSplit : Prop := ∀ {p : ℕ} [Fact p.Prime] [NeZero p] {W 
   Uniform2 (pair2 E₁ E₂) → Indep (pair2 E₁ E₂) Z → (∀ v, Invariant2 Z (y v)) →
   (∀ s, x s = lowerScaleNN η l • (L.G (j + 1)).up n (linearCombo E₁ E₂ s) ⊞₂ lowerScaleNN η l • (L.G j).up n E₂) → ∀ s : ℤ,
   hDataZ p c (fun v => x (c v) ⊞₂ y v) s = hDataZ p c (fun v => x (c v)) s ⊞₂ hDataZ p c y s ∧
-    dist (hDataZ p c (fun v => x (c v)) s) ((k : ℝ≥0) • x s) ^ 2 = hi2 η l ^ 2 - lo η l ^ 2
+    dist (hDataZ p c (fun v => x (c v)) s) ((k : ℝ≥0) • x s) ^ 2 = upperWindow η l ^ 2 - lo η l ^ 2
 
 def shearAndTruncate {N n : ℕ} (E : SampleDomain → Fin (n + 1) → ZMod N) (i : Fin n) (v : ℤ) : SampleDomain → Fin n → ZMod N :=
   fun ω a => if a = i then E ω a.castSucc + v * E ω i.succ else E ω a.castSucc
@@ -132,16 +132,16 @@ def coordinateTransferEstimate : Prop := ∀ {p : ℕ} [Fact p.Prime] [NeZero p]
   {Δ : Type} {D : WeightedSupportSystem W} (L : OrderedLevels D η l) {c : Fin k → ℤ} {E : SampleDomain → Fin (n + 1) → ZMod (p ^ n)} {Z : SampleDomain → Δ}
   {y : Fin k → W.M.F} (i : Fin n), PrimeCoordinates.Orthogonal2 p η l → 0 < t → η ≤ t⁻¹ ^ 2 → 3 ≤ k → (l : ℝ) ≤ k →
   (Function.Injective fun a => (c a : ZMod p)) → Uniform2 E → Indep E Z → (∀ v, Invariant2 Z (y v)) →
-  dist ((k : ℝ≥0)⁻¹ • hDataZ p c (fun v => translatedCopiesValue L n (shearAndTruncate E i (c v)) ⊞₂ y v) 0)
-    (translatedCopiesValue L n (shearAndTruncate E i 0) ⊞₂ (k : ℝ≥0)⁻¹ • hDataZ p c y 0) ≤ 2 / t
+  dist ((k : ℝ≥0)⁻¹ • hDataZ p c (fun v => scaledLevelSum L n (shearAndTruncate E i (c v)) ⊞₂ y v) 0)
+    (scaledLevelSum L n (shearAndTruncate E i 0) ⊞₂ (k : ℝ≥0)⁻¹ • hDataZ p c y 0) ≤ 2 / t
 
 def ShearedChainTransferBound : Prop := ∀ {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} [W.IsDense] {n : ℕ} {l θ R : ℝ≥0}
   {t J η δ : ℝ} {D : WeightedSupportSystem W} (L : OrderedLevels D η l) {q : ℕ → ℕ} [∀ i, NeZero (q i)] (c : ImportedChain n q) {I : Finset CoordSlot}
   {u : W.M.F} (i : Fin n) (v : ℕ) {E : SampleDomain → Fin (n + 1) → ZMod (p ^ n)}, CutParameters p n l θ R t J → PrimeCoordinates.Orthogonal2 p η l →
   (∀ i < n, (q (i + 1) : ℝ) * J ^ 45 ≤ q i) → (∀ i, 2 ≤ q i) → (∀ i ≤ n, c.name i ∈ I) → Invariant2 (restrictTo I) u →
   RationalPairAbove L c I δ u → (v : ℝ) ≤ J ^ 40 → Uniform2 E → Indep E (restrictTo I) →
-  dist (translatedCopiesValue L n (shearAndTruncate (fun ω a => E ω a + project2 _ (lift2 (c.X a)) ω) i v) ⊞₂ (c.box i).g v • u)
-    (translatedCopiesValue L n (shearAndTruncate E i v) ⊞₂ (c.box i).g v • u) ≤ δ + 1 / 2
+  dist (scaledLevelSum L n (shearAndTruncate (fun ω a => E ω a + project2 _ (lift2 (c.X a)) ω) i v) ⊞₂ (c.box i).g v • u)
+    (scaledLevelSum L n (shearAndTruncate E i v) ⊞₂ (c.box i).g v • u) ≤ δ + 1 / 2
 
 def BoxAverageEstimate : Prop := ∀ {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} [W.IsDense] {n k : ℕ} {l θ R : ℝ≥0}
   {t J η δ : ℝ} {D : WeightedSupportSystem W} (L : OrderedLevels D η l) {q : ℕ → ℕ} [∀ i, NeZero (q i)] (c : ImportedChain n q) {I : Finset CoordSlot}

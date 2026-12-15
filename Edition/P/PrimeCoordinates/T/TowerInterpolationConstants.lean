@@ -28,7 +28,7 @@ end FurtherProperties
 
 def sampleDegrees : Fin 3 → ℕ := ![0, 2, 3]
 def upperLevel (η l : ℝ) : ℝ≥0 := (l * (2 - η / 2)).toNNReal
-def upperScaleNN (η l : ℝ) : ℝ≥0 := (hi2 η l).toNNReal
+def upperScaleNN (η l : ℝ) : ℝ≥0 := (upperWindow η l).toNNReal
 def lowerScaleNN (η l : ℝ) : ℝ≥0 := (lo η l).toNNReal
 def linearCombo {m : ℕ} (E₁ E₂ : SampleDomain → ZMod m) (s : ℤ) : SampleDomain → ZMod m := fun ω => E₁ ω + (s : ZMod m) * E₂ ω
 def geodesicPoint {X : Type} [MetricSpace X] [MetricCone X] [CompleteCATZeroSpace X] (α : ℝ) (x y : X) : X :=
@@ -46,8 +46,8 @@ structure TowerConstants2 (W : ResidueClosureModel p) (n : ℕ) (lam η : ℝ) w
   congrMod : ∀ j ≤ n, ∀ E E', Uniform2 E → Uniform2 E' → (∀ ω, (p : ZMod (p ^ n)) ^ j ∣ E ω - E' ω) → G j E = G j E'
   generator_mono : ∀ j ≤ n, Le (G j) (partitionValue W)
   G_norm_sq_and_moments : ∀ j ≤ n, ∀ E, Uniform2 E → norm2 (G j E) ^ 2 = j * dyadicScale η ∧ HasGaussianMoments (G j E)
-  mix_rows_admissible_and_bounds : ∀ j < n, ∀ α ∈ Set.Icc (0 : ℝ) 1, EquivariantPolarFamily fun E => geodesicPoint α (G j E) (G (j + 1) E)
-  interp_le_partition : ∀ j < n, ∀ α ∈ Set.Icc (0 : ℝ) 1, Le (fun E => geodesicPoint α (G j E) (G (j + 1) E)) (partitionValue W)
+  equivariant_polar_family_of_weights : ∀ j < n, ∀ α ∈ Set.Icc (0 : ℝ) 1, EquivariantPolarFamily fun E => geodesicPoint α (G j E) (G (j + 1) E)
+  weighted_family_le_of_le : ∀ j < n, ∀ α ∈ Set.Icc (0 : ℝ) 1, Le (fun E => geodesicPoint α (G j E) (G (j + 1) E)) (partitionValue W)
   growth_geodesic_moments_and_bounds : ∀ j < n, ∀ α ∈ Set.Icc (0 : ℝ) 1, ∀ E, Uniform2 E → HasGaussianMoments (geodesicPoint α (G j E) (G (j + 1) E)) ∧
     norm2 (geodesicPoint α (G j E) (G (j + 1) E)) ^ 2 ≤ (j + 1) * dyadicScale η ∧
     dist (geodesicPoint α (G j E) (G (j + 1) E)) (G (j + 1) E) ^ 2 = (1 - α) ^ 2 * dyadicScale η
@@ -73,7 +73,7 @@ structure TowerConstants2 (W : ResidueClosureModel p) (n : ℕ) (lam η : ℝ) w
   row_interpolation_of_alpha_lower : ∀ j < n, ∀ (k : ℕ) (c : Fin k → ℤ) (s : ℤ) (α : ℝ) E₁ E₂, 3 ≤ k →
     Function.Injective (fun i => (c i : ZMod p)) → 2 * Real.exp (dyadicScale η) / k ≤ α → α ≤ 1 → Uniform2 (pair2 E₁ E₂) →
     let x := fun v : Fin k => lowerScaleNN η lam • (geodesicPoint α (G j (linearCombo E₁ E₂ (c v))) (G (j + 1) (linearCombo E₁ E₂ (c v))) ⊞₂ G j E₂)
-    (∀ v, (k * norm2 (x v)) ^ 2 - norm2 (hDataZ p c x s) ^ 2 ≤ 2 * k * lo η lam * (hi2 η lam - lo η lam)) ∧
+    (∀ v, (k * norm2 (x v)) ^ 2 - norm2 (hDataZ p c x s) ^ 2 ≤ 2 * k * lo η lam * (upperWindow η lam - lo η lam)) ∧
     dist (((k : ℝ≥0) * lowerScaleNN η lam)⁻¹ • hDataZ p c x s)
       (geodesicPoint (α - 1 / k) (G j (linearCombo E₁ E₂ s)) (G (j + 1) (linearCombo E₁ E₂ s)) ⊞₂ geodesicPoint (1 / k) (G j E₂) (G (j + 1) E₂)) ≤
         η * √(2 * dyadicScale η) / k

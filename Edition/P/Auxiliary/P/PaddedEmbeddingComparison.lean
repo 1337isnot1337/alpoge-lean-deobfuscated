@@ -71,11 +71,11 @@ theorem padded_refines_of_deterministic {φ : B × N → A × N'} (hφ : Functio
   · change e'.w0 + 0 ≤ e.w0 + (0 + δ)
     rwa [add_zero, zero_add]
 
-theorem trivial_radius_eq_zero (A : Type) [Fintype A] : (Compatibility.basis2 A).radius2 = 0 := by simp [Compatibility.radius2, Compatibility.basis2]
+theorem basis_radius2 (A : Type) [Fintype A] : (Compatibility.basis2 A).radius2 = 0 := by simp [Compatibility.radius2, Compatibility.basis2]
 
 private theorem padding_config_radius_le {q : Q → EuclideanPlane} {R : ℝ} (hR : 0 ≤ R) (hq : ∀ p, ‖q p‖ ≤ R) (δ : ℝ) :
     (paddingConfig N' M q δ).radius2 ≤ R := by
-  rw [paddingConfig, Compatibility.radius_mul, trivial_radius_eq_zero]
+  rw [paddingConfig, Compatibility.radius_mul, basis_radius2]
   exact max_le hR (Real.iSup_le (sync_config_d_norm_le hR hq δ) hR)
 
 theorem system_ex_le_of_padded_refines (F : Flat) [Nonempty A] [Nonempty B] [Nonempty N] [Nonempty N'] [Nonempty M]
@@ -88,7 +88,7 @@ theorem system_ex_le_of_padded_refines (F : Flat) [Nonempty A] [Nonempty B] [Non
         2 * Real.pi * R * Real.log (Fintype.card M) +
         7 * R * (Real.log (Fintype.card ι) + Real.log (Fintype.card κ))) := by
   have up := (matrix_pair_kronecker_estimate F (s := 1) one_pos b' a' m (fun _ : Unit => Compatibility.basis2 N) (fun _ : Unit => Compatibility.basis2 N) 1
-    hR rb' ra' (fun _ => (trivial_radius_eq_zero N).trans_le hR) fun _ => (trivial_radius_eq_zero N).trans_le hR).1
+    hR rb' ra' (fun _ => (basis_radius2 N).trans_le hR) fun _ => (basis_radius2 N).trans_le hR).1
   have down := (matrix_pair_kronecker_estimate F (s := 1) one_pos b a m (fun _ : Unit => paddingConfig N' M q δ)
     (fun _ : Unit => paddingConfig N' M q δ) 1 hR channelSide hZero5 (fun _ => padding_config_radius_le hR hq δ) fun _ => padding_config_radius_le hR hq δ).2
   have mid := WeightedTensor.Reaches.ex_le F (matrix_pair_mono (s := 1) (fun k : κ × Unit => hb k.1) (fun i : ι × Unit => ha i.1)

@@ -61,9 +61,9 @@ def HasInterpolationFormula (y : OnePoint (ZMod p) → M.F) (γ : ℝ → ℝ≥
 
 theorem interpolationFormula_zero : HasInterpolationFormula B N s y 0 := by
   have h0 : isAdmissibleWeight p 0 := .const 0
-  have weightedSupport := interpField_smul_indicator B N s (I := ∅) h0 (Set.indicator_empty _).symm 0
-  rw [_root_.zero_smul, (baseCoeff_lipschitz N).zero, uniformLimitDensity_zero, MetricCone.zero_smul2, MetricCone.zero_smul2, box_zero] at weightedSupport
-  rw [HasInterpolationFormula, weightedSupport, zero_box]
+  have fibre_interp_indicator_eq_box_add := interpField_smul_indicator B N s (I := ∅) h0 (Set.indicator_empty _).symm 0
+  rw [_root_.zero_smul, (baseCoeff_lipschitz N).zero, uniformLimitDensity_zero, MetricCone.zero_smul2, MetricCone.zero_smul2, box_zero] at fibre_interp_indicator_eq_box_add
+  rw [HasInterpolationFormula, fibre_interp_indicator_eq_box_add, zero_box]
   exact projective_op_congr N s fun v _ => by rw [ratio_scalar_descends, F_eq_zero_of_zero_on_interval B h0 (projectiveVector_ne_zero v) fun _ _ => rfl, zero_box]
 include hy
 theorem HasInterpolationFormula.add_disjoint_smul_indicator {I : Set ℝ} (hγ : isAdmissibleWeight p γ) (hI : γ = I.indicator Real.toNNReal) (ω : ℝ≥0)
@@ -87,7 +87,7 @@ theorem interpolationFormula_simple_weight {κ : ℝ → ℕ} (hκ : Measurable 
   induction n with
   | zero => simpa using ⟨.const 0, interpolationFormula_zero B N s⟩
   | succ n ih =>
-    have weightedSupport : isAdmissibleWeight p ((κ ⁻¹' {n}).indicator Real.toNNReal) := isAdmissibleWeight.id2.indicator3 (hκ (measurableSet_singleton n))
+    have fibre_interp_indicator_eq_box_add : isAdmissibleWeight p ((κ ⁻¹' {n}).indicator Real.toNNReal) := isAdmissibleWeight.id2.indicator3 (hκ (measurableSet_singleton n))
     have split : (fun μ => if κ μ < n + 1 then c (κ μ) * μ.toNNReal else 0) =
         c n • (κ ⁻¹' {n}).indicator Real.toNNReal + fun μ => if κ μ < n then c (κ μ) * μ.toNNReal else 0 := by
       funext μ
@@ -96,7 +96,7 @@ theorem interpolationFormula_simple_weight {κ : ℝ → ℕ} (hκ : Measurable 
       · simp [h]
       · simp [h.ne', h.not_gt, h.not_ge]
     rw [split]
-    refine ⟨(weightedSupport.smul _).add ih.1, HasInterpolationFormula.add_disjoint_smul_indicator B N s hy weightedSupport rfl _ ih.1 (fun μ => ?_) ih.2⟩
+    refine ⟨(fibre_interp_indicator_eq_box_add.smul _).add ih.1, HasInterpolationFormula.add_disjoint_smul_indicator B N s hy fibre_interp_indicator_eq_box_add rfl _ ih.1 (fun μ => ?_) ih.2⟩
     by_cases h : κ μ < n <;> simp [h, Nat.ne_of_lt]
 
 omit hy [Fact p.Prime] in
@@ -158,9 +158,9 @@ theorem exists_renaming_transport {d d' : CoordSpace p} (hd : LinearIndependent 
   let B' : TransportedFamily p M :=
     { B with φ := B.φ.comp (B.a.hom g), size2 := fun ι _ S => (B.size2 ι _).trans (B.a.size2 g ι S) }
   have hF : ∀ γ, isAdmissibleWeight p γ → ∀ v ≠ 0, B'.F γ v = B.F γ (g.1 v) := fun γ hγ v hWitness => by
-    rw [F_eq_of_admissible B' hγ, F_eq_of_admissible B hγ, ← EquivariantFiltrationPair.actionEqLeft _ g v hWitness]; rfl
+    rw [F_eq_step_path B' hγ, F_eq_step_path B hγ, ← EquivariantFiltrationPair.actionEqLeft _ g v hWitness]; rfl
   have hH : ∀ γ, isAdmissibleWeight p γ → ∀ ψ, IsAdmissibleForm p ψ → B'.H γ ψ = B.H γ (dualAction g ψ) := fun γ hγ ψ hψ => by
-    rw [H_eq_of_admissible B' hγ, H_eq_of_admissible B hγ, ← EquivariantFiltrationPair.actionEq _ g ψ hψ]; rfl
+    rw [H_eq_map_weight B' hγ, H_eq_map_weight B hγ, ← EquivariantFiltrationPair.actionEq _ g ψ hψ]; rfl
   refine ⟨B', rfl, fun y hy v ψ hψ hWitness => ?_, fun γ hγ v => ?_⟩
   · rw [hF 1 (.const 1) v fun e => hWitness (by simp [e]), hH 1 (.const 1) ψ hψ]
     exact hy _ _ (hψ.dualAction g) (by simpa using hWitness)

@@ -25,7 +25,7 @@ def Place2.tripleForm : Place2 → IntegerProcess → IntegerProcess → Integer
   | .inf u, X, Y => constantLift u • X + Y
 noncomputable def Place2.depth (R : GrowthScale) (𝔭 : Place2) : ℝ := R.budget fun i => Real.log (𝔭.u i)
 def Place2.withinBounds (R : GrowthScale) (𝔭 : Place2) : Prop :=
-  (∀ᶠ i in (R.U : Filter ℕ), 2 ≤ 𝔭.u i) ∧ R.batchedBoxRep (constantLift 𝔭.u) ∧ ∀ u, 𝔭 = .inf u → 0 < 𝔭.depth R
+  (∀ᶠ i in (R.U : Filter ℕ), 2 ≤ 𝔭.u i) ∧ R.ExpBounded (constantLift 𝔭.u) ∧ ∀ u, 𝔭 = .inf u → 0 < 𝔭.depth R
 def Place2.IsCoprime2 (R : GrowthScale) : Place2 → Place2 → Prop
   | .fin u, .fin v => ∀ᶠ i in (R.U : Filter ℕ), Nat.Coprime (u i) (v i)
   | .inf _, .inf _ => False
@@ -73,7 +73,7 @@ structure HeightModel (R : GrowthScale) where
   combination_congr_of_equiv : ∀ {σ : Type} [Fintype σ] (Z Z' : σ → IntegerProcess) a, (∀ α, ∃ z, R.BoxLaw (Z α) z) → (∀ α i, Loc (Z' α i)) →
     (∀ α, R.ApproxEqualProcesses (Z α) (Z' α)) → K Z a = K Z' a
   combination_update_elementary : ∀ {σ : Type} [Fintype σ] [DecidableEq σ] (Z : σ → IntegerProcess) (α γ : σ) (β χ : IntegerSequence) a, α ≠ γ →
-    (∀ α, ∃ z, R.BoxLaw (Z α) z) → R.UniformPrimePowerResidues Z → R.batchedBoxRep β → R.batchedBoxRep χ → (∀ᶠ i in (R.U : Filter ℕ), β i ≠ 0) →
+    (∀ α, ∃ z, R.BoxLaw (Z α) z) → R.UniformPrimePowerResidues Z → R.ExpBounded β → R.ExpBounded χ → (∀ᶠ i in (R.U : Filter ℕ), β i ≠ 0) →
     (∃ z, R.BoxLaw (β • Z α + χ • Z γ) z) → (∀ l, level2 (fun j => a (α, j)) l ≤ level2 (fun j => a (γ, j)) l) →
     K (Function.update Z α (β • Z α + χ • Z γ)) a = K Z a
   height_combination_single_le : ∀ (Z : IntegerProcess) z (a : Fin R.n → ℝ≥0), R.BoxLaw Z z →
@@ -92,7 +92,7 @@ structure HeightModel (R : GrowthScale) where
   pairing_base : ∀ 𝔭 x, 𝔭.withinBounds R → busemannSlope 𝔭 x (ν 𝔭 0) = 0
   busemann_smul_shift : ∀ 𝔭 (t : ℝ≥0) x p, 𝔭.withinBounds R → busemannSlope 𝔭 (t • x) p = t * busemannSlope 𝔭 x p
   pairing3 : ∀ 𝔭 (g : ProjectiveVarieties2) x p, 𝔭.withinBounds R → busemannSlope 𝔭 (g • x) (g • p) = busemannSlope 𝔭 x p
-  pairing_sub_sub_le : ∀ 𝔭 x y p q, 𝔭.withinBounds R → (busemannSlope 𝔭 x p - busemannSlope 𝔭 y p) - (busemannSlope 𝔭 x q - busemannSlope 𝔭 y q) ≤ dist x y * dist p q
+  abs_pairing_sub_le_of_volume_zero : ∀ 𝔭 x y p q, 𝔭.withinBounds R → (busemannSlope 𝔭 x p - busemannSlope 𝔭 y p) - (busemannSlope 𝔭 x q - busemannSlope 𝔭 y q) ≤ dist x y * dist p q
   inner_le_pairing_proj : ∀ 𝔭 x z, 𝔭.withinBounds R → pairing2 x z ≤ busemannSlope 𝔭 x (ν 𝔭 z)
   dist_sq_le : ∀ 𝔭 x p, 𝔭.withinBounds R → dist p (ν 𝔭 x) ^ 2 ≤ dist p (ν 𝔭 0) ^ 2 + norm2 x ^ 2 - 2 * busemannSlope 𝔭 x p
   col : ∀ {ι : Type} [Fintype ι] (𝔭 : ι → Place2) (p : ∀ a, B (𝔭 a)) (x z : X), (∀ a, (𝔭 a).withinBounds R) →
@@ -146,7 +146,7 @@ noncomputable def LocalPointData.bound {W : HeightModel R} (τ : W.LocalPointDat
 end HeightModel
 
 structure HeightEstimateModel (R : GrowthScale) (a b c : ℕ → ℕ) extends HeightModel R where
-  fixedGradeFactor : ∀ {σ : Type} [Fintype σ] [DecidableEq σ] (Z : σ → IntegerProcess) z (α γ : σ) w (𝔭 : Place2), α ≠ γ →
+  busemannSlope_lower_bound : ∀ {σ : Type} [Fintype σ] [DecidableEq σ] (Z : σ → IntegerProcess) z (α γ : σ) w (𝔭 : Place2), α ≠ γ →
     R.JointBoxLaw Z z → (∀ᶠ i in (R.U : Filter ℕ), z γ i + 2 * Real.log (R.J i) ≤ z α i) → 𝔭.withinBounds R →
     InterlacingTails (fun j => w (α, j)) (fun j => w (γ, j)) →
     (∃ lowLift, R.BoxLaw (𝔭.tripleForm (Z α) (Z γ)) lowLift) →
@@ -162,13 +162,13 @@ structure HeightEstimateModel (R : GrowthScale) (a b c : ℕ → ℕ) extends He
   normalizedPairLimit : (ℕ → ℕ) → X → X → ℝ
   logRatioPairing : X → X → ℝ
   finitePair_mul_pow_eq : ∀ (v v' u : ℕ → ℕ) (r : ℕ) y z, (∀ i, v i = v' i * u i ^ r) → (Place2.fin u).withinBounds R →
-    (Place2.fin v').depth R = 0 → R.batchedBoxRep (constantLift v') → (∀ᶠ i in (R.U : Filter ℕ), v' i ≠ 0) →
+    (Place2.fin v').depth R = 0 → R.ExpBounded (constantLift v') → (∀ᶠ i in (R.U : Filter ℕ), v' i ≠ 0) →
     normalizedPairLimit v y z = (Place2.fin u).depth R * toHeightModel.busemannSlope _ y (ν (.fin u) ((r : ℝ≥0) • z))
-  finitePair_eq_zero_of_depth_zero : ∀ v y z, (Place2.fin v).depth R = 0 → R.batchedBoxRep (constantLift v) → normalizedPairLimit v y z = 0
+  finitePair_eq_zero_of_depth_zero : ∀ v y z, (Place2.fin v).depth R = 0 → R.ExpBounded (constantLift v) → normalizedPairLimit v y z = 0
   laurent_limit_eq_depth_mul_pairing : ∀ (u : ℕ → ℕ) (ξ : ℝ≥0) y z, (Place2.inf u).withinBounds R →
     R.budget (fun i => Real.log (c i / a i)) = ξ * (Place2.inf u).depth R →
     logRatioPairing y z = (Place2.inf u).depth R * toHeightModel.busemannSlope _ y (ν (.inf u) (ξ • z))
-  finitePair_sub_le : ∀ v y z y' z', R.batchedBoxRep (constantLift v) → normalizedPairLimit v y z - normalizedPairLimit v y' z' ≤
+  finitePair_sub_le : ∀ v y z y' z', R.ExpBounded (constantLift v) → normalizedPairLimit v y z - normalizedPairLimit v y' z' ≤
     (Place2.fin v).depth R * (dist y y' * norm2 z + norm2 y' * dist z z')
   UniformBounds2 : ∀ (τ : toHeightModel.LocalPointData) (A₀ A₁ : ℝ≥0) (z₀ z₁ zLast y : X),
     (∀ k, ∀ᶠ i in (R.U : Filter ℕ), Nat.Coprime (τ.u k i) (a i * b i * c i * (a i + c i))) →
@@ -199,10 +199,10 @@ structure Datum3 (R : GrowthScale) where
   card : ∀ k, (Finset.univ.filter fun α => matrixBlock α = k).card ≤ 2
   hCoordFamily : ∀ k, R.JointBoxLaw (fun α : {α // matrixBlock α = k} => Z α) fun α => z α
   pos2 : ∀ α, 0 < R.budget (z α)
-  exists_uniform_multiplier_of_lifts : ∀ Q : ι → ℕ → ℕ, (∀ k i, 1 ≤ Q k i) → (∀ k, R.batchedBoxRep (constantLift (Q k)) ∧ (Place2.fin (Q k)).depth R < t k) →
+  exists_uniform_multiplier_of_lifts : ∀ Q : ι → ℕ → ℕ, (∀ k i, 1 ≤ Q k i) → (∀ k, R.ExpBounded (constantLift (Q k)) ∧ (Place2.fin (Q k)).depth R < t k) →
     R.UniformResidues Z fun α => Q (matrixBlock α)
 attribute [instance] Datum3.hSigma2 Datum3.fι Datum3.hGraphDeriv
-noncomputable def logBalancedWordCount (d : Datum3 R) (x : W.X) : ℝ :=
+noncomputable def heightFunctional (d : Datum3 R) (x : W.X) : ℝ :=
   ∑ k, d.t k * pairing2 x (W.K (fun α : {α // d.matrixBlock α = k} => d.Z α) fun p => top R.n 1 p.2)
 
 end HeightEstimateModel

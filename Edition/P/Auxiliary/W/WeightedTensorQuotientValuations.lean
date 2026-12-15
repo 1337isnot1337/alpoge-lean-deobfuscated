@@ -85,23 +85,23 @@ theorem fiber_sum_val_le_of_factorization {Q : Type} (F : TensorValuation Q) [No
 
 scoped instance quotientFintype (s : Setoid Ω) : Fintype (Quotient s) := Fintype.ofFinite _
 
-def bitIndices (s : Setoid Ω) : ℝ := Real.log (Nat.card (Quotient s))
+def logQuotientCard (s : Setoid Ω) : ℝ := Real.log (Nat.card (Quotient s))
 
 def quotientValue (G : Flat) (w : Ω → ℚ) (y : P → EuclideanPlane) (κ : P → Setoid Ω) : ℝ :=
   G.val (mkLabeled (fiberSumTensor w fun p => Quotient.mk (κ p)) y)
 
 def refineOn (κ : P → Setoid Ω) (N : Finset P) (σ : Setoid Ω) (p : P) : Setoid Ω := if p ∈ N then κ p ⊓ σ else κ p
 
-def volume3 (y : P → EuclideanPlane) (S : Finset P) : ℝ := halfSupportIntegral2 (y '' S)
+def imageHalfSupportIntegral (y : P → EuclideanPlane) (S : Finset P) : ℝ := halfSupportIntegral2 (y '' S)
 
 omit [Fintype Ω] in
-theorem log_quotient_card_nonneg (s : Setoid Ω) : 0 ≤ bitIndices s := Real.log_natCast_nonneg _
+theorem log_quotient_card_nonneg (s : Setoid Ω) : 0 ≤ logQuotientCard s := Real.log_natCast_nonneg _
 
-theorem log_quotient_card_antitone {s s' : Setoid Ω} (h : s ≤ s') : bitIndices s' ≤ bitIndices s := by
+theorem log_quotient_card_antitone {s s' : Setoid Ω} (h : s ≤ s') : logQuotientCard s' ≤ logQuotientCard s := by
   have hle : Nat.card (Quotient s') ≤ Nat.card (Quotient s) :=
     Nat.card_le_card_of_surjective (Quotient.map id h) fun a => Quotient.inductionOn a fun x => ⟨⟦x⟧, rfl⟩
   rcases Nat.eq_zero_or_pos (Nat.card (Quotient s')) with h0 | h0
-  · rw [bitIndices, h0, Nat.cast_zero, Real.log_zero]
+  · rw [logQuotientCard, h0, Nat.cast_zero, Real.log_zero]
     exact log_quotient_card_nonneg s
   · exact Real.log_le_log (by exact_mod_cast h0) (by exact_mod_cast hle)
 
@@ -138,17 +138,17 @@ theorem refine_on_insert (κ : P → Setoid Ω) (N : Finset P) (q : P) (σ : Set
   by_cases hq : p = q <;> by_cases hN : p ∈ N <;> simp_all [refineOn]
 
 omit [Fintype P] [DecidableEq P] in
-theorem half_support_restrict_eq_volume (y : P → EuclideanPlane) (S : Finset P) : (halfSupportIntegral fun v : S => y v) = volume3 y S := by
-  rw [halfSupport_eq_halfPerimeter, volume3, Set.image_eq_range]
+theorem half_support_restrict_eq_volume (y : P → EuclideanPlane) (S : Finset P) : (halfSupportIntegral fun v : S => y v) = imageHalfSupportIntegral y S := by
+  rw [halfSupport_eq_halfPerimeter, imageHalfSupportIntegral, Set.image_eq_range]
   rfl
 
 omit [Fintype P] [DecidableEq P] [DecidableEq P'] in
 theorem volume_le_half_support_of_mem_hull {y : P → EuclideanPlane} {S : Finset P} {y' : P' → EuclideanPlane} (h : ∀ p ∈ S, y p ∈ convexHull ℝ (Set.range y')) :
-    volume3 y S ≤ halfSupportIntegral y' :=
+    imageHalfSupportIntegral y S ≤ halfSupportIntegral y' :=
   half_support_restrict_eq_volume y S ▸ halfSupport_mono_hull _ _ fun p => h p p.2
 
 omit [Fintype P] [DecidableEq P] [DecidableEq P'] in
-theorem half_support_le_volume_of_covered {y : P → EuclideanPlane} {S : Finset P} {y' : P' → EuclideanPlane} (h : ∀ i, ∃ p ∈ S, y p = y' i) : halfSupportIntegral y' ≤ volume3 y S :=
+theorem half_support_le_volume_of_covered {y : P → EuclideanPlane} {S : Finset P} {y' : P' → EuclideanPlane} (h : ∀ i, ∃ p ∈ S, y p = y' i) : halfSupportIntegral y' ≤ imageHalfSupportIntegral y S :=
   half_support_restrict_eq_volume y S ▸ halfSupport_mono_hull _ _ fun i =>
     let ⟨p, hp, e⟩ := h i
     subset_convexHull ℝ _ ⟨⟨p, hp⟩, e⟩

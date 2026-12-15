@@ -16,7 +16,7 @@ private theorem val_reduction_eq (A : ArithmeticModel) (P : Nat.Primes) (U : A.M
     val (A.red P U) = val U :=
   A.dim_red P U
 
-private theorem val_red_sup_sub_le (A : ArithmeticModel) (d : DegreeTheory A) (P : Nat.Primes)
+private theorem val_red_sup_sub_val_sup_red_le (A : ArithmeticModel) (d : DegreeTheory A) (P : Nat.Primes)
     {U U' : A.M.Sub Unit} (h : A.Generated U) (h' : A.Generated U') :
     val (A.red P (U ⊔ U')) - val (A.red P U ⊔ A.red P U') ≤ A.localJoinDefect P U U' := by
   have fin := ArithmeticModel.extendedLocalDefect_ne_top P
@@ -33,7 +33,7 @@ private theorem val_red_sup_sub_le (A : ArithmeticModel) (d : DegreeTheory A) (P
 
 theorem reduction_join_meet_bounds : ReductionJoinMeetBounds := by
   intro A d P U U' h h'
-  have bound := val_red_sup_sub_le A d P h h'
+  have bound := val_red_sup_sub_val_sup_red_le A d P h h'
   rw [valDist_comm, valDist_of_le ((A.red P).mono.le_map_sup U U'),
     valDist_of_le ((A.red P).mono.map_inf_le U U')]
   have := val_sup_add_val_inf2 U U'
@@ -41,13 +41,13 @@ theorem reduction_join_meet_bounds : ReductionJoinMeetBounds := by
   simp only [val_reduction_eq] at *
   constructor <;> linarith
 
-private theorem dist_sup_le_add {L : Type*} [Lattice L] [ValuedLattice L] (a a' b b' : L) :
+private theorem dist_sup_sup_le_add {L : Type*} [Lattice L] [ValuedLattice L] (a a' b b' : L) :
     dist2 (a ⊔ a') (b ⊔ b') ≤ dist2 a b + dist2 a' b' := by
   have := valDist_sup_le a' b' b
   rw [sup_comm a', sup_comm b'] at this
   linarith [valDist_triangle (a ⊔ a') (b ⊔ a') (b ⊔ b'), valDist_sup_le a b a']
 
-private theorem dist_inf_le_add {L : Type*} [Lattice L] [ValuedLattice L] (a a' b b' : L) :
+private theorem dist_inf_inf_le_add {L : Type*} [Lattice L] [ValuedLattice L] (a a' b b' : L) :
     dist2 (a ⊓ a') (b ⊓ b') ≤ dist2 a b + dist2 a' b' := by
   have := valDist_inf_le a' b' b
   rw [inf_comm a', inf_comm b'] at this
@@ -67,20 +67,20 @@ theorem expression_reduction_bound : ExpressionReductionBound := by
   | sup x y ihx ihy =>
     have e := (reduction_join_meet_bounds A d P _ _ (generated_eval_of_every_atom A f x hx.1) (generated_eval_of_every_atom A f y hx.2)).1
     simp only [LatticeExpression.eval, atomSum, expressionDefect]
-    linarith [ihx hx.1, ihy hx.2, dist_sup_le_add (A.red P (x.eval f)) (A.red P (y.eval f))
+    linarith [ihx hx.1, ihy hx.2, dist_sup_sup_le_add (A.red P (x.eval f)) (A.red P (y.eval f))
       (x.eval V) (y.eval V), valDist_triangle (A.red P (x.eval f ⊔ y.eval f))
       (A.red P (x.eval f) ⊔ A.red P (y.eval f)) (x.eval V ⊔ y.eval V)]
   | inf x y ihx ihy =>
     have e := (reduction_join_meet_bounds A d P _ _ (generated_eval_of_every_atom A f x hx.1) (generated_eval_of_every_atom A f y hx.2)).2
     simp only [LatticeExpression.eval, atomSum, expressionDefect]
-    linarith [ihx hx.1, ihy hx.2, dist_inf_le_add (A.red P (x.eval f)) (A.red P (y.eval f))
+    linarith [ihx hx.1, ihy hx.2, dist_inf_inf_le_add (A.red P (x.eval f)) (A.red P (y.eval f))
       (x.eval V) (y.eval V), valDist_triangle (A.red P (x.eval f ⊓ y.eval f))
       (A.red P (x.eval f) ⊓ A.red P (y.eval f)) (x.eval V ⊓ y.eval V)]
 
 theorem expression_reduction_prime_bound : ExpressionReductionPrimeBound := by
   intro A d α f D η x hx hη
   obtain ⟨B, hB, hP⟩ := expression_defect_prime_bound A d α f D η x hx hη
-  exact ⟨B, hB, fun P hBControl V => (expression_reduction_bound A d P α f V x (hx.mono fun _ h => h.1)).trans
-    (add_le_add le_rfl (hP P hBControl))⟩
+  exact ⟨B, hB, fun P hP2 V => (expression_reduction_bound A d P α f V x (hx.mono fun _ h => h.1)).trans
+    (add_le_add le_rfl (hP P hP2))⟩
 
 end ArithBounds.LatticeReductionBounds

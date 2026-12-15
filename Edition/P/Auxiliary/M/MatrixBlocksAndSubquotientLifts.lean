@@ -51,7 +51,7 @@ theorem matrix_block_sup (Y Z : J → M.Sub ι) : matrixBlock (fun j => Y j ⊔ 
 
 theorem stack_power_eq_matrix_block (U : J → M.Sub Unit) : (Sub.stack U).importedIteratedJumpAckermannBound ι = matrixBlock fun j => (U j).pow ι :=
   ext2 fun x => by
-    simp only [mem_replicate_iff, mem_matrix_block_iff, mem_step_iff_fixed]
+    simp only [mem_product_iff, mem_matrix_block_iff, mem_step_iff_fixed]
     exact (forall_congr' fun _ => Sub.mem_pi2).trans forall_comm
 
 theorem matrix_block_comap (t : Matrix κ ι R) (Y : J → M.Sub κ) : matrixBlock (fun j => (Y j).comap2 t) =
@@ -85,7 +85,7 @@ theorem drop_unit_sup (X Y : M.Sub (ι × Unit)) : dropUnit (X ⊔ Y) = dropUnit
     funext fun i => congrFun e (i, ())⟩
 
 theorem drop_unit_power_eq_pow (U : M.Sub Unit) : dropUnit (U.importedIteratedJumpAckermannBound ι) = U.pow ι :=
-  ext2 fun x => by simp only [mem_drop_unit_iff, mem_replicate_iff, mem_step_iff_fixed]
+  ext2 fun x => by simp only [mem_drop_unit_iff, mem_product_iff, mem_step_iff_fixed]
 
 theorem drop_unit_comap_insert_unit (S : M.Sub ι) : dropUnit (S.comap2 (selectionMatrix R fun i => (i, ()))) = S :=
   ext2 fun _ => mem_drop_unit_iff.trans mem_comap_reindex
@@ -110,9 +110,9 @@ open FiniteRankModel
 variable {M : FiniteRankModel.{u} R}
 
 theorem measure_matrix_block (Y : J → M.Sub ι) : size2 (M := M) (matrixBlock Y) = ∑ j, size2 (Y j) :=
-  (val_comap_permutation ((Equiv.refl ι).prodCongr (Equiv.punitProd J).symm) _).trans (dim_prod Y)
+  (dim_comap_selection_matrix ((Equiv.refl ι).prodCongr (Equiv.punitProd J).symm) _).trans (dim_prod Y)
 
-theorem exists_limit_of_antitone (X : M.Sub (ι × Unit)) : size2 (M := M) (dropUnit X) = size2 X := val_comap_permutation (Equiv.prodPUnit ι) X
+theorem exists_limit_of_antitone (X : M.Sub (ι × Unit)) : size2 (M := M) (dropUnit X) = size2 X := dim_comap_selection_matrix (Equiv.prodPUnit ι) X
 
 variable {A B : M.Sub κ} {hBA : B ≤ A} {h : M.rel A B ≠ ∞}
 theorem lower_power_le_lift (S : (M.toStrictMeasuredSystem.exists_lattice_matrix_factorization A B hBA h).Sub ι) : B.importedIteratedJumpAckermannBound ι ≤ StrictMeasuredSystem.lift S :=

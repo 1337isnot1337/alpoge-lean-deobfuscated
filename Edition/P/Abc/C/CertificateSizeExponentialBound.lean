@@ -58,7 +58,7 @@ private lemma certificateDegree_le_two_pow (L N : ℕ) (hN : N ≤ 2 ^ (3 * L + 
 
 theorem instanceSize_bound : SizeBound := by
   intro j hj
-  obtain ⟨h6, h4, hjSpec⟩ := depthExponent_bounds hj
+  obtain ⟨hDepthExpLower, h4, hDepthExpBound⟩ := depthExponent_bounds hj
   have hN := ambientDegree_le_two_pow (depthExponent j)
   have hs : size j = (600 * j + 2) ^ 3 * (2 * (10 * (40 * (2 ^ depthExponent j + 1) ^ 2) *
       (2 * depthExponent j + 5)) +
@@ -72,7 +72,7 @@ theorem instanceSize_bound : SizeBound := by
   generalize depthExponent j = L at *
   have hκ := certificateDegree_le_two_pow L N hN
   have h1 : 1 ≤ 2 ^ L := Nat.one_le_two_pow
-  have hFamily : L < 2 ^ L := Nat.lt_two_pow_self
+  have hLLtTwoPow : L < 2 ^ L := Nat.lt_two_pow_self
   have e1 : 2 ^ (3 * L + 17) = 2 * 2 ^ (3 * L + 16) := by ring
   have e2 : 2 ^ (L + 10) = 1024 * 2 ^ L := by ring
   have h2 : 1 ≤ 2 ^ (3 * L + 16) := Nat.one_le_two_pow
@@ -81,17 +81,17 @@ theorem instanceSize_bound : SizeBound := by
   have hE : 6 * L + 47 ≤ (4 * L + 19) * (2 * 2 ^ L + 1) := by nlinarith
   have hF : (4 * L + 19) * (2 * 2 ^ L + 1) + 3 ≤ 48 * j * (2 ^ L + 1) := by
     generalize 2 ^ L = d at *
-    have hLocal : 6 * d ≤ L * d := Nat.mul_le_mul_right d h6
-    have hIterBound : (L + 2) * (d + 1) ≤ 4 * j * (d + 1) := Nat.mul_le_mul_right (d + 1) h4
+    have hSixMulDLe : 6 * d ≤ L * d := Nat.mul_le_mul_right d hDepthExpLower
+    have hMulSuccDLe : (L + 2) * (d + 1) ≤ 4 * j * (d + 1) := Nat.mul_le_mul_right (d + 1) h4
     nlinarith
-  have hUpper : (600 * j + 2) ^ 3 * (N + 1) ≤ 2 ^ ((4 * L + 19) * (2 * 2 ^ L + 1)) :=
+  have hCubeMulLePow : (600 * j + 2) ^ 3 * (N + 1) ≤ 2 ^ ((4 * L + 19) * (2 * 2 ^ L + 1)) :=
     calc (600 * j + 2) ^ 3 * (N + 1) ≤ (2 ^ (L + 10)) ^ 3 * 2 ^ (3 * L + 17) :=
           Nat.mul_le_mul (Nat.pow_le_pow_left hr 3) hN1
       _ = 2 ^ (6 * L + 47) := by
         have h : (L + 10) * 3 + (3 * L + 17) = 6 * L + 47 := by ring
         rw [← pow_mul, ← pow_add, h]
       _ ≤ _ := Nat.pow_le_pow_right (by norm_num) hE
-  have hOneLeF : 1 ≤ 2 ^ ((4 * L + 19) * (2 * 2 ^ L + 1)) := Nat.one_le_two_pow
+  have hOneLePow : 1 ≤ 2 ^ ((4 * L + 19) * (2 * 2 ^ L + 1)) := Nat.one_le_two_pow
   have e3 : 2 ^ ((4 * L + 19) * (2 * 2 ^ L + 1) + 3) = 8 * 2 ^
       ((4 * L + 19) * (2 * 2 ^ L + 1)) := by ring
   calc _ ≤ 2 ^ ((4 * L + 19) * (2 * 2 ^ L + 1) + 3) := by omega

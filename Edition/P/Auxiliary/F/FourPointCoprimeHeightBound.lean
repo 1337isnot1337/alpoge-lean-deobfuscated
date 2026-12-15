@@ -23,16 +23,16 @@ theorem exists_integral_data_of_primitive {k : ℕ} (E : LocalModels.Data2 A.M k
     ∃ E' : IntegralSupportData A k, (∀ v, E'.g v 0 = E.g v 0) ∧ E'.z = E.z ∧ E'.R = E.R ∧
       ∀ v p, E'.u v p = (l v).1 * p.1 + (l v).2 * p.2 := by
   choose x y h using prim
-  let mappedLift : Fin k → Matrix (Fin 2) (Fin 2) ℤ := fun v => !![(l v).1, (l v).2; -y v, x v]
-  have one : ∀ v, (mappedLift v).det = 1 := fun v => by
+  let matrixFamily : Fin k → Matrix (Fin 2) (Fin 2) ℤ := fun v => !![(l v).1, (l v).2; -y v, x v]
+  have one : ∀ v, (matrixFamily v).det = 1 := fun v => by
     rw [det_fin_two_of, ← h v]
     ring
-  have first : ∀ v, intMatrixCast ℚ (mappedLift v) 0 = E.g v 0 := fun v => by
+  have first : ∀ v, intMatrixCast ℚ (matrixFamily v) 0 = E.g v 0 := fun v => by
     rw [importedIteratedJumpAckermannBound]
     ext i
     fin_cases i <;> rfl
-  refine ⟨⟨⟨fun v => intMatrixCast ℚ (mappedLift v), fun v => ?_, fun v w h => ?_, E.z, E.R, E.int⟩, mappedLift, fun _ => rfl, one, fin,
-    Finset.univ.sup fun v => matrixHeight (mappedLift v), fun v => Finset.le_sup (f := fun v => matrixHeight (mappedLift v))
+  refine ⟨⟨⟨fun v => intMatrixCast ℚ (matrixFamily v), fun v => ?_, fun v w h => ?_, E.z, E.R, E.int⟩, matrixFamily, fun _ => rfl, one, fin,
+    Finset.univ.sup fun v => matrixHeight (matrixFamily v), fun v => Finset.le_sup (f := fun v => matrixHeight (matrixFamily v))
       (Finset.mem_univ v)⟩, first, rfl, rfl, fun _ _ => rfl⟩
   · rw [intMatrixCast, ← Int.cast_det, one]
     simp
@@ -58,7 +58,7 @@ theorem degree2 : E.degree2 = 3 * R₀ + R₁ := by
   simp [LocalModels.Data2.degree2, h.range, Fin.sum_univ_four]
   ring
 theorem a_ne_zero2 : a ≠ 0 := by have := h.a_pos; omega
-theorem quadric_aux_ne_zero : b ≠ 0 := by have := h.a_pos; have := h.le; omega
+theorem b_ne_zero : b ≠ 0 := by have := h.a_pos; have := h.le; omega
 theorem c_ne_zero : c ≠ 0 := by have := h.a_pos; have := h.add; omega
 theorem coprime_a_c : Nat.Coprime a c := by rw [← h.add]; simpa using h.wittAdditionPullback
 theorem coprime_b_c : Nat.Coprime b c := by rw [← h.add]; simpa using h.wittAdditionPullback.symm
@@ -85,7 +85,7 @@ theorem four_point_height_bound (d : DegreeTheory A) {C : ℝ} (hC : d.DisjointP
       exacts [isCoprime_one_left, isCoprime_one_right, isCoprime_one_right,
         (Nat.isCoprime_iff_coprime.2 h.coprime_a_c.symm).neg_right])
     (fun v => by rw [congrFun h.importedIteratedJumpAckermannBound v]; fin_cases v <;> simp)
-  have pt : discriminantSecondFactor (1, -1) = (1, -1) := by simp [discriminantSecondFactor]
+  have pt : intPairToRat (1, -1) = (1, -1) := by simp [intPairToRat]
   have hac : a + c ≠ 0 := by have := h.a_pos; omega
   obtain ⟨off, fib⟩ := adapted_eval_eq_of_first_rows_eq hg hz hR h.one_neg_one_off_support
   have degree2 : E'.degree2 = E.degree2 := by rw [LocalModels.Data2.degree2, hR]; rfl
@@ -97,15 +97,15 @@ theorem four_point_height_bound (d : DegreeTheory A) {C : ℝ} (hC : d.DisjointP
       exacts [h.primeFactors_disjoint_support (dvd_mul_left _ _) hac, Finset.disjoint_empty_left _])).1
   have ln : primeLogWeight (primeDivisors (a + c)) (a + c : ℕ) = Real.log (a + c : ℕ) := by
     simp only [primeLogWeight, ← sum_log_padicVal_eq_log hac, mul_comm]
-  have hEmptySum : ∀ u, primeLogWeight ∅ u = 0 := fun _ => Finset.sum_empty
+  have hEmptyZero : ∀ u, primeLogWeight ∅ u = 0 := fun _ => Finset.sum_empty
   have ht₀ : ht (1, -1) = 0 := by simp [ht]
   simp only [pt, fib, degree2, sections_eq_of_first_rows_eq hg hz hR, hz, hR, h.range, Fin.sum_univ_four, Fin.reduceEq, reduceIte, u₃, ln,
-    hEmptySum, ht₀, ← localization_eq_sum_primes hac, Finset.sum_empty, mul_zero, zero_mul, zero_add, add_zero] at star
+    hEmptyZero, ht₀, ← localization_eq_sum_primes hac, Finset.sum_empty, mul_zero, zero_mul, zero_add, add_zero] at star
   have hp : ((1, -1) : ℚ × ℚ) ≠ 0 := h.one_neg_one_off_support.1
-  have component2 : LocalModels.IsIntegerStep (E.eval2 (1, -1)) E.degree2 := E.supportFiltration_eval_of_adapted h.one_neg_one_off_support ▸ E.supportFiltration_eval_boundedBy hp
+  have hGenericFiber : LocalModels.IsIntegerStep (E.eval2 (1, -1)) E.degree2 := E.supportFiltration_eval_of_adapted h.one_neg_one_off_support ▸ E.supportFiltration_eval_boundedBy hp
   have mean : (E.eval2 (1, -1)).mean2 = ∑ v, (E.z v).mean2 := E.supportFiltration_eval_of_adapted h.one_neg_one_off_support ▸ E.supportFiltration_degree_eq_sum hp
-  have auxiliary_structure_of_components := (abs_le.1 (abs_valuationPairing_le (Int.natCast_ne_zero.2 hac) (E.eval2 (1, -1)) (E.z 3))).2
-  rw [Int.cast_natCast, Nat.abs_cast] at auxiliary_structure_of_components
+  have hAbsBound := (abs_le.1 (abs_valuationPairing_le (Int.natCast_ne_zero.2 hac) (E.eval2 (1, -1)) (E.z 3))).2
+  rw [Int.cast_natCast, Nat.abs_cast] at hAbsBound
   have hc : (0 : ℝ) < c := Nat.cast_pos.2 (Nat.pos_of_ne_zero h.c_ne_zero)
   have low : Real.log c ≤ Real.log (a + c : ℕ) := Real.log_le_log hc (by exact_mod_cast Nat.le_add_left c a)
   have high : Real.log (a + c : ℕ) ≤ Real.log 2 + Real.log c := by
@@ -113,9 +113,9 @@ theorem four_point_height_bound (d : DegreeTheory A) {C : ℝ} (hC : d.DisjointP
     refine Real.log_le_log (by exact_mod_cast Nat.pos_of_ne_zero hac) ?_
     exact_mod_cast (by have := h.add; omega : a + c ≤ 2 * c)
   have n₀ := mul_nonneg (normOf_nonneg (E.z 3).center2) (normOf_nonneg (E.eval2 (1, -1)).center2)
-  have n₁ := mul_le_mul (norm_truncation_le h.fourth_boundedBy) (norm_truncation_le component2) (normOf_nonneg _) R₁.cast_nonneg
+  have n₁ := mul_le_mul (norm_truncation_le h.fourth_boundedBy) (norm_truncation_le hGenericFiber) (normOf_nonneg _) R₁.cast_nonneg
   have m₀ : 0 ≤ (E.degree2 + (E.eval2 (1, -1)).mean2) * (R₁ - (E.z 3).mean2) :=
-    mul_nonneg (by linarith [(abs_le.1 (abs_degree_le component2)).1]) (by linarith [(abs_le.1 (abs_degree_le h.fourth_boundedBy)).2])
+    mul_nonneg (by linarith [(abs_le.1 (abs_degree_le hGenericFiber)).1]) (by linarith [(abs_le.1 (abs_degree_le h.fourth_boundedBy)).2])
   have h₁ := mul_le_mul_of_nonneg_right low m₀
   have h₂ := mul_le_mul_of_nonneg_right high n₀
   have h₃ := mul_le_mul_of_nonneg_left n₁ (Real.log_nonneg one_le_two)

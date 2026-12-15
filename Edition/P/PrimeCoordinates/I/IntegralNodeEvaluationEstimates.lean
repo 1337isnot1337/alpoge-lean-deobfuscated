@@ -27,15 +27,15 @@ theorem evaluation_error_le_sixth_power {C l : ℝ} (hC : 0 ≤ C) (hl : 1 ≤ l
     _ = 4 * C * l ^ 6 := by ring
 
 theorem adapted_of_translation_charts {k : ℕ} (E : ArithmeticModel.IntegralSupportData A k) (hg : ∀ v, E.mappedLift v = !![1, ((v : ℕ) : ℤ); 0, 1]) {Q : ℕ} (hQ : 1 ≤ Q) :
-    E.IsAdapted (discriminantSecondFactor (Q, 1)) :=
-  isAdapted_off_of_ne E.toData2 (fun v => by rw [E.cast, hg]) fun v => by
+    E.IsAdapted (intPairToRat (Q, 1)) :=
+  mem_of_unipotent E.toData2 (fun v => by rw [E.cast, hg]) fun v => by
     have : (0 : ℚ) < Q := by exact_mod_cast hQ
     push_cast
     positivity
 
 theorem generic_fiber_degree_le_of_translations (hA : DegreeEstimates d C) {k : ℕ} (E : ArithmeticModel.IntegralSupportData A k) {R Q : ℕ} (hQ : 1 ≤ Q) (hR : ∀ v, E.R v = R)
-    (hg : ∀ v, E.mappedLift v = !![1, ((v : ℕ) : ℤ); 0, 1]) : d.D (E.eval2 (discriminantSecondFactor (Q, 1))) ≤ ∑ v, d.D (E.z v) +
-      Real.log Q * (norm2 (E.eval2 (discriminantSecondFactor (Q, 1))).center2 * (∑ v, norm2 (E.z v).center2 - norm2 (E.eval2 (discriminantSecondFactor (Q, 1))).center2)) +
+    (hg : ∀ v, E.mappedLift v = !![1, ((v : ℕ) : ℤ); 0, 1]) : d.D (E.eval2 (intPairToRat (Q, 1))) ≤ ∑ v, d.D (E.z v) +
+      Real.log Q * (norm2 (E.eval2 (intPairToRat (Q, 1))).center2 * (∑ v, norm2 (E.z v).center2 - norm2 (E.eval2 (intPairToRat (Q, 1))).center2)) +
       (k + 1) * evaluationError C k R E.H := by
   obtain ⟨main, hLocalSum, -⟩ := hA.localEvaluation E R (Q, 1) (.triv A) hR isCoprime_one_right (adapted_of_translation_charts E hg hQ)
     (by simp [ArithmeticModel.LocalPointData.triv])
@@ -53,8 +53,8 @@ theorem generic_fiber_degree_le_of_translations (hA : DegreeEstimates d C) {k : 
 
 theorem eventually_generic_fiber_degree_le (hA : DegreeEstimates d C) (c : ℕ) : ∃ C' : ℕ, ∀ᶠ s : Sc in scaleFilter, ∀ {k : ℕ} (E : ArithmeticModel.IntegralSupportData A k) (R Q : ℕ),
     1 ≤ Q → (∀ v, E.R v = R) → (∀ v, E.mappedLift v = !![1, ((v : ℕ) : ℤ); 0, 1]) → E.H = k → (k : ℝ) ≤ s.lam ^ c →
-    (R : ℝ) ≤ s.lam ^ c → d.D (E.eval2 (discriminantSecondFactor (Q, 1))) ≤ ∑ v, d.D (E.z v) +
-      Real.log Q * (norm2 (E.eval2 (discriminantSecondFactor (Q, 1))).center2 * (∑ v, norm2 (E.z v).center2 - norm2 (E.eval2 (discriminantSecondFactor (Q, 1))).center2)) +
+    (R : ℝ) ≤ s.lam ^ c → d.D (E.eval2 (intPairToRat (Q, 1))) ≤ ∑ v, d.D (E.z v) +
+      Real.log Q * (norm2 (E.eval2 (intPairToRat (Q, 1))).center2 * (∑ v, norm2 (E.z v).center2 - norm2 (E.eval2 (intPairToRat (Q, 1))).center2)) +
       s.lam ^ C' := by
   refine ⟨7 * c + 1, ?_⟩
   filter_upwards [eventually_le_lambda (8 * C), eventually_le_lambda 1] with s hC h1 k E R Q hQ hR hg hH hk hR'
@@ -120,7 +120,7 @@ theorem eventually_not_dvd_of_exp_bound (C₁ : ℝ) : ∀ᶠ s : Sc in scaleFil
     _ = s.invLambdaPow 1 := by unfold Sc.invLambdaPow; field_simp
 
 include hA
-theorem exists_grid_approximation : ∃ C' : ℕ, ∀ᶠ s : Sc in scaleFilter, ∀ (y₁ y₂ : A.M.F) (D₁ D₂ : ℝ), IsRat d y₁ (s.t + 1) D₁ →
+theorem eventually_exists_integer_step_sum_lift : ∃ C' : ℕ, ∀ᶠ s : Sc in scaleFilter, ∀ (y₁ y₂ : A.M.F) (D₁ D₂ : ℝ), IsRat d y₁ (s.t + 1) D₁ →
     IsRat d y₂ (s.t + 1) D₂ → D₁ ≤ s.J ^ 3 → D₂ ≤ s.J ^ 3 → ∃ (z : A.M.F) (R : ℕ), A.isFiniteBasic z ∧ LocalModels.IsIntegerStep z R ∧
       (R : ℝ) ≤ s.lam ^ 2 ∧ |z.mean2| ≤ 2 ∧ d.D z ≤ lo s.etaOfScale s.lam * (D₁ + D₂ + s.lam ^ C') ∧
       ForMostGoodPrimes (s.invLambdaPow 1) fun p : PowerOfTwoConstraints C₀ s.J => ∀ a b, dist (A.restrictValue p.1 z) (lowerScaleNN s.etaOfScale s.lam • (a ⊞₂ b)) ≤
@@ -151,7 +151,7 @@ theorem exists_grid_approximation : ∃ C' : ℕ, ∀ᶠ s : Sc in scaleFilter, 
 
 theorem most_primes_node_evaluation_dist_le (C₁ : ℝ) : ∀ᶠ s : Sc in scaleFilter, ∀ (𝒮 : StructuralData A n C₀ s) {k : ℕ} (z : Fin k → A.M.F) (R Q : ℕ) hf hz, 1 ≤ Q →
     (k : ℝ) ≤ s.lam → (R : ℝ) ≤ s.lam ^ 2 → Real.log Q ≤ C₁ * s.J → ∑ v, d.D (z v) ≤ s.J ^ 4 →
-    ForMostGoodPrimes (2 * s.invLambdaPow 1) fun p => ∀ x, dist (A.restrictValue p.1 ((nodeIntegralSupportData z R hf hz).eval2 (discriminantSecondFactor (Q, 1))))
+    ForMostGoodPrimes (2 * s.invLambdaPow 1) fun p => ∀ x, dist (A.restrictValue p.1 ((nodeIntegralSupportData z R hf hz).eval2 (intPairToRat (Q, 1))))
       ((𝒮 p).shiftIncrement (hDataZ p.1 (branchSpace k) x Q)) ≤ ∑ v, dist (A.restrictValue p.1 (z v)) ((𝒮 p).shiftIncrement (x v)) + 1 := by
   filter_upwards [reduction_genericFiber_close hA h₀ 5, eventually_not_dvd_of_exp_bound h₀ C₁, eventually_invPowers_pos_antitone, eventually_scale_pos]
     with s hFiberSum hdvd ⟨_, _, _, anti⟩ ⟨ht, hLe3, hLamJ⟩ 𝒮 k z R Q hf hz hQ hk hR hlog hD
@@ -168,7 +168,7 @@ theorem most_primes_node_evaluation_dist_le (C₁ : ℝ) : ∀ᶠ s : Sc in scal
       exact_mod_cast hk.trans (hLamJ.trans (this.trans p.2.1))
     let D := chartData (M := (A.res p.1).M) (nodeIndex_cast_injective _ p.1 hkp) (fun v => A.restrictValue p.1 (z v)) R
       fun v => ArithmeticModel.bounded_by_reduce _ (hz v)
-    have off : D.IsAdapted ((Q : ℤ), (1 : ℤ)) := isAdapted_off_of_ne D (fun _ => rfl) fun v h =>
+    have off : D.IsAdapted ((Q : ℤ), (1 : ℤ)) := mem_of_unipotent D (fun _ => rfl) fun v h =>
       hp.2 v ((CharP.intCast_eq_zero_iff _ _ _).1 h)
     have h₁ := hp.1 D ⟨fun _ => rfl, fun _ => rfl, rfl⟩ (Q, 1) off
     have h₂ := dist_genericFiber_le (𝒮 p) hkp D (fun _ => rfl) off x

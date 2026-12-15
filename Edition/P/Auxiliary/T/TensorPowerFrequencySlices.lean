@@ -50,8 +50,8 @@ theorem int_restricts_of_masked_pullback {R : (∀ v, X v) → ℚ} {T : (∀ v,
   refine IntRestricts.sub2 (fun v a => if p v a then 1 else 0) f fun x => ?_
   by_cases hp : ∀ v, p v (x v)
   · simp [hp, hR x hp]
-  · obtain ⟨v, hWitness⟩ := not_forall.1 hp
-    rw [hRBound x hp, prod_eq_zero (mem_univ v) (by simp [hWitness]), zero_mul]
+  · obtain ⟨v, hFailure⟩ := not_forall.1 hp
+    rw [hRBound x hp, prod_eq_zero (mem_univ v) (by simp [hFailure]), zero_mul]
 
 variable (c : ∀ v, X v → Λ v) (T : (∀ v, X v) → ℚ)
 

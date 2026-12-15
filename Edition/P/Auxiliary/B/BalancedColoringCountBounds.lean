@@ -23,9 +23,9 @@ lemma count_rank_mod_le (S : J → Prop) (h i : ℕ) : h * o097893 (fun j => S j
     refine card_le_card_of_injOn (growthRate S · / h) (fun j hj => ?_) fun a ha b hb e => ?_
     · have hS : S j := (mem_filter.1 hj).2.1
       exact mem_range.2 (Nat.lt_succ_of_le (Nat.div_le_div_right (rank_lt_card hS).le))
-    · obtain ⟨haMem, hZero5⟩ := (mem_filter.1 ha).2
-      obtain ⟨ShiftedBaseIndex, channelSide⟩ := (mem_filter.1 hb).2
-      exact rank_injective haMem ShiftedBaseIndex (Nat.ext_div_mod e (hZero5.trans channelSide.symm))
+    · obtain ⟨hARankCondition, hADivEq⟩ := (mem_filter.1 ha).2
+      obtain ⟨hBRankCondition, hBDivEq⟩ := (mem_filter.1 hb).2
+      exact rank_injective hARankCondition hBRankCondition (Nat.ext_div_mod e (hADivEq.trans hBDivEq.symm))
   rw [card_range, ← count_eq_card_filter] at count
   exact (Nat.mul_le_mul_left _ count).trans (Nat.add_le_add_right (Nat.mul_div_le ..) _)
 
@@ -58,7 +58,7 @@ lemma exists_balanced_coloring2 [Nonempty H] (p : J × Bool → H) : ∃ c : J �
   simp only [count_prod_bool, Equiv.symm_apply_eq, Fin.ext_iff, mul_add]
   omega
 
-lemma selectiveStack [AddCommGroup H] {r β : ℕ} {p c : E → H} (h : ∀ u w, o097893 (fun e => p e = u ∧ c e = w) ≤ r * β) :
+lemma exists_injective_shift_slots [AddCommGroup H] {r β : ℕ} {p c : E → H} (h : ∀ u w, o097893 (fun e => p e = u ∧ c e = w) ≤ r * β) :
     ∃ s : E → (Fin r × H) × Fin β, (fun e => (p e, s e)).Injective ∧ ∀ e, p e + (s e).1.2 = c e := by
   let σ : E → Fin r × Fin β := fun e => finProdFinEquiv.symm
     ⟨growthRate (fun i => p i = p e ∧ c i = c e) e, (rank_lt_card ⟨rfl, rfl⟩).trans_le (h ..)⟩

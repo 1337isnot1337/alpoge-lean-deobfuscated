@@ -26,7 +26,7 @@ structure TranslationFamily (Z : σ → IntRandomVariable) (α γ : σ) (y : A.M
   nodeEq : ∀ v, nodeIntegralSupportData.mappedLift v = ClassWordReduction.branchSpace (N v)
   zEq : ∀ v, nodeIntegralSupportData.z v = translation v • y
   radius_eq : ∀ v, nodeIntegralSupportData.R v = ρ
-  H_eq_of_admissible : nodeIntegralSupportData.H = H
+  H_eq_map_weight : nodeIntegralSupportData.H = H
   injective : Function.Injective N
   abs_le : ∀ v, |N v| ≤ H
 
@@ -35,9 +35,9 @@ namespace TranslationFamily
 variable {Z : σ → IntRandomVariable} {α γ : σ} {y : A.M.F} {ρ k H : ℕ} {N : Fin k → ℤ} {π' : ℝ}
 variable (F : TranslationFamily Z α γ y ρ k N H π')
 
-def fiber2 (s : ℤ × ℤ) : A.M.F := F.nodeIntegralSupportData.eval2 (discriminantSecondFactor s)
+def fiber2 (s : ℤ × ℤ) : A.M.F := F.nodeIntegralSupportData.eval2 (intPairToRat s)
 
-def IsBounded2 (_F : TranslationFamily Z α γ y ρ k N H π') (s : ℤ × ℤ) : Prop :=
+def IsAdmissiblePair (_F : TranslationFamily Z α γ y ρ k N H π') (s : ℤ × ℤ) : Prop :=
   IsCoprime s.1 s.2 ∧ s.2 ≠ 0 ∧ ∀ v, s.1 ≠ N v * s.2
 
 def degreeBudget3 (_F : TranslationFamily Z α γ y ρ k N H π') {d : DegreeTheory A} {n : ℕ} (S : PrimeFrameData d n) :
@@ -105,12 +105,12 @@ theorem exists_translationFamily : translationFamilyExistence := by
 def admissiblePairAdapted : Prop :=
   ∀ {A : ArithmeticModel} {σ : Type} [Fintype σ] [DecidableEq σ] {Z : σ → IntRandomVariable} {α γ : σ} {y : A.M.F}
       {ρ k H : ℕ}
-    {N : Fin k → ℤ} {π' : ℝ} (F : TranslationFamily Z α γ y ρ k N H π') (s : ℤ × ℤ), F.IsBounded2 s →
-        F.nodeIntegralSupportData.IsAdapted (discriminantSecondFactor s)
+    {N : Fin k → ℤ} {π' : ℝ} (F : TranslationFamily Z α γ y ρ k N H π') (s : ℤ × ℤ), F.IsAdmissiblePair s →
+        F.nodeIntegralSupportData.IsAdapted (intPairToRat s)
 
 theorem adapted_of_admissiblePair : admissiblePairAdapted := by
   rintro A σ _ _ Z α γ y ρ k H N π' F s ⟨-, h2, hN⟩
-  refine ⟨fun e => h2 (by simpa [discriminantSecondFactor] using congrArg Prod.snd e), fun v => ?_⟩
+  refine ⟨fun e => h2 (by simpa [intPairToRat] using congrArg Prod.snd e), fun v => ?_⟩
   have hg : F.nodeIntegralSupportData.g v = intMatrixCast ℚ (ClassWordReduction.branchSpace (N v)) := by
     rw [F.nodeIntegralSupportData.cast v, F.nodeEq v]
   change F.nodeIntegralSupportData.ratio_scalar_descends v ((s.1 : ℚ), (s.2 : ℚ)) ≠ 0

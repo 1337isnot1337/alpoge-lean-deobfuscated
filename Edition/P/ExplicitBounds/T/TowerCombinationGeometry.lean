@@ -59,7 +59,7 @@ def towerEntropyBound : Prop :=
       (Z : σ → IntRandomVariable) (P : Nat.Primes) (E E' : σ → SampleDomain → ZMod ((P : ℕ) ^ n)) (p p' : ℝ)
       (a : σ × Fin n → ℝ≥0),
     P ∈ S.primeDivisors → NondegenerateModApprox ((P : ℕ) ^ n) Z E p → NondegenerateModApprox ((P : ℕ) ^ n) Z E' p' → p + p' ≤ 1 / 2 →
-    dist (S.towerCombinationSystem P E a) (S.towerCombinationSystem P E' a) ≤ (∑ x, (a x : ℝ)) * S.entropyErrorBound (p + p')
+    dist (S.spanningFamily P E a) (S.spanningFamily P E' a) ≤ (∑ x, (a x : ℝ)) * S.entropyErrorBound (p + p')
 
 theorem tower_entropy_bound : towerEntropyBound := by
   intro A d n S σ _ _ Z P E E' p p' a hP hE hEPrime hpp
@@ -87,8 +87,8 @@ def towerMetricIdentities : Prop :=
   ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : PrimeFrameData d n) {σ : Type} [Fintype σ] [DecidableEq σ]
       (P : Nat.Primes) (E : σ → SampleDomain → ZMod ((P : ℕ) ^ n)) (a b : σ × Fin n → ℝ≥0),
     P ∈ S.primeDivisors → Uniform2 (fun ω α => E α ω) →
-    dist (S.towerCombinationSystem P E a) (S.towerCombinationSystem P E b) = coefficientDistance S a b ∧ norm2 (S.towerCombinationSystem P E a) = coefficientDistance S a 0 ∧
-      pairing2 (S.towerCombinationSystem P E a) (S.towerCombinationSystem P E b) = blockGramForm S (fun x => (a x : ℝ)) fun x => (b x : ℝ)
+    dist (S.spanningFamily P E a) (S.spanningFamily P E b) = coefficientDistance S a b ∧ norm2 (S.spanningFamily P E a) = coefficientDistance S a 0 ∧
+      pairing2 (S.spanningFamily P E a) (S.spanningFamily P E b) = blockGramForm S (fun x => (a x : ℝ)) fun x => (b x : ℝ)
 
 section AuxiliaryLemmas2
 
@@ -119,17 +119,17 @@ end AuxiliaryLemmas2
 
 theorem tower_metric_identities : towerMetricIdentities := by
   intro A d n S σ _ _ P E a b hP hU
-  have hip (u v : σ × Fin n → ℝ≥0) : pairing2 (S.towerCombinationSystem P E u) (S.towerCombinationSystem P E v) =
+  have hip (u v : σ × Fin n → ℝ≥0) : pairing2 (S.spanningFamily P E u) (S.spanningFamily P E v) =
       blockGramForm S (fun x => (u x : ℝ)) fun x => (v x : ℝ) :=
     (S.hDependent P hP).gram E u v hU
-  have hNormBound (u : σ × Fin n → ℝ≥0) : norm2 (S.towerCombinationSystem P E u) ^ 2 =
+  have hNormBound (u : σ × Fin n → ℝ≥0) : norm2 (S.spanningFamily P E u) ^ 2 =
       blockGramForm S (fun x => (u x : ℝ)) fun x => (u x : ℝ) := by
     rw [← hip, MetricCone.pairing2, dist_self]
     ring
-  have hdist : dist (S.towerCombinationSystem P E a) (S.towerCombinationSystem P E b) ^ 2 =
+  have hdist : dist (S.spanningFamily P E a) (S.spanningFamily P E b) ^ 2 =
       blockGramForm S (fun x => (a x : ℝ) - b x) fun x => (a x : ℝ) - b x := by
     rw [coeff_gram_sub_self, ← hip, ← hip, ← hip, ← hip, MetricCone.pairing2, MetricCone.pairing2, MetricCone.pairing2, MetricCone.pairing2,
-      dist_self, dist_self, dist_comm (S.towerCombinationSystem P E b)]
+      dist_self, dist_self, dist_comm (S.spanningFamily P E b)]
     ring
   refine ⟨?_, ?_, hip a b⟩
   · rw [coefficientDistance, ← hdist, Real.sqrt_sq dist_nonneg]
@@ -150,7 +150,7 @@ theorem coeff_distance_sq_bound : coeffDistanceSqBound := by
 
 def towerFrameEquivariance : Prop :=
   ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : PrimeFrameData d n) {σ : Type} [Fintype σ] [DecidableEq σ]
-      (a : σ × Fin n → ℝ≥0), renamingEquivariant S (fun P E => S.towerCombinationSystem P E a) ∧
+      (a : σ × Fin n → ℝ≥0), renamingEquivariant S (fun P E => S.spanningFamily P E a) ∧
       renamingEquivariant S fun P E => S.frame2 P E a
 
 theorem tower_frame_equivariance : towerFrameEquivariance := by

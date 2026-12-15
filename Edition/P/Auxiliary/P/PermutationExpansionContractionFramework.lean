@@ -58,7 +58,7 @@ def HasTranslationFactorizations (𝓕 : GradedFunctionFamily) (p : GadgetParams
     (β ld : ℕ) : Prop := ∀ q : H, ∃ A : TranslationFactorFamily 𝓕.W H G β ld, IsPermutationFactorization 𝓕.D j p fl (· + q) A ∧ ∀ s v, 𝓕.FieldInequalityAt (j + 1) _ (A s v)
 def permutationEdgeEndpoint {H G : Type} (fl : G → Equiv.Perm H) (p : H × G) (b : Bool) : H := cond b (fl p.2 p.1) p.1
 
-def approxClosure {H G₁ : Type} [Fintype H] [Fintype G₁] [AddCommGroup H] (f₁ : G₁ → Equiv.Perm H) (d β ld lam : ℕ) : Prop :=
+def HasBoundedTranslationRouting {H G₁ : Type} [Fintype H] [Fintype G₁] [AddCommGroup H] (f₁ : G₁ → Equiv.Perm H) (d β ld lam : ℕ) : Prop :=
   ∃ c, ∀ (J : Type) [Fintype J] (a b : J → H), ∃ (r : ℕ) (n : H × G₁ → ℕ), r ≤ c * (card J + 1) ∧
     (∀ p, n p ≤ c * (card J + 1)) ∧ card G₁ * ∑ u, ∑ g, n (u, g) ^ 2 + d * (card H * (d * (r * card H * ld) ^ 2))
       ≤ lam * (∑ u, o097893 (a · = u) ^ 2 + ∑ u, o097893 (b · = u) ^ 2) + c ∧
@@ -67,7 +67,7 @@ def approxClosure {H G₁ : Type} [Fintype H] [Fintype G₁] [AddCommGroup H] (f
         ∑ y : H → (Fin r × H) × Bool × Fin β → 𝓦.W, g (fun v => Sum.elim (x v) (y v)) *
           ∏ q : Fin r × H, indicator2 (∀ v t, y v (q, true, t) = y (v + q.2) (q, false, t))
 def ApproxClosureExistence : Prop := ∀ C, ∃ lam, ∀ (k a d β ld : ℕ), k ≤ a * a → 0 < β → ld * d ≤ C * β →
-  ∃ f₁ : Fin (2 * 4 ^ a) → Equiv.Perm (BinaryVector k), approxClosure f₁ d β ld lam
+  ∃ f₁ : Fin (2 * 4 ^ a) → Equiv.Perm (BinaryVector k), HasBoundedTranslationRouting f₁ d β ld lam
 
 def ExpansionContext.satisfiesStageHypotheses (𝒜 : ExpansionContext) (hyp : GradedFunctionFamily → GadgetParams → ℕ → Prop) : Prop :=
   ∀ j, 𝒜.P.i₀ ≤ j → j < 𝒜.P.i₀ + 𝒜.km → hyp 𝒜.𝓕 𝒜.p j

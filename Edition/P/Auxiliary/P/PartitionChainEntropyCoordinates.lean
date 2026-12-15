@@ -63,7 +63,7 @@ theorem integral_eq_sum_of_antitone_grid {q : ℕ} (E : Fin (q + 1) → ℝ) (hE
     refine IntervalIntegrable.symm ?_
     rw [intervalIntegrable_iff_integrableOn_Ioc_of_le (hle i)]
     exact (integrableOn_const (by simp)).congr_fun (fun h hh => (hf i h hh).symm) measurableSet_Ioc
-  have hVal2 : ∀ i : Fin q, ∫ h in E i.castSucc..E i.succ, f h = -(c i * (E i.castSucc - E i.succ)) := fun i => by
+  have hIntegralOnInterval : ∀ i : Fin q, ∫ h in E i.castSucc..E i.succ, f h = -(c i * (E i.castSucc - E i.succ)) := fun i => by
     rw [intervalIntegral.integral_symm, intervalIntegral.integral_of_le (hle i),
       setIntegral_congr_fun measurableSet_Ioc (hf i), setIntegral_const, Real.volume_real_Ioc_of_le (hle i),
       smul_eq_mul, mul_comm]
@@ -78,7 +78,7 @@ theorem integral_eq_sum_of_antitone_grid {q : ℕ} (E : Fin (q + 1) → ℝ) (hE
     show a q = E (Fin.last q) from dite_eq_left (by omega)] at hsum
   rw [intervalIntegral.integral_symm, ← hsum, ← Finset.sum_neg_distrib]
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [(ha i).1, (ha i).2, hVal2, neg_neg]
+  rw [(ha i).1, (ha i).2, hIntegralOnInterval, neg_neg]
 
 structure PartitionChain (I : Finset BinaryIndex) where
   q : ℕ
@@ -206,12 +206,12 @@ theorem FrobeniusData.positive_thresholds_are_breakpoints (h : c.FrobeniusData x
 theorem FrobeniusData.positive_threshold_mem_breakpoints (h : c.FrobeniusData x ξ) {E : Finset ℝ} (hE : IsBreakpointSet x E) {i : Fin c.q} (hi : 0 < ξ i) :
     ξ i ∈ E := by
   by_contra hn
-  have hRealization : ∀ᶠ t in 𝓝[>] ξ i, ∀ e ∈ E, e < ξ i ∨ t ≤ e := (eventually_all_finset E).2 fun e he => by
+  have hEventuallyNoPointBetween : ∀ᶠ t in 𝓝[>] ξ i, ∀ e ∈ E, e < ξ i ∨ t ≤ e := (eventually_all_finset E).2 fun e he => by
     rcases lt_trichotomy e (ξ i) with hlt | rfl | hlt
     · exact .of_forall fun _ => .inl hlt
     · exact absurd he hn
     · exact (eventually_le_nhds hlt).filter_mono nhdsWithin_le_nhds |>.mono fun _ ht => .inr ht
-  obtain ⟨t, ht, hlt⟩ := (hRealization.and self_mem_nhdsWithin).exists
+  obtain ⟨t, ht, hlt⟩ := (hEventuallyNoPointBetween.and self_mem_nhdsWithin).exists
   have hlt : ξ i < t := hlt
   obtain ⟨m, hm, h₁⟩ := h.eq _ hi
   obtain ⟨m', hm', h₂⟩ := h.eq t (hi.trans hlt)
@@ -230,7 +230,7 @@ theorem exists_common_chain_thresholds {x x' : PartitionPath BinaryIndex} (hx : 
       exacts [hx.comparable_self.2.2 s t, hc.2.2 s t, (hc.2.2 t s).symm, hx'.comparable_self.2.2 s t])
     (by rintro _ (⟨s, rfl⟩ | ⟨s, rfl⟩) <;> exact le_sup_right)
   obtain ⟨ξ, hξ⟩ := PartitionChain.exists_thresholds_of_chain_cover hx fun t => hS _ (.inl ⟨t, rfl⟩)
-  obtain ⟨combined, hXi⟩ := PartitionChain.exists_thresholds_of_chain_cover hx' fun t => hS _ (.inr ⟨t, rfl⟩)
-  exact ⟨c, ξ, combined, hξ, hXi⟩
+  obtain ⟨combined, hImageSpec⟩ := PartitionChain.exists_thresholds_of_chain_cover hx' fun t => hS _ (.inr ⟨t, rfl⟩)
+  exact ⟨c, ξ, combined, hξ, hImageSpec⟩
 
 end AuxiliaryTheory.PlanarValuation.PartitionModels

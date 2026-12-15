@@ -45,12 +45,12 @@ theorem skewLattice_eq_twistedBlock {g : LinearGroup p m} (h₀ : PrimeCoordinat
 
 theorem hyp_sup_span_pair_eq_top [Fact p.Prime] : hyp 1 a ⊔ .span _ {basisVector a, basisVector b} = (⊤ : Condition p m) :=
   top_le_iff.1 ((isCompl_span_hyp (1 : LinearGroup p m) a).symm.sup_eq_top.ge.trans
-    (sup_le_sup_left (Submodule.span_mono (by simp [basis_image_one])) _))
-theorem hyp_zero_inf_coordinatePlane [Fact p.Prime] (h : a ≠ b) : hyp 1 a ⊓ .span _ {basisVector a, basisVector b} = (toFamily2 (basisVector b) : Condition p m) := by
+    (sup_le_sup_left (Submodule.span_mono (by simp [survives_one])) _))
+theorem hyp_inf_span_pair [Fact p.Prime] (h : a ≠ b) : hyp 1 a ⊓ .span _ {basisVector a, basisVector b} = (toFamily2 (basisVector b) : Condition p m) := by
   have le : (toFamily2 (basisVector b) : Condition p m) ≤ hyp 1 a :=
     (Submodule.span_singleton_le_iff_mem ..).2 (mem_hyp_one_iff.2 (Finsupp.single_eq_of_ne h))
   rw [Submodule.span_insert, sup_comm, inf_comm, sup_inf_assoc_of_le _ le,
-    ← basis_image_one a, (isCompl_span_hyp (1 : LinearGroup p m) a).inf_eq_bot, sup_bot_eq]
+    ← survives_one a, (isCompl_span_hyp (1 : LinearGroup p m) a).inf_eq_bot, sup_bot_eq]
 
 theorem scaleCoordinate_twistedBlock (h : a ≠ b) (u : (ZMod (p ^ (m + 1)))ˣ) (i : ℕ) (s : ZMod (p ^ (m + 1))) :
     modularAction (scaleCoordinate b u) (twistedBlock i a b s) = twistedBlock i a b (s * u.1) := by

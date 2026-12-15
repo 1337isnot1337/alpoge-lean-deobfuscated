@@ -60,16 +60,16 @@ theorem finite_slope_sum_growth_and_graph (hq : O.Lift c γ q) (s : ZMod p) :
   have d₀ := ind.ne_zero 0
   have d₁ := ind.ne_zero 1
   have F₀ := O.transported_isOrtho h hG 1 hq.weight3 d₀
-  have coordinateTransport := (orthogonal_subcones_box_identities (weighted_support_range_subcone O.Z d₀) (weighted_support_range_subcone O.Z d₁)
+  have hWeightedRange := (orthogonal_subcones_box_identities (weighted_support_range_subcone O.Z d₀) (weighted_support_range_subcone O.Z d₁)
     (by rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩; exact O.Z.gram_F_F_indep ha hb ind)
     ⟨γ, hq.weight3, rfl⟩ ⟨γ, hq.weight3, rfl⟩ ⟨γ, hq.weight3, rfl⟩ (weighted_support_range_subcone O.Z d₁).zero).2.2
   have prod := (O.gram_two_generator_combo h hG ((O.ortho_set_closed h hG 1).box _ F₀ _ (O.transported_isOrtho h hG 1 hq.weight3 d₁)) F₀ c c c c).2
-  rw [box_zero, box_zero, ← O.Z.F_add_weight hq.weight3 hq.weight3 d₀] at coordinateTransport
+  rw [box_zero, box_zero, ← O.Z.F_add_weight hq.weight3 hq.weight3 d₀] at hWeightedRange
   rw [← smul_box, smul_box_smul_same] at prod
   rw [← flat]
   refine ⟨EventuallyMatchesGrowth.mem_growth_matching_closure (mem.box h hG mem'), ?_⟩
   rw [O.graphSubgroup_box h hG (EventuallyMatchesGrowth.mem_growth_matching_closure mem) (EventuallyMatchesGrowth.mem_growth_matching_closure mem'), inducedMap, hClass, box_comm _ (c • V' O 1), box_comm _ (c • V' O 1)]
-  exact prod.trans ((box_comm _ _).trans (congrArg (· ⊞₂ _) coordinateTransport))
+  exact prod.trans ((box_comm _ _).trans (congrArg (· ⊞₂ _) hWeightedRange))
 
 theorem dist_interpField_le (s : ZMod p) :
     let γ := (lo η l).toNNReal • windowIndicator η l
@@ -88,29 +88,29 @@ theorem dist_interpField_le (s : ZMod p) :
   have on := scaled_weight_excess_admissible hγ (zeroOneInfinity2 p).card
   have off := support_identity_weight_admissible hγ
   have size : 0 ≤ η * l := mul_nonneg h.hEtaPos.le (by linarith [h.routing_lower_bound])
-  have w0 : 0 ≤ dyadicScale η := by linarith [h.variance_le_two.1, h.hEtaPos]
-  have controlled_approx_of_same_point : ∀ μ, |(μ - lo η l) * windowIndicator η l μ| ≤ η * l * windowIndicator η l μ := fun μ => by
+  have hScaleNonneg : 0 ≤ dyadicScale η := by linarith [h.variance_le_two.1, h.hEtaPos]
+  have hWindowBound : ∀ μ, |(μ - lo η l) * windowIndicator η l μ| ≤ η * l * windowIndicator η l μ := fun μ => by
     by_cases hw : μ ∈ joinShiftedUnit η l
     · rw [window_indicator_of_mem hw, NNReal.coe_one, mul_one, mul_one, abs_of_nonneg (sub_nonneg.2 hw.1.le)]
       have := hw.2
-      rw [hi2] at this
+      rw [upperWindow] at this
       rw [lo]
       linarith
     · simp [window_indicator_of_not_mem hw]
   have b₀ := dist_embed_le_sqrt_sum O.Z (O.extendedGroupLaw h hG) h (ind.ne_zero 0) on (hγ.add hγ) size fun μ _ => by
-    refine (controlled_approx_of_same_point μ).trans_eq' ((abs_neg _).symm.trans (congrArg _ ?_))
+    refine (hWindowBound μ).trans_eq' ((abs_neg _).symm.trans (congrArg _ ?_))
     rw [(weight3 μ).2.1, Pi.add_apply, NNReal.coe_add, eγ, card_zeroOneInfinity]
     push_cast
     ring
   have b₁ := dist_embed_le_sqrt_sum O.Z (O.extendedGroupLaw h hG) h (ind.ne_zero 1) off hγ size fun μ _ => by
-    refine (controlled_approx_of_same_point μ).trans_eq' (congrArg _ ?_)
+    refine (hWindowBound μ).trans_eq' (congrArg _ ?_)
     rw [(weight3 μ).2.2, eγ]
     push_cast
     ring
   rw [rat_indicator_eq_pencil_box hγ 1 _ (fun μ _ => (weight3 μ).1)]
   refine (dist_sq_box_independent_weights O.Z ind on off (hγ.add hγ) hγ).trans_le
     ((add_le_add (pow_le_pow_left₀ dist_nonneg b₀ 2) (pow_le_pow_left₀ dist_nonneg b₁ 2)).trans_eq ?_)
-  rw [mul_pow, Real.sq_sqrt w0]
+  rw [mul_pow, Real.sq_sqrt hScaleNonneg]
   ring
 
 theorem window_lift_finite_slope_estimate (hq : O.Lift (lo η l).toNNReal ((lo η l).toNNReal • windowIndicator η l) q) (s : ZMod p) :

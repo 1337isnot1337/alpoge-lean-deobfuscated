@@ -25,13 +25,13 @@ theorem sum_insert_chain_le (f : L → ℝ≥0∞) (hf : ∀ a b, f (a ⊔ b) + 
   induction n with
   | zero => simp [insertIntoChain]
   | succ n ih =>
-    have hLow4 : ∑ m ∈ range n, f (insertIntoChain z (n + 1) y m) = ∑ m ∈ range n, f (insertIntoChain z n y m) := by
+    have hInsertPrefixSumEq : ∑ m ∈ range n, f (insertIntoChain z (n + 1) y m) = ∑ m ∈ range n, f (insertIntoChain z n y m) := by
       refine sum_congr rfl fun m hm => ?_
       have hm := mem_range.1 hm
       cases m with
       | zero => simp [insertIntoChain, hm]
       | succ m => simp [insertIntoChain, hm, hm.trans n.lt_succ_self]
-    have hStep17 : f (insertIntoChain z (n + 1) y n) + f (insertIntoChain z (n + 1) y (n + 1)) ≤ f (insertIntoChain z n y n) + f (z n) := by
+    have hInsertLastPairLe : f (insertIntoChain z (n + 1) y n) + f (insertIntoChain z (n + 1) y (n + 1)) ≤ f (insertIntoChain z n y n) + f (z n) := by
       cases n with
       | zero => simpa [insertIntoChain, add_comm] using hf (z 0) y
       | succ n =>
@@ -39,7 +39,7 @@ theorem sum_insert_chain_le (f : L → ℝ≥0∞) (hf : ∀ a b, f (a ⊔ b) + 
           rw [sup_right_comm, sup_eq_right.2 (hz n)]
         simpa [insertIntoChain, add_comm, e] using hf (z n ⊔ y) (z (n + 1))
     rw [sum_range_succ] at ih
-    rw [sum_range_succ, sum_range_succ, sum_range_succ, hLow4, add_assoc]
+    rw [sum_range_succ, sum_range_succ, sum_range_succ, hInsertPrefixSumEq, add_assoc]
     calc _ ≤ ∑ m ∈ range n, f (insertIntoChain z n y m) + (f (insertIntoChain z n y n) + f (z n)) := by gcongr
       _ = ∑ m ∈ range n, f (insertIntoChain z n y m) + f (insertIntoChain z n y n) + f (z n) := by rw [add_assoc]
       _ ≤ ∑ m ∈ range n, f (z m) + f y + f (z n) := by gcongr

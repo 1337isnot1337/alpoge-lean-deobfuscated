@@ -16,7 +16,7 @@ open Log2
 structure AuxiliaryParameters where
   (ν ζ μ τ Γ Ω A₁ A₂ α₀ p R w₀ slack w₃ s₁ s₂ : ℕ)
 
-structure UniformizationHoms (k : ConstParams) (hFirstTerm : AuxConstants) (P : ParameterSet) (g : AuxiliaryParameters) : Prop where
+structure IsCompatible3 (k : ConstParams) (hFirstTerm : AuxConstants) (P : ParameterSet) (g : AuxiliaryParameters) : Prop where
   A₁ : k.a * P.I₁ = g.A₁
   A₂ : k.a * P.I₂ = g.A₂
   Γ : g.Γ = 464 * g.ζ
@@ -106,7 +106,7 @@ structure PowerOfTwoConstraints (P : ParameterSet) (g : AuxiliaryParameters) : P
   widthBound : Exact2 P.widthBound (g.Ω + 167 * g.ζ)
 
 structure Choice (k : ConstParams) (hFirstTerm : AuxConstants) (P : ParameterSet) (g : AuxiliaryParameters) : Prop where
-  lin : UniformizationHoms k hFirstTerm P g
+  lin : IsCompatible3 k hFirstTerm P g
   sc : ScaleConstraints k hFirstTerm P g
   scale2 : PowerOfTwoConstraints P g
   h : P.h = P.h₀ * 2 ^ P.T + 1
@@ -168,7 +168,7 @@ macro "orthogonal_point_hyp " h:ident : tactic => `(tactic|
    repeat' apply And.intro
    all_goals omega))
 macro "proveSizeBound " h:ident : tactic => `(tactic|
-  ((with_reducible first | apply le_of_upper_bound | apply lt_of_exponent_lt); (· solveDependence); (· reduceBounds); (· clear * - $h; orthogonal_point_hyp $h)))
+  ((with_reducible first | apply le_of_pow_bounds | apply lt_of_exponent_lt); (· solveDependence); (· reduceBounds); (· clear * - $h; orthogonal_point_hyp $h)))
 macro "upperBound3 " h:ident : tactic => `(tactic| (apply Upper.mono; (· solveDependence); (· clear * - $h; orthogonal_point_hyp $h)))
 macro "mono_tac " h:ident : tactic => `(tactic| (apply Lower.mono; (· reduceBounds); (· clear * - $h; orthogonal_point_hyp $h)))
 

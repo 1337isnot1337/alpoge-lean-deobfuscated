@@ -122,7 +122,7 @@ theorem ScaleParameters.ScaleHypotheses2.exists_good_prime_and_mult (h : K.Scale
         ((A.pl P).nu2 ((m : ℝ≥0) • R.yp))
         (fun v => Function.update v (chainIndex K dep x.1 ((x.2 : ℕ) + 1))
           (v (chainIndex K dep x.1 ((x.2 : ℕ) + 1)) + ((P : ℕ) : ℤ) ^ m * v (chainIndex K dep x.1 x.2)))
-        (K.π / (K.Q : ℝ) ^ 20) (m * K.heightError 59))
+        (K.π / (K.Q : ℝ) ^ 20) (m * K.levelLambdaDivPow 59))
     fun x _ => by
       by_cases hx : (x.2 : ℕ) + 1 ≤ chainLength2 K τ (G.SignedDigitExpansion.slot x.1)
       · exact all_but_few_mono K.level _ _ _ _
@@ -130,7 +130,7 @@ theorem ScaleParameters.ScaleHypotheses2.exists_good_prime_and_mult (h : K.Scale
           fun P _ hP _ => hP
       · exact all_but_few_mono K.level 0 _ _ _
           (all_but_few_zero_of_forall K.level _ fun P _ hP => absurd hP hx) hμ fun P _ hP => hP
-  have hy₀ : K.level.IsFiniteInf (((K.Q ^ 24 : ℕ) : ℝ≥0) • R.y₀) :=
+  have hy₀ : K.level.IsBoundedFiniteIntegerStep (((K.Q ^ 24 : ℕ) : ℝ≥0) • R.y₀) :=
     (R.initial2.1.shift_nsmul hN (K.Q ^ 24)).low hN
       (by rw [mul_one]; exact Nat.pow_le_pow_right (by have := hN.qLarge; omega) (by norm_num))
   have hLevelSet := all_but_few_finset_forall K.level nonneg_of_cut_nonneg_min_transitive.toFinset K.level.degreeErrorBudget

@@ -26,11 +26,11 @@ theorem exists_triangular_factor {a b c : ℝ} (h : ∀ s t : ℝ, 0 ≤ s ^ 2 *
   · have hb : b = 0 := by nlinarith
     exact ⟨0, 0, √c, by simp, by simp [hb], by simp [Real.sq_sqrt hc]⟩
   · have hp : √a ≠ 0 := (Real.sqrt_pos.2 ha').ne'
-    have hRest : 0 ≤ c - b ^ 2 / a := by
+    have hSchurNonneg : 0 ≤ c - b ^ 2 / a := by
       rw [sub_nonneg, div_le_iff₀ ha']
       linarith
     refine ⟨√a, b / √a, √(c - b ^ 2 / a), Real.sq_sqrt ha, mul_div_cancel₀ _ hp, ?_⟩
-    rw [div_pow, Real.sq_sqrt ha, Real.sq_sqrt hRest]
+    rw [div_pow, Real.sq_sqrt ha, Real.sq_sqrt hSchurNonneg]
     ring
 
 theorem dual_apply_pair (L : StrongDual ℝ (ℝ × ℝ)) (z : ℝ × ℝ) : L z = L (1, 0) * z.1 + L (0, 1) * z.2 := by
@@ -72,10 +72,10 @@ theorem integral_sq_le_of_linear_growth [IsProbabilityMeasure μ] (h2 : MemLp id
     (memLp_two_dual h2 (ContinuousLinearMap.fst ℝ ℝ ℝ)).integrable_sq
   have i₂ : Integrable (fun z : ℝ × ℝ => z.2 ^ 2) μ :=
     (memLp_two_dual h2 (ContinuousLinearMap.snd ℝ ℝ ℝ)).integrable_sq
-  have hBase4 : (1 : ℝ) = ∫ _, (1 : ℝ) ∂μ := by simp
+  have hOneEqIntegral : (1 : ℝ) = ∫ _, (1 : ℝ) ∂μ := by simp
   have i₃ : Integrable (fun z : ℝ × ℝ => z.1 ^ 2 + z.2 ^ 2) μ := i₁.add i₂
   have i₄ : Integrable (fun z : ℝ × ℝ => 1 + (z.1 ^ 2 + z.2 ^ 2)) μ := (integrable_const _).add i₃
-  rw [hBase4, ← integral_add i₁ i₂, ← integral_add (integrable_const _) i₃, ← integral_const_mul]
+  rw [hOneEqIntegral, ← integral_add i₁ i₂, ← integral_add (integrable_const _) i₃, ← integral_const_mul]
   refine integral_mono (memLp_two_of_linear_growth h2 hf hC).integrable_sq (i₄.const_mul _) fun z => ?_
   have hz : ‖z‖ ^ 2 ≤ z.1 ^ 2 + z.2 ^ 2 := by
     rw [Prod.norm_def]

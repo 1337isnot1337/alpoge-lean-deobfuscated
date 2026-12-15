@@ -62,7 +62,7 @@ private theorem signed_approx_implies_bound
   have hSignNetworkZero : IsSignNetwork (CellSide := fun _ => Fin (2 ^ (β * n)) × Fin (2 ^ (β * n))) en (fun _ => l * n) 0 :=
     sign_network_iff_uniform.2 uniform_sign_network_zero
   rw [show (C + C' + (l * Fintype.card P + 3)) * n = (C + (l * Fintype.card P + 3)) * n + C' * n by ring, add_one_mul]
-  refine HasDyadicApproximation.intRestricts_bigTensor_pow_pair (J := 2 ^ n) (fun t s ht => sum_restricts_bound en hc le_rfl t s ht) ?_
+  refine HasDyadicApproximation.of_sum_closed (J := 2 ^ n) (fun t s ht => sum_restricts_bound en hc le_rfl t s ht) ?_
   refine has_dyadic_approx_of_scaled_error (b := l * n * Fintype.card P + n) hSignNetworkZero (by positivity) t hSignNetworks e
     (fun x => Z fun v => r (x v)) (fun x => ⟨?_, ?_⟩) (by nlinarith) (by nlinarith) hIndexJ fun x => ?_
   · exact le_trans (by split_ifs <;> simp) (one_le_pow₀ one_le_two)

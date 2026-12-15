@@ -24,7 +24,7 @@ structure MetricClass (S : ∀ Y : Type, (Y → Y → ℝ) → Prop) : Prop wher
   scale : ∀ {Y d}, S Y d → ∀ s : ℝ, 0 < s → S Y fun a b => s * d a b
   lim : ∀ {Y ι : Type} {d} (F : Filter ι) [F.NeBot] (e : ι → Y → Y → ℝ), (∀ i, S Y (e i)) →
     (∀ a b, Tendsto (fun i => e i a b) F (𝓝 (d a b))) → S Y d
-  weylElement : ∀ {Y d}, S Y d → ∀ a c b b' e e', ∃ K : ℝ, ∀ m v : ℕ, v ≤ m → ∃ l : ℝ,
+  exists_uniform_weighted_dist_bound : ∀ {Y d}, S Y d → ∀ a c b b' e e', ∃ K : ℝ, ∀ m v : ℕ, v ≤ m → ∃ l : ℝ,
     l * d a c + m * d b e ≤ K + max (l * (d a b + d b b' + d b' c) + m * d b' e + (v + 1) * d b b')
       (l * (d a e + d e e' + d e' c) + m * d b e' - v * d e e')
   sat : ∀ {Y d}, S Y d → ∃ (Z : Type) (d' : Z → Z → ℝ) (i : Y → Z) (m : Y → Y → ℝ → Z), S Z d' ∧
@@ -46,7 +46,7 @@ lemma MetricClass.two_mul_dist_le_of_geodesics (h : S Y d) {a c b b' e e'} (h1 :
   have t1 := I.degree_blockSum_ge h b b' e; have t2 := I.degree_blockSum_ge h b e e'
   rcases (I.o153732 h b b').eq_or_lt with h0 | h0
   · linarith
-  obtain ⟨K, hK⟩ := I.weylElement h a c b b' e e'
+  obtain ⟨K, hK⟩ := I.exists_uniform_weighted_dist_bound h a c b b' e e'
   rw [h1, h2, ← h3] at hK
   obtain ⟨θ, hθ⟩ : ∃ θ, θ = (d b e' - d b' e) / (2 * d b b') := ⟨_, rfl⟩
   have hPos14 : 0 ≤ θ := hθ ▸ div_nonneg (by linarith) (by linarith)
@@ -62,7 +62,7 @@ lemma MetricClass.two_mul_dist_le_of_geodesics (h : S Y d) {a c b b' e e'} (h1 :
   have hCombined3 := congrArg (· * (m:ℝ)) hSelfAdj
   rcases le_max_iff.1 (sub_le_iff_le_add'.2 hl) with k | k <;> nlinarith
 
-lemma MetricClass.model_hom_ext_of_projection (h : S Y d) {x y r c c'} (h1 : IsBetweenAt d x y r c) (h2 : IsBetweenAt d x y r c') : d c c' = 0 := by
+lemma MetricClass.dist_eq_zero_of_is_between_at (h : S Y d) {x y r c c'} (h1 : IsBetweenAt d x y r c) (h2 : IsBetweenAt d x y r c') : d c c' = 0 := by
   obtain ⟨Z, e, i, m, hDataZ, hi, m1, rho_inv_mul_rho, -⟩ := I.sat h
   obtain ⟨ρ, hρ⟩ : ∃ ρ, ρ = (1 - r) * d x y := ⟨_, rfl⟩
   have key : ∀ M : ℕ, 0 < M → d c c' ^ 2 ≤ (ρ / M) ^ 2 * (2 * M) := by
@@ -134,8 +134,8 @@ lemma MetricClass.model_hom_ext_of_projection (h : S Y d) {x y r c c'} (h1 : IsB
 lemma MetricClass.conv (h : S Y d) {x y x' y' r c c'} (hr : r ∈ Icc (0:ℝ) 1) (h1 : IsBetweenAt d x y r c)
     (h2 : IsBetweenAt d x' y' r c') : d c c' ≤ (1 - r) * d x x' + r * d y y' := by
   obtain ⟨Z, e, i, m, hDataZ, hi, m1, -, hBound2_2⟩ := I.sat h
-  have a1 := I.model_hom_ext_of_projection hDataZ (c := i c) (by simpa only [IsBetweenAt, hi] using h1) (m1 x y r hr)
-  have a2 := I.model_hom_ext_of_projection hDataZ (c' := i c') (m1 x' y' r hr) (by simpa only [IsBetweenAt, hi] using h2)
+  have a1 := I.dist_eq_zero_of_is_between_at hDataZ (c := i c) (by simpa only [IsBetweenAt, hi] using h1) (m1 x y r hr)
+  have a2 := I.dist_eq_zero_of_is_between_at hDataZ (c' := i c') (m1 x' y' r hr) (by simpa only [IsBetweenAt, hi] using h2)
   linarith [hi c c', I.degree_blockSum_ge hDataZ (i c) (m x y r) (i c'), I.degree_blockSum_ge hDataZ (m x y r) (m x' y' r) (i c'), hBound2_2 x y x' y' r hr]
 
 lemma MetricClass.isBetweenAt_self (h : S Y d) (x r) : IsBetweenAt d x x r x := by simp [IsBetweenAt, I.self h]
@@ -261,7 +261,7 @@ lemma MetricClass.cone2 (h : S Y d) (o : Y) : ∃ w : {z // Control d o z} → {
     filter_upwards [H] with e a
     rw [a, mul_div_assoc]
 
-lemma IsGeodesicProfile.normalize_to_quadric {L} (hL : IsGeodesicProfile S L) : ∃ w : ℝ × ℝ → ℝ × ℝ → ℝ, S _ w ∧
+lemma IsGeodesicProfile.distance_bounds {L} (hL : IsGeodesicProfile S L) : ∃ w : ℝ × ℝ → ℝ × ℝ → ℝ, S _ w ∧
     (∀ x y, 0 ≤ x → 0 ≤ y → ∀ r ∈ Icc (0:ℝ) 1, IsBetweenAt w x y r ((1 - r) • x + r • y)) ∧
     (∀ s t t', 0 ≤ s → 0 ≤ t → t ≤ t' → w (s, t) (s, t') = (t' - t) * L 0) ∧
     (∀ s s' t, 0 ≤ s → 0 ≤ s' → 0 ≤ t → w (s, t) (s', t) ≤ |s - s'|) ∧
@@ -409,7 +409,7 @@ lemma IsGeodesicProfile.normalize_to_quadric {L} (hL : IsGeodesicProfile S L) : 
       I.comm h (γ (e * (1 + a))) ((G (1 + a, 0)).1 e), mul_le_mul_of_nonneg_left k2 c.1]
 
 lemma IsGeodesicProfile.flat {L} (hL : IsGeodesicProfile S L) : ∃ N, IsPlaneNorm S N ∧ N (0, -1) = L 0 ∧ ∀ a ∈ Ico (-1:ℝ) 2, N (a, -1) ≤ L a := by
-  obtain ⟨w, h, hSegment, hVertical, hOrderCond, hLipschitz, top⟩ := hL.normalize_to_quadric I
+  obtain ⟨w, h, hSegment, hVertical, hOrderCond, hLipschitz, top⟩ := hL.distance_bounds I
   have rowSchedule : ∀ x y, 0 ≤ x → 0 ≤ y → w x y ≤ |x.1 - y.1| + |x.2 - y.2| * L 0 := by
     rintro ⟨s, t⟩ ⟨s', t'⟩ hx hy
     refine (I.degree_blockSum_ge h _ (s', t) _).trans (add_le_add (hOrderCond _ _ _ hx.1 hy.1 hx.2) (le_of_eq ?_))

@@ -146,21 +146,21 @@ private theorem comap_inf_agreeOutsideCopy (c : ℕ) (I : Finset CoordSlot) :
 theorem exists_renaming_realizing_copy (c : ℕ) (I : Finset CoordSlot) : ∃ g : finiteRenamingGroup CoordSlot,
     (agreeOn I).move g.1 = agreeOn (I.image (CoordSlot.copyIndex c)) ∧ (agreeOff I).move g.1 = agreeOff (I.image (CoordSlot.copyIndex c)) ∧
       ∀ x : PartitionPath CoordSlot, x.Adapted2 I → x.copyFiltration c = x.move g.1 := by
-  obtain ⟨σ, S, keep, hMove3, fix⟩ :=
+  obtain ⟨σ, S, keep, hPerm, fix⟩ :=
     ConfigRenaming.exists_finite_perm_extending_inj I (CoordSlot.copyIndex c) (fun _ _ _ _ e => (CoordSlot.copyIndex_inj e).2) fun _ _ => rfl
-  obtain ⟨g, hg, indeterminateValues2, move_agreeOn⟩ := exists_renaming_of_index_perm σ (fun n => congrArg (· + 2) (keep n)) S fix
-  have image : I.image σ = I.image (CoordSlot.copyIndex c) := Finset.image_congr hMove3
+  obtain ⟨g, hg, hgProp, hgAux⟩ := exists_renaming_of_index_perm σ (fun n => congrArg (· + 2) (keep n)) S fix
+  have image : I.image σ = I.image (CoordSlot.copyIndex c) := Finset.image_congr hPerm
   have agree (ω : Config CoordSlot) : agreeOn I (CoordSlot.upper_companion c ω) (g.symm ω) :=
     PartitionPathRenaming.agree_on_iff.2 fun n hn => Fin.ext <| by
-      rw [← indeterminateValues2 (g.symm ω) n, g.apply_symm_apply]
-      exact ConfigRenaming.config_val_congr ω (hMove3 n hn).symm
+      rw [← hgProp (g.symm ω) n, g.apply_symm_apply]
+      exact ConfigRenaming.config_val_congr ω (hPerm n hn).symm
   have comap_eq {Y : CoordIndex CoordSlot} (hY : Y.On2 I) : Setoid.comap (CoordSlot.upper_companion c) Y = Y.move g := by
     ext a b
     exact ConfigRenaming.on_iff_of_relations_eq hY (agree a) (agree b)
-  refine ⟨⟨g, S, hg⟩, image ▸ (move_agreeOn I).1, image ▸ (move_agreeOn I).2, fun x hx => funext fun t => ?_⟩
+  refine ⟨⟨g, S, hg⟩, image ▸ (hgAux I).1, image ▸ (hgAux I).2, fun x hx => funext fun t => ?_⟩
   change PartitionPath.copyFiltration c x t = CoordIndex.move g (x t)
   rcases le_or_gt t 0 with ht | ht
-  · rw [PartitionPath.copyFiltration, ite_eq_left ht, hx.neg t ht, CoordIndex.move_inf, (move_agreeOn I).2, image, ← comap_inf_agreeOutsideCopy,
+  · rw [PartitionPath.copyFiltration, ite_eq_left ht, hx.neg t ht, CoordIndex.move_inf, (hgAux I).2, image, ← comap_inf_agreeOutsideCopy,
       ← comap_eq (Y := x.joinAt I t) le_sup_right, ← inf_assoc]
     rfl
   · rw [PartitionPath.copyFiltration, ite_eq_right ht.not_ge, comap_eq (hx.pos t ht)]

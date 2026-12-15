@@ -24,7 +24,7 @@ def MutuallyComparable (k₀ : Tag R) (W : IntervalDimensionModel ρ.M A B) (W' 
   ∃ X X', CorrespondingSubmodules ρ ρ' (fun _ : Unit => k₀) ι X X' ∧ (pow ι B ≤ X ∧ X ≤ pow ι A ∧ W.read ι X = S) ∧
     (pow ι B' ≤ X' ∧ X' ≤ pow ι A' ∧ W'.read ι X' = S')
 
-theorem low_unit_eq_K (ρ : RankRealization r) (k₀ : Tag R) : ρ.low (fun _ : Unit => k₀) = ρ.K k₀ :=
+theorem low_unit_eq2 (ρ : RankRealization r) (k₀ : Tag R) : ρ.low (fun _ : Unit => k₀) = ρ.K k₀ :=
   le_antisymm (low_le ρ (fun _ : Unit => k₀) ()) (Finset.le_inf fun _ _ => le_rfl)
 
 variable {W : IntervalDimensionModel ρ.M A B} {W' : IntervalDimensionModel ρ'.M A' B'}
@@ -70,7 +70,7 @@ theorem le' : B' ≤ A' := by rw [L.hA', L.hB']; exact le_sup_right
 theorem map (t : Matrix κ ι ℚ) {S S'} (h : MutuallyComparable k₀ W W' ι S S') : MutuallyComparable k₀ W W' κ (S.map t) (S'.map t) := by
   obtain ⟨X, X', hX, ⟨h₁, h₂, rfl⟩, h₁', h₂', rfl⟩ := h
   have hc := hX.map t
-  rw [low_unit_eq_K, low_unit_eq_K, ← L.hB, ← L.hB'] at hc
+  rw [low_unit_eq2, low_unit_eq2, ← L.hB, ← L.hB'] at hc
   exact ⟨_, _, hc, ⟨le_sup_right, sup_le ((map_mono2 t h₂).trans (map_pow_le t A)) (pow_mono L.le),
     W.read_map t X h₁ h₂⟩, le_sup_right, sup_le ((map_mono2 t h₂').trans (map_pow_le t A')) (pow_mono L.le'),
     W'.read_map t X' h₁' h₂'⟩
@@ -79,7 +79,7 @@ theorem top_unit : MutuallyComparable k₀ W W' Unit ⊤ ⊤ := by
   have hc := CorrespondingSubmodules.basic (ρ := ρ) (ρ' := ρ') (b₀ := fun _ : Unit => k₀) (fun _ : Unit => c₀) (Empty.elim : Empty → _)
     (1 : Matrix Unit Unit ℚ) 0 (1 : Matrix Unit Unit ℚ)
   have e : ∀ {s : TaggedMatrixRank C R} (σ : RankRealization s), σ.U ∘ (fun _ : Unit => c₀) = fun _ => σ.U c₀ := fun _ => rfl
-  simp only [cutOut_of_isEmpty, inf_top_eq, SubmoduleModel.Sub.map_one2, low_unit_eq_K, pow_unit, e, span_one, cutOut_one] at hc
+  simp only [cutOut_of_isEmpty, inf_top_eq, SubmoduleModel.Sub.map_one2, low_unit_eq2, pow_unit, e, span_one, row_constraints_one_const2] at hc
   rw [← L.hA, ← L.hA'] at hc
   exact ⟨_, _, hc, ⟨(pow_unit B).le.trans L.le, (pow_unit A).ge, (congrArg _ (pow_unit A).symm).trans (W.read_top _)⟩,
     (pow_unit B').le.trans L.le', (pow_unit A').ge, (congrArg _ (pow_unit A').symm).trans (W'.read_top _)⟩
@@ -97,14 +97,14 @@ theorem finset_sup3 {J : Type} (s : Finset J) {S : J → W.N.Sub ι} {S' : J →
   | empty => exact L.map_const_bot ι
   | insert j s _ ih => rw [Finset.sup_insert, Finset.sup_insert]; exact (h j).sup2 ih
 
-theorem sigmaMatrices (q : Matrix μ ι ℚ) {U : ι → W.N.Sub Unit} {U' : ι → W'.N.Sub Unit}
-    (h : ∀ i, MutuallyComparable k₀ W W' Unit (U i) (U' i)) : MutuallyComparable k₀ W W' μ (sigmaMatrices q U) (sigmaMatrices q U') :=
+theorem span2 (q : Matrix μ ι ℚ) {U : ι → W.N.Sub Unit} {U' : ι → W'.N.Sub Unit}
+    (h : ∀ i, MutuallyComparable k₀ W W' Unit (U i) (U' i)) : MutuallyComparable k₀ W W' μ (span2 q U) (span2 q U') :=
   L.finset_sup3 univ fun i => L.map _ (h i)
 
 theorem top (ι : Type) [Fintype ι] : MutuallyComparable k₀ W W' ι ⊤ ⊤ := by
   classical
-  have h := L.sigmaMatrices (W := W) (W' := W') (1 : Matrix ι ι ℚ) fun _ => L.top_unit
-  rwa [span_one, span_one, cutOut_one, cutOut_one, pow_top, pow_top] at h
+  have h := L.span2 (W := W) (W' := W') (1 : Matrix ι ι ℚ) fun _ => L.top_unit
+  rwa [span_one, span_one, row_constraints_one_const2, row_constraints_one_const2, pow_top, pow_top] at h
 
 theorem comap2 (t : Matrix κ ι ℚ) {T T'} (h : MutuallyComparable k₀ W W' κ T T') : MutuallyComparable k₀ W W' ι (T.comap2 t) (T'.comap2 t) := by
   obtain ⟨X, X', hX, ⟨h₁, h₂, e⟩, h₁', h₂', e'⟩ := L.top (W := W) (W' := W') ι
@@ -139,7 +139,7 @@ theorem mass_eq {S S'} (h : MutuallyComparable k₀ W W' ι S S') : FiniteRankMo
 theorem exists_generated_comparable {𝒰 : Set (W.N.Sub Unit)} {Q : W'.N.Sub Unit → Prop} (ht : Q ⊤) (hb : Q ⊥)
     (h𝒰 : ∀ U ∈ 𝒰, ∃ U', MutuallyComparable k₀ W W' Unit U U' ∧ Q U') {S : W.N.Sub ι} (hS : BasicGenerated 𝒰 ι S) :
     ∃ S', MutuallyComparable k₀ W W' ι S S' ∧ ∃ (κ : Type) (_ : Fintype κ) (U' : κ → W'.N.Sub Unit), (∀ k, Q (U' k)) ∧
-      ((∃ q, S' = PlanarValuation.sigmaMatrices q U') ∨ ∃ p, S' = PlanarValuation.importedIteratedJumpAckermannBound p U') := by
+      ((∃ q, S' = PlanarValuation.span2 q U') ∨ ∃ p, S' = PlanarValuation.importedIteratedJumpAckermannBound p U') := by
   obtain ⟨κ, _, U, hU, hFamilyProperty⟩ := basic_generated_sum_or_preimage hS
   have : ∀ k, ∃ U', MutuallyComparable k₀ W W' Unit (U k) U' ∧ Q U' := fun k => by
     rcases hU k with h | h | h
@@ -148,7 +148,7 @@ theorem exists_generated_comparable {𝒰 : Set (W.N.Sub Unit)} {Q : W'.N.Sub Un
     · exact ⟨⊥, h ▸ L.map_const_bot Unit, hb⟩
   choose U' hU' hQ using this
   rcases hFamilyProperty with ⟨q, rfl⟩ | ⟨p, rfl⟩
-  · exact ⟨_, L.sigmaMatrices q hU', κ, _, U', hQ, .inl ⟨q, rfl⟩⟩
+  · exact ⟨_, L.span2 q hU', κ, _, U', hQ, .inl ⟨q, rfl⟩⟩
   · exact ⟨_, L.importedIteratedJumpAckermannBound p hU', κ, _, U', hQ, .inr ⟨p, rfl⟩⟩
 end SharedIntervalData
 

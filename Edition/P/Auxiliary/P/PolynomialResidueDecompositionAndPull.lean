@@ -80,7 +80,7 @@ theorem sum_insert_extract_eq_id (hq : 0 < q) : ∑ r : Fin q, insertResidue K q
     · simp [extractResidue_X_pow, insertResidue_apply, ← pow_mul, ← pow_add, Nat.mod_add_div]
     · rw [LinearMap.comp_apply, extractResidue_X_pow, ite_eq_right fun h' => h (Fin.ext h'.symm), map_zero]
 
-theorem mem_pull_mul_iff {a : StructuralData M} {e : ℕ} {x : Fin e → M.W} :
+theorem mem_pull_iff {a : StructuralData M} {e : ℕ} {x : Fin e → M.W} :
     x ∈ (a.pull q e).1 ↔ ∀ r : Fin q, act2 M.W (representativeOrZero K q r e) x ∈ (a _).1 := by
   refine ⟨fun h r => (iInf_le (fun r : Fin q => (a _).comap2 (representativeOrZero K q r e)) r :) h, fun h => ?_⟩
   rw [StructuralData.pull, ← Finset.inf_univ_eq_iInf]
@@ -95,14 +95,14 @@ theorem coeffMatrix_eq_sum_residues (hq : 0 < q) (T : K[X] →ₗ[K] K[X]) (e e'
   refine Finset.sum_congr rfl fun r _ => ?_
   rw [residueMatrix_eq_coeffMatrix r.2, coeff_matrix_mul_eq_comp _ _ _ fun i hi => degree_extractResidue_lt r.2 (degree_X_pow_lt hi) fun j => (lt_residue_count_iff2 r.2 e j).2]
 
-theorem map_pull_le_of_submatrix (hq : 0 < q) {a : StructuralData M} (T : K[X] →ₗ[K] K[X]) {e e' : ℕ} {B : M.Sub (Fin e')}
+theorem pull_map_le (hq : 0 < q) {a : StructuralData M} (T : K[X] →ₗ[K] K[X]) {e e' : ℕ} {B : M.Sub (Fin e')}
     (h : ∀ r < q, (a ((e + q - 1 - r) / q)).map (coeffMatrix (T ∘ₗ insertResidue K q r) _ e') ≤ B) :
     (a.pull q e).map (coeffMatrix T e e') ≤ B := by
   rintro _ ⟨x, hx, rfl⟩
   rw [coeffMatrix_eq_sum_residues hq, matrix_action_sum_left]
   refine Submodule.sum_mem _ fun r _ => ?_
   rw [arithmeticAction_mul_apply]
-  exact h r r.2 ⟨_, mem_pull_mul_iff.1 hx r, rfl⟩
+  exact h r r.2 ⟨_, mem_pull_iff.1 hx r, rfl⟩
 
 theorem le_pull_of_map_extractResidue_le {a : StructuralData M} {e : ℕ} {B : M.Sub (Fin e)}
     (h : ∀ r < q, B.map (coeffMatrix (extractResidue K q r) e _) ≤ a ((e + q - 1 - r) / q)) : B ≤ a.pull q e :=
@@ -115,7 +115,7 @@ theorem map_multMatrix_pull_le (hq : 0 < q) {a : StructuralData M} (h : a.IsShif
     (a.pull q e).map (multMatrix u e e') ≤ a.pull q e' := by
   refine le_pull_of_map_extractResidue_le fun r hr => ?_
   rw [mul_matrix_eq_coeff_matrix, map_coeff_matrix_comp _ _ _ fun i hi => degree_mul_lt_of_natDegree_le le_rfl (degree_X_pow_lt hi) he]
-  refine map_pull_le_of_submatrix hq _ fun s hs => ?_
+  refine pull_map_le hq _ fun s hs => ?_
   have op : (extractResidue K q r ∘ₗ LinearMap.mulLeft K u) ∘ₗ insertResidue K q s =
       LinearMap.mulLeft K (extractResidue K q r (u * X ^ s)) := LinearMap.ext fun f => by
     simp only [LinearMap.comp_apply, LinearMap.mulLeft_apply, insertResidue_apply]
@@ -192,7 +192,7 @@ theorem map_evalRow_pull_le (hq : 0 < q) {a : StructuralData M} (p : K × K) (e 
   rw [this, matrix_action_sum_left]
   refine Submodule.sum_mem _ fun r _ => ?_
   rw [arithmeticAction_smul_apply, arithmeticAction_mul_apply]
-  exact Submodule.smul_mem _ _ (h _ ⟨_, mem_pull_mul_iff.1 hx r, rfl⟩)
+  exact Submodule.smul_mem _ _ (h _ ⟨_, mem_pull_iff.1 hx r, rfl⟩)
 
 theorem transformedFamily_eq_pull (hq : 0 < q) {g g' : Matrix (Fin 2) (Fin 2) K} (hg : g.det ≠ 0) (hg' : g'.det ≠ 0)
     (hl : linearForm g' 0 ^ q = expand K q (linearForm g 0)) {A : ℕ → M.Sub Unit} (hA : Monotone A) (e : ℕ) :
@@ -206,7 +206,7 @@ theorem transformedFamily_eq_pull (hq : 0 < q) {g g' : Matrix (Fin 2) (Fin 2) K}
       omega
     · rw [← extractResidue_expand_mul hq, map_pow, ← hl, ← pow_mul, ← mul_assoc, ← pow_add, hi', right_independent_of_basis_change]
   · rw [← SubmoduleModel.Sub.map_one2 (StructuralData.pull q (transformedFamily g A) e), ← coeff_matrix_id]
-    refine map_pull_le_of_submatrix hq _ fun r hr => ?_
+    refine pull_map_le hq _ fun r hr => ?_
     refine map_transformed_family_le_of_factor g hg' _ (q * ·) (fun i s h => hA ((Nat.le_div_iff_mul_le hq).2 (by rwa [mul_comm])))
       fun i hi => ⟨X ^ r * expand K q (linearForm g 1 ^ ((e + q - 1 - r) / q - 1 - i)), degree_lt_of_natDegree_lt ?_, ?_⟩
     · obtain ⟨n, hn⟩ := Nat.exists_eq_add_of_lt hi

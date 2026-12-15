@@ -21,18 +21,18 @@ variable {M : FiniteRankModel.{0} K} {a : GroupAction2 (finitaryGL p) M}
 open EquivariantFiltrationPair
 namespace VectorJetEstimates
 
-def matrixPair (u w : CoordSpace p) (s : OnePoint (ZMod p)) : CoordSpace p := s.elim w fun t => u + t • w
-theorem incident_line_eq_matrix_pair (v : CoordSpace p) : incidentLine v = matrixPair (e p 0) (embedVector succEmbedding v) := funext fun s => by cases s <;> rfl
-theorem projectiveVector_eq_inclusion_rep : projectiveVector = matrixPair (e p 0) (e p 1) := funext fun s => by cases s <;> rfl
-theorem incident_line_basis_zero : incidentLine (e p 0) = projectiveVector := by rw [incident_line_eq_matrix_pair, projectiveVector_eq_inclusion_rep, embedVector_e, succEmbedding_apply]
+def projectiveCombination (u w : CoordSpace p) (s : OnePoint (ZMod p)) : CoordSpace p := s.elim w fun t => u + t • w
+theorem incident_line_eq_matrix_pair (v : CoordSpace p) : incidentLine v = projectiveCombination (e p 0) (embedVector succEmbedding v) := funext fun s => by cases s <;> rfl
+theorem projective_vector_eq_basis_combination : projectiveVector = projectiveCombination (e p 0) (e p 1) := funext fun s => by cases s <;> rfl
+theorem incident_line_basis_zero : incidentLine (e p 0) = projectiveVector := by rw [incident_line_eq_matrix_pair, projective_vector_eq_basis_combination, embedVector_e, succEmbedding_apply]
 theorem standard_line_zero : projectiveVector ((0 : ZMod p) : OnePoint (ZMod p)) = e p 0 := by simp [projectiveVector]
-theorem map_matrix_pair (g : finitaryGL p) (u w : CoordSpace p) (s) : g.1 (matrixPair u w s) = matrixPair (g.1 u) (g.1 w) s := by
-  cases s <;> simp [matrixPair]
+theorem map_matrix_pair (g : finitaryGL p) (u w : CoordSpace p) (s) : g.1 (projectiveCombination u w s) = projectiveCombination (g.1 u) (g.1 w) s := by
+  cases s <;> simp [projectiveCombination]
 theorem shifted_vector_coord_zero (v : CoordSpace p) : coordForm2 p 0 (embedVector succEmbedding v) = 0 :=
   Finsupp.mapDomain_of_notMem_range v 0 (by simp)
 theorem incident_line_ne_zero {v : CoordSpace p} (hWitness : v ≠ 0) (s) : incidentLine v s ≠ 0 := by
   cases s with
-  | infty => exact fun h => hWitness (up_injective succEmbedding (h.trans (map_zero _).symm))
+  | infty => exact fun h => hWitness (map_injective2 succEmbedding (h.trans (map_zero _).symm))
   | coe s => exact fun h => by simpa [incidentLine, shifted_vector_coord_zero] using congrArg (coordForm2 p 0) h
 theorem exists_map_basis_zero_of_coord_one {u : CoordSpace p} {i : ℕ} (h : coordForm2 p i u = 1) : ∃ g : finitaryGL p, g.1 (e p 0) = u := by
   obtain ⟨g, hg⟩ := finitaryGL.exists_partition_chain_coordinates ![u] ![coordForm2 p i] (by simp [admissible_coordForm]) (by simp [h])

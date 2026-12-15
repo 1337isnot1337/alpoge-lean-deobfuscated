@@ -100,8 +100,8 @@ end Sums
 
 variable {K : Type} [Field K] {G : Type} [Group G]
 
-theorem exists_ultralimit_dimension_map (O : LabeledGradedFamily K G) {I : Type} (𝒰 : Ultrafilter I) (O' : I → LabeledGradedFamily K G)
-    (d : ∀ i, EquivariantDimensionMap O.a (O' i).a) : ∃ (Ω : LabeledGradedFamily K G) (D : EquivariantDimensionMap O.a Ω.a),
+theorem exists_ultralimit_dimension_map (O : AdmissibleData K G) {I : Type} (𝒰 : Ultrafilter I) (O' : I → AdmissibleData K G)
+    (d : ∀ i, EquivariantDimensionMap O.a (O' i).a) : ∃ (Ω : AdmissibleData K G) (D : EquivariantDimensionMap O.a Ω.a),
       (∀ x x', (∀ i, Filtration2.IsOpposite ((d i).toFiltration3 x) ((d i).toFiltration3 x')) → Filtration2.IsOpposite (D.toFiltration3 x) (D.toFiltration3 x')) ∧
       ∀ q, Tendsto (fun i => mappedSpanDimension (d i).toDimensionPreservingMap q) 𝒰 (𝓝 (mappedSpanDimension D.toDimensionPreservingMap q)) := by
   have one := fun i => (O' i).one
@@ -109,27 +109,27 @@ theorem exists_ultralimit_dimension_map (O : LabeledGradedFamily K G) {I : Type}
   obtain ⟨a, ha⟩ := U.exists_lifted_group_action one (fun _ => ⊤) (fun _ => .of_forall fun _ => trivial)
     fun i => (O' i).a.comp (Subgroup.subtype ⊤)
   obtain ⟨D, inducedMap, toFiltration3⟩ := U.exists_pushforward one Set.univ univ_mem fun i _ => (d i).toDimensionPreservingMap
-  have hClass : ∀ κ [Fintype κ] S, D.inducedMap κ S = U.cls κ fun i => (d i).inducedMap κ S := fun κ _ S => inducedMap κ S _ fun _ _ => rfl
+  have hGraphSubgroupEq : ∀ κ [Fintype κ] S, D.inducedMap κ S = U.cls κ fun i => (d i).inducedMap κ S := fun κ _ S => inducedMap κ S _ fun _ _ => rfl
   refine ⟨⟨Ω, a, U.mass2 one⟩, ⟨D, fun g κ _ S => ?_⟩, fun x x' of_equiv2 => ?_, fun q => ?_⟩
-  · rw [hClass, hClass]
+  · rw [hGraphSubgroupEq, hGraphSubgroupEq]
     exact ha g κ _ _ (.of_forall fun i => ⟨trivial, (d i).hEquivariant g κ S⟩)
-  · obtain ⟨hLim2, ex⟩ := toFiltration3 x (fun i => (d i).toFiltration3 x) fun _ _ => rfl
+  · obtain ⟨filtrationWitness, ex⟩ := toFiltration3 x (fun i => (d i).toFiltration3 x) fun _ _ => rfl
     obtain ⟨filtWitness, ex'⟩ := toFiltration3 x' (fun i => (d i).toFiltration3 x') fun _ _ => rfl
-    have zero := U.ultraproduct_smul one 0 hLim2
+    have zero := U.ultraproduct_smul one 0 filtrationWitness
     simp only [MetricCone.zero_smul2] at zero
     change D.toFiltration3 x ⊞₂ D.toFiltration3 x' = 0
-    rw [ex, ex', ← U.ultraproduct_boxplus one hLim2 filtWitness, ← zero]
+    rw [ex, ex', ← U.ultraproduct_boxplus one filtrationWitness filtWitness, ← zero]
     exact congrArg _ (funext of_equiv2)
   · have e : mappedSpanDimension D q = exists_ultrafilter_limit 𝒰 fun i => mappedSpanDimension (d i).toDimensionPreservingMap q := by
-      simp only [mappedSpanDimension, hClass]
+      simp only [mappedSpanDimension, hGraphSubgroupEq]
       rw [← U.cls_matrix_column_span, U.measure_class_eq_ultralimit]
     rw [e]
     refine tendsto_ultrafilterLimit_of_bounded 𝒰 (C := FiniteRankModel.size2 (matrixColumnSpan q.2.2.1 q.2.2.2)) (.of_forall fun i => ?_)
     rw [abs_of_nonneg (show 0 ≤ mappedSpanDimension (d i).toDimensionPreservingMap q from ENNReal.toReal_nonneg)]
     exact dim_matrix_column_span_map_le _ _ _
 
-theorem exists_directed_dimension_lower_bound (O : LabeledGradedFamily K G) {I : Type} [Nonempty I] (O' : I → LabeledGradedFamily K G) (d : ∀ i, EquivariantDimensionMap O.a (O' i).a)
-    (dir : Directed (· ≥ ·) fun i => mappedSpanDimension (d i).toDimensionPreservingMap) : ∃ (Ω : LabeledGradedFamily K G) (D : EquivariantDimensionMap O.a Ω.a),
+theorem exists_directed_dimension_lower_bound (O : AdmissibleData K G) {I : Type} [Nonempty I] (O' : I → AdmissibleData K G) (d : ∀ i, EquivariantDimensionMap O.a (O' i).a)
+    (dir : Directed (· ≥ ·) fun i => mappedSpanDimension (d i).toDimensionPreservingMap) : ∃ (Ω : AdmissibleData K G) (D : EquivariantDimensionMap O.a Ω.a),
       (∀ x x', (∀ i, Filtration2.IsOpposite ((d i).toFiltration3 x) ((d i).toFiltration3 x')) → Filtration2.IsOpposite (D.toFiltration3 x) (D.toFiltration3 x')) ∧
       ∀ i, mappedSpanDimension D.toDimensionPreservingMap ≤ mappedSpanDimension (d i).toDimensionPreservingMap := by
   let _ : Preorder I := .lift fun i => mappedSpanDimension (d i).toDimensionPreservingMap
@@ -138,23 +138,23 @@ theorem exists_directed_dimension_lower_bound (O : LabeledGradedFamily K G) {I :
   refine ⟨Ω, D, of_equiv2, fun i q => le_of_tendsto (lim q) ?_⟩
   exact ((eventually_le_atBot i).filter_mono (Ultrafilter.of_le _)).mono fun k hk => hk q
 
-private theorem exists_minimal_subadditive_minorant {α : Type*} [Preorder α] (s : Set α) (ne : s.Nonempty)
+private theorem exists_minimal_of_chains {α : Type*} [Preorder α] (s : Set α) (ne : s.Nonempty)
     (h : ∀ c ⊆ s, IsChain (· ≥ ·) c → ∀ y ∈ c, ∃ r ∈ s, ∀ z ∈ c, r ≤ z) : ∃ m ∈ s, ∀ y ∈ s, y ≤ m → m ≤ y :=
   let ⟨m, _, hm⟩ := zorn_le_nonempty₀ (α := αᵒᵈ) s h _ ne.some_mem
   ⟨m, hm.1, fun _ hy => hm.2 hy⟩
 
-theorem exists_minimal_opposite_preserving_map (O : LabeledGradedFamily K G) {J : Type} (x x' : J → O.M.F) (h : ∀ j, Filtration2.IsOpposite (x j) (x' j)) :
-    ∃ (O₁ : LabeledGradedFamily K G) (d : EquivariantDimensionMap O.a O₁.a), (∀ j, Filtration2.IsOpposite (d.toFiltration3 (x j)) (d.toFiltration3 (x' j))) ∧
-      ∀ (O₂ : LabeledGradedFamily K G) (c : EquivariantDimensionMap O₁.a O₂.a), (∀ j, Filtration2.IsOpposite (c.toFiltration3 (d.toFiltration3 (x j))) (c.toFiltration3 (d.toFiltration3 (x' j)))) →
+theorem exists_minimal_opposite_preserving_map (O : AdmissibleData K G) {J : Type} (x x' : J → O.M.F) (h : ∀ j, Filtration2.IsOpposite (x j) (x' j)) :
+    ∃ (O₁ : AdmissibleData K G) (d : EquivariantDimensionMap O.a O₁.a), (∀ j, Filtration2.IsOpposite (d.toFiltration3 (x j)) (d.toFiltration3 (x' j))) ∧
+      ∀ (O₂ : AdmissibleData K G) (c : EquivariantDimensionMap O₁.a O₂.a), (∀ j, Filtration2.IsOpposite (c.toFiltration3 (d.toFiltration3 (x j))) (c.toFiltration3 (d.toFiltration3 (x' j)))) →
         mappedSpanDimension (d.trans c).toDimensionPreservingMap = mappedSpanDimension d.toDimensionPreservingMap := by
-  let s : Set (MatrixSpanTest O.M → ℝ) := {r | ∃ (O₁ : LabeledGradedFamily K G) (d : EquivariantDimensionMap O.a O₁.a),
+  let s : Set (MatrixSpanTest O.M → ℝ) := {r | ∃ (O₁ : AdmissibleData K G) (d : EquivariantDimensionMap O.a O₁.a),
     (∀ j, Filtration2.IsOpposite (d.toFiltration3 (x j)) (d.toFiltration3 (x' j))) ∧ mappedSpanDimension d.toDimensionPreservingMap = r}
   have chain : ∀ c ⊆ s, IsChain (· ≥ ·) c → ∀ y ∈ c, ∃ r ∈ s, ∀ z ∈ c, r ≤ z := fun c hs hc y hy => by
     choose O' d hd e using fun i : c => hs i.2
     have : Nonempty c := ⟨⟨y, hy⟩⟩
     obtain ⟨Ω, D, of_equiv2, le⟩ := exists_directed_dimension_lower_bound O O' d (by simpa only [e] using hc.directedOn.directed_val)
     exact ⟨_, ⟨Ω, D, fun j => of_equiv2 _ _ fun i => hd i j, rfl⟩, fun z hz => (le ⟨z, hz⟩).trans_eq (e _)⟩
-  obtain ⟨_, ⟨O₁, d, hd, rfl⟩, min⟩ := exists_minimal_subadditive_minorant s ⟨_, O, (EquivariantEmbedding.refl2 O.a).pushforward2, h, rfl⟩ chain
+  obtain ⟨_, ⟨O₁, d, hd, rfl⟩, min⟩ := exists_minimal_of_chains s ⟨_, O, (EquivariantEmbedding.refl2 O.a).pushforward2, h, rfl⟩ chain
   refine ⟨O₁, d, hd, fun O₂ c hc => ?_⟩
   have le : mappedSpanDimension (d.trans c).toDimensionPreservingMap ≤ mappedSpanDimension d.toDimensionPreservingMap := fun q => dim_matrix_column_span_map_le c.toDimensionPreservingMap _ _
   exact le_antisymm le (min _ ⟨O₂, d.trans c, hc, rfl⟩ le)

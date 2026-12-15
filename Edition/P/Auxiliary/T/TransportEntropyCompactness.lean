@@ -72,7 +72,7 @@ theorem continuous_rowEntropy : Continuous (rowEntropy : (ρ → κ → ℝ) →
   unfold rowEntropy
   fun_prop
 
-theorem continuous_transportEntropy (v : Matrix ρ κ ℤ) : Continuous fun π : ρ → κ → ℝ => transportEntropy v π := by
+theorem continuous_transport_entropy (v : Matrix ρ κ ℤ) : Continuous fun π : ρ → κ → ℝ => transportEntropy v π := by
   unfold transportEntropy
   fun_prop
 
@@ -111,6 +111,6 @@ theorem exists_transport_of_entropy_gap (u : Ultrafilter α) {π : α → ρ →
   · rw [← mul_sum]
     exact (tendsto_finsetSum _ fun r _ => tendsto_pi_nhds.1 (tendsto_pi_nhds.1 hπ r) i).const_mul _
   · rw [transportEntropy_scale h₀, ← hLogCardEq]
-    exact ((((continuous_transportEntropy v).tendsto π₀).comp hπ).sub hH).const_mul _
+    exact ((((continuous_transport_entropy v).tendsto π₀).comp hπ).sub hH).const_mul _
 
 end AuxiliaryTheory.PlanarValuation.SchemeTransport

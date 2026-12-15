@@ -18,7 +18,7 @@ namespace ArithmeticModel
 open SubmoduleModel.Sub
 variable {A : ArithmeticModel} {ι κ : Type} [Fintype ι] [Fintype κ]
 
-private theorem mem_reindex {e : ι ≃ κ} {S : A.M.Sub ι} {x : κ → A.M.W} :
+private theorem mem_reindex_iff {e : ι ≃ κ} {S : A.M.Sub ι} {x : κ → A.M.W} :
     x ∈ (perm_matrix e S).1 ↔ (fun i => x (e i)) ∈ S.1 := by
   have key : ∀ z : ι → A.M.W, AuxiliaryTheory.act2 A.M.W (equivMatrix ℚ e) z = fun k => z (e.symm k) :=
     arithmeticAction_of_selection_entries e.symm _ (by simp [equivMatrix]) fun k i hi => by simpa [equivMatrix, ← Equiv.eq_symm_apply] using hi
@@ -26,14 +26,14 @@ private theorem mem_reindex {e : ι ≃ κ} {S : A.M.Sub ι} {x : κ → A.M.W} 
   · rw [← e', key]; simpa using hz
   · rw [key]; simp
 
-private theorem mem_flat {S : A.M.Sub (ι ⊕ κ)} {x : κ → A.M.W} :
+private theorem mem_flat_iff {S : A.M.Sub (ι ⊕ κ)} {x : κ → A.M.W} :
     x ∈ (flat S).1 ↔ Sum.elim (0 : ι → A.M.W) x ∈ S.1 := by
   have key : AuxiliaryTheory.act2 A.M.W (intMatrixCast ℚ (inclRight ι κ)) x = Sum.elim (0 : ι → A.M.W) x := by
     classical
     ext (j | j) <;> simp [arithmeticAction_apply, inclRight, Sum.inr.injEq]
   rw [mem_comap2, key]
 
-private theorem mem_fstProjection {S : A.M.Sub (ι ⊕ κ)} {x : ι → A.M.W} :
+private theorem mem_left_projection_iff {S : A.M.Sub (ι ⊕ κ)} {x : ι → A.M.W} :
     x ∈ (sharp_inequalities_and_all_degrees S).1 ↔ ∃ z ∈ S.1, (fun i => z (.inl i)) = x := by
   have key : ∀ z : ι ⊕ κ → A.M.W, AuxiliaryTheory.act2 A.M.W (intMatrixCast ℚ (projLeft ι κ)) z = fun i => z (.inl i) :=
     arithmeticAction_of_selection_entries Sum.inl _ (by simp [projLeft]) (by simp +contextual [projLeft])
@@ -59,13 +59,13 @@ private theorem differenceGraphMatrix_mulVec_injective [DecidableEq ι] [Decidab
   rw [← Sum.elim_comp_inl_inr x, h₁, h₂, Sum.elim_comp_inl_inr]
 
 omit [Fintype ι] in
-private theorem castMatrix_one [DecidableEq ι] : intMatrixCast ℚ (1 : Matrix ι ι ℤ) = 1 :=
+private theorem int_matrix_cast_one_rat [DecidableEq ι] : intMatrixCast ℚ (1 : Matrix ι ι ℤ) = 1 :=
   Matrix.map_one _ Int.cast_zero Int.cast_one
 
 omit [Fintype κ] in
 private theorem arithmeticAction_graphMatrix [DecidableEq ι] (t : Matrix κ ι ℤ) (x : ι → A.M.W) :
     AuxiliaryTheory.act2 A.M.W (intMatrixCast ℚ (graphMatrix t)) x = Sum.elim (AuxiliaryTheory.act2 A.M.W (intMatrixCast ℚ t) x) x := by
-  rw [graphMatrix, intMatrixCast, Matrix.fromRows_map, arithmeticAction_fromRows, ← intMatrixCast, ← intMatrixCast, castMatrix_one, arithmeticAction_one_apply]
+  rw [graphMatrix, intMatrixCast, Matrix.fromRows_map, arithmeticAction_fromRows, ← intMatrixCast, ← intMatrixCast, int_matrix_cast_one_rat, arithmeticAction_one_apply]
 
 private theorem arithmeticAction_differenceGraphMatrix [DecidableEq ι] [DecidableEq κ] (t : Matrix κ ι ℤ) (x : ι ⊕ κ → A.M.W) :
     AuxiliaryTheory.act2 A.M.W (intMatrixCast ℚ (differenceGraphMatrix t)) x =
@@ -77,14 +77,14 @@ private theorem arithmeticAction_differenceGraphMatrix [DecidableEq ι] [Decidab
 private theorem project_graph_image [DecidableEq ι] (t : Matrix κ ι ℤ) (S : A.M.Sub ι) :
     sharp_inequalities_and_all_degrees (commutant_bound_of_pow_sub (graphMatrix t) S) = commutant_bound_of_pow_sub t S := by
   refine ext2 fun y => ?_
-  rw [mem_fstProjection]
+  rw [mem_left_projection_iff]
   exact ⟨fun ⟨_, ⟨x, hx, e⟩, e'⟩ => ⟨x, hx, by rw [← e', ← e, arithmeticAction_graphMatrix]; rfl⟩,
     fun ⟨x, hx, e⟩ => ⟨_, ⟨x, hx, rfl⟩, by rw [arithmeticAction_graphMatrix, e]; rfl⟩⟩
 
 private theorem flat_differenceGraph_image [DecidableEq ι] [DecidableEq κ] (t : Matrix κ ι ℤ) (S : A.M.Sub ι) (S' : A.M.Sub κ) :
     flat (commutant_bound_of_pow_sub (differenceGraphMatrix t) (blockSum2 S S')) = S ⊓ SubmoduleModel.Sub.comap2 (intMatrixCast ℚ t) S' := by
   refine ext2 fun x => ?_
-  rw [mem_flat, mem_inf2, mem_comap2, mem_map2]
+  rw [mem_flat_iff, mem_inf2, mem_comap2, mem_map2]
   constructor
   · rintro ⟨z, ⟨hz, hz'⟩, e⟩
     rw [arithmeticAction_differenceGraphMatrix] at e
@@ -102,13 +102,13 @@ private theorem map_add_matrix_eq_sup [DecidableEq ι] (S S' : A.M.Sub ι) :
     commutant_bound_of_pow_sub (Matrix.fromCols 1 1) (blockSum2 S S') = S ⊔ S' := by
   have key : ∀ z : ι ⊕ ι → A.M.W, AuxiliaryTheory.act2 A.M.W (intMatrixCast ℚ (Matrix.fromCols (1 : Matrix ι ι ℤ) 1)) z =
       (fun i => z (.inl i)) + fun i => z (.inr i) := fun z => by
-    rw [intMatrixCast, Matrix.fromCols_map, arithmeticAction_fromCols, ← intMatrixCast, castMatrix_one, arithmeticAction_one_apply, arithmeticAction_one_apply]
+    rw [intMatrixCast, Matrix.fromCols_map, arithmeticAction_fromCols, ← intMatrixCast, int_matrix_cast_one_rat, arithmeticAction_one_apply, arithmeticAction_one_apply]
   refine ext2 fun x => ?_
   rw [mem_sup2, mem_map2]
   exact ⟨fun ⟨z, hz, e⟩ => ⟨_, hz.1, _, hz.2, by rw [← e, key]; rfl⟩,
     fun ⟨y, hy, y', hy', e⟩ => ⟨Sum.elim y y', ⟨hy, hy'⟩, by rw [key, ← e]; rfl⟩⟩
 
-private theorem exists_unit_smul_intMatrix (t : Matrix κ ι ℚ) : ∃ (c : ℚ) (t' : Matrix κ ι ℤ), IsUnit c ∧ t = c • intMatrixCast ℚ t' :=
+private theorem exists_unit_smul_int_matrix_cast (t : Matrix κ ι ℚ) : ∃ (c : ℚ) (t' : Matrix κ ι ℤ), IsUnit c ∧ t = c • intMatrixCast ℚ t' :=
   ⟨(t.den : ℚ)⁻¹, t.num, (inv_ne_zero (Nat.cast_ne_zero.2 t.den_ne_zero)).isUnit, t.inv_denom_smul_num.symm⟩
 
 structure GenerationClosure (Q : ∀ (ι : Type) [Fintype ι], A.M.Sub ι → Prop) : Prop where
@@ -134,7 +134,7 @@ theorem bot_mem2 (ι : Type) [Fintype ι] : Q ι ⊥ := by
   rwa [ArithmeticModel.commutant_bound_of_pow_sub, SubmoduleModel.Sub.map_bot2] at this
 
 theorem top_mem_of_equiv (e : ι ≃ κ) (h : Q ι ⊤) : Q κ ⊤ := by
-  have e' : ArithmeticModel.perm_matrix e (⊤ : A.M.Sub ι) = ⊤ := ext2 fun x => iff_of_true (mem_reindex.2 (mem_top2 _)) (mem_top2 x)
+  have e' : ArithmeticModel.perm_matrix e (⊤ : A.M.Sub ι) = ⊤ := ext2 fun x => iff_of_true (mem_reindex_iff.2 (mem_top2 _)) (mem_top2 x)
   exact e' ▸ hQ.perm e h
 
 theorem top_mem2 (ι : Type) [Fintype ι] : Q ι ⊤ := by
@@ -162,16 +162,16 @@ theorem of_generated {𝒰 : Set (A.M.Sub Unit)} (h𝒰 : ∀ U ∈ 𝒰, Q Unit
   | bot ι => exact hQ.bot_mem2 ι
   | inf _ _ h h' =>
     have := hQ.inf_comap_int_mem 1 h h'
-    rwa [castMatrix_one, comap_one] at this
+    rwa [int_matrix_cast_one_rat, comap_one] at this
   | sup _ _ h h' =>
     rw [← map_add_matrix_eq_sup]
     exact hQ.map_int_mem _ (hQ.sum h h')
   | map t _ h =>
-    obtain ⟨c, t', hc, rfl⟩ := exists_unit_smul_intMatrix t
+    obtain ⟨c, t', hc, rfl⟩ := exists_unit_smul_int_matrix_cast t
     rw [map_smul_of_isUnit hc]
     exact hQ.map_int_mem t' h
   | comap t _ h =>
-    obtain ⟨c, t', hc, rfl⟩ := exists_unit_smul_intMatrix t
+    obtain ⟨c, t', hc, rfl⟩ := exists_unit_smul_int_matrix_cast t
     have := hQ.inf_comap_int_mem t' (hQ.top_mem2 _) h
     rwa [top_inf_eq, ← comap_smul_of_isUnit hc] at this
 end GenerationClosure

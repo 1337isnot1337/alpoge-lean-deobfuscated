@@ -105,11 +105,11 @@ theorem distribution_univ (x : Filtration2 L) : x.extendedGroupLaw.real univ = m
   simp only [distribution_Ici] at lim
   exact tendsto_nhds_unique lim (tendsto_val_step_neg_nat x)
 
-theorem compatible_group_law_unique (x : Filtration2 L) {μ : Measure ℝ} [IsFiniteMeasure μ] (h : ∀ a, μ.real (Ici a) = val (x.step a)) :
+theorem extendedGroupLaw_eq_of_tail (x : Filtration2 L) {μ : Measure ℝ} [IsFiniteMeasure μ] (h : ∀ a, μ.real (Ici a) = val (x.step a)) :
     x.extendedGroupLaw = μ :=
   Measure.ext_of_Ici _ _ fun a => (measureReal_eq_measureReal_iff).1 (by rw [distribution_Ici, h])
 
-theorem map_fst_jointMeasure (x y : Filtration2 L) : (jointMeasure x y).map Prod.fst = x.extendedGroupLaw := (compatible_group_law_unique x (map_fst_jointMeasure_Ici x y)).symm
+theorem map_fst_jointMeasure (x y : Filtration2 L) : (jointMeasure x y).map Prod.fst = x.extendedGroupLaw := (extendedGroupLaw_eq_of_tail x (map_fst_jointMeasure_Ici x y)).symm
 
 theorem map_snd_jointMeasure (x y : Filtration2 L) : (jointMeasure x y).map Prod.snd = y.extendedGroupLaw := by
   rw [jointMeasure_swap y x, Measure.map_map measurable_snd measurable_swap]
@@ -136,7 +136,7 @@ private theorem memLp_two_of_lintegral_sq_lt_top {μ : Measure ℝ} {f : ℝ →
   rw [hasFiniteIntegral_iff_ofReal (ae_of_all _ fun a => sq_nonneg _)]
   simpa using h
 
-theorem memLp_two_weighted_sum (x : Filtration2 L) : MemLp (fun a : ℝ => a) 2 x.extendedGroupLaw := by
+theorem memLp_two_id2 (x : Filtration2 L) : MemLp (fun a : ℝ => a) 2 x.extendedGroupLaw := by
   have m₁ : Measurable fun a : ℝ => max a 0 := by fun_prop
   have m₂ : Measurable fun a : ℝ => max (-a) 0 := by fun_prop
   have pos : MemLp (fun a : ℝ => max a 0) 2 x.extendedGroupLaw := by
@@ -167,12 +167,12 @@ theorem memLp_two_weighted_sum (x : Filtration2 L) : MemLp (fun a : ℝ => a) 2 
   rcases le_total a 0 with h | h <;> simp [h]
 
 theorem memLp_fst_jointMeasure (x y : Filtration2 L) : MemLp (fun p : ℝ × ℝ => p.1) 2 (jointMeasure x y) := by
-  have := memLp_two_weighted_sum x
+  have := memLp_two_id2 x
   rw [← map_fst_jointMeasure x y] at this
   exact this.comp_of_map measurable_fst.aemeasurable
 
 theorem memLp_snd_jointMeasure (x y : Filtration2 L) : MemLp (fun p : ℝ × ℝ => p.2) 2 (jointMeasure x y) := by
-  have := memLp_two_weighted_sum y
+  have := memLp_two_id2 y
   rw [← map_snd_jointMeasure x y] at this
   exact this.comp_of_map measurable_snd.aemeasurable
 

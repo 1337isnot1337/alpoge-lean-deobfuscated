@@ -37,14 +37,14 @@ private theorem continuous_localPairing2 : Continuous (ApproximableFamily.localP
 private theorem continuous_indicator : Continuous (Filtration2.indicator2 : ApproximableFamily Λ M → ProjectiveFiltration Λ M) := continuous_of_dist_le_sqrt 1 fun x y => by
   rw [← Filtration2.dist_indicator_sq, Real.sqrt_sq dist_nonneg, one_mul]
 
-private theorem le_of_le_on_generators {F G : ApproximableFamily Λ M → ℝ} (hF : Continuous F) (hG : Continuous G)
+private theorem le_of_dense2 {F G : ApproximableFamily Λ M → ℝ} (hF : Continuous F) (hG : Continuous G)
     (h : ∀ x f (c : SaturatedFiltration M), c.generatedFiltration Λ f = Filtration2.indicator2 x → F x ≤ G x) (x : ApproximableFamily Λ M) : F x ≤ G x := by
   refine (isClosed_le hF hG).closure_subset (Metric.mem_closure_iff.2 fun ε hε => ?_)
-  obtain ⟨f, 𝔟, -, fin, -, controlled_approx_of_same_point, -⟩ := ApproximableFamily.exists_gen_approx_pair x x (half_pos hε)
-  exact ⟨_, h _ f _ (generated_filtration_indicator 𝔟 fin f), controlled_approx_of_same_point.trans_lt (half_lt_self hε)⟩
+  obtain ⟨f, 𝔟, -, fin, -, hApprox, -⟩ := ApproximableFamily.exists_gen_approx_pair x x (half_pos hε)
+  exact ⟨_, h _ f _ (generated_filtration_indicator 𝔟 fin f), hApprox.trans_lt (half_lt_self hε)⟩
 
 theorem gram_const_le_localPairing : pairing2 (Filtration2.indicator2 x) (ProjectiveFiltration.constantLift Λ z) ≤ ApproximableFamily.localPairing s z x := by
-  refine le_of_le_on_generators (continuous_inner2.comp (continuous_indicator.prodMk continuous_const)) (continuous_localPairing2 s z)
+  refine le_of_dense2 (continuous_inner2.comp (continuous_indicator.prodMk continuous_const)) (continuous_localPairing2 s z)
     (fun x f c e => ?_) x
   have := local_pairing_add_inner_le_box (Λ := Λ) c f s 0 z
   rwa [e, zero_box, local_pairing_indicator, local_pairing_indicator, ApproximableFamily.extension_zero, zero_add, inner_comm] at this
@@ -54,12 +54,12 @@ theorem localPairing_le_gram_fiber : ApproximableFamily.localPairing s z x ≤ p
   have cont : Continuous fun x : ApproximableFamily Λ M => ProjectiveFiltration.eval2 (Filtration2.indicator2 x) s :=
     (Filtration2.lipschitz_map (ApproximableFamily.ev s) (ApproximableFamily.val_apply2 s) (ApproximableFamily.top_apply2 s)).continuous.comp continuous_indicator
   rw [← fib]
-  refine le_of_le_on_generators (continuous_localPairing2 s z) (continuous_inner2.comp (cont.prodMk continuous_const)) (fun x f c e => ?_) x
+  refine le_of_dense2 (continuous_localPairing2 s z) (continuous_inner2.comp (cont.prodMk continuous_const)) (fun x f c e => ?_) x
   have := local_pairing_le_fiber_inner (Λ := Λ) c f s z
   rwa [e, local_pairing_indicator, inner_comm] at this
 
 theorem localPairing_sub_le_dist_mul : ApproximableFamily.localPairing s z x - ApproximableFamily.localPairing s z' x ≤ dist z z' * norm2 (Filtration2.indicator2 x) := by
-  refine le_of_le_on_generators ((continuous_localPairing2 s z).sub (continuous_localPairing2 s z'))
+  refine le_of_dense2 ((continuous_localPairing2 s z).sub (continuous_localPairing2 s z'))
     ((continuous_indicator.dist continuous_const).const_mul _) (fun x f c e => ?_) x
   have := local_pairing_sub_le_dist_mul_norm2 (Λ := Λ) c f s z z'
   rwa [e, local_pairing_indicator, local_pairing_indicator] at this
@@ -70,9 +70,9 @@ theorem continuous_localPairing_left : Continuous fun z : M.F => ApproximableFam
   linarith [localPairing_sub_le_dist_mul s z z' x]
 
 theorem measurable_localPairing_step : Measurable fun a => ApproximableFamily.localPairing s z (ξ.step a) := by
-  have jetGramDiff : ∀ {y y' : M.F}, y ≤ y' → Measurable fun a => ApproximableFamily.localPairing s y' (ξ.step a) - ApproximableFamily.localPairing s y (ξ.step a) :=
+  have hDiffMeasurable : ∀ {y y' : M.F}, y ≤ y' → Measurable fun a => ApproximableFamily.localPairing s y' (ξ.step a) - ApproximableFamily.localPairing s y (ξ.step a) :=
     fun h => Antitone.measurable fun a b hab => by linarith [ApproximableFamily.extension_sub_mono s (ξ.anti hab) h]
-  simpa [ApproximableFamily.extension_zero] using (jetGramDiff (le_sup_right : 0 ≤ z ⊔ 0)).fun_sub (jetGramDiff (le_sup_left : z ≤ z ⊔ 0))
+  simpa [ApproximableFamily.extension_zero] using (hDiffMeasurable (le_sup_right : 0 ≤ z ⊔ 0)).fun_sub (hDiffMeasurable (le_sup_left : z ≤ z ⊔ 0))
 
 theorem integrable_centered_localPairing : Integrable (Filtration2.degreeIntegrand (ApproximableFamily.localPairing s z) ξ) := by
   refine Filtration2.integrable_degreeIntegrand_of_bounds (measurable_localPairing_step ξ s z) ?_ ?_
@@ -80,7 +80,7 @@ theorem integrable_centered_localPairing : Integrable (Filtration2.degreeIntegra
   · simpa only [local_pairing_top, ProjectiveFiltration.constantLift, Filtration2.degree_map2] using Filtration2.integrable_centered_inner_step ξ (ProjectiveFiltration.constantLift Λ z)
   · simpa only [local_pairing_top] using! Filtration2.integrable_centered_inner_step (ξ.eval2 s) z
 
-private theorem abs_volumeIntegrand_le {z₁ z z₂ : M.F} (h₁ : z₁ ≤ z) (h₂ : z ≤ z₂) (a : ℝ) :
+private theorem abs_degreeIntegrand_le {z₁ z z₂ : M.F} (h₁ : z₁ ≤ z) (h₂ : z ≤ z₂) (a : ℝ) :
     |Filtration2.degreeIntegrand (ApproximableFamily.localPairing s z) ξ a| ≤ |Filtration2.degreeIntegrand (ApproximableFamily.localPairing s z₁) ξ a| + |Filtration2.degreeIntegrand (ApproximableFamily.localPairing s z₂) ξ a| := by
   simp only [Filtration2.degreeIntegrand]
   split_ifs
@@ -96,7 +96,7 @@ theorem tendsto_localPairing_truncate : Tendsto (fun A : ℝ≥0 => ProjectiveFi
   simp only [ProjectiveFiltration.localPairing, Filtration2.integratedDegree_eq_integral (integrable_centered_localPairing ξ s _)]
   refine tendsto_integral_filter_of_dominated_convergence _
     (.of_forall fun A => (integrable_centered_localPairing ξ s _).aestronglyMeasurable)
-    (.of_forall fun A => .of_forall fun a => abs_volumeIntegrand_le ξ s (z.truncate_mem_inf_sup_zero A).1 (z.truncate_mem_inf_sup_zero A).2 a)
+    (.of_forall fun A => .of_forall fun a => abs_degreeIntegrand_le ξ s (z.truncate_mem_inf_sup_zero A).1 (z.truncate_mem_inf_sup_zero A).2 a)
     ((integrable_centered_localPairing ξ s _).abs.add (integrable_centered_localPairing ξ s _).abs) (.of_forall fun a => ?_)
   have lim : ∀ x : ApproximableFamily Λ M, Tendsto (fun A : ℝ≥0 => ApproximableFamily.localPairing s (z.truncate2 A) x) atTop (𝓝 (ApproximableFamily.localPairing s z x)) := fun x =>
     ((continuous_localPairing_left s x).tendsto z).comp z.tendsto_truncate

@@ -18,8 +18,8 @@ variable {A : Type} [CommRing A]
 
 abbrev MulGroupRing (A : Type) [CommRing A] := MonoidAlgebra ℤ A
 def monoElt (t : A) : MulGroupRing A := MonoidAlgebra.single t 1
-def spliceInputs (s t : A) : MulGroupRing A := monoElt s + monoElt t - monoElt (s + t)
-def defectIdeal (A : Type) [CommRing A] : Ideal (MulGroupRing A) := Ideal.span {x | ∃ s t, x = spliceInputs s t}
+def additivityDefect (s t : A) : MulGroupRing A := monoElt s + monoElt t - monoElt (s + t)
+def defectIdeal (A : Type) [CommRing A] : Ideal (MulGroupRing A) := Ideal.span {x | ∃ s t, x = additivityDefect s t}
 def doubleLowerThreshold (p : ℕ) [Fact p.Prime] (A : Type) [CommRing A] : MulGroupRing A →ₐ[ℤ] WittVector p A :=
   MonoidAlgebra.lift ℤ (WittVector p A) A (WittVector.teichmuller p)
 
@@ -31,10 +31,10 @@ theorem monoElt_one : monoElt (1 : A) = 1 := rfl
 theorem monoElt_pow (t : A) (k : ℕ) : monoElt (t ^ k) = monoElt t ^ k := by
   simp [monoElt, MonoidAlgebra.single_pow]
 
-theorem monoElt_mul_splice (r s t : A) : monoElt r * spliceInputs s t = spliceInputs (r * s) (r * t) := by
-  simp only [spliceInputs, ← mul_add, monoElt_mul, mul_sub]
+theorem monoElt_mul_splice (r s t : A) : monoElt r * additivityDefect s t = additivityDefect (r * s) (r * t) := by
+  simp only [additivityDefect, ← mul_add, monoElt_mul, mul_sub]
 
-theorem splice_mem_defectIdeal (s t : A) : spliceInputs s t ∈ defectIdeal A := Ideal.subset_span ⟨s, t, rfl⟩
+theorem splice_mem_defectIdeal (s t : A) : additivityDefect s t ∈ defectIdeal A := Ideal.subset_span ⟨s, t, rfl⟩
 
 theorem witt_monoElt (p : ℕ) [Fact p.Prime] (t : A) : doubleLowerThreshold p A (monoElt t) = WittVector.teichmuller p t := by
   simp [doubleLowerThreshold, monoElt]
@@ -46,9 +46,9 @@ private theorem mem_of_monoElt_mem (H : AddSubgroup (MulGroupRing A)) (h : ∀ t
   | smul z _ hx => exact H.zsmul_mem hx z
 
 private theorem mem_closure_of_mem_ideal {χ : MulGroupRing A} (h : χ ∈ defectIdeal A) :
-    χ ∈ AddSubgroup.closure {x : MulGroupRing A | ∃ s t, x = spliceInputs s t} := by
-  set H := AddSubgroup.closure {x : MulGroupRing A | ∃ s t, x = spliceInputs s t}
-  have hSumBound (r : A) : H ≤ H.comap (AddMonoidHom.mulLeft (monoElt r)) := by
+    χ ∈ AddSubgroup.closure {x : MulGroupRing A | ∃ s t, x = additivityDefect s t} := by
+  set H := AddSubgroup.closure {x : MulGroupRing A | ∃ s t, x = additivityDefect s t}
+  have hMulLeftComap (r : A) : H ≤ H.comap (AddMonoidHom.mulLeft (monoElt r)) := by
     refine (AddSubgroup.closure_le _).2 ?_
     rintro _ ⟨s, t, rfl⟩
     exact AddSubgroup.subset_closure ⟨r * s, r * t, monoElt_mul_splice r s t⟩
@@ -56,7 +56,7 @@ private theorem mem_closure_of_mem_ideal {χ : MulGroupRing A} (h : χ ∈ defec
   | mem x hx => exact AddSubgroup.subset_closure hx
   | zero => exact H.zero_mem
   | add _ _ _ _ hx hy => exact H.add_mem hx hy
-  | smul a x _ hx => exact mem_of_monoElt_mem (H.comap (AddMonoidHom.mulRight x)) (fun r => hSumBound r hx) a
+  | smul a x _ hx => exact mem_of_monoElt_mem (H.comap (AddMonoidHom.mulRight x)) (fun r => hMulLeftComap r hx) a
 
 private def ev (A : Type) [CommRing A] : MulGroupRing A →ₐ[ℤ] A := MonoidAlgebra.lift ℤ A A (MonoidHom.id A)
 
@@ -76,12 +76,12 @@ private theorem mem_defectIdeal_of_ev_zero {χ : MulGroupRing A} (h : ev A χ = 
     rfl
   rw [← Ideal.Quotient.eq_zero_iff_mem, key, h, map_zero]
 
-private theorem splice_cocycle (s t b : A) : spliceInputs s t = spliceInputs s b + spliceInputs (s + b) t - spliceInputs (s + t) b := by
-  simp only [spliceInputs, add_right_comm s b t]
+private theorem splice_cocycle (s t b : A) : additivityDefect s t = additivityDefect s b + additivityDefect (s + b) t - additivityDefect (s + t) b := by
+  simp only [additivityDefect, add_right_comm s b t]
   abel
 
 private theorem mem_closure_nonzero_sums {ι K : Type} [Field K] [Infinite K] {χ : MulGroupRing (ι → K)} (h : χ ∈ defectIdeal (ι → K)) :
-    χ ∈ AddSubgroup.closure {x | ∃ s t : ι → K, (∀ i, s i + t i ≠ 0) ∧ x = spliceInputs s t} := by
+    χ ∈ AddSubgroup.closure {x | ∃ s t : ι → K, (∀ i, s i + t i ≠ 0) ∧ x = additivityDefect s t} := by
   classical
   refine (AddSubgroup.closure_le _).2 ?_ (mem_closure_of_mem_ideal h)
   rintro _ ⟨s, t, rfl⟩
@@ -97,7 +97,7 @@ private theorem mem_closure_nonzero_sums {ι K : Type} [Field K] [Infinite K] {�
 
 theorem pow_mem_closure_products {ι K : Type} [Field K] [Infinite K] (n : ℕ) {χ : MulGroupRing (ι → K)} (h : χ ∈ defectIdeal (ι → K) ^ (n + 1)) :
     χ ∈ AddSubgroup.closure {x | ∃ s t : Fin (n + 1) → ι → K, (∀ j i, s j i + t j i ≠ 0) ∧
-      x = ∏ j, spliceInputs (s j) (t j)} := by
+      x = ∏ j, additivityDefect (s j) (t j)} := by
   induction n generalizing χ with
   | zero =>
     refine AddSubgroup.closure_mono ?_ (mem_closure_nonzero_sums (by simpa using h))
@@ -105,12 +105,12 @@ theorem pow_mem_closure_products {ι K : Type} [Field K] [Infinite K] (n : ℕ) 
     exact ⟨fun _ => s, fun _ => t, fun _ => hst, by simp⟩
   | succ n ih =>
     set H := AddSubgroup.closure {x | ∃ s t : Fin (n + 1 + 1) → ι → K, (∀ j i, s j i + t j i ≠ 0) ∧
-      x = ∏ j, spliceInputs (s j) (t j)}
+      x = ∏ j, additivityDefect (s j) (t j)}
     rw [pow_succ'] at h
     refine Submodule.mul_induction_on h (fun x hx y hy => ?_) fun _ _ => add_mem
     refine (AddSubgroup.closure_le (H.comap (AddMonoidHom.mulRight y))).2 ?_ (mem_closure_nonzero_sums hx)
     rintro _ ⟨s₀, t₀, h₀, rfl⟩
-    refine (AddSubgroup.closure_le (H.comap (AddMonoidHom.mulLeft (spliceInputs s₀ t₀)))).2 ?_ (ih hy)
+    refine (AddSubgroup.closure_le (H.comap (AddMonoidHom.mulLeft (additivityDefect s₀ t₀)))).2 ?_ (ih hy)
     rintro _ ⟨s, t, hst, rfl⟩
     refine AddSubgroup.subset_closure ⟨Fin.cons s₀ s, Fin.cons t₀ t, fun j => ?_, ?_⟩
     · exact Fin.cases h₀ hst j
@@ -130,14 +130,14 @@ private theorem defectIdeal_le_sq_sup_p : defectIdeal A ≤ defectIdeal A * defe
   obtain ⟨a, rfl⟩ := surjective_frobenius A p s
   obtain ⟨b, rfl⟩ := surjective_frobenius A p t
   obtain ⟨u, hu⟩ := exists_add_pow_prime_eq hp (monoElt a) (monoElt b)
-  obtain ⟨v, hWitness⟩ := exists_add_pow_prime_eq hp (spliceInputs a b) (monoElt (a + b))
-  have hsum : spliceInputs a b + monoElt (a + b) = monoElt a + monoElt b := by rw [spliceInputs, sub_add_cancel]
-  have key : spliceInputs (frobenius A p a) (frobenius A p b) =
-      spliceInputs a b ^ p + p * (spliceInputs a b * monoElt (a + b) * v - monoElt a * monoElt b * u) := by
-    rw [spliceInputs, ← map_add]
+  obtain ⟨v, hAddPowEq⟩ := exists_add_pow_prime_eq hp (additivityDefect a b) (monoElt (a + b))
+  have hsum : additivityDefect a b + monoElt (a + b) = monoElt a + monoElt b := by rw [additivityDefect, sub_add_cancel]
+  have key : additivityDefect (frobenius A p a) (frobenius A p b) =
+      additivityDefect a b ^ p + p * (additivityDefect a b * monoElt (a + b) * v - monoElt a * monoElt b * u) := by
+    rw [additivityDefect, ← map_add]
     simp only [frobenius_def, monoElt_pow]
-    rw [hsum] at hWitness
-    linear_combination hWitness - hu
+    rw [hsum] at hAddPowEq
+    linear_combination hAddPowEq - hu
   rw [key]
   refine Submodule.add_mem_sup ?_ (Ideal.mul_mem_right _ _ (Ideal.mem_span_singleton_self _))
   rw [← sq]
@@ -166,7 +166,7 @@ private theorem p_pow_dvd_of_mem_pow {n : ℕ} {χ : MulGroupRing A} (h : χ ∈
     refine Ideal.span_le.2 ?_
     rintro _ ⟨s, t, rfl⟩
     rw [SetLike.mem_coe, Ideal.mem_comap, WittVector.mem_span_p_iff_coeff_zero_eq_zero, witt_coeff_zero_eq_ev]
-    simp [spliceInputs, ev_monoElt]
+    simp [additivityDefect, ev_monoElt]
   rw [← Ideal.mem_span_singleton, ← Ideal.span_singleton_pow]
   refine Ideal.pow_right_mono h₁ n ?_
   rw [← Ideal.map_pow]
@@ -229,7 +229,7 @@ theorem coeff_wittLift (ξ : WittVector p A) {j : ℕ} (hj : j < n) :
     (doubleLowerThreshold p A (wittLift n h ξ)).coeff j = ξ.coeff j ^ p ^ (n - 1) := by
   set τ : Fin n → A := fun i => ξ.coeff i ^ p ^ (n - 1 - i) with hτ
   set S := ∑ i, WittVector.teichmuller p (τ i) * (p : WittVector p A) ^ (i : ℕ) with hS
-  have hVal2 : doubleLowerThreshold p A (wittLift n h ξ) = ((2 * h : ℤ) : WittVector p A) * S := by
+  have hWittMulEq : doubleLowerThreshold p A (wittLift n h ξ) = ((2 * h : ℤ) : WittVector p A) * S := by
     rw [wittLift, map_sum, hS, Finset.mul_sum]
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [map_zsmul, map_sub, witt_monoElt, witt_monoElt, ← neg_one_mul, map_mul, teichmuller_neg_one hp, zsmul_eq_mul]
@@ -238,7 +238,7 @@ theorem coeff_wittLift (ξ : WittVector p A) {j : ℕ} (hj : j < n) :
   have hdvd : (p : WittVector p A) ^ n ∣ doubleLowerThreshold p A (wittLift n h ξ) - S := by
     obtain ⟨c, hc⟩ := hh.symm.dvd
     refine ⟨c * S, ?_⟩
-    rw [hVal2, eq_add_of_sub_eq hc]
+    rw [hWittMulEq, eq_add_of_sub_eq hc]
     push_cast
     ring
   rw [p_pow_dvd_iff_coeff_zero, ← WittVector.le_coeff_eq_iff_le_sub_coeff_eq_zero] at hdvd

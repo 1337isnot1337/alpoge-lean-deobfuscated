@@ -38,10 +38,10 @@ theorem exists_rep_ht_eq_D (x : S.X) : ∃ y, S.DegreeCompatible y x.1 ∧ S.ht 
 theorem exists_integerStep_rep_ht_eq_D {a : ℝ≥0} {x : S.X} (hx : x ∈ S.boundedStepPoints a) :
     ∃ y, S.DegreeCompatible y x.1 ∧ S.ht y = S.D x ∧ ∀ i, LocalModels.IsIntegerStep (y i) ⌈(a : ℝ) * S.lam i⌉₊ := by
   obtain ⟨y, rep, least⟩ := S.exists_rep_ht_eq_D x
-  obtain ⟨y', hStep18, le, component2⟩ := exists_truncated_rep rep (n := fun i => ⌈(a : ℝ) * S.lam i⌉₊)
+  obtain ⟨y', hStep18, le, hApproxEstimate⟩ := exists_truncated_rep rep (n := fun i => ⌈(a : ℝ) * S.lam i⌉₊)
     (FiltrationApproximation.ceil_add_isBigO_J_tenth (fun i => by positivity) ((FiltrationApproximation.lambda_isBigO_J_tenth S).const_mul_left a) 0)
     fun ε hε => ⟨a, x.1, hx, (dist_self _).trans_lt hε, .of_forall fun _ => le_rfl⟩
-  exact ⟨y', hStep18, (le.trans_eq least).antisymm (S.D_le_ht hStep18), component2⟩
+  exact ⟨y', hStep18, (le.trans_eq least).antisymm (S.D_le_ht hStep18), hApproxEstimate⟩
 theorem D_nonneg (x : S.X) : 0 ≤ S.D x := le_csInf (S.ht_set_nonempty x) (S.ht_set_nonneg x)
 private theorem D_smul_le (t : ℝ≥0) (x : S.X) : S.D (t • x) ≤ t * S.D x := by
   obtain ⟨y, rep, least⟩ := S.exists_rep_ht_eq_D x

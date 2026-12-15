@@ -18,14 +18,14 @@ namespace AuxiliaryTheory.PlanarValuation.NormRealization
 open SubmoduleModel SubmoduleModel.Sub RankRealization
 variable {C R : Type} {r r' : TaggedMatrixRank C R} (ρ : RankRealization r) {ι κ : Type} [Fintype ι] [Fintype κ]
 
-theorem U_le_high (a : ι → Tag C) (i : ι) : ρ.U (a i) ≤ ρ.high a := le_sup (f := ρ.U ∘ a) (mem_univ i)
+theorem coordinate_le_high (a : ι → Tag C) (i : ι) : ρ.U (a i) ≤ ρ.high a := le_sup (f := ρ.U ∘ a) (mem_univ i)
 theorem low_le (b : κ → Tag R) (k : κ) : ρ.low b ≤ ρ.K (b k) := inf_le (f := ρ.K ∘ b) (mem_univ k)
 
 theorem high_option2 (x : Tag C) (a : ι → Tag C) : ρ.high (fun o : Option ι => o.elim x a) = ρ.U x ⊔ ρ.high a := by
-  refine le_antisymm (Finset.sup_le ?_) (sup_le (U_le_high ρ (fun o : Option ι => o.elim x a) none)
-    (Finset.sup_le fun i _ => U_le_high ρ (fun o : Option ι => o.elim x a) (some i)))
+  refine le_antisymm (Finset.sup_le ?_) (sup_le (coordinate_le_high ρ (fun o : Option ι => o.elim x a) none)
+    (Finset.sup_le fun i _ => coordinate_le_high ρ (fun o : Option ι => o.elim x a) (some i)))
   rintro (_ | i) -
-  exacts [le_sup_left, le_sup_of_le_right (U_le_high ρ a i)]
+  exacts [le_sup_left, le_sup_of_le_right (coordinate_le_high ρ a i)]
 
 theorem low_option2 (x : Tag R) (b : κ → Tag R) : ρ.low (fun o : Option κ => o.elim x b) = ρ.K x ⊓ ρ.low b := by
   refine le_antisymm (le_inf (low_le ρ (fun o : Option κ => o.elim x b) none)
@@ -34,7 +34,7 @@ theorem low_option2 (x : Tag R) (b : κ → Tag R) : ρ.low (fun o : Option κ =
   exacts [inf_le_left, inf_le_of_right_le (low_le ρ b k)]
 
 theorem high_unit (x : Tag C) : ρ.high (fun _ : Unit => x) = ρ.U x := by simp [high]
-theorem low_unit_eq_K (x : Tag R) : ρ.low (fun _ : Unit => x) = ρ.K x := by simp [low]
+theorem low_unit_eq2 (x : Tag R) : ρ.low (fun _ : Unit => x) = ρ.K x := by simp [low]
 
 theorem U_le_sup_low_of_col_relation {u u₀ : C} (h : r.ColumnDominatedBy u u₀) (c : ℝ) (b : κ → Tag R) :
     ρ.U ⟨u, c⟩ ≤ ρ.U ⟨u₀, c⟩ ⊔ ρ.low b := by
@@ -49,9 +49,9 @@ theorem U_le_sup_low_of_col_relation {u u₀ : C} (h : r.ColumnDominatedBy u u�
 theorem K_inf_high_le_of_row_relation {τ t₀ : R} (h : r.RowDominatedBy τ t₀) (c : ℝ) (a : ι → Tag C) :
     ρ.K ⟨t₀, c⟩ ⊓ ρ.high a ≤ ρ.K ⟨τ, c⟩ := by
   have le := ENNReal.coe_le_coe.2 (h (fun _ : Unit => ⟨t₀, c⟩) a (fun _ _ => 1) c)
-  rw [← rel_high_low_eq_ofReal ρ, ← rel_high_low_eq_ofReal ρ, low_option2, low_option2, low_unit_eq_K, inf_idem] at le
+  rw [← rel_high_low_eq_ofReal ρ, ← rel_high_low_eq_ofReal ρ, low_option2, low_option2, low_unit_eq2, inf_idem] at le
   have fin : ρ.M.rel (ρ.high a) (ρ.K ⟨t₀, c⟩) ≠ ∞ := by
-    rw [← low_unit_eq_K, rel_high_low_eq_ofReal]; exact ENNReal.coe_ne_top
+    rw [← low_unit_eq2, rel_high_low_eq_ofReal]; exact ENNReal.coe_ne_top
   rw [inf_comm, rel_inf_eq_add, inf_comm] at le
   exact ρ.M.strict (le_zero_iff.1 ((ENNReal.add_le_add_iff_left fin).1 (le.trans_eq (add_zero _).symm)))
 
@@ -74,7 +74,7 @@ theorem isGLB_ray_cut : IsGLB {A | ∃ y ≥ (0 : ℝ), A = ρ.U ⟨γ y, c - y 
 theorem cutOutInWeight_le {y : ℝ} (hy : 0 ≤ y) : ρ.cut2 k₀ γ c b ≤ ρ.U ⟨γ y, c - y * b⟩ ⊔ ρ.K k₀ :=
   (isGLB_ray_cut ρ k₀ γ c b).1 ⟨y, hy, rfl⟩
 
-theorem trace_zero_on_orthogonal_center {A : ρ.Sub Unit} (h : ∀ y ≥ (0 : ℝ), A ≤ ρ.U ⟨γ y, c - y * b⟩ ⊔ ρ.K k₀) : A ≤ ρ.cut2 k₀ γ c b :=
+theorem le_ray_cut {A : ρ.Sub Unit} (h : ∀ y ≥ (0 : ℝ), A ≤ ρ.U ⟨γ y, c - y * b⟩ ⊔ ρ.K k₀) : A ≤ ρ.cut2 k₀ γ c b :=
   (isGLB_ray_cut ρ k₀ γ c b).2 fun _ ⟨y, hy, e⟩ => e ▸ h y hy
 
 theorem exists_finite_inf_approx_ray_cut {ε : ℝ≥0∞} (hε : 0 < ε) : ∃ Y : Finset ℝ, (∀ y ∈ Y, 0 ≤ y) ∧
@@ -89,7 +89,7 @@ theorem exists_finite_inf_approx_ray_cut {ε : ℝ≥0∞} (hε : 0 < ε) : ∃ 
     exact (ρ.M.rel_mono_left (Finset.le_inf fun A hA => (inf_le (mem_image_of_mem y hA)).trans (e hA).ge) G).trans le
 
 theorem ray_cut_mono_height_antitone_slope {c c' b b' : ℝ} (hc : c ≤ c') (hb : b' ≤ b) : ρ.cut2 k₀ γ c b ≤ ρ.cut2 k₀ γ c' b' :=
-  trace_zero_on_orthogonal_center ρ k₀ γ c' b' fun y hy => (cutOutInWeight_le ρ k₀ γ c b hy).trans <| sup_le_sup_right
+  le_ray_cut ρ k₀ γ c' b' fun y hy => (cutOutInWeight_le ρ k₀ γ c b hy).trans <| sup_le_sup_right
     (ρ.monoLeft (show (⟨γ y, c - y * b⟩ : Tag C) ≤ ⟨γ y, c' - y * b'⟩ from
       ⟨rfl, sub_le_sub hc (mul_le_mul_of_nonneg_left hb hy)⟩)) _
 
@@ -104,7 +104,7 @@ theorem rel_up_sup_eq (h : r.IsEigen) (x : Tag C) {δ : ℝ} (hδ : 0 ≤ δ) :
     ENNReal.ofReal_sub _ (NNReal.coe_nonneg _), ENNReal.ofReal_coe_nnreal, ENNReal.ofReal_coe_nnreal]
 
 theorem isGLB_ray_cut_of_smaller_slopes (h : r.IsEigen) : IsGLB {A | ∃ b' < b, A = ρ.cut2 k₀ γ c b'} (ρ.cut2 k₀ γ c b) := by
-  refine ⟨fun _ ⟨b', hb, e⟩ => e ▸ ray_cut_mono_height_antitone_slope ρ k₀ γ le_rfl hb.le, fun G hG => trace_zero_on_orthogonal_center ρ k₀ γ c b fun y hy => ?_⟩
+  refine ⟨fun _ ⟨b', hb, e⟩ => e ▸ ray_cut_mono_height_antitone_slope ρ k₀ γ le_rfl hb.le, fun G hG => le_ray_cut ρ k₀ γ c b fun y hy => ?_⟩
   let x : Tag C := ⟨γ y, c - y * b⟩
   have lim : Tendsto (fun η : ℝ => ENNReal.ofReal ((Real.exp (y * η) - 1) * r.one2 k₀ x)) (𝓝[>] 0) (𝓝 0) := by
     have : Continuous fun η : ℝ => ENNReal.ofReal ((Real.exp (y * η) - 1) * r.one2 k₀ x) :=
@@ -122,7 +122,7 @@ theorem matched_gen_sup_low (x : Tag C) :
     CorrespondingSubmodules ρ ρ' (fun _ : Unit => k₀) Unit (ρ.U x ⊔ ρ.K k₀) (ρ'.U x ⊔ ρ'.K k₀) := by
   have h := CorrespondingSubmodules.basic (ρ := ρ) (ρ' := ρ') (b₀ := fun _ : Unit => k₀) (fun _ : Unit => x) (Empty.elim : Empty → _)
     (Matrix.of fun (_ : Unit) _ => 1) 0 (1 : Matrix Unit Unit ℚ)
-  simpa [ones_map_eq_sup, cutOut_of_isEmpty, pow_unit, low_unit_eq_K] using h
+  simpa [ones_map_eq_sup, cutOut_of_isEmpty, pow_unit, low_unit_eq2] using h
 
 theorem matched_finset_inf {Y : Finset ℝ} (hY : Y.Nonempty) (x : ℝ → Tag C) : CorrespondingSubmodules ρ ρ' (fun _ : Unit => k₀) Unit
     (Y.inf fun y => ρ.U (x y) ⊔ ρ.K k₀) (Y.inf fun y => ρ'.U (x y) ⊔ ρ'.K k₀) := by

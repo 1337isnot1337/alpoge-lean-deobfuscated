@@ -55,7 +55,7 @@ theorem rel_base_app (g : Γ) (hS : S ∈ T.C ι) : T.rel (T.o.pow ι) (a.app g 
   rw [← a.rel g _ base_pow_mem_closed S hS, a.o]
 theorem rel_app_base (g : Γ) (hS : S ∈ T.C ι) : T.rel (a.app g S) (T.o.pow ι) = T.rel S (T.o.pow ι) := by
   rw [← a.rel g S hS _ base_pow_mem_closed, a.o]
-theorem mem_L (g : Γ) (hS : S ∈ T.L ι) : a.app g S ∈ T.L ι := by
+theorem action_mem_lattice (g : Γ) (hS : S ∈ T.L ι) : a.app g S ∈ T.L ι := by
   have hC := T.baseLe ι hS
   rw [mem_lattice_iff_rel_ne_top (a.mem g S hC), a.rel_base_app g hC]
   exact (T.fin S hS).2
@@ -87,7 +87,7 @@ theorem preserves_family_relation (g : Γ) {s : Set (T.Sub ι)} (hs : ∀ A ∈ 
   rw [a.app_inv_app g hB]
   exact low _ ⟨A, hA, rfl⟩
 
-def actOnLattice (g : Γ) (A : T.L Unit) : T.L Unit := ⟨a.app g A.1, a.mem_L g A.2⟩
+def actOnLattice (g : Γ) (A : T.L Unit) : T.L Unit := ⟨a.app g A.1, a.action_mem_lattice g A.2⟩
 theorem actOnLattice_inf (g : Γ) (A B : T.L Unit) : a.actOnLattice g (A ⊓ B) = a.actOnLattice g A ⊓ a.actOnLattice g B :=
   Subtype.ext (a.inf2 g (T.baseLe _ A.2) (T.baseLe _ B.2))
 theorem val_actOnLattice (g : Γ) (A : T.L Unit) : val (a.actOnLattice g A) = val A := a.volume3 g A.2
@@ -141,14 +141,14 @@ theorem exists_lifted_group_action (T : Closed2) {A : Type} (U : A → T.Sub Uni
           (fun α => gen.1 _) 1 (fun v α hMem => by rw [NNReal.coe_one, one_mul]; exact volume3 g v α hMem) e e').2
       base := base.imp fun _ h => ⟨h.1, h.2 g⟩
       shift := fun t α => (shift t α).imp fun _ h => ⟨h.1, h.2 g⟩ }
-  have hRefl : ∀ {ι : Type} [Fintype ι] {S : T.Sub ι}, S ∈ T.C ι → ShiftedCorrespondence.CorrespondingSubmodules U (U ∘ ψ 1) S S := fun hS => by
+  have hRefl : ∀ {ι : Type} [Fintype ι] {S : T.Sub ι}, S ∈ T.C ι → ShiftedCorrespondence.Corresponds2 U (U ∘ ψ 1) S S := fun hS => by
     rw [show U ∘ ψ 1 = U from funext one]
     exact .refl2 gen hS
-  have hTrans2 : ∀ g h {ι : Type} [Fintype ι] {S S' S'' : T.Sub ι}, ShiftedCorrespondence.CorrespondingSubmodules U (U ∘ ψ h) S S' →
-      ShiftedCorrespondence.CorrespondingSubmodules U (U ∘ ψ g) S' S'' → ShiftedCorrespondence.CorrespondingSubmodules U (U ∘ ψ (g * h)) S S'' := fun g h _ _ _ _ _ h₁ h₂ => by
+  have hTrans2 : ∀ g h {ι : Type} [Fintype ι] {S S' S'' : T.Sub ι}, ShiftedCorrespondence.Corresponds2 U (U ∘ ψ h) S S' →
+      ShiftedCorrespondence.Corresponds2 U (U ∘ ψ g) S' S'' → ShiftedCorrespondence.Corresponds2 U (U ∘ ψ (g * h)) S S'' := fun g h _ _ _ _ _ h₁ h₂ => by
     rw [show U ∘ ψ (g * h) = (U ∘ ψ g) ∘ ψ h from funext (mul g h)]
     exact (c g).comp_reindex h₁ h₂
-  have hExistsPreimage : ∀ g {ι : Type} [Fintype ι], ∀ S' ∈ T.C ι, ∃ S, ShiftedCorrespondence.CorrespondingSubmodules U (U ∘ ψ g) S S' := fun g _ _ S' hS' => by
+  have hExistsPreimage : ∀ g {ι : Type} [Fintype ι], ∀ S' ∈ T.C ι, ∃ S, ShiftedCorrespondence.Corresponds2 U (U ∘ ψ g) S S' := fun g _ _ S' hS' => by
     have h₁ := (c g⁻¹).corresponding_image hS'
     have h₂ := (c g).corresponding_image h₁.right
     have h := hTrans2 g g⁻¹ h₁ h₂

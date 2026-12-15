@@ -22,7 +22,7 @@ theorem prime_frame_properties : primeFrameProperties := by
   intro A d n W P hP
   have hIndexJ : (0 : ℝ) ≤ W.J := by linarith [W.hGrowth3.hJLarge]
   obtain ⟨h, h'⟩ := scale_prime_interval_bounds hIndexJ hP
-  obtain ⟨𝒥, hFamilySpec, -⟩ := W.hValid4.towerCombinationSystem
+  obtain ⟨𝒥, hFamilySpec, -⟩ := W.hValid4.spanningFamily
   have eq := (hFamilySpec P h h').2
   have B := W.extendByTensor P h h'
   refine ⟨?_, B.exact, fun E a hE => ?_, fun E a β hE => ?_⟩

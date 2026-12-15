@@ -25,11 +25,11 @@ theorem box_indep_add_small_shift {Z : IntegerProcess} {z} {V : τ → IntegerPr
     R.BoxLaw (fun i ω => Z i ω + f i fun β => V β i ω) z ∧ R.ApproxIndependent (fun i ω => Z i ω + f i fun β => V β i ω) V := by
   obtain ⟨C, hb⟩ := hb
   obtain ⟨hScaled2, hz, -⟩ := level_iff.1 h
-  have hLoc3 := fun i => PrimeCoordinates.Loc.stack fun β => l β i
-  refine GridEdge.level_and_indep_of_nearUniform ?_ (fun i => ((hScaled2 i).pair2 (hLoc3 i)).comp fun c => c.1 + f i c.2) l hz
+  have stackedLoc := fun i => PrimeCoordinates.Loc.stack fun β => l β i
+  refine JointlyUniformIndependent.level_and_indep_of_nearUniform ?_ (fun i => ((hScaled2 i).pair2 (stackedLoc i)).comp fun c => c.1 + f i c.2) l hz
   refine isBigO_of_le2 (IsBigO.add (nearUniformIndep_of_level h hi) (IsBigO.add (const_div_J_small (2 * |C|)) hb)) (fun _ => total_variation_nonneg _ _) ?_
   filter_upwards [eventually_J_pos] with i hIndexJ
-  refine (tv_add_shift_le (hScaled2 i) (hLoc3 i) (z i) (f i) (C * Real.exp (z i) / R.J i)).trans (le_of_eq ?_)
+  refine (tv_add_shift_le (hScaled2 i) (stackedLoc i) (z i) (f i) (C * Real.exp (z i) / R.J i)).trans (le_of_eq ?_)
   rw [abs_div, abs_mul, abs_of_pos hIndexJ, abs_of_pos (Real.exp_pos _)]
   congr 2
   field_simp
@@ -59,7 +59,7 @@ theorem box_indep_of_quotient_remainder {Z₁ Z₀ : IntegerProcess} {z} {V : τ
       (((box_estimate_of_components (z i - Real.log (u i))).prod (ProbabilityTheory.uniformOn (Set.Ico (0 : ℤ) (u i)))).prod
         (pairConsistencyIndicator.map fun ω β => V β i ω))) :
     R.BoxLaw (constantLift u • Z₁ + Z₀) z ∧ R.ApproxIndependent (constantLift u • Z₁ + Z₀) V := by
-  refine GridEdge.level_and_indep_of_nearUniform ?_ (fun i => ((l₁ i).pair2 (l₀ i)).comp fun c => u i * c.1 + c.2) l hz
+  refine JointlyUniformIndependent.level_and_indep_of_nearUniform ?_ (fun i => ((l₁ i).pair2 (l₀ i)).comp fun c => u i * c.1 + c.2) l hz
   refine isBigO_of_le2 (IsBigO.add h (small_of_J_mul_le_exp (hu.mono fun _ h => h.2))) (fun _ => total_variation_nonneg _ _) ?_
   filter_upwards [hu] with i hu
   have := isProbabilityMeasure_quotRemModel (z i) hu.1
@@ -80,58 +80,58 @@ theorem JointBoxLaw.modular_uniform_below_budget {Z : σ → IntegerProcess} {z}
 theorem UniformResiduesBelowDepth.comp {Z : σ → IntegerProcess} {t} (h : R.UniformResiduesBelowDepth Z t) (l : ∀ α i, Loc (Z α i)) (e : τ ↪ σ) : R.UniformResiduesBelowDepth (Z ∘ e) (t ∘ e) := by
   intro Q h1 hE hQ
   let Q' : σ → ℕ → ℕ := Function.extend e Q 1
-  have hBounds2 : ∀ β, Q' (e β) = Q β := fun β => e.injective.extend_apply _ _ β
-  have hCases : ∀ α, (∃ β, α = e β) ∨ Q' α = 1 := fun α => by
+  have hExtendApply : ∀ β, Q' (e β) = Q β := fun β => e.injective.extend_apply _ _ β
+  have hRangeOrOne : ∀ α, (∃ β, α = e β) ∨ Q' α = 1 := fun α => by
     by_cases hα : ∃ β, e β = α
     · exact Or.inl (hα.imp fun _ => Eq.symm)
     · exact Or.inr (Function.extend_apply' _ _ _ hα)
-  have hFirst : ∀ α i, 1 ≤ Q' α i := fun α i => by
-    rcases hCases α with ⟨β, rfl⟩ | hα
-    · rw [hBounds2]
+  have hQExtOneLe : ∀ α i, 1 ≤ Q' α i := fun α i => by
+    rcases hRangeOrOne α with ⟨β, rfl⟩ | hα
+    · rw [hExtendApply]
       exact h1 β i
     · simp [hα]
-  have h' := h Q' hFirst (fun α => ?_) fun α => ?_
+  have h' := h Q' hQExtOneLe (fun α => ?_) fun α => ?_
   · refine isBigO_of_le2 h' (fun _ => total_variation_nonneg _ _) (Eventually.of_forall fun i => ?_)
-    have := fun α => isProbabilityMeasure_uniformMod (u := Q' α i) (by exact_mod_cast hFirst α i)
+    have := fun α => isProbabilityMeasure_uniformMod (u := Q' α i) (by exact_mod_cast hQExtOneLe α i)
     have hle := tv_map_le ((PrimeCoordinates.Loc.stack fun α => l α i).comp fun x α => x α % (Q' α i : ℤ)) (fun x β => x (e β))
       (Measure.pi fun α => uniformMod (Q' α i))
     rw [map_pi_comp_embedding] at hle
-    simpa only [Function.comp_def, hBounds2] using hle
-  · rcases hCases α with ⟨β, rfl⟩ | hα
-    · rw [hBounds2]
+    simpa only [Function.comp_def, hExtendApply] using hle
+  · rcases hRangeOrOne α with ⟨β, rfl⟩ | hα
+    · rw [hExtendApply]
       exact hE β
     · rw [hα]
       exact exponential_bound_const 1
-  · rcases hCases α with ⟨β, rfl⟩ | hα
-    · rw [hBounds2]
+  · rcases hRangeOrOne α with ⟨β, rfl⟩ | hα
+    · rw [hExtendApply]
       exact hQ β
     · exact Or.inl hα
 theorem exists_common_congruent_coordinate {X Y X₂ Y₂ : IntegerProcess} {x y} (h : R.JointBoxLaw ![X, Y] ![x, y]) (h₂ : R.JointBoxLaw ![X₂, Y₂] ![x, y])
     (Q : ℕ → ℕ) (hQ : ∀ᶠ i in (R.U : Filter ℕ), 1 ≤ Q i ∧ R.J i * Q i ≤ Real.exp (x i)) (hX : R.CompatibleOrder Q X X₂) :
     ∃ X₃, R.JointBoxLaw ![X₃, Y] ![x, y] ∧ R.JointBoxLaw ![X₃, Y₂] ![x, y] ∧ R.CompatibleOrder Q X X₃ ∧ R.CompatibleOrder Q X₃ X₂ := by
-  have hXLoc : ∀ i, Loc (X i) := h.1 0
-  have hYAux2 : ∀ i, Loc (Y i) := h.1 1
-  have hLocX2 : ∀ i, Loc (X₂ i) := h₂.1 0
+  have hLocX : ∀ i, Loc (X i) := h.1 0
+  have hLocY : ∀ i, Loc (Y i) := h.1 1
+  have hLocXTwo : ∀ i, Loc (X₂ i) := h₂.1 0
   have hLocFam : ∀ i, Loc (Y₂ i) := h₂.1 1
   have hx : R.AdmissibleLogWidth x := h.2.1 0
   have l : ∀ α i, Loc (![X, Y, X₂, Y₂] α i) := fun α => by fin_cases α <;> assumption
   obtain ⟨W, hW, hi⟩ := remove_basic_tensor l hx
-  have hLocW := (level_iff.1 hW).1
+  have hWLevel := (level_iff.1 hW).1
   have key : ∀ {A B : IntegerProcess}, R.JointBoxLaw ![A, B] ![x, y] →
       (∀ i, ProbabilityTheory.IndepFun (W i) (fun ω => (A i ω, fun _ : Unit => B i ω)) pairConsistencyIndicator) →
       R.JointBoxLaw ![fun i ω => Q i * (W i ω / Q i) + A i ω % Q i, B] ![x, y] := fun {A B} hAB hind => by
-    have hj : GridEdge R A x fun _ : Unit => B := nearUniformIndep_of_level (hAB.coordinate2 0) (hAB.approx_indep_of_other_coords 0 (fun _ => 1) (by simp))
+    have hj : JointlyUniformIndependent R A x fun _ : Unit => B := nearUniformIndep_of_level (hAB.coordinate2 0) (hAB.approx_indep_of_other_coords 0 (fun _ => 1) (by simp))
     have hn := small_of_J_mul_le_exp (hQ.mono fun _ h => h.2)
     have h₃ := box_indep_of_quotient_remainder (Z₁ := fun i ω => W i ω / Q i) (Z₀ := fun i ω => A i ω % Q i) (V := fun _ : Unit => B)
-      (fun i => (hLocW i).comp (· / (Q i : ℤ))) (fun i => (hAB.1 0 i).comp (· % (Q i : ℤ))) (fun _ => hAB.1 1) hx Q hQ
+      (fun i => (hWLevel i).comp (· / (Q i : ℤ))) (fun i => (hAB.1 0 i).comp (· % (Q i : ℤ))) (fun _ => hAB.1 1) hx Q hQ
       (isBigO_of_le2 (((level_iff.1 hW).2.2.add hn).add (IsBigO.add hj hn)) (fun _ => total_variation_nonneg _ _)
-        (hQ.mono fun i hQ => tv_div_mod_le (hLocW i) (hAB.1 0 i) ((hAB.1 1 i).comp fun b _ => b) (x i) hQ.1 (hind i)))
+        (hQ.mono fun i hQ => tv_div_mod_le (hWLevel i) (hAB.1 0 i) ((hAB.1 1 i).comp fun b _ => b) (x i) hQ.1 (hind i)))
     exact pair_level_of_indep h₃.1 (hAB.coordinate2 1) h₃.2
   have c₁ := key h fun i => (hi i).comp (φ := id) (ψ := fun v : Fin 4 → ℤ => (v 0, fun _ : Unit => v 1))
     measurable_id Measurable.of_discrete
   have c₂ := key h₂ fun i => (hi i).comp (φ := id) (ψ := fun v : Fin 4 → ℤ => (v 2, fun _ : Unit => v 3))
     measurable_id Measurable.of_discrete
-  have hCongr3 : ∀ i ω, X i ω ≡ Q i * (W i ω / Q i) + X i ω % Q i [ZMOD Q i] := fun i ω => by simp [Int.ModEq]
+  have hModEq : ∀ i ω, X i ω ≡ Q i * (W i ω / Q i) + X i ω % Q i [ZMOD Q i] := fun i ω => by simp [Int.ModEq]
   have l₃ : ∀ α i, Loc (![fun i ω => Q i * (W i ω / Q i) + X i ω % Q i, Y₂] α i) := fun α => by
     fin_cases α
     exacts [c₁.1 0, hLocFam]
@@ -141,10 +141,10 @@ theorem exists_common_congruent_coordinate {X Y X₂ Y₂ : IntegerProcess} {x y
         (Eventually.of_forall fun i => measureReal_mono fun ω hω hc => hω ?_)
       exact congrArg (Q i * (W i ω / Q i) + ·) hc.symm
     · exact ApproxEqualProcesses.refl2 _
-  · simp only [CompatibleOrder, hCongr3, not_true, Set.ofPred_false, measureReal_empty]
+  · simp only [CompatibleOrder, hModEq, not_true, Set.ofPred_false, measureReal_empty]
     exact isBigO_zero _ _
   · exact isBigO_of_le2 hX (fun _ => measureReal_nonneg)
-      (Eventually.of_forall fun i => measureReal_mono fun ω hω hc => hω ((hCongr3 i ω).symm.trans hc))
+      (Eventually.of_forall fun i => measureReal_mono fun ω hω hc => hω ((hModEq i ω).symm.trans hc))
 
 section Bounds5
 variable [DecidableEq σ] [DecidableEq τ]
@@ -174,7 +174,7 @@ theorem PrimePowerApproximation.of_small_disagreement {Z Z' : σ → IntegerProc
     · exact Or.inr (Set.mem_iUnion.2 ⟨α, hDataZ⟩)
   refine (measureReal_mono hsub).trans ((measureReal_union_le _ _).trans (add_le_add le_rfl ?_))
   exact (measureReal_iUnion_fintype_le _).trans_eq (by rw [Finset.sum_apply]; rfl)
-theorem PrimePowerApproximation.shearMatrix {Z : σ → IntegerProcess} {E} (h : R.PrimePowerApproximation Z E) {α γ : σ} (hNonzero : α ≠ γ) {β χ : IntegerSequence} (hβ : R.batchedBoxRep β)
+theorem PrimePowerApproximation.shearMatrix {Z : σ → IntegerProcess} {E} (h : R.PrimePowerApproximation Z E) {α γ : σ} (hNonzero : α ≠ γ) {β χ : IntegerSequence} (hβ : R.ExpBounded β)
     (h0 : ∀ᶠ i in (R.U : Filter ℕ), β i ≠ 0) : R.PrimePowerApproximation (Function.update Z α (β • Z α + χ • Z γ)) fun p =>
       Function.update (E p) α fun ω => (β p.1 : ZMod _) * E p α ω + (χ p.1 : ZMod _) * E p γ ω := by
   have := tags_map_surjective h (Z' := Function.update Z α (β • Z α + χ • Z γ))
@@ -216,7 +216,7 @@ theorem UniformPrimePowerResidues.of_close_laws {Z Z' : σ → IntegerProcess} (
     (pairConsistencyIndicator.map fun ω α => Z α p.1 ω)
   rwa [map_map_loc (PrimeCoordinates.Loc.stack fun α => l α p.1)] at this
 theorem UniformPrimePowerResidues.shearMatrix [DecidableEq σ] {Z : σ → IntegerProcess} (h : R.UniformPrimePowerResidues Z) (l : ∀ α i, Loc (Z α i)) {α γ : σ}
-    (hNonzero : α ≠ γ) {β χ : IntegerSequence} (hβ : R.batchedBoxRep β) (h0 : ∀ᶠ i in (R.U : Filter ℕ), β i ≠ 0) :
+    (hNonzero : α ≠ γ) {β χ : IntegerSequence} (hβ : R.ExpBounded β) (h0 : ∀ᶠ i in (R.U : Filter ℕ), β i ≠ 0) :
     R.UniformPrimePowerResidues (Function.update Z α (β • Z α + χ • Z γ)) := by
   obtain ⟨E, hE⟩ := exists_residue_witness l h
   refine (hE.shearMatrix hNonzero hβ h0).modular_equidistribution fun δ i => ?_

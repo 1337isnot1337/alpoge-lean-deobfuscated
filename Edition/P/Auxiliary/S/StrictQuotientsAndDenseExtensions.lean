@@ -95,17 +95,17 @@ theorem exists_common_limit_of_rel_scaled (h : ∀ A B, P.rel (ψ.app ι A) (ψ.
     ∃ C : P.toSubmoduleModel.Sub ι, ∀ A : ℕ → M.Sub ι, Tendsto (fun n => φ.app ι (A n)) atTop (𝓝 B) →
       Tendsto (fun n => ψ.app ι (A n)) atTop (𝓝 C) := by
   obtain ⟨A₀, h₀⟩ := hB
-  have hCauchy3 : CauchySeq fun n => ψ.app ι (A₀ n) := cauchySeq_iff_rel_le.2 fun ε hε => by
+  have hCauchyApprox : CauchySeq fun n => ψ.app ι (A₀ n) := cauchySeq_iff_rel_le.2 fun ε hε => by
     have lim := tendsto_nnreal_mul_ennreal c (tendsto_rel (h₀.comp tendsto_fst) (h₀.comp (tendsto_snd (f := atTop))))
     rw [rel_self, mul_zero, prod_atTop_atTop_eq] at lim
     obtain ⟨k, hk⟩ := eventually_atTop.1 (ENNReal.tendsto_nhds_zero.1 lim ε hε)
     exact ⟨max k.1 k.2, fun m hm n hn => (h _ _).trans_le (hk (m, n) ⟨le_of_max_le_left hm, le_of_max_le_right hn⟩)⟩
-  obtain ⟨C, hC⟩ := exists_limit_of_cauchy P.complete hCauchy3
+  obtain ⟨C, hC⟩ := exists_limit_of_cauchy P.complete hCauchyApprox
   refine ⟨C, fun A hA => tendsto_iff_rel_add_rel.2 ?_⟩
-  have controlled_approx_of_same_point : Tendsto (fun n => edist (ψ.app ι (A n)) (ψ.app ι (A₀ n))) atTop (𝓝 0) := by
+  have hEdistTendstoZero : Tendsto (fun n => edist (ψ.app ι (A n)) (ψ.app ι (A₀ n))) atTop (𝓝 0) := by
     simpa only [edist_self, edist_eq_rel_add_rel, h, ← mul_add, rel_self, add_zero, mul_zero] using tendsto_nnreal_mul_ennreal c (hA.edist h₀)
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
-    (by simpa [edist_eq_rel_add_rel] using controlled_approx_of_same_point.add (tendsto_iff_rel_add_rel.1 hC)) (fun _ => zero_le)
+    (by simpa [edist_eq_rel_add_rel] using hEdistTendstoZero.add (tendsto_iff_rel_add_rel.1 hC)) (fun _ => zero_le)
     fun n => edist_triangle (ψ.app ι (A n)) (ψ.app ι (A₀ n)) C
 
 theorem reduction_baseChange (hφ : ∀ ι [Fintype ι] (B : N.toSubmoduleModel.Sub ι), ∀ ε > 0, ∃ A, edist (φ.app ι A) B < ε)

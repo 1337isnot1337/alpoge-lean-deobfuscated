@@ -56,7 +56,7 @@ private theorem sum_conv_eq (hY : LatticeConvolution.BoundedFiltration r Y) (hDa
   simpa only [← neg_add, Finset.sum_neg_distrib, neg_le_neg_iff] using neg
 end Order
 
-section ClassWord
+section AdmissibleFamily
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K} {y y' : M.F} {ρ ρ' : ℕ}
 
 private theorem sum_steps_enlarged_range (h : LocalModels.IsIntegerStep y ρ) (φ : M.Sub Unit → ℝ) (k : ℕ) :
@@ -81,12 +81,12 @@ theorem sum_steps_box_eq (h : LocalModels.IsIntegerStep y ρ) (h' : LocalModels.
     ∑ i ∈ Finset.Ioc (-((ρ + ρ' : ℕ) : ℤ)) (ρ + ρ' : ℕ), φ ((y ⊞₂ y').step i) =
       ∑ i ∈ Finset.Ioc (-(ρ : ℤ)) ρ, φ (y.step i) + ∑ i ∈ Finset.Ioc (-(ρ' : ℤ)) ρ', φ (y'.step i) := by
   have my := grid_bounded_one_iff_integer_step.2 (h.mono (Nat.le_add_right ρ ρ'))
-  have hDeltaMem := grid_bounded_one_iff_integer_step.2 (h'.mono (Nat.le_add_left ρ' ρ))
+  have hMono := grid_bounded_one_iff_integer_step.2 (h'.mono (Nat.le_add_left ρ' ρ))
   have floor : ⌊((ρ + ρ' : ℕ) : ℝ) / 1⌋₊ = ρ + ρ' := by rw [div_one, Nat.floor_natCast]
   obtain ⟨hY, top⟩ := my.sample_bounds_and_top one_pos floor.le
-  obtain ⟨hDataZ, top'⟩ := hDeltaMem.sample_bounds_and_top one_pos floor.le
+  obtain ⟨hDataZ, top'⟩ := hMono.sample_bounds_and_top one_pos floor.le
   have merge := sum_conv_eq hY hDataZ (top.trans top'.symm) (fun i j => hc _ _) (fun U => φ U - φ ⊥) (sub_self _)
-  have conv := fun i => my.box_step_eq_iSup_int one_pos hDeltaMem i
+  have conv := fun i => my.box_step_eq_iSup_int one_pos hMono i
   simp only [floor] at conv
   simp only [LatticeConvolution.conv, ← conv] at merge
   have wide := sum_steps_enlarged_range h φ ρ'
@@ -106,7 +106,7 @@ theorem isIntegerStep_indicator (U : M.Sub Unit) : LocalModels.IsIntegerStep (Fi
   have low : ((⌈a⌉ : ℤ) : ℝ) ≤ 0 ↔ a ≤ 0 := by exact_mod_cast Int.ceil_le (z := 0)
   have high : ((⌈a⌉ : ℤ) : ℝ) ≤ 1 ↔ a ≤ 1 := by exact_mod_cast Int.ceil_le (z := 1)
   simp only [Filtration2.step_indicator, low, high]
-end ClassWord
+end AdmissibleFamily
 
 section Preliminaries
 variable {L : Type*} [CompleteValuedLattice L] {y y' w w' : Filtration2 L}
@@ -142,13 +142,13 @@ end Preliminaries
 section EffectiveMixedShimuraModelForm
 variable {A : ArithmeticModel} (d : DegreeTheory A) {y y' : A.M.F} {ρ ρ' : ℕ}
 
-private theorem degree_eq_neg_sum_steps (hFixE : A.isFiniteBasic y) (h : LocalModels.IsIntegerStep y ρ) :
+private theorem degree_eq_neg_sum_steps (compatibility_of_successive_data : A.isFiniteBasic y) (h : LocalModels.IsIntegerStep y ρ) :
     d.D y = -∑ i ∈ Finset.Ioc (-(ρ : ℤ)) ρ, d.deg (y.step i) := by
-  simpa only [d.adjustedD_triv, d.adjustedDegree_triv] using d.adjustedD_eq_neg_sum (ArithmeticModel.LocalPointData.triv A) hFixE h
+  simpa only [d.adjustedD_triv, d.adjustedDegree_triv] using d.adjustedD_eq_neg_sum (ArithmeticModel.LocalPointData.triv A) compatibility_of_successive_data h
 
-theorem height_box_le_add (hFixE : A.isFiniteBasic y) (hEqvMono : A.isFiniteBasic y') (h : LocalModels.IsIntegerStep y ρ) (h' : LocalModels.IsIntegerStep y' ρ') (hc : StepsComparable y y') :
+theorem height_box_le_add (compatibility_of_successive_data : A.isFiniteBasic y) (hEqvMono : A.isFiniteBasic y') (h : LocalModels.IsIntegerStep y ρ) (h' : LocalModels.IsIntegerStep y' ρ') (hc : StepsComparable y y') :
     d.D (y ⊞₂ y') = d.D y + d.D y' := by
-  rw [degree_eq_neg_sum_steps d (hFixE.box hEqvMono) (h.box h'), degree_eq_neg_sum_steps d hFixE h, degree_eq_neg_sum_steps d hEqvMono h', sum_steps_box_eq h h' hc, neg_add]
+  rw [degree_eq_neg_sum_steps d (compatibility_of_successive_data.box hEqvMono) (h.box h'), degree_eq_neg_sum_steps d compatibility_of_successive_data h, degree_eq_neg_sum_steps d hEqvMono h', sum_steps_box_eq h h' hc, neg_add]
 
 theorem laurentVolumeCorrection_box_add (h : LocalModels.IsIntegerStep y ρ) (h' : LocalModels.IsIntegerStep y' ρ') (hc : StepsComparable y y') (z : A.M.F) (r : ℕ) (t : ℚ) :
     d.laurentVolumeCorrection (y ⊞₂ y') z (ρ + ρ') r t = d.laurentVolumeCorrection y z ρ r t + d.laurentVolumeCorrection y' z ρ' r t :=
@@ -179,7 +179,7 @@ theorem boxDegreeDefect_scaled_indicator {U U' : A.M.Sub Unit} (h : A.Generated 
     mul_left_comm _ (t : ℝ), tsum_mul_left]
   ring
 
-theorem exists_truncate_rep_stepsIn (hFixE : A.isFiniteBasic y) (hy : LocalModels.IsIntegerStep y ρ) (a : ℝ≥0) : ∃ w, A.isFiniteBasic w ∧ d.D w ≤ d.D y ∧
+theorem exists_truncation_approx (compatibility_of_successive_data : A.isFiniteBasic y) (hy : LocalModels.IsIntegerStep y ρ) (a : ℝ≥0) : ∃ w, A.isFiniteBasic w ∧ d.D w ≤ d.D y ∧
     dist w (y.truncate2 a).center2 ≤ 2 ∧ LocalModels.IsIntegerStep w (2 * ⌈(a : ℝ)⌉₊) ∧ StepsIn w y := by
   have hm := FiltrationApproximation.mass_eq_one A
   set n := ⌈(a : ℝ)⌉₊
@@ -188,7 +188,7 @@ theorem exists_truncate_rep_stepsIn (hFixE : A.isFiniteBasic y) (hy : LocalModel
   have low : -(n : ℤ) ≤ ⌈-m⌉ := by
     exact_mod_cast (show -(n : ℝ) ≤ ⌈-m⌉ by linarith [(abs_le.1 mean).2, Int.le_ceil (-m)])
   have high : ⌈-m⌉ ≤ n := Int.ceil_le.2 (by push_cast; linarith [(abs_le.1 mean).1])
-  refine ⟨(y.truncate2 n).translate2 (⌈-m⌉ : ℤ), (hFixE.truncate2 n).translate2 _, (FiltrationApproximation.defect_translate d _ _).trans_le (d.D_truncate_le hFixE n),
+  refine ⟨(y.truncate2 n).translate2 (⌈-m⌉ : ℤ), (compatibility_of_successive_data.truncate2 n).translate2 _, (FiltrationApproximation.defect_translate d _ _).trans_le (d.D_truncate_le compatibility_of_successive_data n),
     ?_, ((FiltrationApproximation.integer_step_truncate_nat hy n).translate2 _).mono (by omega), (stepsIn_truncate y n).translate2 _⟩
   have shift : dist ((y.truncate2 n).translate2 (⌈-m⌉ : ℤ)) (y.truncate2 n).center2 ≤ 1 := by
     have e : (y.truncate2 n).translate2 (⌈-m⌉ : ℤ) = (y.truncate2 n).center2.translate2 (⌈-m⌉ + m) := by

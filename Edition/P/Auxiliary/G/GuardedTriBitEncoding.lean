@@ -48,7 +48,7 @@ lemma guardedPhi_reduces {D i : ℕ} {p : GadgetParams} {I : Prop}
   unfold guardedPhi
   by_cases ha : act
   · simpa only [ha, ite_true, forall_true_left] using h
-  · simpa only [ha, ite_false, false_imp_iff] using IsSplitGadget.nodeEntropy p
+  · simpa only [ha, ite_false, false_imp_iff] using IsSplitGadget.trivial_extension p
 
 lemma guardedPhi_eq_sum (s : TriState) :
     guardedPhi ψ act s = ∑ b : TriBits, indicator2 (∀ c, b (.inl c) = indicator2 (s = some c)) * stageCost ψ act b := by

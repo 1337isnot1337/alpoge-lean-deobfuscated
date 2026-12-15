@@ -47,7 +47,7 @@ def reduceEquiv (g : (ℕ →₀ R) ≃ₗ[R] (ℕ →₀ R)) : (ℕ →₀ K) �
     (reduceEnd_comp_eq_id φ g.comp_symm) (reduceEnd_comp_eq_id φ g.symm_comp)
 theorem reduceEquiv_apply (g : (ℕ →₀ R) ≃ₗ[R] (ℕ →₀ R)) (a : ℕ →₀ K) : reduceEquiv φ g a = reduceEnd φ g.toLinearMap a := rfl
 
-structure HasUniformSpreadGain where
+structure NilpotentSectionData where
   sec : K → R
   sec_zero : sec 0 = 0
   sec_one : sec 1 = 1
@@ -56,13 +56,13 @@ structure HasUniformSpreadGain where
   nil : IsNilpotent π
   dvd : ∀ x, φ x = 0 → π ∣ x
 
-variable {φ} (T : HasUniformSpreadGain φ)
-def HasUniformSpreadGain.lift (a : ℕ →₀ K) : ℕ →₀ R := a.mapRange T.sec T.sec_zero
-theorem HasUniformSpreadGain.frobeniusLift_lift (a : ℕ →₀ K) : transferMap φ (T.lift a) = a := by ext; simp [transferMap, HasUniformSpreadGain.lift, T.algebraMapEqAeval]
-theorem HasUniformSpreadGain.lift_basis (l : ℕ) : T.lift (single l 1) = single l 1 := by simp [HasUniformSpreadGain.lift, T.sec_one]
-theorem HasUniformSpreadGain.support_lift_subset (a : ℕ →₀ K) : (T.lift a).support ⊆ a.support := support_mapRange
+variable {φ} (T : NilpotentSectionData φ)
+def NilpotentSectionData.lift (a : ℕ →₀ K) : ℕ →₀ R := a.mapRange T.sec T.sec_zero
+theorem NilpotentSectionData.frobeniusLift_lift (a : ℕ →₀ K) : transferMap φ (T.lift a) = a := by ext; simp [transferMap, NilpotentSectionData.lift, T.algebraMapEqAeval]
+theorem NilpotentSectionData.lift_basis (l : ℕ) : T.lift (single l 1) = single l 1 := by simp [NilpotentSectionData.lift, T.sec_one]
+theorem NilpotentSectionData.support_lift_subset (a : ℕ →₀ K) : (T.lift a).support ⊆ a.support := support_mapRange
 
-theorem HasUniformSpreadGain.exists_finite_approx_smul {a : ℕ →₀ R} (h : transferMap φ a = 0) : ∃ b, a = T.π • b := by
+theorem NilpotentSectionData.exists_finite_approx_smul {a : ℕ →₀ R} (h : transferMap φ a = 0) : ∃ b, a = T.π • b := by
   have dvd : ∀ l, ∃ c, a l = T.π * c := fun l => T.dvd _ (by simpa [transferMap] using DFunLike.congr_fun h l)
   choose c hc using dvd
   classical
@@ -74,7 +74,7 @@ theorem HasUniformSpreadGain.exists_finite_approx_smul {a : ℕ →₀ R} (h : t
   · rw [smul_zero, notMem_support_iff.1 hl]
 
 include T in
-theorem HasUniformSpreadGain.isUnit_of_reduceEnd_eq_one {f : Module.End R (ℕ →₀ R)} (h : reduceEnd φ f = 1) : IsUnit f := by
+theorem NilpotentSectionData.isUnit_of_reduceEnd_eq_one {f : Module.End R (ℕ →₀ R)} (h : reduceEnd φ f = 1) : IsUnit f := by
   have step : ∀ a, ∃ b, (f - 1) a = T.π • b := fun a => T.exists_finite_approx_smul <| by
     have := reduceEnd_frobeniusLift φ f a
     rw [h] at this
@@ -94,7 +94,7 @@ theorem HasUniformSpreadGain.isUnit_of_reduceEnd_eq_one {f : Module.End R (ℕ �
   simpa using nil.isUnit_add_one
 
 include T in
-theorem HasUniformSpreadGain.exists_differential_equiv_rat (h : (ℕ →₀ K) ≃ₗ[K] (ℕ →₀ K)) (v : ℕ → ℕ →₀ R) (hWitness : ∀ l, transferMap φ (v l) = h (single l 1)) :
+theorem NilpotentSectionData.exists_differential_equiv_rat (h : (ℕ →₀ K) ≃ₗ[K] (ℕ →₀ K)) (v : ℕ → ℕ →₀ R) (hWitness : ∀ l, transferMap φ (v l) = h (single l 1)) :
     ∃ g : (ℕ →₀ R) ≃ₗ[R] (ℕ →₀ R), reduceEquiv φ g = h ∧ ∀ l, g (single l 1) = v l := by
   let f : Module.End R (ℕ →₀ R) := linearCombination R v
   let f' : Module.End R (ℕ →₀ R) := linearCombination R fun l => T.lift (h.symm (single l 1))

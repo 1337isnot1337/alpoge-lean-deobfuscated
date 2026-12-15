@@ -90,7 +90,7 @@ private theorem volume_shift_of_nonneg {s : ℝ} (hs : 0 ≤ s) (A : N.L ι) :
     ENNReal.toReal_zero, sub_zero]
 end Basic
 variable {N ι} in
-theorem volume_sup_add_volume_inf (A B : N.L ι) : N.volume3 (A ⊔ B).1 + N.volume3 (A ⊓ B).1 = N.volume3 A.1 + N.volume3 B.1 := by
+theorem volume_sup_add_inf (A B : N.L ι) : N.volume3 (A ⊔ B).1 + N.volume3 (A ⊓ B).1 = N.volume3 A.1 + N.volume3 B.1 := by
   have h := volume_sub_of_le (A ⊔ B).2 B.2 le_sup_right
   have h' := volume_sub_of_le A.2 (A ⊓ B).2 inf_le_left
   rw [Sublattice.coe_sup, N.toMeasuredSystem.rel_sup_left] at h
@@ -135,7 +135,7 @@ theorem volume_shift2 (s : ℝ) (A : N.L ι) : N.volume3 (N.shift s ι A).1 = N.
 theorem height_origin : N.volume3 (N.o.pow ι) = 0 := sub_self _
 instance : ShiftValuedLattice (N.L ι) where
   val A := N.volume3 A.1
-  val_sup_add_val_inf2 := volume_sup_add_volume_inf
+  val_sup_add_val_inf2 := volume_sup_add_inf
   strict := N.strictMono_volume ι
   up := N.exists_upper_bound_tendsto_volume ι
   down := N.exists_lower_bound_tendsto_volume ι
@@ -180,7 +180,7 @@ theorem volume_eq_add_of_split {μ : Type} [Fintype μ] [DecidableEq ι] [Decida
   have hD := (N.L ι).inf_mem hA (N.base_mem_closed ι)
   have e := hVolumeSubEq A hA _ hD inf_le_left
   have e' := hVolumeSubEq _ (N.base_mem_closed ι) _ hD inf_le_right
-  rw [SubmoduleModel.Sub.monoidal_map_id_pow h₂, SubmoduleModel.Sub.comap_pow_of_left_inverse h₁, height_origin, height_origin, height_origin] at e'
+  rw [SubmoduleModel.Sub.map_pow2 h₂, SubmoduleModel.Sub.comap_pow_of_left_inverse h₁, height_origin, height_origin, height_origin] at e'
   linarith
 omit [Fintype ι] in
 private theorem reindex_symm_mul_reindex [DecidableEq ι] (e : κ ≃ ι) : selectionMatrix R e.symm * selectionMatrix R e = 1 := by

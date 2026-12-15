@@ -79,7 +79,7 @@ theorem inv_one_sub_pow_eq_ofReal {x : ℝ≥0∞} (hx : x < 1) {k : ℕ} (hk : 
   rw [ENNReal.ofReal_inv_of_pos (by linarith), ENNReal.ofReal_sub _ (by positivity),
     ENNReal.ofReal_one, ENNReal.ofReal_pow hPos12, ENNReal.ofReal_toReal hxt]
 
-theorem pow_eq_finset_inf_comap {x : ℝ≥0∞} (hx : x < 1) (k : ℕ) : x ^ k = ENNReal.ofReal (x.toReal ^ k) := by
+theorem pow_eq_of_real_to_real_pow {x : ℝ≥0∞} (hx : x < 1) (k : ℕ) : x ^ k = ENNReal.ofReal (x.toReal ^ k) := by
   have hxt : x ≠ ⊤ := (hx.trans ENNReal.one_lt_top).ne
   rw [ENNReal.ofReal_pow ENNReal.toReal_nonneg, ENNReal.ofReal_toReal hxt]
 
@@ -129,7 +129,7 @@ theorem mul_pow_inv_one_sub_pow_le {x : ℝ≥0∞} (hx : x < 1) {α β : ℕ} (
     (β : ℝ≥0∞) * x ^ β * (1 - x ^ β)⁻¹ ≤ α * (1 - x ^ α)⁻¹ := by
   have hPos12 : 0 ≤ x.toReal := ENNReal.toReal_nonneg
   have htLower := toReal_lt_one_of_lt_one hx
-  rw [inv_one_sub_pow_eq_ofReal hx hβ, inv_one_sub_pow_eq_ofReal hx hα, pow_eq_finset_inf_comap hx, ← ENNReal.ofReal_natCast,
+  rw [inv_one_sub_pow_eq_ofReal hx hβ, inv_one_sub_pow_eq_ofReal hx hα, pow_eq_of_real_to_real_pow hx, ← ENNReal.ofReal_natCast,
     ← ENNReal.ofReal_natCast (α : ℕ), ← ENNReal.ofReal_mul (by positivity),
     ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity)]
   apply ENNReal.ofReal_le_ofReal

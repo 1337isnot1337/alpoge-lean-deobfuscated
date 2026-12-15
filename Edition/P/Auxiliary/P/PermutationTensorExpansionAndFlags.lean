@@ -52,7 +52,7 @@ lemma LocalExpansionData.exp (h : LocalExpansionData D i p γ A) : batchedBoxRep
     (fun y (μ : MaskPayloadIndex (Bool ⊕ R) w → F) => ∏ b, A b (Sum.elim μ fun q => y (b, q)))
     fun _ μ b => if μ (.inl (.inl b)) = 1 then 1 else 0 := by
   refine (batchedBoxRep.one2 h.degree_blockSum_ge).congr (fun _ => rfl) fun y n => ?_
-  simp only [sum_mul_sum_index_functions (U := Bool ⊕ R), Sum.elim_inl]
+  simp only [sum_sum_type_fun (U := Bool ⊕ R), Sum.elim_inl]
   have swap : ∀ (S : (Bool ⊕ R → F) → LaurentPoly) (I : TriState → LaurentPoly),
       ∑ t, I t * ∑ a, indicator2 (IsSelectorCode a t) * S a = ∑ a, (∑ t, I t * indicator2 (IsSelectorCode a t)) * S a := fun S I => by
     simp only [mul_sum, sum_mul, mul_assoc]; exact sum_comm
@@ -65,11 +65,11 @@ lemma LocalExpansionData.exp (h : LocalExpansionData D i p γ A) : batchedBoxRep
   simp only [ht, mul_comm _ (indicator2 (_ = t)), sum_indicator_eq_mul_right]
   simp only [(ht t).2 rfl _, indicator_eq_one_iff]
 
-lemma expansion_precomp {X X' B : Type} [Fintype B] {u m : ℕ} {f : X → LaurentPoly} {f' : X → B → LaurentPoly} {n : X → B → Bool → ℕ}
+lemma precomp2 {X X' B : Type} [Fintype B] {u m : ℕ} {f : X → LaurentPoly} {f' : X → B → LaurentPoly} {n : X → B → Bool → ℕ}
     (h : batchedBoxRep D i p u m f f' n) (r : X' → X) :
     batchedBoxRep D i p u m (fun x => f (r x)) (fun x => f' (r x)) fun x => n (r x) := fun x => h (r x)
 
-lemma orbit_factor_expansion (h : LocalExpansionData D i p γ A) (C : LayoutOutputIndex π) (r : J × Bool) : batchedBoxRep D i p 1 0
+lemma orbit_factor_expansion (h : LocalExpansionData D i p γ A) (C : CycleLabelDecomposition π) (r : J × Bool) : batchedBoxRep D i p 1 0
     (fun X : J × Bool → Bool × L → F =>
       indicator2 (∀ b k, X (cond b (C.partner2 r) r) (false, k) = X (cond (!b) (C.partner2 r) r) (true, k)))
     (fun X μ => C.point2 A X r μ) fun _ μ b => if C.partner2 r ≠ r ∧ μ (.inl (.inl b)) = 1 then 1 else 0 := by
@@ -77,11 +77,11 @@ lemma orbit_factor_expansion (h : LocalExpansionData D i p γ A) (C : LayoutOutp
   · refine ((batchedBoxRep.const (m := 0) (f := fun X : J × Bool → Bool × L → F => indicator2 (∀ k, X r (false, k) = X r (true, k)))
       (fun _ => (IsSign.indicator2 _).f670928) fun _ => norm_indicator_le_one _ |>.trans_eq (pow_zero _).symm).mono zero_le_one le_rfl).congr
       (fun X => by simp [n]) fun X k => ?_
-    simp [LayoutOutputIndex.point2, n, ← mul_sum, boolIndicator_and]
-  · refine (expansion_precomp h.exp fun X q => X (cond q.1 (C.partner2 r) r) q.2).congr (fun _ => rfl) fun X k => ?_
-    simp only [LayoutOutputIndex.point2, n, ite_false, Ne, not_false_eq_true, true_and]
+    simp [CycleLabelDecomposition.point2, n, ← mul_sum, bool_indicator_and]
+  · refine (precomp2 h.exp fun X q => X (cond q.1 (C.partner2 r) r) q.2).congr (fun _ => rfl) fun X k => ?_
+    simp only [CycleLabelDecomposition.point2, n, ite_false, Ne, not_false_eq_true, true_and]
 
-lemma orbit_equalities_iff_partner_eq (C : LayoutOutputIndex π) (X : J × Bool → Bool × L → F) :
+lemma orbit_equalities_iff_partner_eq (C : CycleLabelDecomposition π) (X : J × Bool → Bool × L → F) :
     (∀ (r : C.DegreeCompatible) b k, X (cond b (C.partner2 r) r) (false, k) = X (cond (!b) (C.partner2 r) r) (true, k)) ↔
       ∀ p k, X p (false, k) = X (C.partner2 p) (true, k) := by
   refine ⟨fun h p => ?_, fun h r b => ?_⟩
@@ -91,13 +91,13 @@ lemma orbit_equalities_iff_partner_eq (C : LayoutOutputIndex π) (X : J × Bool 
   · cases b
     exacts [h r, by simpa [C.partner_partner] using h (C.partner2 r)]
 
-lemma flag_count_eq_ascending_card (hk : card J ≤ 2 ^ k) (C : LayoutOutputIndex π) (m : J × Bool → MaskPayloadIndex (Bool ⊕ R) w → F) (b) :
+lemma flag_count_eq_ascending_card (hk : card J ≤ 2 ^ k) (C : CycleLabelDecomposition π) (m : J × Bool → MaskPayloadIndex (Bool ⊕ R) w → F) (b) :
     left_independent_input_proof (C.certificateBoxes e₁ e₂ e₃ c m) b = #{p : J × Bool | C.isAscending p.2 p.1 ∧ m p (.inl (.inl b)) = 1} := by
   refine congrArg _ (filter_congr fun p _ => ?_)
-  simp only [LayoutOutputIndex.certificateBoxes, box_path_activity e₁ e₂ e₃ hk, box_path_orientation e₁ e₂ e₃ hk, indicator_eq_one_iff, Option.elim]
+  simp only [CycleLabelDecomposition.certificateBoxes, box_path_activity e₁ e₂ e₃ hk, box_path_orientation e₁ e₂ e₃ hk, indicator_eq_one_iff, Option.elim]
   exact and_comm.trans (and_congr_right fun t => by simp [C.ne_of_isAscending t])
 
-lemma flag_count_eq_orbit_sum (hk : card J ≤ 2 ^ k) (C : LayoutOutputIndex π) (μ : C.DegreeCompatible → MaskPayloadIndex (Bool ⊕ R) w → F) (b) :
+lemma flag_count_eq_orbit_sum (hk : card J ≤ 2 ^ k) (C : CycleLabelDecomposition π) (μ : C.DegreeCompatible → MaskPayloadIndex (Bool ⊕ R) w → F) (b) :
     left_independent_input_proof (C.certificateBoxes e₁ e₂ e₃ c fun p => μ (C.rep p)) b =
       ∑ r : C.DegreeCompatible, if C.partner2 r ≠ r ∧ μ r (.inl (.inl b)) = 1 then 1 else 0 := by
   rw [flag_count_eq_ascending_card e₁ e₂ e₃ hk, card_filter, sum_pair C.partner_orientation_spec]
@@ -107,14 +107,14 @@ lemma flag_count_eq_orbit_sum (hk : card J ≤ 2 ^ k) (C : LayoutOutputIndex π)
   · simp [n, r.2]
   · have := (C.isAscending_partner_iff_not (mt (C.partner_fixed_iff _).2 n)).2 r.2
     simp only [n, r.2, Ne]
-    simp [LayoutOutputIndex.partner2, this]
+    simp [CycleLabelDecomposition.partner2, this]
 
 theorem permutation_equality_expansion (hk : card J ≤ 2 ^ k) (h : LocalExpansionData D i p γ A) (hc : EncodesPermutation c π) :
     batchedBoxRep D i p (2 * card J) (card J * card L)
       (fun x : J × Bool × L → F => indicator2 (∀ y i, x (y, false, i) = x (π y, true, i)))
       (fun x y => combinedTensor e₁ e₂ e₃ A c x y * pairConsistencyIndicator y) fun _ y => left_independent_input_proof y := by
   obtain ⟨C⟩ := exists_permutation_certificate π
-  refine (((batchedBoxRep.abelianProd fun r : C.DegreeCompatible => orbit_factor_expansion h C r).nestedBound_self (m' := card J * card L) (fun _ _ => 1) spliceInputs
+  refine (((batchedBoxRep.abelianProd fun r : C.DegreeCompatible => orbit_factor_expansion h C r).weighted_sum2 (m' := card J * card L) (fun _ _ => 1) spliceInputs
     (fun _ _ => IsSign.one2.f670928) fun _ => by simp).mono ?_ (by simp)).congr (fun x => ?_) fun x n => ?_
   · exact (mul_one _).trans_le ((Fintype.card_subtype_le _).trans_eq (by simp [mul_comm]))
   · simp only [one_mul, prod_boolIndicator, orbit_equalities_iff_partner_eq, permutation_eq_indicator_as_sum C]
@@ -128,9 +128,9 @@ theorem flag_weight_le_twice_count (hk : card J ≤ 2 ^ k) (h : RespectsMask A) 
   rw [flag_count_eq_ascending_card e₁ e₂ e₃ hk, two_mul]
   refine (card_le_card (t := _ ∪ image C.partner2 _) fun r hr => ?_).trans
     ((card_union_le _ _).trans (Nat.add_le_add_left card_image_le _))
-  simp only [mem_filter, mem_univ, true_and, LayoutOutputIndex.certificateBoxes, box_path_activity e₁ e₂ e₃ hk, Option.elim] at hr
+  simp only [mem_filter, mem_univ, true_and, CycleLabelDecomposition.certificateBoxes, box_path_activity e₁ e₂ e₃ hk, Option.elim] at hr
   have ne : C.σ r.2 r.1 ≠ r.1 := of_indicator_ne_zero (left_ne_zero_of_mul_eq_one hr)
-  rw [boolIndicator_of_true ne, one_mul] at hr
+  rw [bool_indicator_of_true ne, one_mul] at hr
   simp only [mem_union, mem_image, mem_filter, mem_univ, true_and]
   by_cases t : C.isAscending r.2 r.1
   · exact .inl ⟨t, hr⟩

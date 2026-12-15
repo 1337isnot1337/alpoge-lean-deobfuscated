@@ -13,13 +13,13 @@ open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials
 
 private theorem relation_totalDegree (r : ℕ) (v : Fin 3) :
     (relationPoly r v).totalDegree ≤ r ^ 2 + 1 := by
-  have hEvalEq6 : (tripleForm r v).totalDegree ≤ 1 := by
+  have hTripleFormDegree : (tripleForm r v).totalDegree ≤ 1 := by
     fin_cases v <;> simp only [tripleForm, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
       Matrix.cons_val_two, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk]
     · exact (totalDegree_X _).le
     · exact (totalDegree_X _).le
     · exact (totalDegree_add _ _).trans (max_le (totalDegree_X _).le (totalDegree_X _).le)
-  have hProdBound : (∏ e : Fin r, (X (.inr (.inr (v, e))) : MvPolynomial (PointIndex r) ℤ) ^
+  have hVariableProduct : (∏ e : Fin r, (X (.inr (.inr (v, e))) : MvPolynomial (PointIndex r) ℤ) ^
       ((e : ℕ) + 1)).totalDegree
       ≤ r ^ 2 := by
     refine (totalDegree_finsetProd _ _).trans ?_
@@ -29,7 +29,7 @@ private theorem relation_totalDegree (r : ℕ) (v : Fin 3) :
           rw [totalDegree_X_pow]
           exact e.2
       _ = r ^ 2 := by simp [sq]
-  refine (totalDegree_sub _ _).trans (max_le (hEvalEq6.trans (by omega)) ?_)
+  refine (totalDegree_sub _ _).trans (max_le (hTripleFormDegree.trans (by omega)) ?_)
   refine (totalDegree_mul _ _).trans ?_
   rw [totalDegree_X]
   omega
@@ -71,7 +71,7 @@ private theorem local_jet_tuple_degree_bound (v : Fin 3) (e : ℕ) (l : Fin 2) :
 
 private theorem relation_witt_tuple_degree_bound (r : ℕ) (v : Fin 3) :
     WittAuxiliary.HasWittDegreeBound (weightFiltration p (fun _ : PointIndex r => m + 1) K (m + 1) Finset.univ) ((r ^ 2 + 1 : ℕ) : ℤ) m
-      (relationWittTuple p K r m v) :=
+      (evaluatedWittTriple p K r m v) :=
   (FiltrationTransfer.hasWittDegreeBound_aeval (SevenSlotEmbedding.filtration_mono) zero_le_one (witt_variable_degree_bound p K m)
       (relation_totalDegree r v)).of_eq2
     (by push_cast; ring)

@@ -22,8 +22,8 @@ local notation "Λ" => FrobeniusData.iterateFrobenius2 K p
 variable (nd : Fin k ↪ OnePoint K) (y y' : Fin k → TriBits M) (s : OnePoint K)
 
 theorem fibreLimit_eq_chartInterp_of_grid {R : ℕ} (h : ∀ v, IsIntegerStep (y v) R) : fibreLimit p nd y s = chartInterp nd y R s := by
-  have hQZero2 : (Λ).Q 0 = 1 := by rw [frobeniusScale_eq_pow, pow_zero]
-  rw [fibreLimit_eq_scaledInterp (p := p) (f := 0) (R := R) nd s (by simpa [ExtendedGridPoint, hQZero2] using h), binaryEquiv, hQZero2, inv_one, one_smul,
+  have hQZero : (Λ).Q 0 = 1 := by rw [frobeniusScale_eq_pow, pow_zero]
+  rw [fibreLimit_eq_scaledInterp (p := p) (f := 0) (R := R) nd s (by simpa [ExtendedGridPoint, hQZero] using h), binaryEquiv, hQZero, inv_one, one_smul,
     FrobeniusData.down_zero]
   exact chartInterp_extend_zero _ _ _ _ (.refl _) (fun v => FrobeniusData.down_zero _ _) (fun v => one_smul _ _)
     fun w hw => (hw ⟨w, rfl⟩).elim

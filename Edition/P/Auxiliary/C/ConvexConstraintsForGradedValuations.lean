@@ -55,10 +55,10 @@ theorem admissible_of_fiber_hull_bounds {R : Set EuclideanPlane} {G : ℝ} (hG :
 theorem IsAdmissibleExtension.evaluation_bound {R : Set EuclideanPlane} {G : ℝ} (hG : 0 < G) {K : B → Set EuclideanPlane} {ψ : GradedValuation R B G} (h : IsAdmissibleExtension F K ψ)
     (h0 : T ≠ 0) (y : V → R) (node : A → B) (pos : A → R) (hp : ∀ a, (pos a : EuclideanPlane) ∈ K (node a)) :
     HasLabelCostBound F.toTensorValuation T (Subtype.val ∘ y) node (Subtype.val ∘ pos) (ψ.val T y) fun b => halfSupportIntegral2 (K b) := by
-  intro M _ choices u θ hNonzero
+  intro M _ hM u θ hNonzero
   rw [← Sum.comp_elim, ← h.1]
   refine (ψ.height_le_pow_mul_sum _ _ u θ).trans ?_
-  rw [Function.id_comp, ψ.val_attach_eq_add_sum hG h0 y node pos choices (TensorPowers.nonempty_of_branch_restrict_ne_zero hNonzero)]
+  rw [Function.id_comp, ψ.val_attach_eq_add_sum hG h0 y node pos hM (TensorPowers.nonempty_of_branch_restrict_ne_zero hNonzero)]
   refine add_le_add le_rfl (sum_le_sum fun b _ => ?_)
   exact mul_le_mul_of_nonneg_right (h.2 b _ _ fun ⟨a, ha⟩ => ha ▸ hp a) (Real.log_natCast_nonneg _)
 
@@ -79,7 +79,7 @@ private theorem exists_admissible_of_ultralimit {R : Set EuclideanPlane} {G : �
       ∀ ε > 0, ∀ᶠ i in (𝒰 : Filter ℕ), (Ψ i).I b pos ≤ halfSupportIntegral2 (K b) + ε)
     (y : V → R) {s : ℝ} (hs : ∀ ε > 0, ∀ᶠ i in (𝒰 : Filter ℕ), (Ψ i).val T y ≤ s + ε) :
     ∃ ψ : GradedValuation R B G, IsAdmissibleExtension F K ψ ∧ ψ.val T y ≤ s := by
-  obtain ⟨ψ, hψ⟩ := GradedValuation.exists_limit_of_cauchy hG 𝒰 Ψ
+  obtain ⟨ψ, hψ⟩ := GradedValuation.exists_ultralimit2 hG 𝒰 Ψ
   refine ⟨ψ, ⟨fun S y' => ?_, fun b A _ _ pos hp => ?_⟩, ?_⟩
   · exact tendsto_nhds_unique (hψ _ _) (tendsto_const_nhds.congr fun i => (hΨ i S y').symm)
   · exact le_of_forall_pos_le_add fun ε hε => le_of_tendsto ((hψ _ _).div_const _) (hI b A pos hp ε hε)
@@ -161,17 +161,17 @@ theorem exists_binary_eval_near_hull_value {ε : ℝ} (hε : 0 < ε) : ∃ ν > 
   by_contra hcon
   push Not at hcon
   have hV := nonempty_of_half_support_pos hy
-  have imported_bound_spec := TensorPowers.tensorPow_val_le_of_bound F.toTensorValuation y fun ν hν u θ hθ hNonzero => (hcon ν hν u θ hθ hNonzero).le
+  have hValuationBound := TensorPowers.tensorPow_val_le_of_bound F.toTensorValuation y fun ν hν u θ hθ hNonzero => (hcon ν hν u θ hθ hNonzero).le
   let pos : B × V → labelHull y := fun a => labelInHull y a.2
   obtain ⟨ψ, hψ, hVal2, hI⟩ := exists_extension_of_pow_bounds F h0 hy Prod.fst pos fun n =>
     TensorPowers.placementBound_of_val_le F.toTensorValuation y Prod.fst (Subtype.val ∘ pos)
-      (Sum.comp_elim Subtype.val (labelInHull y) pos ▸ g_le_half_support_of_mem_hull F (Sum.elim (labelInHull y) pos)) (imported_bound_spec n)
-  have hRange : ∀ b, nodePositions Prod.fst (Subtype.val ∘ pos) b = Set.range y := fun b =>
+      (Sum.comp_elim Subtype.val (labelInHull y) pos ▸ g_le_half_support_of_mem_hull F (Sum.elim (labelInHull y) pos)) (hValuationBound n)
+  have hFiberEqRange : ∀ b, nodePositions Prod.fst (Subtype.val ∘ pos) b = Set.range y := fun b =>
     Set.ext fun p => ⟨fun ⟨a, _, h⟩ => ⟨a.2, h⟩, fun ⟨v, h⟩ => ⟨(b, v), rfl, h⟩⟩
   have hadm := admissible_of_fiber_hull_bounds F hy hψ Prod.fst_surjective pos fun b => by
-    rw [hRange, ← halfSupport_eq_halfPerimeter]
+    rw [hFiberEqRange, ← halfSupport_eq_halfPerimeter]
     exact hI b
-  simp only [hRange] at hadm
+  simp only [hFiberEqRange] at hadm
   have hle : constrainedValue F T y (fun _ => labelHull y) ≤ ψ.val T (labelInHull y) := constrained_value_le_val F hadm
   linarith
 
@@ -199,8 +199,8 @@ private theorem exists_family_of_approx_bounds {L : B → Set EuclideanPlane} (h
   · refine le_of_forall_pos_le_add fun ε hε => ?_
     have hc : 0 < 1 + Fintype.card B * Real.pi := by positivity
     have hδ := div_pos hε hc
-    obtain ⟨i, hi, hAllCoords⟩ := ((eventually_inv_succ_le hδ).and (eventually_all.2 fun b => hApproxDist b _ hδ)).exists
-    have h1 := sum_le_sum fun b (_ : b ∈ univ) => halfPerimeter_le_of_near (hKs i b).2.1.isBounded hδ.le (hAllCoords b).1
+    obtain ⟨i, hi, hAllBounds⟩ := ((eventually_inv_succ_le hδ).and (eventually_all.2 fun b => hApproxDist b _ hδ)).exists
+    have h1 := sum_le_sum fun b (_ : b ∈ univ) => halfPerimeter_le_of_near (hKs i b).2.1.isBounded hδ.le (hAllBounds b).1
     rw [sum_add_distrib, sum_const, card_univ, nsmul_eq_mul] at h1
     have h2 := mul_div_cancel₀ ε hc.ne'
     linarith [hm i]
@@ -218,26 +218,26 @@ private theorem exists_minimal_total_support : ∃ K : B → Set EuclideanPlane,
   choose r hr hlt using fun i : ℕ => exists_lt_of_csInf_lt hNonzero
     (lt_add_of_pos_right _ (Nat.one_div_pos_of_nat (n := i)))
   choose sets2 hKs hΦ hsum using hr
-  obtain ⟨K, hK, -, hFieldAux2, hKV⟩ := exists_family_of_approx_bounds F h0 hy is_convex_body_family_const_hull sets2 hKs (fun i b => (hKs i b).2.2.2)
+  obtain ⟨K, hK, -, hApproxBound, hKV⟩ := exists_family_of_approx_bounds F h0 hy is_convex_body_family_const_hull sets2 hKs (fun i b => (hKs i b).2.2.2)
     (fun i => (hΦ i).trans (le_add_of_nonneg_right Nat.one_div_pos_of_nat.le)) fun i => hsum i ▸ (hlt i).le
-  exact ⟨K, hK, hFieldAux2, fun K' hK' h => hKV.trans (csInf_le hbdd ⟨K', hK', h, rfl⟩)⟩
+  exact ⟨K, hK, hApproxBound, fun K' hK' h => hKV.trans (csInf_le hbdd ⟨K', hK', h, rfl⟩)⟩
 
 theorem exists_optimal_family_with_gap : ∃ K : B → Set EuclideanPlane, IsConvexBodyFamily (labelHull y) K ∧
     constrainedValue F T y K = constrainedValue F T y (fun _ => labelHull y) ∧ ∀ δ > 0, ∃ θ > 0, ∀ K' : B → Set EuclideanPlane,
       IsConvexBodyFamily (labelHull y) K' → (∀ b, K' b ⊆ K b) → δ ≤ ∑ b, (halfSupportIntegral2 (K b) - halfSupportIntegral2 (K' b)) →
       constrainedValue F T y K + θ ≤ constrainedValue F T y K' := by
   have hV := nonempty_of_half_support_pos hy
-  obtain ⟨K, hK, hΦ, hFResult⟩ := exists_minimal_total_support F h0 hy
+  obtain ⟨K, hK, hΦ, hApproxSpec⟩ := exists_minimal_total_support F h0 hy
   refine ⟨K, hK, hΦ.antisymm (constrained_value_antitone F h0 hy hK is_convex_body_family_const_hull fun b => (hK b).2.2.2), fun δ hδ => ?_⟩
   by_contra hcon
   push Not at hcon
   choose sets2 hKs hsub hExpansion hlt using fun i : ℕ => hcon _ (Nat.one_div_pos_of_nat (n := i))
-  obtain ⟨K', hK', -, hPhiAux, hV'⟩ := exists_family_of_approx_bounds F h0 hy hK sets2 hKs hsub (fun i => (hlt i).le)
+  obtain ⟨K', hK', -, hApproxBound2, hV'⟩ := exists_family_of_approx_bounds F h0 hy hK sets2 hKs hsub (fun i => (hlt i).le)
     (m := ∑ b, halfSupportIntegral2 (K b) - δ) fun i => by
       have h := hExpansion i
       rw [sum_sub_distrib] at h
       linarith [Nat.one_div_pos_of_nat (α := ℝ) (n := i)]
-  linarith [hFResult K' hK' (hPhiAux.trans hΦ)]
+  linarith [hApproxSpec K' hK' (hApproxBound2.trans hΦ)]
 
 private theorem exists_approx_interpolated_extension {K P : B → Set EuclideanPlane} (hK : IsConvexBodyFamily (labelHull y) K) {c : B → EuclideanPlane} (hc : ∀ b, c b ∈ K b)
     {C τ η : ℝ} (hC : ∀ (A : Type) [Fintype A] [DecidableEq A] (node : A → B) (n : ℕ),
@@ -251,12 +251,12 @@ private theorem exists_approx_interpolated_extension {K P : B → Set EuclideanP
   obtain ⟨liftMap, hDet, hVal2⟩ := exists_constrained_minimizer F h0 hy hK
   choose S hS hSK hV using fun b => exists_finite_approx2 (hK b).2.1.isBounded (hK b).1 hη
   have hmem : ∀ a : Σ b, S b, (a.2 : EuclideanPlane) ∈ K a.1 := fun a => hSK a.1 a.2.2
-  let posMap : (Σ b, S b) → labelHull y := fun a => ⟨a.2, (hK a.1).2.2.2 (hmem a)⟩
+  let toRange : (Σ b, S b) → labelHull y := fun a => ⟨a.2, (hK a.1).2.2.2 (hmem a)⟩
   let pos₁ : (Σ b, S b) → labelHull y := fun a => ⟨TensorPowers.contractToward (c a.1) τ a.2,
     (hK a.1).2.2.2 ((hK a.1).2.2.1 (hmem a) (hc a.1) (sub_nonneg.2 hτ1) hTauNonneg (sub_add_cancel 1 τ))⟩
   obtain ⟨ψ, hψ, hle, hI⟩ := exists_extension_of_pow_bounds F h0 hy Sigma.fst pos₁ (s := (1 - τ) * constrainedValue F T y K + τ * C)
     (r := fun b => (1 - τ) * halfSupportIntegral2 (K b)) fun n => by
-      have h := TensorPowers.placementBound_convex_comb (hDet.evaluation_bound F hy (TensorPowers.tensorPow_ne_zero h0 n) (labelInHull y) Sigma.fst posMap hmem)
+      have h := TensorPowers.placementBound_convex_comb (hDet.evaluation_bound F hy (TensorPowers.tensorPow_ne_zero h0 n) (labelInHull y) Sigma.fst toRange hmem)
         (hC _ Sigma.fst n) hTauNonneg hτ1
       rw [liftMap.pow, hVal2, mul_left_comm, mul_left_comm τ, ← mul_add] at h
       simpa only [Pi.zero_apply, mul_zero, add_zero] using! h
@@ -286,16 +286,16 @@ theorem exists_finite_hull_approximation {K : B → Set EuclideanPlane} (hK : Is
     ∃ S : B → Finset EuclideanPlane, (∀ b, (S b).Nonempty ∧ (S b : Set EuclideanPlane) ⊆ K b) ∧
       constrainedValue F T y (fun b => convexHull ℝ (S b : Set EuclideanPlane)) ≤ constrainedValue F T y K + ε := by
   choose c hc hPolyBound4 using fun b => TensorPowers.exists_center_contract_subset_hull (hK b).1 (hK b).2.1 (hK b).2.2.1
-  obtain ⟨C, hCNonneg, hC⟩ := TensorPowers.exists_tensorPow_placementBound F.toTensorValuation T y c
-  have hEpsBound : 0 < C + ε := by positivity
-  have hTauNonneg : 0 < ε / (C + ε) := div_pos hε hEpsBound
-  have hτ1 : ε / (C + ε) ≤ 1 := (div_le_one hEpsBound).2 (le_add_of_nonneg_left hCNonneg)
+  obtain ⟨C, hCPos, hC⟩ := TensorPowers.exists_tensorPow_placementBound F.toTensorValuation T y c
+  have hCAddEpsPos : 0 < C + ε := by positivity
+  have hTauNonneg : 0 < ε / (C + ε) := div_pos hε hCAddEpsPos
+  have hτ1 : ε / (C + ε) ≤ 1 := (div_le_one hCAddEpsPos).2 (le_add_of_nonneg_left hCPos)
   choose S hS hSK hKS using fun b => hPolyBound4 b _ hTauNonneg hτ1
   refine ⟨S, fun b => ⟨hS b, hSK b⟩, (constrained_value_interpolation_le F h0 hy hK hc hC hTauNonneg.le hτ1
     (fun b => isBounded_convexHull.2 (S b).finite_toSet.isBounded) hKS).trans ?_⟩
   obtain ⟨ψ, -, hVal2⟩ := exists_constrained_minimizer F h0 hy hK
   have hΦ : 0 ≤ constrainedValue F T y K := hVal2 ▸ ψ.nonneg2 _ _
-  have hTauLe2 := div_mul_cancel₀ ε hEpsBound.ne'
+  have hDivMulCancel := div_mul_cancel₀ ε hCAddEpsPos.ne'
   nlinarith [mul_nonneg hTauNonneg.le hΦ, mul_pos hTauNonneg hε]
 end
 

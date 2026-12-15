@@ -37,7 +37,7 @@ theorem residue_zero_iff_exists_nsmul {j : ℕ} (hj : j < n) (a' : ℕ) :
   obtain ⟨hX, hY, ind⟩ := nondegenerate_pair_iff.1 hXY
   have hW : Uniform2 (shift2 B.X (lift2 B.Y)) :=
     nondegenerate_shift_of_indep hX (ind.mono (fun _ _ e => e) fun _ _ e => congrArg (fun x => (x.val : ℤ)) e)
-  obtain ⟨w, hw, hwBound⟩ := hInf 𝒮 B.Y _ y (fun p => yo p B.X) hY.1 hW (small _ (ex_le n j)) hy
+  obtain ⟨w, hw, hwBound⟩ := hInf 𝒮 B.Y _ y (fun p => yo p B.X) hY.1 hW (small _ (ex_add_one_le n j)) hy
   have wittAdditionPullback := hcop 𝒮 w _ _ (fun p => stabilizerProj B.Y (s.rho2 r • yo p B.X ⊞₂ s.lambdaNNReal • partitionValue (𝒮 p).W (shift2 B.X (lift2 B.Y)))) hw le_rfl
     (by linarith [hs.J_le_twice_sq])
   refine ⟨B.hYAux2, w, hw, ((shadow.conj2 hwBound).conj2 wittAdditionPullback).mono ?_ ?_⟩
@@ -58,7 +58,7 @@ theorem residue_zero_iff_exists_nsmul {j : ℕ} (hj : j < n) (a' : ℕ) :
   rw [ImportedHeightTransferSite.dist_pushforward]
   exact hyh E hE
 
-theorem int_dvd_of_zsmul_eq_cast {j : ℕ} (hj : j < n) (a' : ℕ) :
+theorem exists_transfer_parameters {j : ℕ} (hj : j < n) (a' : ℕ) :
     ∃ a : ℕ, ∀ c : ℕ, ∃ C' : ℕ, HasUniformCoordinateApproximation d n C₀ j a c → HasBoundedInputLifts d n C₀ j a c → FourPointHypotheses d n C₀ j a' C' := by
   obtain ⟨a₁, hloc⟩ := exists_box_witness_step n h₀ (a' + 1)
   refine ⟨a₁ + a' + 2, fun c => ?_⟩
@@ -66,7 +66,7 @@ theorem int_dvd_of_zsmul_eq_cast {j : ℕ} (hj : j < n) (a' : ℕ) :
   obtain ⟨C₂, hQ⟩ := exists_rat_near_stabilizerProj (n := n) hA h₀ 5 (c + C₁ + 2) (by omega)
   refine ⟨C₂, fun h h' => ?_⟩
   filter_upwards [eventually_scale_bounds, h, h', hloc, hCOne, hQ, eventually_small_budget n h₀, eventually_sizeParams_integerLift n h₀, eventually_coord_primePowerApprox n h₀,
-    eventually_prime_power_scale_bound n (C₀ := C₀) (by omega), eventually_mul_lambda_pow_le_J 1 (c + 1), eventually_one_le_invLogPow_mul_lambda (a₁ + a' + 2), eventually_invLambda_le_invLogPow 1 (a' + 1)]
+    eventually_one_le_scale_bound n (C₀ := C₀) (by omega), eventually_mul_lambda_pow_le_J 1 (c + 1), eventually_one_le_invLogPow_mul_lambda (a₁ + a' + 2), eventually_invLambda_le_invLogPow 1 (a' + 1)]
     with s hs h h' hloc hCOne hQ small eventually_sizeParams_of_large_radius hat base hIndexJ one invLambdaPow 𝒮
   set δ := s.invLogPow (a₁ + a' + 2) * s.lam
   obtain ⟨l, y, hy, shadow⟩ := h 𝒮
@@ -98,7 +98,7 @@ theorem int_dvd_of_zsmul_eq_cast {j : ℕ} (hj : j < n) (a' : ℕ) :
     · exact (hloc p (𝒮 p).W (𝒮 p).T j hj B δ _ mid).imp fun _ h => ⟨h.1, fun _ => h.2⟩
     · exact ⟨0, fixedByStabilizer_zero _, fun h => absurd h mid⟩
   choose localLift fix hzEq using hExists
-  obtain ⟨w, hw, -, -, hwBound⟩ := hQ 𝒮 B z _ localLift hq (s.two_le_budget n C₀ _) (small _ (ex_le n _)) (small _ (by omega))
+  obtain ⟨w, hw, -, -, hwBound⟩ := hQ 𝒮 B z _ localLift hq (s.two_le_budget n C₀ _) (small _ (ex_add_one_le n _)) (small _ (by omega))
     (hz.mono le_rfl height)
     (by linarith [hs.hundred_mul_lam_pow_le_of_lt (show 4 < 5 by omega), hs.one_le_lam_pow 4]) fix
   refine ⟨B.hXLoc, w, hw, ForMostGoodPrimes.mono (((shadow.conj2 lift).conj2 hzDist).conj2 hwBound) ?_ ?_⟩
@@ -143,7 +143,7 @@ theorem is_unit_of_componentwise_is_unit {j : ℕ} (hj : j < n) (a' : ℕ) :
   have hX := nondegenerate_coord2 hq l'
   have ind := indep_of_disjoint_supports (coord_dependsOn_singleton _ l') hI (Finset.disjoint_singleton_left.2 hgl)
   choose E₀ hEZero last using fun p => hloc p (𝒮 p).W (𝒮 p).T j hj _ V hX ind eventually_sizeParams_of_large_radius hV
-  obtain ⟨w, hw, hwBound⟩ := hInf 𝒮 V _ _ (fun p => (𝒮 p).T.q j (E₀ p)) eventually_sizeParams_of_large_radius.1 (nondegenerate_shift_of_indep hX ind) (small _ (ex_le n _))
+  obtain ⟨w, hw, hwBound⟩ := hInf 𝒮 V _ _ (fun p => (𝒮 p).T.q j (E₀ p)) eventually_sizeParams_of_large_radius.1 (nondegenerate_shift_of_indep hX ind) (small _ (ex_add_one_le n _))
     (hy.g hA g)
   have hLambdaNe : s.lambdaNNReal ≠ 0 := fun e => hl.ne' (by rw [← hs.lambdaNNReal, e, NNReal.coe_zero])
   have hScaled : GoodApprox 𝒮 (2 * s.invLogPow (a' + 1)) (5 * s.invLogPow (a' + 1)) (s.lambdaNNReal⁻¹ • w) (fun p => (𝒮 p).T.G (j + 1)) V := by

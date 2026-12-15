@@ -32,7 +32,7 @@ include hγ
 
 private theorem diagonalGeneratorSum_pad_zero (hj : ∀ l, j l ≤ m + 1) {d' : ℕ} (h : d ≤ d') :
     S.diagonalGeneratorSum γ ι g j = S.diagonalGeneratorSum γ ι g fun l : Fin d' => if hl : (l : ℕ) < d then j ⟨l, hl⟩ else 0 := by
-  refine Eq.symm ((WeightedCoordinateSums.weighted_box_sum_reindex_embedding S (nondegenerate_of_basis_images g d') hγ (fun l => ?_) (Fin.castLEEmb h) fun l hl => ?_).trans
+  refine Eq.symm ((WeightedCoordinateSums.weighted_box_sum_reindex_embedding S (coord_forms_nondegenerate g d') hγ (fun l => ?_) (Fin.castLEEmb h) fun l hl => ?_).trans
     (finsetBoxSum_congr fun l _ => by simp))
   · split_ifs
     exacts [hj _, Nat.zero_le _]
@@ -41,8 +41,8 @@ private theorem diagonalGeneratorSum_pad_zero (hj : ∀ l, j l ≤ m + 1) {d' : 
 theorem level_mul_le_gram_of_line_le (hj : ∀ l, j l ≤ m + 1) {a : LevelVector p m} (ha : IsPrimitive2 a) {i : ℕ} (hi : i ≤ m + 1)
     (h : linearCombo a i ≤ diagonal2 g j) : i * logInner p γ γ ≤ pairing2 (S.G γ (m + 1) i (coordForm ι a)) (S.diagonalGeneratorSum γ ι g j) := by
   obtain ⟨d₀, hd₀⟩ := fg_iff_le_low.1 (Submodule.fg_span_singleton (g.1.symm a))
-  have low : g.1.symm a ∈ low p m (max d d₀) := WeightedCoordinateSums.permuted_cone_mem.2 fun l hl =>
-    WeightedCoordinateSums.permuted_cone_mem.1 (hd₀ (Submodule.mem_span_singleton_self _)) l ((le_max_right d d₀).trans hl)
+  have low : g.1.symm a ∈ low p m (max d d₀) := WeightedCoordinateSums.mem_low_iff.2 fun l hl =>
+    WeightedCoordinateSums.mem_low_iff.1 (hd₀ (Submodule.mem_span_singleton_self _)) l ((le_max_right d d₀).trans hl)
   rw [diagonal_pad_zero (le_max_left d d₀)] at h
   rw [S.diagonalGeneratorSum_pad_zero hγ hj (le_max_left d d₀)]
   have hj' : ∀ l : Fin (max d d₀), (if hl : (l : ℕ) < d then j ⟨l, hl⟩ else 0) ≤ m + 1 := fun l => by
@@ -50,9 +50,9 @@ theorem level_mul_le_gram_of_line_le (hj : ∀ l, j l ≤ m + 1) {a : LevelVecto
     exacts [hj _, Nat.zero_le _]
   have hLow := nondegenerate_of_primitive (ι := ι) ha
   rw [WeightedCoordinateSums.eval_eq_sum_transformed_basis low] at hLow ⊢
-  exact WeightedCoordinateSums.linear_combination_gram_lower_bound S (nondegenerate_of_basis_images g _) hγ hj' hi ((linePoint_le_diagonal_iff hj' hi).1 h).1 hLow
+  exact WeightedCoordinateSums.linear_combination_gram_lower_bound S (coord_forms_nondegenerate g _) hγ hj' hi ((linePoint_le_diagonal_iff hj' hi).1 h).1 hLow
 theorem norm_sq_diagonalGeneratorSum (hj : ∀ l, j l ≤ m + 1) : norm2 (S.diagonalGeneratorSum γ ι g j) ^ 2 = logInner p γ γ * logRelIndex (diagonal2 g j) ⊥ := by
-  rw [← inner_self, logIndex_diagonal hj, diagonalGeneratorSum, WeightedCoordinateSums.gram_weighted_box_sums S (nondegenerate_of_basis_images g d) hγ hγ hj hj]
+  rw [← inner_self, logIndex_diagonal hj, diagonalGeneratorSum, WeightedCoordinateSums.gram_weighted_box_sums S (coord_forms_nondegenerate g d) hγ hγ hj hj]
   simp only [min_self]
 
 private theorem le_gram_of_diagonal_le {g' : LinearGroup p m} {d' : ℕ} {j' : Fin d' → ℕ} (hj : ∀ l, j l ≤ m + 1)
@@ -88,7 +88,7 @@ theorem finiteBlockFiltration_properties (h : N.FG) : InFixedPolar (S.finiteBloc
     norm2 (S.finiteBlockFiltration γ ι N) ^ 2 = logInner p γ γ * logRelIndex N ⊥ := by
   obtain ⟨g, d, j, hj, rfl⟩ := WeightedCoordinateSums.exists_diagonal_of_fg h
   rw [S.finiteBlockFiltration_diagonal hγ hj]
-  refine ⟨(WeightedCoordinateSums.weighted_box_sum_polar_and_fixed S (nondegenerate_of_basis_images g d) hγ hj).1, (stabilizer_fixed_closed_subcone _).1.coneSum fun l _ => ?_, S.norm_sq_diagonalGeneratorSum hγ hj⟩
+  refine ⟨(WeightedCoordinateSums.weighted_box_sum_polar_and_fixed S (coord_forms_nondegenerate g d) hγ hj).1, (stabilizer_fixed_closed_subcone _).1.coneSum fun l _ => ?_, S.norm_sq_diagonalGeneratorSum hγ hj⟩
   exact (S.generator_fixed_by_reduced_stabilizer hγ (hj l) (nondegenerate_of_primitive (basis_isPrimitive g l))).mono fun ω ω' e =>
     congrFun ((diagonal_determinedBy_iff hj).2 ω ω' e) l
 theorem smul_finiteBlockFiltration (h : N.FG) (g : LinearGroup p m) : rho2 _ ι g • S.finiteBlockFiltration γ ι N = S.finiteBlockFiltration γ ι (modularAction g N) := by
@@ -106,7 +106,7 @@ theorem gram_finiteBlockFiltration_low {γ' : ℝ → ℝ≥0} (hγ' : isWindowW
     pairing2 (S.finiteBlockFiltration γ ι N) (S.finiteBlockFiltration γ' ι (low p m d)) = logInner p γ γ' * logRelIndex N ⊥ := by
   obtain ⟨g, j, hg, hg', hj, rfl⟩ := exists_nat_cutoff_of_le_atTop le
   rw [WeightedCoordinateSums.low_eq_diagonal hg hg', S.finiteBlockFiltration_diagonal hγ hj, S.finiteBlockFiltration_diagonal hγ' fun _ => le_rfl, logIndex_diagonal hj, diagonalGeneratorSum, diagonalGeneratorSum,
-    WeightedCoordinateSums.gram_weighted_box_sums S (nondegenerate_of_basis_images g d) hγ hγ' hj fun _ => le_rfl]
+    WeightedCoordinateSums.gram_weighted_box_sums S (coord_forms_nondegenerate g d) hγ hγ' hj fun _ => le_rfl]
   simp only [min_eq_left (hj _)]
 theorem gram_nonneg_of_finite_coord_fixed (h : N.FG) {u : W.M.F} (hu : FixedByFiniteCoordStabilizer u) : 0 ≤ pairing2 (S.finiteBlockFiltration γ ι N) u := by
   obtain ⟨g, d, j, hj, rfl⟩ := WeightedCoordinateSums.exists_diagonal_of_fg h
@@ -118,7 +118,7 @@ theorem gram_initial_partition_finiteBlock (h : N ≤ low p m d) :
     pairing2 (partitionValue W (restrictTo (initialCoordSet (p ^ (m + 1)) ι d))) (S.finiteBlockFiltration γ ι N) = logIntegral p γ * logRelIndex N ⊥ := by
   obtain ⟨g, j, hg, hg', hj, rfl⟩ := exists_nat_cutoff_of_le_atTop h
   rw [S.finiteBlockFiltration_diagonal hγ hj, logIndex_diagonal hj, partitionElement_eq_of_refines (WeightedCoordinateSums.initial_coords_mutually_determined hg hg').1 (WeightedCoordinateSums.initial_coords_mutually_determined hg hg').2, diagonalGeneratorSum,
-    WeightedCoordinateSums.gram_partition_weighted_box_sum S (nondegenerate_of_basis_images g d) hγ hj]
+    WeightedCoordinateSums.gram_partition_weighted_box_sum S (coord_forms_nondegenerate g d) hγ hj]
 
 end Scheme2
 end AuxiliaryTheory.CoordinateModels

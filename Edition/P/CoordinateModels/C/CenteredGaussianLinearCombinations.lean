@@ -29,12 +29,12 @@ section One
 variable {X : Ω → ℝ} {v : ℝ≥0} (hX : Measurable X) (h : μ.map X = gaussianReal 0 v)
 include hX h
 
-theorem profile_mem_lp_two : MemLp X 2 μ := by
+theorem mem_lp_two : MemLp X 2 μ := by
   have := memLp_id_gaussianReal (μ := 0) (v := v) 2
   rw [← h] at this
   exact this.comp_of_map hX.aemeasurable
 
-theorem integral_sq_eq_twice_pos_parts : ∫ ω, X ω ^ 2 ∂μ = v := by
+theorem integral_sq_eq_variance : ∫ ω, X ω ^ 2 ∂μ = v := by
   rw [← integral_sq_gaussianReal_zero, ← h, integral_map hX.aemeasurable (by fun_prop)]
 
 theorem integrable_exp_mul2 (t : ℝ) : Integrable (fun ω => Real.exp (t * X ω)) μ := by
@@ -45,7 +45,7 @@ theorem integrable_exp_mul2 (t : ℝ) : Integrable (fun ω => Real.exp (t * X ω
 theorem integral_exp_eq_exp_second_moment : ∫ ω, Real.exp (X ω) ∂μ = Real.exp ((∫ ω, X ω ^ 2 ∂μ) / 2) := by
   have := congrFun (mgf_id_gaussianReal (μ := 0) (v := v)) 1
   rw [← h, mgf_id_map hX.aemeasurable] at this
-  simpa [mgf, integral_sq_eq_twice_pos_parts hX h] using this
+  simpa [mgf, integral_sq_eq_variance hX h] using this
 
 end One
 
@@ -68,15 +68,15 @@ theorem gaussian_pair_of_nonneg_coeffs (ν : Measure (ℝ × ℝ)) [IsProbabilit
   simp only [NNReal.coe_one, NNReal.coe_zero, one_mul, zero_mul, add_zero, zero_add] at fst snd
   have all : HasAllExponentialMoments ν :=
     all_exp_moments_of_marginals (integrable_exp_mul2 measurable_fst fst) (integrable_exp_mul2 measurable_snd snd)
-  have m₁ := profile_mem_lp_two measurable_fst fst
-  have m₂ := profile_mem_lp_two measurable_snd snd
+  have m₁ := mem_lp_two measurable_fst fst
+  have m₂ := mem_lp_two measurable_snd snd
   set Q : ℝ → ℝ → ℝ := fun s t => ∫ p, (s * p.1 + t * p.2) ^ 2 ∂ν with hQ
   have form : ∀ s t, Q s t = s ^ 2 * v₁ + 2 * s * t * ∫ p, p.1 * p.2 ∂ν + t ^ 2 * v₂ := fun s t => by
     have i₁ := m₁.integrable_sq.const_mul (s ^ 2)
     have i₂ : Integrable (fun p : ℝ × ℝ => 2 * s * t * (p.1 * p.2)) ν := (m₁.integrable_mul m₂).const_mul _
     have i₁₂ : Integrable (fun p : ℝ × ℝ => s ^ 2 * p.1 ^ 2 + 2 * s * t * (p.1 * p.2)) ν := i₁.add i₂
     have i₃ := m₂.integrable_sq.const_mul (t ^ 2)
-    rw [← integral_sq_eq_twice_pos_parts measurable_fst fst, ← integral_sq_eq_twice_pos_parts measurable_snd snd, ← integral_const_mul,
+    rw [← integral_sq_eq_variance measurable_fst fst, ← integral_sq_eq_variance measurable_snd snd, ← integral_const_mul,
       ← integral_const_mul, ← integral_const_mul, ← integral_add i₁ i₂, ← integral_add i₁₂ i₃]
     exact integral_congr_ae (.of_forall fun p => by ring)
   have hExpEqOnPos : ∀ s > 0, ∀ t > 0, bivariateMgf ν s t = Real.exp (Q s t / 2) := fun s hs t ht => by
@@ -134,8 +134,8 @@ theorem gaussian_of_nonneg_combos (c : ι → ℝ) : μ.map (fun ω => ∑ i, c 
   have sq : ∀ i, MemLp (X i) 2 μ := fun i => by
     obtain ⟨v, hWitness⟩ := exists_gaussian_linear_combination hX h (Pi.single i 1)
     simp only [Pi.single_apply, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ite_true] at hWitness
-    exact profile_mem_lp_two (hX i) hWitness
+    exact mem_lp_two (hX i) hWitness
   obtain ⟨v, hWitness⟩ := exists_gaussian_linear_combination hX h c
-  rw [← integral_sq_sum_mul sq, integral_sq_eq_twice_pos_parts (by fun_prop) hWitness, Real.toNNReal_coe, hWitness]
+  rw [← integral_sq_sum_mul sq, integral_sq_eq_variance (by fun_prop) hWitness, Real.toNNReal_coe, hWitness]
 
 end AuxiliaryTheory.CoordinateModels.CenteredGaussianCombinations

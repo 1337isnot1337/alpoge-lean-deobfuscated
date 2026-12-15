@@ -29,7 +29,7 @@ theorem approximable_hom (x : ApproximableFamily Λ M) : UniformlyApproximable �
   ⟨f, _, ApproximationTransport.approx_hom φ hφ h⟩
 def hom : ApproximableFamily Λ M →o ApproximableFamily Λ N := ⟨fun x => ⟨_, approximable_hom φ hφ x⟩, fun _ _ h s => OrderHomClass.mono (φ.app Unit) (h s)⟩
 theorem val_hom (x : ApproximableFamily Λ M) : val (hom φ hφ x) = val x := hφ _
-theorem mem_hom_of_mem_hom_top : hom φ hφ (⊤ : ApproximableFamily Λ M) = ⊤ :=
+theorem hom_top : hom φ hφ (⊤ : ApproximableFamily Λ M) = ⊤ :=
   ApproximableFamily.ext fun s => (congrArg (φ.app Unit) (top_apply2 s)).trans (φ.app_top.trans (top_apply2 s).symm)
 theorem hom_inf (x y : ApproximableFamily Λ M) : hom φ hφ (x ⊓ y) = hom φ hφ x ⊓ hom φ hφ y := by
   refine ValuedLattice.eq_of_le_of_val_le ((hom φ hφ).monotone.map_inf_le x y) (le_of_eq ?_)
@@ -44,12 +44,12 @@ theorem hom_sup (x y : ApproximableFamily Λ M) : hom φ hφ (x ⊔ y) = hom φ 
   linarith [ValuedLattice.val_sup_add_val_inf2 x y]
 theorem degree_hom_le (x : ApproximableFamily Λ M) : degree4 (hom φ hφ x) ≤ degree4 x :=
   ApproximationTransport.degree_le_of_approx fun _ _ 𝔟 h => ⟨_, ApproximationTransport.approx_hom φ hφ h, (𝔟.hom_growth_and_degree φ hφ).2.2.le⟩
-private theorem hom_compatibility (f : ℕ) {𝔟 : SaturatedFamily M} (h : 𝔟.HasFiniteDegree) :
+private theorem hom_gen (f : ℕ) {𝔟 : SaturatedFamily M} (h : 𝔟.HasFiniteDegree) :
     hom φ hφ (gen Λ f 𝔟 h) = gen Λ f (𝔟.hom φ) ((𝔟.hom_growth_and_degree φ hφ).2.1.2 h) :=
   ApproximableFamily.ext fun s => (ApproximationTransport.hom_at φ hφ 𝔟 f s).symm
 theorem local_pairing_hom (s : OnePoint K) (z : M.F) (x : ApproximableFamily Λ M) : localPairing s (FiniteRankModel.mapFiltration φ hφ z) (hom φ hφ x) = localPairing s z x := by
   simpa using ApproximationTransport.localPairing_map_of_generators (hom φ hφ).monotone (val_hom φ hφ) zero_le_one
-    (fun f 𝔟 h => by rw [hom_compatibility, extension_gen, ApproximationTransport.hom_frobeniusLocalPairing, one_mul]) x
+    (fun f 𝔟 h => by rw [hom_gen, extension_gen, ApproximationTransport.hom_frobeniusLocalPairing, one_mul]) x
 end Hom
 section ParameterBounds
 variable [DecidableEq K] (γ : GL (Fin 2) K)

@@ -27,7 +27,7 @@ theorem exists_energy_lift_at_six (O : GrowthActionCompatibility D η l G) (h : 
   have hq := hΦ.lift h hG h' hu
   refine ⟨_, hq, fun E₁ E₂ hE => ?_⟩
   have hDigitAux := PrimeCoordinates.DigitPartitions.nondegenerate_basis_pair g zero_ne_one
-  have base := hq.shifted_step_eq_smul_partition h hG hDigitAux _ (PrimeCoordinates.DigitPartitions.isUnit_pencilMatrix h) (6 : ZMod p)
+  have base := hq.box_add_rows_eq_of_projective_direction h hG hDigitAux _ (PrimeCoordinates.DigitPartitions.isUnit_pencilMatrix h) (6 : ZMod p)
     ((PrimeCoordinates.DigitPartitions.digit_zero_cast_val 6).trans ((mul_one _).symm.trans (congrArg _ PrimeCoordinates.DigitPartitions.slotCompression_zero_one.symm)))
   have fix : Invariant2 (PrimeCoordinates.DigitPartitions.inputCoord p j 0) (stabilizerProj (PrimeCoordinates.DigitPartitions.inputCoord p j 0) Φ) := (subcone_projection_estimates (stabilizer_fixed_closed_subcone _).1 (stabilizer_fixed_closed_subcone _).2 Φ).1
   rw [hg.stepIntegral_eq_zero, hg.ratio_pencilMatrix_one, (orbit_extension_eqv_and_base (PrimeCoordinates.DigitPartitions.generalPosition_inputCoord 0).exists_uniform_multiplier_of_lifts fix).2, box_comm, ← hΦ.split h hG] at base

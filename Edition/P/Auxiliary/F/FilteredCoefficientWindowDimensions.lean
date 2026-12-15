@@ -17,7 +17,7 @@ open MetricCone CompleteCATZeroSpace SubmoduleModel SubmoduleModel.Sub
 namespace LocalModels.OppositePair
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K}
 
-def joinShiftedUnit (s : ℤ → M.Sub Unit) (n : ℕ) (N : ℤ) : M.Sub (Fin n) := sigmaTensor fun i : Fin n => s (N - i)
+def joinShiftedUnit (s : ℤ → M.Sub Unit) (n : ℕ) (N : ℤ) : M.Sub (Fin n) := productSub fun i : Fin n => s (N - i)
 
 theorem mem_coefficient_window_iff {s : ℤ → M.Sub Unit} {n : ℕ} {N : ℤ} {x : Fin n → M.W} :
     x ∈ (joinShiftedUnit s n N).1 ↔ ∀ i : Fin n, x i ∈ (s (N - i)).toSubmodule2 := mem_sigmaTensor_iff _ x

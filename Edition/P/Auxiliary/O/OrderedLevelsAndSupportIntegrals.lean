@@ -92,7 +92,7 @@ private theorem scaled_point_mem_segment {a y : ℝ} (ha : 0 < a) (hy : a ≤ y)
     field_simp
   · simp
 
-private theorem dist_mk_mk (a b c d : ℝ) : dist (!₂[a, b] : EuclideanPlane) !₂[c, d] = √((a - c) ^ 2 + (b - d) ^ 2) := by
+private theorem dist_plane_eq_sqrt2 (a b c d : ℝ) : dist (!₂[a, b] : EuclideanPlane) !₂[c, d] = √((a - c) ^ 2 + (b - d) ^ 2) := by
   simp [EuclideanSpace.dist_eq, Real.dist_eq]
 
 private theorem plane_zero_eq : (0 : EuclideanPlane) = !₂[0, 0] := by
@@ -118,7 +118,7 @@ theorem half_support_vertices_below (hL : 0 ≤ L) (hy : y = 0 ∨ y ∈ E) :
       · rcases hy with rfl | hy
         · exact ⟨⟨_, inl_mem_vertices_below false⟩, by simpa [schemeLabels] using plane_zero_eq⟩
         · exact ⟨⟨.inr ⟨y, hy⟩, inr_mem_vertices_below_iff.2 le_rfl⟩, rfl⟩
-  rw [h1, halfSupport_triple, plane_zero_eq, dist_mk_mk, dist_mk_mk, dist_mk_mk]
+  rw [h1, halfSupport_triple, plane_zero_eq, dist_plane_eq_sqrt2, dist_plane_eq_sqrt2, dist_plane_eq_sqrt2]
   simp only [sub_self, zero_sub, sub_zero, even_two, Even.neg_pow, zero_pow two_ne_zero, zero_add, add_zero]
   rw [Real.sqrt_sq hL, Real.sqrt_sq hy0, add_comm (_ ^ 2)]
   ring
@@ -131,7 +131,7 @@ theorem half_support_nontrue_le (hy0 : 0 ≤ y) (hy : ∀ a ∈ E, a ≤ y) :
     · simp [base_proof] at hWitness
     · exact segment_subset_convexHull (Set.mem_range_self 0) (Set.mem_range_self 1)
         (scaled_point_mem_segment (hE a a.2) (hy a a.2) _)
-  · rw [halfSupport_pair, plane_zero_eq, dist_mk_mk]
+  · rw [halfSupport_pair, plane_zero_eq, dist_plane_eq_sqrt2]
     simpa using Real.sqrt_sq (mul_nonneg hy0 (variance_nonneg2 j))
 
 omit hE

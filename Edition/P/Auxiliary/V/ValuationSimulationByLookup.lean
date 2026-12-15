@@ -23,7 +23,7 @@ variable {ι : Type} {s b T : ℕ}
 
 def lookupCost (s b : ℕ) : ℕ := 24000 * (s + 2 ^ b) * (b + 1) ^ 3
 
-lemma exists_block_sizes (J : Type) [Fintype J] {m : ℕ} (hm : 0 < m) :
+lemma exists_partition_card_fiber_le (J : Type) [Fintype J] {m : ℕ} (hm : 0 < m) :
     ∃ (n : ℕ) (grp : J → Fin n), n * m ≤ card J + m ∧ ∀ i, card {j // grp j = i} ≤ m := by
   have hn : card J ≤ (card J / m + 1) * m := by
     rw [mul_comm]; exact (Nat.lt_mul_div_succ _ hm).le
@@ -39,7 +39,7 @@ lemma representable_parallel_lookup [Val] [Nonempty ι] {J K1 K2 : Type} [Fintyp
     (h1 : card K1 = b) (h2 : card K2 = b + 2) {a : (ι → F) → J → K1 → F} {o : (ι → F) → J → K2 → F}
     (G : (K1 → F) → K2 → F) (ha : ∀ j k, DependsOnOneCoord (a · j k)) (ho : ∀ j k, DependsOnOneCoord (o · j k)) :
     hasSizeBound (lookupCost s b) fun x => indicator2 (∀ j, o x j = G (a x j)) := by
-  obtain ⟨n, grp, hn, hg⟩ := exists_block_sizes J (m := 2 ^ b) (by positivity)
+  obtain ⟨n, grp, hn, hg⟩ := exists_partition_card_fiber_le J (m := 2 ^ b) (by positivity)
   have one : ∀ i : Fin n, hasSizeBound (24000 * 2 ^ b * (b + 1) ^ 3) fun x =>
       indicator2 (∀ j : {j // grp j = i}, o x j.1 = G (a x j.1)) := fun i => by
     have hi := hg i
@@ -49,12 +49,12 @@ lemma representable_parallel_lookup [Val] [Nonempty ι] {J K1 K2 : Type} [Fintyp
     rw [h1, h2]
     calc _ ≤ 1000 * (2 * 2 ^ b) * (3 * (b + 1)) * (2 * (b + 1)) ^ 2 := by gcongr <;> omega
       _ = _ := by ring
-  refine (indicator_forall one).mono ?_ fun x => boolIndicator_congr ⟨fun H j => H _ ⟨j, rfl⟩, fun H _ j => H j.1⟩
+  refine (indicator_forall one).mono ?_ fun x => bool_indicator_congr ⟨fun H j => H _ ⟨j, rfl⟩, fun H _ j => H j.1⟩
   rw [Fintype.card_fin, lookupCost]
   calc _ = 24000 * (n * 2 ^ b) * (b + 1) ^ 3 := by ring
     _ ≤ _ := by gcongr; omega
 
-structure Val.IsLocalMap (W V : Val) {K : Type} (dec : (K → F) → SignType × ℤ) (enc : SignType × ℤ → K → F) : Prop where
+structure Val.IsCompatibleEncoding (W V : Val) {K : Type} (dec : (K → F) → SignType × ℤ) (enc : SignType × ℤ → K → F) : Prop where
   has_transfer : ∀ t, W.Has2 (V.var t) dec
   decodeEncode : ∀ t v, dec (enc (V.φ t v)) = V.φ t v
 
@@ -71,7 +71,7 @@ def evalWithLookup (dec : (K → F) → SignType × ℤ) (f : @LocalRelation V) 
   f.elim (fun s => (s fun t => v (.inl t) : SignType)) fun c =>
     if c.2.1 (v (.inl 0)) = 1 then mono (V.var c.1) (dec o) else 1
 
-lemma evalWithLookup_eq [Nonempty V.Target3] (h : W.IsLocalMap V dec enc) {nm : V.Target3 → N → F} (hn : nm.Injective)
+lemma evalWithLookup_eq [Nonempty V.Target3] (h : W.IsCompatibleEncoding V dec enc) {nm : V.Target3 → N → F} (hn : nm.Injective)
     (f : @LocalRelation V) (v : @RelationInput V → F) : evalWithLookup dec f v (valuationLookupTable nm enc (relationLookupKey nm f v)) = @LocalRelation.ev V f v := by
   rcases f with s | c
   · rfl
@@ -85,7 +85,7 @@ lemma lookup_key_depends_on_one_coord [Nonempty ι] (nm : V.Target3 → N → F)
   · rcases k with k | k
     exacts [DependsOnOneCoord.const _, (DependsOnOneCoord.coord3 _).map (c.2.2 k)]
 
-lemma representable_evalWithLookup (h : W.IsLocalMap V dec enc) (f : @LocalRelation V) (arg : @RelationInput V → ι) (o : K → ι) :
+lemma representable_evalWithLookup (h : W.IsCompatibleEncoding V dec enc) (f : @LocalRelation V) (arg : @RelationInput V → ι) (o : K → ι) :
     @hasSizeBound W ι 10 fun x => evalWithLookup dec f (fun t => x (arg t)) fun k => x (o k) := by
   have : Nonempty ι := ⟨arg (.inl 0)⟩
   rcases f with s | c
@@ -95,18 +95,18 @@ lemma representable_evalWithLookup (h : W.IsLocalMap V dec enc) (f : @LocalRelat
     congr 2; funext t; fin_cases t <;> rfl
   · exact conditional_rule _ 1 _ _ ((DependsOnOneCoord.coord3 (arg (.inl 0))).map c.2.1) (hasSizeBound.of_has_mono (h.has_transfer c.1) fun k => DependsOnOneCoord.coord3 (o k))
 
-lemma representable_relation_product [Fintype K] [Fintype N] [Nonempty V.Target3] (h : W.IsLocalMap V dec enc) {nm : V.Target3 → N → F}
+lemma representable_relation_product [Fintype K] [Fintype N] [Nonempty V.Target3] (h : W.IsCompatibleEncoding V dec enc) {nm : V.Target3 → N → F}
     (hn : nm.Injective) (h1 : card N + V.a = b) (h2 : card K = b + 2) {C : Type} [Fintype C] (hC : card C ≤ s)
     (arg : C → @RelationInput V → ι) (rel : C → @LocalRelation V) :
     @hasSizeBound W ι (s * (b + 12) + lookupCost s b) fun x => ∏ c, @LocalRelation.ev V (rel c) fun t => x (arg c t) := by
   rcases isEmpty_or_nonempty C with _ | ⟨⟨c₀⟩⟩
   · exact congr_fun2 representable_one fun x => by simp
   have : Nonempty ι := ⟨arg c₀ (.inl 0)⟩
-  have extend_by_keyed_lookup := @representable_parallel_lookup (ι ⊕ C × K) s b W _ C (N ⊕ Fin V.a) K _ _ _ hC (by simpa using h1) h2
+  have hApply := @representable_parallel_lookup (ι ⊕ C × K) s b W _ C (N ⊕ Fin V.a) K _ _ _ hC (by simpa using h1) h2
     (fun x c => relationLookupKey nm (rel c) fun t => x (.inl (arg c t))) (fun x c k => x (.inr (c, k))) (valuationLookupTable nm enc)
     (fun c => lookup_key_depends_on_one_coord (ι := ι ⊕ C × K) nm (rel c) fun t => .inl (arg c t)) fun _ _ => DependsOnOneCoord.coord3 _
   have read := prod_uniform fun c => representable_evalWithLookup (ι := ι ⊕ C × K) h (rel c) (fun t => .inl (arg c t)) fun k => .inr (c, k)
-  refine (sum_aux_vars (extend_by_keyed_lookup.mul read)).mono ?_ fun x => ?_
+  refine (sum_aux_vars (hApply.mul read)).mono ?_ fun x => ?_
   · rw [Fintype.card_prod, h2]
     calc _ = card C * (b + 12) + lookupCost s b := by ring
       _ ≤ _ := by gcongr
@@ -119,7 +119,7 @@ lemma representable_relation_product [Fintype K] [Fintype N] [Nonempty V.Target3
     rw [sum_indicator_eq_mul_right code fun u => ∏ c, evalWithLookup dec (rel c) (fun t => x (arg c t)) fun k => u (c, k)]
     exact prod_congr rfl fun c _ => evalWithLookup_eq h hn _ _
 
-lemma translated_change_valuation [Fintype K] [Fintype N] [Nonempty V.Target3] (h : W.IsLocalMap V dec enc) {nm : V.Target3 → N → F}
+lemma translated_change_valuation [Fintype K] [Fintype N] [Nonempty V.Target3] (h : W.IsCompatibleEncoding V dec enc) {nm : V.Target3 → N → F}
     (hn : nm.Injective) (h1 : card N + V.a = b) (h2 : card K = b + 2) {Θ : (BinaryVector T → ι → F) → LaurentPoly}
     (H : @hasTranslationInvariantSize V _ _ s Θ) : @hasTranslationInvariantSize W _ _ (s * (b + 13) + lookupCost s b) Θ := by
   obtain ⟨A, C, _, _, arg, rel, hA, hC, e⟩ := H
@@ -136,7 +136,7 @@ lemma exists_injective_variable_code [Nonempty V.Target3] (h : card V.Target3 * 
   obtain ⟨e⟩ := Function.Embedding.nonempty_of_card_le (α := V.Target3) (β := Fin (b - V.a) → F) (by simpa using hc)
   exact ⟨ha, e, e.injective⟩
 
-theorem hasFamilySizeWithAdvice.change_valuation [Fintype K] (h : W.IsLocalMap V dec enc) (h1 : card V.Target3 * 2 ^ V.a ≤ 2 ^ b)
+theorem hasFamilySizeWithAdvice.change_valuation [Fintype K] (h : W.IsCompatibleEncoding V dec enc) (h1 : card V.Target3 * 2 ^ V.a ≤ 2 ^ b)
     (h2 : card K = b + 2) {α : ℕ} {I : Type} {Φ : I → (BinaryVector T → ι → F) → LaurentPoly} (H : @hasFamilySizeWithAdvice V _ _ _ s α Φ) :
     @hasFamilySizeWithAdvice W _ _ _ (10 ^ 5 * (s + 2 ^ b) * (b + 1) ^ 3) α Φ := by
   obtain ⟨D, _, Θ, d, hD, hΘ, e⟩ := H

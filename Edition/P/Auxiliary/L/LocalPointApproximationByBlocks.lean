@@ -21,7 +21,7 @@ noncomputable def logDeriv2 (W : HeightEstimateModel R a b c) (d : HeightEstimat
 def intermediate_bounds_of_final_bound (d : HeightEstimateModel.Datum3 R) : Set (ℕ → ℝ) :=
   Set.range fun p : d.σ × ℕ => fun i => d.z p.1 i + p.2 * Real.log (2 * R.J i ^ 2 * R.P₀ i)
 
-theorem exists_coprime_block_fixed_points (W : HeightEstimateModel R a b c) (d : HeightEstimateModel.Datum3 R) {N : ℕ → ℕ} (hN : R.batchedBoxRep (constantLift N))
+theorem exists_coprime_block_fixed_points (W : HeightEstimateModel R a b c) (d : HeightEstimateModel.Datum3 R) {N : ℕ → ℕ} (hN : R.ExpBounded (constantLift N))
     (hNBound : ∀ i, 0 < N i) {m : ℕ} (l : Fin m → d.ι) {w : ℝ} (hw : 0 < w) {r : ℕ} (hr : 0 < r)
     (ht : ∀ k, ∑ β with l β = k, r * w < d.t k) :
     ∃ (u : Fin m → ℕ → ℕ) (pt : ∀ β, W.B (.fin (u β))), (∀ β, (Place2.fin (u β)).withinBounds R ∧ (Place2.fin (u β)).depth R = w) ∧
@@ -35,16 +35,16 @@ theorem exists_coprime_block_fixed_points (W : HeightEstimateModel R a b c) (d :
   have hcop : ∀ i, Pairwise fun β β' => Nat.Coprime (∏ P ∈ Ps β i, P) (∏ P ∈ Ps β' i, P) := fun i β β' h =>
     Nat.Coprime.prod_left fun P hP => Nat.Coprime.prod_right fun P' hP' =>
       (Nat.coprime_primes (prime β i P hP) (prime β' i P' hP')).2 ((hdisj i h).forall_ne_finset hP hP')
-  obtain ⟨H, hH, hProductFamilyProp⟩ := exists_block_sizes d l (u := fun β i => ∏ P ∈ Ps β i, P)
+  obtain ⟨H, hH, hProductFamilyProp⟩ := exists_congruence_stabilizers d l (u := fun β i => ∏ P ∈ Ps β i, P)
     (fun β i => Finset.prod_pos fun P hP => (prime β i P hP).pos) hw hBlockProp hcop hr ht
-  have point := fun β => (hH.exists_subgroup β).elim fun G hG => (exists_point_of_bounded W.toHeightModel (𝔖 := intermediate_bounds_of_final_bound d)
+  have point := fun β => (hH.exists_subgroup β).elim fun G hG => (exists_fixed_point_approx W.toHeightModel (𝔖 := intermediate_bounds_of_final_bound d)
     (fun i => (hPs β i).trans (hJoin i)) (fun P hP => hGood P (hP.mono fun i hi => hPs β i hi))
     (fin_within_bounds_of_pos_log_limit hw (hBlockProp β)) ((Fintype.card_subtype _).trans_le (d.card (l β)))
     (fun α => ⟨fun k => ⟨(α, k), rfl⟩, d.pos2 α⟩) (d.hCoordFamily (l β)) hr G
     fun g hg α => hProductFamilyProp β g (hG ▸ hg) α α.2).imp fun p hp =>
       And.intro (fun g (hg : g ∈ H β) => hp.1 g (by rwa [← hG] at hg)) hp.2
   choose pt fix controlled_approx_of_same_point using point
-  refine ⟨fun β i => ∏ P ∈ Ps β i, P, pt, fun β => ⟨fin_within_bounds_of_pos_log_limit hw (hBlockProp β), GrowthScale.approximable_and_limit_eq (hBlockProp β)⟩, hcop,
+  refine ⟨fun β i => ∏ P ∈ Ps β i, P, pt, fun β => ⟨fin_within_bounds_of_pos_log_limit hw (hBlockProp β), GrowthScale.ultralimit_eq_of_tendsto (hBlockProp β)⟩, hcop,
     fun β i => ?_, fun β i => ?_, ⟨H, hH, fix⟩, controlled_approx_of_same_point⟩
   · refine Finset.squarefree_prod_of_pairwise_isCoprime (fun P hP P' hP' h => ?_)
       fun P hP => (prime β i P hP).squarefree
@@ -68,8 +68,8 @@ theorem dist_local_zero_le_of_dist_le (W : HeightModel R) {𝔭 : Place2} (h : �
 
 theorem weighted_gram_lower_of_coeff_error (W : HeightEstimateModel R a b c) (d : HeightEstimateModel.Datum3 R) {s : d.ι → ℝ} {v : ℝ}
     (hs : ∀ k, |d.t k - s k| ≤ v) (x : W.X) :
-    W.logBalancedWordCount d x - v * (∑ k, norm2 (logDeriv2 W d k)) * norm2 x ≤ ∑ k, s k * pairing2 x (logDeriv2 W d k) := by
-  rw [HeightEstimateModel.logBalancedWordCount, Finset.mul_sum, Finset.sum_mul, ← Finset.sum_sub_distrib]
+    W.heightFunctional d x - v * (∑ k, norm2 (logDeriv2 W d k)) * norm2 x ≤ ∑ k, s k * pairing2 x (logDeriv2 W d k) := by
+  rw [HeightEstimateModel.heightFunctional, Finset.mul_sum, Finset.sum_mul, ← Finset.sum_sub_distrib]
   refine Finset.sum_le_sum fun k _ => ?_
   have h := mul_le_mul (hs k) (GramCone.abs_inner_le_norm_mul_norm x (logDeriv2 W d k)) (abs_nonneg _) ((abs_nonneg _).trans (hs k))
   rw [← abs_mul] at h
@@ -77,14 +77,14 @@ theorem weighted_gram_lower_of_coeff_error (W : HeightEstimateModel R a b c) (d 
   unfold logDeriv2 at this ⊢
   linarith
 
-theorem exists_local_data_approx_blocks (W : HeightEstimateModel R a b c) (d : HeightEstimateModel.Datum3 R) {N : ℕ → ℕ} (hN : R.batchedBoxRep (constantLift N))
+theorem exists_local_data_approx_blocks (W : HeightEstimateModel R a b c) (d : HeightEstimateModel.Datum3 R) {N : ℕ → ℕ} (hN : R.ExpBounded (constantLift N))
     (hNBound : ∀ i, 0 < N i) {r : ℕ} (hr : 0 < r) {v : ℝ} (hWitness : 0 < v) :
     ∃ τ : W.toHeightModel.LocalPointData, (∀ k i, Nat.Coprime (τ.u k i) (N i)) ∧ τ.m * v ≤ ∑ k, d.t k ∧
       τ.𝔞 = v * (∑ k, norm2 (logDeriv2 W d k) + secondErrorBound R.n r * √W.toHeightModel.topGram) ∧
-      ∀ x, W.logBalancedWordCount d x - (v * ∑ k, norm2 (logDeriv2 W d k) + (∑ k, d.t k) * (secondErrorBound R.n r * √W.toHeightModel.topGram)) * norm2 x ≤
+      ∀ x, W.heightFunctional d x - (v * ∑ k, norm2 (logDeriv2 W d k) + (∑ k, d.t k) * (secondErrorBound R.n r * √W.toHeightModel.topGram)) * norm2 x ≤
         τ.auxiliary_structure_of_components x := by
   choose B hB hB' using fun k => exists_nat_mul_lt_le_add (d.t_pos k) hWitness
-  obtain ⟨m, l, hl⟩ := exists_log_nat_between B
+  obtain ⟨m, l, hl⟩ := exists_multiset_enumeration B
   have hr' : (0 : ℝ) < r := Nat.cast_pos.2 hr
   have hrw : r * (v / r) = v := mul_div_cancel₀ v hr'.ne'
   have fibre : ∀ k, ∑ β with l β = k, r * (v / r) < d.t k := fun k => by

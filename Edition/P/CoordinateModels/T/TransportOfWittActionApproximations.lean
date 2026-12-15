@@ -22,8 +22,8 @@ private theorem mapped_witt_witness_of_estimates {n D : ℕ} {c : ℝ} (L : ZMod
     (spliceComm : ∀ ξ ε, ControlledApprox (unitAction2 ((wittTorusProduct L D ε)⁻¹ * (wittTorusProduct L D ξ)⁻¹ * wittTorusProduct L D (ξ + ε)) • (L 0).up) (L 0).up (c / (p : ℝ) ^ D))
     (pt : ∀ z : ℤ, ControlledApprox (unitAction2 (wittTorusProduct L D z) • (L 0).up) (L z).up (c / (p : ℝ) ^ D)) :
     Nonempty (WittOperatorExpansion (fun z => (L z).map h) D c) := by
-  obtain ⟨co, coeffLift, g, g', stabilizer_proj_eq_of_cond_indep, diagonal_equalizer_stable⟩ := exists_fixed_partition_complement (fun z => (L z).map h) D fun z => congrArg (mapFilt h) (hL z)
-  refine ⟨⟨wittTorusProduct _ D, wittTorusProduct_zero _ D, co, coeffLift, g, g', stabilizer_proj_eq_of_cond_indep, diagonal_equalizer_stable, fun ξ ε => ?_, fun z => ?_⟩⟩
+  obtain ⟨co, hComplement, g, g', hStabEq, hDiagStable⟩ := exists_fixed_partition_complement (fun z => (L z).map h) D fun z => congrArg (mapFilt h) (hL z)
+  refine ⟨⟨wittTorusProduct _ D, wittTorusProduct_zero _ D, co, hComplement, g, g', hStabEq, hDiagStable, fun ξ ε => ?_, fun z => ?_⟩⟩
   · have := (approx_mapFilt_iff h).2 (spliceComm ξ ε)
     have inv : ∀ η, Units.map (liftEndo Φ).toMonoidHom (wittTorusProduct L D η)⁻¹ = (wittTorusProduct (fun z => (L z).map h) D η)⁻¹ :=
       fun η => (map_inv _ _).trans (congrArg _ (map_wittTorusProduct L D h η))

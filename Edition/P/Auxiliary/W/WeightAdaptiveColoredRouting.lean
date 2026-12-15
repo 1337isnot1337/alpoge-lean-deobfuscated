@@ -105,10 +105,10 @@ theorem patchState : ∃ c, 0 < c ∧ ∀ (J Kv D : Type) [Fintype J] [Fintype K
   choose col hcol using fun l => exists_balanced_coloring (P l) D
   choose sc hFourK using exists_edge_slope_lower_bound a j
   have hw : ∀ S : J → F, wt S ≤ 2 ^ j * a := fun S => (card_le_univ _).trans hIndexJ
-  have joinShiftedUnit : ∀ S : J → F, dyadicThreshold a (sc (wt S)) ≤ wt S ∧ wt S ≤ a * 2 ^ (sc (wt S) : ℕ) := fun S =>
+  have hWtBounds : ∀ S : J → F, dyadicThreshold a (sc (wt S)) ≤ wt S ∧ wt S ≤ a * 2 ^ (sc (wt S) : ℕ) := fun S =>
     ((hFourK _ (hw S) _).2 rfl).imp_right Nat.le_of_lt_succ
   refine ⟨Σ l, P l, inferInstance, fun S i => ⟨sc (wt S), ν _ S i⟩, fun p => col _ p.2, ?_,
-    ⟨fun S _ i hi i' hi' e => inj _ S (joinShiftedUnit S).2 hi hi' (by simpa using e), ?_⟩, fun S d => ?_⟩
+    ⟨fun S _ i hi i' hi' e => inj _ S (hWtBounds S).2 hi hi' (by simpa using e), ?_⟩, fun S d => ?_⟩
   · rw [Fintype.card_sigma]
     refine (sum_le_sum fun l _ => hP l).trans ?_
     rw [← mul_sum, ← mul_sum, Fin.sum_univ_eq_sum_range (2 ^ ·), Nat.geomSum_eq le_rfl]
@@ -118,28 +118,28 @@ theorem patchState : ∃ c, 0 < c ∧ ∀ (J Kv D : Type) [Fintype J] [Fintype K
   swap
   · have h1 : #{i | S i = 1 ∧ col _ (ν (sc (wt S)) S i) = d} ≤ #{p | col (sc (wt S)) p = d} :=
       card_le_card_of_injOn (ν _ S) (fun i hi => by simpa using (mem_filter.1 hi).2.2)
-        fun i hi i' hi' e => inj _ S (joinShiftedUnit S).2 (mem_filter.1 hi).2.1 (mem_filter.1 hi').2.1 e
+        fun i hi i' hi' e => inj _ S (hWtBounds S).2 (mem_filter.1 hi).2.1 (mem_filter.1 hi').2.1 e
     refine (Nat.mul_le_mul_left _ h1).trans ((hcol _ d).trans ?_)
-    have h2 := (hP _).trans (Nat.mul_le_mul_left _ (dyadic_scale_le_of_threshold_le (joinShiftedUnit S).1))
+    have h2 := (hP _).trans (Nat.mul_le_mul_left _ (dyadic_scale_le_of_threshold_le (hWtBounds S).1))
     have h3 : a ≤ (j + 1) * (2 * wt S + a) := by nlinarith
     nlinarith [Nat.zero_le (c * ((j + 1) * (2 * wt S + a)))]
   obtain ⟨M, hM⟩ : ∃ M, M = (j + 1) * (2 ^ j * a) * (card Kv + k + j + 1) := ⟨_, rfl⟩
-  have hPos13 : 0 < 2 ^ j * a := by positivity
-  have hProdEq4 : c * M = c * (j + 1) * (2 ^ j * a) * (card Kv + k + j + 1) := by rw [hM]; ring
+  have hScalePos : 0 < 2 ^ j * a := by positivity
+  have hcMEq : c * M = c * (j + 1) * (2 ^ j * a) * (card Kv + k + j + 1) := by rw [hM]; ring
   have zero : ∀ l, hasSizeBound (c * M) fun x : J ⊕ (J ⊕ Σ l, P l) × Kv → F =>
       indicator2 (∀ (p : P l) k, x (.inr (.inr ⟨l, p⟩, k)) = 0) := fun l =>
     of_size_le (indicator_forall fun p : P l => indicator_forall fun k : Kv =>
       have v := DependsOnOneCoord.coord3 (ι := J ⊕ (J ⊕ Σ l, P l) × Kv) (.inr (.inr ⟨l, p⟩, k))
       atom_relation v v v fun u _ _ => u = 0)
-      (hProdEq4 ▸ Nat.mul_le_mul ((hP l).trans (Nat.mul_le_mul_left _ (small l))) (by omega))
+      (hcMEq ▸ Nat.mul_le_mul ((hP l).trans (Nat.mul_le_mul_left _ (small l))) (by omega))
   have fill := fun l : Fin (j + 1) => of_size_le (s' := c * M) (reindex_vars (κ := J ⊕ (J ⊕ Σ l, P l) × Kv) (combinedTensor l)
-    (Sum.map id (Prod.map (Sum.map id (Sigma.mk l)) id))) (by rw [split, hProdEq4]; gcongr <;> omega)
+    (Sum.map id (Prod.map (Sum.map id (Sigma.mk l)) id))) (by rw [split, hcMEq]; gcongr <;> omega)
   have hk' : 2 ^ j * a + 1 < 2 ^ (k + 2) := by have := Nat.two_pow_pos k; rw [pow_add]; omega
   have ht : ∀ l : Fin (j + 1), dyadicThreshold a (l + 1) < 2 ^ (k + 2) := fun l => by have := small l; rw [dyadicThreshold]; omega
-  have hCount2 : card J + (k + 2) + 1 ≤ 4 * M := by
+  have hCardLeFourM : card J + (k + 2) + 1 ≤ 4 * M := by
     have h1 : 2 ^ j * a * (k + 1) ≤ M := by
       rw [hM]; exact Nat.mul_le_mul (Nat.le_mul_of_pos_left _ j.succ_pos) (by omega)
-    nlinarith [Nat.zero_le (2 ^ j * a * k), Nat.le_mul_of_pos_left k hPos13]
+    nlinarith [Nat.zero_le (2 ^ j * a * k), Nat.le_mul_of_pos_left k hScalePos]
   refine congr_fun2 (of_size_le (prod_uniform fun l : Fin (j + 1) => auxiliary_if_weight_lt Sum.inl (auxiliary_if_weight_lt Sum.inl (zero l) (fill l)
     (w := k + 2) (by omega) ((dyadic_threshold_monotone a (Nat.le_succ _)).trans_lt (ht l))) (zero l) (by omega) (ht l)) ?_) fun x => ?_
   · rw [Fintype.card_fin]
@@ -151,8 +151,8 @@ theorem patchState : ∃ c, 0 < c ∧ ∀ (J Kv D : Type) [Fintype J] [Fintype K
   refine prod_congr rfl fun l _ => ?_
   by_cases hl : sc (wt S) = l
   · subst hl
-    have h1 : wt S < dyadicThreshold a (sc (wt S) + 1) := Nat.lt_succ_of_le (joinShiftedUnit S).2
-    simp [maskedPushforward, (joinShiftedUnit S).2, h1, (joinShiftedUnit S).1.not_gt]
+    have h1 : wt S < dyadicThreshold a (sc (wt S) + 1) := Nat.lt_succ_of_le (hWtBounds S).2
+    simp [maskedPushforward, (hWtBounds S).2, h1, (hWtBounds S).1.not_gt]
   · have e : ∀ v (p : P l), maskedPushforward S (fun i => (⟨sc (wt S), ν _ S i⟩ : Σ l, P l)) v ⟨l, p⟩ = 0 := fun v p =>
       masked_pushforward_eq_zero fun i _ e => hl (congrArg Sigma.fst e)
     simp only [e]

@@ -37,7 +37,7 @@ def extendedSlotState (v : X) : Λ ⊕ D × Bool × Fin z → Option (Option (Bo
 def extendedLocalFactor (v : X) : C ⊕ D × Bool × Fin z → (Λ ⊕ D × Bool × Fin z → W) → LaurentPoly :=
   Sum.elim (fun j w => op v j fun i => w (.inl i)) fun i => edgeEqualityFactor cl W i (m i.1 (inverseEndpoint π i.1 i.2.1 v))
 
-lemma keys_eq_iff_partner (v i) (t : D × X × Fin z) (b : Bool) : extendedSlotState π m st v i = some (some (.inr (t, b))) ↔
+lemma lookup_tag_iff (v i) (t : D × X × Fin z) (b : Bool) : extendedSlotState π m st v i = some (some (.inr (t, b))) ↔
     t.2.2 < m t.1 t.2.1 ∧ (v, i) = (normalize_permutation_endpoints π t.1 b t.2.1, .inr (t.1, b, t.2.2)) := by
   refine ⟨fun h => ?_, fun ⟨h, e⟩ => by cases e; simp [extendedSlotState, edgeSlotState, inverse_endpoint_endpoint, h]⟩
   rcases i with i | i
@@ -49,13 +49,13 @@ lemma keys_eq_iff_partner (v i) (t : D × X × Fin z) (b : Bool) : extendedSlotS
 
 lemma edge_absent_iff_inactive (t : D × X × Fin z) :
     (∀ b v i, extendedSlotState π m st v i ≠ some (some (.inr (t, b)))) ↔ ¬ t.2.2 < m t.1 t.2.1 :=
-  ⟨fun h e => h false _ _ ((keys_eq_iff_partner ..).2 ⟨e, rfl⟩), fun h _ _ _ e => h ((keys_eq_iff_partner ..).1 e).1⟩
+  ⟨fun h e => h false _ _ ((lookup_tag_iff ..).2 ⟨e, rfl⟩), fun h _ _ _ e => h ((lookup_tag_iff ..).1 e).1⟩
 
 lemma edge_unique_endpoints_or_absent (t : D × X × Fin z) :
     (∀ b, ∃! p : X × (Λ ⊕ D × Bool × Fin z), extendedSlotState π m st p.1 p.2 = some (some (.inr (t, b)))) ∨
       ∀ b v i, extendedSlotState π m st v i ≠ some (some (.inr (t, b))) := by
   rw [edge_absent_iff_inactive]
-  exact (Classical.em _).imp_left fun h b => ⟨(_, _), (keys_eq_iff_partner ..).2 ⟨h, rfl⟩, fun p hp => ((keys_eq_iff_partner ..).1 hp).2⟩
+  exact (Classical.em _).imp_left fun h b => ⟨(_, _), (lookup_tag_iff ..).2 ⟨h, rfl⟩, fun p hp => ((lookup_tag_iff ..).1 hp).2⟩
 
 lemma original_slot_unique {o : BoxInputIndex} (h : ∃! p : X × Λ, st p.1 p.2 = some (some o)) :
     ∃! p : X × (Λ ⊕ D × Bool × Fin z), extendedSlotState π m st p.1 p.2 = some (some (.inl o)) := by
@@ -106,14 +106,14 @@ lemma gradedPiece (x : BoxInputIndex → W) (y : D × X × Fin z → W) (v : X) 
     intro i t w
     unfold edgeSlotState
     split_ifs <;> rfl
-  rw [sum_mul_sum_index_functions]
+  rw [sum_sum_type_fun]
   refine sum_congr rfl fun w _ => ?_
-  have e3 : ∀ (g : D × Bool × Fin z → W) (f : _ → LaurentPoly), ∑ u : _ → W, indicator2 (∀ i, u i = g i) * f u = f g :=
+  have hIndicatorSum : ∀ (g : D × Bool × Fin z → W) (f : _ → LaurentPoly), ∑ u : _ → W, indicator2 (∀ i, u i = g i) * f u = f g :=
     fun g f => by simp only [← funext_iff, sum_indicator_eq_mul_right]
   simp only [Sum.forall, extendedSlotState, extendedLocalFactor, Sum.elim_inl, Sum.elim_inr, e1, e2, ← indicator_mul, Fintype.prod_sum_type,
-    mul_assoc, ← mul_sum, e3]
+    mul_assoc, ← mul_sum, hIndicatorSum]
   refine congrArg _ (congrArg _ ?_)
-  rw [boolIndicator_congr (q := ∀ i : D × Bool × Fin z, i.2.2 < m i.1 (inverseEndpoint π i.1 i.2.1 v) →
+  rw [bool_indicator_congr (q := ∀ i : D × Bool × Fin z, i.2.2 < m i.1 (inverseEndpoint π i.1 i.2.1 v) →
     w (cl i.1 i.2.1 i.2.2) = y (i.1, inverseEndpoint π i.1 i.2.1 v, i.2.2)) (by simp), ← prod_boolIndicator]
   refine prod_congr rfl fun i _ => ?_
   unfold edgeEqualityFactor
@@ -154,14 +154,14 @@ end PermutationEdgeExpansion
 lemma scaled_sum_le_of_sum_sq_le {D X : Type} [Fintype D] [Fintype X] {m : D → X → ℕ} {Ψ : ℝ} {B I : ℕ}
     (h : ∑ k, ∑ o, (m k o : ℝ) ^ 2 ≤ Ψ) (h' : card X * card D * Ψ ≤ (B / 2 ^ I) ^ 2) :
     2 ^ I * ∑ k, ∑ o, m k o ≤ B := by
-  have k1_2 : ((∑ p : D × X, m p.1 p.2 : ℕ) : ℝ) ≤ B / 2 ^ I := by
+  have hMassLe : ((∑ p : D × X, m p.1 p.2 : ℕ) : ℝ) ≤ B / 2 ^ I := by
     refine le_of_sq_le_sq ?_ (by positivity)
     rw [Nat.cast_sum]
     refine sq_sum_le_card_mul_sum_sq.trans (le_trans ?_ h')
     rw [Fintype.sum_prod_type, card_univ, Fintype.card_prod, Nat.cast_mul, mul_comm (card D : ℝ)]
     exact mul_le_mul_of_nonneg_left h (by positivity)
-  rw [le_div_iff₀' (by positivity), Fintype.sum_prod_type] at k1_2
-  exact_mod_cast k1_2
+  rw [le_div_iff₀' (by positivity), Fintype.sum_prod_type] at hMassLe
+  exact_mod_cast hMassLe
 
 lemma CoordPolynomial.of_power_of_two_bounds {R N : Type} {ν : (R → F) → N} {m S e : ℕ} (h : CoordPolynomial m S ν) (h1 : m ≤ 2 ^ e) (h2 : S ≤ 2 ^ e) :
     IsSmallEncodable e (2 ^ e) ν := by

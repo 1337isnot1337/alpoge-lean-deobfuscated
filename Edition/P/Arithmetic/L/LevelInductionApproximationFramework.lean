@@ -23,12 +23,12 @@ def LiftFamily : Prop := ∀ {A : ArithmeticModel} (d : DegreeTheory A), d.Degre
   10 ^ 6 * ((ArithBounds.orderCutoff 2000 n : ℝ) + 1) ^ 3 ≤ t → t ^ (growthParameter n * 530) ≤ J → 5 * (2 * Real.log J + 4) ^ n ≤ √t →
   Scales.hasPrimeCombinationLifts d (fun p _ _ _ 𝒥 => CoordinateModels.HasFrameApproximation (p := p) 𝒥) n 10 2 (growthParameter n) (growthParameter n * 530) J t
 
-def exists_balanced_address_split (t : ℝ) : ℕ := ⌈t ^ 7⌉₊
+def ceilSeventhPower (t : ℝ) : ℕ := ⌈t ^ 7⌉₊
 def exists_rounded_average {k : ℕ} (v : Fin k) : ℝ≥0 := if (v : ℕ) < 2 then 1 else 1 / 2
-def total_layout_size_le (t : ℝ) : ℝ≥0 := 2 + exists_balanced_address_split t / 2
-def scaleGapProduct (η l : ℝ) : ℝ := lo η l * (hi2 η l - lo η l)
+def total_layout_size_le (t : ℝ) : ℝ≥0 := 2 + ceilSeventhPower t / 2
+def scaleGapProduct (η l : ℝ) : ℝ := lo η l * (upperWindow η l - lo η l)
 def lineNorm (η l : ℝ) (j : ℕ) : ℝ := lo η l * √((2 * j + 1) * dyadicScale η)
-def normDefectBound (t η l ν e r : ℝ) : ℝ := scaleGapProduct η l / (ν - 1) + 4 * e + exists_balanced_address_split t * e ^ 2 / ν + r * (exists_balanced_address_split t + 2)
+def normDefectBound (t η l ν e r : ℝ) : ℝ := scaleGapProduct η l / (ν - 1) + 4 * e + ceilSeventhPower t * e ^ 2 / ν + r * (ceilSeventhPower t + 2)
 def inductionError (t : ℝ) : ℝ := t⁻¹ ^ 5 / √t
 
 structure HarmonicBalance (p n : ℕ) (t η l : ℝ) : Prop where
@@ -54,11 +54,11 @@ def halfScaleEstimate : Prop := ∀ {p : ℕ} [Fact p.Prime] [NeZero p] {V : Res
 
 def testFamilyEstimate : Prop := ∀ {p : ℕ} [Fact p.Prime] [NeZero p] {V : ResidueClosureModel p} {n : ℕ} {t η l ν : ℝ} {q : ℤ → V.M.F},
   HarmonicBalance p n t η l → 2 ≤ ν → lineEstimates V t η l ν q → ∃ (γ : ℤ → V.M.F) (μ : ℝ), ∀ σ, norm2 (γ σ) = μ ∧
-    dist (γ σ) (q σ) ≤ 3 / t ∧ ∀ a : Fin (exists_balanced_address_split t + 2) → V.M.F, (∀ v, (a v).mean2 = 0) →
+    dist (γ σ) (q σ) ≤ 3 / t ∧ ∀ a : Fin (ceilSeventhPower t + 2) → V.M.F, (∀ v, (a v).mean2 = 0) →
       μ * (∑ v, (μ - dist (a v) (γ (branchSpace _ v))) - scaleGapProduct η l / (ν - 1)) ≤ pairing2 (hDataZ p (branchSpace _) a σ) (γ σ)
 
 def weightedNormDefect : Prop := ∀ {p : ℕ} [Fact p.Prime] [NeZero p] {V : ResidueClosureModel p} {n : ℕ} {t η l ν r e r₀ : ℝ} {q : ℤ → V.M.F}
-  (y a : Fin (exists_balanced_address_split t + 2) → V.M.F) (σ : ℤ), HarmonicBalance p n t η l → 10 ≤ ν → lineEstimates V t η l ν q → e ≤ ν / 5 →
+  (y a : Fin (ceilSeventhPower t + 2) → V.M.F) (σ : ℤ), HarmonicBalance p n t η l → 10 ≤ ν → lineEstimates V t η l ν q → e ≤ ν / 5 →
   (∀ v, norm2 (y v) = r ∧ dist (y v) (q (branchSpace _ v)) ≤ e - 1 ∧ (a v).mean2 = 0 ∧ dist (a v) (exists_rounded_average v • y v) ≤ r₀) →
   ∑ v, norm2 (a v) - norm2 (hDataZ p (branchSpace _) a σ) ≤ normDefectBound t η l ν e (2 * r₀)
 
@@ -82,10 +82,10 @@ def twoNodeIdentities : Prop := ∀ {p : ℕ} [Fact p.Prime] [NeZero p] {ambient
 
 def weightedAverageApprox : Prop := ∀ {p : ℕ} [Fact p.Prime] [NeZero p] {ambient : ResidueClosureModel p} {n j : ℕ} {t η l : ℝ} (S : ImportedHeightTransferSite ambient n l η)
   {E₁ E₂ : SampleDomain → ZMod (p ^ n)} (σ : ℤ), HarmonicBalance p n t η l → hasLevelRealization S → j < n → Uniform2 (pair2 E₁ E₂) →
-  dist ((total_layout_size_le t)⁻¹ • hDataZ p (branchSpace (exists_balanced_address_split t + 2)) (fun v => exists_rounded_average v • joinedRays S.T j E₁ E₂ (branchSpace _ v)) σ)
+  dist ((total_layout_size_le t)⁻¹ • hDataZ p (branchSpace (ceilSeventhPower t + 2)) (fun v => exists_rounded_average v • joinedRays S.T j E₁ E₂ (branchSpace _ v)) σ)
     (joinedRays S.T j E₁ E₂ σ) ≤ 3 * lo η l * (inductionError t + t⁻¹ ^ 8)
 
-def IterateDoublingBound : Prop := ∀ {p n j : ℕ} {t η l ε : ℝ}, HarmonicBalance p n t η l → j < n → 0 ≤ ε → ε ≤ 2 * t⁻¹ ^ 5 →
+def LineNormBounds : Prop := ∀ {p n j : ℕ} {t η l ε : ℝ}, HarmonicBalance p n t η l → j < n → 0 ≤ ε → ε ≤ 2 * t⁻¹ ^ 5 →
   10 ≤ lineNorm η l j ∧ lo η l * ε + 6 ≤ lineNorm η l j / 5 ∧
     (lineNorm η l j + lo η l * ε + 14) * normDefectBound t η l (lineNorm η l j) (lo η l * ε + 6) 9 ≤
       (1 + 3 / √t) * lo η l ^ 2 * dyadicScale η
@@ -100,8 +100,8 @@ def goodPrimeLineParameters : Prop := ∀ [logT] {n : ℕ} {s : Sc} [Scales.Cont
 
 def levelWitnessLift : Prop := ∀ [logT] {A : ArithmeticModel} {d : DegreeTheory A} {C : ℝ} {n j : ℕ} {s : Sc} [Scales.Control (n : ℝ)]
   [Scales.Control ((10 : ℕ) : ℝ)] [Scales.Control C] {𝒮 : ArithmeticCore.Scales.StructuralData A n 10 s} {ε₁ ε₂ D₁ D₂ : ℝ}
-  (U : ArithmeticCore.Scales.FinitePlace2 d 𝒮 j (exists_balanced_address_split (encoding_of_combined_input s) + 2) 1 ε₁ ε₂ D₁ D₂), d.DegreeEstimates C → WideScaleParameters n s → j < n →
-  D₁ ≤ s.J ^ 2 / 2 → D₂ ≤ s.J ^ 2 / 2 → ∃ (y z : Fin (exists_balanced_address_split (encoding_of_combined_input s) + 2) → A.M.F) (R : ℕ) (r : ℝ), (R : ℝ) ≤ s.lam ^ 2 ∧
+  (U : ArithmeticCore.Scales.FinitePlace2 d 𝒮 j (ceilSeventhPower (encoding_of_combined_input s) + 2) 1 ε₁ ε₂ D₁ D₂), d.DegreeEstimates C → WideScaleParameters n s → j < n →
+  D₁ ≤ s.J ^ 2 / 2 → D₂ ≤ s.J ^ 2 / 2 → ∃ (y z : Fin (ceilSeventhPower (encoding_of_combined_input s) + 2) → A.M.F) (R : ℕ) (r : ℝ), (R : ℝ) ≤ s.lam ^ 2 ∧
     (∀ v, A.isFiniteBasic (z v) ∧ LocalModels.IsIntegerStep (z v) R ∧ |(z v).mean2| ≤ 2 ∧ norm2 (y v) = r ∧ dist (z v) (exists_rounded_average v • y v) ≤ 2 ∧
       dist (z v).center2 (exists_rounded_average v • y v) ≤ 2) ∧
     ∑ v, d.D (z v) ≤ total_layout_size_le (encoding_of_combined_input s) * (lo (etaOfScale s) s.lam * (D₁ + D₂ + s.lam ^ 5)) ∧
@@ -112,12 +112,12 @@ def combinationReductionEstimate : Prop := ∀ [logT] {A : ArithmeticModel} {d :
   {k : ℕ} (z : Fin k → A.M.F) (R Q : ℕ) (hf : ∀ v, A.isFiniteBasic (z v)) (hz : ∀ v, LocalModels.IsIntegerStep (z v) R), d.DegreeEstimates C →
   logT.withinBounds s → 1 ≤ Q → (k : ℝ) ≤ s.lam → (R : ℝ) ≤ s.lam ^ 2 → Real.log Q ≤ 2 * s.J → ∑ v, d.D (z v) ≤ s.J ^ 4 →
   ForMostGoodPrimes (2 * s.invLambdaPow 1) fun p : PowerOfTwoConstraints 10 s.J => ∀ x : Fin k → (A.res p.1).M.F,
-    dist (A.restrictValue p.1 ((LevelStepLifting.nodeIntegralSupportData z R hf hz).eval2 (discriminantSecondFactor (Q, 1))))
+    dist (A.restrictValue p.1 ((LevelStepLifting.nodeIntegralSupportData z R hf hz).eval2 (intPairToRat (Q, 1))))
       (hDataZ (K := AlgebraicClosure (ZMod p.1)) p.1 (branchSpace k) x Q) ≤ ∑ v, dist (A.restrictValue p.1 (z v)) (x v) + 1
 
 def weightedCombinationModel : Prop := ∀ [logT] {A : ArithmeticModel} {d : DegreeTheory A} {C : ℝ} {n j Q : ℕ} {s : Sc} [Scales.Control (n : ℝ)]
   [Scales.Control ((10 : ℕ) : ℝ)] [Scales.Control C] {𝒮 : ArithmeticCore.Scales.StructuralData A n 10 s} {ε₁ ε₂ D₁ D₂ : ℝ}
-  (U : ArithmeticCore.Scales.FinitePlace2 d 𝒮 j (exists_balanced_address_split (encoding_of_combined_input s) + 2) 1 ε₁ ε₂ D₁ D₂), d.DegreeEstimates C → WideScaleParameters n s → j < n → 1 ≤ Q →
+  (U : ArithmeticCore.Scales.FinitePlace2 d 𝒮 j (ceilSeventhPower (encoding_of_combined_input s) + 2) 1 ε₁ ε₂ D₁ D₂), d.DegreeEstimates C → WideScaleParameters n s → j < n → 1 ≤ Q →
   Real.log Q ≤ 2 * s.J → ε₁ ≤ invLogPow s 5 → ε₂ ≤ invLogPow s 5 → D₁ ≤ s.J ^ 2 / 2 → D₂ ≤ s.J ^ 2 / 2 → ∃ h,
     IsRat d h (s.lam ^ 4) (total_layout_size_le (encoding_of_combined_input s) * lo (etaOfScale s) s.lam * (D₁ + D₂ + residueRatio s * Real.log Q + s.lam ^ 21)) ∧
     ForMostGoodPrimes (ε₁ + ε₂ + 3 * s.invLambdaPow 1) fun p => dist (A.restrictValue p.1 h)
@@ -125,7 +125,7 @@ def weightedCombinationModel : Prop := ∀ [logT] {A : ArithmeticModel} {d : Deg
 
 def lineFiberApproximation : Prop := ∀ [logT] {A : ArithmeticModel} {d : DegreeTheory A} {C : ℝ} {n j Q : ℕ} {s : Sc} [Scales.Control (n : ℝ)]
   [Scales.Control ((10 : ℕ) : ℝ)] [Scales.Control C] {𝒮 : ArithmeticCore.Scales.StructuralData A n 10 s} {ε₁ ε₂ D₁ D₂ : ℝ}
-  (U : ArithmeticCore.Scales.FinitePlace2 d 𝒮 j (exists_balanced_address_split (encoding_of_combined_input s) + 2) 1 ε₁ ε₂ D₁ D₂), d.DegreeEstimates C → WideScaleParameters n s →
+  (U : ArithmeticCore.Scales.FinitePlace2 d 𝒮 j (ceilSeventhPower (encoding_of_combined_input s) + 2) 1 ε₁ ε₂ D₁ D₂), d.DegreeEstimates C → WideScaleParameters n s →
   (∀ p, hasLevelRealization (𝒮 p)) → j < n → 1 ≤ Q → Real.log Q ≤ 2 * s.J → ε₁ ≤ invLogPow s 5 → ε₂ ≤ invLogPow s 5 → D₁ ≤ s.J ^ 2 / 2 →
   D₂ ≤ s.J ^ 2 / 2 → ∃ w, IsRat d w (s.lam ^ 4) (D₁ + D₂ + residueRatio s * Real.log Q + s.lam ^ 21) ∧
     ForMostGoodPrimes (ε₁ + ε₂ + 3 * s.invLambdaPow 1) fun p => dist (A.restrictValue p.1 w) ((𝒮 p).shiftIncrement
@@ -141,12 +141,12 @@ def radiusDoublingStep : Prop := ∀ [logT] {A : ArithmeticModel} {d : DegreeThe
     (D₁ + D₂ + residueRatio s * Real.log (halfExpFloor z) + s.lam ^ 219)
 
 def initialRadiusApproximation : Prop := ∀ [K : logT] {A : ArithmeticModel} {d : DegreeTheory A} {C : ℝ} {n : ℕ} {s : Sc} [Scales.Control (n : ℝ)]
-  [Scales.Control ((10 : ℕ) : ℝ)] [Scales.Control C] (𝒮 : ArithmeticCore.Scales.StructuralData A n 10 s), d.DegreeEstimates C → PreliminaryApproximation.IsBounded2 n 6 s →
+  [Scales.Control ((10 : ℕ) : ℝ)] [Scales.Control C] (𝒮 : ArithmeticCore.Scales.StructuralData A n 10 s), d.DegreeEstimates C → PreliminaryApproximation.ScaleAssumptions n 6 s →
   (∀ p, hasLevelRealization (𝒮 p)) → ∀ j ≤ n, ∀ z : ℝ, s.logSizeBound n 10 ≤ z → z ≤ 30 * s.logSizeBound n 10 →
   ArithmeticCore.Scales.HasBoxLawLifts d 𝒮 (fun p => (𝒮 p).T.G j) z (2 * invLogPow s 6) (s.lam ^ 256)
 
 def allLevelsApproximation : Prop := ∀ [K : logT] {A : ArithmeticModel} {d : DegreeTheory A} {C : ℝ} {n : ℕ} {s : Sc} [Scales.Control (n : ℝ)]
-  [Scales.Control ((10 : ℕ) : ℝ)] [Scales.Control C] (𝒮 : ArithmeticCore.Scales.StructuralData A n 10 s), d.DegreeEstimates C → PreliminaryApproximation.IsBounded2 n 6 s →
+  [Scales.Control ((10 : ℕ) : ℝ)] [Scales.Control C] (𝒮 : ArithmeticCore.Scales.StructuralData A n 10 s), d.DegreeEstimates C → PreliminaryApproximation.ScaleAssumptions n 6 s →
   (∀ p, hasLevelRealization (𝒮 p)) → 5 * (2 * Real.log s.J + 4) ^ n ≤ √(encoding_of_combined_input s) → ∀ j ≤ n, ∀ z : ℝ, 10 * s.logSizeBound n 10 ≤ z →
   z ≤ 2 * s.J → ArithmeticCore.Scales.HasBoxLawLifts d 𝒮 (fun p => (𝒮 p).T.G j) z
     ((5 * (2 * Real.log s.J + 4) ^ j - 4) * inductionError (encoding_of_combined_input s))
@@ -155,7 +155,7 @@ def allLevelsApproximation : Prop := ∀ [K : logT] {A : ArithmeticModel} {d : D
 def normDefectOfTestAndHalf : Prop := testFamilyEstimate → halfScaleEstimate → weightedNormDefect
 def twoNodeIdentitiesOfConsistency : Prop := successiveLevelComparison → twoNodeIdentities
 def harmonicLevelEstimate : Prop := testFamilyEstimate → halfScaleEstimate → twoNodeEstimate → lineFamilyEstimates → twoNodeIdentities → weightedAverageApprox
-def weightedModelOfEstimates : Prop := goodPrimeLineParameters → levelWitnessLift → combinationReductionEstimate → lineFamilyEstimates → weightedNormDefect → IterateDoublingBound → weightedCombinationModel
+def weightedModelOfEstimates : Prop := goodPrimeLineParameters → levelWitnessLift → combinationReductionEstimate → lineFamilyEstimates → weightedNormDefect → LineNormBounds → weightedCombinationModel
 def fiberApproxOfModelAndAverage : Prop := goodPrimeLineParameters → weightedCombinationModel → weightedAverageApprox → lineFiberApproximation
 def doublingOfFiberApprox : Prop := lineFiberApproximation → radiusDoublingStep
 def initialApproxOfPreliminaries : Prop :=
@@ -165,10 +165,10 @@ def densityApproxOfAllLevels : Prop := allLevelsApproximation → LiftFamily
 
 theorem assemble_lifts (num : PreliminaryApproximation.PrimeParameterBounds) (zero : PreliminaryApproximation.InitialColumn) (succ : PreliminaryApproximation.SuccessorColumn)
     (small : PreliminaryApproximation.DiagonalApproximation) (cellsFromWires : halfScaleEstimate) (test : testFamilyEstimate) (two : twoNodeEstimate) (lines : lineFamilyEstimates)
-    (cons : successiveLevelComparison) (hParamsEstimate : IterateDoublingBound) (width_params_exist : goodPrimeLineParameters) (to_classWord : levelWitnessLift) (red : combinationReductionEstimate)
+    (cons : successiveLevelComparison) (hParamsEstimate : LineNormBounds) (width_params_exist : goodPrimeLineParameters) (to_classWord : levelWitnessLift) (red : combinationReductionEstimate)
     (sectionMassDefect : normDefectOfTestAndHalf) (hCons : twoNodeIdentitiesOfConsistency) (hProjBound : harmonicLevelEstimate) (saturated_of_lift_base : weightedModelOfEstimates) (fibre : fiberApproxOfModelAndAverage)
-    (liftIndex : doublingOfFiberApprox) (least : initialApproxOfPreliminaries) (sizes : allLevelsOfInitialAndDoubling) (top : densityApproxOfAllLevels) : LiftFamily :=
-  top (sizes (least num zero succ small) (liftIndex (fibre width_params_exist (saturated_of_lift_base width_params_exist to_classWord red lines (sectionMassDefect test cellsFromWires) hParamsEstimate)
+    (exists_pair_stabilizer_proj_dist_le : doublingOfFiberApprox) (least : initialApproxOfPreliminaries) (sizes : allLevelsOfInitialAndDoubling) (top : densityApproxOfAllLevels) : LiftFamily :=
+  top (sizes (least num zero succ small) (exists_pair_stabilizer_proj_dist_le (fibre width_params_exist (saturated_of_lift_base width_params_exist to_classWord red lines (sectionMassDefect test cellsFromWires) hParamsEstimate)
     (hProjBound test cellsFromWires two lines (hCons cons)))))
 
 end ArithmeticCore.E.PrimeLifting

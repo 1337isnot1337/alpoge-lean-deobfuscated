@@ -39,7 +39,7 @@ theorem Enumerates.imported_height_final_tail [DecidableEq (OnePoint K)] (h : En
     Enumerates (nd.trans r) (N.image r) := fun v => by
   simp only [Finset.mem_image, h _, Set.mem_range, exists_exists_eq_and, Function.Embedding.trans_apply]
 
-theorem Enumerates.exists_copy_index_of_tensor_ne_zero {k' : ℕ} {newNodes : Fin k' ↪ OnePoint K} {N' : Finset (OnePoint K)} (h : Enumerates nd N)
+theorem Enumerates.exists_embedding_of_subset {k' : ℕ} {newNodes : Fin k' ↪ OnePoint K} {N' : Finset (OnePoint K)} (h : Enumerates nd N)
     (h' : Enumerates newNodes N') (sub : N ⊆ N') : ∃ e : Fin k ↪ Fin k', (∀ v, newNodes (e v) = nd v) ∧
       ∀ w ∉ Set.range e, newNodes w ∉ N := by
   choose e he using fun v => (h' _).1 (sub (h.mem_hom_iff_intertwines v))
@@ -52,7 +52,7 @@ variable [Infinite K] (h : Enumerates nd N) (z : OnePoint K → TriBits M) (s : 
 include h
 
 theorem Enumerates.truncatedSupportFiber_eq_filtration (R : ℕ) : truncatedSupportFiber N z R s = chartInterp nd (fun v => z (nd v)) R s := by
-  obtain ⟨e, he, heSpec⟩ := h.exists_copy_index_of_tensor_ne_zero (enumerates_finsetEnum N) subset_rfl
+  obtain ⟨e, he, heSpec⟩ := h.exists_embedding_of_subset (enumerates_finsetEnum N) subset_rfl
   exact chartInterp_extend_zero (newNodes := finsetEnum N) (y' := fun v => z (finsetEnum N v)) _ _ _ _ e he (fun v => by rw [he])
     fun w hw => (heSpec w hw ((enumerates_finsetEnum N).mem_hom_iff_intertwines w)).elim
 

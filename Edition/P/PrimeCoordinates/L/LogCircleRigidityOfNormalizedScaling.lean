@@ -61,7 +61,7 @@ theorem expCircleRep_logCircle {μ : ℝ} (h : μ ∈ Set.Ico (1 : ℝ) p) : exp
 theorem map_expCircleRep_map_logCircle {m : Measure ℝ} (h : m (Set.Ico 1 (p : ℝ))ᶜ = 0) : (m.map (logCircle p)).map (expCircleRep p) = m := by
   rw [Measure.map_map measurable_expCircleRep measurable_logCircle]
   exact (Measure.map_congr (Filter.mem_of_superset h fun _ => expCircleRep_logCircle)).trans Measure.map_id
-theorem logCircle_normalized_scaling {c μ : ℝ} (hc : 0 < c) (h : 0 < μ) : logCircle p (liftArgumentPerm p c μ) = logCircle p c + logCircle p μ := by
+theorem logCircle_normalized_scaling {c μ : ℝ} (hc : 0 < c) (h : 0 < μ) : logCircle p (fractionalScale p c μ) = logCircle p c + logCircle p μ := by
   rw [logCircle, logCircle, logCircle, log_normalized_scaling (mul_pos hc h), Real.log_mul hc.ne' h.ne', AddCircle.coe_sub, AddCircle.coe_add,
     ← zsmul_eq_mul, AddCircle.coe_zsmul, AddCircle.coe_period, smul_zero, sub_zero]
 
@@ -70,14 +70,14 @@ theorem map_logMeasure_log : (logMeasure p).map Real.log = volume.restrict (Set.
   have hB : MeasurableSet (Real.log ⁻¹' A ∩ Set.Ico (1 : ℝ) p) :=
     (Real.measurable_log hA).inter measurableSet_Ico
   have pos : ∀ μ ∈ Real.log ⁻¹' A ∩ Set.Ico (1 : ℝ) p, 0 < μ := fun μ h => one_pos.trans_le h.2.1
-  have commutant_bound_of_pow_sub : Real.log '' (Real.log ⁻¹' A ∩ Set.Ico (1 : ℝ) p) = A ∩ Set.Ico 0 (0 + Real.log p) := by
+  have hLogImage : Real.log '' (Real.log ⁻¹' A ∩ Set.Ico (1 : ℝ) p) = A ∩ Set.Ico 0 (0 + Real.log p) := by
     refine Set.Subset.antisymm (by rintro _ ⟨μ, h, rfl⟩; exact ⟨h.1, log_mem_fundamental_interval h.2⟩) fun t ht => ?_
     refine ⟨Real.exp t, ⟨by simpa using ht.1, Real.one_le_exp ht.2.1, ?_⟩, Real.log_exp t⟩
     rw [← Real.lt_log_iff_exp_lt (one_pos.trans one_lt_prime_cast2), ← zero_add (Real.log p)]
     exact ht.2.2
   have := lintegral_image_eq_lintegral_abs_deriv_mul hB
     (fun μ h => (Real.hasDerivAt_log (pos μ h).ne').hasDerivWithinAt) (Real.log_injOn_pos.mono pos) 1
-  rw [commutant_bound_of_pow_sub] at this
+  rw [hLogImage] at this
   rw [Measure.map_apply Real.measurable_log hA, logMeasure, withDensity_apply _ (Real.measurable_log hA),
     Measure.restrict_restrict (Real.measurable_log hA), Measure.restrict_apply hA, ← setLIntegral_one, ← Pi.one_def,
     this]
@@ -97,12 +97,12 @@ theorem dense_zsmul_logCircle_sqrt_two (h3 : 3 ≤ p) : DenseRange fun n : ℤ =
   rw [AddCircle.denseRange_zsmul_iff, addOrderOf_eq_zero_iff']
   intro n hn h
   obtain ⟨k, hk⟩ := (AddCircle.coe_eq_zero_iff _).1 ((AddCircle.coe_nsmul ..).trans h)
-  have hLogP5 : 0 < Real.log p := Fact.out
-  have hLog2_2 : 0 < Real.log 2 := Real.log_pos one_lt_two
+  have hLogPPos : 0 < Real.log p := Fact.out
+  have hLogTwoPos : 0 < Real.log 2 := Real.log_pos one_lt_two
   rw [Real.log_sqrt zero_le_two, zsmul_eq_mul, nsmul_eq_mul] at hk
   obtain ⟨k, rfl⟩ := Int.eq_ofNat_of_zero_le (a := k) (by
     have : (0 : ℝ) ≤ k * Real.log p := hk ▸ by positivity
-    exact_mod_cast nonneg_of_mul_nonneg_left this hLogP5)
+    exact_mod_cast nonneg_of_mul_nonneg_left this hLogPPos)
   have e : ((p ^ (2 * k) : ℕ) : ℝ) = ((2 ^ n : ℕ) : ℝ) := by
     refine Real.log_injOn_pos (by simp [hp.out.pos]) (by simp) ?_
     push_cast at hk ⊢
@@ -114,7 +114,7 @@ theorem dense_zsmul_logCircle_sqrt_two (h3 : 3 ≤ p) : DenseRange fun n : ℤ =
   omega
 
 theorem eq_logMeasure_of_sqrt_two_invariant (h3 : 3 ≤ p) (m : Measure ℝ) [IsFiniteMeasure m] (h0 : m (Set.Ico 1 (p : ℝ))ᶜ = 0)
-    (h1 : m.real Set.univ = Real.log p) (h : m.map (liftArgumentPerm p √2) = m) : m = logMeasure p := by
+    (h1 : m.real Set.univ = Real.log p) (h : m.map (fractionalScale p √2) = m) : m = logMeasure p := by
   rw [← map_expCircleRep_map_logCircle h0, ← map_expCircleRep_map_logCircle (logMeasure_compl_Ico_eq_zero (p := p)), map_logMeasure_logCircle]
   refine congrArg _ (eq_volume_of_dense_rotation_invariant (dense_zsmul_logCircle_sqrt_two h3) _ ?_ ?_)
   · conv_rhs => rw [← h]

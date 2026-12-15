@@ -23,10 +23,10 @@ abbrev highDigits (i : ℕ) (E : σ → SampleDomain → ZMod (p ^ n)) : SampleD
 
 structure DigitFlatSubcone (D : WeightedSupportSystem W) (E : σ → SampleDomain → ZMod (p ^ n)) (𝒦 : Set W.M.F) : Prop where
   flat : FlatSubcone 𝒦
-  weightedSupport : ∀ {γ}, isAdmissibleWeight p γ → ∀ α, ∀ i < n, D.weightedSupport γ (slotCompression p i ∘ E α) ∈ 𝒦
+  fibre_interp_indicator_eq_box_add : ∀ {γ}, isAdmissibleWeight p γ → ∀ α, ∀ i < n, D.fibre_interp_indicator_eq_box_add γ (slotCompression p i ∘ E α) ∈ 𝒦
   outputNode : ∀ x ∈ 𝒦, InFixedPolar x
   fix : ∀ x ∈ 𝒦, Invariant2 (fun ω α => E α ω) x
-  eventually_local : ∀ {Δ : Type} (Z : SampleDomain → Δ) (P : σ → ℕ → Prop),
+  scaledPartitionFamily : ∀ {Δ : Type} (Z : SampleDomain → Δ) (P : σ → ℕ → Prop),
     (∀ ω ω', Z ω = Z ω' ↔ ∀ α, ∀ i < n, P α i → slotCompression p i (E α ω) = slotCompression p i (E α ω')) → partitionValue W Z ∈ 𝒦
 
 namespace DigitFlatSubcone
@@ -34,36 +34,36 @@ variable {D : WeightedSupportSystem W} {E : σ → SampleDomain → ZMod (p ^ n)
 include h
 omit [Fintype σ] in
 theorem reduce2 (α : σ) {i : ℕ} (hi : i ≤ n) : partitionValue W (reduce2 p i ∘ E α) ∈ 𝒦 :=
-  h.eventually_local _ (fun β k => β = α ∧ k < i) fun _ _ => (residue_eq_iff_digits_eq hi _ _).trans
+  h.scaledPartitionFamily _ (fun β k => β = α ∧ k < i) fun _ _ => (residue_eq_iff_digits_eq hi _ _).trans
     ⟨fun e _ k _ hk => hk.1 ▸ e k hk.2, fun e k hk => e α k (hk.trans_le hi) ⟨rfl, hk⟩⟩
 omit [Fintype σ] in
 theorem low {i : ℕ} (hi : i ≤ n) : partitionValue W (lowResidues i E) ∈ 𝒦 :=
-  h.eventually_local _ (fun _ k => k < i) fun _ _ => funext_iff.trans (forall_congr' fun _ => (residue_eq_iff_digits_eq hi _ _).trans
+  h.scaledPartitionFamily _ (fun _ k => k < i) fun _ _ => funext_iff.trans (forall_congr' fun _ => (residue_eq_iff_digits_eq hi _ _).trans
     ⟨fun e k _ hk => e k hk, fun e k hk => e k (hk.trans_le hi) hk⟩)
 omit [Fintype σ] in
 theorem high (i : ℕ) : partitionValue W (highDigits i E) ∈ 𝒦 :=
-  h.eventually_local _ (fun _ k => i ≤ k) fun _ _ => funext_iff.trans
+  h.scaledPartitionFamily _ (fun _ k => i ≤ k) fun _ _ => funext_iff.trans
     ⟨fun e α k hk hi => e ⟨(α, ⟨k, hk⟩), hi⟩, fun e a => e _ _ a.1.2.2 a.2⟩
 omit [Fintype σ] in
 theorem residue_partition_sum_mem (α : σ) : prefixPartitionSum W n (E α) ∈ 𝒦 := h.flat.finsetBoxSum_mem fun _ hi => h.reduce2 α (Finset.mem_range.1 hi).le
 theorem family_residue_sum_mem : familyPrefixPartitionSum W n E ∈ 𝒦 := h.flat.finsetBoxSum_mem fun α _ => h.residue_partition_sum_mem α
 omit [Fintype σ] in
 theorem weighted_digit_sum_mem {γ : ℕ → ℝ → ℝ≥0} (hγ : ∀ i, isAdmissibleWeight p (γ i)) (α : σ) : weighted_digit_sum_mem D n γ (E α) ∈ 𝒦 :=
-  h.flat.finsetBoxSum_mem fun i hi => h.weightedSupport (hγ i) α i (Finset.mem_range.1 hi)
+  h.flat.finsetBoxSum_mem fun i hi => h.fibre_interp_indicator_eq_box_add (hγ i) α i (Finset.mem_range.1 hi)
 end DigitFlatSubcone
 
 variable [W.IsDense] [DecidableEq σ] {E L : σ → SampleDomain → ZMod (p ^ n)}
 theorem exists_digit_flat_subcone (D : WeightedSupportSystem W) (hE : Uniform2 fun ω α => E α ω) : ∃ 𝒦, DigitFlatSubcone D E 𝒦 := by
   classical
   have hd := nondegenerate_digit_family hE
-  obtain ⟨𝒦, flat, weightedSupport, mem, -⟩ := D.flat (E := fun a : σ × Fin n => slotCompression p a.2 ∘ E a.1) hd
-  refine ⟨𝒦, flat, fun hγ α i hi => weightedSupport _ (α, ⟨i, hi⟩) hγ, fun x hx => (mem x hx).1,
+  obtain ⟨𝒦, flat, fibre_interp_indicator_eq_box_add, mem, -⟩ := D.flat (E := fun a : σ × Fin n => slotCompression p a.2 ∘ E a.1) hd
+  refine ⟨𝒦, flat, fun hγ α i hi => fibre_interp_indicator_eq_box_add _ (α, ⟨i, hi⟩) hγ, fun x hx => (mem x hx).1,
     fun x hx => (mem x hx).2.mono fun ω ω' e => funext fun a => congrArg (slotCompression p a.2) (congrFun e a.1), fun Z P hDataZ => ?_⟩
   rw [partitionElement_eq_boxSum hd (Finset.univ.filter fun a => P a.1 a.2) fun ω ω' => (hDataZ ω ω').trans
     ⟨fun e a ha => e _ _ a.2.2 (Finset.mem_filter.1 ha).2, fun e α i hi hP => e (α, ⟨i, hi⟩) (by simpa using hP)⟩]
   refine flat.finsetBoxSum_mem fun a _ => ?_
   rw [← D.one _ ((nondegenerate_family_iff.1 hd).1 a)]
-  exact weightedSupport _ a (isAdmissibleWeight.const 1)
+  exact fibre_interp_indicator_eq_box_add _ a (isAdmissibleWeight.const 1)
 
 omit [W.IsDense] in
 theorem nondegenerate_lowResidues (hE : Uniform2 fun ω α => E α ω) {i : ℕ} (hi : i ≤ n) : Uniform2 (lowResidues i E) := by
@@ -103,22 +103,22 @@ theorem partition_low_high_eq_full {i : ℕ} (hi : i ≤ n) : partitionValue W (
   · exact (residue_eq_iff_digits_eq hi _ _).1 (congrFun (congrArg Prod.fst e) α) k hk
   · exact congrFun (congrArg Prod.snd e) ⟨(α, k), hk⟩
 
-theorem opposite_of_add_eq_smul_top {B : SignedDigitExpansion} {x xc : W.M.F} (hxc : InFixedPolar xc ∧ B.On2 xc) (hx : B.On2 x) {ϱ : ℝ≥0}
-    (h : x ⊞₂ xc = ϱ • B.top W) : Filtration2.IsOpposite x (xc ⊞₂ ϱ • B.neg2 W) ∧ InFixedPolar (xc ⊞₂ ϱ • B.neg2 W) ∧
-      B.On2 (xc ⊞₂ ϱ • B.neg2 W) ∧
-      ∀ u, B.On2 u → ϱ * pairing2 u (B.top W) ≤ pairing2 u x + pairing2 u xc → Filtration2.CancelsOnSteps x (xc ⊞₂ ϱ • B.neg2 W) u := by
+theorem opposite_of_add_eq_smul_top {B : SignedDigitExpansion} {x indexedWittVariables : W.M.F} (hxc : InFixedPolar indexedWittVariables ∧ B.On2 indexedWittVariables) (hx : B.On2 x) {ϱ : ℝ≥0}
+    (h : x ⊞₂ indexedWittVariables = ϱ • B.top W) : Filtration2.IsOpposite x (indexedWittVariables ⊞₂ ϱ • B.neg2 W) ∧ InFixedPolar (indexedWittVariables ⊞₂ ϱ • B.neg2 W) ∧
+      B.On2 (indexedWittVariables ⊞₂ ϱ • B.neg2 W) ∧
+      ∀ u, B.On2 u → ϱ * pairing2 u (B.top W) ≤ pairing2 u x + pairing2 u indexedWittVariables → Filtration2.CancelsOnSteps x (indexedWittVariables ⊞₂ ϱ • B.neg2 W) u := by
   have of_equiv2 : ϱ • B.neg2 W ⊞₂ ϱ • B.top W = 0 := smul_box_eq_zero ((box_comm _ _).trans B.of_equiv2) ϱ
   have par : ∀ u : W.M.F, B.On2 u → MetricCone.Orthogonal2 (ϱ • B.neg2 W) (ϱ • B.top W) u := fun u hu =>
     (MetricCone.Orthogonal2.symm ((B.of_equiv2.compatible_iff_inner_add_eq_zero u).1 (SignedDigitExpansion.cancelsOnSteps_of_on hu))).smul_left2 ϱ
-  have opposite_box_map_eq_zero : Filtration2.IsOpposite x (xc ⊞₂ ϱ • B.neg2 W) := by
-    rw [Filtration2.IsOpposite, ← MetricCone.Orthogonal2.box_assoc2 of_equiv2 (par x hx) (par xc hxc.2), h, box_comm]
+  have opposite_box_map_eq_zero : Filtration2.IsOpposite x (indexedWittVariables ⊞₂ ϱ • B.neg2 W) := by
+    rw [Filtration2.IsOpposite, ← MetricCone.Orthogonal2.box_assoc2 of_equiv2 (par x hx) (par indexedWittVariables hxc.2), h, box_comm]
     exact of_equiv2
   refine ⟨opposite_box_map_eq_zero, (polar_box_smul_opposites B.of_equiv2 ⟨B.outputNode.1, B.on_top.1.finitely_supported⟩ ⟨B.outputNode.2, B.on_top.2.finitely_supported⟩ hxc.1
     (SignedDigitExpansion.cancelsOnSteps_of_on hxc.2) ϱ).2, (on_closed_subcone B).1.box _ hxc.2 _ ((on_closed_subcone B).1.smul _ _ B.on_top.2), fun u hu e => ?_⟩
-  have h₁ := inner_box_left_of_compatible u x xc
+  have h₁ := inner_box_left_of_compatible u x indexedWittVariables
   have h₂ : pairing2 u (ϱ • B.neg2 W) + pairing2 u (ϱ • B.top W) = 0 := par u hu
   rw [h] at h₁
-  rw [opposite_box_map_eq_zero.compatible_iff_inner_add_eq_zero, MetricCone.Orthogonal2.inner_box_left_of_compatible of_equiv2 (par xc hxc.2) (par u hu)]
+  rw [opposite_box_map_eq_zero.compatible_iff_inner_add_eq_zero, MetricCone.Orthogonal2.inner_box_left_of_compatible of_equiv2 (par indexedWittVariables hxc.2) (par u hu)]
   rw [inner_smul_right2 _ u (B.top W)] at h₁ h₂
   linarith
 

@@ -39,7 +39,7 @@ theorem generated_finite_product {J : Type} [Fintype J] {S : J → A.M.Sub ι} (
     A.Generated (SubmoduleModel.Sub.stack S : A.M.Sub (ι × J)) := SubmoduleModel.Generated.stack h
 theorem generated_iInf {J : Type} [Finite J] {S : J → A.M.Sub ι} (h : ∀ j, A.Generated (S j)) : A.Generated (⨅ j, S j) :=
   FiniteRankModel.generated_sInf (Set.finite_range _) (Set.forall_mem_range.2 h)
-theorem word_of_coordinate_words {U : ι → A.M.Sub Unit} (h : ∀ j, A.Generated (U j)) : A.Generated (LocalModels.sigmaTensor U) :=
+theorem generated_sigma_tensor {U : ι → A.M.Sub Unit} (h : ∀ j, A.Generated (U j)) : A.Generated (LocalModels.productSub U) :=
   generated_iInf fun j => generated_comap _ (h j)
 theorem generated_action (g : finiteRenamingGroup CoordSlot) {S : A.M.Sub ι} (h : A.Generated S) : A.Generated ((A.act.hom g).app ι S) := h.act2 g
 
@@ -102,7 +102,7 @@ theorem eventually_generated {S : A.M.Sub ι} (h : A.Generated S) :
   | sup _ _ h h' => filter_upwards [h, h'] with I h h' using h.sup h'
   | map t _ h => filter_upwards [h] with I h using h.map t
   | comap t _ h => filter_upwards [h] with I h using h.comap t
-theorem isFiniteBasic.exists_generating_set (h : A.isFiniteBasic y) :
+theorem isFiniteBasic.exists_on (h : A.isFiniteBasic y) :
     ∃ I : Finset CoordSlot, ∀ I' ⊇ I, ∀ a, SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 A.F I') Unit (y.step a) := by
   have all : ∀ᶠ I : Finset CoordSlot in atTop, ∀ S ∈ Set.range y.step, SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 A.F I) Unit S :=
     (eventually_all_finite h.1).2 (Set.forall_mem_range.2 fun a => eventually_generated (h.2 a))
@@ -118,7 +118,7 @@ theorem reduce_truncate (y : A.M.F) (a : ℝ≥0) : A.restrictValue P (y.truncat
 theorem reduce_discretize (y : A.M.F) {δ : ℝ} (θ : ℝ) (hδ : 0 < δ) :
     A.restrictValue P (y.discretize δ θ hδ) = (A.restrictValue P y).discretize δ θ hδ := rfl
 theorem reduce_action (g : finiteRenamingGroup CoordSlot) (y : A.M.F) : A.restrictValue P (A.toEquivariantModel.modularAction g y) = (A.res P).modularAction g (A.restrictValue P y) :=
-  Filtration2.ext (funext fun a => A.red_act P g Unit (y.step a))
+  Filtration2.ext (funext fun a => A.map_renaming_eq_action P g Unit (y.step a))
 theorem reduce_F_of_admissible {x : PartitionPath CoordSlot} (h : x.IsAdapted2) : A.restrictValue P (A.F x) = (A.res P).F x :=
   Filtration2.ext (funext fun a => A.redStep P x a h)
 theorem reduce_indicator (S : A.M.Sub Unit) : A.restrictValue P (Filtration2.indicator2 S) = Filtration2.indicator2 (A.red P S) := Filtration2.map_indicator _ _ _ S

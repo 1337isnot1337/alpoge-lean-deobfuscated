@@ -47,17 +47,17 @@ theorem linearChangeWeights : frameSubstPreservesDegree := by
       (hu : ∀ v : CoordIndex (constantDepth 2 (m + 1)), u v = γ * (p : ℤ) ^ v.1.2) :
       Finsupp.weight u b ≤ Finsupp.weight u a :=
     eval_monomial_support_weight_le (action_coeff_mem_scaled_filtration B' u γ hu) a b hb
-  have hInd2 := hle (fun v => ((p ^ v.1.2 : ℕ) : ℤ)) 1 fun v => by push_cast; ring
-  have hCompare2 := hle (fun v => -1 * ((p ^ v.1.2 : ℕ) : ℤ)) (-1) fun v => by push_cast; ring
-  rw [WittAuxiliary.weight_natCast (w := fun v : CoordIndex (constantDepth 2 (m + 1)) => p ^ v.1.2),
-    WittAuxiliary.weight_natCast (w := fun v : CoordIndex (constantDepth 2 (m + 1)) => p ^ v.1.2)] at hInd2
-  rw [weight_int_scale, weight_int_scale] at hCompare2
+  have hLePos := hle (fun v => ((p ^ v.1.2 : ℕ) : ℤ)) 1 fun v => by push_cast; ring
+  have hLeNeg := hle (fun v => -1 * ((p ^ v.1.2 : ℕ) : ℤ)) (-1) fun v => by push_cast; ring
+  rw [WittAuxiliary.weight_nat_cast (w := fun v : CoordIndex (constantDepth 2 (m + 1)) => p ^ v.1.2),
+    WittAuxiliary.weight_nat_cast (w := fun v : CoordIndex (constantDepth 2 (m + 1)) => p ^ v.1.2)] at hLePos
+  rw [weight_int_scale, weight_int_scale] at hLeNeg
   refine ⟨?_, ?_⟩
   · rw [slot_degree_add_eq_weight, slot_degree_add_eq_weight, SectorVanishing.wt, SectorVanishing.wt]
     omega
   · have hu (v : CoordIndex (constantDepth 2 (m + 1))) :
         ((v.1.2 * p ^ v.1.2 : ℕ) : ℤ) = v.1.2 * (p : ℤ) ^ v.1.2 := by push_cast; ring
     have h := eval_monomial_support_weight_le (action_coeff_mem_level_filtration B' _ hu) a b hb
-    rwa [WittAuxiliary.weight_natCast, WittAuxiliary.weight_natCast, Nat.cast_le] at h
+    rwa [WittAuxiliary.weight_nat_cast, WittAuxiliary.weight_nat_cast, Nat.cast_le] at h
 
 end ArithmeticCore.AuxiliaryPolynomials

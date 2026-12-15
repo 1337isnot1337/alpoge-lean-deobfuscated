@@ -52,17 +52,17 @@ theorem exists_monotone_reg_decomposition (hx : IsAdmissible I x) : ∃ (n : ℕ
   obtain ⟨n, e, he, h0, hE⟩ := exists_lp_isometry_of_opposite_pairs fun e (he : e ∈ minimalBreakpoints x) => pos_of_mem_minimal_breakpoints he
   refine ⟨n + 1, e, he.monotone, fun i => h0 ▸ he.monotone i.zero_le, fun j hj => ?_⟩
   let Y : Fin (n + 2) → CoordIndex BinaryIndex := Fin.snoc (fun α => x (e α)) ⊤
-  have hYProperty : ∀ α, Y α.castSucc = x (e α) := Fin.snoc_castSucc _ _
-  have hFamily2 : Y (Fin.last _) = ⊤ := Fin.snoc_last _ _
-  have hYNonneg : Y 0 = ⊥ := (hYProperty 0).trans (hx.1.2 _ h0.le)
+  have hCastSucc : ∀ α, Y α.castSucc = x (e α) := Fin.snoc_castSucc _ _
+  have hLastTop : Y (Fin.last _) = ⊤ := Fin.snoc_last _ _
+  have hZeroBot : Y 0 = ⊥ := (hCastSucc 0).trans (hx.1.2 _ h0.le)
   have hY : Monotone Y := fun a b hab => by
     induction b using Fin.lastCases with
-    | last => exact hFamily2 ▸ le_top
+    | last => exact hLastTop ▸ le_top
     | cast b =>
       obtain ⟨a, rfl⟩ := Fin.exists_castSucc_eq.2 (hab.trans_lt b.castSucc_lt_last).ne
-      rw [hYProperty, hYProperty]
+      rw [hCastSucc, hCastSucc]
       exact hx.2.mono (he.monotone (Fin.castSucc_le_castSucc_iff.1 hab))
-  obtain ⟨N, f, hN, hf⟩ := exists_partition_chain_coordinates hj Y hY (hYNonneg ▸ bot_le) hFamily2
+  obtain ⟨N, f, hN, hf⟩ := exists_partition_chain_coordinates hj Y hY (hZeroBot ▸ bot_le) hLastTop
   have det : ∀ e', IsDeterministic ((Compatibility.stack (reg2 e' N j)).comap2 f) fun ω l => f ω l.1 := fun e' =>
     (IsDeterministic.stack fun i => diagonal_config_deterministic _ _ _).comap2 f
   have word : ∀ {e' ω ω'}, (∀ l, ((Compatibility.stack (reg2 e' N j)).comap2 f).d l = 0 → f ω l.1 = f ω' l.1) → ω = ω' :=
@@ -84,12 +84,12 @@ theorem exists_monotone_reg_decomposition (hx : IsAdmissible I x) : ∃ (n : ℕ
     · exact word h
     · obtain ⟨α, hα⟩ := level u
       change ω.component2 (x u) = ω'.component2 (x u)
-      rw [← hα, ← hYProperty]
+      rw [← hα, ← hCastSucc]
       exact (hf _ ω ω').2 fun i hi => h _ (place u α i hα (Fin.castSucc_le_castSucc_iff.1 hi))
   · change -scaledPathLogCount x I j = ∑ i, -(e i * dyadicScale j / 2 * Real.log (Fintype.card (Fin (N i))))
     rw [scaled_path_log_count_eq_sum hx.1.1 e he h0 (hE.symm ▸ breakpoints_valid_of_adapted hx.1.1)]
-    simp only [← hYProperty, Fintype.card_fin, hN]
-    rw [← sum_mul_diff_eq_summation_by_parts e h0 (fun i => logClassWordCount (Y i) I j) (by rw [hFamily2, log_class_word_count_top]), mul_sum, ← sum_neg_distrib]
+    simp only [← hCastSucc, Fintype.card_fin, hN]
+    rw [← sum_mul_diff_eq_summation_by_parts e h0 (fun i => logClassWordCount (Y i) I j) (by rw [hLastTop, log_class_word_count_top]), mul_sum, ← sum_neg_distrib]
     exact sum_congr rfl fun i _ => by ring
   · simp [Compatibility.basis2, Compatibility.comap2, Compatibility.stack, reg2, fiberSumTensor]
 
@@ -111,7 +111,7 @@ private theorem stack_reg_pair_ex_le_prod (F : Flat) {s G : ℝ} (hs : 0 < s) (h
     (reg_weight_mem_Icc he h0 j i) (reg_weight_mem_Icc heBound2 hAtZero j i) hs hG).trans (Real.exp_le_exp.2 (div_le_div_of_nonneg_right ?_ hG.le))
   rw [Fintype.card_fin]
   refine (mul_le_mul_of_nonneg_left (hN i) (by positivity)).trans_eq ?_
-  rw [← sub_mul, mul_pow, variance_sq]
+  rw [← sub_mul, mul_pow, dyadic_scale_sq2]
   field_simp
   ring
 

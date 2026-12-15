@@ -47,9 +47,9 @@ private theorem intStep_shift_right (k : ℤ) : intStep c'.z' k = intStep c.z' (
 
 theorem jetSum_shift_invariant (hg : g.det ≠ 0) (𝔟 : SaturatedFamily M) : stableLead 𝔟 g c' = stableLead 𝔟 g c := by
   have e : ∀ n N, joinShiftedUnit (intStep c'.z) n (N + m) = joinShiftedUnit (intStep c.z) n N := fun n N =>
-    congrArg sigmaTensor (funext fun i => by rw [intStep_shift_left hz]; congr 1; ring)
+    congrArg productSub (funext fun i => by rw [intStep_shift_left hz]; congr 1; ring)
   have e' : ∀ n N, diagonal2 c' n (N + m) = diagonal2 c n N := fun n N =>
-    congrArg sigmaTensor (funext fun i => by simp only [intStep_shift_left hz, intStep_shift_right hz']; congr 2 <;> ring)
+    congrArg productSub (funext fun i => by simp only [intStep_shift_left hz, intStep_shift_right hz']; congr 2 <;> ring)
   obtain ⟨N, n, h⟩ : ∃ (N : ℤ) (n : ℕ), (c.R ≤ N ∧ N + c.R < n) ∧ c'.R ≤ N + m ∧ N + m + c'.R < n :=
     ⟨c.R + c'.R + m.natAbs, 2 * (c.R + c'.R + m.natAbs) + 1, by omega⟩
   rw [← lead_eq_stable_lead 𝔟 hg h.1.1 h.1.2, ← lead_eq_stable_lead 𝔟 hg h.2.1 h.2.2, lead, lead, filteredWindow, filteredWindow, add_right_comm, e, e, e']

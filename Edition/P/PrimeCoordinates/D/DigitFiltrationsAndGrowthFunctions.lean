@@ -24,7 +24,7 @@ def prefixPartitionSum (W : ResidueClosureModel p) (j : ℕ) : LevelFunction W j
 def oppositeDigitSum (W : ResidueClosureModel p) (j : ℕ) (B : SignedDigitExpansion) : LevelFunction W j := fun E =>
   coneSum (Finset.range j) fun i => partitionValue W (fun ω => (E ω).val / p ^ i) ⊞₂ B.neg2 W
 def weighted_digit_sum_mem (D : WeightedSupportSystem W) (j : ℕ) (γ : ℕ → ℝ → ℝ≥0) : LevelFunction W j := fun E =>
-  coneSum (Finset.range j) fun i => D.weightedSupport (γ i) (slotCompression p i ∘ E)
+  coneSum (Finset.range j) fun i => D.fibre_interp_indicator_eq_box_add (γ i) (slotCompression p i ∘ E)
 abbrev LevelFunction.up {j : ℕ} (n : ℕ) (x : LevelFunction W j) : LevelFunction W n := fun E => x (reduce2 p j ∘ E)
 def prependDigit {j : ℕ} (G : LevelFunction W j) : LevelFunction W (j + 1) := fun L => partitionValue W (slotCompression p 0 ∘ L) ⊞₂ G (down3 p j ∘ L)
 variable (D : WeightedSupportSystem W) (η l : ℝ)
@@ -50,7 +50,7 @@ private theorem range_subset_of_mem_range {i j : ℕ} (h : i ∈ Finset.range j)
   Finset.range_subset_range.2 (Finset.mem_range.1 h).le
 omit [W.IsDense] in
 private theorem weighted_support_fixed_by_digit {j i : ℕ} {E : SampleDomain → ZMod (p ^ j)} (hE : Uniform2 E) (hi : i < j) {γ : ℝ → ℝ≥0}
-    (hγ : isAdmissibleWeight p γ) : Invariant2 (slotCompression p i ∘ E) (D.weightedSupport γ (slotCompression p i ∘ E)) := (D.eqv γ hγ).perm_apply_eq_of_fixes_torsion (nondegenerate_slot_pair hE hi)
+    (hγ : isAdmissibleWeight p γ) : Invariant2 (slotCompression p i ∘ E) (D.fibre_interp_indicator_eq_box_add γ (slotCompression p i ∘ E)) := (D.eqv γ hγ).perm_apply_eq_of_fixes_torsion (nondegenerate_slot_pair hE hi)
 omit [W.IsDense] in
 private theorem prefix_partition_sum_fixed {j : ℕ} {E : SampleDomain → ZMod (p ^ j)} (hE : Uniform2 E) : Invariant2 E (prefixPartitionSum W j E) :=
   (stabilizer_fixed_closed_subcone E).1.coneSum fun _ _ => (partitionElement_fixedByStabilizer (hE.1.comp _)).mono (determined_comp _ E)
@@ -122,7 +122,7 @@ theorem prefix_partition_sum_succ {j : ℕ} {L : SampleDomain → ZMod (p ^ (j +
     exact (reduce_reduce (Finset.mem_range.1 hi).le j.le_succ _).symm
 
 private theorem exists_flat_digit_support_cone (D : WeightedSupportSystem W) {j : ℕ} {E : SampleDomain → ZMod (p ^ j)} (hE : Uniform2 E) :
-    ∃ 𝒦 : Set W.M.F, FlatSubcone 𝒦 ∧ (∀ γ, isAdmissibleWeight p γ → ∀ i < j, D.weightedSupport γ (slotCompression p i ∘ E) ∈ 𝒦) ∧ ∀ x ∈ 𝒦, InFixedPolar x :=
+    ∃ 𝒦 : Set W.M.F, FlatSubcone 𝒦 ∧ (∀ γ, isAdmissibleWeight p γ → ∀ i < j, D.fibre_interp_indicator_eq_box_add γ (slotCompression p i ∘ E) ∈ 𝒦) ∧ ∀ x ∈ 𝒦, InFixedPolar x :=
   let ⟨𝒦, flat, mem, outputNode, _⟩ := D.flat (nondegenerate_digit_family hE)
   ⟨𝒦, flat, fun γ hγ i hi => mem γ ⟨i, hi⟩ hγ, fun x hx => (outputNode x hx).1⟩
 
@@ -144,7 +144,7 @@ theorem weighted_digit_sum_linear_and_gram {j : ℕ} {γ γ' : ℕ → ℝ → �
   refine ⟨?_, ?_, ?_⟩
   · rw [← finsetBoxSum_box flat m m']
     exact finsetBoxSum_congr fun i hi => D.add (h i) (h' i) (u i hi)
-  · rw [smul_box_sum]
+  · rw [smul_finset_box_sum2]
     exact finsetBoxSum_congr fun i hi => D.smul (h i) (u i hi) c
   · rw [gram_finset_box_sum flat ((toClosedCone flat).coneSum m) m']
     refine Finset.sum_congr rfl fun i hi => ?_
@@ -168,7 +168,7 @@ theorem weighted_digit_sum_up {j n : ℕ} (h : j ≤ n) {γ : ℕ → ℝ → �
   exact congrArg _ (funext fun ω => digit_reduce (Finset.mem_range.1 hi) h _)
 private theorem weighted_digit_sum_succ {j : ℕ} {γ : ℕ → ℝ → ℝ≥0} (hγ : ∀ i, isAdmissibleWeight p (γ i)) {L : SampleDomain → ZMod (p ^ (j + 1))}
     (hL : Uniform2 L) : weighted_digit_sum_mem D (j + 1) γ L =
-      D.weightedSupport (γ 0) (slotCompression p 0 ∘ L) ⊞₂ weighted_digit_sum_mem D j (fun i => γ (i + 1)) (down3 p j ∘ L) := by
+      D.fibre_interp_indicator_eq_box_add (γ 0) (slotCompression p 0 ∘ L) ⊞₂ weighted_digit_sum_mem D j (fun i => γ (i + 1)) (down3 p j ∘ L) := by
   obtain ⟨𝒦, flat, mem, -⟩ := exists_flat_digit_support_cone D hL
   unfold weighted_digit_sum_mem
   simp only [digit_tail_eq_succ]
@@ -221,7 +221,7 @@ private theorem integrable_admissible_weight (D : WeightedSupportSystem W) {γ :
   refine Integrable.of_bound hγ.1.coe_nnreal_real.aestronglyMeasurable C ?_
   filter_upwards [show Set.Ico 1 (p : ℝ) ∈ ae D.m from supp] with μ hμ
   simpa using hC ⟨μ, hμ, rfl⟩
-private theorem integrable_mul_comp (D : WeightedSupportSystem W) {γ γ' : ℝ → ℝ≥0} (hγ : isAdmissibleWeight p γ) (hγ' : isAdmissibleWeight p γ') :
+private theorem integrable_mul2 (D : WeightedSupportSystem W) {γ γ' : ℝ → ℝ≥0} (hγ : isAdmissibleWeight p γ) (hγ' : isAdmissibleWeight p γ') :
     Integrable (fun μ => (γ μ * γ' μ : ℝ)) D.m := integrable_admissible_weight D (hγ.mul hγ')
 private theorem sum_transition_weights_mul (j : ℕ) (ϱ rhoPrime : ℝ≥0) (γ γ' : ℝ → ℝ≥0) (μ : ℝ) :
     ∑ i ∈ Finset.range (j + 1), (transitionWeights η l j ϱ γ i μ * transitionWeights η l j rhoPrime γ' i μ : ℝ) =
@@ -233,15 +233,15 @@ private theorem sum_transition_weights_mul (j : ℕ) (ϱ rhoPrime : ℝ≥0) (γ
       simp [transitionWeights, ite_apply, h, Finset.mem_range.1 hi, (Finset.mem_range.1 hi).ne]]
     simp [transitionWeights, ite_apply, h, mul_comm]
 omit [Fact p.Prime] in
-private theorem Orthogonal2.residue_zero_iff_exists_nsmul (h : Orthogonal2 p η l) : 3 ≤ p := le_trans (by norm_num) h.hLarge
+private theorem Orthogonal2.three_le_prime (h : Orthogonal2 p η l) : 3 ≤ p := le_trans (by norm_num) h.hLarge
 theorem gram_transition_digit_sums (h : Orthogonal2 p η l) {j : ℕ} {ϱ rhoPrime : ℝ≥0} {γ γ'} (hγ : isAdmissibleWeight p γ) (hγ' : isAdmissibleWeight p γ')
     {L : SampleDomain → ZMod (p ^ (j + 1))} (hL : Uniform2 L) : pairing2 (degree4 D η l j ϱ γ L) (degree4 D η l j rhoPrime γ' L) =
       ϱ * rhoPrime * (j * dyadicScale η) + ∫ μ, (γ μ * γ' μ : ℝ) ∂logMeasure p := by
   rw [degree4, degree4, (weighted_digit_sum_linear_and_gram (transition_weights_admissible hγ) (transition_weights_admissible hγ') 0 hL).2.2, ← integral_finsetSum _ fun i _ =>
-    integrable_mul_comp D (transition_weights_admissible hγ i) (transition_weights_admissible hγ' i)]
+    integrable_mul2 D (transition_weights_admissible hγ i) (transition_weights_admissible hγ' i)]
   simp only [sum_transition_weights_mul]
-  rw [integral_add (((integrable_admissible_weight D (window_indicator_admissible η l)).const_mul _).const_mul _) (integrable_mul_comp D hγ hγ'),
-    integral_const_mul, integral_const_mul, D.measure_eq_canonical h.residue_zero_iff_exists_nsmul, h.window_indicator_moments.1]
+  rw [integral_add (((integrable_admissible_weight D (window_indicator_admissible η l)).const_mul _).const_mul _) (integrable_mul2 D hγ hγ'),
+    integral_const_mul, integral_const_mul, D.measure_eq_canonical h.three_le_prime, h.window_indicator_moments.1]
 
 section IndependentSection
 variable {j : ℕ} {E : SampleDomain → ZMod (p ^ j)}
@@ -258,7 +258,7 @@ private theorem window_digit_sum_norm_sq (h : Orthogonal2 p η l) (hE : Uniform2
   have sq : ∀ μ, (windowIndicator η l μ * windowIndicator η l μ : ℝ) = windowIndicator η l μ := fun μ => by
     rcases window_indicator_zero_or_one η l μ with h | h <;> simp [h]
   rw [← inner_self, windowDigitSum, (weighted_digit_sum_linear_and_gram (fun _ => window_indicator_admissible η l) (fun _ => window_indicator_admissible η l) 0 hE).2.2]
-  simp [sq, D.measure_eq_canonical h.residue_zero_iff_exists_nsmul, h.window_indicator_moments.1]
+  simp [sq, D.measure_eq_canonical h.three_le_prime, h.window_indicator_moments.1]
 private theorem gram_partition_complement (hE : Uniform2 E) : pairing2 (partitionValue W E) (complementDigitSum D η l j E) = norm2 (complementDigitSum D η l j E) ^ 2 := by
   have compl := fun _ : ℕ => admissible_window_complement (p := p) η l
   rw [← inner_self, ← weighted_digit_sum_one (D := D) hE, complementDigitSum, (weighted_digit_sum_linear_and_gram (fun _ => admissible_one) compl 0 hE).2.2,
@@ -363,7 +363,7 @@ theorem up_properties {n : ℕ} (hn : j ≤ n) : EquivariantPolarFamily (G.up n)
     obtain ⟨u, u', ind⟩ := nondegenerate_pair_iff.1 (nondegenerate_complementary_digits hE (Finset.range_subset_range.2 hn))
     have fix : Invariant2 (digitsEquiv p (Finset.range j) E) (G.up n E) := (hG.symmetric2.eqv.perm_apply_eq_of_fixes_torsion (low hE)).mono
       (determinedBy_digits_of_eq fun _ _ e => (reduce_eq_iff_low_digits_eq hn).2 (by simpa using e))
-    rw [← hB.top, split.booleanVertices.1, h₁.top, h₂.top, box_comm, gram_box_of_indep ind.symm (polar_partitionElement u'.1) (partitionElement_fixedByStabilizer u'.1)
+    rw [← hB.top, split.top_and_neg_decomposition.1, h₁.top, h₂.top, box_comm, gram_box_of_indep ind.symm (polar_partitionElement u'.1) (partitionElement_fixedByStabilizer u'.1)
       (partitionElement_fixedByStabilizer u.1) fix, ← partition_reduce_eq_low_digits hn, hG.mass _ (low hE)]
   · rw [← weighted_digit_sum_up hn (fun _ => window_indicator_admissible η l) hE]
     exact approx_pull hn hE (hG.symmetric2.eqv.perm_apply_eq_of_fixes_torsion (low hE)) (window_digit_sum_symmetric.eqv.perm_apply_eq_of_fixes_torsion (low hE)) (hG.controlled_approx_of_same_point _ (low hE))
@@ -376,7 +376,7 @@ theorem prepend_digit_mass_and_norm_sq {L} (hL : Uniform2 L) : pairing2 (partiti
     norm2 (prependDigit G L) ^ 2 = Real.log p + j * dyadicScale η := by
   obtain ⟨e, L₁, ind⟩ := first_digit_tail_independent hL
   have prod := fun {y : W.M.F} (hy : Invariant2 (down3 p j ∘ L) y) =>
-    (ray_adapted_product_formulas ind (polar_partitionElement e.1) (partitionElement_fixedByStabilizer e.1) hy (hG.symmetric2.eqv.perm_apply_eq_of_fixes_torsion L₁) 1 1).1
+    (gram_and_box_add_smul_of_indep ind (polar_partitionElement e.1) (partitionElement_fixedByStabilizer e.1) hy (hG.symmetric2.eqv.perm_apply_eq_of_fixes_torsion L₁) 1 1).1
   simp only [one_smul, NNReal.coe_one, one_mul, normFromZero_partitionElement_sq e.1, e.H, ZMod.card] at prod
   rw [partition_first_digit_tail hL, ← inner_self, prependDigit, prod (partitionElement_fixedByStabilizer L₁.1), prod (hG.symmetric2.eqv.perm_apply_eq_of_fixes_torsion L₁), hG.mass _ L₁, inner_self,
     hG.norm_sq_eq_weighted_step_sum h L₁]
@@ -443,12 +443,12 @@ theorem prepend_and_up_controlled_approx {L} (hL : Uniform2 L) : ControlledAppro
       refine Eq.trans ?_ (window_add_complement η l)
       rcases j with _ | j <;> simp [transitionWeights, add_comm]
     have combined_hypotheses : weighted_digit_sum_mem D j (fun i => transitionWeights η l j 1 1 (i + 1)) (down3 p j ∘ L) = windowDigitSum D η l j (down3 p j ∘ L) := by
-      refine finsetBoxSum_congr fun i hi => congrArg (D.weightedSupport · _) ?_
+      refine finsetBoxSum_congr fun i hi => congrArg (D.fibre_interp_indicator_eq_box_add · _) ?_
       rcases (Nat.succ_le_of_lt (Finset.mem_range.1 hi)).lt_or_eq with hj | hj
       · simp [transitionWeights, hj, hj.ne]
       · simp [transitionWeights, ← hj]
     rw [degree4, weighted_digit_sum_succ (transition_weights_admissible admissible_one) hL, first, combined_hypotheses, D.one _ e, (prefix_partition_sum_succ hL).1]
-    exact controlledApprox_box ind (polar_partitionElement e.1) (partitionElement_fixedByStabilizer e.1) (prefix_partition_sum_fixed L₁) (hG.symmetric2.eqv.perm_apply_eq_of_fixes_torsion L₁) (window_digit_sum_symmetric.eqv.perm_apply_eq_of_fixes_torsion L₁) j
+    exact controlled_approx_box_add_of_indep ind (polar_partitionElement e.1) (partitionElement_fixedByStabilizer e.1) (prefix_partition_sum_fixed L₁) (hG.symmetric2.eqv.perm_apply_eq_of_fixes_torsion L₁) (window_digit_sum_symmetric.eqv.perm_apply_eq_of_fixes_torsion L₁) j
       (hG.controlled_approx_of_same_point _ L₁)
   · have weight3 : transitionWeights η l j 1 0 = fun i => if i < j then windowIndicator η l else 0 := funext fun i => by simp [transitionWeights]
     rw [degree4, weight3]

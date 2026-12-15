@@ -44,7 +44,7 @@ def WeightedBoxRemainder : Prop :=
     HasWeightedPurePowerLeads u a g G → (∀ v, HasCombinedWeightBound w u (G v) g) → HasCombinedWeightBound w u F y →
     ∃ R, (∀ β ∈ R.support, ∀ v, β v < a v) ∧ F - R ∈ Ideal.span (Set.range G) ∧ HasCombinedWeightBound w u R y
 
-structure IsEvenOddShear {σ φ K : Type} [Field K] (w : σ → ℕ) (f : φ ↪ σ)
+structure WeightedTriangularSubstitution {σ φ K : Type} [Field K] (w : σ → ℕ) (f : φ ↪ σ)
     (τ : MvPolynomial σ K →ₐ[K] MvPolynomial φ (MvPolynomial σ K)) : Prop where
   base : ∀ v ∉ Set.range f, τ (X v) = C (X v)
   lead : ∀ v, ∀ β ∈ (τ (X (f v)) - X v).support, weight (w ∘ f) β < w (f v)
@@ -57,7 +57,7 @@ def parameterTimesShear {σ φ K : Type} [Field K] (τ : MvPolynomial σ K →�
 structure EliminationData {σ φ K : Type} [Field K] (w : σ → ℕ) (f : φ ↪ σ)
     (τ : MvPolynomial σ K →ₐ[K] MvPolynomial φ (MvPolynomial σ K)) (U : Submodule K (MvPolynomial σ K))
     (a : φ → ℕ) (γ g : ℕ) : Prop where
-  shift : IsEvenOddShear w f τ
+  shift : WeightedTriangularSubstitution w f τ
   fg : U.FG
   admissible2 : ∀ Q ∈ U, HasWeightBound w Q γ
   lt : γ < g
@@ -80,7 +80,7 @@ def WeightedIdealPowerElimination : Prop :=
     ∃ R, R ≠ 0 ∧ R ∈ supported K (Set.range f)ᶜ ∧ R ∈ J ^ {β : φ →₀ ℕ | weight (w ∘ f) β ≤ δ}.ncard ∧
       HasWeightBound w R (γ * ∏ v, a v)
 
-def FrobeniusPointReduction : Prop :=
+def ExistsBoundedIdealReduction : Prop :=
   ∀ (σ K : Type) [Fintype σ] [Field K] [Infinite K] (J : Ideal (MvPolynomial σ K)),
     ∃ (g : Fin (Fintype.card σ + 1) → MvPolynomial σ K) (s : ℕ), (∀ i, g i ∈ J) ∧
       ∀ j, J ^ (s + j) ≤ Ideal.span (Set.range g) ^ j
@@ -101,7 +101,7 @@ def TwoPolynomialElimination : Prop :=
 
 def NormalizationToElimination : Prop := PolynomialTranscendenceBound → ProjectionPreservingNormalization → LeadingCoefficientElimination
 def RemaindersToWeightedElimination : Prop := UniqueBoxRemainder → WeightedBoxRemainder → SupportedDivisor → LeadingCoefficientElimination → WeightedIdealPowerElimination
-def NormalizationToIdealReduction : Prop := PolynomialTranscendenceBound → ProjectionPreservingNormalization → FrobeniusPointReduction
-def IdealReductionToWeightBound : Prop := FrobeniusPointReduction → SupportedIdealPowerReduction
+def NormalizationToIdealReduction : Prop := PolynomialTranscendenceBound → ProjectionPreservingNormalization → ExistsBoundedIdealReduction
+def IdealReductionToWeightBound : Prop := ExistsBoundedIdealReduction → SupportedIdealPowerReduction
 
 end ArithmeticCore.PolynomialElimination

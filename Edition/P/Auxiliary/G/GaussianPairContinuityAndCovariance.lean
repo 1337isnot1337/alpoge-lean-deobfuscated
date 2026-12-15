@@ -16,12 +16,12 @@ namespace AuxiliaryTheory.BinaryToPair
 
 theorem continuous_at_scaled_gaussian_tail {d : ℝ} (hd : d ≠ 0) (b : ℝ) :
     ContinuousAt (fun p : ℝ × ℝ => scaledGaussianTail p.1 p.2) (d, b) := by
-  have measurable_coe_real : ∀ p : ℝ × ℝ, MeasurableSet {z : ℝ | p.2 ≤ p.1 * z} :=
+  have hMeasSet : ∀ p : ℝ × ℝ, MeasurableSet {z : ℝ | p.2 ≤ p.1 * z} :=
     fun p => measurableSet_le measurable_const (by fun_prop)
-  simp only [scaledGaussianTail, fun p => (integral_indicator_one (μ := gaussianReal 0 1) (measurable_coe_real p)).symm]
+  simp only [scaledGaussianTail, fun p => (integral_indicator_one (μ := gaussianReal 0 1) (hMeasSet p)).symm]
   refine continuousAt_of_dominated (bound := fun _ => 1) (.of_forall fun p => ?_)
     (.of_forall fun p => .of_forall fun z => ?_) (integrable_const 1) ?_
-  · exact aestronglyMeasurable_const.indicator (measurable_coe_real p)
+  · exact aestronglyMeasurable_const.indicator (hMeasSet p)
   · exact (norm_indicator_le_norm_self _ _).trans_eq norm_one
   · have := nullSingletonClass_gaussianReal (μ := 0) (one_ne_zero (α := NNReal))
     filter_upwards [compl_mem_ae_iff.2 (measure_singleton (b / d))] with z hz

@@ -15,7 +15,7 @@ open Finset
 
 namespace AuxiliaryTheory
 
-namespace TensorWordExpansion.HasBoundedAnnihilatingPolynomial
+namespace TensorWordExpansion.MonicPolynomialData
 variable {g k : ℕ} {Q : Type}
 
 def axisSection (i : Fin 2) (a n : Fin g) : ImportedHeightTransferSite g := fun t => if t = i then a else n
@@ -51,7 +51,7 @@ variable [Fintype Q] [DecidableEq Q]
 
 theorem gridContraction_oppositeSideDelta : gridContraction2 (fun _ : ImportedHeightTransferSite g => oppositeSideDelta Q) = line_estimates g Q := by
   funext x
-  have hPointwise : ∀ e : GridEdge g → Q,
+  have hAssignmentWeightEq : ∀ e : GridEdge g → Q,
       (if ∀ p, e (boundaryEdge p) = x p then ∏ s : ImportedHeightTransferSite g, oppositeSideDelta Q (fun l => e (cellEdge s l)) else 0) =
         if e = fun v => x (v.1, false, v.2.2) then line_estimates g Q x else 0 := by
     intro e
@@ -66,7 +66,7 @@ theorem gridContraction_oppositeSideDelta : gridContraction2 (fun _ : ImportedHe
       rintro ⟨i, _ | _, n⟩
       · rfl
       · exact (hx i n).symm
-  simp only [gridContraction2, hPointwise, sum_ite_eq', mem_univ, ite_true]
+  simp only [gridContraction2, hAssignmentWeightEq, sum_ite_eq', mem_univ, ite_true]
 
 theorem gridContraction_sum {ι : Type} [Fintype ι] [DecidableEq ι] (B : ImportedHeightTransferSite g → ι → (CellSide → Q) → ℚ) :
     gridContraction2 (fun s => ∑ i, B s i) = ∑ i : ImportedHeightTransferSite g → ι, gridContraction2 fun s => B s (i s) := by
@@ -156,6 +156,6 @@ theorem exists_tensorPow_grid_refinement [Nonempty Q] {a h j n : ℕ} (hn : n �
       congrArg Prod.snd (finProdFinEquiv.symm_apply_apply (l, (ι i).1))
     simpa only [coarsenBoundary, hd, hm, Prod.mk.eta, ι.injective.extend_apply] using this
 
-end TensorWordExpansion.HasBoundedAnnihilatingPolynomial
+end TensorWordExpansion.MonicPolynomialData
 
 end AuxiliaryTheory

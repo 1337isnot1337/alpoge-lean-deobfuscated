@@ -48,7 +48,7 @@ theorem IsSupportPoint.le {y : V → EuclideanPlane} {θ θ' : ℝ} {p q : Eucli
 theorem IsSupportPoint.support_eq_projection {y : V → EuclideanPlane} {θ : ℝ} {p : EuclideanPlane} (hp : IsSupportPoint y θ p) : supportFunction (Set.range y) θ = directionalProjection θ p :=
   le_antisymm (range_support_le hp.2) (projection_le_support (bounded_finite_range y) hp.1 θ)
 
-theorem exists_doubling_element (y : V → EuclideanPlane) : ∃ P : ℝ → EuclideanPlane, (∀ θ, IsSupportPoint y θ (P θ)) ∧ P (2 * π) = P 0 := by
+theorem exists_periodic_path (y : V → EuclideanPlane) : ∃ P : ℝ → EuclideanPlane, (∀ θ, IsSupportPoint y θ (P θ)) ∧ P (2 * π) = P 0 := by
   choose pick hPick using fun g : EuclideanPlane → ℝ => Finite.exists_max fun v => g (y v)
   refine ⟨fun θ => y (pick (directionalProjection θ)), fun θ => ⟨⟨_, rfl⟩, hPick _⟩, ?_⟩
   have : directionalProjection (2 * π) = directionalProjection 0 := by
@@ -74,8 +74,8 @@ theorem IsSupportPoint.lower_left_trace_eq_zero {y : V → EuclideanPlane} {φ a
   have h5 : sin (b - a) * directionalProjection φ (q - p) ≤ 0 := by
     rw [sin_mul_projection_identity]
     linarith [mul_nonpos_of_nonneg_of_nonpos h1 h3, mul_nonneg h2 h4]
-  have h6 := nonpos_of_mul_nonpos_right h5 hpos
-  rw [directional_projection_sub] at h6
+  have hFactorNonpos := nonpos_of_mul_nonpos_right h5 hpos
+  rw [directional_projection_sub] at hFactorNonpos
   linarith
 
 private def variationPotential (f : ℝ → ℝ) (φ M m θ : ℝ) : ℝ :=
@@ -90,14 +90,14 @@ private theorem abs_projection_sub_le_potential_sub {y : V → EuclideanPlane} {
   have hM : ∀ θ, directionalProjection φ (P θ) ≤ supportFunction (Set.range y) φ := fun θ => projection_le_support (bounded_finite_range y) (hP θ).1 φ
   have hm : ∀ θ, -directionalProjection φ (P θ) ≤ supportFunction (Set.range y) (φ + π) := fun θ =>
     directional_projection_add_pi φ (P θ) ▸ projection_le_support (bounded_finite_range y) (hP θ).1 (φ + π)
-  have hProjMono : b ≤ φ → directionalProjection φ (P a) ≤ directionalProjection φ (P b) := fun h => by
+  have hProjectionLeOfBLe : b ≤ φ → directionalProjection φ (P a) ≤ directionalProjection φ (P b) := fun h => by
     have := (hP a).lower_left_trace_eq_zero (φ := φ - π) (hP b) (by linarith [hφ.2]) hab (by linarith)
     have e := fun p => directional_projection_add_pi (φ - π) p
     rw [sub_add_cancel] at e
     rw [e, e]
     linarith
   have down : φ < a → b ≤ φ + π → directionalProjection φ (P b) ≤ directionalProjection φ (P a) := fun h h' => (hP a).lower_left_trace_eq_zero (hP b) h.le hab h'
-  have hAngleMono : φ + π < a → directionalProjection φ (P a) ≤ directionalProjection φ (P b) := fun h => by
+  have hProjectionLeOfPiLt : φ + π < a → directionalProjection φ (P a) ≤ directionalProjection φ (P b) := fun h => by
     have := (hP a).lower_left_trace_eq_zero (φ := φ + π) (hP b) h.le hab (by linarith [hφ.1])
     rw [directional_projection_add_pi, directional_projection_add_pi] at this
     linarith
@@ -105,7 +105,7 @@ private theorem abs_projection_sub_le_potential_sub {y : V → EuclideanPlane} {
   rw [abs_le]
   simp only [variationPotential]
   by_cases h1 : b ≤ φ
-  · have := hProjMono h1
+  · have := hProjectionLeOfBLe h1
     rw [ite_eq_left h1, ite_eq_left (hab.le.trans h1)]
     constructor <;> linarith
   by_cases h2 : b ≤ φ + π
@@ -118,7 +118,7 @@ private theorem abs_projection_sub_le_potential_sub {y : V → EuclideanPlane} {
   split_ifs with h3 h4
   · constructor <;> linarith
   · constructor <;> linarith
-  · have := hAngleMono (not_le.1 h4)
+  · have := hProjectionLeOfPiLt (not_le.1 h4)
     constructor <;> linarith
 
 omit [Nonempty V] in
@@ -144,7 +144,7 @@ theorem projection_variation_le_twice_width {y : V → EuclideanPlane} {P : ℝ 
         rw [ite_eq_left hψ.1, ite_eq_right (by linarith [hψ.2, pi_pos]), ite_eq_right (by linarith [hψ.2]), hP0]
         ring
 
-private theorem exists_approx_energy {n : ℕ} (hn : 0 < n) {θ : ℝ} (hθ : θ ∈ Set.Ico 0 (2 * π)) :
+private theorem exists_grid_angle_near {n : ℕ} (hn : 0 < n) {θ : ℝ} (hθ : θ ∈ Set.Ico 0 (2 * π)) :
     ∃ i ≤ n, dist θ (i * (2 * π / n)) ≤ 2 * π / n := by
   have hn' : (0 : ℝ) < n := Nat.cast_pos.2 hn
   have hα : 0 < 2 * π / n := div_pos two_pi_pos hn'
@@ -160,30 +160,30 @@ private theorem exists_approx_energy {n : ℕ} (hn : 0 < n) {θ : ℝ} (hθ : θ
 theorem exists_closed_support_approximation (y : V → EuclideanPlane) {η : ℝ} (hη : 0 < η) : ∃ (n : ℕ) (p : ℕ → EuclideanPlane), p n = p 0 ∧
     (∀ φ, ∑ i ∈ range n, |directionalProjection φ (p (i + 1) - p i)| ≤ 2 * (supportFunction (Set.range y) φ + supportFunction (Set.range y) (φ + π))) ∧
     ∀ θ, ∃ i ≤ n, supportFunction (Set.range y) θ ≤ directionalProjection θ (p i) + η := by
-  obtain ⟨P, hP, hP0⟩ := exists_doubling_element y
-  obtain ⟨R, hRBound, hR⟩ := (bounded_finite_range y).exists_pos_norm_le
+  obtain ⟨P, hP, hP0⟩ := exists_periodic_path y
+  obtain ⟨R, hRPos, hR⟩ := (bounded_finite_range y).exists_pos_norm_le
   obtain ⟨n, hn⟩ := exists_nat_gt (4 * R * (2 * π) / η)
   have hn' : (0 : ℝ) < n := lt_trans (by positivity) hn
   have hα : 0 < 2 * π / n := div_pos two_pi_pos hn'
-  have productConfig : (n : ℝ) * (2 * π / n) = 2 * π := mul_div_cancel₀ _ hn'.ne'
-  have hUpper : 4 * R * (2 * π / n) ≤ η := by
+  have hMeshMulEq : (n : ℝ) * (2 * π / n) = 2 * π := mul_div_cancel₀ _ hn'.ne'
+  have hMeshErrorLeEta : 4 * R * (2 * π / n) ≤ η := by
     rw [← mul_div_assoc, div_le_iff₀ hn', mul_comm η, ← div_le_iff₀ hη]
     exact hn.le
-  refine ⟨n, fun i => P (i * (2 * π / n)), by simp [productConfig, hP0], ?_, fun θ => ?_⟩
+  refine ⟨n, fun i => P (i * (2 * π / n)), by simp [hMeshMulEq, hP0], ?_, fun θ => ?_⟩
   · exact projection_variation_le_twice_width hP hP0 (t := fun i => i * (2 * π / n))
-      (fun i j hij => mul_lt_mul_of_pos_right (Nat.cast_lt.2 hij) hα) (by simp) productConfig
+      (fun i j hij => mul_lt_mul_of_pos_right (Nat.cast_lt.2 hij) hα) (by simp) hMeshMulEq
   obtain ⟨k, hk, -⟩ := existsUnique_sub_zsmul_mem_Ico two_pi_pos θ 0
   rw [zero_add] at hk
-  have hEvalEq6 : ∀ q, directionalProjection θ q = directionalProjection (θ - k • (2 * π)) q := fun q => by
+  have hProjectionPeriod : ∀ q, directionalProjection θ q = directionalProjection (θ - k • (2 * π)) q := fun q => by
     simp only [directionalProjection, zsmul_eq_mul, cos_sub_int_mul_two_pi, sin_sub_int_mul_two_pi]
-  obtain ⟨i, hi, hd⟩ := exists_approx_energy (Nat.cast_pos.1 hn') hk
-  have hDist8 : ∀ q ∈ Set.range y, 2 * ‖q‖ * dist (θ - k • (2 * π)) (i * (2 * π / n)) ≤ 2 * R * (2 * π / n) :=
+  obtain ⟨i, hi, hd⟩ := exists_grid_angle_near (Nat.cast_pos.1 hn') hk
+  have hProjectionDistBound : ∀ q ∈ Set.range y, 2 * ‖q‖ * dist (θ - k • (2 * π)) (i * (2 * π / n)) ≤ 2 * R * (2 * π / n) :=
     fun q hq => mul_le_mul (by linarith [hR q hq]) hd dist_nonneg (by positivity)
   refine ⟨i, hi, range_support_le fun v => ?_⟩
   have h1 := projection_le_add_angle_error (θ - k • (2 * π)) (i * (2 * π / n)) (y v)
   have h2 := projection_le_add_angle_error (i * (2 * π / n)) (θ - k • (2 * π)) (P (i * (2 * π / n)))
   rw [dist_comm] at h2
-  rw [hEvalEq6, hEvalEq6]
-  linarith [(hP (i * (2 * π / n))).2 v, hDist8 _ ⟨v, rfl⟩, hDist8 _ (hP (i * (2 * π / n))).1]
+  rw [hProjectionPeriod, hProjectionPeriod]
+  linarith [(hP (i * (2 * π / n))).2 v, hProjectionDistBound _ ⟨v, rfl⟩, hProjectionDistBound _ (hP (i * (2 * π / n))).1]
 
 end AuxiliaryTheory.FourPointObstruction.PlanarSupportGeometry

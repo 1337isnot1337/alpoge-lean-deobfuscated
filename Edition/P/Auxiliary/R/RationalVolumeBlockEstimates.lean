@@ -26,8 +26,8 @@ theorem mem_reindex {e : ι ≃ κ} {S : A.M.Sub ι} {x : κ → A.M.W} : x ∈ 
   · exact fun h => ⟨_, h, by simp [hActionPerm]⟩
 
 theorem mem_sigmaTensor_iff {U : ι → A.M.Sub Unit} {x : ι → A.M.W} :
-    x ∈ (LocalModels.sigmaTensor U).1 ↔ ∀ j, (fun _ : Unit => x j) ∈ (U j).1 := by
-  rw [LocalModels.sigmaTensor, ← Finset.inf_univ_eq_iInf]
+    x ∈ (LocalModels.productSub U).1 ↔ ∀ j, (fun _ : Unit => x j) ∈ (U j).1 := by
+  rw [LocalModels.productSub, ← Finset.inf_univ_eq_iInf]
   refine mem_finset_inf.trans (forall_congr' fun j => ?_)
   refine (forall_prop_of_true (Finset.mem_univ j)).trans (mem_comap2.trans (iff_of_eq ?_))
   exact congrArg (· ∈ (U j).1) (arithmeticAction_of_selection_entries (fun _ => j) _ (by simp) (fun _ i h => by simp [h]) x)
@@ -76,13 +76,13 @@ theorem entriesBoundedBy_mono {g : Matrix κ ι ℚ} {N N' : ℝ} (hg : entriesB
 
 theorem exists_rat_entry_bound {g : Matrix κ ι ℚ} {N : ℝ} (hN : 0 < N) (hg : entriesBoundedBy g N) :
     ∃ x : ℚ, 0 < x ∧ (x : ℝ) ≤ N ∧ entriesBoundedBy g x := by
-  obtain ⟨q, hq₀, hqAux3⟩ := exists_rat_btwn hN
+  obtain ⟨q, hq₀, hQLt⟩ := exists_rat_btwn hN
   let s : Finset ℚ := insert q (Finset.univ.image fun p : κ × ι => |g p.1 p.2|)
   have hs : s.Nonempty := Finset.insert_nonempty _ _
   refine ⟨s.max' hs, ?_, ?_, fun k i => ?_⟩
   · exact (Rat.cast_pos.1 hq₀).trans_le (s.le_max' q (Finset.mem_insert_self _ _))
   · rcases Finset.mem_insert.1 (s.max'_mem hs) with h | h
-    · rw [h]; exact hqAux3.le
+    · rw [h]; exact hQLt.le
     · obtain ⟨p, -, h⟩ := Finset.mem_image.1 h
       rw [← h, Rat.cast_abs]
       exact hg _ _
@@ -147,11 +147,11 @@ theorem height_fst_le [DecidableEq ι] {X : A.M.Sub (ι ⊕ ι')} (hX : A.Genera
     d.rationalVolume X (fromCols (1 : Matrix ι ι ℚ) (0 : Matrix ι ι' ℚ)) ≤ sizeLogCost (Fintype.card ι + Fintype.card ι') := by
   have cast : intMatrixCast ℚ (projLeft ι ι') = fromCols 1 0 := by
     ext i (j | j) <;> simp [projLeft, one_apply, eq_comm]
-  have hFlat3 : ∀ x : ι' → A.M.W, act2 A.M.W (intMatrixCast ℚ (inclRight ι ι')) x = Sum.elim (0 : ι → A.M.W) x := fun x => by
+  have hMapEqSumElim : ∀ x : ι' → A.M.W, act2 A.M.W (intMatrixCast ℚ (inclRight ι ι')) x = Sum.elim (0 : ι → A.M.W) x := fun x => by
     classical
     ext (i | k) <;> simp [arithmeticAction_apply, inclRight]
   have hKer : nsmul_eq_zero_of_mem_kernel (projLeft ι ι') X = blockSum2 ⊥ (flat X) := ext2 fun x => by
-    simp only [nsmul_eq_zero_of_mem_kernel, cast, mem_inf2, mem_comap2, mem_prod2, mem_bot2, arithmeticAction_fromCols, arithmeticAction_one_apply, arithmeticAction_zero_apply, add_zero, hFlat3]
+    simp only [nsmul_eq_zero_of_mem_kernel, cast, mem_inf2, mem_comap2, mem_prod2, mem_bot2, arithmeticAction_fromCols, arithmeticAction_one_apply, arithmeticAction_zero_apply, add_zero, hMapEqSumElim]
     rw [and_comm]
     refine and_congr_right fun h => ?_
     rw [← h, sum_elim_restrict_eq]
@@ -222,10 +222,10 @@ theorem rationalVolume_fromRows_zero_bottom (hS : A.Generated S) (t : Matrix κ 
       exact ⟨⟨x, hx, rfl⟩, rfl⟩
     · rintro ⟨⟨x, hx, e⟩, e'⟩
       exact ⟨x, hx, by rw [e, ← e', sum_elim_restrict_eq]⟩
-  have hZeroTerm : d.rationalVolume (S ⊓ SubmoduleModel.Sub.comap2 t ⊥) (fromRows t (0 : Matrix κ' ι ℚ)) = 0 :=
+  have hFromRowsZero : d.rationalVolume (S ⊓ SubmoduleModel.Sub.comap2 t ⊥) (fromRows t (0 : Matrix κ' ι ℚ)) = 0 :=
     d.rationalVolume_eq_zero_of_map_bot (generated_inf_kernel hS t) <| le_bot_iff.1 <| map_le_iff_le_comap3.2 fun x hx => by
       rw [mem_comap2, mem_bot2, arithmeticAction_fromRows, arithmeticAction_zero_apply, mem_bot2.1 (mem_comap2.1 hx.2), Sum.elim_zero_zero]
-  rw [fromCols_mul_fromRows, Matrix.one_mul, Matrix.mul_zero, add_zero, hZeroTerm, hMapEq12,
+  rw [fromCols_mul_fromRows, Matrix.one_mul, Matrix.mul_zero, add_zero, hFromRowsZero, hMapEq12,
     rationalVolume_directSum_fst d (generated_map t hS) generated_bot] at this
   linarith
 

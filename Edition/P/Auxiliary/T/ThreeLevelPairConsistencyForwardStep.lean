@@ -47,12 +47,12 @@ lemma sum_bound_of_activity_and_flags {PortIndex : Type} [Fintype PortIndex] {b 
 
 variable {T : ℕ} {Q X A₁ A₂ Y : Type}
 
-def intervalModel (z : X → F) (a : A₁ ⊕ A₂ → F) : (X ⊕ A₁) ⊕ A₂ → F :=
+def reassocAssignment (z : X → F) (a : A₁ ⊕ A₂ → F) : (X ⊕ A₁) ⊕ A₂ → F :=
   Sum.elim (Sum.elim z fun j => a (.inl j)) fun j => a (.inr j)
 def copyInputIndex (e : Q → X → Y) (q : Q) : (X ⊕ A₁) ⊕ A₂ → Y ⊕ Q × (A₁ ⊕ A₂) :=
   Sum.elim (Sum.elim (fun v => .inl (e q v)) fun j => .inr (q, .inl j)) fun j => .inr (q, .inr j)
 lemma copy_input_eq_interval_model (e : Q → X → Y) (q : Q) (y : Y → F) (u : Q × (A₁ ⊕ A₂) → F) :
-    (fun v => Sum.elim y u (copyInputIndex e q v)) = intervalModel (fun v => y (e q v)) fun j => u (q, j) :=
+    (fun v => Sum.elim y u (copyInputIndex e q v)) = reassocAssignment (fun v => y (e q v)) fun j => u (q, j) :=
   funext fun v => by rcases v with (_ | _) | _ <;> rfl
 
 lemma sum_reindex_curried_copies {A : Type} [Fintype Q] [Fintype A] (f : (BinaryVector T × Q → A → F) → LaurentPoly) :
@@ -77,7 +77,7 @@ lemma pair_indicator_mul_eq_prod_copies [Fintype Q] {J CodeBit Kv S : Type} (z :
     flaggedConsistencyProduct z * indicator2 (a = b) = ∏ t, pairConsistencyIndicator (fun j => copyInput (join2 z a b) t (.inl j)) *
       indicator2 (∀ j, copyInput (join2 z a b) t (.inr (false, j)) = copyInput (join2 z a b) t (.inr (true, j))) := by
   rw [prod_mul_distrib, prod_boolIndicator, Fintype.prod_prod_type]
-  exact congrArg₂ _ rfl (boolIndicator_congr ⟨fun e _ _ => by subst e; rfl, fun e => funext₂ fun g p => e (g, p.1) p.2⟩)
+  exact congrArg₂ _ rfl (bool_indicator_congr ⟨fun e _ _ => by subst e; rfl, fun e => funext₂ fun g p => e (g, p.1) p.2⟩)
 
 theorem pair_consistency_forward_step [Val] {Frame2 : Frame} {h i x w s C E N k τ W σ m : ℕ} {p : GadgetParams} {p' : BoxBudget}
     (HI : HasTwoStageTransfer Frame2.D i p x w s C) (hF : Frame2.Flat i (i + 3) h) (Q J CodeBit : Type) [Fintype Q] [Fintype J] [Fintype CodeBit]
@@ -104,7 +104,7 @@ theorem pair_consistency_forward_step [Val] {Frame2 : Frame} {h i x w s C E N k 
     ⟨((hLogN z).1.mono (by omega) le_rfl).mul (IsSign.indicator2 _).f670928, norm_mul_le2.trans ((mul_le_of_le_one_right
       (normOf_nonneg _ _) (norm_indicator_le_one _)).trans ((hLogN z).2.trans (pow_le_pow_right₀ one_le_two cs)))⟩
   let fl : Bool × Bool → TriBits → A₁ ⊕ A₂ := fun c j => cond c.1 (.inr (f₂ c.2 j)) (.inl (f₁ c.2 j))
-  refine box_mono_of_depth_eq (Box.of_flat_and_projection (m := m) (e := 3) _ (fun y p => r (fun v => y (copyInputIndex copyIndex p.1 v)) p.2) (fun p => (hr p.2).reindex2 _)
+  refine box_mono_of_depth_eq (Box.of_auxiliary_sum (m := m) (e := 3) _ (fun y p => r (fun v => y (copyInputIndex copyIndex p.1 v)) p.2) (fun p => (hr p.2).reindex2 _)
     (bounded_flag_product_size_with_advice hL copyIndex fl σ (hCardRightProd.trans hT)) (fun y => ⟨?_, ?_⟩) (fun c hc => ?_) hB) rfl ?_ ?_ le_rfl ?_
   · refine norm_mul_le2.trans ((mul_le_of_le_one_left (normOf_nonneg _ _) (norm_indicator_le_one _)).trans ?_)
     refine (norm_prod_le _ _).trans ((prod_le_prod₀ (fun _ _ => normOf_nonneg _ _) fun _ _ => (hLogN _).2).trans ?_)
@@ -122,15 +122,15 @@ theorem pair_consistency_forward_step [Val] {Frame2 : Frame} {h i x w s C E N k 
       (by rw [card_function_eq_pow, ZMod.card]; exact Nat.pow_le_pow_right two_pos (le_trans (by simp) hCardLe)) hc'
       (admissible_scale_of_u_le hp (Nat.mul_le_mul_right _ hCardLeftProd)) fun z => copyInput (join2 z.1 z.2.1 z.2.2)
     have R₂ := kernel_approx_restrict_product_sum (T := T) (Q := Q) (c := c) (i := i + 2) (hF.sub2 (by omega) (by omega) le_rfl)
-      (fun z a => paddedTensor (intervalModel z a) * pairConsistencyIndicator (r (intervalModel z a))) (fun z a => nm (intervalModel z a)) b (fun _ _ => hPaddedBound _)
+      (fun z a => paddedTensor (reassocAssignment z a) * pairConsistencyIndicator (r (reassocAssignment z a))) (fun z a => nm (reassocAssignment z a)) b (fun _ _ => hPaddedBound _)
       (m' := E * N * w) (by rw [card_function_eq_pow, ZMod.card]; exact Nat.pow_le_pow_right two_pos hCardLe)
       (by rw [mul_add] at hc'; omega) (fun ν c => (hb ν c).congr fun z => sum_sum_elim _) (fun _ y => Control fl σ y)
-      (fun z y => Good fun t => r (intervalModel (z (t.1, t.2.1)) (y (t.1, t.2.1))) (t.2.2, .inl (.inl true)))
+      (fun z y => Good fun t => r (reassocAssignment (z (t.1, t.2.1)) (y (t.1, t.2.1))) (t.2.2, .inl (.inl true)))
       (fun z y z' y' e => ⟨fun H c => ?_, fun H => ?_⟩) fun z y zAlt yAlt nz => ?_
     · refine (R₁.trans (R₂.congr (fun z a a' => ?_) fun _ _ _ => rfl)).congr (fun z a a' => pair_indicator_mul_eq_prod_copies ..)
         fun z a a' => ?_
       · rw [sum_assignments_sum_type]
-        refine sum_congr rfl fun y₁ _ => sum_congr rfl fun y₂ _ => congrArg₂ _ (boolIndicator_congr ?_) rfl
+        refine sum_congr rfl fun y₁ _ => sum_congr rfl fun y₂ _ => congrArg₂ _ (bool_indicator_congr ?_) rfl
         rw [Control, Prod.forall, Bool.forall_bool]
         rfl
       · rw [← sum_reindex_curried_copies]

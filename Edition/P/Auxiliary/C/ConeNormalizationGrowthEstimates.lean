@@ -23,7 +23,7 @@ theorem eventually_one_le_lam : ∀ᶠ i in (R.U : Filter ℕ), (1 : ℝ) ≤ S.
 theorem eventually_one_le_J (R : GrowthScale) : ∀ᶠ i in (R.U : Filter ℕ), 1 ≤ R.J i :=
   (R.hIndexJ.mono_left R.hU).eventually_ge_atTop 1
 
-theorem eventually_lam_mul_J_pos : ∀ᶠ i in (R.U : Filter ℕ), 0 < (S.lam i : ℝ) ^ 2 * R.J i := by
+theorem eventually_pos_lam_sq_mul_J : ∀ᶠ i in (R.U : Filter ℕ), 0 < (S.lam i : ℝ) ^ 2 * R.J i := by
   filter_upwards [eventually_one_le_lam S, eventually_one_le_J R] with i h h'
   positivity
 
@@ -78,7 +78,7 @@ theorem eventually_bounded_div_lambda_sq_J (h : f =O[(R.U : Filter ℕ)] fun i =
     ∃ C, ∀ᶠ i in (R.U : Filter ℕ), |f i / ((S.lam i : ℝ) ^ 2 * R.J i)| ≤ C := by
   obtain ⟨C, hC⟩ := h.bound
   refine ⟨C, ?_⟩
-  filter_upwards [hC, eventually_lam_mul_J_pos S] with i hi pos
+  filter_upwards [hC, eventually_pos_lam_sq_mul_J S] with i hi pos
   rwa [abs_div, div_le_iff₀ (abs_pos.2 pos.ne')]
 
 theorem abs_inv_lambda_mul (i : ℕ) (a : ℝ) : |1 / (S.lam i : ℝ)| * a = a / S.lam i := by

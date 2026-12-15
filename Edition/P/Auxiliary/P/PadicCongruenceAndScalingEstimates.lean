@@ -59,9 +59,9 @@ theorem rel_scaled_nat_mul_le (hI : I ∈ T.C ι) (hY : Y ∈ T.C ι) (hq : 0 �
   | succ n ih =>
     have tensorPowBinomTerm : T.rel (Y ⊔ T.scale2 (n * q) I) (Y ⊔ T.scale2 ((n + 1 : ℕ) * q) I) ≤ T.rel I (Y ⊔ T.scale2 q I) := by
       have hC : Y ⊔ T.scale2 q I ∈ T.C ι := (T.C ι).sup_mem hY (T.tensorPow_mem _ _ hI)
-      rw [T.rel_sup_eq_right_of_le le_sup_left, ← rel_tensor_self (n * q) hI hC, shift_sup _ hY (T.tensorPow_mem _ _ hI), ← tensorPow_add _ _ hI,
+      rw [T.rel_sup_eq_right_of_le le_sup_left, ← rel_tensor_self (n * q) hI hC, shift_sup _ hY (T.tensorPow_mem _ _ hI), ← shift_add5 _ _ hI,
         Nat.cast_succ, add_one_mul]
-      exact T.rel_anti_right _ (sup_le_sup_right (T.tensorPow_le _ (by positivity) Y hY) _)
+      exact T.rel_anti_right _ (sup_le_sup_right (T.pow_le_pow_of_le _ (by positivity) Y hY) _)
     refine (T.rel_triangle _ (Y ⊔ T.scale2 (n * q) I) _).trans ?_
     rw [Nat.cast_succ (R := ℝ≥0∞), add_one_mul]
     exact add_le_add ih tensorPowBinomTerm

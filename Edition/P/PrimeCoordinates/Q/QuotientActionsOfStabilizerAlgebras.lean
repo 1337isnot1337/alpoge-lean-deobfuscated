@@ -20,7 +20,7 @@ def weightLevelSet : M.W →ₗ[K] (LocalModels.exists_lattice_matrix_factorizat
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
-theorem mkQ_compLeft_surjective : Function.Surjective (weightLevelSet O) := fun y => by
+theorem quotient_map_surjective : Function.Surjective (weightLevelSet O) := fun y => by
   obtain ⟨⟨x, _⟩, rfl⟩ := Submodule.Quotient.mk_surjective _ y
   exact ⟨x (), rfl⟩
 
@@ -33,13 +33,13 @@ theorem stab_preserves_quotientMap_kernel {f : M.toSubmoduleModel.endomorphismAl
 
 theorem mem_quotient_image_iff {ι : Type} [Fintype ι] {S : M.Sub ι} {y} :
     y ∈ (upper_companion ⊤ O le_top ι S).1 ↔ ∃ x ∈ S.1, (fun i => weightLevelSet O (x i)) = y := by
-  have spec (x : ι → M.W) : (fun i => weightLevelSet O (x i)) ∈ (upper_companion ⊤ O le_top ι S).1 ↔ x ∈ (S ⊔ sigmaTensor fun _ => O).1 := by
+  have spec (x : ι → M.W) : (fun i => weightLevelSet O (x i)) ∈ (upper_companion ⊤ O le_top ι S).1 ↔ x ∈ (S ⊔ productSub fun _ => O).1 := by
     have h := (exists_subquotient_orderHom ⊤ O le_top).choose_spec ι S fun p => x p.1
     rw [sigmaTensor_top, inf_top_eq] at h
     exact Iff.trans ⟨fun h => ⟨fun _ => trivial, h⟩, fun ⟨_, h⟩ => h⟩ h
   constructor
   · intro hy
-    choose z hz using fun i => mkQ_compLeft_surjective O (y i)
+    choose z hz using fun i => quotient_map_surjective O (y i)
     obtain rfl : (fun i => weightLevelSet O (z i)) = y := funext hz
     obtain ⟨a, ha, b, hb, rfl⟩ := Sub.mem_sup2.1 ((spec z).1 hy)
     refine ⟨a, ha, funext fun i => ?_⟩
@@ -48,7 +48,7 @@ theorem mem_quotient_image_iff {ι : Type} [Fintype ι] {S : M.Sub ι} {y} :
     exact (spec x).2 (Submodule.mem_sup_left hx)
 
 theorem quotient_image_top : upper_companion ⊤ O le_top Unit ⊤ = ⊤ := top_le_iff.1 fun y _ => by
-  obtain ⟨w, hw⟩ := mkQ_compLeft_surjective O (y ())
+  obtain ⟨w, hw⟩ := quotient_map_surjective O (y ())
   exact mem_quotient_image_iff.2 ⟨fun _ => w, trivial, funext fun _ => hw⟩
 
 theorem quotient_image_le_iff {S T : M.Sub Unit} : upper_companion ⊤ O le_top Unit S ≤ upper_companion ⊤ O le_top Unit T ↔ S ≤ T ⊔ O := by
@@ -74,9 +74,9 @@ theorem dim_quotient_image_le (S : M.Sub Unit) : FiniteRankModel.size2 (upper_co
   rw [val_subquotientMap, sigmaTensor_top, inf_top_eq]
   exact sub_le_self _ (FiniteRankModel.dim_nonneg _)
 
-theorem exists_val_preserving_lift {f : M.toSubmoduleModel.endomorphismAlgebra} (hf : Stab f O) :
+theorem exists_lift_endomorphism {f : M.toSubmoduleModel.endomorphismAlgebra} (hf : Stab f O) :
     ∃ g : (LocalModels.exists_lattice_matrix_factorization ⊤ O le_top).toSubmoduleModel.endomorphismAlgebra, ∀ w, g.1 (weightLevelSet O w) = weightLevelSet O (f.1 w) := by
-  obtain ⟨s, hs⟩ := (weightLevelSet O).exists_rightInverse_of_surjective (LinearMap.range_eq_top.2 (mkQ_compLeft_surjective O))
+  obtain ⟨s, hs⟩ := (weightLevelSet O).exists_rightInverse_of_surjective (LinearMap.range_eq_top.2 (quotient_map_surjective O))
   have key : ∀ w, (weightLevelSet O ∘ₗ f.1 ∘ₗ s) (weightLevelSet O w) = weightLevelSet O (f.1 w) := fun w => by
     have h : weightLevelSet O (s (weightLevelSet O w) - w) = 0 := by
       rw [map_sub, sub_eq_zero]
@@ -88,20 +88,20 @@ theorem exists_val_preserving_lift {f : M.toSubmoduleModel.endomorphismAlgebra} 
   · rintro ⟨x, hx, rfl⟩
     rw [key, ← mem_endGraph.1 hx]
   · intro hy
-    obtain ⟨w, hw⟩ := mkQ_compLeft_surjective O (y (.inl ()))
+    obtain ⟨w, hw⟩ := quotient_map_surjective O (y (.inl ()))
     refine ⟨Sum.elim (fun _ => w) fun _ => f.1 w, mem_endGraph.2 rfl, funext fun | .inl () => hw | .inr () => ?_⟩
     rw [hy, ← hw, key]
     rfl
 
-private theorem ext_of_quotient_mem_iff {g g' : (LocalModels.exists_lattice_matrix_factorization ⊤ O le_top).toSubmoduleModel.endomorphismAlgebra} (h : ∀ w, g.1 (weightLevelSet O w) = g'.1 (weightLevelSet O w)) : g = g' :=
-  Subtype.ext (LinearMap.ext ((mkQ_compLeft_surjective O).forall.2 h))
+private theorem ext_on_levels {g g' : (LocalModels.exists_lattice_matrix_factorization ⊤ O le_top).toSubmoduleModel.endomorphismAlgebra} (h : ∀ w, g.1 (weightLevelSet O w) = g'.1 (weightLevelSet O w)) : g = g' :=
+  Subtype.ext (LinearMap.ext ((quotient_map_surjective O).forall.2 h))
 
 variable (O) in
 theorem exists_quotient_action_hom : ∃ Φ : stabilizerAlgebra O →ₐ[K] (LocalModels.exists_lattice_matrix_factorization ⊤ O le_top).toSubmoduleModel.endomorphismAlgebra,
     ∀ f w, (Φ f).1 (weightLevelSet O w) = weightLevelSet O (f.1.1 w) := by
-  choose φ h using fun f : stabilizerAlgebra O => exists_val_preserving_lift f.2
-  refine ⟨AlgHom.mk' ⟨⟨⟨φ, ext_of_quotient_mem_iff fun w => h 1 w⟩, fun f g => ext_of_quotient_mem_iff fun w => ?_⟩, ext_of_quotient_mem_iff fun w => ?_,
-    fun f g => ext_of_quotient_mem_iff fun w => ?_⟩ fun c f => ext_of_quotient_mem_iff fun w => ?_, h⟩
+  choose φ h using fun f : stabilizerAlgebra O => exists_lift_endomorphism f.2
+  refine ⟨AlgHom.mk' ⟨⟨⟨φ, ext_on_levels fun w => h 1 w⟩, fun f g => ext_on_levels fun w => ?_⟩, ext_on_levels fun w => ?_,
+    fun f g => ext_on_levels fun w => ?_⟩ fun c f => ext_on_levels fun w => ?_, h⟩
   · exact (h _ w).trans ((h f _).symm.trans (congrArg (φ f).1 (h g w).symm))
   · exact (h _ w).trans (map_zero _)
   · exact (h _ w).trans ((map_add _ _ _).trans (congrArg₂ (· + ·) (h f w).symm (h g w).symm))
@@ -122,11 +122,11 @@ theorem quotient_image_map (f : stabilizerAlgebra O) (S : M.Sub Unit) :
   · obtain ⟨_, ⟨x, hx, rfl⟩, rfl⟩ := mem_quotient_image_iff.1 hy
     exact ⟨_, mem_quotient_image_iff.2 ⟨x, hx, rfl⟩, funext fun i => quotientAction_apply f _⟩
 
-theorem im_neg_conj (f : stabilizerAlgebra O) : endoRange (quotientAction2 O f) = upper_companion ⊤ O le_top Unit (endoRange f.1) := by
+theorem endoRange_lift (f : stabilizerAlgebra O) : endoRange (quotientAction2 O f) = upper_companion ⊤ O le_top Unit (endoRange f.1) := by
   rw [endoRange, ← quotient_image_top, quotient_image_map, endoRange]
 
 theorem quotientAction_eq_zero_of_range_le {f : stabilizerAlgebra O} (h : endoRange f.1 ≤ O) : quotientAction2 O f = 0 :=
-  ext_of_quotient_mem_iff fun w => (quotientAction_apply f w).trans (quotientMap_eq_zero_iff.2 (h ⟨fun _ => w, trivial, rfl⟩))
+  ext_on_levels fun w => (quotientAction_apply f w).trans (quotientMap_eq_zero_iff.2 (h ⟨fun _ => w, trivial, rfl⟩))
 
 theorem Stab.transferMap {f : stabilizerAlgebra O} {T : M.Sub Unit} (h : Stab f.1 T) : Stab (quotientAction2 O f) (upper_companion ⊤ O le_top Unit T) :=
   (quotient_image_map f T).trans_le ((upper_companion ⊤ O le_top Unit).mono h)

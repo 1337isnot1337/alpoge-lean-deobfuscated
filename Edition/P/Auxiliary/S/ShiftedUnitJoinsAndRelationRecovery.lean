@@ -49,7 +49,7 @@ theorem shift_shift_unit (t φ : ℝ) : T.scale2 t (T.scale2 (φ - t) (T.o.pow �
 
 theorem shifted_unit_antitone {φ φ' : ℝ} (h : φ ≤ φ') : T.scale2 φ' (T.o.pow ι) ≤ T.scale2 φ (T.o.pow ι) := by
   rw [← shift_shift_unit (φ' - φ) φ', sub_sub_cancel]
-  exact T.tensorPow_le _ (sub_nonneg.2 h) _ (T.baseLe ι (shifted_unit_mem φ))
+  exact T.pow_le_pow_of_le _ (sub_nonneg.2 h) _ (T.baseLe ι (shifted_unit_mem φ))
 
 theorem map_shifted_unit_le (φ : ℝ) (g : Matrix κ ι ℤ) : (T.scale2 φ (T.o.pow ι)).map g ≤ T.scale2 φ (T.o.pow κ) := by
   have h := shift_map_sup φ g (T.base_mem_closed ι) (T.base_mem_closed κ)
@@ -69,7 +69,7 @@ theorem joinShiftedUnit_antitone {φ φ' : ℝ} (h : φ ≤ φ') (S : T.Sub ι) 
 theorem joinShiftedUnit_absorb {φ φ' : ℝ} (h : φ ≤ φ') (S : T.Sub ι) : T.joinShiftedUnit φ (T.joinShiftedUnit φ' S) = T.joinShiftedUnit φ S := by
   rw [joinShiftedUnit, joinShiftedUnit, joinShiftedUnit, sup_assoc, sup_eq_right.2 (shifted_unit_antitone h)]
 
-theorem join_shifted_unit_shift (t φ : ℝ) (hS : S ∈ T.C ι) : T.joinShiftedUnit φ (T.scale2 t S) = T.scale2 t (T.joinShiftedUnit (φ - t) S) := T.tensorPow_limit_sup_shiftedBase t φ S hS
+theorem joinShiftedUnit_tensorPow (t φ : ℝ) (hS : S ∈ T.C ι) : T.joinShiftedUnit φ (T.scale2 t S) = T.scale2 t (T.joinShiftedUnit (φ - t) S) := T.tensorPow_limit_sup_shiftedBase t φ S hS
 
 theorem joinShiftedUnit_map (φ : ℝ) (g : Matrix κ ι ℤ) (S : T.Sub ι) :
     T.joinShiftedUnit φ (S.map g) = (T.joinShiftedUnit φ S).map g ⊔ T.scale2 φ (T.o.pow κ) := by
@@ -91,7 +91,7 @@ theorem le_of_le_joinShiftedUnit (hS : S ∈ T.C ι) (hS' : S' ∈ T.C ι) (h : 
   rw [rel_eq_iSup_join_shifted_unit hS hS', ENNReal.iSup_eq_zero]
   exact fun n => T.rel_eq_zero_of_le (sup_le (h n) (shifted_unit_le_joinShiftedUnit _ _))
 
-theorem eq_of_join_shifted_unit_nat_eq (hS : S ∈ T.C ι) (hS' : S' ∈ T.C ι) (h : ∀ φ : ℝ, T.joinShiftedUnit φ S = T.joinShiftedUnit φ S') : S = S' :=
+theorem eq_of_joinShiftedUnit_eq (hS : S ∈ T.C ι) (hS' : S' ∈ T.C ι) (h : ∀ φ : ℝ, T.joinShiftedUnit φ S = T.joinShiftedUnit φ S') : S = S' :=
   le_antisymm (le_of_le_joinShiftedUnit hS hS' fun n => (height_le_append_identity _ S).trans (h n).le)
     (le_of_le_joinShiftedUnit hS' hS fun n => (height_le_append_identity _ S').trans (h n).ge)
 

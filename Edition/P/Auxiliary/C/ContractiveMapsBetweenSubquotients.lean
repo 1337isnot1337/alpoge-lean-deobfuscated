@@ -17,7 +17,7 @@ noncomputable section
 namespace AuxiliaryTheory.LocalModels
 variable {K : Type} [Field K] {M N P : FiniteRankModel.{0} K}
 
-theorem constPow_unit_eq (A : M.Sub Unit) : (sigmaTensor fun _ : Unit => A) = A :=
+theorem constPow_unit_eq (A : M.Sub Unit) : (productSub fun _ : Unit => A) = A :=
   SubmoduleModel.Sub.ext fun x => (mem_sigmaTensor_iff _ x).trans ⟨fun h => h (), fun h _ => h⟩
 
 theorem arithmetic_action_comp_left {W W' : Type} [AddCommGroup W] [Module K W] [AddCommGroup W'] [Module K W'] (f : W →ₗ[K] W')
@@ -35,12 +35,12 @@ def ContractiveSupHom.ofLinearMap2 (f : M.W →ₗ[K] N.W)
   mapCompat t A := Subtype.ext <| by
     change (A.1.map _).map _ = (A.1.map _).map _
     rw [← Submodule.map_comp, ← Submodule.map_comp, arithmetic_action_comp_left]
-  profile_le_add_abs {ι} _ A B h := by
+  distBound2 {ι} _ A B h := by
     rw [← FiniteRankModel.rel_toReal_eq_dim_sub h, ← FiniteRankModel.rel_toReal_eq_dim_sub (M := N) (Submodule.map_mono h)]
     exact ENNReal.toReal_mono (FiniteRankModel.rel_ne_top _ _) (rel ι A B h)
   app_bot ι _ := Subtype.ext (Submodule.map_bot _)
 
-section ReducedFourVertexData
+section SubmoduleSequence
 variable {κ κ' : Type} [Fintype κ] [Fintype κ']
 
 omit [Fintype κ] in
@@ -51,7 +51,7 @@ theorem quotientLift_le_iff2 {A B : M.Sub κ} {ι : Type} {S T : Submodule K (ι
   obtain rfl : q = fun i => Submodule.Quotient.mk (y i) := funext fun i => (hy i).symm
   exact (h (show (fun p : ι × κ => (y p.1).1 p.2) ∈ SubmoduleModel.quotientLift A B S from ⟨fun i => (y i).2, hq⟩)).2
 
-theorem mem_quotientLift_bot {A B : M.Sub κ} (h : B ≤ A) {ι : Type} {x : ι × κ → M.W} :
+theorem mem_iff_forall {A B : M.Sub κ} (h : B ≤ A) {ι : Type} {x : ι × κ → M.W} :
     x ∈ SubmoduleModel.quotientLift A B (⊥ : Submodule K (ι → _)) ↔ ∀ i, (fun k => x (i, k)) ∈ B.1 := by
   constructor
   · rintro ⟨hx, h0⟩ i
@@ -84,7 +84,7 @@ theorem exists_subquotient_contractive_map {A B : M.Sub κ} {P Q : M.Sub κ'} (h
       choose y hy using fun i => Submodule.Quotient.mk_surjective _ (q i)
       obtain rfl : q = fun i => Submodule.Quotient.mk (y i) := funext fun i => (hy i).symm
       refine Submodule.mem_sup.2 ⟨_, ⟨fun p => (y p.1).1 p.2, ⟨fun i => (y i).2, hq⟩, rfl⟩,
-        x - act2 M.W (blockDiagonalMatrix ι t) fun p => (y p.1).1 p.2, (mem_quotientLift_bot hQP).2 fun i => ?_, add_sub_cancel _ _⟩
+        x - act2 M.W (blockDiagonalMatrix ι t) fun p => (y p.1).1 p.2, (mem_iff_forall hQP).2 fun i => ?_, add_sub_cancel _ _⟩
       have := (Submodule.Quotient.eq _).1 (show Submodule.Quotient.mk _ = Submodule.Quotient.mk (g (y i)) from
         (congrFun e i).symm)
       have e' := blockDiagonalMatrix_action_slice t (fun p => (y p.1).1 p.2) i
@@ -107,13 +107,13 @@ theorem exists_subquotient_contractive_map {A B : M.Sub κ} {P Q : M.Sub κ'} (h
     · obtain ⟨_, ⟨y, hy, rfl⟩, c, hc, rfl⟩ := Submodule.mem_sup.1 hx
       refine ⟨y, hy, ?_⟩
       rw [← blockDiagonalMatrix_action_slice]
-      convert (mem_quotientLift_bot hQP).1 hc () using 1
+      convert (mem_iff_forall hQP).1 hc () using 1
       funext k
       simp
     · refine Submodule.mem_sup.2 ⟨_, ⟨y, hy, rfl⟩, x - act2 M.W (blockDiagonalMatrix Unit t) y,
-        (mem_quotientLift_bot hQP).2 fun i => ?_, add_sub_cancel _ _⟩
+        (mem_iff_forall hQP).2 fun i => ?_, add_sub_cancel _ _⟩
       rw [← blockDiagonalMatrix_action_slice] at hx
       exact hx
-end ReducedFourVertexData
+end SubmoduleSequence
 
 end AuxiliaryTheory.LocalModels

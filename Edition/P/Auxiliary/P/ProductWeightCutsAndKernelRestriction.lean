@@ -32,9 +32,9 @@ lemma cut_out_in_weight_constrained_prod {PortIndex Λ A IsPlaneNorm : Type} [Fi
     by_cases hν : isGood ν
     · obtain ⟨z, a, e, p, g⟩ := id hν
       refine ((CutOutInWeight2.abelianProd fun t => (hb (ν t)).reindex2 (t, ·) fun _ => rfl).mono ?_).congr fun _ => by
-        rw [boolIndicator_of_true hν, one_mul]
+        rw [bool_indicator_of_true hν, one_mul]
       simpa only [e] using hB z a p g
-    · exact CutOutInWeight2.topPath.congr fun _ => by rw [boolIndicator_of_false hν, zero_mul]
+    · exact CutOutInWeight2.topPath.congr fun _ => by rw [bool_indicator_of_false hν, zero_mul]
   refine (CutOutInWeight2.pairing_radical_bound (by simp [← pow_mul, mul_comm]) one).congr fun z => ?_
   simp only [← sum_prod_pi, mul_sum, prod_mul_distrib, prod_boolIndicator, ← funext_iff]
   rw [sum_comm]
@@ -42,7 +42,7 @@ lemma cut_out_in_weight_constrained_prod {PortIndex Λ A IsPlaneNorm : Type} [Fi
   simp only [mul_left_comm (indicator2 (isGood _)), sum_indicator_eq_mul]
   by_cases g : ∀ t, G (fun l => z (t, l)) (a t) ≠ 0
   · exact congrArg (· * _)
-      (boolIndicator_congr ⟨fun p => ⟨_, _, fun _ => rfl, p, g⟩, fun ⟨z', a', e, p, _⟩ => hP _ _ _ _ e p⟩)
+      (bool_indicator_congr ⟨fun p => ⟨_, _, fun _ => rfl, p, g⟩, fun ⟨z', a', e, p, _⟩ => hP _ _ _ _ e p⟩)
   · obtain ⟨t, ht⟩ := not_forall.1 g
     rw [prod_eq_zero (mem_univ t) (not_not.1 ht), mul_zero, mul_zero]
 

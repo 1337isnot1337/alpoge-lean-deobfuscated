@@ -38,11 +38,11 @@ private theorem partner_sup : S.partner t (b ⊔ b') = S.partner t b ⊔ S.partn
 private theorem partner_inf : S.partner t (b ⊓ b') = S.partner t b ⊓ S.partner t b' := by
   rw [partner, Submodule.map_inf _ S.h.bas.equivFun.injective, vectorTimesRow_inf, partner, partner]
 private theorem dim_partner : size2 (S.partner t b) = Module.finrank (PrimeFieldClosure2 S.p) b * size2 (S.leadingCoefficientSpace t) := by
-  rw [partner, dim_product_of_coordinate_families, LinearEquiv.finrank_map_eq]
+  rw [partner, dim_tensor_span, LinearEquiv.finrank_map_eq]
 private theorem finrank_truncatedDual_eq_card :
     Module.finrank (PrimeFieldClosure2 S.p) (WittPolynomials.TruncatedDual S.p dep (PrimeFieldClosure2 S.p) S.P.N) = Fintype.card (LayeredIndex S.p dep S.P.N) :=
   Module.finrank_eq_card_basis S.h.bas
-private theorem card_slotIndex : 0 < Fintype.card (LayeredIndex S.p dep S.P.N) :=
+private theorem card_bounded_indices_pos : 0 < Fintype.card (LayeredIndex S.p dep S.P.N) :=
   Fintype.card_pos_iff.2 ⟨⟨0, by simpa [WittPolynomials.dualIndexWeight] using S.N_pos⟩⟩
 private theorem dimensionGain_bounds : 0 ≤ dimensionGain b b' ∧ dimensionGain b b' ≤ Fintype.card (LayeredIndex S.p dep S.P.N) := by
   have := S.h.bas.finiteDimensional_of_finite
@@ -55,7 +55,7 @@ private theorem dimensionGain_bounds : 0 ≤ dimensionGain b b' ∧ dimensionGai
 private theorem dimensionGain_scaled_error_le {e : ℝ} (total : |Fintype.card (LayeredIndex S.p dep S.P.N) * size2 (S.leadingCoefficientSpace t) - S.X.relativeMass S.P| ≤ e) :
     |dimensionGain b b' * size2 (S.leadingCoefficientSpace t) -
       S.X.relativeMass S.P * (dimensionGain b b' / Module.finrank (PrimeFieldClosure2 S.p) (WittPolynomials.TruncatedDual S.p dep (PrimeFieldClosure2 S.p) S.P.N))| ≤ e := by
-  have pos : (0 : ℝ) < Fintype.card (LayeredIndex S.p dep S.P.N) := Nat.cast_pos.2 S.card_slotIndex
+  have pos : (0 : ℝ) < Fintype.card (LayeredIndex S.p dep S.P.N) := Nat.cast_pos.2 S.card_bounded_indices_pos
   obtain ⟨low, high⟩ := S.dimensionGain_bounds b b'
   have factor : dimensionGain b b' * size2 (S.leadingCoefficientSpace t) - S.X.relativeMass S.P * (dimensionGain b b' / Fintype.card (LayeredIndex S.p dep S.P.N)) =
       dimensionGain b b' / Fintype.card (LayeredIndex S.p dep S.P.N) *
@@ -72,7 +72,7 @@ theorem AffineWeightedSystem.rel_eval_partner (S : AffineWeightedSystem dep) (t 
   rw [eval_map_of_sup_inf (S.partner_sup t) (S.partner_inf t), eval_map_of_sup_inf (S.partner_sup t) (S.partner_inf t), ValuedLattice.rel_eq_val_sup_sub, ← S.partner_sup,
     val_eq_dim, val_eq_dim, S.dim_partner, S.dim_partner, dimensionGain, sub_mul]
 
-private theorem UniformForSmallEpsilon.conj2 {Q Q' : AffineWeightedSystem dep → ℝ → Prop} (h : UniformForSmallEpsilon dep Q) (h' : UniformForSmallEpsilon dep Q')
+private theorem UniformForSmallEpsilon.and3 {Q Q' : AffineWeightedSystem dep → ℝ → Prop} (h : UniformForSmallEpsilon dep Q) (h' : UniformForSmallEpsilon dep Q')
     (mono : ∀ S C C', C ≤ C' → Q S C → Q S C') (mono' : ∀ S C C', C ≤ C' → Q' S C → Q' S C') :
     UniformForSmallEpsilon dep fun S C => Q S C ∧ Q' S C := by
   obtain ⟨C, ε₀, hC, hε, h⟩ := h
@@ -88,7 +88,7 @@ private theorem AffineWeightedSystem.scaled_error_mono (S : AffineWeightedSystem
 
 private theorem uniform_pair_bounds (dep : ι → ℕ) (C₀ : ℝ) : UniformForSmallEpsilon dep fun S C => ∀ t, S.GeneralPosition2 t C₀ → ∀ Z b, S.Pair Z b →
     (S.X.CoordPolynomial S.P ≤ Z ∧ Z ≤ S.X.M S.P) ∧ ValuedLattice.dist2 (S.blockRelationSpace t Z) (S.partner t b) ≤ C * S.P.ε * S.X.relativeMass S.P := by
-  obtain ⟨C, ε₀, hC, hε, h⟩ := (uniform_shift_partner_dist dep C₀).conj2 (uniform_weight_partner_dist dep C₀)
+  obtain ⟨C, ε₀, hC, hε, h⟩ := (uniform_shift_partner_dist dep C₀).and3 (uniform_weight_partner_dist dep C₀)
     (fun S _ _ le h t ht z T θ hT => (h t ht z T θ hT).trans (S.scaled_error_mono le))
     (fun S _ _ le h t ht ω γ h₁ h₂ => (h t ht ω γ h₁ h₂).trans (S.scaled_error_mono le))
   refine ⟨C, ε₀, hC, hε, fun S hS t ht Z b pair => ?_⟩
@@ -101,24 +101,24 @@ theorem uniform_rel_eval_approx (dep : ι → ℕ) : UniformForSmallEpsilon dep 
     |ValuedLattice.rel (x.eval Z) (y.eval Z) - S.X.relativeMass S.P * (dimensionGain (x.eval b) (y.eval b) /
       Module.finrank (PrimeFieldClosure2 S.p) (WittPolynomials.TruncatedDual S.p dep (PrimeFieldClosure2 S.p) S.P.N))| ≤ C * (atomCount x + atomCount y) * S.P.ε * S.X.relativeMass S.P := by
   obtain ⟨C₀, ε₀, -, hε₀, gen⟩ := exists_restricted_action dep
-  obtain ⟨C, ε₁, hC, hε₁, h⟩ := (((uniform_pair_bounds dep C₀).conj2 (uniform_slice_dim_error dep C₀)
+  obtain ⟨C, ε₁, hC, hε₁, h⟩ := (((uniform_pair_bounds dep C₀).and3 (uniform_slice_dim_error dep C₀)
     (fun S _ _ le h t ht Z b pair => ⟨(h t ht Z b pair).1, (h t ht Z b pair).2.trans (S.scaled_error_mono le)⟩)
-    fun S _ _ le h t ht Z h₁ h₂ => (h t ht Z h₁ h₂).trans (S.scaled_error_mono le)).conj2 (total_layout_size_le dep C₀)
+    fun S _ _ le h t ht Z h₁ h₂ => (h t ht Z h₁ h₂).trans (S.scaled_error_mono le)).and3 (total_layout_size_le dep C₀)
     (fun S _ _ le h => ⟨fun t ht Z b pair => ⟨(h.1 t ht Z b pair).1, (h.1 t ht Z b pair).2.trans (S.scaled_error_mono le)⟩,
       fun t ht Z h₁ h₂ => (h.2 t ht Z h₁ h₂).trans (S.scaled_error_mono le)⟩)
     fun S _ _ le h t ht => (h t ht).trans (S.scaled_error_mono le))
   refine ⟨6 * C, min ε₀ ε₁, by positivity, lt_min hε₀ hε₁, fun S hS α Z b x y hx hy => ?_⟩
   obtain ⟨t, ht⟩ := gen S (hS.trans (min_le_left ..))
-  obtain ⟨⟨indeterminateValues2, stageConst_bounds⟩, mass⟩ := h S (hS.trans (min_le_right ..))
-  have cmFieldPropertiesProof := abs_rel_eval_sub_le (f := S.blockRelationSpace t) (b := fun a => S.partner t (b a)) (fun Z _ => S.slice_inf t Z) (stageConst_bounds t ht)
-    (hx.mono fun a => indeterminateValues2 t ht _ _) (hy.mono fun a => indeterminateValues2 t ht _ _)
-  have hErr2 := S.dimensionGain_scaled_error_le t (x.eval b) (y.eval b) (mass t ht)
-  have err : 0 ≤ C * S.P.ε * S.X.relativeMass S.P := (abs_nonneg _).trans hErr2
+  obtain ⟨⟨stageConst, hStageConstBounds⟩, mass⟩ := h S (hS.trans (min_le_right ..))
+  have hStageEstimate := abs_rel_eval_sub_le (f := S.blockRelationSpace t) (b := fun a => S.partner t (b a)) (fun Z _ => S.slice_inf t Z) (hStageConstBounds t ht)
+    (hx.mono fun a => stageConst t ht _ _) (hy.mono fun a => stageConst t ht _ _)
+  have hEvalErrorBound := S.dimensionGain_scaled_error_le t (x.eval b) (y.eval b) (mass t ht)
+  have err : 0 ≤ C * S.P.ε * S.X.relativeMass S.P := (abs_nonneg _).trans hEvalErrorBound
   have size : (1 : ℝ) ≤ atomCount x + atomCount y := by exact_mod_cast (one_le_atomCount x).trans (Nat.le_add_right ..)
-  rw [S.rel_eval_partner] at cmFieldPropertiesProof
+  rw [S.rel_eval_partner] at hStageEstimate
   calc _ ≤ _ := abs_sub_le _ (dimensionGain (x.eval b) (y.eval b) * size2 (S.leadingCoefficientSpace t)) _
     _ ≤ 5 * (atomCount x + atomCount y) * (C * S.P.ε * S.X.relativeMass S.P) + (atomCount x + atomCount y) * (C * S.P.ε * S.X.relativeMass S.P) :=
-      add_le_add cmFieldPropertiesProof (hErr2.trans (le_mul_of_one_le_left err size))
+      add_le_add hStageEstimate (hEvalErrorBound.trans (le_mul_of_one_le_left err size))
     _ = _ := by ring
 
 end AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate

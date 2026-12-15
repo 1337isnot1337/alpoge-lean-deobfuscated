@@ -64,7 +64,7 @@ theorem coordinate_substitution : CoordinateSubstitutionSpec := by
     exact this
   · intro P
     refine DFunLike.congr_fun (ev_eq_of_truncate_eq fun i => ?_) P
-    have hMapEq12 : ∀ l : Fin 3, WittVector.truncate (m + 1)
+    have hTruncateMap : ∀ l : Fin 3, WittVector.truncate (m + 1)
         (WittVector.map (ev K (constantDepth 3 (m + 1)) z : CoordPolynomial K (constantDepth 3 (m + 1)) →+* _)
             (wittVariables p (constantDepth 3 (m + 1)) K l)) =
           WittVector.truncate (m + 1) (z l) := fun l => truncate_map_ev_genericWitt (K := K)
@@ -81,7 +81,7 @@ theorem coordinate_substitution : CoordinateSubstitutionSpec := by
           (Finset.mem_univ e)]
       congr 1
       ring
-    have hrel : WittVector.truncate (m + 1) (relationWittTuple p K r m v) =
+    have hrel : WittVector.truncate (m + 1) (evaluatedWittTriple p K r m v) =
         WittVector.truncate (m + 1) (aeval U (tripleForm r v)) -
           WittVector.truncate (m + 1) (z 1) ^ ((e : ℕ) + 1) * WittVector.truncate
               (m + 1) (z 2) := by
@@ -92,6 +92,6 @@ theorem coordinate_substitution : CoordinateSubstitutionSpec := by
     show WittVector.truncate (m + 1) (U (.inl i)) = WittVector.truncate (m + 1) _
     simp only [Pi.add_apply, CoordinateFamily.map, localJetTuple]
     fin_cases v <;> fin_cases i <;> simp [AuxiliaryTheory.CoordinateModels.sig] <;> simp only
-        [hMapEq12, h0] <;> simp_all [tripleForm]
+        [hTruncateMap, h0] <;> simp_all [tripleForm]
 
 end ArithBounds.Abc.TwoStageMethod

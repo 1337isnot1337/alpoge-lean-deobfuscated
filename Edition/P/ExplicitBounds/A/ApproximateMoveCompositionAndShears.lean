@@ -77,18 +77,18 @@ theorem ScaleHypotheses2.realizes_prime_power_shear (h : K.ScaleHypotheses2) {σ
     K.level.PrimeBlockPartition K.μ fun q => ∀ m : ℕ, m * Real.log (q : ℕ) + z γ + K.xScale ≤ z α →
       m * Real.log (q : ℕ) ≤ K.J → realizesMove (A := A) (q := q) Z
         ((A.pl q).nu2 ((m : ℝ≥0) • y)) (fun v => Function.update v α (v α + ((q : ℕ) : ℤ) ^ m * v γ))
-        (K.π / (K.Q : ℝ) ^ 20) (m * K.heightError 59) := by
+        (K.π / (K.Q : ℝ) ^ 20) (m * K.levelLambdaDivPow 59) := by
   have hb := h.numerical_bounds
   obtain ⟨f, hf, B, hB, hStep17⟩ := h.params_step_approx_spec Z z α γ a y hc
-  refine ⟨B, hB, fun q hqW hQLe m hGapLe hIndexJ => ?_⟩
+  refine ⟨B, hB, fun q hqW hQLe m hGapLe hBound => ?_⟩
   have hStep17 := hStep17 q hqW hQLe m
   have hq : (1 : ℝ) < ((q : ℕ) : ℝ) := by exact_mod_cast q.2.one_lt
-  have hPowEqExp : (((q : ℕ) ^ m : ℕ) : ℝ) = Real.exp (m * Real.log (q : ℕ)) := by
+  have hPowCastEqExp : (((q : ℕ) ^ m : ℕ) : ℝ) = Real.exp (m * Real.log (q : ℕ)) := by
     rw [Real.exp_nat_mul, Real.exp_log (by linarith), Nat.cast_pow]
   set u : ℕ := (q : ℕ) ^ m with hu
-  have hUpper : 2 * |((u : ℤ) : ℝ)| * Real.exp (z γ - z α) ≤ K.π / (K.Q : ℝ) ^ 20 := by
+  have hExpErrorLe : 2 * |((u : ℤ) : ℝ)| * Real.exp (z γ - z α) ≤ K.π / (K.Q : ℝ) ^ 20 := by
     have h1 : |((u : ℤ) : ℝ)| * Real.exp (z γ - z α) ≤ Real.exp (-K.xScale) := by
-      rw [Int.cast_natCast, abs_of_nonneg (Nat.cast_nonneg _), hPowEqExp, ← Real.exp_add]
+      rw [Int.cast_natCast, abs_of_nonneg (Nat.cast_nonneg _), hPowCastEqExp, ← Real.exp_add]
       exact Real.exp_le_exp.2 (by linarith)
     have h2 : Real.exp (-K.xScale) ≤ K.π / (K.Q : ℝ) ^ 60 := by
       rw [le_div_iff₀ (hb.q_pow_pos 60), mul_comm]
@@ -100,10 +100,10 @@ theorem ScaleHypotheses2.realizes_prime_power_shear (h : K.ScaleHypotheses2) {σ
   obtain ⟨g, hg⟩ := exists_renaming_coupling_of_box_laws Z (updateLinearCombination Z α γ 1 (u : ℤ))
     z 0 _ hc.hCoordFamily
     (box_law_row_op Z z 0 hc.hCoordFamily α γ hc.ne (u : ℤ))
-  have incidentLineFiber : ArithBounds.FamilyDisagreementBound (renameFamily g Z) (updateLinearCombination Z α γ 1 (u : ℤ)) (K.π / (K.Q : ℝ) ^ 20) :=
+  have hDisagreementLeScaled : ArithBounds.FamilyDisagreementBound (renameFamily g Z) (updateLinearCombination Z α γ 1 (u : ℤ)) (K.π / (K.Q : ℝ) ^ 20) :=
     le_trans hg (by linarith)
-  have hAdapted4 : ArithBounds.FamilyDisagreementBound (renameFamily g Z) (updateLinearCombination Z α γ 1 (u : ℤ)) K.π :=
-    le_trans incidentLineFiber (div_le_self hb.hProb2.1.le (hb.one_le_q_pow_real 20))
+  have hDisagreementLePi : ArithBounds.FamilyDisagreementBound (renameFamily g Z) (updateLinearCombination Z α γ 1 (u : ℤ)) K.π :=
+    le_trans hDisagreementLeScaled (div_le_self hb.hProb2.1.le (hb.one_le_q_pow_real 20))
   have happ : transformFrame (fun v => Function.update v α (v α + ((q : ℕ) : ℤ) ^ m * v γ)) Z =
       updateLinearCombination Z α γ 1 (u : ℤ) := by
     funext β ω
@@ -111,44 +111,44 @@ theorem ScaleHypotheses2.realizes_prime_power_shear (h : K.ScaleHypotheses2) {σ
     · subst hβ
       simp [transformFrame, updateLinearCombination, hu]
     · simp [transformFrame, updateLinearCombination, hβ]
-  refine ⟨g, happ ▸ incidentLineFiber, ?_⟩
+  refine ⟨g, happ ▸ hDisagreementLeScaled, ?_⟩
   have hkBound5 : 1 ≤ K.k := le_trans (by norm_num) hb.nodes.1
-  have he1 : 1 ≤ K.heightError 60 := hb.one_le_scaled_lambda le_rfl
-  have product_le_saturatedFamily := frame_conditions_of_size_bounds hb (Z' := updateLinearCombination Z α γ 1 (u : ℤ)) g hc.hCoordFamily hc.hundred_le_lam hc.card
+  have he1 : 1 ≤ K.levelLambdaDivPow 60 := hb.one_le_scaled_lambda le_rfl
+  have hUpdateEstimate := frame_conditions_of_size_bounds hb (Z' := updateLinearCombination Z α γ 1 (u : ℤ)) g hc.hCoordFamily hc.hundred_le_lam hc.card
   have hcc : 1 + 2 ≤ K.Q ^ 59 :=
     le_trans (by norm_num) (hb.hundred_mul_q_pow_le_nat (show 0 < 59 by norm_num))
   have hy := representsWeights.scale_by_k_of_small hb hc.rank_bound_fin hc.rep
-  have hShiftZero : updateLinearCombination Z α γ 1 ((0 : ℕ) : ℤ) = Z := by simp [updateLinearCombination]
+  have hUpdateZero : updateLinearCombination Z α γ 1 ((0 : ℕ) : ℤ) = Z := by simp [updateLinearCombination]
   have h0 := hf 0 (by simpa using (Real.exp_pos K.J).le)
-  rw [hShiftZero] at h0
-  have d0 := representsWeights.distance_gram_and_norm_bounds hb product_le_saturatedFamily.2.1 hy h0 (by norm_num) (by norm_num) hcc
-  have hEstimate14 : dist y ((K.k : ℝ≥0)⁻¹ • f 0) ≤ 4 * K.heightError 60 :=
+  rw [hUpdateZero] at h0
+  have d0 := representsWeights.distance_gram_and_norm_bounds hb hUpdateEstimate.2.1 hy h0 (by norm_num) (by norm_num) hcc
+  have hDistLeHeightError : dist y ((K.k : ℝ≥0)⁻¹ • f 0) ≤ 4 * K.levelLambdaDivPow 60 :=
     dist_inv_smul_le_four_mul hkBound5 he1 ((le_abs_self _).trans (by simpa [d0.2.2.2.2] using d0.1))
   have hgy : K.representsWeights (updateLinearCombination Z α γ 1 (u : ℤ)) ((K.k : ℝ≥0) • a) (g • ((K.k : ℝ≥0) • y))
-      (K.k * K.heightError 60) 99 1 :=
-    representsWeights.change_frame hb hAdapted4 (representsWeights.smul hb g hc.hCoordFamily.1 hy)
-  have hU := hf u (by rw [hPowEqExp]; exact Real.exp_le_exp.2 hIndexJ)
-  have d1 := representsWeights.distance_gram_and_norm_bounds hb (product_le_saturatedFamily.2.2 hAdapted4) hgy hU (by norm_num) (by norm_num) hcc
+      (K.k * K.levelLambdaDivPow 60) 99 1 :=
+    representsWeights.change_frame hb hDisagreementLePi (representsWeights.smul hb g hc.hCoordFamily.1 hy)
+  have hU := hf u (by rw [hPowCastEqExp]; exact Real.exp_le_exp.2 hBound)
+  have d1 := representsWeights.distance_gram_and_norm_bounds hb (hUpdateEstimate.2.2 hDisagreementLePi) hgy hU (by norm_num) (by norm_num) hcc
   have hcomm : g • ((K.k : ℝ≥0) • y) = (K.k : ℝ≥0) • (g • y) := A.actOn_smul g _ y
-  have A1 : dist (g • y) ((K.k : ℝ≥0)⁻¹ • f u) ≤ 4 * K.heightError 60 :=
+  have A1 : dist (g • y) ((K.k : ℝ≥0)⁻¹ • f u) ≤ 4 * K.levelLambdaDivPow 60 :=
     dist_inv_smul_le_four_mul hkBound5 he1 (hcomm ▸ (le_abs_self _).trans (by simpa [d1.2.2.2.2] using d1.1))
-  have hUnit : g • (A.pl q).nu2 ((m : ℝ≥0) • y) = (A.pl q).nu2 ((m : ℝ≥0) • (g • y)) := by
+  have hSmulNu : g • (A.pl q).nu2 ((m : ℝ≥0) • y) = (A.pl q).nu2 ((m : ℝ≥0) • (g • y)) := by
     rw [← (A.placeData_actOn q g ((m : ℝ≥0) • y) 0 ((A.pl q).nu2 0)).1]
     exact congrArg _ (A.actOn_smul g _ y)
   have e1 := (dist_nu_nat_smul_le q m (g • y) ((K.k : ℝ≥0)⁻¹ • f u)).trans
     (mul_le_mul_of_nonneg_left A1 (Nat.cast_nonneg m))
-  have e3 := (dist_nu_nat_smul_le q m y ((K.k : ℝ≥0)⁻¹ • f 0)).trans
-    (mul_le_mul_of_nonneg_left hEstimate14 (Nat.cast_nonneg m))
-  rw [dist_comm] at e3 hStep17
-  have hPowerLe := mul_le_mul_of_nonneg_left (hb.hundred_mul_scaled_lambda_le (show 59 < 60 by norm_num))
+  have hDistEstimate := (dist_nu_nat_smul_le q m y ((K.k : ℝ≥0)⁻¹ • f 0)).trans
+    (mul_le_mul_of_nonneg_left hDistLeHeightError (Nat.cast_nonneg m))
+  rw [dist_comm] at hDistEstimate hStep17
+  have hScaledErrorLe := mul_le_mul_of_nonneg_left (hb.hundred_mul_scaled_lambda_le (show 59 < 60 by norm_num))
     (Nat.cast_nonneg (α := ℝ) m)
-  have hmError : 0 ≤ (m : ℝ) * K.heightError 60 :=
+  have hMulErrorNonneg : 0 ≤ (m : ℝ) * K.levelLambdaDivPow 60 :=
     mul_nonneg (Nat.cast_nonneg m) (hb.scaled_lambda_pos 60).le
-  rw [hUnit]
+  rw [hSmulNu]
   calc _ ≤ _ := dist_triangle4 _ ((A.pl q).nu2 ((m : ℝ≥0) • (K.k : ℝ≥0)⁻¹ • f u))
         ((A.pl q).nu2 ((m : ℝ≥0) • (K.k : ℝ≥0)⁻¹ • f 0)) _
-    _ ≤ m * (4 * K.heightError 60) + m * K.heightError 60 + m * (4 * K.heightError 60) := by gcongr
-    _ ≤ m * K.heightError 59 := by linarith
+    _ ≤ m * (4 * K.levelLambdaDivPow 60) + m * K.levelLambdaDivPow 60 + m * (4 * K.levelLambdaDivPow 60) := by gcongr
+    _ ≤ m * K.levelLambdaDivPow 59 := by linarith
 
 end ScaleParameters
 

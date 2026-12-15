@@ -24,12 +24,12 @@ abbrev ResidueClosureModel (p : ℕ) [Fact p.Prime] := EquivariantModel (Algebra
 namespace VectorHyperplaneConstruction
 variable {M : FiniteRankModel.{0} (PrimeFieldClosure p)} (N : Finset (OnePoint (ZMod p))) {z z' : OnePoint (ZMod p) → M.F}
 
-private theorem invFun_projective_embedding (v : OnePoint (ZMod p)) : Function.invFun (embed2 (K := PrimeFieldClosure p) p) (embed2 p v) = v :=
+private theorem inv_fun_prime_field_projective_embedding2 (v : OnePoint (ZMod p)) : Function.invFun (embed2 (K := PrimeFieldClosure p) p) (embed2 p v) = v :=
   Function.leftInverse_invFun (embed2 p).injective v
 
 theorem dist_projective_op_le_sum2 (z z' : OnePoint (ZMod p) → M.F) (s) :
     dist (fibreInterp p N z s) (fibreInterp p N z' s) ≤ ∑ v ∈ N, dist (z v) (z' v) := by
-  simpa only [fibreInterp, Finset.sum_map, invFun_projective_embedding] using dist_supportFiberLimit_le p (N.map (embed2 p))
+  simpa only [fibreInterp, Finset.sum_map, inv_fun_prime_field_projective_embedding2] using dist_supportFiberLimit_le p (N.map (embed2 p))
     (fun v => z (Function.invFun (embed2 p) v)) (fun v => z' (Function.invFun (embed2 p) v)) (embed2 p s)
 
 theorem projective_op_congr (h : ∀ v ∈ N, z v = z' v) (s) : fibreInterp p N z s = fibreInterp p N z' s :=
@@ -37,12 +37,12 @@ theorem projective_op_congr (h : ∀ v ∈ N, z v = z' v) (s) : fibreInterp p N 
 
 theorem projective_op_box_smul2 {n n' : M.F} (hn : Filtration2.IsOpposite n n') (hk : ∀ v ∈ N, Filtration2.CancelsOnSteps n n' (z v)) (c : ℝ≥0) (s) :
     fibreInterp p N (fun v => z v ⊞₂ c • n) s = fibreInterp p N z s ⊞₂ ((N.card : ℝ≥0) * c) • n := by
-  have eval_pairing_cancels : ∀ v ∈ N.map (embed2 (K := PrimeFieldClosure p) p), Filtration2.CancelsOnSteps n n' (z (Function.invFun (embed2 p) v)) := fun v hWitness => by
+  have hMappedPointSpec : ∀ v ∈ N.map (embed2 (K := PrimeFieldClosure p) p), Filtration2.CancelsOnSteps n n' (z (Function.invFun (embed2 p) v)) := fun v hWitness => by
     obtain ⟨u, hu, rfl⟩ := Finset.mem_map.1 hWitness
-    rw [invFun_projective_embedding]
+    rw [inv_fun_prime_field_projective_embedding2]
     exact hk u hu
   simpa only [fibreInterp, Finset.sum_const, Finset.card_map, nsmul_eq_mul] using
-    support_fiber_add_smul p _ _ (embed2 p s) hn eval_pairing_cancels fun _ => c
+    support_fiber_add_smul p _ _ (embed2 p s) hn hMappedPointSpec fun _ => c
 end VectorHyperplaneConstruction
 open VectorHyperplaneConstruction
 
@@ -57,9 +57,9 @@ theorem stabilizer_fixed_closed_projective_op {Γ : Type} (Z : SampleDomain → 
 theorem projective_op_box_indep_partition [W.IsDense] {Γ Δ : Type} [Fintype Γ] {T : SampleDomain → Γ} {Z : SampleDomain → Δ} (hT : Uniform2 T) (h : Indep T Z) (N)
     (y : OnePoint (ZMod p) → W.M.F) (hy : ∀ v ∈ N, Invariant2 Z (y v)) (c : ℝ≥0) (s) :
     fibreInterp p N (fun v => y v ⊞₂ c • partitionValue W T) s = fibreInterp p N y s ⊞₂ ((N.card : ℝ≥0) * c) • partitionValue W T := by
-  obtain ⟨B, hB, hDataZ⟩ := hT.exists_representative_of_blocks h
+  obtain ⟨B, hB, hBasisAux⟩ := hT.exists_representative_of_blocks h
   rw [← hB.top]
-  exact projective_op_box_smul2 N B.of_equiv2 (fun v hWitness => SignedDigitExpansion.cancelsOnSteps_of_adapted ((hy v hWitness).agreeOff hDataZ)) c s
+  exact projective_op_box_smul2 N B.of_equiv2 (fun v hWitness => SignedDigitExpansion.cancelsOnSteps_of_adapted ((hy v hWitness).agreeOff hBasisAux)) c s
 
 theorem VectorHyperplaneConstruction.action_limit_graph_closed (g : ℕ → RenamingGroup) :
     IsPairedFibreCone {q : W.M.F × W.M.F | Tendsto (fun n => g n • q.1) atTop (𝓝 q.2)} where
@@ -71,7 +71,7 @@ theorem VectorHyperplaneConstruction.action_limit_graph_closed (g : ℕ → Rena
     simpa only [Set.mem_ofPred_eq, smul_box2, Function.comp_def] using
       (continuous_box.tendsto (x', y')).comp (h.prodMk_nhds h')
   closed := isClosed_of_closure_subset fun q hq => Metric.tendsto_nhds.2 fun ε hε => by
-    obtain ⟨r, hr, controlled_approx_of_same_point⟩ := Metric.mem_closure_iff.1 hq (ε / 3) (by positivity)
+    obtain ⟨r, hr, hDistLtThird⟩ := Metric.mem_closure_iff.1 hq (ε / 3) (by positivity)
     filter_upwards [Metric.tendsto_nhds.1 hr (ε / 3) (by positivity)] with n hn
     have h₁ : dist q.1 r.1 ≤ dist q r := le_max_left _ _
     have h₂ : dist q.2 r.2 ≤ dist q r := le_max_right _ _

@@ -45,7 +45,7 @@ theorem smul (t : ℝ≥0) (x : X) : ι (t • x) = t • ι x := by
 theorem box (x z : X) : ι (x ⊞ z) = ι x ⊞₂ ι z := by
   have e : MetricCone.norm2 (ι x ⊞₂ ι z) ^ 2 = GramCone.pairing2 (x ⊞ z) (x ⊞ z) := by
     rw [normOf_box_sq, h.norm_sq_eq_weighted_step_sum, h.norm_sq_eq_weighted_step_sum, h.pairing2, GramCone.gramBoxSelf]
-  refine box_of_box ((sq_le_sq₀ (normOf_nonneg _) (normOf_nonneg _)).1 (by rw [e, h.norm_sq_eq_weighted_step_sum])) ?_
+  refine eq_add_of_norm_le ((sq_le_sq₀ (normOf_nonneg _) (normOf_nonneg _)).1 (by rw [e, h.norm_sq_eq_weighted_step_sum])) ?_
   rw [e, h.pairing2, h.pairing2, GramCone.gramBoxSelf, GramCone.inner_comm (x ⊞ z), GramCone.inner_comm (x ⊞ z)]
   linarith [GramCone.gramBoxLe x x z, GramCone.gramBoxLe z x z, GramCone.inner_comm x z]
 end PreservesGram

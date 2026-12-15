@@ -32,11 +32,11 @@ end normDefectOfTestAndHalf
 
 open normDefectOfTestAndHalf in
 theorem control_sum_defect : normDefectOfTestAndHalf := by
-  intro hT hH p _ _ V n t η l ν r e r₀ q y a σ hR hν hq he hWitness
+  intro hT hH p _ _ V n t η l ν r e r₀ q y a σ hR hν hq he hSigma
   obtain ⟨γ, μ, hγ⟩ := hT hR (by linarith) hq
-  have htPos : (0 : ℝ) < t := by linarith [hR.hundred_le_lam]
-  have hCastEq2 : 3 / t ≤ 1 := by rw [div_le_one htPos]; linarith [hR.hundred_le_lam]
-  have hInvNonneg : 0 ≤ 3 / t := by positivity
+  have hTPos : (0 : ℝ) < t := by linarith [hR.hundred_le_lam]
+  have hThreeDivLe : 3 / t ≤ 1 := by rw [div_le_one hTPos]; linarith [hR.hundred_le_lam]
+  have hThreeDivNonneg : 0 ≤ 3 / t := by positivity
   have hμ : ν - 3 / t ≤ μ := by
     have h := norm_le_norm_add_dist (q σ) (γ σ)
     rw [(hq σ).1, (hγ σ).1, dist_comm] at h
@@ -44,34 +44,34 @@ theorem control_sum_defect : normDefectOfTestAndHalf := by
   have hMuPos : 0 < μ := by linarith
   have hS : ∑ v, (μ - dist (a v) (γ (branchSpace _ v))) - scaleGapProduct η l / (ν - 1) ≤
       norm2 (hDataZ p (branchSpace _) a σ) := by
-    have h := ((hγ σ).2.2 a fun v => (hWitness v).2.2.1).trans (gram_le_norm_mul_norm2 _ _)
+    have h := ((hγ σ).2.2 a fun v => (hSigma v).2.2.1).trans (gram_le_norm_mul_norm2 _ _)
     rw [(hγ σ).1, mul_comm (norm2 _)] at h
     exact le_of_mul_le_mul_left h hMuPos
-  have growthLabelNode : ∀ v, norm2 (a v) - μ + dist (a v) (γ (branchSpace _ v)) ≤
+  have hNormDistLe : ∀ v, norm2 (a v) - μ + dist (a v) (γ (branchSpace _ v)) ≤
       if (v : ℕ) < 2 then 2 * e + 2 * r₀ else e ^ 2 / ν + 2 * r₀ := by
     intro v
-    obtain ⟨hy, hBnd, -, ha⟩ := hWitness v
-    obtain ⟨hGammaBound3, hNodeMem, -⟩ := hγ (branchSpace _ v)
+    obtain ⟨hy, hYSpec, -, ha⟩ := hSigma v
+    obtain ⟨hGammaEq, hNodeMem, -⟩ := hγ (branchSpace _ v)
     have hBranchBound := (hq (branchSpace _ v)).1
-    have hDistLe3 : dist (y v) (γ (branchSpace _ v)) ≤ e - 1 + 3 / t := by
+    have hYDistGamma : dist (y v) (γ (branchSpace _ v)) ≤ e - 1 + 3 / t := by
       linarith [dist_triangle (y v) (q (branchSpace _ v)) (γ (branchSpace _ v)), dist_comm (q (branchSpace _ v)) (γ (branchSpace _ v))]
     have hay := norm_le_norm_add_dist (a v) (exists_rounded_average v • y v)
-    have haAux5 := dist_triangle (a v) (exists_rounded_average v • y v) (γ (branchSpace _ v))
-    unfold exists_rounded_average at hay haAux5 ha
-    split_ifs at hay haAux5 ha ⊢ with hVSpec3
-    · rw [one_smul] at hay haAux5 ha
+    have hDistTriangle := dist_triangle (a v) (exists_rounded_average v • y v) (γ (branchSpace _ v))
+    unfold exists_rounded_average at hay hDistTriangle ha
+    split_ifs at hay hDistTriangle ha ⊢ with hVSpec3
+    · rw [one_smul] at hay hDistTriangle ha
       have hr := norm_le_norm_add_dist (y v) (q (branchSpace _ v))
       rw [hy, hBranchBound] at hr
       rw [hy] at hay
       linarith
-    · have hHalf2 := hH (γ (branchSpace _ v)) (y v) e ν (by linarith) (by linarith) (by rw [hGammaBound3]; linarith)
+    · have hGammaYEstimate := hH (γ (branchSpace _ v)) (y v) e ν (by linarith) (by linarith) (by rw [hGammaEq]; linarith)
       rw [MetricCone.normOf_smul, hy] at hay
-      rw [hy] at hHalf2
-      push_cast at hay hHalf2
+      rw [hy] at hGammaYEstimate
+      push_cast at hay hGammaYEstimate
       linarith
-  have hsum : ∑ v : Fin (exists_balanced_address_split t + 2), (norm2 (a v) - μ + dist (a v) (γ (branchSpace _ v))) ≤
-      2 * (2 * e + 2 * r₀) + exists_balanced_address_split t * (e ^ 2 / ν + 2 * r₀) := by
-    refine (Finset.sum_le_sum fun v _ => growthLabelNode v).trans (le_of_eq ?_)
+  have hsum : ∑ v : Fin (ceilSeventhPower t + 2), (norm2 (a v) - μ + dist (a v) (γ (branchSpace _ v))) ≤
+      2 * (2 * e + 2 * r₀) + ceilSeventhPower t * (e ^ 2 / ν + 2 * r₀) := by
+    refine (Finset.sum_le_sum fun v _ => hNormDistLe v).trans (le_of_eq ?_)
     rw [Fin.sum_univ_succ, Fin.sum_univ_succ]
     simp only [Fin.val_zero, Fin.val_succ]
     simp [Finset.sum_const, Finset.card_univ, Fintype.card_fin]
@@ -80,11 +80,11 @@ theorem control_sum_defect : normDefectOfTestAndHalf := by
       ∑ v, (norm2 (a v) - μ + dist (a v) (γ (branchSpace _ v))) := by
     rw [← Finset.sum_sub_distrib]
     exact Finset.sum_congr rfl fun v _ => by ring
-  have hTotalBound2 : normDefectBound t η l ν e (2 * r₀) =
-      scaleGapProduct η l / (ν - 1) + (2 * (2 * e + 2 * r₀) + exists_balanced_address_split t * (e ^ 2 / ν + 2 * r₀)) := by
+  have hBoundExpansion : normDefectBound t η l ν e (2 * r₀) =
+      scaleGapProduct η l / (ν - 1) + (2 * (2 * e + 2 * r₀) + ceilSeventhPower t * (e ^ 2 / ν + 2 * r₀)) := by
     unfold normDefectBound
     ring
-  rw [hTotalBound2]
+  rw [hBoundExpansion]
   linarith
 
 end ArithmeticCore.E.PrimeLifting

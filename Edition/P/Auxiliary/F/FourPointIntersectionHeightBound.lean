@@ -31,7 +31,7 @@ theorem evalGraphClosure (Γ : A.M.Sub ι) (S : A.M.Sub κ) :
     commutant_bound_of_pow_sub (fromCols (1 : Matrix ι ι ℤ) (0 : Matrix ι κ ℤ)) (nsmul_eq_zero_of_mem_kernel (fromCols r (1 : Matrix κ κ ℤ)) (blockSum2 Γ S)) =
             Γ ⊓ S.comap2 (intMatrixCast ℚ r) ∧
       nsmul_eq_zero_of_mem_kernel (fromCols (1 : Matrix ι ι ℤ) (0 : Matrix ι κ ℤ)) (nsmul_eq_zero_of_mem_kernel (fromCols r (1 : Matrix κ κ ℤ)) (blockSum2 Γ S)) = ⊥ := by
-  have hFieldIncl : ∀ {x}, x ∈ (nsmul_eq_zero_of_mem_kernel (fromCols r (1 : Matrix κ κ ℤ)) (blockSum2 Γ S)).1 ↔
+  have hMemIff : ∀ {x}, x ∈ (nsmul_eq_zero_of_mem_kernel (fromCols r (1 : Matrix κ κ ℤ)) (blockSum2 Γ S)).1 ↔
       ((fun i => x (.inl i)) ∈ Γ.1 ∧ (fun k => x (.inr k)) ∈ S.1) ∧
         act2 A.M.W (intMatrixCast ℚ r) (fun i => x (.inl i)) = -fun k => x (.inr k) := by
     intro x
@@ -41,12 +41,12 @@ theorem evalGraphClosure (Γ : A.M.Sub ι) (S : A.M.Sub κ) :
     fun x => by rw [cast_fromCols_one_zero, arithmeticAction_fromCols, arithmeticAction_one_apply, arithmeticAction_zero_apply, add_zero]
   refine ⟨ext2 fun y => ⟨?_, fun hy => ?_⟩, le_bot_iff.1 fun x hx => mem_bot2.2 ?_⟩
   · rintro ⟨x, hx, rfl⟩
-    obtain ⟨⟨h₁, h₂⟩, e⟩ := hFieldIncl.1 hx
+    obtain ⟨⟨h₁, h₂⟩, e⟩ := hMemIff.1 hx
     rw [fst]
     exact ⟨h₁, mem_comap2.2 (e ▸ S.1.neg_mem h₂)⟩
-  · exact ⟨Sum.elim y (-act2 A.M.W (intMatrixCast ℚ r) y), hFieldIncl.2 ⟨⟨hy.1, S.1.neg_mem hy.2⟩, (neg_neg _).symm⟩, fst _⟩
+  · exact ⟨Sum.elim y (-act2 A.M.W (intMatrixCast ℚ r) y), hMemIff.2 ⟨⟨hy.1, S.1.neg_mem hy.2⟩, (neg_neg _).symm⟩, fst _⟩
   · have h₁ : (fun i => x (.inl i)) = 0 := fst x ▸ mem_bot2.1 (mem_comap2.1 hx.2)
-    have h₂ := (hFieldIncl.1 hx.1).2
+    have h₂ := (hMemIff.1 hx.1).2
     rw [h₁, LinearMap.map_zero, zero_eq_neg] at h₂
     funext k
     cases k

@@ -40,7 +40,7 @@ theorem tendsto_rescaled_normalize_trunc {z : M.F} (hz : ∀ a, z.step a = z.ste
   rw [dist_comm]
   congr 1
   refine Filtration2.ext (funext fun a => ?_)
-  rw [(boundedBy_rounded_truncation R z).1 a, rounded_truncation_step, Filtration2.step_truncate, ← hz]
+  rw [(boundedBy_rounded_truncation R z).1 a, normalize_trunc_step, Filtration2.step_truncate, ← hz]
   simp only [Int.ceil_le, NNReal.coe_natCast, Int.cast_neg, Int.cast_natCast]
 
 theorem tendsto_window_complement_growth_zero (G : IntegerGrading M) :
@@ -78,13 +78,13 @@ theorem sum_threePoints (f : OnePoint (PrimeFieldClosure p) → ℝ) :
   classical
   rw [threePoints, Finset.sum_insert (by simp), Finset.sum_pair (by simp), add_assoc]
 
-theorem threePointLimit_eq_genericFiber (T : CycleLabelStep M) (t : PrimeFieldClosure p) :
+theorem threePointLimit_eq_genericFiber (T : FiltrationConfiguration M) (t : PrimeFieldClosure p) :
     supportFiberLimit p (threePoints p) (threePointFun T.x₀ T.x₁ T.x') t = T.exists_geometric_base_change.supportFiltration.eval2 (t, 1) := by
   refine supportFiberLimit_eq_filtration p _ _ _ T.exists_geometric_base_change ![(0 : PrimeFieldClosure p), OnePoint.infty, (1 : PrimeFieldClosure p)] (fun v => ?_) (fun v => ?_) fun v => ?_
   · simp [mem_threePoints_iff]
     tauto
-  · fin_cases v <;> simp [Data2.ratio_scalar_descends, CycleLabelStep.exists_geometric_base_change, CycleLabelStep.threeBranchMatrices, point2]
-  · fin_cases v <;> simp [CycleLabelStep.exists_geometric_base_change]
+  · fin_cases v <;> simp [Data2.ratio_scalar_descends, FiltrationConfiguration.exists_geometric_base_change, FiltrationConfiguration.threeBranchMatrices, point2]
+  · fin_cases v <;> simp [FiltrationConfiguration.exists_geometric_base_change]
 
 theorem dist_threePointLimit_le (a b c a' b' c' : M.F) (s : OnePoint (PrimeFieldClosure p)) :
     dist (supportFiberLimit p (threePoints p) (threePointFun a b c) s) (supportFiberLimit p (threePoints p) (threePointFun a' b' c') s) ≤

@@ -31,7 +31,7 @@ private def push (φ : M.toSubmoduleModel.Hom M.toSubmoduleModel) (hφ : ∀ A :
   toFun := ApproximableFamily.hom φ hφ
   map_sup' := ApproximableFamily.hom_sup φ hφ
   map_inf' := ApproximableFamily.hom_inf φ hφ
-  map_top' := ApproximableFamily.mem_hom_of_mem_hom_top φ hφ
+  map_top' := ApproximableFamily.hom_top φ hφ
   map_bot' := CompleteValuedLattice.eq_bot_of_val_nonpos (by rw [ApproximableFamily.val_hom, CompleteValuedLattice.val_bot])
 
 private theorem ev_generatedFiltration_step (c : SaturatedFiltration M) (s : K) (a : ℝ) :
@@ -43,7 +43,7 @@ private theorem lintegral_degree_le (c : SaturatedFiltration M) :
   rw [FrobeniusData.one_qpow, NNReal.coe_one, div_one] at le
   exact (ENNReal.ofReal_toReal fin).ge.trans (ENNReal.ofReal_le_ofReal le)
 
-private theorem local_pairing_indicator (s : OnePoint K) (U : M.Sub Unit) (x : ApproximableFamily (FrobeniusData.one2 K) M) :
+private theorem ev_indicator (s : OnePoint K) (U : M.Sub Unit) (x : ApproximableFamily (FrobeniusData.one2 K) M) :
     ApproximableFamily.localPairing s (Filtration2.indicator2 U) x = val (U ⊓ ApproximableFamily.ev s x) := by
   rw [ApproximableFamily.extension_of_step_window s (a := 0) (Filtration2.step_indicator_of_nonpos U le_rfl)
     (fun b hb => Filtration2.step_indicator_of_one_lt U (by simpa using hb)), Filtration2.inner_indicator_indicator, inf_comm]
@@ -62,7 +62,7 @@ private theorem sum_val_sub_degree_le_gram {k : ℕ} (D : Data2 M k) (U : Fin k 
   have H := D.supportFiltration_supports_score (FrobeniusData.one2 K) (Finset.univ.map ⟨nd, inj⟩) (Function.extend nd D.z fun _ => 0) nd
     (fun v => by simp) zero (fun v => (inj.extend_apply _ _ v).symm)
   have h := H.localPairing_sum_sub_degree_le_gram hx
-  simp only [Finset.sum_map, Function.Embedding.coeFn_mk, inj.extend_apply, hz, local_pairing_indicator] at h
+  simp only [Finset.sum_map, Function.Embedding.coeFn_mk, inj.extend_apply, hz, ev_indicator] at h
   exact h
 
 theorem nonempty_evaluationTransfer {K : Type} [Field K] [Infinite K] (M : FiniteRankModel.{0} K) (hM : M.mass2 = 1) :

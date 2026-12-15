@@ -47,14 +47,14 @@ private lemma sum_aux_norm_le {A : Type} [Fintype A] {D a m : ℕ} (h : card A �
   rw [add_mul]
   exact sum_norm_le_of_card_bound (aux_assignment_card_le h) hw
 
-private lemma two_pow_mul_le_of_add_le {m m' : ℕ} (h : m ≤ m') : (2 : ℝ) ^ (m * 2 ^ T) ≤ 2 ^ (m' * 2 ^ T) :=
+private lemma two_pow_mul_two_pow_mono {m m' : ℕ} (h : m ≤ m') : (2 : ℝ) ^ (m * 2 ^ T) ≤ 2 ^ (m' * 2 ^ T) :=
   pow_le_pow_right₀ one_le_two (Nat.mul_le_mul_right _ h)
 
 private lemma kernelApprox.weighted_sum_reindex {Frame2 : Frame} {h i k c m : ℕ} {Z Z' A : Type} [Fintype Z] [Fintype Z'] [Fintype A]
     {Φ Φ' : Z → LaurentPoly} (H : kernelApprox Frame2 h i k (c + m) (fun z (_ _ : Unit) => Φ z) fun z _ _ => Φ' z) (M : Z' → A → LaurentPoly)
     (r : Z' → A → Z) (he : ∀ z y, VarsInRange 0 i (M z y)) (hn : ∀ z, ∑ y, norm2 Frame2.D (M z y) ≤ 2 ^ m) :
     kernelApprox Frame2 h i k c (fun z (_ _ : Unit) => ∑ y, M z y * Φ (r z y)) fun z _ _ => ∑ y, M z y * Φ' (r z y) :=
-  (H.nestedBound_self (T' := Unit) (fun z _ _ => M z) (fun z _ _ => r z) (fun z _ _ => he z) fun z _ _ => hn z).reindex_endpoints
+  (H.weighted_sum2 (T' := Unit) (fun z _ _ => M z) (fun z _ _ => r z) (fun z _ _ => he z) fun z _ _ => hn z).reindex_endpoints
     (Equiv.punitProd Unit).symm
 
 private lemma Box.mono_of_same_span [Val] [Fintype ι] {Frame2 : Frame} {h i : ℕ} {p q : BoxBudget} {f : (BinaryVector T → ι → F) → LaurentPoly}
@@ -62,7 +62,7 @@ private lemma Box.mono_of_same_span [Val] [Fintype ι] {Frame2 : Frame} {h i : �
   obtain ⟨S, _, B, hS, hB, hn, hR⟩ := H
   obtain ⟨-, e1, e2, e3, hEstimate12⟩ := e
   refine ⟨S, _, B, hS.trans hEstimate12, hB.mono e2 e3 fun _ _ => rfl,
-    fun x => ⟨(hn x).1.trans (two_pow_mul_le_of_add_le e1), h0 ▸ (hn x).2⟩, fun c hc => h0 ▸ hR c ?_⟩
+    fun x => ⟨(hn x).1.trans (two_pow_mul_two_pow_mono e1), h0 ▸ (hn x).2⟩, fun c hc => h0 ▸ hR c ?_⟩
   have := Nat.mul_le_mul_right (2 ^ T) e1
   omega
 
@@ -73,12 +73,12 @@ lemma FrameReduction.mono (H : FrameReduction Frame2 i c p f g) (hc : c' ≤ c) 
   obtain ⟨A, _, L, r, hA, hL, hn, hr, hR⟩ := H
   obtain ⟨-, e1, e2, e3, hEstimate12⟩ := h
   exact ⟨A, _, L, r, hA.trans hEstimate12, hL.mono e2 e3 fun _ _ => rfl,
-    fun x => ⟨(hn x).1.trans (two_pow_mul_le_of_add_le e1), h0 ▸ (hn x).2⟩, hr, fun h => h0 ▸ (hR h).mono hc⟩
+    fun x => ⟨(hn x).1.trans (two_pow_mul_two_pow_mono e1), h0 ▸ (hn x).2⟩, hr, fun h => h0 ▸ (hR h).mono hc⟩
 
 lemma FrameReduction.of_dist_le2 (H : ExactReduction s α a f g) : FrameReduction Frame2 i c ⟨0, 0, s, α, a⟩ f g := by
   obtain ⟨A, _, L, r, hA, hL, hs, hr, e⟩ := H
   exact ⟨A, _, L, r, hA, hasFamilySizeWithAdvice.lift' (V := Val.empty2) (fun t => Empty.elim t) hL,
-    fun x => ⟨by simpa using (hs x).norm_le_of_boundedBy, (hs x).f670928⟩, hr,
+    fun x => ⟨by simpa using (hs x).norm_from_zero_le, (hs x).f670928⟩, hr,
     fun h => (kernelApprox.refl2 _).congr (fun z _ _ => e z) fun _ _ _ => rfl⟩
 
 lemma FrameReduction.trans (H : FrameReduction Frame2 i c p f g) (H' : FrameReduction Frame2 (i + p.f670928) (c + (p.S + p.cm) * 2 ^ T) q g k) :
@@ -115,10 +115,10 @@ lemma FrameReduction.both (H : FrameReduction Frame2 i c p f g) (hk : ∀ x, IsS
     hL.reindex2 _, fun x => hn _, ?_, fun h => ?_⟩
   · rintro (j | j)
     exacts [.coord3 _, (hr j).reindex2 _]
-  · have extendByTensor := kernelApprox.weighted_sum_reindex (c := c) (m := 0) (hR h)
+  · have hZeroCase := kernelApprox.weighted_sum_reindex (c := c) (m := 0) (hR h)
       (fun (z : BinaryVector T → κ' ⊕ ι → F) (_ : Unit) => k fun g j => z g (.inl j)) (fun z _ g j => z g (.inr j))
-      (fun z _ => (hk _).f670928) fun z => by simpa using (hk _).norm_le_of_boundedBy
-    refine extendByTensor.congr (fun z _ _ => ?_) fun z _ _ => ?_
+      (fun z _ => (hk _).f670928) fun z => by simpa using (hk _).norm_from_zero_le
+    refine hZeroCase.congr (fun z _ _ => ?_) fun z _ _ => ?_
     · simp only [SignedSumProduct.both, Fintype.sum_unique]
     · simp only [SignedSumProduct.both, Fintype.sum_unique, hOwnElim, Sum.elim_inl, Sum.elim_inr, mul_sum, mul_left_comm]
 end
@@ -137,14 +137,14 @@ lemma reduce_to_global_consistency (𝓛 : LayeredLayout) (Φ : (BinaryVector �
       fun p => p.2.elim (fun k => x (.inl (.inl (.inl (p.1, k))))) fun s => x (.inr ((p.1, s.1), s.2)),
     hA.le, ?_, fun x => IsSign.abelianProd fun g => IsSign.indicator2 _, ?_, fun x => ?_⟩
   · let _ := Val.empty2
-    have v (j : 𝓛.ApproximableFamily ⊕ A) : DependsOnOneCoord fun x : 𝓛.ApproximableFamily ⊕ A → F => x j := .coord3 j
+    have v (j : 𝓛.LayerInputIndex ⊕ A) : DependsOnOneCoord fun x : 𝓛.LayerInputIndex ⊕ A → F => x j := .coord3 j
     exact hasFamilySizeWithAdvice.compare_of_coordinate_dependence (of_size_le (indicator_forall fun a : A => atom_relation (v (.inl (.inl (.inr (.inl a.1, .inl true))))) (v (.inr a))
       (v (.inr a)) fun b w _ => b = 0 → w = 0) (by rw [hA, mul_one]))
   · rintro (⟨s | q | u, k | j⟩ | ⟨w, k | s⟩) <;> exact .coord3 _
   · simp only [LayeredLayout.leadingCoefficientSpace, both, globalFlaggedConsistency, prod_boolIndicator, A, Prod.forall, Sum.elim_inl, Sum.elim_inr]
 
 def IntermediateBoxBound [Val] (Frame2 : Frame) (𝓛 : LayeredLayout) (E : (𝓛.GateInput → F) → LaurentPoly) (h i₁ k₁ c m i₂ r : ℕ) (p : BoxBudget) : Prop :=
-  ∃ mid : (BinaryVector 𝓛.T → 𝓛.ApproximableFamily → F) → LaurentPoly,
+  ∃ mid : (BinaryVector 𝓛.T → 𝓛.LayerInputIndex → F) → LaurentPoly,
     kernelApprox Frame2 h i₁ k₁ c (fun z (_ _ : Unit) => 𝓛.leadingCoefficientSpace (prodGates E) z) (fun z _ _ => mid z) ∧
     (∀ x, norm2 Frame2.D (mid x) ≤ 2 ^ (m * 2 ^ 𝓛.T) ∧ VarsInRange 0 (i₁ + k₁) (mid x)) ∧
     ∀ i, i₂ ≤ i → i + p.f670928 ≤ r → Box Frame2 h i p mid
@@ -156,15 +156,15 @@ theorem intermediate_box_of_reduction [Val] {Frame2 : Frame} {𝓛 : LayeredLayo
   obtain ⟨A, _, L, ρ, hA, hL, hn, hr, hR⟩ := H
   refine ⟨_, hR h, fun x => ⟨(norm_sum_le2 _ _).trans (sum_aux_norm_le hA fun u => ?_), VarsInRange.sum2 fun u _ => ?_⟩,
     fun i h1 h2 => ?_⟩
-  · exact norm_mul_le2.trans ((mul_le_of_le_one_right (normOf_nonneg _ _) (hg _).norm_le_of_boundedBy).trans (hn _).1)
+  · exact norm_mul_le2.trans ((mul_le_of_le_one_right (normOf_nonneg _ _) (hg _).norm_from_zero_le).trans (hn _).1)
   · exact (hn _).2.mul (hg _).f670928
-  let own (x : (𝓛.ApproximableFamily ⊕ Bool × Empty) ⊕ A → F) (j : 𝓛.ApproximableFamily ⊕ A) : F := x (j.map .inl id)
+  let own (x : (𝓛.LayerInputIndex ⊕ Bool × Empty) ⊕ A → F) (j : 𝓛.LayerInputIndex ⊕ A) : F := x (j.map .inl id)
   have hOwnJoin z a b u g : own (Sum.elim (join2 (T := 𝓛.T) z a b g) u) = Sum.elim (z g) u := by ext (j | j) <;> rfl
-  refine (Box.of_flat_and_projection (S := Empty) (e := 0) (m := p.cm) (fun x => L fun g => own (x g)) (fun x => ρ (own x))
+  refine (Box.of_auxiliary_sum (S := Empty) (e := 0) (m := p.cm) (fun x => L fun g => own (x g)) (fun x => ρ (own x))
     (fun j => (hr j).reindex2 _) (hL.reindex2 _) (fun x => ⟨(hn _).1, (hn _).2.mono le_rfl (hi.trans h1)⟩)
     (fun c _ => (kernelApprox.refl2 _).congr (fun z a b => ?_) fun _ _ _ => rfl)
     (B i h1 h2)).mono_of_same_span (Nat.zero_add _) ⟨(Nat.zero_add _).le, ?_, ?_, ?_, ?_⟩
-  · simp only [hOwnJoin, boolIndicator_of_true (Subsingleton.elim a b), mul_one]
+  · simp only [hOwnJoin, bool_indicator_of_true (Subsingleton.elim a b), mul_one]
   · show p.cm + card A + q.cm ≤ q.cm + (p.S + p.cm)
     omega
   · show p.s + card A + q.s ≤ q.s + (p.s + p.S)

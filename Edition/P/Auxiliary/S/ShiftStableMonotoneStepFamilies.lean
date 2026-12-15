@@ -22,7 +22,7 @@ variable {K : Type} [Field K] {M : FiniteRankModel.{0} K}
 
 variable {U : ℕ → M.Sub Unit}
 
-def transformedFamily (U : ℕ → M.Sub Unit) : StructuralData M := fun e => sigmaTensor fun j : Fin e => U j
+def transformedFamily (U : ℕ → M.Sub Unit) : StructuralData M := fun e => productSub fun j : Fin e => U j
 
 theorem map_le_of_lower_triangular (hU : Monotone U) {e e' : ℕ} {T : Matrix (Fin e') (Fin e) K}
     (hT : ∀ (i : Fin e') (j : Fin e), (i : ℕ) < j → T i j = 0) : (transformedFamily U e).map T ≤ transformedFamily U e' := by

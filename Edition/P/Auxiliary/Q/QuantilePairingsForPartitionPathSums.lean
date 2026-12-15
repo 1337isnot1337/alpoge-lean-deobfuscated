@@ -46,7 +46,7 @@ theorem IsLimitRelation.add (I I' : Finset BinaryIndex) (x x' : PartitionPath Bi
         0, PartitionPath.quantileInner I' x' x', PartitionPath.quantileInner I' x' x';
         PartitionPath.quantileInner I x x, PartitionPath.quantileInner I' x' x', PartitionPath.quantileInner I x x + PartitionPath.quantileInner I' x' x'] := by
   obtain ⟨c, ξ, -, hξ, -⟩ := exists_common_chain_thresholds hx hx hx.comparable_self
-  obtain ⟨c', combined, -, hXi, -⟩ := exists_common_chain_thresholds hx' hx' hx'.comparable_self
+  obtain ⟨c', combined, -, hCSpec, -⟩ := exists_common_chain_thresholds hx' hx' hx'.comparable_self
   obtain ⟨n, hR, hn⟩ := exists_chain_realizations c
   obtain ⟨n', hR', hn'⟩ := exists_chain_realizations c'
   let α : Fin 3 → ℝ := ![1, 0, 1]
@@ -54,7 +54,7 @@ theorem IsLimitRelation.add (I I' : Finset BinaryIndex) (x x' : PartitionPath Bi
   have hα : ∀ o, 0 ≤ α o ∧ 0 ≤ α' o := fun o => by fin_cases o <;> simp [α, α']
   let z : Fin 3 → ℝ → PartitionPath BinaryIndex × PartitionPath BinaryIndex := fun o y => (shift3 x (y * α o), shift3 x' (y * α' o))
   have hz : ∀ o y, IsAdmissible I (z o y).1 ∧ IsAdmissible I' (z o y).2 := fun o y => ⟨hx.shift3 _, hx'.shift3 _⟩
-  have hAdd2 : ∀ o y, (z o y).1.add (z o y).2 = shift3 (![x, x', x.add x'] o) y := fun o y => by
+  have hPairAddEq : ∀ o y, (z o y).1.add (z o y).2 = shift3 (![x, x', x.add x'] o) y := fun o y => by
     have h0 : ∀ w : PartitionPath BinaryIndex, shift3 w 0 = PartitionPath.topPath := fun w => ite_eq_left le_rfl
     fin_cases o <;> simp [z, α, α', h0, add_zero2, shift_add2]
   refine criterion_of_coordinate_model_limits F (fun j => exists_pow_eval_lower_bound (n j) (n' j)) (exists_pow_eval_lower_bound c.e c'.e) (fun i => ?_) (fun i => ?_)
@@ -64,14 +64,14 @@ theorem IsLimitRelation.add (I I' : Finset BinaryIndex) (x x' : PartitionPath Bi
   · obtain ⟨p | p, rfl⟩ := finSumFinEquiv.surjective i <;> simp only [append_apply_fin_sum_equiv]
     exacts [hn p, hn' p]
   · obtain ⟨p | p, rfl⟩ := finSumFinEquiv.surjective i <;> rw [append_apply_fin_sum_equiv]
-    exacts [mul_nonneg (hα o).1 (hξ.nonneg p), mul_nonneg (hα o).2 (hXi.nonneg p)]
-  · rw [sum_fin_add_eq_sum_parts, hξ.quantileInner hξ hx hx, hXi.quantileInner hXi hx' hx']
+    exacts [mul_nonneg (hα o).1 (hξ.nonneg p), mul_nonneg (hα o).2 (hCSpec.nonneg p)]
+  · rw [sum_fin_add_eq_sum_parts, hξ.quantileInner hξ hx hx, hCSpec.quantileInner hCSpec hx' hx']
     simp only [append_apply_fin_sum_equiv, Sum.elim_inl, Sum.elim_inr]
     fin_cases o <;> fin_cases o' <;> simp [α, α']
   have hP := h (I ∪ I') (fun k => ⟨shift3 (![x, x', x.add x'] (b k).1) (b k).2.1, (b k).2.2⟩)
     (fun i => ⟨shift3 (![x, x', x.add x'] (a i).1) (a i).2.1, (a i).2.2⟩) m
-    (fun k => hAdd2 _ _ ▸ (hz _ _).1.add (hz _ _).2) fun i => hAdd2 _ _ ▸ (hz _ _).1.add (hz _ _).2
-  refine (tendsto_of_mul_sandwich (by simpa only [hAdd2] using hP) fun η hη => Nat.hyperfilter_le_atTop
+    (fun k => hPairAddEq _ _ ▸ (hz _ _).1.add (hz _ _).2) fun i => hPairAddEq _ _ ▸ (hz _ _).1.add (hz _ _).2
+  refine (tendsto_of_mul_sandwich (by simpa only [hPairAddEq] using hP) fun η hη => Nat.hyperfilter_le_atTop
     (eventual_disjoint_path_estimate F hd (fun k => ⟨z (b k).1 (b k).2.1, (b k).2.2⟩) (fun i => ⟨z (a i).1 (a i).2.1, (a i).2.2⟩) m
       (fun k => hz _ _) (fun i => hz _ _) hη)).congr' ?_
   filter_upwards [Nat.hyperfilter_le_atTop ((eventually_ge_atTop #I).and (eventually_ge_atTop #I'))] with j hj
@@ -81,7 +81,7 @@ theorem IsLimitRelation.add (I I' : Finset BinaryIndex) (x x' : PartitionPath Bi
       MutuallyComparable e ((productConfig (exists_pow_eval_lower_bound (n j) (n' j)) j ((y : ℝ) • exists_pow_eval_lower_bound (α o • ξ) (α' o • combined))).comap2
         ((R.e.prodCongr R'.e).trans (appendCoordinatesEquiv (n j) (n' j)))) := fun o y => by
     rw [smul_append, smul_smul, smul_smul]
-    exact R.exists_product_comparison_bridge R' (hξ.shift3 (mul_nonneg y.2 (hα o).1)) (hXi.shift3 (mul_nonneg y.2 (hα o).2))
+    exact R.exists_product_comparison_bridge R' (hξ.shift3 (mul_nonneg y.2 (hα o).1)) (hCSpec.shift3 (mul_nonneg y.2 (hα o).2))
       (hz o y).1.1.1 (hz o y).2.1.1
   choose e h₁ h₂ using target_matches
   exact ((matrix_ex_eq_of_mutual_comparison F one_pos (fun k => (h₁ _ _).up _) (fun i => (h₁ _ _).up _) m).trans

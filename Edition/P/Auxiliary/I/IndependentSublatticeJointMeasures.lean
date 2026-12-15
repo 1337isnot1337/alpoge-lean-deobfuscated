@@ -92,7 +92,7 @@ theorem sup_inf_le_of_independent {U U' V : L} (hU : U ∈ 𝒜) (hU' : U' ∈ �
 variable {y y' z z' : Filtration2 L} (hy : ∀ a, y.step a ∈ 𝒜) (hz : ∀ a, z.step a ∈ ℬ)
 include hy hz
 
-theorem joint_measure_eq_prod_of_independent : jointMeasure y z = y.extendedGroupLaw.prod z.extendedGroupLaw :=
+theorem joint_measure_eq_prod : jointMeasure y z = y.extendedGroupLaw.prod z.extendedGroupLaw :=
   jointMeasure_unique y z fun a b => by rw [measureReal_prod_prod, distribution_Ici, distribution_Ici, h.mul _ (hy a) _ (hz b)]
 
 variable (hy' : ∀ a, y'.step a ∈ 𝒜) (hz' : ∀ a, z'.step a ∈ ℬ)
@@ -100,14 +100,14 @@ include hy' hz'
 
 theorem prod_real_rect_union_le {J : Type*} (s : Finset J) {U V : J → L} {A B : J → Set (ℝ × ℝ)} (hU : ∀ j, RectangleRepresentation y y' (U j) (A j))
     (hV : ∀ j, RectangleRepresentation z z' (V j) (B j)) {W : L} (hW : ∀ j ∈ s, U j ⊓ V j ≤ W) {U₀ Vbase Vfin : L}
-    {A₀ setB mulSpec : Set (ℝ × ℝ)} (h₀ : RectangleRepresentation y y' U₀ A₀) (hp : RectangleRepresentation z z' Vbase setB) (hm : RectangleRepresentation z z' Vfin mulSpec)
+    {A₀ setB CompatibleReduction : Set (ℝ × ℝ)} (h₀ : RectangleRepresentation y y' U₀ A₀) (hp : RectangleRepresentation z z' Vbase setB) (hm : RectangleRepresentation z z' Vfin CompatibleReduction)
     (hWZero : U₀ ⊓ Vbase ≤ W) :
-    ((jointMeasure y y').prod (jointMeasure z z')).real ((A₀ ×ˢ univ ∪ ⋃ j ∈ s, A j ×ˢ B j) ∩ univ ×ˢ (setB \ mulSpec)) ≤
+    ((jointMeasure y y').prod (jointMeasure z z')).real ((A₀ ×ˢ univ ∪ ⋃ j ∈ s, A j ×ˢ B j) ∩ univ ×ˢ (setB \ CompatibleReduction)) ≤
       rel (W ⊓ Vbase) Vfin := by
   classical
   have hUMem : ∀ {U A}, RectangleRepresentation y y' U A → U ∈ 𝒜 := fun k => k.mem_hom_iff_intertwines h.bot h.top hy hy'
   have hVMem : ∀ {V B}, RectangleRepresentation z z' V B → V ∈ ℬ := fun k => k.mem_hom_iff_intertwines h.bot' h.top' hz hz'
-  induction s using Finset.induction_on generalizing U₀ Vbase Vfin A₀ setB mulSpec with
+  induction s using Finset.induction_on generalizing U₀ Vbase Vfin A₀ setB CompatibleReduction with
   | empty =>
     refine le_trans (le_of_eq ?_) (rel_mono_left (le_inf hWZero inf_le_right) Vfin)
     have split := measureReal_inter_add_sdiff (μ := jointMeasure z z') (s := setB) hm.measurable_set (measure_ne_top _ _)
@@ -179,11 +179,11 @@ theorem prod_real_sum_union_le (c c' : ℝ) :
 theorem distribution_sum_eq_convolution : jointMeasure (y ⊞₂ z) (y' ⊞₂ z') = ((jointMeasure y y').prod (jointMeasure z z')).map fun r => r.1 + r.2 := by
   have add : Measurable fun r : (ℝ × ℝ) × ℝ × ℝ => r.1 + r.2 := measurable_add
   refine measure_eq_of_marginals_and_corners ?_ ?_ (fun c c' => ?_) fun c c' => ?_
-  · rw [map_fst_jointMeasure, distribution_box, h.joint_measure_eq_prod_of_independent hy hz, ← map_fst_jointMeasure y y', ← map_fst_jointMeasure z z',
+  · rw [map_fst_jointMeasure, distribution_box, h.joint_measure_eq_prod hy hz, ← map_fst_jointMeasure y y', ← map_fst_jointMeasure z z',
       Measure.map_prod_map _ _ measurable_fst measurable_fst,
       Measure.map_map measurable_add (measurable_fst.prodMap measurable_fst), Measure.map_map measurable_fst add]
     rfl
-  · rw [map_snd_jointMeasure, distribution_box, h.joint_measure_eq_prod_of_independent hy' hz', ← map_snd_jointMeasure y y', ← map_snd_jointMeasure z z',
+  · rw [map_snd_jointMeasure, distribution_box, h.joint_measure_eq_prod hy' hz', ← map_snd_jointMeasure y y', ← map_snd_jointMeasure z z',
       Measure.map_prod_map _ _ measurable_snd measurable_snd,
       Measure.map_map measurable_add (measurable_snd.prodMap measurable_snd), Measure.map_map measurable_snd add]
     rfl

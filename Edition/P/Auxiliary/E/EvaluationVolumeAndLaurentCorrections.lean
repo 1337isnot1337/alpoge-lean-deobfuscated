@@ -18,14 +18,14 @@ namespace IntegralEvaluation
 open ArithmeticModel LocalModels
 variable {A : ArithmeticModel} (d : DegreeTheory A) {k : ℕ} (E : IntegralSupportData A k) {p : ℤ × ℤ} (ν : LocalPointData A) {𝔓 : Fin k → Finset Nat.Primes}
 
-theorem combined_span_mono (hc : IsCoprime p.1 p.2) (hp : E.IsAdapted (discriminantSecondFactor p)) (hd : Pairwise fun v w => Disjoint (𝔓 v) (𝔓 w))
+theorem combined_span_mono (hc : IsCoprime p.1 p.2) (hp : E.IsAdapted (intPairToRat p)) (hd : Pairwise fun v w => Disjoint (𝔓 v) (𝔓 w))
     (hν : ∀ v, Disjoint (𝔓 v) ν.supp) (j : ℕ) :
     d.adjustedDegree2 ν (E.product_le_sections (j + 1)) - d.adjustedDegree2 ν (E.product_le_sections j) + FiniteRankModel.size2 (E.product_le_sections j) * ht p - 2 * sizeLogCost (2 * j + 1) +
       (∑ v, (E.R v - (E.z v).mean2) * ∑ ℓ ∈ 𝔓 v, padicValInt ℓ (E.u v p) * Real.log ℓ) *
-        FiniteRankModel.size2 ((E.eval2 (discriminantSecondFactor p)).step (E.degree2 - j)) -
-      ∑ v, ∑ ℓ ∈ 𝔓 v, Real.log ℓ * A.localHeight ℓ ((E.eval2 (discriminantSecondFactor p)).step (E.degree2 - j))
+        FiniteRankModel.size2 ((E.eval2 (intPairToRat p)).step (E.degree2 - j)) -
+      ∑ v, ∑ ℓ ∈ 𝔓 v, Real.log ℓ * A.localHeight ℓ ((E.eval2 (intPairToRat p)).step (E.degree2 - j))
         ((A.pl ℓ).nu2 ((padicValInt ℓ (E.u v p) : ℝ≥0) • E.z v)) -
-      d.volume3 (E.product_le_sections (j + 1)) (evalRow p (j + 1)) ≤ d.adjustedDegree2 ν ((E.eval2 (discriminantSecondFactor p)).step (E.degree2 - j)) := by
+      d.volume3 (E.product_le_sections (j + 1)) (evalRow p (j + 1)) ≤ d.adjustedDegree2 ν ((E.eval2 (intPairToRat p)).step (E.degree2 - j)) := by
   classical
   have volume3 := d.adjustedDegree_add_defects_le_volume ν (evalRow p (j + 1)) (generated_sections_of_finite_basic _ E.fin (j + 1)) (Finset.univ.biUnion 𝔓)
     ((Finset.disjoint_biUnion_left _ _ _).2 fun v _ => hν v)
@@ -35,23 +35,23 @@ theorem combined_span_mono (hc : IsCoprime p.1 p.2) (hp : E.IsAdapted (discrimin
   rw [Finset.sum_biUnion fun v _ w _ h => hd h, eval_kernel_eq_shift_image E hp, eval_image_eq_step E hp] at volume3
   simp only [eval_image_eq_step E hp, mul_sub (Real.log _), Finset.sum_sub_distrib] at tau
   have main : (∑ v, (E.R v - (E.z v).mean2) * ∑ ℓ ∈ 𝔓 v, padicValInt ℓ (E.u v p) * Real.log ℓ) *
-      FiniteRankModel.size2 ((E.eval2 (discriminantSecondFactor p)).step (E.degree2 - j)) = ∑ v, ∑ ℓ ∈ 𝔓 v, Real.log ℓ *
-        ((E.R v - (E.z v).mean2) * padicValInt ℓ (E.u v p) * FiniteRankModel.size2 ((E.eval2 (discriminantSecondFactor p)).step (E.degree2 - j))) := by
+      FiniteRankModel.size2 ((E.eval2 (intPairToRat p)).step (E.degree2 - j)) = ∑ v, ∑ ℓ ∈ 𝔓 v, Real.log ℓ *
+        ((E.R v - (E.z v).mean2) * padicValInt ℓ (E.u v p) * FiniteRankModel.size2 ((E.eval2 (intPairToRat p)).step (E.degree2 - j))) := by
     simp only [Finset.mul_sum, Finset.sum_mul]
     exact Finset.sum_congr rfl fun v _ => Finset.sum_congr rfl fun ℓ _ => by ring
   linarith
 
-theorem val_sum_le_log_card (hc : IsCoprime p.1 p.2) (hp : E.IsAdapted (discriminantSecondFactor p)) (hd : Pairwise fun v w => Disjoint (𝔓 v) (𝔓 w))
+theorem val_sum_le_log_card (hc : IsCoprime p.1 p.2) (hp : E.IsAdapted (intPairToRat p)) (hd : Pairwise fun v w => Disjoint (𝔓 v) (𝔓 w))
     (hν : ∀ v, Disjoint (𝔓 v) ν.supp) (V : ℕ → ℝ)
     (hV : ∀ j < 2 * E.degree2, d.volume3 (E.product_le_sections (j + 1)) (evalRow p (j + 1)) ≤
-      j * ht p * FiniteRankModel.size2 ((E.eval2 (discriminantSecondFactor p)).step (E.degree2 - j)) + V j + 3 * sizeLogCost (4 * E.degree2 + 1)) :
-    d.adjustedDegree2 ν (E.product_le_sections (2 * E.degree2)) + ht p * (norm2 (E.eval2 (discriminantSecondFactor p)) ^ 2 - E.degree2 ^ 2) +
-      (E.degree2 + (E.eval2 (discriminantSecondFactor p)).mean2) * ∑ v, (E.R v - (E.z v).mean2) * ∑ ℓ ∈ 𝔓 v, padicValInt ℓ (E.u v p) * Real.log ℓ -
+      j * ht p * FiniteRankModel.size2 ((E.eval2 (intPairToRat p)).step (E.degree2 - j)) + V j + 3 * sizeLogCost (4 * E.degree2 + 1)) :
+    d.adjustedDegree2 ν (E.product_le_sections (2 * E.degree2)) + ht p * (norm2 (E.eval2 (intPairToRat p)) ^ 2 - E.degree2 ^ 2) +
+      (E.degree2 + (E.eval2 (intPairToRat p)).mean2) * ∑ v, (E.R v - (E.z v).mean2) * ∑ ℓ ∈ 𝔓 v, padicValInt ℓ (E.u v p) * Real.log ℓ -
       200 * E.degree2 ^ 2 * Real.log (2 * E.degree2) ≤
-    ∑ v, ∑ ℓ ∈ 𝔓 v, A.localValuationPairing ℓ (E.u v p) (E.eval2 (discriminantSecondFactor p)) (E.z v) + ∑ j ∈ Finset.range (2 * E.degree2), V j -
-      d.adjustedD ν (E.eval2 (discriminantSecondFactor p)) := by
+    ∑ v, ∑ ℓ ∈ 𝔓 v, A.localValuationPairing ℓ (E.u v p) (E.eval2 (intPairToRat p)) (E.z v) + ∑ j ∈ Finset.range (2 * E.degree2), V j -
+      d.adjustedD ν (E.eval2 (intPairToRat p)) := by
   have int := supportFiltration_eval_boundedBy E hp
-  set y := E.eval2 (discriminantSecondFactor p)
+  set y := E.eval2 (intPairToRat p)
   set L := ∑ v, (E.R v - (E.z v).mean2) * ∑ ℓ ∈ 𝔓 v, padicValInt ℓ (E.u v p) * Real.log ℓ
   set b := fun j : ℕ => ∑ v, ∑ ℓ ∈ 𝔓 v, Real.log ℓ * A.localHeight ℓ (y.step (E.degree2 - j))
     ((A.pl ℓ).nu2 ((padicValInt ℓ (E.u v p) : ℝ≥0) • E.z v)) with hb
@@ -74,18 +74,18 @@ theorem val_sum_le_log_card (hc : IsCoprime p.1 p.2) (hp : E.IsAdapted (discrimi
     sum_section_dim_sub_eq_norm_sq_sub E hp, sum_rank_steps_eq int, hSumEq, height, Finset.sum_const, Finset.card_range, nsmul_eq_mul] at steps
   linarith [tower_error_le E.degree2]
 
-theorem eval_volume_le (hc : IsCoprime p.1 p.2) (hp : E.IsAdapted (discriminantSecondFactor p)) {j : ℕ} (hj : j < 2 * E.degree2) :
+theorem eval_volume_le (hc : IsCoprime p.1 p.2) (hp : E.IsAdapted (intPairToRat p)) {j : ℕ} (hj : j < 2 * E.degree2) :
     d.volume3 (E.product_le_sections (j + 1)) (evalRow p (j + 1)) ≤
-      j * ht p * FiniteRankModel.size2 ((E.eval2 (discriminantSecondFactor p)).step (E.degree2 - j)) + 0 + 3 * sizeLogCost (4 * E.degree2 + 1) := by
+      j * ht p * FiniteRankModel.size2 ((E.eval2 (intPairToRat p)).step (E.degree2 - j)) + 0 + 3 * sizeLogCost (4 * E.degree2 + 1) := by
   have volume3 := volume_eval_row_le_height d hc (generated_sections_of_finite_basic _ E.fin (j + 1))
   rw [eval_image_eq_step E hp] at volume3
   linarith [sizeLogCost_mono (show j + 2 ≤ 4 * E.degree2 + 1 by omega), sizeLogCost_nonneg (4 * E.degree2 + 1)]
 
-theorem eval_volume_le_with_laurent (hp : E.IsAdapted (discriminantSecondFactor p)) {v : Fin k} (hWitness : E.mappedLift v = 1) (h : p.1.natAbs < p.2.natAbs) {j : ℕ}
+theorem eval_volume_le_with_laurent (hp : E.IsAdapted (intPairToRat p)) {v : Fin k} (hWitness : E.mappedLift v = 1) (h : p.1.natAbs < p.2.natAbs) {j : ℕ}
     (hj : j < 2 * E.degree2) :
-    d.volume3 (E.product_le_sections (j + 1)) (evalRow p (j + 1)) ≤ j * ht p * FiniteRankModel.size2 ((E.eval2 (discriminantSecondFactor p)).step (E.degree2 - j)) +
-      (d.restrictedVolume (stepTensor (E.z v) (E.R v)) (laurentEvaluation (p.2 / p.1) (E.R v)) ((E.eval2 (discriminantSecondFactor p)).step (E.degree2 - j)) -
-        FiniteRankModel.size2 ((E.eval2 (discriminantSecondFactor p)).step (E.degree2 - j)) * (E.R v * Real.log |((p.2 / p.1 : ℚ) : ℝ)|)) +
+    d.volume3 (E.product_le_sections (j + 1)) (evalRow p (j + 1)) ≤ j * ht p * FiniteRankModel.size2 ((E.eval2 (intPairToRat p)).step (E.degree2 - j)) +
+      (d.restrictedVolume (stepTensor (E.z v) (E.R v)) (laurentEvaluation (p.2 / p.1) (E.R v)) ((E.eval2 (intPairToRat p)).step (E.degree2 - j)) -
+        FiniteRankModel.size2 ((E.eval2 (intPairToRat p)).step (E.degree2 - j)) * (E.R v * Real.log |((p.2 / p.1 : ℚ) : ℝ)|)) +
       3 * sizeLogCost (4 * E.degree2 + 1) := by
   have h₀ : p.1 ≠ 0 := by simpa [IntegralSupportData.u, hWitness] using u_ne_zero_of_adapted E hp v
   have range : E.R v ≤ E.degree2 := Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ v)

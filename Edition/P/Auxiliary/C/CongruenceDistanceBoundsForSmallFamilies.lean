@@ -37,7 +37,7 @@ private theorem dimension_mul_kappa_nonneg : 0 ≤ W.topGram := mul_nonneg R.n.c
 
 theorem dist_sq_le_of_linear_relation {𝔭 : Place2} (hPrime : 𝔭.withinBounds R) {𝔖} (hc : W.DefectFreeFamilies 𝔭 𝔖) {r z} (hl : W.ForwardChain 𝔭 𝔖 r z) {X L Y V : IntegerProcess}
     {hXAux lowLift} (hX : R.BoxLaw X hXAux) (hL : R.BoxLaw L lowLift) (hX' : hXAux ∈ 𝔖) (hL' : lowLift ∈ 𝔖) (hY : ∀ i, Loc (Y i))
-    {β : IntegerSequence} (hβ : R.batchedBoxRep β) (hBeta : ∀ᶠ i in (R.U : Filter ℕ), β i ≠ 0)
+    {β : IntegerSequence} (hβ : R.ExpBounded β) (hBeta : ∀ᶠ i in (R.U : Filter ℕ), β i ≠ 0)
     (hMain3 : R.ApproxEqualProcesses L (β • X + (𝔭.convolveMatrix ^ r) • Y)) (hb : R.ImportedBelow Y fun i => Real.exp (z r i) / R.J i)
     (hPowLe : ∀ᶠ i in (R.U : Filter ℕ), R.J i * |β i| * Real.exp (hXAux i) ≤ Real.exp (z 0 i))
     (hV : R.BoxLaw V (z 0)) (hi : ∀ i, ProbabilityTheory.IndepFun (V i) (fun ω => (X i ω, L i ω, Y i ω)) pairConsistencyIndicator) :
@@ -62,7 +62,7 @@ theorem dist_sq_le_of_linear_relation {𝔭 : Place2} (hPrime : 𝔭.withinBound
 def TowerConstants2 (R : GrowthScale) (𝔖 : Set (ℕ → ℝ)) (z : ℕ → ℝ) : Prop :=
   ∀ k : ℕ, (fun i => z i + k * Real.log (2 * R.J i ^ 2 * R.P₀ i)) ∈ 𝔖
 
-private theorem TowerConstants2.mem_hom_iff_intertwines {𝔖} {z : ℕ → ℝ} (h : TowerConstants2 R 𝔖 z) : z ∈ 𝔖 := by simpa using h 0
+private theorem TowerConstants2.mem4 {𝔖} {z : ℕ → ℝ} (h : TowerConstants2 R 𝔖 z) : z ∈ 𝔖 := by simpa using h 0
 
 private theorem tower_of_log_shift_closure {𝔖} {P : ℕ → ℕ} (hP : ∀ᶠ i in (R.U : Filter ℕ), P i ∈ R.joinShiftedUnit i) (hg : W.Good 𝔖 P)
     {z} (hz : TowerConstants2 R 𝔖 z) (hs : R.AdmissibleLogWidth z) (r : ℕ) :
@@ -100,16 +100,16 @@ theorem dist_le_of_approx_congruence {𝔖} {P : ℕ → ℕ} (hP : ∀ᶠ i in 
     dist (W.ν (.fin P) (W.ζ r X)) (W.ν (.fin P) (W.ζ r X₂)) ≤ firstErrorBound R.n r * r * √W.topGram := by
   have hl := W.tower_of_log_shift_closure hP hg hz (h.2.1 ()) r
   set Q : ℕ → ℕ := fun i => P i ^ r
-  have hYAux2 := loc_difference_quotient Q (h.1 ()) (h₂.1 ())
+  have hLocAux := loc_difference_quotient Q (h.1 ()) (h₂.1 ())
   have l : ∀ α i, Loc (![X, X₂, differenceQuotient Q X X₂] α i) := fun α i => by
     fin_cases α
-    exacts [h.1 () i, h₂.1 () i, hYAux2 i]
+    exacts [h.1 () i, h₂.1 () i, hLocAux i]
   obtain ⟨V, hV, hi⟩ := remove_basic_tensor l (hl.1 0 r.zero_le).2
   have hPowLe : ∀ᶠ i in (R.U : Filter ℕ), R.J i * Real.exp (z i) ≤ Real.exp (z i + (r + 1 - 0 : ℕ) * chainIndex R i) := by
     filter_upwards [eventually_exp_le_exp_shift (R := R) z (k := r + 1 - 0) (by omega), ModularEquidistribution.eventually_J_pos] with i hi hIndexJ
     linarith [mul_pos hIndexJ (Real.exp_pos (z i))]
   have d : LinearComparisonData R (.fin P) r (fun α i => z i + (r + 1 - α : ℕ) * chainIndex R i) X X₂ (differenceQuotient Q X X₂) z z 1 := by
-    refine ⟨h, h₂, hYAux2, exponential_bound_const 1, Eventually.of_forall fun _ => one_ne_zero, ?_, difference_quotient_imported_below Q h h₂ ?_, ?_⟩
+    refine ⟨h, h₂, hLocAux, exponential_bound_const 1, Eventually.of_forall fun _ => one_ne_zero, ?_, difference_quotient_imported_below Q h h₂ ?_, ?_⟩
     · have e : (Place2.fin P).convolveMatrix ^ r = constantLift Q := funext fun i => by simp [Place2.convolveMatrix, Q]
       rw [one_smul, e]
       exact approx_eq_add_mul_quotient hc
@@ -117,19 +117,19 @@ theorem dist_le_of_approx_congruence {𝔖} {P : ℕ → ℕ} (hP : ∀ᶠ i in 
       rw [le_div_iff₀ hIndexJ]
       linarith
     · simpa using hPowLe
-  have h6 := W.dist_sq_le_of_linear_relation (withinBounds_of_mem_prime_range hP) hg.1 hl h h₂ hz.mem_hom_iff_intertwines hz.mem_hom_iff_intertwines hYAux2 d.exp d.ne d.form d.below d.hundred_le_lam hV fun i =>
+  have hMain := W.dist_sq_le_of_linear_relation (withinBounds_fin_of_eventually hP) hg.1 hl h h₂ hz.mem4 hz.mem4 hLocAux d.exp d.ne d.form d.below d.hundred_le_lam hV fun i =>
     (hi i).comp (ψ := fun x : Fin 3 → ℤ => (x 0, x 1, x 2)) measurable_id Measurable.of_discrete
   have hi' : R.ApproxIndependent V ![X, X₂, differenceQuotient Q X X₂] := approx_indep_of_indepFun (hV.1 ()) l hi
-  have hPairRel : R.JointBoxLaw ![V, X] _ := box_pair_of_indep_family hV l hi' 0 h
+  have hRel : R.JointBoxLaw ![V, X] _ := box_pair_of_indep_family hV l hi' 0 h
   have weightedColumnBlocks : StructuralData R ![V + (1 : IntegerSequence) • X, V] :=
-    graded_pair_add_smul (.of_joint_box_law (box_family_pair_swap hPairRel)) d.exp d.ne (d.box_and_indep_add_smul hV hi').1
-  rw [one_smul] at weightedColumnBlocks h6
+    graded_pair_add_smul (.of_joint_box_law (box_family_pair_swap hRel)) d.exp d.ne (d.box_and_indep_add_smul hV hi').1
+  rw [one_smul] at weightedColumnBlocks hMain
   have clean : W.DefectVanishesOn (.fin P) (Set.range (W.K ![V + X, V])) :=
-    hg.2.1 _ _ hPairRel (Fin.forall_fin_two.2 ⟨(hl.1 0 r.zero_le).1, hz.mem_hom_iff_intertwines⟩) hPowLe
+    hg.2.1 _ _ hRel (Fin.forall_fin_two.2 ⟨(hl.1 0 r.zero_le).1, hz.mem4⟩) hPowLe
   have hcd : W.lexKey (.fin P) (W.ζ 1 V) (W.ζ r (V + X)) = 0 := clean _ (zeta_mem_range_K W weightedColumnBlocks r 0) _ (zeta_mem_range_K W weightedColumnBlocks 1 1)
-  rw [hcd, mul_zero, add_zero, ← single_error_mul_sq R.n hr, ← Real.sq_sqrt W.dimension_mul_kappa_nonneg, ← mul_pow] at h6
+  rw [hcd, mul_zero, add_zero, ← single_error_mul_sq R.n hr, ← Real.sq_sqrt W.dimension_mul_kappa_nonneg, ← mul_pow] at hMain
   exact (pow_le_pow_iff_left₀ dist_nonneg
-    (mul_nonneg (mul_nonneg (single_error_nonneg _ _) r.cast_nonneg) (Real.sqrt_nonneg _)) two_ne_zero).1 h6
+    (mul_nonneg (mul_nonneg (single_error_nonneg _ _) r.cast_nonneg) (Real.sqrt_nonneg _)) two_ne_zero).1 hMain
 
 private theorem box_dist_le_of_left_congruence {𝔖} {P : ℕ → ℕ} (hP : ∀ᶠ i in (R.U : Filter ℕ), P i ∈ R.joinShiftedUnit i) (hg : W.Good 𝔖 P) {x y}
     (hx : TowerConstants2 R 𝔖 x) (hy : TowerConstants2 R 𝔖 y) {X X' Y : IntegerProcess} (h : R.JointBoxLaw ![X, Y] ![x, y])
@@ -140,8 +140,8 @@ private theorem box_dist_le_of_left_congruence {𝔖} {P : ℕ → ℕ} (hP : �
   have p : pairing2 (W.ζ r X) (W.ζ r Y) = 0 := gram_zeta_eq_zero_of_ne W weightedColumnBlocks zero_ne_one r r
   have p' : pairing2 (W.ζ r X') (W.ζ r Y) = 0 := gram_zeta_eq_zero_of_ne W (.of_joint_box_law h') zero_ne_one r r
   have hcd : W.lexKey (.fin P) (W.ζ r Y) (W.ζ r X) = 0 :=
-    hg.1 _ _ h (Fin.forall_fin_two.2 ⟨hx.mem_hom_iff_intertwines, hy.mem_hom_iff_intertwines⟩) _ (zeta_mem_range_K W weightedColumnBlocks r 0) _ (zeta_mem_range_K W weightedColumnBlocks r 1)
-  have h4 := dist_sq_add_common_le W (withinBounds_of_mem_prime_range hP) (p.trans p'.symm).le (W.dist_le_of_approx_congruence hP hg hx (h.coordinate2 0) (h'.coordinate2 0) hr hc)
+    hg.1 _ _ h (Fin.forall_fin_two.2 ⟨hx.mem4, hy.mem4⟩) _ (zeta_mem_range_K W weightedColumnBlocks r 0) _ (zeta_mem_range_K W weightedColumnBlocks r 1)
+  have h4 := dist_sq_add_common_le W (withinBounds_fin_of_eventually hP) (p.trans p'.symm).le (W.dist_le_of_approx_congruence hP hg hx (h.coordinate2 0) (h'.coordinate2 0) hr hc)
   rw [hcd, show norm2 (W.ζ r Y) = _ from W.norm_zeta (h.coordinate2 1) r, NNReal.coe_natCast] at h4
   have h0 := single_error_nonneg R.n r
   refine (pow_le_pow_iff_left₀ dist_nonneg (by positivity) two_ne_zero).1 (h4.trans_eq ?_)

@@ -22,12 +22,12 @@ section SaturatedFiltration
 variable (D : WeightedSupportSystem W) {e e' : SampleDomain → ZMod p} {γ γ' : ℝ → ℝ≥0}
 
 omit [W.IsDense] in
-private theorem nondegenerate_linear_form (ι : ℕ ↪ ℕ) {d : CoordSpace p} (hd : d ≠ 0) : Uniform2 (tripleForm p ι d) :=
+private theorem nondegenerate_tripleForm (ι : ℕ ↪ ℕ) {d : CoordSpace p} (hd : d ≠ 0) : Uniform2 (tripleForm p ι d) :=
   (nondegenerate_family_iff.1 (nondegenerate_of_linearIndependent ι (fun _ : Unit => d) (linearIndependent_unique_iff.2 hd))).1 ()
 
-private theorem cancels_of_invariant (ι : ℕ ↪ ℕ) {u : W.M.F} (hu : GloballyFixed u) : (D.B ι).isCancelledAll u := by
+private theorem isInvariant2 (ι : ℕ ↪ ℕ) {u : W.M.F} (hu : GloballyFixed u) : (D.B ι).isCancelledAll u := by
   refine (D.B ι).cancelled_of_gram_nonneg (fun d hd => ?_) fun φ hφ => ?_
-  · have exists_uniform_multiplier_of_lifts := nondegenerate_linear_form ι hd
+  · have exists_uniform_multiplier_of_lifts := nondegenerate_tripleForm ι hd
     rw [D.link ι 1 d (isAdmissibleWeight.const 1) hd, D.one _ exists_uniform_multiplier_of_lifts, inner_comm,
       (polar_partitionElement exists_uniform_multiplier_of_lifts.1).gram_eq_zero_of_finite_support ((partitionElement_fixedByStabilizer exists_uniform_multiplier_of_lifts.1).finitely_supported exists_uniform_multiplier_of_lifts.1) hu]
   · obtain ⟨i, hi⟩ := eventually_atTop.1 hφ.2
@@ -48,7 +48,7 @@ private theorem linearIndependent_basis_pair :
   simpa using And.intro (DFunLike.congr_fun h 0) (DFunLike.congr_fun h 1)
 
 private theorem exists_renaming_transport (he : Uniform2 (pair2 e e')) : ∃ (g : RenamingGroup) (B : TransportedFamily p W.M), B.m = D.m ∧
-    (∀ u, GloballyFixed u → B.isCancelledAll u) ∧ ∀ γ, isAdmissibleWeight p γ → ∀ C s, fibreInterp p C (fun v => D.weightedSupport γ (projectiveForm e e' v)) s =
+    (∀ u, GloballyFixed u → B.isCancelledAll u) ∧ ∀ γ, isAdmissibleWeight p γ → ∀ C s, fibreInterp p C (fun v => D.fibre_interp_indicator_eq_box_add γ (projectiveForm e e' v)) s =
       g • fibreInterp p C (fun v => B.F γ (pencilLine p (Finsupp.single 0 1) (Finsupp.single 1 1) v)) s := by
   let ι := Function.Embedding.refl ℕ
   have hc : Uniform2 (pair2 (coord2 p 0) (coord2 p 1)) := nondegenerate_fin_two_iff_pair.1 (by
@@ -57,7 +57,7 @@ private theorem exists_renaming_transport (he : Uniform2 (pair2 e e')) : ∃ (g 
   obtain ⟨g, hg⟩ := conj' hc.1 he.1 fun c => (hc.2 c).trans (he.2 c).symm
   obtain rfl : rename2 g (coord2 p 0) = e := funext fun ω => congrArg Prod.fst (congrFun hg ω)
   obtain rfl : rename2 g (coord2 p 1) = e' := funext fun ω => congrArg Prod.snd (congrFun hg ω)
-  refine ⟨g, D.B ι, D.mEq ι, fun u => cancels_of_invariant D ι, fun γ hγ C s => ?_⟩
+  refine ⟨g, D.B ι, D.mEq ι, fun u => isInvariant2 D ι, fun γ hγ C s => ?_⟩
   rw [smul_projective_op]
   refine projective_op_congr (fun v _ => ?_) s
   have line : tripleForm p ι (pencilLine p (Finsupp.single 0 1) (Finsupp.single 1 1) v) = projectiveForm (coord2 p 0) (coord2 p 1) v := by
@@ -73,16 +73,16 @@ private theorem exists_renaming_transport (he : Uniform2 (pair2 e e')) : ∃ (g 
 
 variable (he : Uniform2 (pair2 e e')) (hγ : isAdmissibleWeight p γ) (C : Finset (OnePoint (ZMod p))) (s : OnePoint (ZMod p))
 include he hγ
-theorem norm_sq_fibreInterp : norm2 (fibreInterp p C (fun v => D.weightedSupport γ (projectiveForm e e' v)) s) ^ 2 =
+theorem norm_sq_fibreInterp : norm2 (fibreInterp p C (fun v => D.fibre_interp_indicator_eq_box_add γ (projectiveForm e e' v)) s) ^ 2 =
     ∫ μ, (exists_projective_norm_integrand C).choose μ (γ μ) ∂D.m := by
   obtain ⟨g, B, hm, -, h⟩ := exists_renaming_transport D he
   rw [h γ hγ, ← inner_self, inner_smul_smul2, inner_self, (exists_projective_norm_integrand C).choose_spec.2.2 _ B _ _ linearIndependent_basis_pair γ hγ, hm]
 theorem fibreInterp_add_disjoint (hγ' : isAdmissibleWeight p γ') (h0 : ∀ μ, γ μ * γ' μ = 0) :
-    fibreInterp p C (fun v => D.weightedSupport (γ + γ') (projectiveForm e e' v)) s =
-      fibreInterp p C (fun v => D.weightedSupport γ (projectiveForm e e' v)) s ⊞₂ fibreInterp p C (fun v => D.weightedSupport γ' (projectiveForm e e' v)) s := by
+    fibreInterp p C (fun v => D.fibre_interp_indicator_eq_box_add (γ + γ') (projectiveForm e e' v)) s =
+      fibreInterp p C (fun v => D.fibre_interp_indicator_eq_box_add γ (projectiveForm e e' v)) s ⊞₂ fibreInterp p C (fun v => D.fibre_interp_indicator_eq_box_add γ' (projectiveForm e e' v)) s := by
   obtain ⟨g, B, -, -, h⟩ := exists_renaming_transport D he
   rw [h γ hγ, h γ' hγ', h _ (hγ.add hγ'), B.projective_add_disjoint_weights linearIndependent_basis_pair hγ hγ' h0, smul_box2]
-theorem fibreInterp_fixed_polar : InFixedPolar (fibreInterp p C (fun v => D.weightedSupport γ (projectiveForm e e' v)) s) := by
+theorem fibreInterp_fixed_polar : InFixedPolar (fibreInterp p C (fun v => D.fibre_interp_indicator_eq_box_add γ (projectiveForm e e' v)) s) := by
   classical
   obtain ⟨g, B, -, hB, h⟩ := exists_renaming_transport D he
   rw [h γ hγ]
@@ -95,13 +95,13 @@ theorem fibreInterp_fixed_polar : InFixedPolar (fibreInterp p C (fun v => D.weig
   rw [fibre_interp_eq_of_zero_elsewhere ha fun v _ hNe => ite_eq_right hNe, ite_eq_left rfl] at this
   exact this.le
 omit [W.IsDense] in
-theorem weightedSupport_fixed (v : OnePoint (ZMod p)) : Invariant2 (pair2 e e') (D.weightedSupport γ (projectiveForm e e' v)) :=
+theorem weightedSupport_fixed (v : OnePoint (ZMod p)) : Invariant2 (pair2 e e') (D.fibre_interp_indicator_eq_box_add γ (projectiveForm e e' v)) :=
   ((D.eqv γ hγ).perm_apply_eq_of_fixes_torsion (nondegenerate_pair_iff.1 (nondegenerate_shear he v).1).1).mono fun ω ω' h =>
     congrArg Prod.fst ((nondegenerate_shear he v).2.1 ω ω' h)
 omit [W.IsDense] in
-theorem fibreInterp_fixed : Invariant2 (pair2 e e') (fibreInterp p C (fun v => D.weightedSupport γ (projectiveForm e e' v)) s) :=
+theorem fibreInterp_fixed : Invariant2 (pair2 e e') (fibreInterp p C (fun v => D.fibre_interp_indicator_eq_box_add γ (projectiveForm e e' v)) s) :=
   (stabilizer_fixed_closed_projective_op _).fib C _ s fun v _ => weightedSupport_fixed D he hγ v
-theorem weightedSupport_pair_box : D.weightedSupport γ (projectiveForm e e' s) ⊞₂ D.weightedSupport γ (projectiveCompanion e e' s) = D.weightedSupport γ e ⊞₂ D.weightedSupport γ e' := by
+theorem weightedSupport_pair_box : D.fibre_interp_indicator_eq_box_add γ (projectiveForm e e' s) ⊞₂ D.fibre_interp_indicator_eq_box_add γ (projectiveCompanion e e' s) = D.fibre_interp_indicator_eq_box_add γ e ⊞₂ D.fibre_interp_indicator_eq_box_add γ e' := by
   cases s with
   | infty => exact box_comm _ _
   | coe s =>
@@ -171,10 +171,10 @@ theorem controlled_box_shear (hp : 3 ≤ p) {γ γ' : ℕ → ℝ → ℝ≥0} (
 theorem digitSum_shear_box {δ : ℕ → ℝ → ℝ≥0} (hδ : ∀ i, isAdmissibleWeight p (δ i)) :
     weighted_digit_sum_mem D _ δ (shearCombination E₁ E₂ s) ⊞₂ weighted_digit_sum_mem D _ δ (projectiveCompanion E₁ E₂ s) = weighted_digit_sum_mem D _ δ E₁ ⊞₂ weighted_digit_sum_mem D _ δ E₂ := by
   have split : ∀ {L₁ L₂ : SampleDomain → ZMod (p ^ (n + 1))}, Uniform2 (pair2 L₁ L₂) → weighted_digit_sum_mem D _ δ L₁ ⊞₂ weighted_digit_sum_mem D _ δ L₂ =
-      coneSum (Finset.range (n + 1)) fun i => D.weightedSupport (δ i) (slotCompression p i ∘ L₁) ⊞₂ D.weightedSupport (δ i) (slotCompression p i ∘ L₂) := fun hL => by
+      coneSum (Finset.range (n + 1)) fun i => D.fibre_interp_indicator_eq_box_add (δ i) (slotCompression p i ∘ L₁) ⊞₂ D.fibre_interp_indicator_eq_box_add (δ i) (slotCompression p i ∘ L₂) := fun hL => by
     obtain ⟨𝒦, h⟩ := exists_digit_flat_subcone D (nondegenerate_fin_two_iff_pair.2 hL)
-    exact (h.flat.finsetBoxSum_box (fun i hi => h.weightedSupport (hδ i) 0 i (Finset.mem_range.1 hi))
-      fun i hi => h.weightedSupport (hδ i) 1 i (Finset.mem_range.1 hi)).symm
+    exact (h.flat.finsetBoxSum_box (fun i hi => h.fibre_interp_indicator_eq_box_add (hδ i) 0 i (Finset.mem_range.1 hi))
+      fun i hi => h.fibre_interp_indicator_eq_box_add (hδ i) 1 i (Finset.mem_range.1 hi)).symm
   rw [split hE, split (nondegenerate_shear_pair s hE)]
   refine finsetBoxSum_congr fun i hi => ?_
   rw [digit_shearCombination _ _ _ (Finset.mem_range.1 hi), digit_projectiveCompanion,

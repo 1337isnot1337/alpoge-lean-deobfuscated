@@ -156,17 +156,17 @@ theorem exists_limit_of_edist_sum_ne_top (u : ℕ → M.toSubmoduleModel.Sub ι)
   have h' : ∑' j, M.rel (u (j + 1)) (u j) ≠ ∞ :=
     ne_top_of_le_ne_top h (ENNReal.tsum_le_tsum fun j => rel_le_edist_swap _ _)
   obtain ⟨D, hanti, hD⟩ := exists_antitone_tail_majorant u h'
-  have hEst : Tendsto (fun n => M.rel (D n) (u n)) atTop (𝓝 0) :=
+  have hRelTendsto : Tendsto (fun n => M.rel (D n) (u n)) atTop (𝓝 0) :=
     tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds (ENNReal.tendsto_sum_nat_add _ h')
       (fun _ => zero_le) fun n => (hD n).2
-  have hBounded3 : ∀ n, M.rel (D 0) (D n) ≤ ∑' j, M.rel (u (j + 1)) (u j) + ∑' j, edist (u j) (u (j + 1)) := fun n => by
+  have hRelBound : ∀ n, M.rel (D 0) (D n) ≤ ∑' j, M.rel (u (j + 1)) (u j) + ∑' j, edist (u j) (u (j + 1)) := fun n => by
     refine (M.rel_triangle _ (u 0) _).trans (add_le_add (hD 0).2 ?_)
     exact (M.rel_anti_right _ (hD n).1).trans ((rel_le_edist _ _).trans
       ((edist_le_range_sum_edist u n).trans (ENNReal.sum_le_tsum _)))
   obtain ⟨E, hE, hlim⟩ := M.complete.down D hanti
-    (ne_top_of_le_ne_top (ENNReal.add_ne_top.2 ⟨h', h⟩) (iSup_le hBounded3))
+    (ne_top_of_le_ne_top (ENNReal.add_ne_top.2 ⟨h', h⟩) (iSup_le hRelBound))
   refine ⟨E, tendsto_iff_rel_add_rel.2 (tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
-    (by simpa using hlim.add hEst) (fun _ => zero_le) fun n => ?_)⟩
+    (by simpa using hlim.add hRelTendsto) (fun _ => zero_le) fun n => ?_)⟩
   exact add_le_add (M.rel_mono_left (hD n).1 _) (M.rel_mono_left (M.strict (hE n)) _)
 
 scoped instance submoduleCompleteSpace : CompleteSpace (M.toSubmoduleModel.Sub ι) := by

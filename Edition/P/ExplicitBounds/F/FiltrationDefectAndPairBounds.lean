@@ -31,10 +31,10 @@ private theorem quadratic_norm_linearization_le {a v e s k δ : ℝ} (a0 : 0 ≤
     (e1 : e ≤ 1) (hK6 : 0 ≤ k) (δ0 : 0 ≤ δ) (hVSpec3 : v ^ 2 = a ^ 2 + k ^ 2 * e ^ 2 + 2 * (k * s))
     (hcs : s ≤ e * a) :
     -a ^ 2 + δ * a + v * a + δ * v ≤ k * s + k ^ 2 / 2 + δ * (2 * a + k) := by
-  have hWitness : v ≤ a + k * e := by nlinarith [mul_nonneg hK6 e0, mul_le_mul_of_nonneg_left hcs hK6]
-  have hke : k * e ≤ k := mul_le_of_le_one_right hK6 e1
-  have hESq : k ^ 2 * e ^ 2 ≤ k ^ 2 := mul_le_of_le_one_right (sq_nonneg k) (pow_le_one₀ e0 e1)
-  have hValOne : δ * v ≤ δ * (a + k) := mul_le_mul_of_nonneg_left (by linarith) δ0
+  have hVLeAAddKE : v ≤ a + k * e := by nlinarith [mul_nonneg hK6 e0, mul_le_mul_of_nonneg_left hcs hK6]
+  have hKELeK : k * e ≤ k := mul_le_of_le_one_right hK6 e1
+  have hKSqESqLeKSq : k ^ 2 * e ^ 2 ≤ k ^ 2 := mul_le_of_le_one_right (sq_nonneg k) (pow_le_one₀ e0 e1)
+  have hDeltaVLe : δ * v ≤ δ * (a + k) := mul_le_mul_of_nonneg_left (by linarith) δ0
   nlinarith [sq_nonneg (v - a)]
 
 theorem scaled_defect_le_gram_bound {A : ArithmeticModel} (d : DegreeTheory A) {C J δ X Y : ℝ} {q : Nat.Primes}
@@ -52,9 +52,9 @@ theorem scaled_defect_le_gram_bound {A : ArithmeticModel} (d : DegreeTheory A) {
   set V := x ⊞₂ (k : ℝ≥0) • Filtration2.indicator2 T
   have hIR : LocalModels.IsIntegerStep ((k : ℝ≥0) • Filtration2.indicator2 T) R :=
     ((EffectiveMixedShimuraModelForm.BoxAdditivity.isIntegerStep_indicator T).smul k).mono (by simpa using hk)
-  have hProduct3 := (LocalDegreeBounds.local_degree_estimates.boxSum A d q p hp).2 C x _ R hC hR hx ((ArithmeticModel.isFiniteBasic.indicator2
+  have hLocalDegreeEstimate := (LocalDegreeBounds.local_degree_estimates.boxSum A d q p hp).2 C x _ R hC hR hx ((ArithmeticModel.isFiniteBasic.indicator2
       hT).smul _) hxR hIR
-  rw [(LocalDegreeBounds.local_degree_estimates.boxSum A d q p hp).1 T (k : ℝ≥0), NNReal.coe_natCast] at hProduct3
+  rw [(LocalDegreeBounds.local_degree_estimates.boxSum A d q p hp).1 T (k : ℝ≥0), NNReal.coe_natCast] at hLocalDegreeEstimate
   have hlip := (abs_le.1 ((LocalDegreeBounds.local_degree_estimates.lipschitz A d q p Λ hp hΛ).2.1 V)).1
   have hxp : LocalDegreeBounds.adjustedFiltrationDegree d q p x = LocalDegreeBounds.adjustedFiltrationDegree d q Λ x + Real.log q * ((A.pl
       q).b x Λ - (A.pl q).b x p) := by
@@ -69,7 +69,7 @@ theorem scaled_defect_le_gram_bound {A : ArithmeticModel} (d : DegreeTheory A) {
     (le_abs_self _).trans (abs_inner_le_norm_mul_norm _ _)
   have key := mul_le_mul_of_nonneg_left (quadratic_norm_linearization_le (normOf_nonneg _)
     (normOf_nonneg _) e1 (Nat.cast_nonneg k) hδ hVSpec3 hcs) hIndexJ
-  have hWeightEq := mul_le_mul_of_nonneg_left hdist (normOf_nonneg V.center2)
+  have hScaledDistLe := mul_le_mul_of_nonneg_left hdist (normOf_nonneg V.center2)
   linarith
 
 private theorem modularAction_boolIndicator {A : ArithmeticModel} (g : finiteRenamingGroup) (T : A.M.Sub Unit) :
@@ -102,39 +102,39 @@ theorem pair_bound_of_filtration_step {A : ArithmeticModel} (d : DegreeTheory A)
         LocalDegreeBounds.adjustedDegree3 d q Λ K + 4 + 2 * coordValue +
       2 * eL + eg + J * (dist (g • x) x + 2 * dist x x') := by
   have hm : AuxiliaryTheory.mass2 (A.M.Sub Unit) = 1 := A.mass
-  have hSBasic := actSub_actSub_inv g S
+  have hActionAux := actSub_actSub_inv g S
   have hS' : A.Generated (LocalDegreeBounds.renameSubobject A g⁻¹ S) := hS.act2 g⁻¹
   have hsup := (LocalDegreeBounds.local_degree_estimates.hNumeratorNonneg A d q p S K hS hK).2
-  have hSlotP := (LocalDegreeBounds.local_degree_estimates.degreeBounds A d q g p).2.1 _ hS'
-  have hSlotLambda := (LocalDegreeBounds.local_degree_estimates.degreeBounds A d q g Λ).2.1 _ hS'
-  rw [hSBasic] at hSlotP hSlotLambda
+  have hDegreeBoundP := (LocalDegreeBounds.local_degree_estimates.degreeBounds A d q g p).2.1 _ hS'
+  have hDegreeBoundLambda := (LocalDegreeBounds.local_degree_estimates.degreeBounds A d q g Λ).2.1 _ hS'
+  rw [hActionAux] at hDegreeBoundP hDegreeBoundLambda
   have hgp : (A.pl q).volume3 (g • p) = 0 := by rw [(A.height_smul_origin_fixed q g p).1]; exact hp
   have t2 := (abs_le.1 ((LocalDegreeBounds.local_degree_estimates.lipschitz A d q (g • p) p hgp hp).1 S)).2
   have e1 (T : A.M.Sub Unit) : pairing2 (Filtration2.indicator2 T).center2 x.center2 = pairing2 (Filtration2.indicator2 T) x - val T * x.mean2 := by
     rw [Filtration2.inner_truncation hm, Filtration2.degree_indicator]
-  have hEqS : pairing2 (Filtration2.indicator2 (LocalDegreeBounds.renameSubobject A g⁻¹ S)).center2 x.center2 = pairing2 (Filtration2.indicator2 S) (g • x) - val S
+  have hCenteredGramEq : pairing2 (Filtration2.indicator2 (LocalDegreeBounds.renameSubobject A g⁻¹ S)).center2 x.center2 = pairing2 (Filtration2.indicator2 S) (g • x) - val S
       * x.mean2 := by
-    rw [← A.toEquivariantModel.inner_actOn g, modularAction_centered, modularAction_centered, modularAction_boolIndicator, hSBasic, Filtration2.inner_truncation hm, Filtration2.degree_indicator,
+    rw [← A.toEquivariantModel.inner_actOn g, modularAction_centered, modularAction_centered, modularAction_boolIndicator, hActionAux, Filtration2.inner_truncation hm, Filtration2.degree_indicator,
       A.toEquivariantModel.degree_actOn]
     rfl
-  have hSupStep := Filtration2.gram_diff_le_of_inf_step_le (le_sup_right : K ≤ S ⊔ K) hSK
-  have hInfStep := Filtration2.le_gram_diff_of_le_step (inf_le_left : S ⊓ K ≤ S) hSx
+  have hSupEstimate := Filtration2.gram_diff_le_of_inf_step_le (le_sup_right : K ≤ S ⊔ K) hSK
+  have hInfEstimate := Filtration2.le_gram_diff_of_le_step (inf_le_left : S ⊓ K ≤ S) hSx
   have n1 := inner_sub_le_norm_mul_dist (Filtration2.indicator2 S) x' x
-  have hFirstBound4 := inner_sub_le_norm_mul_dist (Filtration2.indicator2 (S ⊓ K)) x x'
-  have sampleDegrees := inner_sub_le_norm_mul_dist (Filtration2.indicator2 S) x (g • x)
-  have b1 := AuxiliaryTheory.PrimeCoordinates.GenericFiberSampling.norm_indicator_le_one hm S
-  have b2 := AuxiliaryTheory.PrimeCoordinates.GenericFiberSampling.norm_indicator_le_one hm (S ⊓ K)
+  have hInfInnerDist := inner_sub_le_norm_mul_dist (Filtration2.indicator2 (S ⊓ K)) x x'
+  have hActionInnerDist := inner_sub_le_norm_mul_dist (Filtration2.indicator2 S) x (g • x)
+  have hIndicatorNormLeOne := AuxiliaryTheory.PrimeCoordinates.GenericFiberSampling.norm_from_zero_bool_indicator_le_one hm S
+  have hInfIndicatorNormLeOne := AuxiliaryTheory.PrimeCoordinates.GenericFiberSampling.norm_from_zero_bool_indicator_le_one hm (S ⊓ K)
   have d1 : norm2 (Filtration2.indicator2 S) * dist x' x ≤ dist x x' := by
-    rw [dist_comm]; exact mul_le_of_le_one_left dist_nonneg b1
-  have d2 : norm2 (Filtration2.indicator2 (S ⊓ K)) * dist x x' ≤ dist x x' := mul_le_of_le_one_left dist_nonneg b2
+    rw [dist_comm]; exact mul_le_of_le_one_left dist_nonneg hIndicatorNormLeOne
+  have d2 : norm2 (Filtration2.indicator2 (S ⊓ K)) * dist x x' ≤ dist x x' := mul_le_of_le_one_left dist_nonneg hInfIndicatorNormLeOne
   have d3 : norm2 (Filtration2.indicator2 S) * dist x (g • x) ≤ dist (g • x) x := by
-    rw [dist_comm]; exact mul_le_of_le_one_left dist_nonneg b1
-  have hCongr3 : val (S ⊔ K) * x.mean2 + val (S ⊓ K) * x.mean2 = val S * x.mean2 + val K * x.mean2 := by
+    rw [dist_comm]; exact mul_le_of_le_one_left dist_nonneg hIndicatorNormLeOne
+  have hValMomentSumEq : val (S ⊔ K) * x.mean2 + val (S ⊓ K) * x.mean2 = val S * x.mean2 + val K * x.mean2 := by
     rw [← add_mul, ← add_mul, ValuedLattice.val_sup_add_val_inf2]
   have hB : pairing2 (Filtration2.indicator2 (S ⊔ K)).center2 x.center2 + pairing2 (Filtration2.indicator2 (S ⊓ K)).center2 x.center2 -
       pairing2 (Filtration2.indicator2 K).center2 x.center2 - pairing2 (Filtration2.indicator2 (LocalDegreeBounds.renameSubobject A g⁻¹ S)).center2 x.center2 ≤
       c * ValuedLattice.rel S K + (dist (g • x) x + 2 * dist x x') := by
-    rw [e1, e1, e1, hEqS, ValuedLattice.rel_eq_val_sup_sub S K]
+    rw [e1, e1, e1, hCenteredGramEq, ValuedLattice.rel_eq_val_sup_sub S K]
     linarith
   linarith [mul_le_mul_of_nonneg_left hB hIndexJ, hU (S ⊔ K) (Or.inl rfl), hU (S ⊓ K) (Or.inr rfl),
     hL K, hL (LocalDegreeBounds.renameSubobject A g⁻¹ S)]

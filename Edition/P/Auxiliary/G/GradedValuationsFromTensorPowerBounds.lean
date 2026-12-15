@@ -19,14 +19,14 @@ variable [Fintype B] [DecidableEq B] [Fintype Z] [Fintype W] [Fintype V] [Decida
 variable [Fintype A] [DecidableEq A]
 
 theorem product_restricts_tensorPow_add (T : StructuralData B Z W V X) (y : V → P) (n m : ℕ) :
-    Reaches (gradedOuterProduct (T.scale2 n) (T.scale2 m)) (Sum.elim y y) (T.scale2 (n + m)) y :=
-  (outerProduct_restricts_tensor ..).trans <| Reaches.reindex_pullback (Fin.appendEquiv n m) (fun w => Fin.append w.1 w.2)
+    LocallyRestricts (gradedOuterProduct (T.scale2 n) (T.scale2 m)) (Sum.elim y y) (T.scale2 (n + m)) y :=
+  (outerProduct_restricts_tensor ..).trans <| LocallyRestricts.reindex_pullback (Fin.appendEquiv n m) (fun w => Fin.append w.1 w.2)
     (IsLocalMap.of_coordinate_maps (h := id) (fun _ => rfl) fun v (a : (Fin n → X v) × (Fin m → X v)) => Fin.append a.1 a.2)
     fun z w x => by
       simp only [StructuralData.tensor2, tensor2, StructuralData.scale2, Fin.prod_univ_add, Fin.appendEquiv_apply, Fin.append_left, Fin.append_right, id]
 
-theorem restricts_tensorPow_one (T : StructuralData B Z W V X) (y : V → P) : Reaches T y (T.scale2 1) y :=
-  Reaches.reindex_pullback (Equiv.funUnique (Fin 1) Z).symm (fun w _ => w)
+theorem restricts_tensorPow_one (T : StructuralData B Z W V X) (y : V → P) : LocallyRestricts T y (T.scale2 1) y :=
+  LocallyRestricts.reindex_pullback (Equiv.funUnique (Fin 1) Z).symm (fun w _ => w)
     (IsLocalMap.of_coordinate_maps (h := id) (fun _ => rfl) fun v (a : X v) (_ : Fin 1) => a) fun z w x => by simp [StructuralData.scale2]
 
 theorem tensorPow_ne_zero {T : StructuralData B Z W V X} (h0 : T ≠ 0) (n : ℕ) : T.scale2 n ≠ 0 :=
@@ -47,10 +47,10 @@ theorem exists_functional_of_marginal_bound {J : Type} [Fintype J] (p₀ : P₀)
       exact ⟨o (n + m), ⟨_, rfl⟩, product_restricts_tensorPow_add T y n m, by simp [o, add_mul]⟩
     · rintro _ ⟨n, rfl⟩ R hR H
       rcases n.eq_zero_or_pos with rfl | hn
-      · have e : Reaches (T.scale2 0) y (scalarFamily B 1) (Empty.elim : Empty → P₀ ⊕ J) :=
-          Reaches.reindex_pullback (Equiv.ofUnique ..) default (g := default) (fun v => v.elim) fun _ _ _ => by
+      · have e : LocallyRestricts (T.scale2 0) y (scalarFamily B 1) (Empty.elim : Empty → P₀ ⊕ J) :=
+          LocallyRestricts.reindex_pullback (Equiv.ofUnique ..) default (g := default) (fun v => v.elim) fun _ _ _ => by
             simp [StructuralData.scale2, scalarFamily, StructuralData.trivialGrading]
-        obtain ⟨u, θ, φ, -, -, hle⟩ := exists_contraction_val_ge F p₀ (Reaches.trans H e) hR
+        obtain ⟨u, θ, φ, -, -, hle⟩ := exists_contraction_val_ge F p₀ (LocallyRestricts.trans H e) hR
         rw [F.zero_of_forall (V := Empty) _ _ fun v => v.elim] at hle
         exact hle.trans_eq (by simp [o])
       · obtain ⟨u, θ, φ, hφ, hNonzero, hle⟩ := exists_contraction_val_ge F p₀ H hR
@@ -68,12 +68,12 @@ theorem contractFibers_empty (y : V → P₀) (φ : Empty → (∀ v, X v) → �
 omit hGNonneg hG in
 theorem labeled_product_restricts_pow_add {M' : Type} [Fintype M] [Fintype M'] (T : StructuralData B Z W V X) (y : V → P) (node : A → B)
     (pos : A → P) (n m : ℕ) (choices : B → Finset M) (rightFiber : B → Finset M') :
-    Reaches (gradedOuterProduct ((T.scale2 n).attachLabels node choices) ((T.scale2 m).attachLabels node rightFiber)) (Sum.elim (Sum.elim y pos) (Sum.elim y pos))
+    LocallyRestricts (gradedOuterProduct ((T.scale2 n).attachLabels node choices) ((T.scale2 m).attachLabels node rightFiber)) (Sum.elim (Sum.elim y pos) (Sum.elim y pos))
       ((T.scale2 (n + m)).attachLabels node fun b => choices b ×ˢ rightFiber b) (Sum.elim y pos) := by
-  refine ((attachLabels_le_outerProduct ..).outerProduct_right.trans (attachLabels_le_outerProduct ..).outerProduct_left).trans (Reaches.trans ?_ (outerProduct_le_attachLabels ..))
-  refine Reaches.trans ?_ ((product_restricts_tensorPow_add T y n m).outerProduct_right.trans
+  refine ((attachLabels_le_outerProduct ..).outerProduct_right.trans (attachLabels_le_outerProduct ..).outerProduct_left).trans (LocallyRestricts.trans ?_ (outerProduct_le_attachLabels ..))
+  refine LocallyRestricts.trans ?_ ((product_restricts_tensorPow_add T y n m).outerProduct_right.trans
     ((outerProduct_restricts_tensor ..).trans (labelCopy_prod_tensor_equiv node pos choices rightFiber).2).outerProduct_left)
-  refine Reaches.reindex_pullback (Equiv.prodProdProdComm ..) (Equiv.prodProdProdComm ..)
+  refine LocallyRestricts.reindex_pullback (Equiv.prodProdProdComm ..) (Equiv.prodProdProdComm ..)
     (g := fun a => exists_pow_eval_lower_bound (exists_pow_eval_lower_bound (fun v => a (.inl (.inl v))) fun v => a (.inr (.inl v)))
       (exists_pow_eval_lower_bound (fun v => a (.inl (.inr v))) fun v => a (.inr (.inr v)))) (fun v a a' H => ?_)
     fun _ _ _ => mul_mul_mul_comm ..
@@ -106,7 +106,7 @@ theorem exists_functional_of_pow_bound [Nonempty V] {T : StructuralData B Z W V 
       simp only [o, e, mul_add, sum_add_distrib, Nat.cast_add]
       ring
     · rintro _ ⟨n, M, _, choices, hM, rfl⟩ R hR H
-      have H' : Reaches (StructuralData.trivialGrading B R.T) (Sum.inl ∘ R.y) ((T.scale2 n).attachLabels node choices) y' := H
+      have H' : LocallyRestricts (StructuralData.trivialGrading B R.T) (Sum.inl ∘ R.y) ((T.scale2 n).attachLabels node choices) y' := H
       rw [hy] at H'
       obtain ⟨u, θ, φ, -, hNonzero, hle⟩ := exists_contraction_val_ge F p₀ H' hR
       rw [contractFibers_empty] at hNonzero hle

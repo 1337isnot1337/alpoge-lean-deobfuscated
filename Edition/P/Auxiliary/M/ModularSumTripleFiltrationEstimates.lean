@@ -72,25 +72,25 @@ theorem triple_pair_norms_and_gram {K : Type} [Field K] (W : EquivariantModel K)
     ∀ v, MetricCone.norm2 (flipFirstBlock W l q l₁ l₂ v) ^ 2 = l ^ 2 * Real.log q ∧
       MetricCone.pairing2 (flipFirstBlock W l q l₁ l₂ v) (scaledPairFiltration W l q l₁ l₂) = 3 / 2 * (l ^ 2 * Real.log q) := by
   have : NeZero q := ⟨by omega⟩
-  have exists_uniform_multiplier_of_lifts := nondegenerate_coord_pair hq h
+  have hFieldAux := nondegenerate_coord_pair hq h
   have nested : ∀ {Z : SampleDomain → ZMod q}, Uniform2 Z → PrimeCoordinates.determinedBy Z (PrimeCoordinates.pair2 (PrimeCoordinates.coord2 q l₁) (PrimeCoordinates.coord2 q l₂)) →
       MetricCone.norm2 (component2 W l Z) ^ 2 = l ^ 2 * Real.log q ∧
-        MetricCone.pairing2 (component2 W l Z) (scaledPairFiltration W l q l₁ l₂) = 3 / 2 * (l ^ 2 * Real.log q) := fun hDataZ fn => by
-    rw [scaledPairFiltration_eq_zmod_step W hq, MetricCone.inner_comm, gram_rvFiltration_of_factors W _ _ exists_uniform_multiplier_of_lifts.1 fn, hDataZ.H, ZMod.card]
-    exact ⟨TripleFiltration.norm_shifted_step_sq W l hDataZ, by push_cast; ring⟩
+        MetricCone.pairing2 (component2 W l Z) (scaledPairFiltration W l q l₁ l₂) = 3 / 2 * (l ^ 2 * Real.log q) := fun hInput fn => by
+    rw [scaledPairFiltration_eq_zmod_step W hq, MetricCone.inner_comm, gram_rvFiltration_of_factors W _ _ hFieldAux.1 fn, hInput.H, ZMod.card]
+    exact ⟨TripleFiltration.norm_shifted_step_sq W l hInput, by push_cast; ring⟩
   refine ⟨?_, fun v => ?_⟩
-  · rw [scaledPairFiltration_eq_zmod_step W hq, norm_sq_rvFiltration W _ exists_uniform_multiplier_of_lifts.1, exists_uniform_multiplier_of_lifts.H, Fintype.card_prod, ZMod.card, Nat.cast_mul,
+  · rw [scaledPairFiltration_eq_zmod_step W hq, norm_sq_rvFiltration W _ hFieldAux.1, hFieldAux.H, Fintype.card_prod, ZMod.card, Nat.cast_mul,
       Real.log_mul (NeZero.ne _) (NeZero.ne _)]
     push_cast
     ring
   · rw [triple_eq_zmod_steps W hq]
     fin_cases v
-    · exact nested (PrimeCoordinates.nondegenerate_pair_iff.1 exists_uniform_multiplier_of_lifts).1 fun _ _ e => congrArg Prod.fst e
-    · exact nested (TripleFiltration.nondegenerate_pair_add_left exists_uniform_multiplier_of_lifts) fun _ _ e => congrArg (fun a => a.1 + a.2) e
-    · exact nested (PrimeCoordinates.nondegenerate_pair_iff.1 exists_uniform_multiplier_of_lifts).2.1 fun _ _ e => congrArg Prod.snd e
+    · exact nested (PrimeCoordinates.nondegenerate_pair_iff.1 hFieldAux).1 fun _ _ e => congrArg Prod.fst e
+    · exact nested (TripleFiltration.nondegenerate_pair_add_left hFieldAux) fun _ _ e => congrArg (fun a => a.1 + a.2) e
+    · exact nested (PrimeCoordinates.nondegenerate_pair_iff.1 hFieldAux).2.1 fun _ _ e => congrArg Prod.snd e
 theorem dist_approx_triple_le {K : Type} [Field K] (W : EquivariantModel K) {l : ℝ≥0} {q l₁ l₂ ρ : ℕ} (hq : 2 ≤ q) (h : l₁ ≠ l₂)
     (hρ : 0 < ρ) (v : Fin 3) :
-    dist (local_rules ρ (flipFirstBlock W l q l₁ l₂ v)) (flipFirstBlock W l q l₁ l₂ v) ≤ 2 + 2 * (l ^ 2 * Real.log q) / ρ := by
+    dist (adjustFiltration ρ (flipFirstBlock W l q l₁ l₂ v)) (flipFirstBlock W l q l₁ l₂ v) ≤ 2 + 2 * (l ^ 2 * Real.log q) / ρ := by
   have loc : Loc (modularSumTriple q l₁ l₂ v) := ⟨_, triple_dependsOn_support v⟩
   rw [← ((triple_pair_norms_and_gram W l hq h).2 v).1, triple_eq_shiftedStep, norm_sq_rvFiltration _ _ loc, dist_comm]
   exact dist_rvFiltration_discretize_le _ l loc hρ
@@ -102,17 +102,17 @@ theorem triple_norm_sq_le_of_odd {K : Type} [Field K] [Infinite K] [CharP K 2] [
   exact TripleFiltration.triple_norm_sq_le_nine_halves W l (by omega) ho (nondegenerate_coord_pair (by omega) h)
 theorem approx_triple_norm_le_of_odd {A : ArithmeticModel} {d : DegreeTheory A} {C} (hA : d.DegreeEstimates C) (l : ℝ≥0) {q l₁ l₂ ρ : ℕ} (hq : 3 ≤ q)
     (ho : Odd q) (h : l₁ ≠ l₂) (hρ : 0 < ρ) :
-    MetricCone.norm2 (genericFiberOrZero A.mass (zeroOneInfinity ℚ) (fun v => local_rules ρ (flipFirstBlock A.toEquivariantModel l q l₁ l₂ v)) (0, 1)) ≤
+    MetricCone.norm2 (genericFiberOrZero A.mass (zeroOneInfinity ℚ) (fun v => adjustFiltration ρ (flipFirstBlock A.toEquivariantModel l q l₁ l₂ v)) (0, 1)) ≤
       √(9 / 2 * (l ^ 2 * Real.log q)) + 3 * (2 + 2 * (l ^ 2 * Real.log q) / ρ) := by
   let P : Nat.Primes := ⟨2, Nat.prime_two⟩
-  have red := norm_gluedFiber_le_charP hA (y := fun v => local_rules ρ (flipFirstBlock A.toEquivariantModel l q l₁ l₂ v))
+  have red := norm_gluedFiber_le_charP hA (y := fun v => adjustFiltration ρ (flipFirstBlock A.toEquivariantModel l q l₁ l₂ v))
     (fun v => triple_eq_shiftedStep A.toEquivariantModel v ▸ isFiniteBasic_discretize_rvFiltration hA ⟨_, triple_dependsOn_support v⟩) (fun v => isIntegerStep_discretize ρ _) P
   simp only [reduceFiltration_discretize, reduce_triple_filtration] at red
-  have controlled_approx_of_same_point := (dist_and_norm_charPGlued_le (A.res P).mass P standardThreePoints_injective (fun v => local_rules ρ (flipFirstBlock (A.res P) l q l₁ l₂ v))
+  have hMassEstimate := (dist_and_norm_charPGlued_le (A.res P).mass P standardThreePoints_injective (fun v => adjustFiltration ρ (flipFirstBlock (A.res P) l q l₁ l₂ v))
     (flipFirstBlock (A.res P) l q l₁ l₂) (0 : algClosureZMod P)).1.trans
     (Finset.sum_le_card_nsmul _ _ _ fun v _ => dist_approx_triple_le (A.res P) (by omega) h hρ v)
-  rw [Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, Nat.cast_ofNat] at controlled_approx_of_same_point
+  rw [Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, Nat.cast_ofNat] at hMassEstimate
   have hLeSqrt := Real.le_sqrt_of_sq_le (triple_norm_sq_le_of_odd (K := AlgebraicClosure (ZMod 2)) (A.res P) l hq ho h (0 : algClosureZMod P))
-  exact red.trans ((dist_triangle _ _ 0).trans ((add_le_add controlled_approx_of_same_point hLeSqrt).trans_eq (add_comm _ _)))
+  exact red.trans ((dist_triangle _ _ 0).trans ((add_le_add hMassEstimate hLeSqrt).trans_eq (add_comm _ _)))
 
 end AuxiliaryTheory.EffectiveMixedShimuraModelForm

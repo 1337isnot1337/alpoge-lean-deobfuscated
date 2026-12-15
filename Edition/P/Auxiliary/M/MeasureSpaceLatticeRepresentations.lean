@@ -43,7 +43,7 @@ private theorem cell_mono {E F : Set Ω} (hE : MeasurableSet E) (hF : Measurable
     C.cell E ≤ C.cell F := C.cell_mono_ae hE hF h.eventuallyLE
 private theorem cell_congr_ae {E F : Set Ω} (hE : MeasurableSet E) (hF : MeasurableSet F) (h : E =ᵐ[C.ν] F) :
     C.cell E = C.cell F := (C.cell_mono_ae hE hF h.le).antisymm (C.cell_mono_ae hF hE h.symm.le)
-private theorem lattice_unitDim_eq : mass2 L = C.ν.real Set.univ := by rw [mass2, ← C.cellUniv, C.valCell _ .univ]
+private theorem mass_eq_measure_real_univ : mass2 L = C.ν.real Set.univ := by rw [mass2, ← C.cellUniv, C.valCell _ .univ]
 private theorem cell_disjoint {E F : Set Ω} (hE : MeasurableSet E) (hF : MeasurableSet F) (h : Disjoint E F) :
     Disjoint (C.cell E) (C.cell F) := by
   rw [disjoint_iff, ← C.cellInter E F hE hF, h.inter_eq, C.cell_empty]
@@ -85,7 +85,7 @@ private theorem levelSets_bounded {g : Ω → ℝ} (hg : Measurable g) (h : MemL
   · rw [map_measureReal_apply hg measurableSet_Ici]
     exact C.valCell _ (hg measurableSet_Ici)
   · rw [map_measureReal_apply hg .univ]
-    exact C.lattice_unitDim_eq
+    exact C.mass_eq_measure_real_univ
 theorem levelSets_lp (f : Lp ℝ 2 C.ν) :
     IsFiltration fun a => C.cell {ω | a ≤ (Lp.aestronglyMeasurable f).mk f ω} :=
   C.levelSets_bounded (Lp.aestronglyMeasurable f).measurable_mk
@@ -96,7 +96,7 @@ theorem filtration_step (f : Lp ℝ 2 C.ν) {g : Ω → ℝ} (hg : Measurable g)
   refine C.cell_congr_ae ((Lp.aestronglyMeasurable f).measurable_mk measurableSet_Ici) (hg measurableSet_Ici) ?_
   filter_upwards [h, (Lp.aestronglyMeasurable f).ae_eq_mk] with ω h₁ h₂
   exact congrArg (a ≤ ·) (h₂.symm.trans h₁)
-private theorem importedProjectiveLevelBound {g : Ω → ℝ} (hg : Measurable g) (a : ℝ) : MeasurableSet {ω | a ≤ g ω} := hg measurableSet_Ici
+private theorem measurable_set_le {g : Ω → ℝ} (hg : Measurable g) (a : ℝ) : MeasurableSet {ω | a ≤ g ω} := hg measurableSet_Ici
 private theorem exists_measurable_rep (f : Lp ℝ 2 C.ν) : ∃ g : Ω → ℝ, Measurable g ∧ f =ᵐ[C.ν] g :=
   ⟨_, (Lp.aestronglyMeasurable f).measurable_mk, (Lp.aestronglyMeasurable f).ae_eq_mk⟩
 private theorem aemeasurable_pair (f g : Lp ℝ 2 C.ν) : AEMeasurable (fun ω => (f ω, g ω)) C.ν :=
@@ -107,7 +107,7 @@ theorem joint_law (f g : Lp ℝ 2 C.ν) : jointMeasure (C.level2 f) (C.level2 g)
   rw [Measure.map_congr (hEq6.prodMk eg)]
   refine jointMeasure_unique _ _ fun a b => ?_
   rw [map_measureReal_apply (hf.prodMk hg) (measurableSet_Ici.prod measurableSet_Ici), C.filtration_step f hf hEq6,
-    C.filtration_step g hg eg, ← C.cellInter _ _ (importedProjectiveLevelBound hf a) (importedProjectiveLevelBound hg b), C.valCell _ ((importedProjectiveLevelBound hf a).inter (importedProjectiveLevelBound hg b))]
+    C.filtration_step g hg eg, ← C.cellInter _ _ (measurable_set_le hf a) (measurable_set_le hg b), C.valCell _ ((measurable_set_le hf a).inter (measurable_set_le hg b))]
   rfl
 theorem law_eq_map (f : Lp ℝ 2 C.ν) : (C.level2 f).extendedGroupLaw = C.ν.map f := by
   rw [extendedGroupLaw, joint_law, AEMeasurable.map_map_of_aemeasurable measurable_fst.aemeasurable (C.aemeasurable_pair f f)]
@@ -166,10 +166,10 @@ private theorem inner_eq_integral {S : L} {μ : Measure Ω} (le : μ ≤ C.ν)
     pairing2 (indicator2 S) (C.level2 f) = ∫ ω, f ω ∂μ := by
   have := isFiniteMeasure_of_le C.ν le
   obtain ⟨g, hg, e⟩ := C.exists_measurable_rep f
-  have law : (upper_companion ⊥ S (C.level2 f)).extendedGroupLaw = μ.map g := compatible_group_law_unique _ fun a => by
+  have law : (upper_companion ⊥ S (C.level2 f)).extendedGroupLaw = μ.map g := extendedGroupLaw_eq_of_tail _ fun a => by
     rw [map_measureReal_apply hg measurableSet_Ici, CompleteValuedLattice.val_Icc, coe_step_restrict, CompleteValuedLattice.val_bot, sub_zero, sup_bot_eq,
       C.filtration_step f hg e, inf_comm]
-    exact hμ _ (importedProjectiveLevelBound hg a)
+    exact hμ _ (measurable_set_le hg a)
   have mean := degree_restrict ⊥ S (C.level2 f)
   rw [indicator_bot, inner_zero_left2, sub_zero, Filtration2.mean2, law, integral_map hg.aemeasurable (by fun_prop)] at mean
   rw [← mean]
@@ -194,7 +194,7 @@ private theorem isCellSplit_add_step {z : Filtration2 L} (h : ∀ a, C.IsCellSpl
     C.IsCellSplit ((z ⊞₂ C.level2 f).step a) :=
   (C.isCellSplit_iff _).2 fun k =>
     (C.filtration_neg_pair k).compatible_box (fun b => (C.isCellSplit_iff _).1 (h b) k) (C.filtration_relation k f) a
-section GridEdge
+section JointlyUniformIndependent
 variable {z : Filtration2 L} {μ : Measure (Ω × ℝ)} [IsFiniteMeasure μ]
   (hRect : ∀ E a, MeasurableSet E → μ.real (E ×ˢ Set.Ici a) = val (C.cell E ⊓ z.step a))
   (g : Lp ℝ 2 C.ν) {g' : Ω → ℝ} (hg : Measurable g') (eg : g =ᵐ[C.ν] g')
@@ -202,7 +202,7 @@ include hRect hg eg
 private theorem law_add : (z ⊞₂ C.level2 g).extendedGroupLaw = μ.map fun p => p.2 + g' p.1 := by
   have pair : jointMeasure z (C.level2 g) = μ.map fun p => (p.2, g' p.1) := jointMeasure_unique _ _ fun a b => by
     rw [map_measureReal_apply (by fun_prop) (measurableSet_Ici.prod measurableSet_Ici), C.filtration_step g hg eg, inf_comm,
-      ← hRect _ _ (importedProjectiveLevelBound hg b)]
+      ← hRect _ _ (measurable_set_le hg b)]
     exact congrArg _ (Set.ext fun p => and_comm)
   rw [distribution_box, pair, Measure.map_map (by fun_prop) (by fun_prop)]
   rfl
@@ -220,7 +220,7 @@ private theorem measure_le_val (h : ∀ a, C.IsCellSplit (z.step a)) {E : Set Ω
     refine le_trans (ValuedLattice.val_mono (le_inf ?_ inf_le_left)) (hm F hF).ge
     have add := inf_step_le_box_step_add z (C.level2 g) (b - δ - s) s
     rw [sub_add_cancel, C.filtration_step g hg eg] at add
-    exact (le_inf inf_le_right (inf_le_left.trans (C.cell_mono hF (importedProjectiveLevelBound hg s) hs))).trans add
+    exact (le_inf inf_le_right (inf_le_left.trans (C.cell_mono hF (measurable_set_le hg s) hs))).trans add
   have lim := ((MeasureFiltrations.tendsto_measureReal_Ici_from_left (ρ := (z ⊞₂ C.level2 g).extendedGroupLaw) b).sub_const
     (val ((z ⊞₂ C.level2 g).step b))).const_add (val (C.cell E ⊓ (z ⊞₂ C.level2 g).step b))
   simp only [distribution_Ici, sub_self, add_zero] at lim
@@ -239,7 +239,7 @@ private theorem measure_eq_val (h : ∀ a, C.IsCellSplit (z.step a)) {E : Set Ω
     inf_comm _ (C.cell Eᶜ)] at parts
   rw [Set.sdiff_eq, Set.inter_comm, Set.inter_comm _ (_ᶜ)] at split
   exact le_antisymm inside (le_of_add_le_add_right (parts.trans (split.ge.trans (add_le_add le_rfl hComplStep))))
-end GridEdge
+end JointlyUniformIndependent
 theorem exists_coupling {z : Filtration2 L} (h : ∀ a, C.IsCellSplit (z.step a)) : ∃ μ : Measure (Ω × ℝ), IsFiniteMeasure μ ∧
     μ.map Prod.fst = C.ν ∧ μ.map Prod.snd = z.extendedGroupLaw ∧
     (∀ E a, MeasurableSet E → μ.real (E ×ˢ Set.Ici a) = val (C.cell E ⊓ z.step a)) ∧
@@ -250,14 +250,14 @@ theorem exists_coupling {z : Filtration2 L} (h : ∀ a, C.IsCellSplit (z.step a)
     (ENNReal.toReal_le_toReal (measure_ne_top _ _) (measure_ne_top _ _)).1
       ((hm b E hE).le.trans ((ValuedLattice.val_mono (inf_le_inf_right _ (z.anti hab))).trans (hm a E hE).ge))
   obtain ⟨μ, fst, hμ⟩ := MeasureFiltrations.exists_joint_measure_of_tails le anti (ρ := z.extendedGroupLaw)
-    (fun a => by rw [hm a _ .univ, C.cellUniv, inf_top_eq, distribution_Ici]) (by rw [distribution_univ, C.lattice_unitDim_eq])
+    (fun a => by rw [hm a _ .univ, C.cellUniv, inf_top_eq, distribution_Ici]) (by rw [distribution_univ, C.mass_eq_measure_real_univ])
   have fin : IsFiniteMeasure μ := ⟨by
     rw [← Set.preimage_univ (f := Prod.fst), ← Measure.map_apply measurable_fst .univ, fst]
     exact measure_lt_top _ _⟩
   have hRect : ∀ E a, MeasurableSet E → μ.real (E ×ˢ Set.Ici a) = val (C.cell E ⊓ z.step a) := fun E a hE => by
     rw [Measure.real, hμ E a hE, inf_comm]
     exact hm a E hE
-  refine ⟨μ, fin, fst, (compatible_group_law_unique z fun a => ?_).symm, hRect, fun f g => ?_⟩
+  refine ⟨μ, fin, fst, (extendedGroupLaw_eq_of_tail z fun a => ?_).symm, hRect, fun f g => ?_⟩
   · rw [map_measureReal_apply measurable_snd measurableSet_Ici, ← Set.univ_prod, hRect _ _ .univ, C.cellUniv,
       top_inf_eq]
   obtain ⟨f', hf, hEq6⟩ := C.exists_measurable_rep f
@@ -269,7 +269,7 @@ theorem exists_coupling {z : Filtration2 L} (h : ∀ a, C.IsCellSplit (z.step a)
   rw [Measure.map_congr e]
   refine jointMeasure_unique _ _ fun a b => ?_
   rw [map_measureReal_apply (by fun_prop) (measurableSet_Ici.prod measurableSet_Ici), C.filtration_step f hf hEq6]
-  exact C.measure_eq_val hRect g hg eg h (importedProjectiveLevelBound hf a) b
+  exact C.measure_eq_val hRect g hg eg h (measurable_set_le hf a) b
 theorem add_assoc_split {z : Filtration2 L} (h : ∀ a, C.IsCellSplit (z.step a)) (f g : Lp ℝ 2 C.ν) :
     z ⊞₂ C.level2 f ⊞₂ C.level2 g = z ⊞₂ C.level2 (f + g) ∧ ∀ a, C.IsCellSplit ((z ⊞₂ C.level2 f).step a) :=
   ⟨by rw [(C.filtration_neg_pair g).box_assoc_of_compatible (fun a => (C.isCellSplit_iff _).1 (h a) g) (C.filtration_relation g f), filtration_add],

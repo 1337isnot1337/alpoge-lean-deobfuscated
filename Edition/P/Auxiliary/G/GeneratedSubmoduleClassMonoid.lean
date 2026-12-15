@@ -14,31 +14,31 @@ noncomputable section
 namespace AuxiliaryTheory.GeneratedSubmoduleCone
 open ArithmeticModel
 
-structure LabeledGradedFamily (A : ArithmeticModel) : Type 1 where
+structure AdmissibleData (A : ArithmeticModel) : Type 1 where
   ι : Type
   [fin : Fintype ι]
   S : A.M.Sub ι
   word : A.Generated S
-attribute [instance] LabeledGradedFamily.fin
+attribute [instance] AdmissibleData.fin
 
 variable {A : ArithmeticModel} {ι κ μ : Type} [Fintype ι] [Fintype κ] [Fintype μ]
 
-instance (A : ArithmeticModel) : Setoid (LabeledGradedFamily A) where
+instance (A : ArithmeticModel) : Setoid (AdmissibleData A) where
   r x y := ∃ e : x.ι ≃ y.ι, perm_matrix e x.S = y.S
   iseqv := {
     refl := fun x => ⟨.refl _, perm_matrix_refl _⟩
     symm := fun ⟨e, h⟩ => ⟨e.symm, by rw [← h, perm_matrix_trans, e.self_trans_symm, perm_matrix_refl]⟩
     trans := fun ⟨e, h⟩ ⟨f, h'⟩ => ⟨e.trans f, by rw [← perm_matrix_trans, h, h']⟩ }
 
-def EquivariantBasisChanges (A : ArithmeticModel) : Type 1 := Quotient (inferInstance : Setoid (LabeledGradedFamily A))
+def EquivariantBasisChanges (A : ArithmeticModel) : Type 1 := Quotient (inferInstance : Setoid (AdmissibleData A))
 
 def weightLevelSet (S : A.M.Sub ι) (h : A.Generated S) : EquivariantBasisChanges A := Quotient.mk _ ⟨ι, S, h⟩
 
-theorem quotient_eq_iff_block_sub_mem_low {S : A.M.Sub ι} {S' : A.M.Sub κ} {h h'} : weightLevelSet S h = weightLevelSet S' h' ↔ ∃ e : ι ≃ κ, perm_matrix e S = S' :=
+theorem weightLevelSet_eq_iff {S : A.M.Sub ι} {S' : A.M.Sub κ} {h h'} : weightLevelSet S h = weightLevelSet S' h' ↔ ∃ e : ι ≃ κ, perm_matrix e S = S' :=
   Quotient.eq
 
 theorem class_reindex (e : ι ≃ κ) {S : A.M.Sub ι} (h : A.Generated S) (h') : weightLevelSet (perm_matrix e S) h' = weightLevelSet S h :=
-  (quotient_eq_iff_block_sub_mem_low.2 ⟨e, rfl⟩).symm
+  (weightLevelSet_eq_iff.2 ⟨e, rfl⟩).symm
 
 theorem class_eq_of_eventually_eq {S S' : A.M.Sub ι} (e : S = S') (h h') : weightLevelSet S h = weightLevelSet S' h' := by subst e; rfl
 
@@ -46,8 +46,8 @@ theorem class_eq_of_eventually_eq {S S' : A.M.Sub ι} (e : S = S') (h h') : weig
 theorem EquivariantBasisChanges.indicator2 {P : EquivariantBasisChanges A → Prop} (h : ∀ (ι : Type) [Fintype ι] (S : A.M.Sub ι) (h : A.Generated S), P (weightLevelSet S h))
     (a : EquivariantBasisChanges A) : P a := Quotient.ind (fun x => h x.ι x.S x.word) a
 
-theorem directSum_respects_equiv ⦃x x' : LabeledGradedFamily A⦄ (h : x ≈ x') ⦃y y' : LabeledGradedFamily A⦄ (h' : y ≈ y') :
-    (⟨_, blockSum2 x.S y.S, generated_direct_sum x.word y.word⟩ : LabeledGradedFamily A) ≈ ⟨_, blockSum2 x'.S y'.S, generated_direct_sum x'.word y'.word⟩ := by
+theorem directSum_respects_equiv ⦃x x' : AdmissibleData A⦄ (h : x ≈ x') ⦃y y' : AdmissibleData A⦄ (h' : y ≈ y') :
+    (⟨_, blockSum2 x.S y.S, generated_direct_sum x.word y.word⟩ : AdmissibleData A) ≈ ⟨_, blockSum2 x'.S y'.S, generated_direct_sum x'.word y'.word⟩ := by
   obtain ⟨e, h⟩ := h
   obtain ⟨f, h'⟩ := h'
   exact ⟨e.sumCongr f, by rw [perm_matrix_sumCongr_directSum, h, h']⟩
@@ -61,17 +61,17 @@ theorem class_directSum {S : A.M.Sub ι} {S' : A.M.Sub κ} (h : A.Generated S) (
 theorem EquivariantBasisChanges.add_comm2 (a b : EquivariantBasisChanges A) : a + b = b + a := by
   induction a using EquivariantBasisChanges.indicator2
   induction b using EquivariantBasisChanges.indicator2
-  exact quotient_eq_iff_block_sub_mem_low.2 ⟨_, reindex_blockSum_comm _ _⟩
+  exact weightLevelSet_eq_iff.2 ⟨_, reindex_blockSum_comm _ _⟩
 
 theorem EquivariantBasisChanges.add_assoc2 (a b c : EquivariantBasisChanges A) : a + b + c = a + (b + c) := by
   induction a using EquivariantBasisChanges.indicator2
   induction b using EquivariantBasisChanges.indicator2
   induction c using EquivariantBasisChanges.indicator2
-  exact quotient_eq_iff_block_sub_mem_low.2 ⟨_, reindex_blockSum_assoc _ _ _⟩
+  exact weightLevelSet_eq_iff.2 ⟨_, reindex_blockSum_assoc _ _ _⟩
 
 theorem empty_class_add [IsEmpty ι] {S : A.M.Sub ι} (h : A.Generated S) (a : EquivariantBasisChanges A) : weightLevelSet S h + a = a := by
   induction a using EquivariantBasisChanges.indicator2
-  exact quotient_eq_iff_block_sub_mem_low.2 ⟨_, reindex_empty_blockSum _ _⟩
+  exact weightLevelSet_eq_iff.2 ⟨_, reindex_empty_blockSum _ _⟩
 
 instance : AddCommMonoid (EquivariantBasisChanges A) where
   add_assoc := EquivariantBasisChanges.add_assoc2
@@ -83,8 +83,8 @@ instance : AddCommMonoid (EquivariantBasisChanges A) where
 theorem empty_class_eq_zero [IsEmpty ι] {S : A.M.Sub ι} (h : A.Generated S) : weightLevelSet S h = 0 :=
   (add_zero _).symm.trans (empty_class_add h 0)
 
-theorem action_respects_equiv (g : finiteRenamingGroup CoordSlot) ⦃x y : LabeledGradedFamily A⦄ (h : x ≈ y) :
-    (⟨_, (A.act.hom g).app _ x.S, generated_action g x.word⟩ : LabeledGradedFamily A) ≈ ⟨_, (A.act.hom g).app _ y.S, generated_action g y.word⟩ := by
+theorem action_respects_equiv (g : finiteRenamingGroup CoordSlot) ⦃x y : AdmissibleData A⦄ (h : x ≈ y) :
+    (⟨_, (A.act.hom g).app _ x.S, generated_action g x.word⟩ : AdmissibleData A) ≈ ⟨_, (A.act.hom g).app _ y.S, generated_action g y.word⟩ := by
   obtain ⟨e, h⟩ := h
   exact ⟨e, ((A.act.hom g).mapCompat _ _).symm.trans (congrArg _ h)⟩
 

@@ -21,19 +21,19 @@ variable {V : Type} {X Y : V → Type} [Fintype V] [DecidableEq V] [∀ v, Finty
   {O : GrowthClass}
 
 omit [∀ v, Fintype (X v)] in
-theorem AsympRestricts.projector_eq_zero_of_radius_lt {S : (∀ v, X v) → ℚ} (h : AsympRestricts O S (0 : (∀ v, Y v) → ℚ)) : S = 0 := by
+theorem AsympRestricts.eq_zero_of_restricts_zero {S : (∀ v, X v) → ℚ} (h : AsympRestricts O S (0 : (∀ v, Y v) → ℚ)) : S = 0 := by
   by_contra hS
   obtain ⟨x, hx⟩ := Function.ne_iff.1 hS
   have hx' : (S x : ℝ) ≠ 0 := by exact_mod_cast hx
   obtain ⟨f, -, hf⟩ := h 1 one_pos
   obtain ⟨n, hn⟩ := exists_nat_ge (f 1)
-  obtain ⟨J, -, C, k, Z, hDataZ⟩ := hf 1 le_rfl (n + 1) (hn.trans (by simp)) (1 / 2 / (S x : ℝ) ^ (n + 1))
-  have hAux3 : scale2 (n + 1) (0 : (∀ v, Y v) → ℚ) = 0 := funext fun z => by simp [scale2]
-  have hz := hDataZ fun v _ => x v
+  obtain ⟨J, -, C, k, Z, hTensorEstimate⟩ := hf 1 le_rfl (n + 1) (hn.trans (by simp)) (1 / 2 / (S x : ℝ) ^ (n + 1))
+  have hTensorPowZero : scale2 (n + 1) (0 : (∀ v, Y v) → ℚ) = 0 := funext fun z => by simp [scale2]
+  have hz := hTensorEstimate fun v _ => x v
   have he : Real.exp (-1 * ((n + 1 : ℕ) : ℝ)) < 1 / 2 := by
     refine lt_of_le_of_lt (Real.exp_le_exp.2 (show _ ≤ -1 by simp)) ?_
     linarith [Real.exp_neg_one_lt_d9]
-  rw [hAux3] at hz
+  rw [hTensorPowZero] at hz
   simp only [signedLocalApply, localApply, mul_zero, scale2, prod_const, card_univ, Fintype.card_fin, Rat.cast_pow, Pi.zero_apply,
     Rat.cast_zero, zero_div, sum_const_zero, sub_zero, div_mul_cancel₀ _ (pow_ne_zero _ hx')] at hz
   obtain ⟨h₁, h₂⟩ := abs_lt.1 (hz.trans_lt he)
@@ -58,7 +58,7 @@ theorem uniform_bounded_expansion_tensor_pow {S : (∀ v, X v) → ℚ} {T : (�
   refine (GrowthClass.HoldsAbove.scale_transfer_props (h η hη) (one_le_mul_of_one_le_of_one_le hK1 hL)).mono ?_
   rintro C hC n ⟨-, h⟩ k hk θ
   have hk' : (k : ℝ) ≤ n := Nat.cast_le.2 hk
-  have hkReal : (0 : ℝ) ≤ k := k.cast_nonneg
+  have hKNonneg : (0 : ℝ) ≤ k := k.cast_nonneg
   rcases le_total (n : ℝ) (K * k) with hn | hn
   · have hn' : (n : ℝ) ≤ K * L * k := hn.trans (by gcongr; exact le_mul_of_one_le_right (by linarith) hL)
     refine (h k hn' θ).mono ?_ (by gcongr) (by gcongr; linarith)
@@ -114,11 +114,11 @@ theorem asymp_restricts_sum_of_tagged_support {S T : ι → (∀ v, X v) → ℚ
     | empty => exact AsympRestricts.of_ratRestricts (integral_finset_sum2 _ (hint _)) (by simpa using RatRestricts.refl2 _)
     | insert j s hj ih =>
       refine ih.trans (integral_finset_sum2 _ (hint _)) ?_
-      have hRest : ∑ i ∈ univ.erase j, (insert j s).piecewise T S i = ∑ i ∈ univ.erase j, s.piecewise T S i :=
+      have hPiecewiseEraseSum : ∑ i ∈ univ.erase j, (insert j s).piecewise T S i = ∑ i ∈ univ.erase j, s.piecewise T S i :=
         sum_congr rfl fun i hi => piecewise_insert_of_ne _ _ _ (ne_of_mem_erase hi)
       have hnew := integral_finset_sum2 univ (hint (insert j s))
-      rw [← add_sum_erase _ _ (mem_univ j), piecewise_insert_self, hRest] at hnew
-      rw [← add_sum_erase _ _ (mem_univ j), ← add_sum_erase _ _ (mem_univ j), piecewise_insert_self, hRest,
+      rw [← add_sum_erase _ _ (mem_univ j), piecewise_insert_self, hPiecewiseEraseSum] at hnew
+      rw [← add_sum_erase _ _ (mem_univ j), ← add_sum_erase _ _ (mem_univ j), piecewise_insert_self, hPiecewiseEraseSum,
         piecewise_eq_of_notMem _ _ _ hj]
       refine DisjointSupport.asymp_restricts_add ⟨fun v x => μ v x = some j, hMeas4 j, fun x hx v hWitness => ?_⟩ (hT j).1 (hT j).2
         (integral_finset_sum2 _ (hint s)) hnew (h j)
@@ -141,7 +141,7 @@ theorem tagged_tensor_int_restricts : IntRestricts (taggedTensor o g S) S :=
     simp [taggedTensor, apply_ite (Int.cast : ℤ → ℚ), Fintype.prod_boole]
 
 theorem tag_eq_of_tagged_tensor_ne_zero {z : ∀ v, Option ι × A v} (h : taggedTensor o g S z ≠ 0) (v : V) : (z v).1 = o :=
-  by_contra fun hWitness => h (ite_eq_right fun imported_bound_spec => hWitness (imported_bound_spec v))
+  by_contra fun hWitness => h (ite_eq_right fun hAll => hWitness (hAll v))
 
 theorem tagged_tensor_apply_same_tag (a : ∀ v, A v) : taggedTensor o g S (fun v => (o, a v)) = S fun v => g v (a v) :=
   ite_eq_left fun _ => rfl
@@ -182,7 +182,7 @@ theorem asymp_restricts_add {S S' : (∀ v, X v) → ℚ} {T : (∀ v, Y v) → 
     (h : AsympRestricts O S (tensor2 (diagonalIndicator (A := Fin J) univ) T)) (h' : AsympRestricts O S' (tensor2 (diagonalIndicator (A := Fin J') univ) T)) :
     AsympRestricts O (S + S') (tensor2 (diagonalIndicator (A := Fin (J + J')) univ) T) := by
   have zero : ∀ {R : (∀ v, X v) → ℚ}, AsympRestricts O R (tensor2 (diagonalIndicator (A := Fin 0) univ) T) → R = 0 := fun hR =>
-    AsympRestricts.projector_eq_zero_of_radius_lt (Subsingleton.elim (tensor2 (diagonalIndicator (A := Fin 0) univ) T) 0 ▸ hR)
+    AsympRestricts.eq_zero_of_restricts_zero (Subsingleton.elim (tensor2 (diagonalIndicator (A := Fin 0) univ) T) 0 ▸ hR)
   rcases J with _ | J
   · rwa [zero h, zero_add, zero_add]
   rcases J' with _ | J'

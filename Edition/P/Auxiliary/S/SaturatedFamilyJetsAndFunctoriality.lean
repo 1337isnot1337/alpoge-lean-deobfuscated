@@ -23,7 +23,7 @@ variable {K : Type} [Field K] {M : FiniteRankModel.{0} K}
 namespace SaturatedFamily
 variable (𝔟 other2 : SaturatedFamily M)
 theorem jet_const (S : M.Sub Unit) {g : Matrix (Fin 2) (Fin 2) K} (hg : g.det ≠ 0) (q : ℕ) :
-    (const S).jets g q = sigmaTensor fun _ => S := PolynomialTruncation.jet_const hg S q
+    (const S).jets g q = productSub fun _ => S := PolynomialTruncation.jet_const hg S q
 section
 variable {g : Matrix (Fin 2) (Fin 2) K} (hg : g.det ≠ 0)
 include hg

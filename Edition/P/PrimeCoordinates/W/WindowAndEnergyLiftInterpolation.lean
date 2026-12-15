@@ -40,7 +40,7 @@ private theorem scaled_window_weight_formulas (h : Orthogonal2 p η l) {α : ℝ
   · have e₀ : γ μ = 0 := by simpa [window_indicator_of_not_mem hw] using e μ
     simp [e₀, split_weights_of_zero (k     := k) e₀, window_indicator_of_not_mem hw]
 
-private theorem ratio_height_le (h : Orthogonal2 p η l) {k : ℝ} (hk : 0 < k) (μ : ℝ) :
+private theorem abs_scaled_window_error_le (h : Orthogonal2 p η l) {k : ℝ} (hk : 0 < k) (μ : ℝ) :
     |(μ / (k * lo η l) - k⁻¹) * windowIndicator η l μ| ≤ η / k * windowIndicator η l μ := by
   by_cases hw : μ ∈ joinShiftedUnit η l
   · have hLoPos := lo_pos h
@@ -58,20 +58,20 @@ private theorem truncated_energy_admissible (k : ℕ) : isAdmissibleWeight p (tr
   (measurable_id.const_mul 2) ((measurable_coe_nnreal_real.comp (energy_admissible (p := p) η l).1).const_mul _))
 private theorem truncated_energy_error_bounds (h : Orthogonal2 p η l) (k : ℕ) {μ : ℝ} (hμ : μ ∈ Set.Ico (1 : ℝ) p) :
     (truncatedEnergy η l k μ = 0 ∨ 2 * μ ≤ k * (truncatedEnergy η l k μ : ℝ) ∧ (truncatedEnergy η l k μ : ℝ) ≤ μ) ∧
-      |(k * energy η l μ : ℝ) - k * truncatedEnergy η l k μ| ≤ 2 * hi2 η l * windowIndicator η l μ ∧
-      |(scaledWeightExcess k (truncatedEnergy η l k) μ : ℝ) - k * truncatedEnergy η l k μ| ≤ hi2 η l * windowIndicator η l μ ∧
-      |(supportIdentityWeight (truncatedEnergy η l k) μ : ℝ) - 0| ≤ hi2 η l * windowIndicator η l μ := by
-  have hMuPos2 : 0 < μ := zero_lt_one.trans_le hμ.1
-  have hiBound3 : 0 ≤ hi2 η l := mul_nonneg (by linarith [h.routing_lower_bound]) (by linarith [h.hEtaPos])
+      |(k * energy η l μ : ℝ) - k * truncatedEnergy η l k μ| ≤ 2 * upperWindow η l * windowIndicator η l μ ∧
+      |(scaledWeightExcess k (truncatedEnergy η l k) μ : ℝ) - k * truncatedEnergy η l k μ| ≤ upperWindow η l * windowIndicator η l μ ∧
+      |(supportIdentityWeight (truncatedEnergy η l k) μ : ℝ) - 0| ≤ upperWindow η l * windowIndicator η l μ := by
+  have hMuPos : 0 < μ := zero_lt_one.trans_le hμ.1
+  have hiBound3 : 0 ≤ upperWindow η l := mul_nonneg (by linarith [h.routing_lower_bound]) (by linarith [h.hEtaPos])
   obtain ⟨small, supp⟩ := h.energy_bound_and_pos_iff μ
   by_cases hundred_le_lam : 2 * μ ≤ k * (energy η l μ : ℝ)
   · have e : truncatedEnergy η l k μ = energy η l μ := Set.indicator_of_mem (s := {μ | 2 * μ ≤ k * (energy η l μ : ℝ)}) hundred_le_lam _
     have hw : μ ∈ joinShiftedUnit η l := supp.1 (pos_of_ne_zero fun e₀ => by rw [e₀] at hundred_le_lam; simp at hundred_le_lam; linarith)
-    obtain ⟨a, b⟩ := split_weights_of_double_le (γ := truncatedEnergy η l k) hMuPos2 (e ▸ hundred_le_lam)
+    obtain ⟨a, b⟩ := split_weights_of_double_le (γ := truncatedEnergy η l k) hMuPos (e ▸ hundred_le_lam)
     have low : η * l / 2 ≤ lo η l := by rw [lo]; nlinarith [h.routing_lower_bound, h.hEtaPos, h.hEtaLt]
     rw [a, b, e, window_indicator_of_mem hw]
     refine ⟨.inr ⟨hundred_le_lam, small.trans (low.trans hw.1.le)⟩, by simpa using hiBound3, ?_, ?_⟩ <;>
-      simpa [abs_of_pos hMuPos2] using hw.2.le
+      simpa [abs_of_pos hMuPos] using hw.2.le
   · have e : truncatedEnergy η l k μ = 0 := Set.indicator_of_notMem (s := {μ | 2 * μ ≤ k * (energy η l μ : ℝ)}) hundred_le_lam _
     obtain ⟨a, b⟩ := split_weights_of_zero (k := k) e
     rw [a, b, e]
@@ -99,9 +99,9 @@ theorem level_step_projective_estimate {G' : LevelFunction W (j + 1)} (hG' : O.L
     (C : Finset (OnePoint (ZMod p))) (hk : 2 * Real.exp (dyadicScale η) ≤ C.card * α) (s) :
     let c : ℝ≥0 := (lo η l).toNNReal
     let x := scaledShiftFamily (fun E => c • interpolated G G' α E) (fun E => c • G.up (j + 1) E) g
-    norm2 (fibreInterp p C x s) ^ 2 = C.card ^ 2 * norm2 (x s) ^ 2 - 2 * C.card * α * lo η l * (hi2 η l - lo η l) +
-      (hi2 η l ^ 2 - lo η l ^ 2) ∧
-    dist (fibreInterp p C x s) ((C.card : ℝ≥0) • x s) ^ 2 = hi2 η l ^ 2 - lo η l ^ 2 ∧
+    norm2 (fibreInterp p C x s) ^ 2 = C.card ^ 2 * norm2 (x s) ^ 2 - 2 * C.card * α * lo η l * (upperWindow η l - lo η l) +
+      (upperWindow η l ^ 2 - lo η l ^ 2) ∧
+    dist (fibreInterp p C x s) ((C.card : ℝ≥0) • x s) ^ 2 = upperWindow η l ^ 2 - lo η l ^ 2 ∧
     dist (((C.card : ℝ≥0) * c)⁻¹ • fibreInterp p C x s) (scaledShiftFamily (interpolated G G' (α - (C.card : ℝ≥0)⁻¹)) (interpolated G G' (C.card : ℝ≥0)⁻¹) g s) ≤
       η * √(2 * dyadicScale η) / C.card := by
   intro c x
@@ -112,7 +112,7 @@ theorem level_step_projective_estimate {G' : LevelFunction W (j + 1)} (hG' : O.L
   set γ := c • α • windowIndicator η l
   have eγ : ∀ μ, (γ μ : ℝ) = lo η l * α * windowIndicator η l μ := fun μ => by simp [γ, hc, mul_assoc]
   have weight3 := scaled_window_weight_formulas h hα hk eγ
-  have saturated_of_lift_base := rat_indicator_eq_pencil_box (O := O) hq.weight3 g C (fun μ _ => (weight3 μ).1) s
+  have hWeight := rat_indicator_eq_pencil_box (O := O) hq.weight3 g C (fun μ _ => (weight3 μ).1) s
   have law := O.extendedGroupLaw h hG
   have d₀ := generator_pencil_ne_zero g s
   have d₁ := generator_pencil_ne_zero g (companionPoint s)
@@ -121,49 +121,49 @@ theorem level_step_projective_estimate {G' : LevelFunction W (j + 1)} (hG' : O.L
   have off := support_identity_weight_admissible hq.weight3
   have hOffDiag := norm_sq_of_affine_window O.Z law h d₁ off 0 1 fun μ _ => by rw [(weight3 μ).2.2]; ring
   refine ⟨?_, ?_, ?_⟩
-  · rw [interpolated_shift_norm_sq h hG hq, scaled_shift_norm_sq h hG hq, saturated_of_lift_base, normOf_box_sq, O.Z.gram_F_F_indep on off ind, hOffDiag,
+  · rw [interpolated_shift_norm_sq h hG hq, scaled_shift_norm_sq h hG hq, hWeight, normOf_box_sq, O.Z.gram_F_F_indep on off ind, hOffDiag,
       norm_sq_of_affine_window O.Z law h d₀ on (C.card * α * lo η l) (-1) fun μ _ => by rw [(weight3 μ).2.1]; ring,
       norm_sq_of_affine_window O.Z law h d₀ hq.weight3 (lo η l * α) 0 fun μ _ => by rw [eγ]; ring]
     ring
-  · rw [interpolated_shift_dist_eq h hG hq, saturated_of_lift_base, ← box_zero (O.Z.F (_ • γ) _), ← embed_base_eq_zero O.Z d₁,
+  · rw [interpolated_shift_dist_eq h hG hq, hWeight, ← box_zero (O.Z.F (_ • γ) _), ← embed_base_eq_zero O.Z d₁,
       dist_sq_box_independent_weights O.Z ind on off (hq.weight3.smul _) zero_weight_admissible, embed_base_eq_zero O.Z d₁, ← norm2, hOffDiag,
       dist_sq_of_affine_window_diff O.Z law h d₀ on (hq.weight3.smul _) 0 (-1) fun μ _ => by simp [(weight3 μ).2.1, eγ]; ring]
     ring
-  have haAux7 : (2 : ℝ) ≤ C.card * α := le_trans (by linarith [Real.add_one_le_exp (dyadicScale η), h.variance_le_two.1, h.hEtaPos]) hk
-  have k2 : (2 : ℝ) ≤ C.card := haAux7.trans (mul_le_of_le_one_right (Nat.cast_nonneg _) hα)
+  have hTwoLeCardMul : (2 : ℝ) ≤ C.card * α := le_trans (by linarith [Real.add_one_le_exp (dyadicScale η), h.variance_le_two.1, h.hEtaPos]) hk
+  have hTwoLeCard : (2 : ℝ) ≤ C.card := hTwoLeCardMul.trans (mul_le_of_le_one_right (Nat.cast_nonneg _) hα)
   have hK6 : (0 : ℝ) < C.card := by linarith
   have inv : (C.card : ℝ≥0)⁻¹ ≤ α := by
     rw [← NNReal.coe_le_coe, NNReal.coe_inv, NNReal.coe_natCast, inv_le_iff_one_le_mul₀' hK6]
     linarith
-  have hcAux7 : (C.card : ℝ≥0) * c ≠ 0 := by
+  have hCardMulNe : (C.card : ℝ≥0) * c ≠ 0 := by
     rw [← NNReal.coe_ne_zero, NNReal.coe_mul, hc]
     exact (mul_pos hK6 hLoPos).ne'
   have l₀ := lift_level_step h hG hG' (tsub_le_self.trans hα : α - (C.card : ℝ≥0)⁻¹ ≤ 1)
   have l₁ := lift_level_step h hG hG' (inv.trans hα)
   obtain ⟨mem, inducedMap⟩ := interpolated_shift_mem_and_image h hG hq g C s
-  obtain ⟨mem', hClass⟩ := lifted_shift_growth_and_image h hG l₀ l₁ g s
+  obtain ⟨mem', hSpec⟩ := lifted_shift_growth_and_image h hG l₀ l₁ g s
   have T := eq_zero_of_zsmul_eq_zero O h hG g
   rw [← (map_preserves_cone_geometry h hG O.T ((isSubcone_and_isClosed h hG g).1.smul _ _ mem) (EventuallyMatchesGrowth.mem_growth_matching_closure mem')).1, O.T.transfer_smul2, ← GrowthActionCompatibility.inducedMap, ← GrowthActionCompatibility.inducedMap,
-    inducedMap, hClass, smul_box _ (ratIndicator O γ g C s), smul_smul, inv_mul_cancel₀ hcAux7, saturated_of_lift_base, smul_box, ← O.Z.F_smul_weight on _ d₀,
+    inducedMap, hSpec, smul_box _ (ratIndicator O γ g C s), smul_smul, inv_mul_cancel₀ hCardMulNe, hWeight, smul_box, ← O.Z.F_smul_weight on _ d₀,
     ← O.Z.F_smul_weight off _ d₁,
     T.dist_box_eq_of_compatible (T.orthogonal_to_both_box (weighted_form_orthogonal_to_pair O h hG g (on.smul _) d₀) (weighted_form_orthogonal_to_pair O h hG g (off.smul _) d₁))
       (T.orthogonal_to_both_box (weighted_form_orthogonal_to_pair O h hG g l₀.weight3 d₀) (weighted_form_orthogonal_to_pair O h hG g l₁.weight3 d₁))]
   have hEtaPos : 0 ≤ η / C.card := div_nonneg h.hEtaPos.le hK6.le
   have b₀ := dist_embed_le_sqrt_sum O.Z law h d₀ (on.smul ((C.card : ℝ≥0) * c)⁻¹) l₀.weight3 hEtaPos fun μ _ => by
-    refine (ratio_height_le h hK6 μ).trans_eq' ((abs_neg _).symm.trans (congrArg _ ?_))
+    refine (abs_scaled_window_error_le h hK6 μ).trans_eq' ((abs_neg _).symm.trans (congrArg _ ?_))
     simp only [Pi.smul_apply, smul_eq_mul, NNReal.coe_mul, NNReal.coe_inv, NNReal.coe_sub inv, NNReal.coe_natCast,
       hc, (weight3 μ).2.1]
     field_simp
     ring
   have b₁ := dist_embed_le_sqrt_sum O.Z law h d₁ (off.smul ((C.card : ℝ≥0) * c)⁻¹) l₁.weight3 hEtaPos fun μ _ => by
-    refine (ratio_height_le h hK6 μ).trans_eq' (congrArg _ ?_)
+    refine (abs_scaled_window_error_le h hK6 μ).trans_eq' (congrArg _ ?_)
     simp only [Pi.smul_apply, smul_eq_mul, NNReal.coe_mul, NNReal.coe_inv, NNReal.coe_natCast, hc, (weight3 μ).2.2]
     ring
-  have w0 : 0 ≤ dyadicScale η := by linarith [h.variance_le_two.1, h.hEtaPos]
+  have hScaleNonneg : 0 ≤ dyadicScale η := by linarith [h.variance_le_two.1, h.hEtaPos]
   refine (sq_le_sq₀ dist_nonneg (div_nonneg (mul_nonneg h.hEtaPos.le (Real.sqrt_nonneg _)) hK6.le)).1 ?_
   rw [dist_sq_box_independent_weights O.Z ind (on.smul _) (off.smul _) l₀.weight3 l₁.weight3]
   refine (add_le_add (pow_le_pow_left₀ dist_nonneg b₀ 2) (pow_le_pow_left₀ dist_nonneg b₁ 2)).trans_eq ?_
-  rw [div_pow, mul_pow, mul_pow, Real.sq_sqrt w0, Real.sq_sqrt (by linarith)]
+  rw [div_pow, mul_pow, mul_pow, Real.sq_sqrt hScaleNonneg, Real.sq_sqrt (by linarith)]
   ring
 
 theorem energy_lift_projective_estimate {q : LevelFunction W (j + 1)} (hq : O.Lift (upperThreshold η l) (energy η l) q) (g : LinearGroup p j) (C : Finset (OnePoint (ZMod p))) (s) :
@@ -172,21 +172,21 @@ theorem energy_lift_projective_estimate {q : LevelFunction W (j + 1)} (hq : O.Li
   intro Φ
   have law := O.extendedGroupLaw h hG
   have ψ' := truncated_energy_admissible (p := p) (η := η) (l := l) C.card
-  have hiBound3 : 0 ≤ hi2 η l := mul_nonneg (by linarith [h.routing_lower_bound]) (by linarith [h.hEtaPos])
+  have hiBound3 : 0 ≤ upperWindow η l := mul_nonneg (by linarith [h.routing_lower_bound]) (by linarith [h.hEtaPos])
   have pass : ∀ v, dist (O.Z.F ((C.card : ℝ≥0) • energy η l) (generatorPencil g v))
-      (O.Z.F ((C.card : ℝ≥0) • truncatedEnergy η l C.card) (generatorPencil g v)) ≤ 2 * hi2 η l * √(dyadicScale η) := fun v => dist_embed_le_sqrt_sum O.Z law h (generator_pencil_ne_zero g v) (hq.weight3.smul _) (ψ'.smul _)
+      (O.Z.F ((C.card : ℝ≥0) • truncatedEnergy η l C.card) (generatorPencil g v)) ≤ 2 * upperWindow η l * √(dyadicScale η) := fun v => dist_embed_le_sqrt_sum O.Z law h (generator_pencil_ne_zero g v) (hq.weight3.smul _) (ψ'.smul _)
     (by linarith) fun μ hμ => by simpa using (truncated_energy_error_bounds h C.card hμ).2.1
-  have assembled_and_closing_hold : dist (ratIndicator O (energy η l) g C s) (ratIndicator O (truncatedEnergy η l C.card) g C s) ≤ 2 * hi2 η l * √(dyadicScale η) := by
+  have hDistLe : dist (ratIndicator O (energy η l) g C s) (ratIndicator O (truncatedEnergy η l C.card) g C s) ≤ 2 * upperWindow η l * √(dyadicScale η) := by
     rcases C.eq_empty_or_nonempty with rfl | ne
     · exact (dist_projective_op_le_sum _ s).trans (by rw [Finset.sum_empty]; positivity)
     have hK6 : (0 : ℝ) < C.card := by exact_mod_cast ne.card_pos
-    refine (dist_projective_op_le_sum C s).trans ((Finset.sum_le_card_nsmul _ _ (2 * hi2 η l * √(dyadicScale η) / C.card) fun v _ => ?_).trans_eq ?_)
+    refine (dist_projective_op_le_sum C s).trans ((Finset.sum_le_card_nsmul _ _ (2 * upperWindow η l * √(dyadicScale η) / C.card) fun v _ => ?_).trans_eq ?_)
     · have := pass v
       rw [O.Z.F_smul_weight hq.weight3 _ (generator_pencil_ne_zero g v), O.Z.F_smul_weight ψ' _ (generator_pencil_ne_zero g v), MetricCone.dist_smul_smul] at this
       rwa [le_div_iff₀' hK6]
     · rw [nsmul_eq_mul, mul_div_cancel₀ _ hK6.ne']
   have han : dist (ratIndicator O (truncatedEnergy η l C.card) g C s) (O.Z.F ((C.card : ℝ≥0) • truncatedEnergy η l C.card) (generatorPencil g s)) ≤
-      hi2 η l * √(dyadicScale η) + hi2 η l * √(dyadicScale η) := by
+      upperWindow η l * √(dyadicScale η) + upperWindow η l * √(dyadicScale η) := by
     rw [rat_indicator_eq_pencil_box ψ' g C fun μ hμ => (truncated_energy_error_bounds h C.card hμ).1, ← box_zero (O.Z.F (_ • _) _),
       ← embed_base_eq_zero O.Z (generator_pencil_ne_zero g (companionPoint s))]
     exact (dist_box_eq_of_compatible _ _ _ _).trans (add_le_add
@@ -194,9 +194,9 @@ theorem energy_lift_projective_estimate {q : LevelFunction W (j + 1)} (hq : O.Li
         simpa using (truncated_energy_error_bounds h C.card hμ).2.2.1)
       (dist_embed_le_sqrt_sum O.Z law h (generator_pencil_ne_zero g _) (support_identity_weight_admissible ψ') zero_weight_admissible hiBound3 fun μ hμ =>
         (truncated_energy_error_bounds h C.card hμ).2.2.2))
-  have ratio_height_double : 6 * hi2 η l ≤ 7 * l := by rw [hi2]; nlinarith [h.routing_lower_bound, h.hEtaLt]
+  have hSixLeSeven : 6 * upperWindow η l ≤ 7 * l := by rw [upperWindow]; nlinarith [h.routing_lower_bound, h.hEtaLt]
   rw [interpolated_shift_dist_eq h hG hq]
-  refine (dist_triangle4 _ _ _ _).trans ((add_le_add_three assembled_and_closing_hold han ((dist_comm _ _).trans_le (pass s))).trans ?_)
-  linarith [mul_le_mul_of_nonneg_right ratio_height_double (Real.sqrt_nonneg (dyadicScale η))]
+  refine (dist_triangle4 _ _ _ _).trans ((add_le_add_three hDistLe han ((dist_comm _ _).trans_le (pass s))).trans ?_)
+  linarith [mul_le_mul_of_nonneg_right hSixLeSeven (Real.sqrt_nonneg (dyadicScale η))]
 
 end AuxiliaryTheory.PrimeCoordinates.ProjectiveLifts

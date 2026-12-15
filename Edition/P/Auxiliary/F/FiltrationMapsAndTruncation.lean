@@ -22,14 +22,14 @@ open MetricCone ValuedLattice
 variable {L L' : Type*} [CompleteValuedLattice L] [CompleteValuedLattice L']
 
 theorem rel_map_le2 {f : L → L'} (hf : Monotone f)
-    (profile_le_add_abs : ∀ a b, b ≤ a → val (f a) - val (f b) ≤ val a - val b) (a b : L) : rel (f a) (f b) ≤ rel a b := by
-  have h₁ := profile_le_add_abs a (a ⊓ b) inf_le_left
+    (distBound2 : ∀ a b, b ≤ a → val (f a) - val (f b) ≤ val a - val b) (a b : L) : rel (f a) (f b) ≤ rel a b := by
+  have h₁ := distBound2 a (a ⊓ b) inf_le_left
   have h₂ := val_mono (hf.map_inf_le a b)
   rw [rel, rel]
   linarith
 
 theorem map_step_le_of_tendsto {f : L → L'} (hf : Monotone f)
-    (profile_le_add_abs : ∀ a b, b ≤ a → val (f a) - val (f b) ≤ val a - val b) {α : Type*} {l : Filter α} [l.NeBot]
+    (distBound2 : ∀ a b, b ≤ a → val (f a) - val (f b) ≤ val a - val b) {α : Type*} {l : Filter α} [l.NeBot]
     {x : α → Filtration2 L} {y : α → Filtration2 L'} {x₀ : Filtration2 L} {y₀ : Filtration2 L'} (hx : Tendsto x l (𝓝 x₀)) (hy : Tendsto y l (𝓝 y₀))
     (h : ∀ n a, f ((x n).step a) ≤ (y n).step a) (a : ℝ) : f (x₀.step a) ≤ y₀.step a := by
   rw [y₀.left a]
@@ -38,7 +38,7 @@ theorem map_step_le_of_tendsto {f : L → L'} (hf : Monotone f)
   have bound : ∀ n, r ^ 2 * rel (f (x₀.step a)) (y₀.step (a - r - r)) ≤ dist x₀ (x n) ^ 2 + dist (y n) y₀ ^ 2 := by
     intro n
     have h₁ := rel_triangle (f (x₀.step a)) (f ((x n).step (a - r))) (y₀.step (a - r - r))
-    have h₂ := rel_map_le2 hf profile_le_add_abs (x₀.step a) ((x n).step (a - r))
+    have h₂ := rel_map_le2 hf distBound2 (x₀.step a) ((x n).step (a - r))
     have h₃ := rel_mono_left (h n (a - r)) (y₀.step (a - r - r))
     have h₄ := mul_le_mul_of_nonneg_left (h₁.trans (add_le_add h₂ h₃)) (sq_nonneg r)
     linarith [sq_mul_rel_le_dist_sq x₀ (x n) a hr, sq_mul_rel_le_dist_sq (y n) y₀ (a - r) hr]
@@ -79,23 +79,23 @@ theorem SupportedIn.normFromZero_le_mul_sqrt_mass {x : Filtration2 L} {R : ℝ} 
 theorem gram_indicator_le_sum {J : Type*} (s : Finset J) {V y : Filtration2 L} {z : J → Filtration2 L}
     (pos : ∀ a, ∑ j ∈ s, pairing2 (indicator2 (V.step a)) (z j) ≤ pairing2 (indicator2 (V.step a)) y) (hm : y.mean2 = ∑ j ∈ s, (z j).mean2)
     (h : pairing2 V y ≤ ∑ j ∈ s, pairing2 V (z j)) (a : ℝ) : pairing2 (indicator2 (V.step a)) y ≤ ∑ j ∈ s, pairing2 (indicator2 (V.step a)) (z j) := by
-  obtain ⟨toLayout, hDegreeBound2⟩ : ∃ toLayout : Filtration2 L → ℝ → ℝ,
+  obtain ⟨toLayout, hLayoutSpec⟩ : ∃ toLayout : Filtration2 L → ℝ → ℝ,
       ∀ w b, toLayout w b = pairing2 (indicator2 (V.step b)) w - if b ≤ 0 then w.mean2 else 0 := ⟨_, fun _ _ => rfl⟩
   obtain ⟨ε, hε⟩ : ∃ ε : ℝ → ℝ, ∀ b, ε b = pairing2 (indicator2 (V.step b)) y - ∑ j ∈ s, pairing2 (indicator2 (V.step b)) (z j) :=
     ⟨_, fun _ => rfl⟩
-  have int : ∀ w, Integrable (toLayout w) := fun w => funext (hDegreeBound2 w) ▸ integrable_centered_inner_step V w
-  have eq : ∀ w, ∫ b, toLayout w b = pairing2 V w := fun w => by simp only [hDegreeBound2, ← inner_eq_integral_centered_step]
+  have int : ∀ w, Integrable (toLayout w) := fun w => funext (hLayoutSpec w) ▸ integrable_centered_inner_step V w
+  have eq : ∀ w, ∫ b, toLayout w b = pairing2 V w := fun w => by simp only [hLayoutSpec, ← inner_eq_integral_centered_step]
   have split : ε = fun b => toLayout y b - ∑ j ∈ s, toLayout (z j) b := funext fun b => by
-    simp only [hε, hDegreeBound2, hm, Finset.sum_sub_distrib]
+    simp only [hε, hLayoutSpec, hm, Finset.sum_sub_distrib]
     split_ifs <;> simp
-  have hIntFirst : Integrable fun b => ∑ j ∈ s, toLayout (z j) b := integrable_finsetSum s fun j _ => int _
-  have hIntSecond : Integrable ε := split ▸ (int y).sub hIntFirst
+  have hSumIntegrable : Integrable fun b => ∑ j ∈ s, toLayout (z j) b := integrable_finsetSum s fun j _ => int _
+  have hEpsIntegrable : Integrable ε := split ▸ (int y).sub hSumIntegrable
   have nonneg : 0 ≤ ε := fun b => hε b ▸ sub_nonneg.2 (pos b)
   have zero : ∫ b, ε b = 0 := by
     refine le_antisymm ?_ (integral_nonneg nonneg)
-    rw [split, integral_sub (int _) hIntFirst, integral_finsetSum s fun j _ => int _]
+    rw [split, integral_sub (int _) hSumIntegrable, integral_finsetSum s fun j _ => int _]
     simpa only [eq, sub_nonpos] using h
-  have ae := (integral_eq_zero_iff_of_nonneg nonneg hIntSecond).1 zero
+  have ae := (integral_eq_zero_iff_of_nonneg nonneg hEpsIntegrable).1 zero
   have cont : ∀ w : Filtration2 L, Tendsto (fun b => pairing2 (indicator2 (V.step b)) w) (𝓝[<] a) (𝓝 (pairing2 (indicator2 (V.step a)) w)) :=
     fun w => ((continuous_inner2.comp (Continuous.prodMk_left w)).tendsto _).comp (tendsto_indicator_step_left V a)
   have hEpsLeft : Tendsto ε (𝓝[<] a) (𝓝 (ε a)) := by

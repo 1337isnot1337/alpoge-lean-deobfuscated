@@ -35,11 +35,11 @@ variable {B P : Type} [Fintype B] [DecidableEq B]
 
 theorem gradedOuterProduct_add_right {Z W V Z' W' V' : Type} {X : V → Type} {X' : V' → Type} (U : StructuralData B Z' W' V' X')
     (S T : StructuralData B Z W V X) : gradedOuterProduct U (S + T) = gradedOuterProduct U S + gradedOuterProduct U T := by
-  funext z w x; simp only [gradedOuterProduct, vectorTimesRow, Pi.add_apply, mul_add]
+  funext z w x; simp only [gradedOuterProduct, tensorProduct, Pi.add_apply, mul_add]
 
-theorem scalar_restricts_of_ne_zero [Nonempty P] (c : ℚ) {c' : ℚ} (h : c' ≠ 0) (y : Empty → P) : Reaches (scalarFamily B c) y (scalarFamily B c') y :=
-  Reaches.of_grade_equiv_and_local_kernel (fun _ => .refl _) (fun _ _ => id) (fun _ _ _ => 1) (K := fun _ _ => c / c')
-    (DependsOnLabel.compare_of_coordinate_dependence (p := Classical.arbitrary P) fun _ _ _ _ _ _ => rfl) fun _ _ _ => by
+theorem scalar_restricts_of_ne_zero [Nonempty P] (c : ℚ) {c' : ℚ} (h : c' ≠ 0) (y : Empty → P) : LocallyRestricts (scalarFamily B c) y (scalarFamily B c') y :=
+  LocallyRestricts.of_grade_equiv_and_local_kernel (fun _ => .refl _) (fun _ _ => id) (fun _ _ _ => 1) (K := fun _ _ => c / c')
+    (DependsOnlyOnLabel.compare_of_coordinate_dependence (p := Classical.arbitrary P) fun _ _ _ _ _ _ => rfl) fun _ _ _ => by
       simp [scalarFamily, StructuralData.trivialGrading, applyKernel, h]
 
 namespace LabeledGradedFamily
@@ -51,19 +51,19 @@ instance : One (LabeledGradedFamily P B) := ⟨⟨Unit, Unit, Empty, fun _ => Un
 
 abbrev withTensor (S : LabeledGradedFamily P B) (T : StructuralData B S.Z S.W S.V S.X) : LabeledGradedFamily P B := ⟨S.Z, S.W, S.V, S.X, T, S.y⟩
 
-def Le (S T : LabeledGradedFamily P B) : Prop := Reaches S.T S.y T.T T.y
+def Le (S T : LabeledGradedFamily P B) : Prop := LocallyRestricts S.T S.y T.T T.y
 
 def size (S : LabeledGradedFamily P B) : ℕ := Fintype.card ((B → S.Z) × (B → S.W) × ∀ v, S.X v)
 
 variable {S T U : LabeledGradedFamily P B}
 
-theorem Le.trans (h : S.Le T) (h' : T.Le U) : S.Le U := Reaches.trans h h'
-theorem Le.mul_left2 (h : S.Le T) (U : LabeledGradedFamily P B) : (U * S).Le (U * T) := Reaches.outerProduct_left h
-theorem mul_comm_le (S T : LabeledGradedFamily P B) : (S * T).Le (T * S) := Reaches.outerProduct_comm
-theorem Le.mul_right2 (h : S.Le T) (U : LabeledGradedFamily P B) : (S * U).Le (T * U) := Reaches.outerProduct_right h
+theorem Le.trans (h : S.Le T) (h' : T.Le U) : S.Le U := LocallyRestricts.trans h h'
+theorem Le.mul_left2 (h : S.Le T) (U : LabeledGradedFamily P B) : (U * S).Le (U * T) := LocallyRestricts.outerProduct_left h
+theorem mul_comm_le (S T : LabeledGradedFamily P B) : (S * T).Le (T * S) := LocallyRestricts.outerProduct_comm
+theorem Le.mul_right2 (h : S.Le T) (U : LabeledGradedFamily P B) : (S * U).Le (T * U) := LocallyRestricts.outerProduct_right h
 
 theorem mul_assoc_le (S T U : LabeledGradedFamily P B) : (S * T * U).Le (S * (T * U)) :=
-  Reaches.reindex_pullback (Equiv.prodAssoc ..) (Equiv.prodAssoc ..)
+  LocallyRestricts.reindex_pullback (Equiv.prodAssoc ..) (Equiv.prodAssoc ..)
     (g := fun a => exists_pow_eval_lower_bound (fun v => a (.inl (.inl v))) (exists_pow_eval_lower_bound (fun v => a (.inl (.inr v))) fun v => a (.inr v)))
     (fun v a a' H => by
       rcases v with v | v | v
@@ -78,11 +78,11 @@ theorem mul_left_comm_le (S T U : LabeledGradedFamily P B) : (S * (T * U)).Le (T
   (le_mul_assoc ..).trans (((mul_comm_le S T).mul_right2 U).trans (mul_assoc_le ..))
 
 theorem mul_one_le (S : LabeledGradedFamily P B) : (S * 1).Le S :=
-  Reaches.reindex_pullback (Equiv.prodPUnit _) Prod.fst (g := fun a v => a (.inl v)) (fun v _ _ H => H (.inl v) rfl)
+  LocallyRestricts.reindex_pullback (Equiv.prodPUnit _) Prod.fst (g := fun a v => a (.inl v)) (fun v _ _ H => H (.inl v) rfl)
     fun _ _ _ => mul_one _
 
 theorem le_mul_one (S : LabeledGradedFamily P B) : S.Le (S * 1) :=
-  Reaches.reindex_pullback (Equiv.prodPUnit _).symm (fun w => (w, ())) (g := fun a => exists_pow_eval_lower_bound a fun _ => ())
+  LocallyRestricts.reindex_pullback (Equiv.prodPUnit _).symm (fun w => (w, ())) (g := fun a => exists_pow_eval_lower_bound a fun _ => ())
     (fun v a a' H => by rcases v with v | v; exacts [H v rfl, rfl]) fun _ _ _ => (mul_one _).symm
 
 theorem one_mul_le (S : LabeledGradedFamily P B) : (1 * S).Le S := (mul_comm_le ..).trans (mul_one_le S)
@@ -110,7 +110,7 @@ theorem IsMonotoneSubadditive.le_size_add_one_mul [Nonempty P] {f : LabeledGrade
   have key : ∀ t : Finset ((B → S.Z) × (B → S.W) × ∀ v, S.X v),
       f (S.withTensor (∑ i ∈ t, int_matrix_ext_of_mod_mul_vec i (S.T i.1 i.2.1 i.2.2))) ≤ (t.card + 1) * f 1 := fun t => by
     induction t using Finset.induction_on with
-    | empty => simpa using h.mono (S.withTensor 0) 1 Reaches.topPath
+    | empty => simpa using h.mono (S.withTensor 0) 1 LocallyRestricts.topPath
     | insert i t hi ih =>
       rw [sum_insert hi, card_insert_of_notMem hi]
       have := h.mono _ _ (S.single_entry_le_one i (S.T i.1 i.2.1 i.2.2))
@@ -151,19 +151,19 @@ theorem exists_gradedValuation_of_mul [Nonempty P] {G : ℝ} (hG : 0 < G) {g : L
     zero_lt_one.trans_le (h1 ▸ h.mono _ _ (LabeledGradedFamily.one_le_height hS))
   have hLeMono : ∀ S T : LabeledGradedFamily P B, S.Le T → S.T ≠ 0 →
       (if S.T = 0 then 0 else G * Real.log (g S)) ≤ if T.T = 0 then 0 else G * Real.log (g T) := fun S T H hS => by
-    rw [ite_eq_right hS, ite_eq_right (Reaches.ne_zero_of_ne_zero H hS)]
+    rw [ite_eq_right hS, ite_eq_right (LocallyRestricts.ne_zero_of_ne_zero H hS)]
     exact mul_le_mul_of_nonneg_left (Real.log_le_log (pos S hS) (h.mono _ _ H)) hG.le
   refine ⟨⟨fun T y => if T = 0 then 0 else G * Real.log (g ⟨_, _, _, _, T, y⟩), fun y => ite_eq_left rfl,
-    fun y H hS => hLeMono ⟨_, _, _, _, _, y⟩ ⟨_, _, _, _, _, y⟩ (Reaches.of_ratRestricts H) hS,
-    fun y H hS => hLeMono ⟨_, _, _, _, _, y⟩ ⟨_, _, _, _, _, y⟩ (Reaches.of_forwardStep H) hS, ?_, ?_, ?_, ?_⟩,
+    fun y H hS => hLeMono ⟨_, _, _, _, _, y⟩ ⟨_, _, _, _, _, y⟩ (LocallyRestricts.of_rat_restricts H) hS,
+    fun y H hS => hLeMono ⟨_, _, _, _, _, y⟩ ⟨_, _, _, _, _, y⟩ (LocallyRestricts.of_forwardStep H) hS, ?_, ?_, ?_, ?_⟩,
     fun S hS => ite_eq_right hS⟩
   · intro Z W Z' W' V X X' _ _ _ _ _ _ _ _ S T y hS hT
     rw [ite_eq_right hS, ite_eq_right hT, ite_eq_right (tensor_ne_zero hS hT), ← mul_add,
       ← Real.log_mul (pos _ hS).ne' (pos _ hT).ne', ← hm]
     exact congrArg (fun a => G * Real.log a) (h.congr (tensor_restricts_outerProduct S T y) (outerProduct_restricts_tensor S T y))
   · intro Z W V V' X _ _ _ _ _ _ _ f T y hT
-    exact le_antisymm (hLeMono ⟨_, _, _, _, _, y⟩ ⟨_, _, _, _, _, _⟩ (push_restricts f T y) ((degenerates_of_partial_inverse f T y).ne_zero_of_ne_zero hT))
-      (hLeMono ⟨_, _, _, _, _, _⟩ ⟨_, _, _, _, _, y⟩ (degenerates_of_partial_inverse f T y) hT)
+    exact le_antisymm (hLeMono ⟨_, _, _, _, _, y⟩ ⟨_, _, _, _, _, _⟩ (push_restricts f T y) ((locally_restricts_push f T y).ne_zero_of_ne_zero hT))
+      (hLeMono ⟨_, _, _, _, _, _⟩ ⟨_, _, _, _, _, y⟩ (locally_restricts_push f T y) hT)
   · intro V X _ _ _ T y hy
     split_ifs with hT
     · rfl
@@ -171,8 +171,8 @@ theorem exists_gradedValuation_of_mul [Nonempty P] {G : ℝ} (hG : 0 < G) {g : L
       rcases isEmpty_or_nonempty V with _ | ⟨⟨v⟩⟩
       exacts [⟨Classical.arbitrary P, fun v => isEmptyElim v⟩, ⟨y v, fun u => hy u v⟩]
     have : LabeledGradedFamily.Le ⟨_, _, _, _, StructuralData.trivialGrading B T, y⟩ 1 :=
-      Reaches.of_grade_equiv_and_local_kernel (T := scalarFamily B 1) (fun _ => .refl _) (fun _ _ => id) (fun _ _ _ => 1) (K := fun a _ => T a)
-        (DependsOnLabel.compare_of_coordinate_dependence (p := p) fun a a' _ _ H _ => congrArg T (funext fun v => H v (hp v))) fun _ _ _ => by
+      LocallyRestricts.of_grade_equiv_and_local_kernel (T := scalarFamily B 1) (fun _ => .refl _) (fun _ _ => id) (fun _ _ _ => 1) (K := fun a _ => T a)
+        (DependsOnlyOnLabel.compare_of_coordinate_dependence (p := p) fun a a' _ _ H _ => congrArg T (funext fun v => H v (hp v))) fun _ _ _ => by
           simp [scalarFamily, StructuralData.trivialGrading, applyKernel]
     rw [h.congr this (LabeledGradedFamily.one_le_height hT), h1, Real.log_one, mul_zero]
   · intro Z W V X _ _ _ _ _ S T y hS hT hST

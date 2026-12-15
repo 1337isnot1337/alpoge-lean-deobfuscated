@@ -28,7 +28,7 @@ def activePort (v : X) : Bool → C ⊕ Λ → Prop := act2 (st v) (op v)
 def blockVertex (j : GateIndex) (p : DyadicBlock J M) : Option X := vertexAtPlace γ (activePort st op) (RulePiece GateIndex J M) ⟨p.1, j, p.2⟩
 def blockOutput (j : GateIndex) (s : DyadicOutputIndex J M) : Option T :=
   (blockVertex γ st op j s.1).bind fun v => (selectByRank (activePort st op v true) s.2).bind (portOutput (st v))
-def initialLabelBit (cl : Option Λ ↪ (Fin J → F)) (j : GateIndex) (y : InitialLabel J M γ hFirstCoord2 l (a + 1)) : F :=
+def initialLabelBit (cl : Option Λ ↪ (Fin J → F)) (j : GateIndex) (y : TaggedExpansionIndex J M γ hFirstCoord2 l (a + 1)) : F :=
   (blockVertex γ st op j y.1).elim 0 fun v => (selectByRank (activePort st op v y.2.1) y.2.2.1).elim 0 (portEncoding e cd (st v) (op v) cl) y.2.2.2
 def UniqueBlockPlacement (GateIndex : Type) [Fintype GateIndex] (J M : ℕ) : Prop := ∀ v, ∃! p : GateIndex × DyadicBlock J M, blockVertex γ st op p.1 p.2 = some v
 

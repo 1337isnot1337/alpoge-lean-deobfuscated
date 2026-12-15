@@ -61,18 +61,18 @@ theorem exists_bounded_near_shiftedOuter {v : Filtration2 L} {r : ℝ} (h : v.Su
 theorem dist_centeredMid_indicator_le {j : ℝ} (h₀ : a < j) (h₁ : j ≤ a + k) (t : ℝ≥0) :
     dist (centeredMid a k y).center2 (t • indicator2 (y.step j)).center2 ≤
       k * √(val (y.step a) - val (y.step (a + k))) + |(k : ℝ) - t| := by
-  have projectiveGauge : dist (mid a k y) (k • indicator2 (y.step j)) ≤ k * √(val (y.step a) - val (y.step (a + k))) := by
+  have hMidDist : dist (mid a k y) (k • indicator2 (y.step j)) ≤ k * √(val (y.step a) - val (y.step (a + k))) := by
     have root := Real.le_sqrt_of_sq_le (dist_mid_indicator_sq_le (y := y) h₀ h₁)
     rwa [Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq k.coe_nonneg] at root
   have one : MetricCone.norm2 (indicator2 (y.step j)) ≤ 1 :=
     (sq_le_one_iff₀ (normOf_nonneg _)).1 ((norm_indicator_sq _).trans_le ((val_le_total _).trans_eq hm))
-  have upperRay : dist (k • indicator2 (y.step j)) (t • indicator2 (y.step j)) ≤ |(k : ℝ) - t| :=
+  have hSmulDist : dist (k • indicator2 (y.step j)) (t • indicator2 (y.step j)) ≤ |(k : ℝ) - t| :=
     (dist_scale k t _).trans_le (mul_le_of_le_one_right (abs_nonneg _) one)
   rw [centeredMid, truncation_translate hm]
-  exact (dist_truncation_le hm _ _).trans ((dist_triangle _ _ _).trans (add_le_add projectiveGauge upperRay))
+  exact (dist_truncation_le hm _ _).trans ((dist_triangle _ _ _).trans (add_le_add hMidDist hSmulDist))
 end Shift
 
-section ClassWord
+section AdmissibleFamily
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K} {y : M.F} {ρ : ℕ} (a : ℤ) (k : ℕ)
 
 private theorem ceil_cast_le_iff (c : ℝ) (n : ℤ) : ((⌈c⌉ : ℤ) : ℝ) ≤ n ↔ c ≤ n := by exact_mod_cast Int.ceil_le
@@ -101,7 +101,7 @@ theorem isIntegerStep_centeredMid (hm : AuxiliaryTheory.mass2 (M.Sub Unit) = 1) 
 theorem isIntegerStep_shiftedOuter (hm : AuxiliaryTheory.mass2 (M.Sub Unit) = 1) (h : LocalModels.IsIntegerStep y ρ) :
     LocalModels.IsIntegerStep (shiftedOuter a k y) (ρ + (2 * k + 1)) :=
   ((isIntegerStep_combined a k h).translate2 _).of_le2 (by have := shift_natAbs_le a k hm y; omega)
-end ClassWord
+end AdmissibleFamily
 
 section EffectiveMixedShimuraModelForm
 variable {R : GrowthScale} {S : FinitePlace2 R} {y : S.A.M.F} {ρ : ℕ} (a : ℤ) (k : ℕ)
@@ -113,14 +113,14 @@ theorem isFiniteBasic_shiftedOuter (h : S.A.isFiniteBasic y) : S.A.isFiniteBasic
 theorem degree_split_additive (h : LocalModels.IsIntegerStep y ρ) : S.d.D (shiftedOuter a k y) + S.d.D (centeredMid a k y) = S.d.D y := by
   have hStepLo := isIntegerStep_shiftedOuter a k (FiltrationApproximation.mass_eq_one S.A) h
   have hStepHi := isIntegerStep_centeredMid a k (FiltrationApproximation.mass_eq_one S.A) h
-  obtain ⟨component2, sum⟩ := FinitePlace2.box_steps_and_sum_of_comparable hStepLo hStepHi (outer_centered_comparable _ _ y) S.d.deg
-  rw [← component2.integral_eq_sum _ S.d.deg_bot S.d.deg_top, ← hStepLo.integral_eq_sum _ S.d.deg_bot S.d.deg_top,
+  obtain ⟨hDeg, sum⟩ := FinitePlace2.box_steps_and_sum_of_comparable hStepLo hStepHi (outer_centered_comparable _ _ y) S.d.deg
+  rw [← hDeg.integral_eq_sum _ S.d.deg_bot S.d.deg_top, ← hStepLo.integral_eq_sum _ S.d.deg_bot S.d.deg_top,
     ← hStepHi.integral_eq_sum _ S.d.deg_bot S.d.deg_top, outer_box_centered_eq] at sum
   simp only [DegreeTheory.D, sum, neg_add]
 
 theorem exists_step_degree_le_centered (fin : S.A.isFiniteBasic y) (h : LocalModels.IsIntegerStep y ρ) (hk : 0 < k) :
     ∃ j : ℤ, a < j ∧ j ≤ a + k ∧ k * -S.d.deg (y.step j) ≤ S.d.D (centeredMid a k y) := by
-  obtain ⟨j, hj, hWeighted3⟩ := (Finset.Ioc a (a + k)).exists_max_image (fun j : ℤ => S.d.deg (y.step j))
+  obtain ⟨j, hj, hMaxDeg⟩ := (Finset.Ioc a (a + k)).exists_max_image (fun j : ℤ => S.d.deg (y.step j))
     ⟨a + k, Finset.mem_Ioc.2 ⟨by omega, le_rfl⟩⟩
   refine ⟨j, (Finset.mem_Ioc.1 hj).1, (Finset.mem_Ioc.1 hj).2, ?_⟩
   have flat : S.d.D ((k : ℝ≥0) • indicator2 (y.step j)) = k * -S.d.deg (y.step j) := by
@@ -132,7 +132,7 @@ theorem exists_step_degree_le_centered (fin : S.A.isFiniteBasic y) (h : LocalMod
   split_ifs with c₀ c₁
   · exact le_rfl
   · rw [h.1 (a + c), Int.ceil_intCast_add]
-    refine hWeighted3 _ (Finset.mem_Ioc.2 ⟨?_, ?_⟩)
+    refine hMaxDeg _ (Finset.mem_Ioc.2 ⟨?_, ?_⟩)
     · linarith [Int.ceil_pos.2 (not_le.1 c₀)]
     · linarith [Int.ceil_le.2 (show c ≤ (k : ℤ) by exact_mod_cast c₁)]
   · exact le_rfl

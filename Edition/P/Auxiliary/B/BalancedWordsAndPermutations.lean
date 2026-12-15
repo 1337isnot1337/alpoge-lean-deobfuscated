@@ -68,16 +68,16 @@ theorem is_balanced_restriction {N : Type*} [DecidableEq N] {I J : Finset N} (h 
   let put (a : (n : I) → X n) (b : (n : J) → X n) : (n : J) → X n :=
     fun n => if hn : n.1 ∈ I then a ⟨n, hn⟩ else b n
   have hres (a b) : (fun n : I => put a b ⟨n, h n.2⟩) = a := funext fun n => dite_eq_left n.2
-  have hRestore (a' b) : put (fun n : I => b ⟨n, h n.2⟩) (put a' b) = b := funext fun n => by
+  have hPutRestore (a' b) : put (fun n : I => b ⟨n, h n.2⟩) (put a' b) = b := funext fun n => by
     by_cases hn : n.1 ∈ I <;> simp [put, hn]
   refine is_balanced_of_equal_fibers fun a a' => card_nbij' (put a') (put a) ?_ ?_ ?_ ?_
   · exact fun b _ => by simpa using hres a' b
   · exact fun b _ => by simpa using hres a b
   · intro b hb
     obtain rfl : _ = a := by simpa using hb
-    exact hRestore a' b
+    exact hPutRestore a' b
   · intro b hb
     obtain rfl : _ = a' := by simpa using hb
-    exact hRestore a b
+    exact hPutRestore a b
 
 end AuxiliaryTheory.PlanarValuation.BalancedWords

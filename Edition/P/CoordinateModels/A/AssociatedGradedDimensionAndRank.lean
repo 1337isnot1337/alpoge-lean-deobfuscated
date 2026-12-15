@@ -38,7 +38,7 @@ theorem dist_images_le_rank_sub (f : Compatibility M) (A B : M.Sub Unit) :
   rw [ValuedLattice.valDist_eq_rel_add_rel, ValuedLattice.valDist_eq_rel_add_rel]
   exact add_le_add (rel_map_le_dim_sub_add f A B) (rel_map_le_dim_sub_add f B A)
 
-theorem rel_le_valDist (A B : M.Sub Unit) : ValuedLattice.rel A B ≤ ValuedLattice.dist2 A B := by
+theorem rel_le_dist4 (A B : M.Sub Unit) : ValuedLattice.rel A B ≤ ValuedLattice.dist2 A B := by
   rw [ValuedLattice.valDist_eq_rel_add_rel]
   exact le_add_of_nonneg_right (ValuedLattice.rel_nonneg B A)
 
@@ -49,16 +49,16 @@ theorem dim_endoMap_le_rel_of_map_eq_bot (h : B.mapEnd g = ⊥) (A : M.Sub Unit)
 
 theorem rank_sub_idem_le_rel_add_rel (he : e * e = e) (f : Compatibility M) :
     FiniteRankModel.growthRate (f - e) ≤ ValuedLattice.rel (endoRange f) (endoRange e) + ValuedLattice.rel (endoRange (1 - f)) (endoRange (1 - e)) := by
-  have heBound2 : IsIdempotentElem e := he
+  have hIdemE : IsIdempotentElem e := he
   have split : f - e = (1 - e) * f + -(e * (1 - f)) := by noncomm_ring
   rw [split]
   refine (FiniteRankModel.rank_add_le _ _).trans (add_le_add ?_ ?_)
   · rw [← dim_endoRange, endoRange_mul]
-    exact dim_endoMap_le_rel_of_map_eq_bot (by rw [← endoRange_mul, heBound2.one_sub_mul_self, endoRange_eq_bot_iff]) _
+    exact dim_endoMap_le_rel_of_map_eq_bot (by rw [← endoRange_mul, hIdemE.one_sub_mul_self, endoRange_eq_bot_iff]) _
   · rw [FiniteRankModel.rank_neg, ← dim_endoRange, endoRange_mul]
-    exact dim_endoMap_le_rel_of_map_eq_bot (by rw [← endoRange_mul, heBound2.mul_one_sub_self, endoRange_eq_bot_iff]) _
+    exact dim_endoMap_le_rel_of_map_eq_bot (by rw [← endoRange_mul, hIdemE.mul_one_sub_self, endoRange_eq_bot_iff]) _
 
-theorem growth_sub_common_lead_dim_le (f g h : Compatibility M) : FiniteRankModel.growthRate (f - h) ≤ FiniteRankModel.growthRate (f - g) + FiniteRankModel.growthRate (g - h) := by
+theorem growth_rate_sub_triangle (f g h : Compatibility M) : FiniteRankModel.growthRate (f - h) ≤ FiniteRankModel.growthRate (f - g) + FiniteRankModel.growthRate (g - h) := by
   simpa only [sub_add_sub_cancel] using FiniteRankModel.rank_add_le (f - g) (g - h)
 
 theorem rank_sub_comm (f g : Compatibility M) : FiniteRankModel.growthRate (f - g) = FiniteRankModel.growthRate (g - f) := by rw [← neg_sub, FiniteRankModel.rank_neg]
@@ -69,10 +69,10 @@ end ImportedGeneralCase
 
 variable (G : IntegerGrading M) {φ ψ : Compatibility M} {S T : M.Sub Unit}
 
-def gradedOperator (φ : Compatibility M) : Compatibility M := (G.of_tensor_diagonal fun i => G.π i * φ).choose
+def gradedOperator (φ : Compatibility M) : Compatibility M := (G.exists_compatible_realization fun i => G.π i * φ).choose
 
 theorem blockDiagonal_mul_proj (φ : Compatibility M) (i : ℤ) : gradedOperator G φ * G.π i = G.π i * φ * G.π i :=
-  (G.of_tensor_diagonal fun i => G.π i * φ).choose_spec i
+  (G.exists_compatible_realization fun i => G.π i * φ).choose_spec i
 
 theorem blockDiagonal_one2 : gradedOperator G 1 = 1 := G.ext_mul_proj fun i => by rw [blockDiagonal_mul_proj, mul_one, G.idem, one_mul]
 
@@ -131,7 +131,7 @@ theorem upperTail_inf_ker_proj (i : ℤ) : G.upperTail i ⊓ SubmoduleModel.Sub.
     exact (le_ker_iff_endoMap_eq_bot.1 inf_le_right).trans_le bot_le
   · rw [G.upperTail_eq_range_setProj, ← endoRange_mul, proj_mul_next_tail_eq_zero, endoRange_eq_bot_iff]
 
-theorem rank_inf_step_eq_add (S : M.Sub Unit) (i : ℤ) :
+theorem dim_graded_piece_eq_sub (S : M.Sub Unit) (i : ℤ) :
     FiniteRankModel.size2 (gradedPiece G S i) = FiniteRankModel.size2 (S ⊓ G.upperTail i) - FiniteRankModel.size2 (S ⊓ G.upperTail (i + 1)) := by
   rw [FiniteRankModel.dim_eq_endo_add_ker (G.π i) (S ⊓ G.upperTail i), inf_assoc, upperTail_inf_ker_proj, add_sub_cancel_right, gradedPiece]
 
@@ -144,11 +144,11 @@ theorem dim_iSup_gradedPiece_Ico (S : M.Sub Unit) {a b : ℤ} (h : a ≤ b) :
       ext i
       simp only [Set.mem_Ico, Set.mem_insert_iff]
       omega
-    have hDisjoint7 : gradedPiece G S b ⊓ ⨆ i ∈ Set.Ico a b, gradedPiece G S i = ⊥ :=
+    have hGradedInfBot : gradedPiece G S b ⊓ ⨆ i ∈ Set.Ico a b, gradedPiece G S i = ⊥ :=
       ((G.isCompl_step_of_no_atom b).disjoint.mono ((gradedPiece_le_endoRange G S b).trans (G.range_proj_le_upperTail le_rfl))
         (iSup₂_le fun i hi => (gradedPiece_le_endoRange G S i).trans (G.range_proj_le_lowerTail hi.2))).eq_bot
     have add := FiniteRankModel.dim_sup_add_dim_inf (gradedPiece G S b) (⨆ i ∈ Set.Ico a b, gradedPiece G S i)
-    rw [hDisjoint7, FiniteRankModel.dim_bot, add_zero, ih, rank_inf_step_eq_add] at add
+    rw [hGradedInfBot, FiniteRankModel.dim_bot, add_zero, ih, dim_graded_piece_eq_sub] at add
     rw [ins, iSup_insert, add]
     ring
 

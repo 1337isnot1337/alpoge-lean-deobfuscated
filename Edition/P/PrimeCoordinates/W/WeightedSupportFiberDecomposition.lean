@@ -33,7 +33,7 @@ private theorem structured_family_fiber_compatibility (S : SL2GradedModel M) : F
 
 private theorem fiber_compatibility_of_approximation {L : OnePoint K → TriBits M} (hL : IsProjectiveTripleExtension p L) (ha : hasAtomlessProjectiveLaws p L) :
     FibreLawApproximation.FibreLaws p L {y | cancelsOnTriple L y} := by
-  refine .of_double_exp_approx fun ε hε => ?_
+  refine .of_approx_forall_pos fun ε hε => ?_
   have one_lt : (1 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).one_lt
   have lim := (tendsto_pow_atTop_atTop_of_one_lt one_lt).const_div_atTop (3 / 2 * √M.mass2)
   obtain ⟨j, hj⟩ := (lim.eventually_le_const hε).exists
@@ -42,7 +42,7 @@ private theorem fiber_compatibility_of_approximation {L : OnePoint K → TriBits
 
 private theorem fiber_compatibility_of_unit_mass (hM : M.mass2 = 1) {L : OnePoint K → TriBits M} (hL : IsProjectiveTripleExtension p L) :
     FibreLawApproximation.FibreLaws p L {y | cancelsOnTriple L y} := by
-  refine .of_double_exp_approx fun ε hε => ?_
+  refine .of_approx_forall_pos fun ε hε => ?_
   obtain ⟨M', φ, hφ, L', hL', ha, controlled_approx_of_same_point, hSpec⟩ := hL.exists_dimension_map_of_unit_mass p hM hε
   have hImageMem3 : FibreLawApproximation.FibreLaws p L' (FiniteRankModel.mapFiltration φ hφ '' {y | cancelsOnTriple L y}) :=
     (fiber_compatibility_of_approximation p hL' ha).mono (Set.forall_mem_image.2 hSpec)

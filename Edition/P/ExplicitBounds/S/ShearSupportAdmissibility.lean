@@ -54,18 +54,18 @@ private theorem single_add_mem_support_X_pow_mul {ι : Type} {dep : ι → ℕ} 
 private theorem coeff_zero_pow_dvd_ev_sig2 {S : Type} [CommRing S] [Algebra K S] {m e M : ℕ} {v : Fin 3}
     {g : ℝ} (z : CoordinateFamily p (Fin 3) S) {Q : CoordPolynomial K (constantDepth 2 (m + 1))}
     (hQ : ev K _ (localJetTuple p K m v e) Q ∈ supportLowerBound p K m g) (hM : (M : ℝ) ≤ g * (p : ℝ) ^ m) :
-    (z 1).coeff 0 ^ M ∣ ev K (constantDepth 2 (m + 1)) (fun k => sig v e z (SevenSlotEmbedding.exists_fourth_roots k)) Q := by
+    (z 1).coeff 0 ^ M ∣ ev K (constantDepth 2 (m + 1)) (fun k => sig v e z (SevenSlotEmbedding.selectedCoordinates k)) Q := by
   have hp : (0 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
   have h1 : X (parameterCoord m) ^ M ∣ ev K _ (localJetTuple p K m v e) Q := SevenSlotEmbedding.exists_X_pow_mul_of_support_le fun a ha => by
     have h2 : g ≤ (a (parameterCoord m) : ℝ) / (p : ℝ) ^ m := hQ ha
     rw [le_div_iff₀ (by positivity)] at h2
     exact_mod_cast hM.trans h2
   have key : ∀ {A : Type} [CommRing A] (y : Fin 3 → A) (k : Fin 2),
-      aeval y (sig v e (X : Fin 3 → MvPolynomial (Fin 3) ℤ) (SevenSlotEmbedding.exists_fourth_roots k)) =
-        sig v e y (SevenSlotEmbedding.exists_fourth_roots k) := fun y k => by
+      aeval y (sig v e (X : Fin 3 → MvPolynomial (Fin 3) ℤ) (SevenSlotEmbedding.selectedCoordinates k)) =
+        sig v e y (SevenSlotEmbedding.selectedCoordinates k) := fun y k => by
     simpa using SevenSlotEmbedding.map_sig v e (aeval y : MvPolynomial (Fin 3) ℤ →ₐ[ℤ] _).toRingHom X k
   have h3 : localJetTuple p K m v e = fun k => aeval (wittVariables p (constantDepth 3 (m + 1)) K)
-      (sig v e (X : Fin 3 → MvPolynomial (Fin 3) ℤ) (SevenSlotEmbedding.exists_fourth_roots k)) := by
+      (sig v e (X : Fin 3 → MvPolynomial (Fin 3) ℤ) (SevenSlotEmbedding.selectedCoordinates k)) := by
     funext k
     rw [key]
     fin_cases k <;> rfl
@@ -77,14 +77,14 @@ private theorem coeff_zero_pow_dvd_ev_sig2 {S : Type} [CommRing S] [Algebra K S]
 variable {r m : ℕ}
 
 omit [Fact p.Prime] in
-private theorem wittVariables_coeff_zero (y : ArithmeticCore.HeightElimination.AuxVar2 r) :
+private theorem witt_variables_coeff_zero (y : ArithmeticCore.HeightElimination.AuxVar2 r) :
     (wittVariables p (uniformDepth r m) K y).coeff 0 = X (zeroCoordIdx y) := by
   simp [wittVariables, WittVector.coeff_mk, zeroCoordIdx]
 
 omit [Fact p.Prime] in
 private theorem frobeniusVar_eq_X_pow (y : ArithmeticCore.HeightElimination.AuxVar2 r) :
     frobeniusVar p K r m y = X (zeroCoordIdx y) ^ p ^ m := by
-  rw [frobeniusVar, transferMap, aeval_X, wittVariables_coeff_zero]
+  rw [frobeniusVar, transferMap, aeval_X, witt_variables_coeff_zero]
   rfl
 
 private theorem shearForward_X_of_ne {y : ArithmeticCore.HeightElimination.AuxVar2 r} (h0 : y ≠ ArithmeticCore.HeightElimination.AuxVar2.prodA) (h1
@@ -94,10 +94,10 @@ private theorem shearForward_X_of_ne {y : ArithmeticCore.HeightElimination.AuxVa
   change (if y = ArithmeticCore.HeightElimination.AuxVar2.prodA then _ else if y = ArithmeticCore.HeightElimination.AuxVar2.prodB then _ else wittVariables p
       (uniformDepth r m) K y).coeff 0 =
     _
-  simp only [h0, h1, ↓reduceIte, wittVariables_coeff_zero]
+  simp only [h0, h1, ↓reduceIte, witt_variables_coeff_zero]
 
 variable (p K r m) in
-private def shearForwardFamily : CoordinateFamily p (Fin 2) (CoordPolynomial K (uniformDepth r m)) :=
+private def shiftedWittPair : CoordinateFamily p (Fin 2) (CoordPolynomial K (uniformDepth r m)) :=
   ![wittVariables p (uniformDepth r m) K ArithmeticCore.HeightElimination.AuxVar2.unitA ^ r * aeval (wittVariables p (uniformDepth r m) K)
       (shiftPolyFirst r),
     wittVariables p (uniformDepth r m) K ArithmeticCore.HeightElimination.AuxVar2.unitB ^ r * aeval (wittVariables p (uniformDepth r m) K) (shiftPolySecond
@@ -105,7 +105,7 @@ private def shearForwardFamily : CoordinateFamily p (Fin 2) (CoordPolynomial K (
 
 private theorem shearForward_ev_torusPair (P : CoordPolynomial K (constantDepth 2 (m + 1))) :
     shearForward p K r m (ev K (constantDepth 2 (m + 1)) (torusPairFamily p K r m) P) =
-      ev K (constantDepth 2 (m + 1)) (shearForwardFamily p K r m + torusPairFamily p K r m) P := by
+      ev K (constantDepth 2 (m + 1)) (shiftedWittPair p K r m + torusPairFamily p K r m) P := by
   have h1 : torusPairFamily p K r m = fun k => aeval (wittVariables p (uniformDepth r m) K)
       ((![X ArithmeticCore.HeightElimination.AuxVar2.unitA ^ r * X ArithmeticCore.HeightElimination.AuxVar2.prodA, X ArithmeticCore.HeightElimination.AuxVar2.unitB ^ r * X
           ArithmeticCore.HeightElimination.AuxVar2.prodB] : Fin 2 → MvPolynomial (ArithmeticCore.HeightElimination.AuxVar2 r) ℤ) k) := by
@@ -114,7 +114,7 @@ private theorem shearForward_ev_torusPair (P : CoordPolynomial K (constantDepth 
   conv_lhs => rw [h1, shearForward, ev_comp_aeval_wittVariables]
   congr 2
   funext k
-  fin_cases k <;> simp [shearForwardFamily, torusPairFamily] <;> ring
+  fin_cases k <;> simp [shiftedWittPair, torusPairFamily] <;> ring
 
 private theorem torusPair_witt_degree_bound (k : Fin 2) :
     WittAuxiliary.HasWittDegreeBound (vanishingFiltration (uniformDepth r m) K (m + 1) {ArithmeticCore.HeightElimination.AuxVar2.prodA, ArithmeticCore.HeightElimination.AuxVar2.prodB} (0 :
@@ -135,7 +135,7 @@ private theorem torusPair_witt_degree_bound (k : Fin 2) :
 private theorem exists_sig_representation (v : Fin 3) (j : Fin (r ^ 2 + 1)) :
     ∃ z : CoordinateFamily p (Fin 3) (CoordPolynomial K (uniformDepth r m)), z 1 = wittVariables p (uniformDepth r m) K
         (ArithmeticCore.HeightElimination.AuxVar2.u v j) ∧
-      shearForwardFamily p K r m = fun k => sig v (ex r j) z (SevenSlotEmbedding.exists_fourth_roots k) := by
+      shiftedWittPair p K r m = fun k => sig v (ex r j) z (SevenSlotEmbedding.selectedCoordinates k) := by
   set w := wittVariables p (uniformDepth r m) K
   obtain ⟨c, hc⟩ : ∃ c, aeval w (ArithmeticCore.HeightElimination.scale2 r v) = w (ArithmeticCore.HeightElimination.AuxVar2.u v j) ^ ex r j * c := by
     rw [ArithmeticCore.HeightElimination.scale2, ← Finset.mul_prod_erase _ _ (Finset.mem_univ j), map_mul, map_pow, aeval_X]
@@ -149,9 +149,9 @@ private theorem exists_sig_representation (v : Fin 3) (j : Fin (r ^ 2 + 1)) :
           (ArithmeticCore.HeightElimination.scale2 r 0) * w (ArithmeticCore.HeightElimination.AuxVar2.q 2)) := by
     simp [shiftPolySecond]
   have sig_eq : ∀ (e : ℕ) (x y z : WittVector p (CoordPolynomial K (uniformDepth r m))),
-      (fun k => sig 0 e ![x, y, z] (SevenSlotEmbedding.exists_fourth_roots k)) = ![y ^ e * z, x] ∧
-      (fun k => sig 1 e ![x, y, z] (SevenSlotEmbedding.exists_fourth_roots k)) = ![x, y ^ e * z] ∧
-      (fun k => sig 2 e ![x, y, z] (SevenSlotEmbedding.exists_fourth_roots k)) = ![y ^ e * z - x, x] := fun _ _ _ _ =>
+      (fun k => sig 0 e ![x, y, z] (SevenSlotEmbedding.selectedCoordinates k)) = ![y ^ e * z, x] ∧
+      (fun k => sig 1 e ![x, y, z] (SevenSlotEmbedding.selectedCoordinates k)) = ![x, y ^ e * z] ∧
+      (fun k => sig 2 e ![x, y, z] (SevenSlotEmbedding.selectedCoordinates k)) = ![y ^ e * z - x, x] := fun _ _ _ _ =>
     ⟨by funext k; fin_cases k <;> rfl, by funext k; fin_cases k <;> rfl,
       by funext k; fin_cases k <;> rfl⟩
   obtain rfl | rfl | rfl : v = 0 ∨ v = 1 ∨ v = 2 := by omega
@@ -159,21 +159,21 @@ private theorem exists_sig_representation (v : Fin 3) (j : Fin (r ^ 2 + 1)) :
       ArithmeticCore.HeightElimination.AuxVar2.unitA ^ r *
       (aeval w (ArithmeticCore.HeightElimination.scale2 r 2) * w (ArithmeticCore.HeightElimination.AuxVar2.q 1) + w ArithmeticCore.HeightElimination.AuxVar2.unitB ^ r * aeval w
           (ArithmeticCore.HeightElimination.scale2 r 1) * w (ArithmeticCore.HeightElimination.AuxVar2.q 2))], rfl, ?_⟩
-    rw [(sig_eq _ _ _ _).1, shearForwardFamily, hEvalTensorZeroMul, hc]
+    rw [(sig_eq _ _ _ _).1, shiftedWittPair, hEvalTensorZeroMul, hc]
     refine congrArg₂ Matrix.vecCons ?_ rfl
     ring
   · refine ⟨![w ArithmeticCore.HeightElimination.AuxVar2.unitA ^ r * aeval w (shiftPolyFirst r), w (ArithmeticCore.HeightElimination.AuxVar2.u 1 j), c *
       w ArithmeticCore.HeightElimination.AuxVar2.unitB ^ r *
       (aeval w (ArithmeticCore.HeightElimination.scale2 r 2) * w (ArithmeticCore.HeightElimination.AuxVar2.q 0) - w ArithmeticCore.HeightElimination.AuxVar2.unitA ^ r * aeval w
           (ArithmeticCore.HeightElimination.scale2 r 0) * w (ArithmeticCore.HeightElimination.AuxVar2.q 2))], rfl, ?_⟩
-    rw [(sig_eq _ _ _ _).2.1, shearForwardFamily, hEvalTensorOneMul, hc]
+    rw [(sig_eq _ _ _ _).2.1, shiftedWittPair, hEvalTensorOneMul, hc]
     refine congrArg₂ Matrix.vecCons rfl (congrArg₂ Matrix.vecCons ?_ rfl)
     ring
   · refine ⟨![w ArithmeticCore.HeightElimination.AuxVar2.unitB ^ r * aeval w (shiftPolySecond r), w (ArithmeticCore.HeightElimination.AuxVar2.u 2 j), c *
       (w ArithmeticCore.HeightElimination.AuxVar2.unitA ^ r * aeval w (ArithmeticCore.HeightElimination.scale2 r 0) * w (ArithmeticCore.HeightElimination.AuxVar2.q 1) + w
           ArithmeticCore.HeightElimination.AuxVar2.unitB ^ r * aeval w (ArithmeticCore.HeightElimination.scale2 r 1) *
         w (ArithmeticCore.HeightElimination.AuxVar2.q 0))], rfl, ?_⟩
-    rw [(sig_eq _ _ _ _).2.2, shearForwardFamily, hEvalTensorZeroMul, hEvalTensorOneMul, hc]
+    rw [(sig_eq _ _ _ _).2.2, shiftedWittPair, hEvalTensorZeroMul, hEvalTensorOneMul, hc]
     refine congrArg₂ Matrix.vecCons ?_ rfl
     ring
 
@@ -257,7 +257,7 @@ theorem admissible_support_of_ev_eq (p : ℕ) [Fact p.Prime] (r s l m : ℕ)
       rw [ArithmeticCore.HeightElimination.baseMultiplicity] at this ⊢
       push_cast at this ⊢
       linarith)
-    rw [hz, wittVariables_coeff_zero, ← hb] at h4
+    rw [hz, witt_variables_coeff_zero, ← hb] at h4
     exact le_exponent_of_X_pow_dvd2 (h4.mul_right _) hI
 
 end ArithBounds.AlgebraicStep

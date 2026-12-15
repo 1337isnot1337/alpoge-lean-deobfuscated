@@ -65,7 +65,7 @@ private theorem truncate_inversePower_mul_pow (hn : 0 < n) (m : ℕ) :
   obtain ⟨d, rfl⟩ : ∃ d, n = d + 1 := ⟨n - 1, by omega⟩
   set N := WittVector.truncate (d + 1)
     (homogenizingTail (ι := ι) (φ := φ) (s := s) p (PrimeCoordinates.PrimeFieldClosure p) (d + 1)) with hN
-  have hNBound : N ^ (d + 1) = 0 := by
+  have hNilpotent : N ^ (d + 1) = 0 := by
     rw [hN, ← map_pow]
     refine TruncatedWittVector.ext fun i => ?_
     rw [WittVector.coeff_truncate, pow_coeff_eq_zero_of_lt _ (homogenizingTail_coeff_zero _) (d + 1) i i.isLt]
@@ -85,7 +85,7 @@ private theorem truncate_inversePower_mul_pow (hn : 0 < n) (m : ℕ) :
     simp
   | succ m ih =>
     rw [hB] at ih ⊢
-    have step := truncated_sum_mul_one_add N d hNBound
+    have step := truncated_sum_mul_one_add N d hNilpotent
       (fun i => (-1 : ℤ) ^ i * ((m + 1 + i - 1).choose i : ℤ))
       (fun i => (-1 : ℤ) ^ i * ((m + i - 1).choose i : ℤ)) (by simp) (signed_choose_recurrence m)
     beta_reduce at step
@@ -134,7 +134,7 @@ private theorem map_dehomogenize_wittVariables (hn : 0 < n) (l : LiftedVar ι φ
     WittVector.map (dehomogenize (PrimeCoordinates.PrimeFieldClosure p) n hn).toRingHom
       (wittVariables p (fun _ : LiftedVar ι φ s => n) (PrimeCoordinates.PrimeFieldClosure p) l) =
         specializedVariables p (PrimeCoordinates.PrimeFieldClosure p) n l := by
-  have hNonzero : ∀ {l : LiftedVar ι φ s} {m : ℕ} (h : m < n), l ≠ homogVar ∨ m ≠ 0 →
+  have hNeBase : ∀ {l : LiftedVar ι φ s} {m : ℕ} (h : m < n), l ≠ homogVar ∨ m ≠ 0 →
       (⟨(l, m), h⟩ : CoordIndex (fun _ : LiftedVar ι φ s => n)) ≠ homogenizingCoord n hn := by
     rintro l m h hl he
     simp only [homogenizingCoord, Subtype.mk.injEq, Prod.mk.injEq] at he
@@ -148,7 +148,7 @@ private theorem map_dehomogenize_wittVariables (hn : 0 < n) (l : LiftedVar ι φ
     dsimp only [wittVariables, WittVector.coeff_mk]
     by_cases hm : m < n
     · rw [dite_eq_left hm]
-      exact dehomogenize_X_of_ne _ hn (hNonzero hm (Or.inl hl))
+      exact dehomogenize_X_of_ne _ hn (hNeBase hm (Or.inl hl))
     · rw [dite_eq_right hm]
       exact map_zero _
   rcases l with l | (_ | q)
@@ -169,13 +169,13 @@ private theorem map_dehomogenize_wittVariables (hn : 0 < n) (l : LiftedVar ι φ
     · rw [WittVector.one_coeff_eq_of_pos p _ _ m.succ_pos, zero_add]
       by_cases hm : m + 1 < n
       · rw [dite_eq_left hm, dite_eq_left ⟨m.succ_pos, hm⟩]
-        exact dehomogenize_X_of_ne _ hn (hNonzero hm (Or.inr m.succ_ne_zero))
+        exact dehomogenize_X_of_ne _ hn (hNeBase hm (Or.inr m.succ_ne_zero))
       · rw [dite_eq_right hm, dite_eq_right fun h => hm h.2]
         exact map_zero _
   · exact huni _ (by simp [homogVar])
 
 theorem transformed_relation_coeff (i : κ) {j : ℕ} (hj : j < n) :
-    (WittVector.map (witt_filtration_criterion (s := s) (φ := φ) p (PrimeCoordinates.PrimeFieldClosure p) n k τ).toRingHom
+    (WittVector.map (weightedHomogenization (s := s) (φ := φ) p (PrimeCoordinates.PrimeFieldClosure p) n k τ).toRingHom
         (relationFamily p n ρ i)).coeff j =
       (truncatedInversePower p (PrimeCoordinates.PrimeFieldClosure p) n (weightedDegree (scaledWeight n k τ) (ρ i)) *
         aeval (specializedVariables p (PrimeCoordinates.PrimeFieldClosure p) n)
@@ -183,7 +183,7 @@ theorem transformed_relation_coeff (i : κ) {j : ℕ} (hj : j < n) :
             (ρ i))).coeff j := by
   have hn : 0 < n := by omega
   suffices h : WittVector.truncate n (WittVector.map
-      (witt_filtration_criterion (s := s) (φ := φ) p (PrimeCoordinates.PrimeFieldClosure p) n k τ).toRingHom
+      (weightedHomogenization (s := s) (φ := φ) p (PrimeCoordinates.PrimeFieldClosure p) n k τ).toRingHom
         (relationFamily p n ρ i)) =
       WittVector.truncate n
         (truncatedInversePower p (PrimeCoordinates.PrimeFieldClosure p) n (weightedDegree (scaledWeight n k τ) (ρ i)) *
@@ -193,7 +193,7 @@ theorem transformed_relation_coeff (i : κ) {j : ℕ} (hj : j < n) :
     have hc := congrArg (·.coeff ⟨j, hj⟩) h
     rwa [WittVector.coeff_truncate, WittVector.coeff_truncate] at hc
   have hx : ∀ l : ι, WittVector.truncate n (WittVector.map
-      (witt_filtration_criterion (s := s) (φ := φ) p (PrimeCoordinates.PrimeFieldClosure p) n k τ).toRingHom
+      (weightedHomogenization (s := s) (φ := φ) p (PrimeCoordinates.PrimeFieldClosure p) n k τ).toRingHom
         (wittVariables p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) l)) =
       WittVector.truncate n (specializedVariables (s := s) (φ := φ) p (PrimeCoordinates.PrimeFieldClosure p) n (Sum.inl l)) *
         WittVector.truncate n (truncatedInversePower p (PrimeCoordinates.PrimeFieldClosure p) n (scaledWeight n k τ l)) := by
@@ -203,7 +203,7 @@ theorem transformed_relation_coeff (i : κ) {j : ℕ} (hj : j < n) :
     rw [WittVector.coeff_truncate, WittVector.coeff_truncate, WittVector.map_coeff]
     have hm : (wittVariables p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) l).coeff m = X ⟨(l, (m : ℕ)), m.isLt⟩ := by
       simp [wittVariables, m.isLt]
-    rw [hm, AlgHom.toRingHom_eq_coe, RingHom.coe_coe, witt_filtration_criterion, ev]
+    rw [hm, AlgHom.toRingHom_eq_coe, RingHom.coe_coe, weightedHomogenization, ev]
     exact aeval_X _ _
   calc _ = aeval (fun l => WittVector.truncate n
           (specializedVariables (s := s) (φ := φ) p (PrimeCoordinates.PrimeFieldClosure p) n (Sum.inl l)) *

@@ -23,7 +23,7 @@ namespace ScaleEvaluation
 section Finite
 variable {Ω L B : Type} [MeasurableSpace Ω] [CompleteValuedLattice L] (C : MeasureLattice Ω L) {F : B → Set Ω}
 
-theorem cell_finset_iInter (hF : ∀ β, MeasurableSet (F β)) (t : Finset B) :
+theorem cell_bi_inter_eq_inf (hF : ∀ β, MeasurableSet (F β)) (t : Finset B) :
     C.cell (⋂ β ∈ t, F β) = t.inf fun β => C.cell (F β) := by
   classical
   induction t using Finset.induction_on with
@@ -32,7 +32,7 @@ theorem cell_finset_iInter (hF : ∀ β, MeasurableSet (F β)) (t : Finset B) :
     rw [Finset.set_biInter_insert,
       C.cellInter _ _ (hF β) (t.measurableSet_biInter fun β _ => hF β), ih, Finset.inf_insert]
 
-theorem cell_finset_iUnion (hF : ∀ β, MeasurableSet (F β)) (t : Finset B) :
+theorem cell_bi_union_eq_sup (hF : ∀ β, MeasurableSet (F β)) (t : Finset B) :
     C.cell (⋃ β ∈ t, F β) = t.sup fun β => C.cell (F β) := by
   classical
   induction t using Finset.induction_on with
@@ -46,36 +46,36 @@ variable [Fintype B]
 theorem le_cell_forall_iff (hF : ∀ β, MeasurableSet (F β)) {S : L} :
     S ≤ C.cell {ω | ∀ β, ω ∈ F β} ↔ ∀ β, S ≤ C.cell (F β) := by
   have e : {ω | ∀ β, ω ∈ F β} = ⋂ β ∈ Finset.univ, F β := by ext ω; simp
-  rw [e, cell_finset_iInter C hF]
+  rw [e, cell_bi_inter_eq_inf C hF]
   simp
 
 theorem cell_exists_le_iff (hF : ∀ β, MeasurableSet (F β)) {S : L} :
     C.cell {ω | ∃ β, ω ∈ F β} ≤ S ↔ ∀ β, C.cell (F β) ≤ S := by
   have e : {ω | ∃ β, ω ∈ F β} = ⋃ β ∈ Finset.univ, F β := by ext ω; simp
-  rw [e, cell_finset_iUnion C hF]
+  rw [e, cell_bi_union_eq_sup C hF]
   simp
 end Finite
 
 section Approximation3
 variable {B : Type} [Fintype B] [DecidableEq B] (β : B) (ω : logT B)
 
-theorem weighted_sum_single_both : ratio_scalar_descends (Pi.single β 1) (Pi.single β 1) ω = lowerUnit ω β := by
+theorem eval_single_single_eq_lower_unit : ratio_scalar_descends (Pi.single β 1) (Pi.single β 1) ω = lowerUnit ω β := by
   simp [ratio_scalar_descends, lowerUnit, Pi.single_apply, apply_ite NNReal.toReal, Finset.sum_add_distrib]
 
-theorem weighted_sum_single_right : ratio_scalar_descends 0 (Pi.single β 1) ω = (ω β).2 := by
+theorem eval_zero_single_eq_snd : ratio_scalar_descends 0 (Pi.single β 1) ω = (ω β).2 := by
   simp [ratio_scalar_descends, Pi.single_apply, apply_ite NNReal.toReal]
 
-theorem measurableSet_coord_sum_ge (a : ℝ) : MeasurableSet {ω : logT B | a ≤ lowerUnit ω β} :=
+theorem measurable_set_le_lower_unit (a : ℝ) : MeasurableSet {ω : logT B | a ≤ lowerUnit ω β} :=
   measurableSet_le measurable_const ((measurable_pi_apply β).comp measurable_coordSum)
 
-theorem measurableSet_second_nonneg : MeasurableSet {ω : logT B | 0 ≤ (ω β).2} :=
+theorem measurable_set_snd_nonneg : MeasurableSet {ω : logT B | 0 ≤ (ω β).2} :=
   measurableSet_le measurable_const (by fun_prop)
 end Approximation3
 
 section Blocks
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {dep : ι → ℕ}
 
-theorem count_eq_card_filter (T : Finset ι) : o097893 dep T = (four_point_height_bound dep T).card := by
+theorem count_eq_card_filtered_digits (T : Finset ι) : o097893 dep T = (four_point_height_bound dep T).card := by
   unfold o097893 four_point_height_bound SignedDigitExpansion.slot
   congr 1
   exact Finset.filter_congr_decidable _ _ _
@@ -109,7 +109,7 @@ variable {ι : Type} [Fintype ι] [DecidableEq ι] {dep : ι → ℕ} {p : ℕ} 
   {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ} {ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W n} {κ : ℝ}
 
 omit [Fact p.Prime] in
-theorem survives_eq_pointwise (y : ι → ZMod (p ^ n)) (E : IsPlaneNorm dep → PrimeCoordinates.SampleDomain → ZMod (p ^ n)) :
+theorem survives_eq_of_val (y : ι → ZMod (p ^ n)) (E : IsPlaneNorm dep → PrimeCoordinates.SampleDomain → ZMod (p ^ n)) :
     survives dep y E = shearFrame (fun β : SignedDigitExpansion dep => ((y β.1.1).val : ℤ)) E := by
   funext ⟨β, b⟩
   cases b
@@ -126,23 +126,23 @@ include d in
 theorem frame_step_eq_geometric_step (x : StageDatum dep (ι → ZMod (p ^ n))) : stageSubspace ζ E σ x =
     d.interp.Y (fun β => ((x.y β.1.1).val : ℤ)) x.s x.t (x.β * σ) := by
   unfold stageSubspace
-  rw [survives_eq_pointwise, wt_eq_pairedLevelWeights]
+  rw [survives_eq_of_val, wt_eq_pairedLevelWeights]
   rfl
 
-theorem zero_shift_step_eq_cell (s t : SignedDigitExpansion dep → ℝ≥0) (c : ℝ) :
+theorem stage_subspace_zero_eq_cell (s t : SignedDigitExpansion dep → ℝ≥0) (c : ℝ) :
     stageSubspace ζ E σ ⟨0, s, t, c⟩ = d.interp.C.cell {ω | c * σ ≤ ratio_scalar_descends s t ω} := by
   rw [frame_step_eq_geometric_step d, ← d.interp.zero_eq_cell]
   congr 1
   funext β
   simp
 
-theorem volume_step_eq_coord_sum_cell (β : SignedDigitExpansion dep) (α : ℝ) :
+theorem stage_subspace_eq_cell_le_lower_unit (β : SignedDigitExpansion dep) (α : ℝ) :
     stageSubspace ζ E σ (InfiniteDepthScaling.volume3 dep β α) = d.interp.C.cell {ω | α * σ ≤ lowerUnit ω β} := by
-  simp only [InfiniteDepthScaling.volume3, zero_shift_step_eq_cell d, weighted_sum_single_both]
+  simp only [InfiniteDepthScaling.volume3, stage_subspace_zero_eq_cell d, eval_single_single_eq_lower_unit]
 
-theorem right_single_step_eq_nonneg_cell (β : SignedDigitExpansion dep) :
+theorem stage_subspace_single_eq_cell_nonneg (β : SignedDigitExpansion dep) :
     stageSubspace ζ E σ ⟨0, 0, Pi.single β 1, 0⟩ = d.interp.C.cell {ω | 0 ≤ (ω β).2} := by
-  simp only [zero_shift_step_eq_cell d, weighted_sum_single_right, zero_mul]
+  simp only [stage_subspace_zero_eq_cell d, eval_zero_single_eq_snd, zero_mul]
 
 variable {σ} {s : InfiniteDepthScaling} {P : Orthogonal2} (hB : Nonempty (SignedDigitExpansion dep)) (hA : P.A = s.A * σ)
   (hN : P.N = s.N * σ) (hΔ : P.Δ = s.ε * P.N)
@@ -150,21 +150,21 @@ include hB hA in
 theorem eval_M_eq_geometric_M : (InfiniteDepthScaling.M dep s (V := ι → ZMod (p ^ n))).eval (stageSubspace ζ E σ) = d.interp.M P := by
   refine eq_of_forall_le_iff fun S => ?_
   have cell := le_cell_forall_iff d.interp.C (S := S)
-    fun β => (measurableSet_coord_sum_ge (B := SignedDigitExpansion dep) β P.A).inter (measurableSet_second_nonneg β)
-  simp only [d.interp.C.cellInter _ _ (measurableSet_coord_sum_ge _ _) (measurableSet_second_nonneg _), le_inf_iff] at cell
+    fun β => (measurable_set_le_lower_unit (B := SignedDigitExpansion dep) β P.A).inter (measurable_set_snd_nonneg β)
+  simp only [d.interp.C.cellInter _ _ (measurable_set_le_lower_unit _ _) (measurable_set_snd_nonneg _), le_inf_iff] at cell
   refine Iff.trans ?_ cell.symm
   rw [le_M_eval_iff s _ hB]
-  simp only [InfiniteDepthScaling.slotCell, LatticeExpression.eval_inf, LatticeExpression.eval_atom, le_inf_iff, volume_step_eq_coord_sum_cell d, right_single_step_eq_nonneg_cell d, hA]
+  simp only [InfiniteDepthScaling.slotCell, LatticeExpression.eval_inf, LatticeExpression.eval_atom, le_inf_iff, stage_subspace_eq_cell_le_lower_unit d, stage_subspace_single_eq_cell_nonneg d, hA]
 
 include hB hA hN hΔ
 theorem eval_lower_eq_geometric_lower : (InfiniteDepthScaling.CoordPolynomial dep s (V := ι → ZMod (p ^ n))).eval (stageSubspace ζ E σ) = d.interp.CoordPolynomial P := by
   have hMeasExists : MeasurableSet {ω : logT (SignedDigitExpansion dep) | ∃ β, P.A + P.Δ ≤ lowerUnit ω β} := by
     rw [Set.ofPred_exists]
-    exact .iUnion fun β => measurableSet_coord_sum_ge β _
+    exact .iUnion fun β => measurable_set_le_lower_unit β _
   have hMeasSum : MeasurableSet {ω : logT (SignedDigitExpansion dep) | P.N ≤ ∑ β, (ω β).2} :=
     measurableSet_le measurable_const (by fun_prop)
   have cut : stageSubspace ζ E σ (InfiniteDepthScaling.cut2 dep s 1 1) = d.interp.C.cell {ω | P.N ≤ ∑ β, (ω β).2} := by
-    simp only [InfiniteDepthScaling.cut2, zero_shift_step_eq_cell d, one_mul, hN]
+    simp only [InfiniteDepthScaling.cut2, stage_subspace_zero_eq_cell d, one_mul, hN]
     congr 1
     ext ω
     simp [ratio_scalar_descends]
@@ -175,9 +175,9 @@ theorem eval_lower_eq_geometric_lower : (InfiniteDepthScaling.CoordPolynomial de
   refine congrArg _ (eq_of_forall_ge_iff fun S => ?_)
   rw [sup_le_iff, and_comm]
   refine Iff.trans ?_ (and_congr_right'
-    (cell_exists_le_iff d.interp.C fun β => measurableSet_coord_sum_ge (B := SignedDigitExpansion dep) β (P.A + P.Δ)).symm)
+    (cell_exists_le_iff d.interp.C fun β => measurable_set_le_lower_unit (B := SignedDigitExpansion dep) β (P.A + P.Δ)).symm)
   simp only [LatticeExpression.supList_eval_le_iff, List.forall_mem_map, Finset.mem_toList, Finset.mem_univ,
-    forall_const, LatticeExpression.eval_atom, volume_step_eq_coord_sum_cell d, cut, scale]
+    forall_const, LatticeExpression.eval_atom, stage_subspace_eq_cell_le_lower_unit d, cut, scale]
 
 theorem eval_shift_constraint (z : ι → ZMod (p ^ n)) (T : Finset ι) (θ : ℝ) :
     (InfiniteDepthScaling.S dep s (.t z T θ)).eval (stageSubspace ζ E σ) =
@@ -188,7 +188,7 @@ theorem eval_shift_constraint (z : ι → ZMod (p ^ n)) (T : Finset ι) (θ : �
     funext β
     by_cases h : β.1.1 ∈ T <;> simp [ratIndicator, four_point_height_bound, SignedDigitExpansion.slot, h]
   have scale : (o097893 dep T * s.A - θ * s.N) * σ = (four_point_height_bound dep T).card * P.A - θ * P.N := by
-    rw [count_eq_card_filter, hA, hN]; ring
+    rw [count_eq_card_filtered_digits, hA, hN]; ring
   simp only [InfiniteDepthScaling.S, LatticeExpression.eval_sup, LatticeExpression.eval_inf, LatticeExpression.eval_atom, eval_M_eq_geometric_M d hB hA,
     eval_lower_eq_geometric_lower d hB hA hN hΔ, frame_step_eq_geometric_step d, InfiniteDepthScaling.controlled_approx_of_same_point, weight, scale]
 
@@ -196,7 +196,7 @@ theorem eval_weight_constraint (ω : ι → ℝ≥0) (γ : ℝ) :
     (InfiniteDepthScaling.S dep s (V := ι → ZMod (p ^ n)) (.c ω γ)).eval (stageSubspace ζ E σ) =
       d.interp.M P ⊓ d.interp.Y 0 0 (fun β => ω β.1.1) (γ * P.N) ⊔ d.interp.CoordPolynomial P := by
   simp only [InfiniteDepthScaling.S, LatticeExpression.eval_sup, LatticeExpression.eval_inf, LatticeExpression.eval_atom, eval_M_eq_geometric_M d hB hA,
-    eval_lower_eq_geometric_lower d hB hA hN hΔ, InfiniteDepthScaling.cut2, zero_shift_step_eq_cell d, d.interp.zero_eq_cell, SignedDigitExpansion.slot, hN, mul_assoc]
+    eval_lower_eq_geometric_lower d hB hA hN hΔ, InfiniteDepthScaling.cut2, stage_subspace_zero_eq_cell d, d.interp.zero_eq_cell, SignedDigitExpansion.slot, hN, mul_assoc]
 
 end Atoms
 

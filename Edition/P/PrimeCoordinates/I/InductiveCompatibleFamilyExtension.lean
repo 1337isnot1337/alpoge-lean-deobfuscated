@@ -19,8 +19,8 @@ open MetricCone CompleteCATZeroSpace EquivariantFiltrationPair
 variable {K : Type} [Field K] {p : ℕ} [Fact p.Prime]
 section Images
 variable {M N : FiniteRankModel.{0} K} {a : GroupAction2 (finitaryGL p) M} {b : GroupAction2 (finitaryGL p) N}
-theorem sum_certificate_of_affine_compat {d : EquivariantDimensionMap a b} {X Y Z : EquivariantFiltrationPair a} {X' Y' Z' : EquivariantFiltrationPair b} (h : SumCertificate X Y Z)
-    (hX : d.AffineCompatible X X') (hY : d.AffineCompatible Y Y') (hDataZ : d.AffineCompatible Z Z') : SumCertificate X' Y' Z' := by
+theorem sum_certificate_of_affine_compat {d : EquivariantDimensionMap a b} {X Y Z : EquivariantFiltrationPair a} {X' Y' Z' : EquivariantFiltrationPair b} (h : IsCompatibleDecomposition X Y Z)
+    (hX : d.AffineCompatible X X') (hY : d.AffineCompatible Y Y') (hDataZ : d.AffineCompatible Z Z') : IsCompatibleDecomposition X' Y' Z' := by
   have hc := (hX.realizations_compatible hY h.1).1
   have hb := hX.sum2 hY h (is_sum_box hc)
   exact ⟨hc, hDataZ.1.trans hb.1.symm, hDataZ.2.trans hb.2.symm⟩
@@ -42,8 +42,8 @@ theorem exists_enumeration_infinitely_often : ∃ τ : ℕ → CoordinateGenerat
   obtain ⟨k, rfl⟩ := hf t
   exact ⟨k.pair m, Nat.right_le_pair k m, by simp only [Nat.unpair_pair]⟩
 
-structure HasLocalProductExpansion (K : Type) [Field K] (p : ℕ) [Fact p.Prime] (n : ℕ) : Type 1 where
-  O : LabeledGradedFamily K (finitaryGL p)
+structure CompatibleSystem (K : Type) [Field K] (p : ℕ) [Fact p.Prime] (n : ℕ) : Type 1 where
+  O : AdmissibleData K (finitaryGL p)
   G : ℕ → EquivariantFiltrationPair O.a
   compat : ∀ i ≤ n, ∀ j ≤ n, Compatible3 (G i) (G j)
 section Snoc
@@ -59,17 +59,17 @@ theorem compatible_extendFamily (h : ∀ i ≤ n, ∀ j ≤ n, Compatible3 (G i)
 end Snoc
 
 variable [Infinite K] [CharP K p] [PerfectRing K p] [Algebra (ZMod p) K]
-def ValidAssignment {M : FiniteRankModel.{0} K} {a : GroupAction2 (finitaryGL p) M} (G : ℕ → EquivariantFiltrationPair a) (n : ℕ) : CoordinateGenerator → Prop
-  | .comb i j s t => i ≤ n → j ≤ n → SumCertificate ((s : ℝ≥0) • G i) ((t : ℝ≥0) • G j) (G (n + 1))
+def ExtensionRequirement {M : FiniteRankModel.{0} K} {a : GroupAction2 (finitaryGL p) M} (G : ℕ → EquivariantFiltrationPair a) (n : ℕ) : CoordinateGenerator → Prop
+  | .comb i j s t => i ≤ n → j ≤ n → IsCompatibleDecomposition ((s : ℝ≥0) • G i) ((t : ℝ≥0) • G j) (G (n + 1))
   | .adj i => i ≤ n → IsExtremalWitness (G i) (G (n + 1))
-private theorem exists_extension_of_valid {n : ℕ} (S : HasLocalProductExpansion K p n) (W : EquivariantFiltrationPair S.O.a) (hW : ∀ i ≤ n, Compatible3 (S.G i) W) (t : CoordinateGenerator)
-    (h : ValidAssignment (extendFamily S.G n W) n t) :
-    ∃ (T : HasLocalProductExpansion K p (n + 1)) (d : EquivariantDimensionMap S.O.a T.O.a), (∀ i ≤ n, d.AffineCompatible (S.G i) (T.G i)) ∧ ValidAssignment T.G n t :=
+private theorem exists_extension_of_valid {n : ℕ} (S : CompatibleSystem K p n) (W : EquivariantFiltrationPair S.O.a) (hW : ∀ i ≤ n, Compatible3 (S.G i) W) (t : CoordinateGenerator)
+    (h : ExtensionRequirement (extendFamily S.G n W) n t) :
+    ∃ (T : CompatibleSystem K p (n + 1)) (d : EquivariantDimensionMap S.O.a T.O.a), (∀ i ≤ n, d.AffineCompatible (S.G i) (T.G i)) ∧ ExtensionRequirement T.G n t :=
   ⟨⟨S.O, extendFamily S.G n W, fun i _ j _ => compatible_extendFamily S.compat hW i j⟩, (EquivariantEmbedding.refl2 _).pushforward2,
     fun i hi => by simp only [extendFamily_of_le hi]; exact ⟨rfl, rfl⟩, h⟩
 variable [IsAlgClosed K]
-theorem HasLocalProductExpansion.exists_power_series_correction {n : ℕ} (S : HasLocalProductExpansion K p n) (t : CoordinateGenerator) :
-    ∃ (T : HasLocalProductExpansion K p (n + 1)) (d : EquivariantDimensionMap S.O.a T.O.a), (∀ i ≤ n, d.AffineCompatible (S.G i) (T.G i)) ∧ ValidAssignment T.G n t := by
+theorem CompatibleSystem.exists_power_series_correction {n : ℕ} (S : CompatibleSystem K p n) (t : CoordinateGenerator) :
+    ∃ (T : CompatibleSystem K p (n + 1)) (d : EquivariantDimensionMap S.O.a T.O.a), (∀ i ≤ n, d.AffineCompatible (S.G i) (T.G i)) ∧ ExtensionRequirement T.G n t := by
   have idle : ∀ i ≤ n, Compatible3 (S.G i) (S.G 0) := fun i hi => S.compat i hi 0 n.zero_le
   cases t with
   | comb i j s t =>
@@ -82,7 +82,7 @@ theorem HasLocalProductExpansion.exists_power_series_correction {n : ℕ} (S : H
     · exact exists_extension_of_valid S _ idle _ fun hi hj => absurd ⟨hi, hj⟩ h
   | adj i =>
     by_cases h : i ≤ n
-    · obtain ⟨O', d, G', P, hExtend, hP, hExtendSpec⟩ := extendByUnit S.O (fun k : Set.Iic n => S.G k)
+    · obtain ⟨O', d, G', P, hExtend, hP, hExtendSpec⟩ := exists_compatible_extension2 S.O (fun k : Set.Iic n => S.G k)
         (fun k l => S.compat k k.2 l l.2) ⟨i, h⟩
       obtain ⟨G, hG⟩ : ∃ G : ℕ → EquivariantFiltrationPair O'.a, ∀ k : Set.Iic n, G' k = G k :=
         ⟨fun k => if hk : k ≤ n then G' ⟨k, hk⟩ else P, fun k => by simp [show k.1 ≤ n from k.2]⟩

@@ -65,7 +65,7 @@ theorem dim_assemble (S : ∀ j, (componentInterval C j).Sub ι) : size2 (assemb
   simp only [dimension_of_lift_eq_block C (lift_assemble C S), dimension_eq_lift_sub_lower]
 
 theorem assemble_intervalMap (S : M.Sub ι) : assemble3 C (fun j => intervalMap (combined_span_mono C j) ι S) = C.gradedMap ι S :=
-  lift_injective3 (by simp only [lift_assemble, interval_lift_interval_map, lift_graded_map]; rfl)
+  lift_injective3 (by simp only [lift_assemble, interval_lift_interval_map, lift_eq_graded_piece_image]; rfl)
 
 theorem exists_hom_of_stack_operations {J : Type} {P : J → SubmoduleModel.{u} R} {N : SubmoduleModel.{u} R}
     (ψ : ∀ (ι : Type) [Fintype ι], (∀ j, (P j).Sub ι) → N.Sub ι)

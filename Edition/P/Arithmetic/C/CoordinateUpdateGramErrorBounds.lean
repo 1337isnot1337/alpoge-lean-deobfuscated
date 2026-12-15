@@ -93,8 +93,8 @@ theorem coordinate_update_reduction : coordinateUpdateReduction := by
   have hT := W.hValid4
   have hIndexJ : (0 : ℝ) ≤ W.J := by linarith [hB.hJLarge]
   have hη := eta_of_scale_bounds hT.exists_cubic_dominant
-  obtain ⟨𝒥, hFamily, -⟩ := hT.towerCombinationSystem
-  have hl : ∀ x ∈ W.Λ, 0 < x ∧ PrimeCoordinates.hi2 (etaOfScale W.t) x ≤ ((ceilLogPow W.b W.t : ℕ) : ℝ) := fun x hx =>
+  obtain ⟨𝒥, hFamily, -⟩ := hT.spanningFamily
+  have hl : ∀ x ∈ W.Λ, 0 < x ∧ PrimeCoordinates.upperWindow (etaOfScale W.t) x ≤ ((ceilLogPow W.b W.t : ℕ) : ℝ) := fun x hx =>
     ⟨(hT.mem x hx).1, (hT.mem x hx).2.trans (by exact_mod_cast log_pow_le_ceil)⟩
   refine ⟨?_, ?_⟩
   · intro P hP σ _ _ α γ a k hPowNeZero ha hk

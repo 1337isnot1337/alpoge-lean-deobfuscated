@@ -56,19 +56,19 @@ structure CATZeroModel.BoxEstimates (v : S.CATZeroModel) : Prop where
   pairing_base : ∀ x, v.busemannSlope x (v.ν 0) = 0
   busemann_smul_shift : ∀ (t : ℝ≥0) x p, v.busemannSlope (t • x) p = t * v.busemannSlope x p
   pairing3 : ∀ (g : ProjectiveVarieties2) x p, v.busemannSlope (g • x) (g • p) = v.busemannSlope x p
-  pairing_sub_sub_le : ∀ x y p q, (v.busemannSlope x p - v.busemannSlope y p) - (v.busemannSlope x q - v.busemannSlope y q) ≤ dist x y * dist p q
+  abs_pairing_sub_le_of_volume_zero : ∀ x y p q, (v.busemannSlope x p - v.busemannSlope y p) - (v.busemannSlope x q - v.busemannSlope y q) ≤ dist x y * dist p q
   inner_le_pairing_proj : ∀ x z, pairing2 x z ≤ v.busemannSlope x (v.ν z)
   dist_sq_le : ∀ x p, dist p (v.ν x) ^ 2 ≤ dist p (v.ν 0) ^ 2 + norm2 x ^ 2 - 2 * v.busemannSlope x p
 variable (S)
 def supportFunction (m : ℕ) : Finset Nat.Primes := (m.primeFactors.subtype Nat.Prime :)
-abbrev AffineChartFieldMaps := ℕ → ∀ ℓ, S.A.X ℓ
-def weightedDistSq (u : ℕ → ℕ) (n n' : S.AffineChartFieldMaps) (i : ℕ) : ℝ :=
+abbrev LocalSequence := ℕ → ∀ ℓ, S.A.X ℓ
+def weightedDistSq (u : ℕ → ℕ) (n n' : S.LocalSequence) (i : ℕ) : ℝ :=
   (∑ ℓ ∈ supportFunction (u i), Real.log ℓ / (u i).factorization ℓ * dist (n i ℓ) (n' i ℓ) ^ 2) /
     (Real.log (u i) * (S.lam i : ℝ) ^ 2)
-def IsBoundedVolumeZeroFamily (u : ℕ → ℕ) (n : S.AffineChartFieldMaps) : Prop :=
+def IsBoundedVolumeZeroFamily (u : ℕ → ℕ) (n : S.LocalSequence) : Prop :=
   (∀ i ℓ, (S.A.pl ℓ).volume3 (n i ℓ) = 0) ∧ ∃ C, ∀ᶠ i in (R.U : Filter ℕ), S.weightedDistSq u n (fun _ _ => ImportedChain.o) i ≤ C
 variable {S}
-structure PrimeWeightedRealization (u : ℕ → ℕ) (v : S.CATZeroModel) (pt : S.AffineChartFieldMaps → v.B) : Prop where
+structure PrimeWeightedRealization (u : ℕ → ℕ) (v : S.CATZeroModel) (pt : S.LocalSequence → v.B) : Prop where
   surj : ∀ p, ∃ n, S.IsBoundedVolumeZeroFamily u n ∧ pt n = p
   dist_pointToModel_eq : ∀ n n', S.IsBoundedVolumeZeroFamily u n → S.IsBoundedVolumeZeroFamily u n' →
     Tendsto (S.weightedDistSq u n n') (R.U : Filter ℕ) (𝓝 (dist (pt n) (pt n') ^ 2))

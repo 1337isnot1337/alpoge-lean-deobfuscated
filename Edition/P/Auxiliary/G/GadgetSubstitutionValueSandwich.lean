@@ -42,17 +42,17 @@ variable [Fintype M]
 theorem shiftedStep_value_addWeight (g : M → ℝ) {n : ℕ} {k : M → ℕ} (h : (component2 a v₀ c n k).T ≠ 0) :
     (component2 (a.addWeightAt v₀ fun x => g (c x)) v₀ c n k).eval3 F = (component2 a v₀ c n k).eval3 F + ∑ m, k m * g m := by
   classical
-  have hDegree (z : ∀ v, Fin n → a.X v) (hz : (component2 a v₀ c n k).T z ≠ 0) :
+  have hNonzeroEval (z : ∀ v, Fin n → a.X v) (hz : (component2 a v₀ c n k).T z ≠ 0) :
       (pow (a.addWeightAt v₀ fun x => g (c x)) n).UpperStack z = (pow a n).UpperStack z + ∑ m, k m * g m := by
     refine (pow_totalWeight_eq_sum ..).trans <| (sum_congr rfl fun i _ => weight_addVertexWeight a v₀ _ _).trans ?_
     rw [sum_add_distrib, pow_totalWeight_eq_sum, sum_eq_sum_mul_count c (z v₀) g, (shiftedStep_tensor_ne_zero_imp hz).1]
     exact congrArg₂ (· + ·) rfl (sum_congr rfl fun _ _ => mul_comm ..)
   have h1 : (component2 (a.addWeightAt v₀ fun x => g (c x)) v₀ c n k).ForwardStep ((component2 a v₀ c n k).up (∑ m, k m * g m)) :=
     ForwardStep.of_predicate_reindex (a := component2 (a.addWeightAt v₀ fun x => g (c x)) v₀ c n k) id (fun _ => rfl) (fun _ _ => True) (fun _ x => x)
-      (fun _ _ => rfl) (fun _ _ _ => trivial) fun z hz => ((hDegree z hz).trans (add_assoc ..)).le
+      (fun _ _ => rfl) (fun _ _ _ => trivial) fun z hz => ((hNonzeroEval z hz).trans (add_assoc ..)).le
   have h2 : ((component2 a v₀ c n k).up (∑ m, k m * g m)).ForwardStep (component2 (a.addWeightAt v₀ fun x => g (c x)) v₀ c n k) :=
     ForwardStep.of_predicate_reindex (b := component2 (a.addWeightAt v₀ fun x => g (c x)) v₀ c n k) id (fun _ => rfl) (fun _ _ => True) (fun _ x => x)
-      (fun _ _ => rfl) (fun _ _ _ => trivial) fun z hz => ((hDegree z hz).trans (add_assoc ..)).ge
+      (fun _ _ => rfl) (fun _ _ _ => trivial) fun z hz => ((hNonzeroEval z hz).trans (add_assoc ..)).ge
   exact (le_antisymm (ForwardStep.value_le F h1 h) (ForwardStep.value_le F h2 h)).trans (add_assoc ..).symm
 
 variable (Y : M → WeightedTensor)
@@ -75,7 +75,7 @@ theorem pattern (hz : (component2 (a.attachFamily v₀ c Y) (.inl v₀) c n k).T
 
 variable (h : ∀ m, #(eval2 (fun i => c (z (.inl v₀) i)) m) = k m)
   {ξ : ∀ p : Σ m, (Y m).V, Fin (k p.1) → (Y p.1).X p.2}
-  (hc : ∀ p, Comp2 (eval2 (fun i => c (z (.inl v₀) i)) p.1) (h p.1) (z (.inr p)) (ξ p))
+  (hc : ∀ p, IsPaddedEmbedding (eval2 (fun i => c (z (.inl v₀) i)) p.1) (h p.1) (z (.inr p)) (ξ p))
 include hc
 
 theorem shiftedStep_substitute_tensor : (component2 (a.attachFamily v₀ c Y) (.inl v₀) c n k).T z =
@@ -95,18 +95,18 @@ theorem mul_stack_step_substitute :
     ((component2 a v₀ c n k).mul (stack fun m => pow (Y m) (k m))).ForwardStep (component2 (a.attachFamily v₀ c Y) (.inl v₀) c n k) := by
   classical
   have key {z : ∀ v, Fin n → (a.attachFamily v₀ c Y).X v} (hz : (component2 (a.attachFamily v₀ c Y) (.inl v₀) c n k).T z ≠ 0)
-      {p : Σ m, (Y m).V} {ξ} (hξ : ∃ P h, Comp2 P h (z (.inr p)) ξ) :
-      Comp2 (eval2 (fun i => c (z (.inl v₀) i)) p.1) ((pattern hz).1 p.1) (z (.inr p)) ξ := by
+      {p : Σ m, (Y m).V} {ξ} (hξ : ∃ P h, IsPaddedEmbedding P h (z (.inr p)) ξ) :
+      IsPaddedEmbedding (eval2 (fun i => c (z (.inl v₀) i)) p.1) ((pattern hz).1 p.1) (z (.inr p)) ξ := by
     obtain ⟨P, h, hP⟩ := hξ
     obtain rfl : P = eval2 (fun i => c (z (.inl v₀) i)) p.1 :=
       Finset.ext fun i => (hP.ne_none_iff_mem i).symm.trans ((pattern hz).2 p i)
     exact hP
   refine ForwardStep.of_unique_match ⟨(a.attachFamily v₀ c Y).V, (a.attachFamily v₀ c Y).y, id, id, fun _ => rfl, fun _ => rfl,
-    Sum.rec (fun v x z => z (.inl v) = x (.inl v)) fun p x z => ∃ P h, Comp2 P h (z (.inr p)) (x (.inr p)), ?_⟩
+    Sum.rec (fun v x z => z (.inl v) = x (.inl v)) fun p x z => ∃ P h, IsPaddedEmbedding P h (z (.inr p)) (x (.inr p)), ?_⟩
     (fun x z hz hA => ?_) (fun x z z' hz hz' hA hA' => ?_) fun x hx => ?_
   · rintro (v | p) x₁ x₂ z₁ z₂ h h'
     · exact congrArg₂ Eq (h' _ rfl) (h _ rfl)
-    · exact congrArg₂ (fun η ξ => ∃ P h, Comp2 P h η ξ) (h' (.inr p) rfl) (h (.inr p) rfl)
+    · exact congrArg₂ (fun η ξ => ∃ P h, IsPaddedEmbedding P h η ξ) (h' (.inr p) rfl) (h (.inr p) rfl)
   · have hx : (fun v => x (.inl v)) = fun v => z (.inl v) := funext fun v => (hA (.inl v)).symm
     have hc := fun p => key hz (hA (.inr p))
     exact ⟨((shiftedStep_substitute_tensor _ hc).trans (congrArg (· * _) (congrArg _ hx.symm))).symm,
@@ -157,19 +157,19 @@ theorem substitute_step_gadgetCopy_mul : (component2 (a.attachFamily v₀ c Y) (
     ((component2 (gadgetCopyConfig a v₀ c Y) (.inl v₀) c n k).mul (stack fun m => pow (Y m) (k m))) := by
   have key {z : ∀ v, Fin n → (a.attachFamily v₀ c Y).X v} {x : ∀ v, Fin n → (gadgetCopyConfig a v₀ c Y).X v}
       (hx : (component2 (gadgetCopyConfig a v₀ c Y) (.inl v₀) c n k).T x ≠ 0) (e : x (.inl v₀) = z (.inl v₀))
-      {p : Σ m, (Y m).V} {ξ : Fin (k p.1) → (Y p.1).X p.2} (hξ : ∃ h, Comp2 (eval2 (x (.inr p)) p.1) h (z (.inr p)) ξ) :
-      ∃ h, Comp2 (eval2 (fun i => c (z (.inl v₀) i)) p.1) h (z (.inr p)) ξ := by
+      {p : Σ m, (Y m).V} {ξ : Fin (k p.1) → (Y p.1).X p.2} (hξ : ∃ h, IsPaddedEmbedding (eval2 (x (.inr p)) p.1) h (z (.inr p)) ξ) :
+      ∃ h, IsPaddedEmbedding (eval2 (fun i => c (z (.inl v₀) i)) p.1) h (z (.inr p)) ξ := by
     rwa [gadgetCopy_coord_eq_color hx, e] at hξ
   refine ForwardStep.of_unique_match ⟨(a.attachFamily v₀ c Y).V, (a.attachFamily v₀ c Y).y, id, Sum.elim id .inr, fun _ => rfl,
     Sum.rec (Sum.rec (fun _ => rfl) fun _ => rfl) fun _ => rfl,
     Sum.rec (fun v z x => x (.inl (.inl v)) = z (.inl v))
-      fun p z x => ∃ h, Comp2 (eval2 (x (.inl (.inr p))) p.1) h (z (.inr p)) (x (.inr p)), ?_⟩
+      fun p z x => ∃ h, IsPaddedEmbedding (eval2 (x (.inl (.inr p))) p.1) h (z (.inr p)) (x (.inr p)), ?_⟩
     (fun z x hx hA => ?_) (fun z x x' hx hx' hA hA' => ?_) fun z hz => ?_
   · rintro (v | p) z₁ z₂ x₁ x₂ h h'
     · exact congrArg₂ Eq (h' (.inl (.inl v)) rfl) (h _ rfl)
-    · exact (congrArg₂ (fun η ξ => ∃ h, Comp2 (eval2 (x₁ (.inl (.inr p))) p.1) h η ξ) (h (.inr p) rfl)
+    · exact (congrArg₂ (fun η ξ => ∃ h, IsPaddedEmbedding (eval2 (x₁ (.inl (.inr p))) p.1) h η ξ) (h (.inr p) rfl)
         (h' (.inr p) rfl)).trans
-        (congrArg (fun μ => ∃ h, Comp2 (eval2 μ p.1) h (z₂ (.inr p)) (x₂ (.inr p))) (h' (.inl (.inr p)) rfl))
+        (congrArg (fun μ => ∃ h, IsPaddedEmbedding (eval2 μ p.1) h (z₂ (.inr p)) (x₂ (.inr p))) (h' (.inl (.inr p)) rfl))
   · have h0 := left_ne_zero_of_mul hx
     have e : (fun v => x (.inl (.inl v))) = fun v => z (.inl v) := funext fun v => hA (.inl v)
     have h : ∀ m, #(eval2 (fun i => c (z (.inl v₀) i)) m) = k m :=

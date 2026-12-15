@@ -22,8 +22,8 @@ theorem dim_inf_eq_mul_of_indep {𝒰 𝒰' : Set (M.Sub Unit)} (h : Indep 𝒰 
     size2 (S ⊓ T) = size2 S * size2 T := by
   have inj : ∀ x, act2 M.W (selectionMatrix K fun _ : Unit × Unit => ()) x = 0 → x = 0 := fun x hx =>
     funext fun _ => congrFun ((arithmeticAction_selection_apply _ x).symm.trans hx) ((), ())
-  rw [← h S T (.gen hS) (.gen hT), ← mass_map_of_injective _ inj]
-  refine congrArg _ (Sub.ext fun x => Sub.mem_map_reindex.trans (Iff.trans ⟨?_, fun hx => ?_⟩ mem_tensor.symm))
+  rw [← h S T (.gen hS) (.gen hT), ← dim_map_of_injective _ inj]
+  refine congrArg _ (Sub.ext fun x => Sub.mem_map_reindex.trans (Iff.trans ⟨?_, fun hx => ?_⟩ mem_vectorTimesRow_iff.symm))
   · rintro ⟨y, hy, rfl⟩
     exact ⟨fun _ => hy.1, fun _ => hy.2⟩
   · exact ⟨fun _ => x ((), ()), ⟨hx.1 (), hx.2 ()⟩, rfl⟩
@@ -41,7 +41,7 @@ theorem eval_chart_eq_smul_first (v : OnePoint K) : ∃ c : K, c ≠ 0 ∧ ∀ y
   cases v <;> simp [arithmeticAction_apply, evalRow, chartMatrix, point2]
 
 theorem le_chart_tensor_of_eval_le {X : M.Sub (Fin 2)} {U : M.Sub Unit} {v : OnePoint K} (h : X.map (evalRow (point2 v) 2) ≤ U) :
-    X ≤ (sigmaTensor fun j : Fin 2 => (Filtration2.indicator2 U).step ((1 : ℕ) - j)).map (symPowMatrix (chartMatrix v) 2) := by
+    X ≤ (productSub fun j : Fin 2 => (Filtration2.indicator2 U).step ((1 : ℕ) - j)).map (symPowMatrix (chartMatrix v) 2) := by
   intro x hx
   obtain ⟨c, hc, ev⟩ := eval_chart_eq_smul_first (M := M) v
   have unit := (det_symPowMatrix_ne_zero (g := chartMatrix v) (by simp [det_chartMatrix]) 2).isUnit
@@ -109,7 +109,7 @@ theorem dim_lineFamily (hM : M.mass2 = 1) (s : OnePoint K) : size2 (joinedRays M
     refine mem_flat.trans (mem_lineFamily_iff.trans (Iff.trans ?_ Sub.mem_vectorImage.symm))
     exact exists_congr fun w => ⟨fun h => ⟨trivial, funext fun q => congrFun₂ h q.1 q.2⟩, fun h => by rw [h.2]⟩
   refine (dim_doubled_eq_half_flat (joinedRays M s)).trans ?_
-  rw [e, Sub.mapVector, mass_map_of_injective, ← FiniteRankModel.mass2, hM]
+  rw [e, Sub.mapVector, dim_map_of_injective, ← FiniteRankModel.mass2, hM]
   intro x hx
   obtain ⟨k, hk⟩ : ∃ k, mul_vec_eq_of_cm_fixed_torsion s k ≠ 0 := by cases s <;> simp [mul_vec_eq_of_cm_fixed_torsion, point2]
   exact funext fun _ => by simpa [arithmeticAction_apply, hk] using congrFun hx ((), k)

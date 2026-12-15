@@ -19,12 +19,12 @@ noncomputable section
 namespace AuxiliaryTheory.PrimeCoordinates.ExtremalProfileBounds
 open MetricCone CompleteCATZeroSpace EquivariantFiltrationPair
 
-theorem gram_zero_of_steps_disjoint_generated {L : Type*} [CompleteValuedLattice L] {x y : Filtration2 L} (h : ∀ t, pairing2 (Filtration2.indicator2 (x.step t)) y = 0)
+theorem gram_eq_zero_of_steps_and_first_moment {L : Type*} [CompleteValuedLattice L] {x y : Filtration2 L} (h : ∀ t, pairing2 (Filtration2.indicator2 (x.step t)) y = 0)
     (hy : y.mean2 = 0) : pairing2 x y = 0 := by
   simp [Filtration2.inner_eq_integral_centered_step x y, h, hy]
 
 variable {K : Type} [Field K] {p : ℕ} [Fact p.Prime] [Infinite K] [CharP K p] [PerfectRing K p] [Algebra (ZMod p) K]
-variable {M N : FiniteRankModel.{0} K} {a : GroupAction2 (finitaryGL p) M} {b : GroupAction2 (finitaryGL p) N} {Y : EquivariantFiltrationPair a} (Φ : StepFiber Y 0)
+variable {M N : FiniteRankModel.{0} K} {a : GroupAction2 (finitaryGL p) M} {b : GroupAction2 (finitaryGL p) N} {Y : EquivariantFiltrationPair a} (Φ : EquivariantFamilyData Y 0)
 def hat : M.F := Φ.H₀ ⊞₂ ((p : ℝ≥0) / (p + 1)) • Y.h 0
 theorem orthogonal_f_h_H_zero : Orthogonal2 (Y.f 0) (Y.h 0) Φ.H₀ := by
   have h₁ := Φ.admissibleMultiplicityFamilies 0 (by norm_num)
@@ -34,7 +34,7 @@ theorem orthogonal_f_h_H_zero : Orthogonal2 (Y.f 0) (Y.h 0) Φ.H₀ := by
 theorem scaled_norm_hat_sq : ((p : ℝ) + 1) ^ 2 * norm2 (hat Φ) ^ 2 = (p + 1) ^ 2 * Y.doubleLowerThreshold -
     2 * p * (p + 1) * ((p + 1) * norm2 (Y.f 0) ^ 2 / 2 + Φ.g) + p ^ 2 * norm2 (Y.f 0) ^ 2 := by
   have h : pairing2 Φ.H₀ (Y.h 0) = -pairing2 Φ.H₀ (Y.f 0) := eq_neg_of_add_eq_zero_right (orthogonal_f_h_H_zero Φ)
-  rw [hat, normOf_box_sq, Φ.norm_H0_sq_eq_doubleLowerThreshold, normOf_smul, inner_smul_right2, h, Y.norm_H_eq (admissible_coordForm 0), StepFiber.g]
+  rw [hat, normOf_box_sq, Φ.norm_H0_sq_eq_doubleLowerThreshold, normOf_smul, inner_smul_right2, h, Y.norm_H_eq (admissible_coordForm 0), EquivariantFamilyData.g]
   push_cast
   field_simp
   ring
@@ -73,7 +73,7 @@ theorem gram_hat_h_succ {W : EquivariantFiltrationPair b} (hW : Compatible3 W Y'
   · simpa using LinearMap.congr_fun h (e p (i + 1))
   · simpa using LinearMap.congr_fun h (e p 0)
 theorem lower_bound_gram_hat_f_one : (p + 1) * norm2 (Y.f 0) ^ 2 / 2 - Φ.g ≤ pairing2 (d.toFiltration3 (hat Φ)) (Y'.f 1) := by
-  rw [gram_hat_f_succ Φ hY Y'.compatible_refl 0, ← Φ.vectorJet_gram_f_one, show Y'.f (0 + 1) = _ from hY.F (e_ne_zero2 1)]
+  rw [gram_hat_f_succ Φ hY Y'.compatible_refl 0, ← Φ.gram_H_zero_f_one, show Y'.f (0 + 1) = _ from hY.F (e_ne_zero2 1)]
   exact gram_le_gram_toFiltration _ _ _
 
 omit hY
@@ -95,17 +95,17 @@ theorem gram_H_zero_companion_weight_one (δ) : pairing2 (d.toFiltration3 Φ.H�
     pairing2 (d.toFiltration3 Φ.H₀) (((B.upper_companion hN succEmbedding).weight3 δ).h 1) = 0 := by
   have hPairingCancels := fun t => (B.upper_companion hN succEmbedding).eval_pairing_cancels_of_initial_vanish hN 1 ((d.toFiltration3 Φ.H₀).step t) (fun v φ hφ h0 hV => by
     have hv' : embedVector succEmbedding v ≠ 0 := fun h => hV (by rw [← embedForm_embedVector succEmbedding, h, map_zero])
-    have of_equiv2 := X'.opposite_box_map_eq_zero (hφ.embedForm succEmbedding) (d := embedVector succEmbedding v) (by rwa [embedForm_embedVector])
+    have of_equiv2 := X'.filtration_compatible (hφ.embedForm succEmbedding) (d := embedVector succEmbedding v) (by rwa [embedForm_embedVector])
     change Filtration2.IsCellSplit (X'.F (embedVector succEmbedding v)) (X'.H (embedForm succEmbedding φ)) _
     rw [hX.F hv', hX.H (hφ.embedForm succEmbedding)] at of_equiv2 ⊢
     exact (map_cancellation_and_gram d.toDimensionPreservingMap of_equiv2 (Φ.H0_cancels_of_defect_nonpos hK hφ (h0 0 one_pos) hV).1).1 t) δ (e p 1) (coordForm2 p 1)
     (admissible_coordForm 1) (fun i hi => by simp [hi.ne']) (by simp)
-  exact ⟨gram_zero_of_steps_disjoint_generated (fun t => (hPairingCancels t).1) (degree_norm_embed _ (e_ne_zero2 1)),
-    gram_zero_of_steps_disjoint_generated (fun t => (hPairingCancels t).2) (firstMoment_H_eq_zero _ (admissible_coordForm 1))⟩
+  exact ⟨gram_eq_zero_of_steps_and_first_moment (fun t => (hPairingCancels t).1) (degree_norm_embed _ (e_ne_zero2 1)),
+    gram_eq_zero_of_steps_and_first_moment (fun t => (hPairingCancels t).2) (firstMoment_H_eq_zero _ (admissible_coordForm 1))⟩
 
 include hM in
 theorem classIndex_hat_le (d : EquivariantDimensionMap a b) (B₁ : ProfileRealization (X'.upper_companion succEmbedding)) (c) :
-    classIndex B₁ (quartic_symmetries (b.comp (reindexHom p succEmbedding)) (d.toFiltration3 (hat Φ))) c ≤ p * ((p + 1) ^ 2 * norm2 (Y.f 0) ^ 2 / 4 + Y.S ^ 2 / 2 -
+    independence_transfer B₁ (quartic_symmetries (b.comp (reindexHom p succEmbedding)) (d.toFiltration3 (hat Φ))) c ≤ p * ((p + 1) ^ 2 * norm2 (Y.f 0) ^ 2 / 4 + Y.S ^ 2 / 2 -
       (p + 1) * Φ.g - norm2 ((B₁.weight3 c).f 0) ^ 2) := by
   have h₁ := lower_bound_projectiveStarNorm_hat_sq Φ (d := d) hM
   rw [mix_bound_symmetric, show norm2 (d.toFiltration3 (hat Φ)) = _ from norm_toFiltration _ _, scaled_norm_hat_sq]

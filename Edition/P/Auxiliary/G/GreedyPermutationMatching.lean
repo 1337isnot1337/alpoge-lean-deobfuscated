@@ -65,7 +65,7 @@ lemma greedy_match_injective (h : greedyMatch E equalityExponent A B a = some s)
   induction equalityExponent generalizing A B with
   | nil => exact absurd h nofun
   | cons g equalityExponent ih =>
-    have gridContraction : ∀ {a a'}, CanMatch E g A B a → ¬ CanMatch E g A B a' → greedyMatch E (g :: equalityExponent) A B a = some s →
+    have hMatchSeparation : ∀ {a a'}, CanMatch E g A B a → ¬ CanMatch E g A B a' → greedyMatch E (g :: equalityExponent) A B a = some s →
         greedyMatch E (g :: equalityExponent) A B a' ≠ some s := fun c c' h h' => by
       obtain rfl := Option.some.inj ((greedy_match_cons_of_can_match c).symm.trans h)
       exact (remaining_right_eq_one_iff.1 (greedy_match_valid ((greedy_match_cons_of_cannot_match c').symm.trans h')).2.1).2 (by simpa using c)
@@ -73,8 +73,8 @@ lemma greedy_match_injective (h : greedyMatch E equalityExponent A B a = some s)
     · rw [greedy_match_cons_of_can_match c] at h
       rw [greedy_match_cons_of_can_match c', ← h] at h'
       exact (g.injective (Option.some.inj h')).symm
-    · exact absurd h' (gridContraction c c' h)
-    · exact absurd h (gridContraction c' c h')
+    · exact absurd h' (hMatchSeparation c c' h)
+    · exact absurd h (hMatchSeparation c' c h')
     · exact ih ((greedy_match_cons_of_cannot_match c).symm.trans h) ((greedy_match_cons_of_cannot_match c').symm.trans h')
 
 lemma unmatched_pair_avoided (ha : A a = 1) (hs : B s = 1) (e : E a s) (h : greedyMatch E equalityExponent A B a = none)
@@ -107,7 +107,7 @@ end
 lemma auxiliary_substitute_outputs {ι κ : Type} [Fintype κ] {s s' : ℕ} {G : (ι → F) → κ → F} {Φ : (ι ⊕ κ → F) → LaurentPoly}
     (h : ∀ k, hasSizeBound s fun x : ι ⊕ κ → F => indicator2 (x (.inr k) = G (fun i => x (.inl i)) k)) (h' : hasSizeBound s' Φ) :
     hasSizeBound (card κ + (card κ * s + s')) fun x => Φ (Sum.elim x (G x)) :=
-  hasGraphSizeBound.use (congr_fun2 (indicator_forall h) fun _ => boolIndicator_congr funext_iff) h'
+  hasGraphSizeBound.use (congr_fun2 (indicator_forall h) fun _ => bool_indicator_congr funext_iff) h'
 
 lemma auxiliary_enabled_tag_equality {Label2 : Type} (L : Finset Label2) : ∀ {ι : Type} {o a b : (ι → F) → F} {f f' : (ι → F) → Label2 → F},
     DependsOnOneCoord o → DependsOnOneCoord a → DependsOnOneCoord b → (∀ t, DependsOnOneCoord (f · t)) → (∀ t, DependsOnOneCoord (f' · t)) →
@@ -145,28 +145,28 @@ lemma auxiliary_greedy_match (equalityExponent : List (Equiv.Perm J)) : ∀ {ι 
     · simp [greedyMatch, maskedPushforward]
   | cons g equalityExponent ih =>
     intro ι A B m f f' u o hA hB hm hf hf' hu ho
-    have to_combined_input : ∀ {φ : (ι → F) → F}, DependsOnOneCoord φ →
+    have hDependsOnLift : ∀ {φ : (ι → F) → F}, DependsOnOneCoord φ →
         DependsOnOneCoord fun x : (ι ⊕ J) ⊕ (J ⊕ J) ⊕ J ⊕ J × Kv → F => φ fun i => x (.inl (.inl i)) :=
       fun h => h.reindex2 fun i => Sum.inl (Sum.inl i)
     have hh : ∀ a, DependsOnOneCoord fun x : (ι ⊕ J) ⊕ (J ⊕ J) ⊕ J ⊕ J × Kv → F => x (.inl (.inr a)) := fun _ => .coord3 _
-    have hChain3 := ih (ι := (ι ⊕ J) ⊕ (J ⊕ J) ⊕ J ⊕ J × Kv) (A := fun x a => x (.inr (.inl (.inl a))))
+    have hInduction := ih (ι := (ι ⊕ J) ⊕ (J ⊕ J) ⊕ J ⊕ J × Kv) (A := fun x a => x (.inr (.inl (.inl a))))
       (B := fun x s => x (.inr (.inl (.inr s)))) (m := fun x a => x (.inr (.inr (.inl a))))
       (o := fun x s v => x (.inr (.inr (.inr (s, v))))) (fun _ => .coord3 _) (fun _ => .coord3 _) (fun _ => .coord3 _)
-      (fun a t => to_combined_input (hf a t)) (fun s t => to_combined_input (hf' s t)) (fun a v => to_combined_input (hu a v)) fun _ _ => .coord3 _
+      (fun a t => hDependsOnLift (hf a t)) (fun s t => hDependsOnLift (hf' s t)) (fun a v => hDependsOnLift (hu a v)) fun _ _ => .coord3 _
     have update := auxiliary_substitute_outputs (s := 128) (G := fun x : ι ⊕ J → F => Sum.elim
       (Sum.elim (fun a => A (fun i => x (.inl i)) a + x (.inr a)) fun s =>
         B (fun i => x (.inl i)) s + x (.inr (g.symm s)))
       (Sum.elim (fun a => m (fun i => x (.inl i)) a + x (.inr a)) fun p =>
         o (fun i => x (.inl i)) p.1 p.2 + x (.inr (g.symm p.1)) * u (fun i => x (.inl i)) (g.symm p.1) p.2)) (by
         rintro ((a | s) | a | ⟨s, v⟩)
-        · exact of_size_le (atom_relation (.coord3 _) (to_combined_input (hA a)) (hh a) fun w c h => w = c + h) (by omega)
-        · exact of_size_le (atom_relation (.coord3 _) (to_combined_input (hB s)) (hh (g.symm s)) fun w c h => w = c + h) (by omega)
-        · exact of_size_le (atom_relation (.coord3 _) (to_combined_input (hm a)) (hh a) fun w c h => w = c + h) (by omega)
-        · exact circuit_four_input_pred (.coord3 _) (to_combined_input (ho s v)) (hh (g.symm s)) (to_combined_input (hu (g.symm s) v)) fun w c h y => w = c + h * y) hChain3
+        · exact of_size_le (atom_relation (.coord3 _) (hDependsOnLift (hA a)) (hh a) fun w c h => w = c + h) (by omega)
+        · exact of_size_le (atom_relation (.coord3 _) (hDependsOnLift (hB s)) (hh (g.symm s)) fun w c h => w = c + h) (by omega)
+        · exact of_size_le (atom_relation (.coord3 _) (hDependsOnLift (hm a)) (hh a) fun w c h => w = c + h) (by omega)
+        · exact circuit_four_input_pred (.coord3 _) (hDependsOnLift (ho s v)) (hh (g.symm s)) (hDependsOnLift (hu (g.symm s) v)) fun w c h y => w = c + h * y) hInduction
     have round := auxiliary_substitute_outputs (G := fun x a => indicator2 (CanMatch (fun a s => ∀ t, f x a t = f' x s t) g (A x) (B x) a))
       (fun a => congr_fun2 (auxiliary_enabled_tag_equality univ (.coord3 (.inr a)) ((hA a).reindex2 .inl) ((hB (g a)).reindex2 .inl)
         (fun t => (hf a t).reindex2 .inl) fun t => (hf' (g a) t).reindex2 .inl) fun x => by simp [CanMatch]) update
-    refine round.mono ?_ fun x => boolIndicator_congr ?_
+    refine round.mono ?_ fun x => bool_indicator_congr ?_
     · simp only [Fintype.card_sum, Fintype.card_prod, List.length_cons, card_univ]
       nlinarith [Nat.zero_le (card J * card Label2), Nat.zero_le (card J * card Kv)]
     have flip : ∀ c h w : F, c + h = w ↔ c = h + w := by decide
@@ -196,8 +196,8 @@ theorem exists_bounded_tag_matching : ∃ c, ∀ (J Label2 Kv : Type) [Fintype J
     rw [not_or, not_le, not_le] at hundred_le_lam
     obtain ⟨r, a, ha, hs⟩ := hg _ _ hundred_le_lam.1 hundred_le_lam.2
     obtain ⟨-, a1, a2, a3⟩ := mem_filter.1 ha
-    obtain ⟨-, s1, s2, hSumEstimate3⟩ := mem_filter.1 hs
-    refine unmatched_pair_avoided ?_ ?_ ?_ a3 hSumEstimate3 (g r) (List.mem_ofFn.2 ⟨r, rfl⟩) rfl
+    obtain ⟨-, s1, s2, hFilterCond⟩ := mem_filter.1 hs
+    refine unmatched_pair_avoided ?_ ?_ ?_ a3 hFilterCond (g r) (List.mem_ofFn.2 ⟨r, rfl⟩) rfl
     exacts [a1, s1, fun t => (a2 t).trans (s2 t).symm]
   · refine of_size_le (auxiliary_greedy_match (List.ofFn g) (fun _ => .coord3 _) (fun _ => .coord3 _) (fun _ => .coord3 _) (fun _ _ => .coord3 _)
       (fun _ _ => .coord3 _) (fun _ _ => .coord3 _) fun _ _ => .coord3 _) ?_

@@ -43,11 +43,11 @@ theorem exists_action_map_coordinate (s s' : OnePoint (ZMod p)) :
 theorem dist_coordinate_eq (X Y : EquivariantFiltrationPair a) (s s') : dist (X.coordinateSetoid s) (Y.coordinateSetoid s) = dist (X.coordinateSetoid s') (Y.coordinateSetoid s') := by
   obtain ⟨g, h⟩ := exists_action_map_coordinate (a := a) s s'
   rw [← h, ← h, GroupAction2.dist_to_filtration]
-theorem coordinate_norm_sq_of_orthogonal (X : EquivariantFiltrationPair a) (s) : norm2 (X.coordinateSetoid s) ^ 2 = norm2 (X.f 0) ^ 2 / 2 := by
+theorem norm_coordinate_sq_eq_half (X : EquivariantFiltrationPair a) (s) : norm2 (X.coordinateSetoid s) ^ 2 = norm2 (X.f 0) ^ 2 / 2 := by
   classical
   rw [← inner_self, X.compatible_refl.gram_projective_midpoints, ite_eq_left rfl, pairing4, inner_self]
 theorem norm_coordinate_eq (X : EquivariantFiltrationPair a) (s s') : norm2 (X.coordinateSetoid s) = norm2 (X.coordinateSetoid s') :=
-  (sq_eq_sq₀ (normOf_nonneg _) (normOf_nonneg _)).1 (by rw [coordinate_norm_sq_of_orthogonal, coordinate_norm_sq_of_orthogonal])
+  (sq_eq_sq₀ (normOf_nonneg _) (normOf_nonneg _)).1 (by rw [norm_coordinate_sq_eq_half, norm_coordinate_sq_eq_half])
 theorem Compatible3.gram_coordinate_same (h : Compatible3 X Y) (s) : pairing2 (X.coordinateSetoid s) (Y.coordinateSetoid s) = pairing4 X Y / 2 := by
   classical
   rw [h.gram_projective_midpoints, ite_eq_left rfl]
@@ -60,7 +60,7 @@ theorem norm_V_sq (X : EquivariantFiltrationPair a) : norm2 X.V ^ 2 = 2 * norm2 
   ring
 theorem gram_coordinate_half_V_eq_zero (X : EquivariantFiltrationPair a) (s) : pairing2 (X.coordinateSetoid s) ((1 / 2 : ℝ≥0) • X.V) = 0 := by
   have h := normOf_box_sq (X.coordinateSetoid s) ((1 / 2 : ℝ≥0) • X.V)
-  rw [(X.midpoint_box_half_plane s).1, X.norm_F_eq (projectiveVector_ne_zero s), coordinate_norm_sq_of_orthogonal, normOf_smul, mul_pow, norm_V_sq] at h
+  rw [(X.midpoint_box_half_plane s).1, X.norm_F_eq (projectiveVector_ne_zero s), norm_coordinate_sq_eq_half, normOf_smul, mul_pow, norm_V_sq] at h
   push_cast at h
   linarith
 theorem dist_coordinate_le_average (X Y : EquivariantFiltrationPair a) (s) :

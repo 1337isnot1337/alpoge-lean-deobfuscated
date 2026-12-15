@@ -22,7 +22,7 @@ variable {K : Type} [Field K] {M : FiniteRankModel.{0} K}
 section planeCurveHeightBound
 variable {p m : ℕ} [Fact p.Prime] {Ω : FiniteRankModel.{0} (PrimeFieldClosure p)} {κ : ℝ} (X : TorusOrbits m Ω κ)
 theorem TorusOrbits.affine_line_opposite_hyperplane (v : LevelVector p m) : Filtration2.IsOpposite (X.ζ (.span _ {basisVector 0 + v.erase 0})) (X.ζ (hyp 1 0)) := by
-  have c : IsCompl (.span _ {basisVector 0 + v.erase 0}) (hyp (1 : LinearGroup p m) 0) := SupportedCoordinates.isCompl_slopeLine_hyp_zero (by simp)
+  have c : IsCompl (.span _ {basisVector 0 + v.erase 0}) (hyp (1 : LinearGroup p m) 0) := SupportedCoordinates.is_compl_span_hyp_of_apply_eq_one (by simp)
   rw [Filtration2.IsOpposite, X.additionLawsExistIff.mod _ _ (.inl (Submodule.fg_span_singleton _)) (.inr (SupportedCoordinates.hyp_of_cofinite 0)), c.sup_eq_top,
     c.inf_eq_bot, X.additionLawsExistIff.top, X.additionLawsExistIff.bot, box_zero]
 def TorusOrbits.affineLineGrading (v : LevelVector p m) : GradingRep Ω := ⟨_, _, X.affine_line_opposite_hyperplane v⟩

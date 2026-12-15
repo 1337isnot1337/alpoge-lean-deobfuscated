@@ -90,13 +90,13 @@ lemma abs_sum_threshold_le {e : ℕ} (g : U → TriState → ℚ) (hI : ∀ u, |
   have he : (1 : ℚ) / 2 ^ e ≤ 1 := (div_le_one (by positivity)).2 (one_le_pow₀ one_le_two)
   have hS := sum_triState_expand (fun S => indicator2 (σ < #{u | S u = true})) g
   simp only [decide_eq_true_eq] at hS
-  have hPointwise : ∀ S : U → Bool, |indicator2 (σ < #{u | S u = true}) *
+  have hIndicatorBound : ∀ S : U → Bool, |indicator2 (σ < #{u | S u = true}) *
       ∏ u, cond (S u) (g u (some false)) (∑ t, g u t - g u (some false))| ≤ 2 ^ card U * (1 / 2 ^ e) ^ σ := by
     intro S
     by_cases hσ : σ < #{u | S u = true}
     swap
-    · rw [boolIndicator_of_false hσ, zero_mul, abs_zero]; positivity
-    rw [boolIndicator_of_true hσ, one_mul, abs_prod]
+    · rw [bool_indicator_of_false hσ, zero_mul, abs_zero]; positivity
+    rw [bool_indicator_of_true hσ, one_mul, abs_prod]
     calc _ ≤ ∏ u, 2 * (if S u = true then (1 : ℚ) / 2 ^ e else 1) := by
           refine prod_le_prod₀ (fun _ _ => abs_nonneg _) fun u _ => ?_
           have h1 := hI u
@@ -111,7 +111,7 @@ lemma abs_sum_threshold_le {e : ℕ} (g : U → TriState → ℚ) (hI : ∀ u, |
           rw [prod_mul_distrib, prod_const, card_univ, ← prod_filter, prod_const]
       _ ≤ _ := mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one (by positivity) he hσ.le) (by positivity)
   rw [hS]
-  refine (abs_sum_le_sum_abs _ _).trans ((sum_le_card_nsmul _ _ _ fun S _ => hPointwise S).trans_eq ?_)
+  refine (abs_sum_le_sum_abs _ _).trans ((sum_le_card_nsmul _ _ _ fun S _ => hIndicatorBound S).trans_eq ?_)
   have hcard : card (U → Bool) = 2 ^ card U := by simp
   rw [card_univ, hcard, nsmul_eq_mul, two_mul, pow_add, pow_mul, one_div_pow]
   push_cast

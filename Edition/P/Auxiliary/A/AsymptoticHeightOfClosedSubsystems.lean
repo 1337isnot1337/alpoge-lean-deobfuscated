@@ -55,7 +55,7 @@ theorem mem_and_eq_volume_diff (hS : T.isIntegralSaturated S) (hn : n ∈ T.L Un
 theorem heightAt_eq_of_le (hS : T.isIntegralSaturated S) (hn : n ∈ T.L Unit) {φ : ℝ} (h : n ≤ T.scale2 (-φ) T.o) :
     T.heightAt S n = T.stepIndex (n.pow ι ⊓ T.scale2 (-φ) S) S :=
   tendsto_nhds_unique (tendsto_heightAt hS hn) <| tendsto_const_nhds.congr' <|
-    (eventually_ge_atTop φ).mono fun _ hψ => by simp only [signed_tail_eq_indicator_sub hS h hψ]
+    (eventually_ge_atTop φ).mono fun _ hψ => by simp only [signedStep_eq hS h hψ]
 
 theorem le_heightAt (hS : T.isIntegralSaturated S) (hn : n ∈ T.L Unit) {φ : ℝ} {X : T.toSubmoduleModel.Sub ι} (h₁ : X ≤ n.pow ι)
     (h₂ : X ≤ T.scale2 (-φ) S) (hX : T.rel S X ≠ ∞) : T.stepIndex X S ≤ T.heightAt S n :=
@@ -81,16 +81,16 @@ theorem heightAt_origin_pow (hn : n ∈ T.L Unit) : T.heightAt (T.o.pow ι) n = 
   have hlim := ((ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp htail).const_sub (T.toMeasuredLattice.volume3 (n.pow ι))
   rw [ENNReal.toReal_zero, sub_zero] at hlim
   refine tendsto_nhds_unique (tendsto_heightAt saturated_origin_pow_growth_rate.1 hn) (hvol ▸ hlim.congr fun φ => ?_)
-  have hEstimate : n.pow ι ⊓ T.scale2 (-φ) (T.o.pow ι) ∈ T.L ι := (T.L ι).inf_mem hN (shift_mem_lattice _ (T.base_mem_closed ι))
-  rw [stepIndex_eq_volume_sub hEstimate (T.base_mem_closed ι), MeasuredLattice.height_origin, Function.comp, ← T.rel_refl, ← stepIndex_of_ge inf_le_left,
-    stepIndex_eq_volume_sub hN hEstimate]
+  have hInfMem : n.pow ι ⊓ T.scale2 (-φ) (T.o.pow ι) ∈ T.L ι := (T.L ι).inf_mem hN (shift_mem_lattice _ (T.base_mem_closed ι))
+  rw [stepIndex_eq_volume_sub hInfMem (T.base_mem_closed ι), MeasuredLattice.height_origin, Function.comp, ← T.rel_refl, ← stepIndex_of_ge inf_le_left,
+    stepIndex_eq_volume_sub hN hInfMem]
   ring
 
 theorem heightAt_shift (hS : T.isIntegralSaturated S) (hn : n ∈ T.L Unit) (ϑ : ℝ) :
     T.heightAt S (T.scale2 (-ϑ) n) = T.heightAt S n + ϑ * T.growthRate S := by
   have h := ((tendsto_heightAt_via_rel hS hn).comp (tendsto_atTop_add_const_right _ (-ϑ) tendsto_id)).add_const (ϑ * T.growthRate S)
   refine tendsto_nhds_unique (tendsto_heightAt_via_rel hS (shift_mem_lattice _ hn)) (h.congr fun φ => ?_)
-  rw [← shift_pow _ (T.baseLe _ hn), show -φ = -ϑ + -(φ + -ϑ) by ring, tensorPow_add _ _ hS.1,
+  rw [← shift_pow _ (T.baseLe _ hn), show -φ = -ϑ + -(φ + -ϑ) by ring, shift_add5 _ _ hS.1,
     rel_tensor_self _ (T.tensorPow_mem _ _ hS.1) (pow_mem_scaled_span (T.baseLe _ hn))]
   simp only [Function.comp, id]
   ring
@@ -119,7 +119,7 @@ theorem abs_heightAt_sub_le (hS : T.isIntegralSaturated S) (hS' : T.isIntegralSa
     ENNReal.toReal_mono (rel_shift_pow_ne_top hS' hn _) (T.rel_mono_left ((shift_le_shift_iff _ hS.1 hS'.1).2 h) _)
   have h₂ := ENNReal.toReal_le_add (rel_shift_pow_le_growth_diff hS hS' h hφ hb.1) ENNReal.ofReal_ne_top
     (rel_shift_pow_ne_top hS hn _)
-  rw [ENNReal.toReal_ofReal (mul_nonneg (by positivity) (sub_nonneg.2 (growthRate_mono hS' h)))] at h₂
+  rw [ENNReal.toReal_ofReal (mul_nonneg (by positivity) (sub_nonneg.2 (growth_rate_mono_of_integral_saturated hS' h)))] at h₂
   rw [heightAt_eq_of_le hS hn hb.2, heightAt_eq_of_le hS' hn hb.2, stepIndex_inf_shift hS hn, stepIndex_inf_shift hS' hn, abs_le]
   constructor <;> linarith
 
@@ -146,10 +146,10 @@ theorem heightAt_le_kernel_add (t : Matrix κ ι ℤ) {S' : T.toSubmoduleModel.S
     T.heightAt S n ≤ T.heightAt (S ⊓ SubmoduleModel.Sub.comap2 t ⊥) n + T.heightAt S' n + (T.rel S' (S.map t)).toReal := by
   refine le_of_tendsto_of_tendsto (tendsto_heightAt_via_rel hS hn)
     (((tendsto_heightAt_via_rel hK hn).add (tendsto_heightAt_via_rel hS' hn)).add_const _) ((eventually_ge_atTop 0).mono fun φ hφ => ?_)
-  have hMapEq12 : S.map t ∈ T.C κ := T.mapMem t S hS.1
-  have hFinite := rel_ne_top (T.tensorPow_mem (-φ) _ hMapEq12) (pow_mem_lattice (ι := κ) hn)
+  have hMapMem : S.map t ∈ T.C κ := T.mapMem t S hS.1
+  have hFinite := rel_ne_top (T.tensorPow_mem (-φ) _ hMapMem) (pow_mem_lattice (ι := κ) hn)
   have h₁ := T.rel_triangle (T.scale2 (-φ) S') (T.scale2 (-φ) (S.map t)) (n.pow κ)
-  rw [rel_tensor_self _ hS'.1 hMapEq12] at h₁
+  rw [rel_tensor_self _ hS'.1 hMapMem] at h₁
   have h₂ := T.rel_map_add_kernel_le t (T.scale2 (-φ) S) (SubmoduleModel.Sub.map_pow_le t n)
   rw [← shift_map _ _ hS.1, ← shift_bot (-φ), ← shift_inf_comap _ _ hS.1 (T.bot_mem' κ)] at h₂
   have h₃ := ENNReal.toReal_mono (rel_shift_pow_ne_top hS hn _) h₂

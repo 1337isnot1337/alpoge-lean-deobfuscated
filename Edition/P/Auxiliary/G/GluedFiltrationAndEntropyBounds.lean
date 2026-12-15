@@ -29,7 +29,7 @@ set_option linter.unusedSectionVars false
 private theorem chartMatrix_row_indep {a b : OnePoint K} (h : a ≠ b) :
     LocalModels.chartMatrix a 0 0 * LocalModels.chartMatrix b 0 1 ≠ LocalModels.chartMatrix a 0 1 * LocalModels.chartMatrix b 0 0 := by
   cases a <;> cases b <;> simp_all [LocalModels.chartMatrix, eq_comm]
-private def chartData {N : Fin k → OnePoint K} (hN : Function.Injective N) {z : Fin k → M.F} {ρ : Fin k → ℕ}
+private def datumOfInjective {N : Fin k → OnePoint K} (hN : Function.Injective N) {z : Fin k → M.F} {ρ : Fin k → ℕ}
     (hz : ∀ v, LocalModels.IsIntegerStep (z v) (ρ v)) : LocalModels.Data2 M k where
   g v := LocalModels.chartMatrix (N v)
   det v := by rw [LocalModels.det_chartMatrix]; exact one_ne_zero
@@ -50,17 +50,17 @@ set_option linter.unusedVariables false in
 theorem gluedFiber_eq_genericFiber (D : LocalModels.Data2 M k) (N : Fin k → OnePoint K) (hg : ∀ v, ∃ c : K, D.g v 0 = c • LocalModels.chartMatrix (N v) 0)
     {s : K × K} (hs : s ≠ 0) : genericFiberOrZero hM N D.z s = (D.h hM).eval2 s := by
   have ex : ∃ D' : LocalModels.Data2 M k, (∀ v, D'.g v = LocalModels.chartMatrix (N v)) ∧ D'.z = D.z :=
-    ⟨chartData (injective_of_chartMatrix_row_smul D hg) D.int, fun _ => rfl, rfl⟩
-  have target_matches := LocalModels.support_genericFiber_reindex_translate ex.choose D (.refl _) 0 (fun v => (ex.choose_spec.1 v).symm ▸ hg v)
+    ⟨datumOfInjective (injective_of_chartMatrix_row_smul D hg) D.int, fun _ => rfl, rfl⟩
+  have hRefl := LocalModels.support_genericFiber_reindex_translate ex.choose D (.refl _) 0 (fun v => (ex.choose_spec.1 v).symm ▸ hg v)
     (fun v => by simp [ex.choose_spec.2, Filtration2.translate_zero]) (by simp) s 1 one_ne_zero
   rw [genericFiberOrZero, dite_eq_left ex]
-  simpa [Filtration2.translate_zero] using target_matches.symm
+  simpa [Filtration2.translate_zero] using hRefl.symm
 theorem setup_exists {N : Fin k → OnePoint K} (hN : Function.Injective N) {z : Fin k → M.F} {ρ : Fin k → ℕ}
     (hz : ∀ v, LocalModels.IsIntegerStep (z v) (ρ v)) : ∃ D : LocalModels.Data2 M k, (∀ v, D.g v = LocalModels.chartMatrix (N v)) ∧ D.z = z ∧ D.R = ρ :=
-  ⟨chartData hN hz, fun _ => rfl, rfl, rfl⟩
+  ⟨datumOfInjective hN hz, fun _ => rfl, rfl, rfl⟩
 private theorem gluedFiber_eq_supportFiltration {N : Fin k → OnePoint K} (hN : Function.Injective N) {z : Fin k → M.F} {ρ : Fin k → ℕ}
-    (hz : ∀ v, LocalModels.IsIntegerStep (z v) (ρ v)) {s : K × K} (hs : s ≠ 0) : genericFiberOrZero hM N z s = (chartData hN hz).supportFiltration.eval2 s :=
-  gluedFiber_eq_genericFiber hM (chartData hN hz) N (fun _ => ⟨1, (one_smul _ _).symm⟩) hs
+    (hz : ∀ v, LocalModels.IsIntegerStep (z v) (ρ v)) {s : K × K} (hs : s ≠ 0) : genericFiberOrZero hM N z s = (datumOfInjective hN hz).supportFiltration.eval2 s :=
+  gluedFiber_eq_genericFiber hM (datumOfInjective hN hz) N (fun _ => ⟨1, (one_smul _ _).symm⟩) hs
 private theorem supportFiltration_genericFiber_zero (D : LocalModels.Data2 M k) (hz : ∀ v, D.z v = 0) {s : K × K} (hs : s ≠ 0) : D.supportFiltration.eval2 s = 0 := by
   let D₀ : LocalModels.Data2 M 0 := ⟨Fin.elim0, (·.elim0), (·.elim0), Fin.elim0, Fin.elim0, (·.elim0)⟩
   have drop := LocalModels.support_genericFiber_reindex_translate D₀ D Function.Embedding.ofIsEmpty 0 (·.elim0) (·.elim0) (fun v _ => hz v) s 1 one_ne_zero
@@ -71,9 +71,9 @@ theorem dist_and_norm_gluedFiber_le {N : Fin k → OnePoint K} (hN : Function.In
   choose ρ hz using hz
   choose ρ' hz' using hz'
   rw [gluedFiber_eq_supportFiltration hM hN hz hs, gluedFiber_eq_supportFiltration hM hN hz' hs]
-  refine ⟨LocalModels.dist_supportFiltration_eval_le (chartData hN hz) (chartData hN hz') rfl s hs, ?_⟩
-  have := LocalModels.dist_supportFiltration_eval_le (chartData hN hz) (chartData hN fun _ => LocalModels.IsIntegerStep.topPath) rfl s hs
-  rwa [supportFiltration_genericFiber_zero (chartData hN fun _ => LocalModels.IsIntegerStep.topPath) (fun _ => rfl) hs] at this
+  refine ⟨LocalModels.dist_supportFiltration_eval_le (datumOfInjective hN hz) (datumOfInjective hN hz') rfl s hs, ?_⟩
+  have := LocalModels.dist_supportFiltration_eval_le (datumOfInjective hN hz) (datumOfInjective hN fun _ => LocalModels.IsIntegerStep.topPath) rfl s hs
+  rwa [supportFiltration_genericFiber_zero (datumOfInjective hN fun _ => LocalModels.IsIntegerStep.topPath) (fun _ => rfl) hs] at this
 theorem norm_gluedFiber_const {N : Fin k → OnePoint K} (hN : Function.Injective N) {z : Fin k → M.F}
     (hz : ∀ v, ∃ ρ, LocalModels.IsIntegerStep (z v) ρ) {s s' : K × K} (hs : s ≠ 0) (hs' : s' ≠ 0) :
     MetricCone.norm2 (genericFiberOrZero hM N z s) = MetricCone.norm2 (genericFiberOrZero hM N z s') := by
@@ -82,11 +82,11 @@ theorem norm_gluedFiber_const {N : Fin k → OnePoint K} (hN : Function.Injectiv
     Filtration2.norm_sq_eq_integral_sq, Filtration2.norm_sq_eq_integral_sq, LocalModels.SaturatedFiltration.genericFiber_measure_eq _ hs hs']
 theorem standardThreePoints_injective : Function.Injective (zeroOneInfinity K) := fun v w h => by
   fin_cases v <;> fin_cases w <;> simp_all [zeroOneInfinity]
-theorem isIntegerStep_discretize (ρ : ℕ) (x : M.F) : LocalModels.IsIntegerStep (local_rules ρ x) ρ := by
+theorem isIntegerStep_discretize (ρ : ℕ) (x : M.F) : LocalModels.IsIntegerStep (adjustFiltration ρ x) ρ := by
   refine .of_bounded (fun a => ?_) (Filtration2.truncate_supportedIn _ ρ)
   have low : ((⌈a⌉ : ℤ) : ℝ) ≤ -ρ ↔ a ≤ -ρ := by exact_mod_cast Int.ceil_le (z := -ρ)
   have high : ((⌈a⌉ : ℤ) : ℝ) ≤ ρ ↔ a ≤ ρ := by exact_mod_cast Int.ceil_le (z := ρ)
-  simp only [local_rules, Filtration2.step_truncate, NNReal.coe_natCast, low, high, Filtration2.step_discretize, sub_zero, div_one, Int.ceil_intCast]
+  simp only [adjustFiltration, Filtration2.step_truncate, NNReal.coe_natCast, low, high, Filtration2.step_discretize, sub_zero, div_one, Int.ceil_intCast]
 
 open Classical in
 private theorem image_univ_fin3 (N : Fin 3 → OnePoint K) : Finset.univ.image N = {N 0, N 1, N 2} := by
@@ -124,8 +124,8 @@ omit hM in
 theorem smul_charPGlued (W : EquivariantModel K) (g : finiteRenamingGroup) {N : Fin k → OnePoint K} (hN : Function.Injective N)
     (z : Fin k → W.M.F) (s : OnePoint K) : g • perfectFieldFiltration p N z s = perfectFieldFiltration p N (fun v => g • z v) s := by
   classical
-  refine (PrimeCoordinates.supportFiberLimit_map p _ _ s (W.act.hom g) (W.hActDim g Unit)).symm.trans (PrimeCoordinates.supportFiberLimit_congr p _ _ _ s fun v hWitness => ?_)
-  obtain ⟨w, -, rfl⟩ := Finset.mem_image.1 hWitness
+  refine (PrimeCoordinates.supportFiberLimit_map p _ _ s (W.act.hom g) (W.hActDim g Unit)).symm.trans (PrimeCoordinates.supportFiberLimit_congr p _ _ _ s fun v hvMem => ?_)
+  obtain ⟨w, -, rfl⟩ := Finset.mem_image.1 hvMem
   rw [hN.extend_apply, hN.extend_apply]
   rfl
 
@@ -152,7 +152,7 @@ private theorem law_rvFiltration_eq_gaussian (l : ℝ≥0) {Z : SampleDomain →
   ext
   simp [mul_pow, Real.sq_sqrt (PrimeCoordinates.entropy_nonneg Z), PrimeCoordinates.entropy_nonneg Z]
 theorem dist_rvFiltration_discretize_le (l : ℝ≥0) {Z : SampleDomain → Γ} (h : Loc Z) {ρ : ℕ} (hρ : 0 < ρ) :
-    dist (component2 W l Z) (local_rules ρ (component2 W l Z)) ≤ 2 + 2 * (l ^ 2 * PrimeCoordinates.H Z) / ρ := by
+    dist (component2 W l Z) (adjustFiltration ρ (component2 W l Z)) ≤ 2 + 2 * (l ^ 2 * PrimeCoordinates.H Z) / ρ := by
   have tail := GaussianTruncation.dist_truncate_le_two_mul2 (law_rvFiltration_eq_gaussian W l h) (ρ := ρ) (Nat.cast_pos.2 hρ)
   have round := Filtration2.dist_discretize_le (θ := 0) one_pos (component2 W l Z)
   have clip := (Filtration2.lipschitz_truncate (ρ : ℝ≥0)).dist_le_mul (component2 W l Z) ((component2 W l Z).discretize 1 0 one_pos)

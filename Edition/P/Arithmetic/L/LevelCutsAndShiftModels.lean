@@ -54,16 +54,16 @@ def approxShiftWithLevel (q : LevelFunction W j) (m J d : ℝ) : Prop := ∀ {Γ
 def Lower (r : LevelFunction W j) (d : ℝ) : Prop := ApproxShiftInvariant d r Z (fun z => ((x z).val : ZMod (p ^ j))) a
 end Source
 
-def translatedCopiesValue {D : WeightedSupportSystem W} {η l : ℝ} (L : OrderedLevels D η l) (n : ℕ) (E : SampleDomain → Fin n → ZMod (p ^ n)) : W.M.F :=
+def scaledLevelSum {D : WeightedSupportSystem W} {η l : ℝ} (L : OrderedLevels D η l) (n : ℕ) (E : SampleDomain → Fin n → ZMod (p ^ n)) : W.M.F :=
   coneSum Finset.univ fun i : Fin n => lowerScaleNN η l • (L.G (n - i)).up n fun ω => E ω i
 structure ImportedChain (n : ℕ) (q : ℕ → ℕ) where
   idx : ℕ → ℕ
   box : ∀ i : Fin n, Box (q i) (q (i + 1))
-  booleanVertices : ∀ i : Fin n, (box i).hXLoc = idx i ∧ (box i).hYAux2 = idx (i + 1)
+  top_and_neg_decomposition : ∀ i : Fin n, (box i).hXLoc = idx i ∧ (box i).hYAux2 = idx (i + 1)
 abbrev ImportedChain.X {n q} (c : ImportedChain n q) (i : ℕ) : SampleDomain → ZMod (q i) := coord2 (q i) (c.idx i)
 abbrev ImportedChain.name {n q} (c : ImportedChain n q) (i : ℕ) : CoordSlot := digitIndex (q i) (c.idx i)
 def RationalPairAbove {D : WeightedSupportSystem W} {η l : ℝ} (L : OrderedLevels D η l) {n q} (c : ImportedChain n q) (I : Finset CoordSlot) (δ : ℝ) (u : W.M.F) : Prop :=
   ∀ E : SampleDomain → Fin n → ZMod (p ^ n), Uniform2 E → Indep E (restrictTo I) →
-    dist (translatedCopiesValue L n (fun ω i => E ω i + project2 _ (lift2 (c.X i)) ω) ⊞₂ u) (translatedCopiesValue L n E ⊞₂ u) ≤ δ
+    dist (scaledLevelSum L n (fun ω i => E ω i + project2 _ (lift2 (c.X i)) ω) ⊞₂ u) (scaledLevelSum L n E ⊞₂ u) ≤ δ
 
 end ArithmeticCore.E.PreliminaryApproximation

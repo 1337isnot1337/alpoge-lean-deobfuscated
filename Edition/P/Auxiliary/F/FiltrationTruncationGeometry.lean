@@ -26,7 +26,7 @@ theorem truncation_translate (x : Filtration2 L) (c : ℝ) : (x.translate2 c).ce
 theorem truncation_idempotent (x : Filtration2 L) : x.center2.center2 = x.center2 := truncation_translate hm x _
 
 theorem truncation_const (c : ℝ) : (const c : Filtration2 L).center2 = 0 := by
-  rw [← zero_translate, truncation_translate hm, center2, degree_eq_zero, neg_zero, translate_zero]
+  rw [← zero_translate, truncation_translate hm, center2, first_moment_eq_zero2, neg_zero, translate_zero]
 
 theorem inner_truncation (x y : Filtration2 L) : pairing2 x.center2 y.center2 = pairing2 x y - x.mean2 * y.mean2 := by
   rw [show y.center2 = y.translate2 (-y.mean2) from rfl, inner_translate_right, degree_truncation hm, center2, inner_translate_left]; ring
@@ -47,7 +47,7 @@ theorem normOf_truncation_le_dist_const (x : Filtration2 L) (c : ℝ) : norm2 x.
 theorem norm_truncation_le (x : Filtration2 L) : norm2 x.center2 ≤ norm2 x := normOf_truncation_le_dist_const hm x 0
 
 theorem dist_const_sq (x : Filtration2 L) (c : ℝ) : dist x (const c) ^ 2 = norm2 x.center2 ^ 2 + (x.mean2 - c) ^ 2 := by
-  rw [dist_sq_eq_truncation_add_degree hm, truncation_const hm, average_const, hm, mul_one, norm2]
+  rw [dist_sq_eq_truncation_add_degree hm, truncation_const hm, firstMoment_const, hm, mul_one, norm2]
 
 theorem normOf_truncation_mid_sq_le (x y : Filtration2 L) :
     norm2 (mid x y).center2 ^ 2 ≤ (norm2 x.center2 ^ 2 + norm2 y.center2 ^ 2) / 2 - dist x.center2 y.center2 ^ 2 / 4 := by

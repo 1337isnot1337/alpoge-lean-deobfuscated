@@ -43,12 +43,12 @@ def scaledCoord (j : ℕ) (ξ : EuclideanSpace ℝ (Fin q)) (r : Fin q) : ℝ :=
 
 def ratio_scalar_descends (j : ℕ) (ξ : EuclideanSpace ℝ (Fin q)) : ℝ := dyadicScale j / 2 * ∑ r, ξ r / √(e r) * Real.log (n j r)
 
-def gaussianSequence (ξ : EuclideanSpace ℝ (Fin q)) (j : ℕ) : Compatibility (ChainRealization (n j)) :=
-  tupleCompatibility (n j) (integerLogHeight (agreeOff j)) (horizontalPoints (scaledCoord e j ξ)) (-ratio_scalar_descends n e j ξ - agreeOff j / 2 * Real.log (Fintype.card (ChainRealization (n j))))
+def gaussianSequence (ξ : EuclideanSpace ℝ (Fin q)) (j : ℕ) : Compatibility (CoordinateIndex (n j)) :=
+  tupleCompatibility (n j) (integerLogHeight (agreeOff j)) (horizontalPoints (scaledCoord e j ξ)) (-ratio_scalar_descends n e j ξ - agreeOff j / 2 * Real.log (Fintype.card (CoordinateIndex (n j))))
 
 theorem gaussianSequence_up (ξ : EuclideanSpace ℝ (Fin q)) (j : ℕ) (h : ℝ) : (gaussianSequence n e ξ j).up h =
     tupleCompatibility (n j) (integerLogHeight (agreeOff j)) (horizontalPoints (scaledCoord e j ξ))
-      (-ratio_scalar_descends n e j ξ + h - agreeOff j / 2 * Real.log (Fintype.card (ChainRealization (n j)))) :=
+      (-ratio_scalar_descends n e j ξ + h - agreeOff j / 2 * Real.log (Fintype.card (CoordinateIndex (n j)))) :=
   congrArg (tupleCompatibility (n j) (integerLogHeight (agreeOff j)) (horizontalPoints (scaledCoord e j ξ))) (sub_add_eq_add_sub _ _ _)
 
 theorem gaussianSequence_radius_tendsto : VanishingRadius atTop (gaussianSequence n e) := fun ξ => by
@@ -118,7 +118,7 @@ theorem norm_log_convex {𝒰 : Filter ℕ} [𝒰.NeBot] {r : TaggedMatrixRank _
 variable {n e} (he : ∀ i, 0 < e i) (hn : ∀ i, Tendsto (fun j => Real.log (n j i) / 2 ^ j) atTop (𝓝 (e i)))
 include he hn
 
-theorem eventually_pos_scale : ∀ᶠ j in atTop, ∀ r, 0 < n j r := by
+theorem eventually_all_pos : ∀ᶠ j in atTop, ∀ r, 0 < n j r := by
   refine eventually_all.2 fun r => ((hn r).eventually_const_lt (he r)).mono fun j hj => ?_
   refine Nat.pos_of_ne_zero fun h0 => ?_
   simp [h0] at hj
@@ -147,7 +147,7 @@ theorem tendsto_pair_ex_gaussian (ξ ζ : EuclideanSpace ℝ (Fin q)) :
     rw [← sub_div, div_pow, Real.sq_sqrt (he r).le, div_mul_cancel₀ _ (he r).ne', PiLp.sub_apply]
   rw [hSumSqNorm] at hlim
   refine (Real.continuous_exp.tendsto _ |>.comp hlim).congr' ?_
-  filter_upwards [eventually_pos_scale he hn, eventually_all.2 fun r => eventually_neg_sqrt_le (ξ r / √(e r)),
+  filter_upwards [eventually_all_pos he hn, eventually_all.2 fun r => eventually_neg_sqrt_le (ξ r / √(e r)),
     eventually_all.2 fun r => eventually_neg_sqrt_le (ζ r / √(e r))] with j hpos hξ hζ
   have hVecAdd : ∀ x : ℝ, (!₂[x, 0] : EuclideanPlane) + !₂[0, 1] = !₂[x, 1] := fun x => by
     ext i
@@ -173,7 +173,7 @@ theorem tendsto_ex_to_norm {𝒰 : Filter ℕ} (h𝒰 : 𝒰 ≤ atTop) {r : Tag
     (Tag.map (fun ξ => WithLp.toLp 2 fun i => ξ i * √(e i)) ∘ a) m
   have productConfig : ∀ (ξ : Fin q → ℝ) j h, (gaussianSequence n e (WithLp.toLp 2 fun i => ξ i * √(e i)) j).up h =
       tupleCompatibility (n j) (integerLogHeight (agreeOff j)) (horizontalPoints fun i => ξ i * dyadicScale j) (-(dyadicScale j / 2 * ∑ i, ξ i * Real.log (n j i)) + h -
-        agreeOff j / 2 * Real.log (Fintype.card (ChainRealization (n j)))) := fun ξ j h => by
+        agreeOff j / 2 * Real.log (Fintype.card (CoordinateIndex (n j)))) := fun ξ j h => by
     have hMulDivCancel : ∀ i, ξ i * √(e i) / √(e i) = ξ i := fun i => mul_div_cancel_right₀ _ (Real.sqrt_pos.2 (he i)).ne'
     rw [gaussianSequence_up]
     unfold scaledCoord ratio_scalar_descends
@@ -185,8 +185,8 @@ theorem tendsto_ex_to_norm {𝒰 : Filter ℕ} (h𝒰 : 𝒰 ≤ atTop) {r : Tag
       Real.log (Fintype.card (Option κ)))).neg).rexp
     rw [zero_mul, neg_zero, Real.exp_zero] at h
     exact h.mono_left h𝒰
-  have hleft := ((eventually_pos_scale he hn).filter_mono h𝒰).mono fun j hj =>
-    haveI : Nonempty (ChainRealization (n j)) := ⟨fun i => ⟨0, hj i⟩⟩
+  have hleft := ((eventually_all_pos he hn).filter_mono h𝒰).mono fun j hj =>
+    haveI : Nonempty (CoordinateIndex (n j)) := ⟨fun i => ⟨0, hj i⟩⟩
     shifted_ex_comparison F (n := n j) m (fun k i => (b k).c i * dyadicScale j)
       (fun k => -(dyadicScale j / 2 * ∑ i, (b k).c i * Real.log (n j i)) + -(b k).h) (fun k i => (a k).c i * dyadicScale j)
       (fun k => -(dyadicScale j / 2 * ∑ i, (a k).c i * Real.log (n j i)) + (a k).h) (sqrtVariance_pos j)

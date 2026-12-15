@@ -46,7 +46,7 @@ omit [Field K] in
 theorem PointEnumeration.sum_eq_sum_enum {N : Finset (OnePoint K)} {nd : Fin k → OnePoint K} (h : PointEnumeration N nd) (F : OnePoint K → ℝ) :
     ∑ v ∈ N, F v = ∑ i, F (nd i) :=
   (Finset.sum_bij (fun i _ => nd i) (fun i _ => (h.mem _).2 ⟨i, rfl⟩) (fun _ _ _ _ e => h.inj e)
-    (fun v hWitness => by simpa using (h.mem v).1 hWitness) fun _ _ => rfl).symm
+    (fun v hVMem => by simpa using (h.mem v).1 hVMem) fun _ _ => rfl).symm
 
 def chartData {nd : Fin k → OnePoint K} (inj : Function.Injective nd) (z : Fin k → M.F) (R : Fin k → ℕ)
     (int : ∀ v, IsIntegerStep (z v) (R v)) : Data2 M k where

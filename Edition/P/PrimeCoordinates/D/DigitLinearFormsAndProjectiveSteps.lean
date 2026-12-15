@@ -28,7 +28,7 @@ def pairedWindowLift (D : WeightedSupportSystem W) (η l : ℝ) (j : ℕ) (E₁ 
   (windowDigitSum D η l j).up (j + 1) E₁ ⊞₂ (windowDigitSum D η l j).up (j + 1) E₂
 def projectiveEndpointSupport (D : WeightedSupportSystem W) (η l : ℝ) (j : ℕ) (γ : ℝ → ℝ≥0) (C : Finset (OnePoint (ZMod p)))
     (E₁ E₂ : SampleDomain → ZMod (p ^ (j + 1))) (s : OnePoint (ZMod p)) : W.M.F :=
-  fibreInterp p C (fun v => D.weightedSupport (γ * (1 - windowIndicator η l)) (projectiveForm (slotCompression p 0 ∘ E₁) (slotCompression p 0 ∘ E₂) v)) s ⊞₂
-    fibreInterp p C (fun v => D.weightedSupport (γ * windowIndicator η l) (projectiveForm (slotCompression p j ∘ E₁) (slotCompression p j ∘ E₂) v)) s
+  fibreInterp p C (fun v => D.fibre_interp_indicator_eq_box_add (γ * (1 - windowIndicator η l)) (projectiveForm (slotCompression p 0 ∘ E₁) (slotCompression p 0 ∘ E₂) v)) s ⊞₂
+    fibreInterp p C (fun v => D.fibre_interp_indicator_eq_box_add (γ * windowIndicator η l) (projectiveForm (slotCompression p j ∘ E₁) (slotCompression p j ∘ E₂) v)) s
 
 end AuxiliaryTheory.PrimeCoordinates

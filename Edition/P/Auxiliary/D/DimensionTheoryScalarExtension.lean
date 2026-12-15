@@ -113,9 +113,9 @@ private theorem smul_mem_of_fraction {ι : Type} [Fintype ι] (A : M.Sub ι) {x}
     exact SubmoduleModel.Sub.mem_bot2.2 this
   have jet_block_map_eq_top : A.map (q • (1 : Matrix ι ι R)) = A :=
     eq_of_le_of_dim_le ((SubmoduleModel.Sub.map_smul_matrix_le q 1 A).trans (SubmoduleModel.Sub.map_one2 A).le) (dim_map_of_comap_bot ker A).ge
-  obtain ⟨a, ha, hFactorEq2⟩ := SubmoduleModel.Sub.mem_map2.1 (jet_block_map_eq_top.ge (A.1.smul_mem r hx))
-  rw [arithmeticAction_smul_apply, arithmeticAction_one_apply, ← eq_smul_iff_clear_denominator hq e] at hFactorEq2
-  exact hFactorEq2 ▸ ha
+  obtain ⟨a, ha, hEq⟩ := SubmoduleModel.Sub.mem_map2.1 (jet_block_map_eq_top.ge (A.1.smul_mem r hx))
+  rw [arithmeticAction_smul_apply, arithmeticAction_one_apply, ← eq_smul_iff_clear_denominator hq e] at hEq
+  exact hEq ▸ ha
 end Fractions
 private theorem exists_scalarExtension_of_fractions (M : FiniteRankModel.{u} R) [Module S M.W] [IsScalarTower R S M.W]
     (hf : ∀ s : S, ∃ r q : R, IsUnit (algebraMap R S q) ∧ s * algebraMap R S q = algebraMap R S r) :

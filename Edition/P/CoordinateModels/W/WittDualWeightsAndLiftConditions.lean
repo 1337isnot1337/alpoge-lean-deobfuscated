@@ -51,7 +51,7 @@ variable (p K dep) in
 structure WittDualityData [Fintype ι] (π : ∀ N : ℝ, CoordPolynomial K dep →ₗ[K] TruncatedDual p dep K N) (e : (ι → ℤ) → CoordPolynomial K dep) : Prop where
   surj : ∀ N : ℝ, N ≤ p → Function.Surjective (π N)
   ker : ∀ N : ℝ, N ≤ p → LinearMap.ker (π N) = dualWeightGE p dep K 1 N
-  constantCoeff_eq_one : ∀ z, constantCoeff (e z) = 1
+  aeval_sum_eq_zero_iff_coeffs_eq_zero : ∀ z, constantCoeff (e z) = 1
   hMoveBound : ∀ N : ℝ, N ≤ p → ∀ z (T : Finset ι) (θ : ℝ),
     ((dualWeightLE p dep K (indicatorWeight2 T) θ).map (LinearMap.mulLeft K (e z))).map (π N) =
       truncatedAnnihilator p dep K N (translatedWeightAbove dep K (integerWittPoint p K z) (indicatorWeight2 T) θ)

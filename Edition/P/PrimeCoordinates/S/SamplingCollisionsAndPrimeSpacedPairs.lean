@@ -94,15 +94,15 @@ theorem exists_jointly_surjective_system {N p : ℕ} (hN : 0 < N) (f : Fin N →
   classical
   let low : Fin (N - p) → Fin N := fun i => ⟨i, by omega⟩
   let high : Fin (N - p) → Fin N := fun i => ⟨i + p, by omega⟩
-  have hLow4 : Function.Injective low := fun i j e => Fin.ext (by simpa [low] using e)
-  have hHigh : Function.Injective high := fun i j e => Fin.ext (by simpa [high] using e)
+  have hLowInj : Function.Injective low := fun i j e => Fin.ext (by simpa [low] using e)
+  have hHighInj : Function.Injective high := fun i j e => Fin.ext (by simpa [high] using e)
   let T : Finset (Fin (N - p)) := univ.filter fun i => low i ∉ badLocus
   have part : ∀ e : Fin (N - p) → Fin N, Function.Injective e → ∑ i ∈ T, f (e i) ≤ ∑ i, f i := fun e he => by
     rw [← sum_image he.injOn]
     exact sum_le_sum_of_subset_of_nonneg (subset_univ _) fun i _ _ => hf i
-  have hundred_le_lam : N ≤ 2 * T.card := by
+  have hNLeTwiceCard : N ≤ 2 * T.card := by
     have h₁ : (univ.filter fun i => low i ∈ badLocus).card ≤ badLocus.card :=
-      card_le_card_of_injOn low (fun i hi => (mem_filter.1 (mem_coe.1 hi)).2) hLow4.injOn
+      card_le_card_of_injOn low (fun i hi => (mem_filter.1 (mem_coe.1 hi)).2) hLowInj.injOn
     have h₂ := card_filter_add_card_filter_not (s := univ) fun i => low i ∈ badLocus
     rw [card_fin] at h₂
     simp only [T]
@@ -112,9 +112,9 @@ theorem exists_jointly_surjective_system {N p : ℕ} (hN : 0 < N) (f : Fin N →
     rw [Fintype.expect_eq_sum_div_card, Fintype.card_fin, div_mul_cancel₀ _ pos.ne']
   have nonneg : 0 ≤ 𝔼 i, f i := expect_nonneg fun i _ => hf i
   have total : ∑ i ∈ T, (f (low i) + f (high i)) ≤ ∑ _i ∈ T, 4 * 𝔼 i, f i := by
-    have hCardT : (N : ℝ) ≤ 2 * T.card := by exact_mod_cast hundred_le_lam
+    have hNLeTwiceCardReal : (N : ℝ) ≤ 2 * T.card := by exact_mod_cast hNLeTwiceCard
     rw [sum_add_distrib, sum_const, nsmul_eq_mul]
-    nlinarith [part low hLow4, part high hHigh, mul_le_mul_of_nonneg_left hCardT nonneg]
+    nlinarith [part low hLowInj, part high hHighInj, mul_le_mul_of_nonneg_left hNLeTwiceCardReal nonneg]
   obtain ⟨i, hi, le⟩ := exists_le_of_sum_le (card_pos.1 (by omega)) total
   exact ⟨low i, high i, (mem_filter.1 hi).2, rfl, le⟩
 
@@ -127,10 +127,10 @@ theorem exists_prime_spaced_pair_rms_le [Field K] (p : ℕ) [CharP K p] (hp : 0 
     have : (8 * k : ℝ) ≤ p := by exact_mod_cast hk
     rw [← mul_div_assoc, div_le_iff₀ pos]
     linarith
-  have unmatched_card_bound_of_mixing := (card_preimage_values_le (fiber_bound_cast_succ (K := K) p hp (N := N) (by omega)) c).trans
+  have hCompositeBound := (card_preimage_values_le (fiber_bound_cast_succ (K := K) p hp (N := N) (by omega)) c).trans
     (mul_le_mul_of_nonneg_right share (Nat.cast_nonneg _))
-  rw [Fintype.card_fin, one_div, inv_mul_eq_div, le_div_iff₀ (by norm_num)] at unmatched_card_bound_of_mixing
-  have hCardMul2 : (univ.filter fun i : Fin N => ∃ v, (((i : ℕ) + 1 : ℕ) : K) = c v).card * 4 ≤ N := by exact_mod_cast unmatched_card_bound_of_mixing
+  rw [Fintype.card_fin, one_div, inv_mul_eq_div, le_div_iff₀ (by norm_num)] at hCompositeBound
+  have hCardMul2 : (univ.filter fun i : Fin N => ∃ v, (((i : ℕ) + 1 : ℕ) : K) = c v).card * 4 ≤ N := by exact_mod_cast hCompositeBound
   obtain ⟨i, i', hi, e, le⟩ := exists_jointly_surjective_system (by omega) (p := p) (fun i => f i ^ 2) (fun _ => sq_nonneg _)
     (univ.filter fun i : Fin N => ∃ v, (((i : ℕ) + 1 : ℕ) : K) = c v) (by omega)
   have mean : 0 ≤ 𝔼 i, f i ^ 2 := expect_nonneg fun _ _ => sq_nonneg _

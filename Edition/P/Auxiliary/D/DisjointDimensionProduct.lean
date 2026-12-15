@@ -33,7 +33,7 @@ theorem tendstoFunctional.dim_product_disjoint {I I' : Finset CoordSlot} (hd : D
   have chain : ∀ {x : PartitionPath CoordSlot} {I₀}, x.Adapted2 I₀ → ∀ᶠ n : ℕ in atTop, (x.lift (n : ℝ≥0) I₀).ImportedChain :=
     fun hx => tendsto_natCast_atTop_atTop.eventually hx.eventually_admissible_lift
   refine transfer_of_tendsto_dim_eval (l := atTop) (U := fun n => stepAt Q (approx (B n))) (V := stepAt Q F)
-    (r.tendsto_dim finite_support_chain_closure h atTop Q (fun x hx => hx.elim (⟨I, ·⟩) (⟨I', ·⟩)) (.inl PartitionPath.supported_zero)
+    (r.tendsto_dim_of_limit finite_support_chain_closure h atTop Q (fun x hx => hx.elim (⟨I, ·⟩) (⟨I', ·⟩)) (.inl PartitionPath.supported_zero)
       (fun n => (B n).N) (fun n => (B n).mass) (fun n => approx (B n)) (fun n => approx_topPath (B n))
       (hIndexJ.tendsto_approx_scheme_value hd B))
     (fun n => (B n).closed) (fun n => (B n).closed') (fun n => (B n).indep)

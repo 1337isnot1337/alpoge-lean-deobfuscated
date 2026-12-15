@@ -53,7 +53,7 @@ theorem sum_extendedWeight_tensor_diagonal {M N : Type} [Fintype N] [DecidableEq
     refine prod_congr rfl fun v _ => ?_
     by_cases hWitness : v ∈ W <;> simp [extendedLocalWeight, hWitness]
 
-noncomputable def of_has_mono {M : ℕ} (N D : ℕ) (q s₀ : V) (c : ∀ v, X v → Fin M) (v : V) (a : X v × Fin M) (ρ : Fin N) :
+noncomputable def degenerationFactor {M : ℕ} (N D : ℕ) (q s₀ : V) (c : ∀ v, X v → Fin M) (v : V) (a : X v × Fin M) (ρ : Fin N) :
     ℚ[X] :=
   if v = q then C ((lagrangeBasis ρ).coeff (a.2 + D)) * Polynomial.X ^ (M - a.2) ^ 2
   else (if v = s₀ then C (branchSpace ρ ^ (c v a.1 : ℕ)) * Polynomial.X ^ (c v a.1 * (M + 2 * D + (M - c v a.1))) else 1) *
@@ -62,34 +62,34 @@ noncomputable def of_has_mono {M : ℕ} (N D : ℕ) (q s₀ : V) (c : ∀ v, X v
 omit [Fintype V] [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] in
 theorem prod_weights_of_constant_label {M : ℕ} (N D : ℕ) {S : Finset V} {q s₀ : V} (hq : q ∉ S) (hs : s₀ ∈ S) (c : ∀ v, X v → Fin M)
     (x : ∀ v, X v × Fin M) {τ : Fin M} (hτ : ∀ s ∈ S, c s (x s).1 = τ) (ρ : Fin N) :
-    ∏ v ∈ insert q S, of_has_mono N D q s₀ c v (x v) ρ =
+    ∏ v ∈ insert q S, degenerationFactor N D q s₀ c v (x v) ρ =
       C ((lagrangeBasis ρ).coeff ((x q).2 + D)) * Polynomial.X ^ (M - (x q).2) ^ 2 *
         (C (branchSpace ρ ^ (τ : ℕ)) * Polynomial.X ^ (τ * (M + 2 * D + (M - τ))) *
           (∏ s ∈ S, exists_rounded_average D s₀ s (x s).2).comp (C (branchSpace ρ) * Polynomial.X ^ (2 * (M - τ)))) := by
-  rw [prod_insert hq, of_has_mono, ite_eq_left rfl, Polynomial.prod_comp]
+  rw [prod_insert hq, degenerationFactor, ite_eq_left rfl, Polynomial.prod_comp]
   congr 1
-  have h : ∀ s ∈ S, of_has_mono N D q s₀ c s (x s) ρ =
+  have h : ∀ s ∈ S, degenerationFactor N D q s₀ c s (x s) ρ =
       (if s = s₀ then C (branchSpace ρ ^ (τ : ℕ)) * Polynomial.X ^ (τ * (M + 2 * D + (M - τ))) else 1) *
         (exists_rounded_average D s₀ s (x s).2).comp (C (branchSpace ρ) * Polynomial.X ^ (2 * (M - τ))) := fun s hs => by
-    rw [of_has_mono, ite_eq_right (ne_of_mem_of_not_mem hs hq), hτ s hs]
+    rw [degenerationFactor, ite_eq_right (ne_of_mem_of_not_mem hs hq), hτ s hs]
   rw [prod_congr rfl h, prod_mul_distrib, prod_ite_eq', ite_eq_left hs]
 
 omit [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] in
 theorem coeff_sum_prod_weights_eq_indicator {M : ℕ} {S : Finset V} {q s₀ : V} (hq : q ∉ S) (hs : s₀ ∈ S) (c : ∀ v, X v → Fin M)
     (x : ∀ v, X v × Fin M) (hc : ∀ u ∈ S, ∀ v ∈ S, c u (x u).1 = c v (x v).1) {D : ℕ}
     (hD : D = (S.erase s₀).card * M) {i : ℕ} (hi : i ≤ 2 * M * D + M ^ 2) :
-    (∑ ρ : Fin (2 * S.card * M + 1), ∏ v ∈ insert q S, of_has_mono (2 * S.card * M + 1) D q s₀ c v (x v) ρ).coeff i =
+    (∑ ρ : Fin (2 * S.card * M + 1), ∏ v ∈ insert q S, degenerationFactor (2 * S.card * M + 1) D q s₀ c v (x v) ρ).coeff i =
       if i = 2 * M * D + M ^ 2 then
         if (∀ u ∈ S, c u (x u).1 = (x q).2) ∧ ∀ u ∈ S, ∀ v ∈ S, (x u).2 = (x v).2 then 1 else 0
       else 0 := by
-  have hdeg : (c s₀ (x s₀).1 : ℕ) + (∏ s ∈ S, exists_rounded_average D s₀ s (x s).2).natDegree < 2 * S.card * M + 1 := by
+  have hDegreeSumLt : (c s₀ (x s₀).1 : ℕ) + (∏ s ∈ S, exists_rounded_average D s₀ s (x s).2).natDegree < 2 * S.card * M + 1 := by
     have h1 := natDegree_prod_selector_le hs fun s => (x s).2
     have h2 := (c s₀ (x s₀).1).2
     rw [← hD] at h1
     rw [← card_erase_add_one hs, mul_assoc, add_mul, ← hD]
     omega
   simp only [prod_weights_of_constant_label _ D hq hs c x fun s h => hc s h s₀ hs]
-  rw [coeff_quadratic_filter (c s₀ (x s₀).1).2.le (x q).2.2.le _ hdeg hi]
+  rw [coeff_quadratic_filter (c s₀ (x s₀).1).2.le (x q).2.2.le _ hDegreeSumLt hi]
   subst hD
   have hτ : (c s₀ (x s₀).1 : ℕ) = (x q).2 ↔ ∀ u ∈ S, c u (x u).1 = (x q).2 :=
     ⟨fun h u hu => (hc u hu s₀ hs).trans (Fin.ext h), fun h => congrArg Fin.val (h s₀ hs)⟩

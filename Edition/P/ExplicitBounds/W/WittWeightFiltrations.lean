@@ -17,7 +17,7 @@ section WittVector
 
 variable {S : Type} [CommRing S] {Φ : WittAuxiliary.Filtration2 S} {m : ℕ}
 
-private theorem degreeBound_intCast (c : ℤ) : WittAuxiliary.HasWittDegreeBound Φ 0 m (c : WittVector p S) := by
+private theorem has_witt_degree_bound_int_cast (c : ℤ) : WittAuxiliary.HasWittDegreeBound Φ 0 m (c : WittVector p S) := by
   induction c using Int.induction_on with
   | zero => simpa using WittAuxiliary.HasWittDegreeBound.topPath
   | succ i ih => simpa using ih.add WittAuxiliary.HasWittDegreeBound.one2
@@ -112,7 +112,7 @@ theorem inverseSeries_coeff_mem (K : Type) [Field K] (n k : ℕ)
     have hi' : (i : ℤ) ≤ ((n - 1 : ℕ) : ℤ) := by
       have := Finset.mem_range.1 hi
       omega
-    exact ((degreeBound_intCast _).mul (((homogenizer_degreeBound j).pow i).mono auxFiltration_monotone
+    exact ((has_witt_degree_bound_int_cast _).mul (((homogenizer_degreeBound j).pow i).mono auxFiltration_monotone
       (by simpa using hi'))).of_eq2 (zero_add _)
   have h := mem_auxFiltration_iff.1 (hb j le_rfl)
   refine Submodule.mem_inf.2 ⟨(mem_restrictSupport_iff _).2 fun a ha => ?_,
@@ -147,7 +147,7 @@ private theorem mem_homogeneous_of_weighted {F : CoordPolynomial K (fun _ : Lift
     exact_mod_cast h'
 
 omit [Fact p.Prime] in
-private theorem witt_variable_degree_bound (l : LiftedVar ι φ s) (m : ℕ) :
+private theorem has_witt_degree_bound_lifted_variable (l : LiftedVar ι φ s) (m : ℕ) :
     WittAuxiliary.HasWittDegreeBound (weightedFiltration2 p K n k τ) (tupleSlotWeight n k τ l) m
       (wittVariables p (fun _ : LiftedVar ι φ s => n) K l) := by
   intro j _
@@ -176,8 +176,8 @@ theorem liftedRelation_coeff_mem (n k : ℕ)
     have hwt : Finsupp.weight (scaledWeight n k τ) a ≤ weightedDegree (scaledWeight n k τ) (ρ i) :=
       Finset.le_sup (f := fun a => Finsupp.weight (scaledWeight n k τ) a) ha
     rw [aeval_monomial, eq_intCast, Finsupp.prod]
-    refine ((degreeBound_intCast _).mul (degreeBound_prod_pow _ _ _ (fun v => (tupleSlotWeight n k τ v : ℤ))
-      fun v _ => witt_variable_degree_bound v j)).of_eq2 ?_
+    refine ((has_witt_degree_bound_int_cast _).mul (degreeBound_prod_pow _ _ _ (fun v => (tupleSlotWeight n k τ v : ℤ))
+      fun v _ => has_witt_degree_bound_lifted_variable v j)).of_eq2 ?_
     have hw : Finsupp.weight (tupleSlotWeight (φ := φ) (s := s) n k τ)
         (Finsupp.mapDomain Sum.inl a + Finsupp.single homogVar
           (weightedDegree (scaledWeight n k τ) (ρ i) - Finsupp.weight (scaledWeight n k τ) a)) =

@@ -46,7 +46,7 @@ structure TransportedFamily (M : FiniteRankModel.{0} (PrimeFieldClosure p)) wher
 
 variable {p} {M M' : FiniteRankModel.{0} (PrimeFieldClosure p)}
 structure IsFibreClosedCone (𝒦 : Set M.F) : Prop where
-  cone : TangentRealization 𝒦
+  cone : IsBoxCone 𝒦
   closed : IsClosed 𝒦
   fib : ∀ N z s, (∀ v ∈ N, z v ∈ 𝒦) → fibreInterp p N z s ∈ 𝒦
 structure IsPairedFibreCone (𝒦 : Set (M.F × M'.F)) : Prop where
@@ -94,18 +94,18 @@ theorem isAdmissibleWeight.mul {γ γ' : ℝ → ℝ≥0} (h : isAdmissibleWeigh
   exact mul_le_mul' (hC ⟨μ, hμ, rfl⟩) (hC' ⟨μ, hμ, rfl⟩)
 theorem isAdmissibleWeight.smul {γ : ℝ → ℝ≥0} (h : isAdmissibleWeight p γ) (c : ℝ≥0) : isAdmissibleWeight p (c • γ) := BoundedProfile.smul_measurable_bounded c ⟨γ, h⟩
 omit [Fact p.Prime] in
-private theorem isAdmissibleWeight.of_le2 {γ γ' : ℝ → ℝ≥0} (h : isAdmissibleWeight p γ) (h' : Measurable γ') (le : ∀ μ, γ' μ ≤ γ μ) :
+private theorem isAdmissibleWeight.mono3 {γ γ' : ℝ → ℝ≥0} (h : isAdmissibleWeight p γ) (h' : Measurable γ') (le : ∀ μ, γ' μ ≤ γ μ) :
     isAdmissibleWeight p γ' := by
   obtain ⟨C, hC⟩ := h.2
   refine ⟨h', C, ?_⟩
   rintro _ ⟨μ, hμ, rfl⟩
   exact (le μ).trans (hC ⟨μ, hμ, rfl⟩)
 theorem isAdmissibleWeight.sub2 {γ γ' : ℝ → ℝ≥0} (h : isAdmissibleWeight p γ) (h' : Measurable γ') : isAdmissibleWeight p (γ - γ') :=
-  h.of_le2 (h.1.sub h') fun _ => tsub_le_self
+  h.mono3 (h.1.sub h') fun _ => tsub_le_self
 theorem isAdmissibleWeight.min {γ γ' : ℝ → ℝ≥0} (h : isAdmissibleWeight p γ) (h' : Measurable γ') : isAdmissibleWeight p (γ ⊓ γ') :=
-  h.of_le2 (h.1.inf h') fun _ => inf_le_left
+  h.mono3 (h.1.inf h') fun _ => inf_le_left
 theorem isAdmissibleWeight.indicator3 {γ : ℝ → ℝ≥0} (h : isAdmissibleWeight p γ) {I : Set ℝ} (hI : MeasurableSet I) :
-    isAdmissibleWeight p (I.indicator γ) := h.of_le2 (h.1.indicator hI) (Set.indicator_le_self I γ)
+    isAdmissibleWeight p (I.indicator γ) := h.mono3 (h.1.indicator hI) (Set.indicator_le_self I γ)
 theorem isAdmissibleWeight.id2 : isAdmissibleWeight p Real.toNNReal := by
   refine ⟨measurable_real_toNNReal, Real.toNNReal p, ?_⟩
   rintro _ ⟨μ, hμ, rfl⟩
@@ -148,7 +148,7 @@ theorem H_smul_weight (c : ℝ≥0) {φ} (hφ : IsAdmissibleForm p φ) : B.H (c 
     EquivariantFiltrationPair.smul_H, isoTransfer_smul]
 theorem of_equiv2 {d φ} (hφ : IsAdmissibleForm p φ) (h : φ d ≠ 0) : Filtration2.IsOpposite (B.F γ d) (B.H γ φ) := by
   rw [B.F_eq_of_admissible hγ, B.H_eq_of_admissible hγ, isoTransfer_equiv]
-  exact EquivariantFiltrationPair.opposite_box_map_eq_zero _ hφ h
+  exact EquivariantFiltrationPair.filtration_compatible _ hφ h
 theorem F_add_box_eq {d d'} (h : LinearIndependent (ZMod p) ![d, d']) :
     B.F γ (d + d') ⊞₂ B.F γ d' = B.F γ d ⊞₂ B.F γ d' := by
   simp only [B.F_eq_of_admissible hγ, ← isoTransfer_add, EquivariantFiltrationPair.F_add_box_indep _ h]
@@ -180,7 +180,7 @@ theorem gram_H_H_indep {φ φ'} (hφ : IsAdmissibleForm p φ) (hφ' : IsAdmissib
 theorem F_congr_ae (h : γ =ᵐ[B.m] γ') {d} (hd : d ≠ 0) : B.F γ d = B.F γ' d := by
   rw [B.F_eq_of_admissible hγ, B.F_eq_of_admissible hγ', (B.B.realize_eqv_of_ae_eq (γ := hγ.toWeight2) (γ' := hγ'.toWeight2) h).F hd]
 omit hγ hγ'
-theorem flat_permuted_directSum {σ : Type} [Fintype σ] [DecidableEq σ] (d : σ → CoordSpace p) (φ : σ → CoordDual p)
+theorem exists_common_cancellation_set {σ : Type} [Fintype σ] [DecidableEq σ] (d : σ → CoordSpace p) (φ : σ → CoordDual p)
     (hφ : ∀ α, IsAdmissibleForm p (φ α)) (h : ∀ α β, φ α (d β) = if α = β then 1 else 0) : ∃ 𝒦 : Set M.F, FlatSubcone 𝒦 ∧
       (∀ γ α, isAdmissibleWeight p γ → B.F γ (d α) ∈ 𝒦 ∧ B.H γ (φ α) ∈ 𝒦) ∧
       ∀ γ α, isAdmissibleWeight p γ → ∀ x ∈ 𝒦, Filtration2.CancelsOnSteps (B.F γ (d α)) (B.H γ (φ α)) x := by
@@ -254,7 +254,7 @@ private theorem map_partialSum (x : ℕ → B.M₀.F) (n : ℕ) :
   induction n with
   | zero => exact (isoTransfer_zero _ _).symm
   | succ n ih => rw [partialBoxSum, partialBoxSum, ih, isoTransfer_add]
-private theorem isCancelledAll.one2 {B : TransportedFamily p M} {y : M.F} (h : B.isCancelledAll y) :
+private theorem isCancelledAll.gram_F_and_H_one_eq_zero {B : TransportedFamily p M} {y : M.F} (h : B.isCancelledAll y) :
     (∀ d, d ≠ 0 → pairing2 y (B.F 1 d) = 0) ∧ ∀ φ, IsAdmissibleForm p φ → pairing2 y (B.H 1 φ) = 0 := by
   have sum : ∀ d φ, IsAdmissibleForm p φ → φ d ≠ 0 → pairing2 y (B.F 1 d) + pairing2 y (B.H 1 φ) = 0 := fun d φ hφ hd =>
     ((B.of_equiv2 (isAdmissibleWeight.const 1) hφ hd).compatible_iff_inner_add_eq_zero y).1 (h d φ hφ hd)
@@ -287,8 +287,8 @@ private theorem isCancelledAll.one2 {B : TransportedFamily p M} {y : M.F} (h : B
 theorem isCancelledAll.weight3 {B : TransportedFamily p M} {y : M.F} (h : B.isCancelledAll y) {γ} (hγ : isAdmissibleWeight p γ) :
     (∀ d, d ≠ 0 → pairing2 y (B.F γ d) = 0) ∧ (∀ φ, IsAdmissibleForm p φ → pairing2 y (B.H γ φ) = 0) ∧
       ∀ d φ, IsAdmissibleForm p φ → φ d ≠ 0 → Filtration2.CancelsOnSteps (B.F γ d) (B.H γ φ) y := by
-  obtain ⟨h₁, h₂⟩ := B.cone2 (isFibreClosedCone_gram_nonneg B.lattice_unitDim_eq y) 0 (fun d hd => (h.one2.1 d fun h0 => hd (by simp [supportBelow, h0])).ge)
-    (fun φ hφ _ => (h.one2.2 φ hφ).ge) hγ
+  obtain ⟨h₁, h₂⟩ := B.cone2 (isFibreClosedCone_gram_nonneg B.lattice_unitDim_eq y) 0 (fun d hd => (h.gram_F_and_H_one_eq_zero.1 d fun h0 => hd (by simp [supportBelow, h0])).ge)
+    (fun φ hφ _ => (h.gram_F_and_H_one_eq_zero.2 φ hφ).ge) hγ
   have zero : ∀ d φ, IsAdmissibleForm p φ → φ d ≠ 0 → pairing2 y (B.F γ d) = 0 ∧ pairing2 y (B.H γ φ) = 0 := fun d φ hφ hd => by
     have hF : 0 ≤ pairing2 y (B.F γ d) := h₁ d fun h0 => hd (by rw [h0, map_zero])
     have hH : 0 ≤ pairing2 y (B.H γ φ) := h₂ φ hφ fun l hl => absurd hl l.not_lt_zero

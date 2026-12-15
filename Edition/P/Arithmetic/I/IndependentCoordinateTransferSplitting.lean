@@ -41,7 +41,7 @@ theorem nondegenerate_coordinate_shift {N : ℕ} [NeZero N] {E : SampleDomain �
 
 variable {l : ℝ≥0} {η : ℝ} {D : WeightedSupportSystem W}
 
-theorem generator_mem_cone2 (L : OrderedLevels D η l) (growthLabelVertex : PrimeCoordinates.Orthogonal2 p η l) {j : ℕ} (hj : j ≤ n) {E : SampleDomain → ZMod (p ^ n)}
+theorem scaled_level_up_fixed_by_stabilizer (L : OrderedLevels D η l) (growthLabelVertex : PrimeCoordinates.Orthogonal2 p η l) {j : ℕ} (hj : j ≤ n) {E : SampleDomain → ZMod (p ^ n)}
     (hE : Uniform2 E) : InFixedPolar (lowerScaleNN η l • (L.G j).up n E) ∧ Invariant2 E (lowerScaleNN η l • (L.G j).up n E) :=
   have h := ((L.good j).up_properties growthLabelVertex hj).1
   ⟨(h.outputNode E hE).smul _, fixed_smul (h.eqv.perm_apply_eq_of_fixes_torsion hE) _⟩
@@ -53,7 +53,7 @@ theorem split_common_generator_sum (hIndepSplit : IndependentSumSplit) (hCoordin
     (T : Finset (Fin n)) : hDataZ p c (fun v => coneSum T J ⊞₂ y v) 0 = (k : ℝ≥0) • coneSum T J ⊞₂ hDataZ p c y 0 := by
   have hunif : ∀ b : Fin (n + 1), Uniform2 fun ω => E ω b := fun b => Uniform2.one2 (E := fun α ω => E ω α) hE b
   have hJ4 : ∀ a, InFixedPolar (J a) ∧ Invariant2 (fun ω => E ω a.castSucc) (J a) := fun a => by
-    rw [hIndexJ]; exact generator_mem_cone2 L growthLabelVertex (Nat.sub_le n a) (hunif _)
+    rw [hIndexJ]; exact scaled_level_up_fixed_by_stabilizer L growthLabelVertex (Nat.sub_le n a) (hunif _)
   have hind : mutuallyIndep fun a (ω : SampleDomain) => E ω (Fin.castSucc a) :=
     (nondegenerate_family_iff.1 (Uniform2.reindex3 (E := fun α ω => E ω α) hE (Fin.castSucc_injective n))).2
   have hc' : Function.Injective fun a => ((c a : ℤ) : AlgebraicClosure (ZMod p)) := fun a b h =>
@@ -106,7 +106,7 @@ theorem coordinate_average (hIndepSplit : IndependentSumSplit) (hCoordinateEstim
   obtain ⟨J, hIndexJ⟩ : ∃ J : Fin n → W.M.F, ∀ a, J a = lowerScaleNN η l • (L.G (n - a)).up n fun ω => E ω a.castSucc :=
     ⟨_, fun _ => rfl⟩
   have hJ4 : ∀ a, InFixedPolar (J a) ∧ Invariant2 (fun ω => E ω a.castSucc) (J a) := fun a => by
-    rw [hIndexJ]; exact generator_mem_cone2 L growthLabelVertex (Nat.sub_le n a) (hunif _)
+    rw [hIndexJ]; exact scaled_level_up_fixed_by_stabilizer L growthLabelVertex (Nat.sub_le n a) (hunif _)
   have hFixed : Invariant2 (pair2 (restrictCoordinates E (O.image Fin.castSucc)) Z) (coneSum O J) := (stabilizer_fixed_closed_subcone _).1.coneSum fun b hb =>
     (hJ4 b).2.mono fun _ _ e => congrFun (Prod.ext_iff.1 e).1 ⟨b.castSucc, Finset.mem_image_of_mem _ hb⟩
   have hln : ∀ v : ℤ, (fun ω => shearAndTruncate E i v ω i) = linearCombo (fun ω => E ω i.castSucc) (fun ω => E ω i.succ) v :=
@@ -115,18 +115,18 @@ theorem coordinate_average (hIndepSplit : IndependentSumSplit) (hCoordinateEstim
     have hS := ((nondegenerate_family_iff (E := fun a ω => shearAndTruncate E i v ω a)).1 (nondegenerate_coordinate_shift hE i v)).1 i
     rw [hln] at hS
     rw [hx]
-    refine fixed_box ((generator_mem_cone2 L growthLabelVertex (by omega) hS).2.mono fun ω ω' e => ?_)
-      ((generator_mem_cone2 L growthLabelVertex (by omega) (hunif _)).2.mono fun _ _ e => (Prod.ext_iff.1 e).2)
+    refine fixed_box ((scaled_level_up_fixed_by_stabilizer L growthLabelVertex (by omega) hS).2.mono fun ω ω' e => ?_)
+      ((scaled_level_up_fixed_by_stabilizer L growthLabelVertex (by omega) (hunif _)).2.mono fun _ _ e => (Prod.ext_iff.1 e).2)
     simp only [linearCombo, pair2, Prod.mk.injEq] at e ⊢
     rw [e.1, e.2]
-  have hsplit : ∀ v : ℤ, InFixedPolar (x v) ∧ translatedCopiesValue L n (shearAndTruncate E i v) = x v ⊞₂ coneSum O J := fun v => by
+  have hsplit : ∀ v : ℤ, InFixedPolar (x v) ∧ scaledLevelSum L n (shearAndTruncate E i v) = x v ⊞₂ coneSum O J := fun v => by
     obtain ⟨hS, hFix⟩ := (nondegenerate_family_iff (E := fun a ω => shearAndTruncate E i v ω a)).1 (nondegenerate_coordinate_shift hE i v)
     obtain ⟨slotWeights, hWeightsDef⟩ : ∃ slotWeights : Fin n → W.M.F, slotWeights = fun a : Fin n => lowerScaleNN η l • (L.G (n - a)).up n fun ω => shearAndTruncate E i v ω a :=
       ⟨_, rfl⟩
     have hm : ∀ a, InFixedPolar (slotWeights a) ∧ Invariant2 (fun ω => shearAndTruncate E i v ω a) (slotWeights a) := fun a => by
-      rw [hWeightsDef]; exact generator_mem_cone2 L growthLabelVertex (Nat.sub_le n a) (hS a)
+      rw [hWeightsDef]; exact scaled_level_up_fixed_by_stabilizer L growthLabelVertex (Nat.sub_le n a) (hS a)
     obtain ⟨𝒦, hKFam, hmem, hN⟩ := exists_flatSubcone_of_indep hFix hm
-    have hTranslated : translatedCopiesValue L n (shearAndTruncate E i v) = coneSum Finset.univ slotWeights := by rw [hWeightsDef]; rfl
+    have hTranslated : scaledLevelSum L n (shearAndTruncate E i v) = coneSum Finset.univ slotWeights := by rw [hWeightsDef]; rfl
     have hon : slotWeights i = lowerScaleNN η l • (L.G (n - (i + 1) + 1)).up n
         (linearCombo (fun ω => E ω i.castSucc) (fun ω => E ω i.succ) v) := by
       rw [hWeightsDef]; dsimp only
@@ -152,7 +152,7 @@ theorem coordinate_average (hIndepSplit : IndependentSumSplit) (hCoordinateEstim
       have hxv : x v = slotWeights i ⊞₂ slotWeights ⟨i + 1, h⟩ := by rw [hx, hon, hWeightSucc]
       refine ⟨hxv ▸ hN _ (hKFam.box _ (hmem i) _ (hmem _)), ?_⟩
       rw [hIndepSplit hFix hm hi', ← FlatSubcone.box_assoc2 hKFam (hmem i) (hmem _)
-        (TangentRealization.coneSum ⟨hKFam.zero, hKFam.smul, hKFam.box⟩ fun a _ => hmem a), hRest, hBoxEq, hxv]
+        (IsBoxCone.coneSum ⟨hKFam.zero, hKFam.smul, hKFam.box⟩ fun a _ => hmem a), hRest, hBoxEq, hxv]
     · have hRest : Finset.univ.erase i = O := by
         ext a
         simp only [Finset.mem_erase, Finset.mem_univ, and_true, hO]
@@ -161,7 +161,7 @@ theorem coordinate_average (hIndepSplit : IndependentSumSplit) (hCoordinateEstim
         rw [hx, ← hon, show n - (↑i + 1) = 0 by omega, L.zero]
         simp only [LevelFunction.up, MetricCone.smul_zero2, box_zero]
       exact ⟨hxv ▸ hN _ (hmem i), by rw [hRest, hBoxEq, hxv]⟩
-  have hAddEq : ∀ (v : ℤ) (w : W.M.F), Invariant2 Z w → translatedCopiesValue L n (shearAndTruncate E i v) ⊞₂ w = x v ⊞₂ (coneSum O J ⊞₂ w) :=
+  have hAddEq : ∀ (v : ℤ) (w : W.M.F), Invariant2 Z w → scaledLevelSum L n (shearAndTruncate E i v) ⊞₂ w = x v ⊞₂ (coneSum O J ⊞₂ w) :=
     fun v w hw => by
       rw [(hsplit v).2]
       exact (dist_box_and_assoc_of_indep hind (hsplit v).1 (hFixedX v) hFixed (hw.mono fun _ _ e => (Prod.ext_iff.1 e).2)).2.symm
@@ -172,7 +172,7 @@ theorem coordinate_average (hIndepSplit : IndependentSumSplit) (hCoordinateEstim
     fixed_box hFixed ((hy v).mono fun _ _ e => (Prod.ext_iff.1 e).2)
   have hMain := hAverageEstimate L growthLabelVertex (by omega) hk hc hPair hind hFixedY hx 0
   have hKNe : (k : ℝ≥0) ≠ 0 := by exact_mod_cast (show k ≠ 0 by omega)
-  rw [show (fun v => translatedCopiesValue L n (shearAndTruncate E i (c v)) ⊞₂ y v) = fun v => x (c v) ⊞₂ (coneSum O J ⊞₂ y v) from
+  rw [show (fun v => scaledLevelSum L n (shearAndTruncate E i (c v)) ⊞₂ y v) = fun v => x (c v) ⊞₂ (coneSum O J ⊞₂ y v) from
       funext fun v => hAddEq _ _ (hy v), hMain.1, split_common_generator_sum hIndepSplit hCoordinateEstimate L J hIndexJ growthLabelVertex hc hE hEZ hy O,
     hAddEq 0 _ (fixed_smul hH _), smul_box, smul_box, smul_smul, inv_mul_cancel₀ hKNe, one_smul]
   refine (dist_box_eq_of_compatible _ _ _ _).trans ?_
@@ -184,7 +184,7 @@ theorem coordinate_average (hIndepSplit : IndependentSumSplit) (hCoordinateEstim
     calc η * t ^ 2 ≤ t⁻¹ ^ 2 * t ^ 2 := by gcongr
       _ = 1 := by field_simp
   have hsq : dist (hDataZ p c (fun v => x (c v)) 0) ((k : ℝ≥0) • x 0) ^ 2 * t ^ 2 ≤ (2 * k) ^ 2 := by
-    rw [hMain.2, hi2, lo]
+    rw [hMain.2, upperWindow, lo]
     have hLSqLe : (l : ℝ) ^ 2 ≤ (k : ℝ) ^ 2 := pow_le_pow_left₀ l.2 hlk 2
     calc (((l : ℝ) * (1 + η / 2)) ^ 2 - ((l : ℝ) * (1 - η / 4)) ^ 2) * t ^ 2 =
           ((l : ℝ) ^ 2 * (η * t ^ 2)) * (3 / 2 + 3 * η / 16) := by ring

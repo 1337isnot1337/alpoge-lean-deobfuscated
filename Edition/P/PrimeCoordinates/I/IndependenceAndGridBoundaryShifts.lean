@@ -32,7 +32,7 @@ theorem exists_injective_variable_code {Z : SampleDomain → Γ} {Z' : SampleDom
       Y ≤ Setoid.ker (rename2 B.g⁻¹ V) := fun {_ Y V} e => by
     rw [← CoordIndex.move_le_move_iff B.g.1, ker_rename, ← CoordIndex.move_mul, ← Subgroup.coe_mul, mul_inv_cancel]
     exact e
-  obtain ⟨A, hA⟩ := (hB'.1.rename2 B.g⁻¹).exists_generating_set
+  obtain ⟨A, hA⟩ := (hB'.1.rename2 B.g⁻¹).exists_on
   exact ⟨B.g⁻¹, B.I, A \ B.I, Finset.disjoint_sdiff, dependsOn_iff_kerOn.2 (back hB),
     dependsOn_iff_kerOn.2 ((agree_on_sdiff A B.I).le.trans (sup_le hA (back hB'.2)))⟩
 

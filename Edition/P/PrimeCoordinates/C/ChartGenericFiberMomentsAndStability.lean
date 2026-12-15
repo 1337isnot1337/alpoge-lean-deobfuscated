@@ -41,16 +41,16 @@ theorem filtration_score_and_fiber_identities (D : LocalModels.Data2 M k) : D.fi
       norm2 ((D.h hM).eval2 p) ^ 2 = (D.h hM).genericInner (D.h hM) :=
   ⟨D.filtrationScore_supportFiltration, fun _ hp => ⟨D.supportFiltration_eval_boundedBy hp, D.supportFiltration_degree_eq_sum hp, (D.supportFiltration.generic_self_eq_fiber_norm_sq hp).symm⟩⟩
 
-abbrev pointCombine : LocalModels.SaturatedFiltration M := (chartData3 c hc U).h hM
+abbrev inducedGrading : LocalModels.SaturatedFiltration M := (chartData3 c hc U).h hM
 
-theorem chart_fiber_firstMoment (s : K) : ((pointCombine hM hc U).eval2 (s, 1)).mean2 = ∑ v, val (U v) := by
+theorem chart_fiber_firstMoment (s : K) : ((inducedGrading hM hc U).eval2 (s, 1)).mean2 = ∑ v, val (U v) := by
   refine (((filtration_score_and_fiber_identities hM (chartData3 c hc U)).2 _ (pointToModel_ne_zero s)).2.1).trans ?_
   exact Finset.sum_congr rfl fun v _ => Filtration2.degree_indicator (U v)
 
-theorem chart_fiber_norm_sq (s : K) : norm2 ((pointCombine hM hc U).eval2 (s, 1)) ^ 2 = (pointCombine hM hc U).genericInner (pointCombine hM hc U) :=
+theorem chart_fiber_norm_sq (s : K) : norm2 ((inducedGrading hM hc U).eval2 (s, 1)) ^ 2 = (inducedGrading hM hc U).genericInner (inducedGrading hM hc U) :=
   ((filtration_score_and_fiber_identities hM (chartData3 c hc U)).2 _ (pointToModel_ne_zero s)).2.2
 
-theorem chart_fiber_step_zero (s : K) : ((pointCombine hM hc U).eval2 (s, 1)).step 0 = ⊤ := by
+theorem chart_fiber_step_zero (s : K) : ((inducedGrading hM hc U).eval2 (s, 1)).step 0 = ⊤ := by
   let D₀ : LocalModels.Data2 M k := { chartData3 c hc U with z := fun _ => 0, R := fun _ => 0, int := fun _ => isIntegerStep_zero }
   have top : ((D₀.h hM).eval2 (s, 1)).step (-(D₀.degree2 : ℝ)) = ⊤ :=
     ((filtration_score_and_fiber_identities hM D₀).2 _ (pointToModel_ne_zero s)).1.2.1
@@ -62,8 +62,8 @@ theorem chart_fiber_step_zero (s : K) : ((pointCombine hM hc U).eval2 (s, 1)).st
   rw [Filtration2.zero_step, Filtration2.step_indicator]
   split_ifs <;> simp
 
-theorem chart_fiber_step_eq_bot_of_card_lt (s : K) {a : ℝ} (ha : (k : ℝ) < a) : ((pointCombine hM hc U).eval2 (s, 1)).step a = ⊥ := by
-  have hPairRelation : LocalModels.IsIntegerStep ((pointCombine hM hc U).eval2 (s, 1)) (chartData3 c hc U).degree2 :=
+theorem chart_fiber_step_eq_bot_of_card_lt (s : K) {a : ℝ} (ha : (k : ℝ) < a) : ((inducedGrading hM hc U).eval2 (s, 1)).step a = ⊥ := by
+  have hPairRelation : LocalModels.IsIntegerStep ((inducedGrading hM hc U).eval2 (s, 1)) (chartData3 c hc U).degree2 :=
     ((filtration_score_and_fiber_identities hM (chartData3 c hc U)).2 _ (pointToModel_ne_zero s)).1
   have degree2 : (chartData3 c hc U).degree2 = k := by simp [LocalModels.Data2.degree2, chartData3]
   rw [degree2] at hPairRelation
@@ -72,24 +72,24 @@ theorem chart_fiber_step_eq_bot_of_card_lt (s : K) {a : ℝ} (ha : (k : ℝ) < a
   have : (k : ℤ) < ⌈a⌉ := Int.lt_ceil.2 (by exact_mod_cast ha)
   exact_mod_cast this
 
-theorem chart_fiber_norm_sq_add_degree_le (s : K) : norm2 ((pointCombine hM hc U).eval2 (s, 1)) ^ 2 + (pointCombine hM hc U).degree4 ≤
-    ∑ v, pairing2 (Filtration2.indicator2 (U v)) ((pointCombine hM hc U).eval2 (c v, 1)) := by
-  have deg : (chartData3 c hc U).filtrationScore (pointCombine hM hc U) = (pointCombine hM hc U).genericInner (pointCombine hM hc U) :=
+theorem chart_fiber_norm_sq_add_degree_le (s : K) : norm2 ((inducedGrading hM hc U).eval2 (s, 1)) ^ 2 + (inducedGrading hM hc U).degree4 ≤
+    ∑ v, pairing2 (Filtration2.indicator2 (U v)) ((inducedGrading hM hc U).eval2 (c v, 1)) := by
+  have deg : (chartData3 c hc U).filtrationScore (inducedGrading hM hc U) = (inducedGrading hM hc U).genericInner (inducedGrading hM hc U) :=
     (filtration_score_and_fiber_identities hM (chartData3 c hc U)).1
   rw [chart_fiber_norm_sq, ← deg, LocalModels.Data2.filtrationScore, sub_add_cancel]
   refine Finset.sum_le_sum fun v _ => ?_
   simpa [chartData3, chartMatrix_coe] using
-    (LocalModels.truncated_local_pairing_bounds (chartMatrix_det_ne_zero2 (c v)) (pointCombine hM hc U) (Filtration2.indicator2 (U v)) 1 (isIntegerStep_indicator (U v))).2
+    (LocalModels.truncated_local_pairing_bounds (chartMatrix_det_ne_zero2 (c v)) (inducedGrading hM hc U) (Filtration2.indicator2 (U v)) 1 (isIntegerStep_indicator (U v))).2
 
 theorem dist_chart_fiber_update_bot_le_one (v : Fin k) (s : K) :
-    dist ((pointCombine hM hc U).eval2 (s, 1)) ((pointCombine hM hc (Function.update U v ⊥)).eval2 (s, 1)) ≤ 1 := by
+    dist ((inducedGrading hM hc U).eval2 (s, 1)) ((inducedGrading hM hc (Function.update U v ⊥)).eval2 (s, 1)) ≤ 1 := by
   refine (LocalModels.dist_supportFiltration_eval_le (chartData3 c hc U) (chartData3 c hc (Function.update U v ⊥)) rfl _ (pointToModel_ne_zero s)).trans ?_
   rw [Finset.sum_eq_single v (fun w _ hw => by simp [chartData3, Function.update_of_ne hw]) (by simp)]
-  simpa [chartData3, Filtration2.indicator_bot, norm2] using norm_indicator_le_one (L := M.Sub Unit) hM (U v)
+  simpa [chartData3, Filtration2.indicator_bot, norm2] using norm_from_zero_bool_indicator_le_one (L := M.Sub Unit) hM (U v)
 
 theorem chart_fiber_update_bot_eq_erase {k : ℕ} {c : Fin (k + 1) → K} (hc : Function.Injective c) (U : Fin (k + 1) → M.Sub Unit)
-    (v : Fin (k + 1)) (s : K) : (pointCombine hM hc (Function.update U v ⊥)).eval2 (s, 1) =
-      (pointCombine hM (hc.comp v.succAbove_right_injective) (U ∘ v.succAbove)).eval2 (s, 1) := by
+    (v : Fin (k + 1)) (s : K) : (inducedGrading hM hc (Function.update U v ⊥)).eval2 (s, 1) =
+      (inducedGrading hM (hc.comp v.succAbove_right_injective) (U ∘ v.succAbove)).eval2 (s, 1) := by
   have := LocalModels.support_genericFiber_reindex_translate (chartData3 _ (hc.comp v.succAbove_right_injective) (U ∘ v.succAbove))
     (chartData3 c hc (Function.update U v ⊥)) v.succAboveEmb 0 (fun w => ⟨1, (one_smul _ _).symm⟩)
     (fun w => by simp [chartData3]) (fun w hw => ?_) (s, 1) 1 one_ne_zero
@@ -99,7 +99,7 @@ theorem chart_fiber_update_bot_eq_erase {k : ℕ} {c : Fin (k + 1) → K} (hc : 
 
 theorem dist_chart_fibers_le_two_of_agree_off {c' : Fin k → K} (hc' : Function.Injective c') (U' : Fin k → M.Sub Unit) (v : Fin k)
     (h : ∀ w ≠ v, c w = c' w ∧ U w = U' w) (s : K) :
-    dist ((pointCombine hM hc U).eval2 (s, 1)) ((pointCombine hM hc' U').eval2 (s, 1)) ≤ 2 := by
+    dist ((inducedGrading hM hc U).eval2 (s, 1)) ((inducedGrading hM hc' U').eval2 (s, 1)) ≤ 2 := by
   obtain ⟨k, rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by have := v.pos; omega⟩
   have h₁ := dist_chart_fiber_update_bot_le_one hM hc U v s
   have h₂ := dist_chart_fiber_update_bot_le_one hM hc' U' v s
@@ -107,7 +107,7 @@ theorem dist_chart_fibers_le_two_of_agree_off {c' : Fin k → K} (hc' : Function
   have hUSuccAbove : U' ∘ v.succAbove = U ∘ v.succAbove := funext fun w => (h _ (v.succAbove_ne w)).2.symm
   rw [chart_fiber_update_bot_eq_erase] at h₁ h₂
   simp only [hCSuccAbove, hUSuccAbove] at h₂
-  linarith [dist_triangle_right ((pointCombine hM hc U).eval2 (s, 1)) ((pointCombine hM hc' U').eval2 (s, 1))
-    ((pointCombine hM (hc.comp v.succAbove_right_injective) (U ∘ v.succAbove)).eval2 (s, 1))]
+  linarith [dist_triangle_right ((inducedGrading hM hc U).eval2 (s, 1)) ((inducedGrading hM hc' U').eval2 (s, 1))
+    ((inducedGrading hM (hc.comp v.succAbove_right_injective) (U ∘ v.succAbove)).eval2 (s, 1))]
 
 end AuxiliaryTheory.PrimeCoordinates.GenericFiberSampling

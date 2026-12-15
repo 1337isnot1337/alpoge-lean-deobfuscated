@@ -31,7 +31,7 @@ private theorem derivative_mem_certificateSpace {p : ℕ} [Fact p.Prime] {K : Ty
   have h1 : 0 ≤ indexWeight p 1 I := indexWeight_nonneg (fun _ => zero_le_one) I
   have hi' : (1 : ℝ) ≤ i := by exact_mod_cast hi
   simp only [certificateSpace, Submodule.mem_inf, Submodule.mem_iInf]
-  refine ⟨⟨?_, fun j => ?_⟩, fun v e he preliminary_input_proof => ?_⟩
+  refine ⟨⟨?_, fun j => ?_⟩, fun v e he hSupport => ?_⟩
   · have hD := deriv_mem_weightedDegLe I (mem_weightAtMost_iff.2 fun a ha => (mem_exactWeight_iff.1 hPN a ha).le)
     exact mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 hD a ha).trans (by linarith)
   · have hj : 0 ≤ indexWeight p (indicatorWeight2 {j}) I := indexWeight_nonneg
@@ -44,10 +44,10 @@ private theorem derivative_mem_certificateSpace {p : ℕ} [Fact p.Prime] {K : Ty
     nlinarith
 
 theorem certificate_of_elimination : CertificateOfAuxiliaryAndElimination := by
-  intro aux elim r m d i N T hT hm hi hN hApply p _ hr hκ
-  obtain ⟨P, hP0, hPN, hjAux2, hPApply⟩ := aux p (PrimeFieldClosure p) m d i N T hT hm hi hApply
-  obtain ⟨h, δ, hhNonneg2, hh, hδ, hI⟩ := elim p (PrimeFieldClosure p) 2 m N P N hN hκ hP0 hPN le_rfl
-  refine ⟨h, δ, hhNonneg2, hh, hδ, ?_⟩
+  intro aux elim r m d i N T hT hm hi hN hAuxParam p _ hr hκ
+  obtain ⟨P, hP0, hPN, hjAux2, hPApply⟩ := aux p (PrimeFieldClosure p) m d i N T hT hm hi hAuxParam
+  obtain ⟨h, δ, hDeltaSpec, hh, hδ, hI⟩ := elim p (PrimeFieldClosure p) 2 m N P N hN hκ hP0 hPN le_rfl
+  refine ⟨h, δ, hDeltaSpec, hh, hδ, ?_⟩
   refine Submodule.span_le.2 ?_ (mem_span_derivative_products hPN (homogeneous_lift_exactWeight (fun _ => Nat.succ_pos m) hh) hI)
   rintro _ ⟨I, hIc, A, hA, rfl⟩
   refine Submodule.mul_mem_mul (derivative_mem_certificateSpace hr hi hPN hjAux2 hPApply ?_) hA

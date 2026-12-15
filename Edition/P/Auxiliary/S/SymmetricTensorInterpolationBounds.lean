@@ -28,15 +28,15 @@ variable {c u n l q} (z : ∀ v, (sym c u n l q).X v)
 def stepIndex : Fin (n + 1) := z (.inl (.inl false))
 def top : Fin (n + 1) → A := z (.inl (.inl true))
 def exists_scaled_trace_projection (p : Fin n) (v : c.L) : c.X v := z (.inl (.inr (p, v)))
-def jointJetDomain (v : u.L) : u.X v := z (.inr v)
+def rightAssignment (v : u.L) : u.X v := z (.inr v)
 
 theorem sym_tensor_eq_product : (sym c u n l q).T z =
-    u.T (top z (stepIndex z)) (jointJetDomain z) * ∏ p, c.T (top z ((stepIndex z).succAbove p)) (exists_scaled_trace_projection z p) := by
+    u.T (top z (stepIndex z)) (rightAssignment z) * ∏ p, c.T (top z ((stepIndex z).succAbove p)) (exists_scaled_trace_projection z p) := by
   refine (diagonal_pair_tensor_eq_sum 0 _ u z).trans ((sum_congr rfl fun ω _ => ?_).trans ((sum_indicator_eq_mul_rev (top z (stepIndex z)) fun ω =>
-    (∏ p, c.T (top z ((stepIndex z).succAbove p)) (exists_scaled_trace_projection z p)) * u.T ω (jointJetDomain z)).trans (mul_comm ..)))
+    (∏ p, c.T (top z ((stepIndex z).succAbove p)) (exists_scaled_trace_projection z p)) * u.T ω (rightAssignment z)).trans (mul_comm ..)))
   exact (congrArg (· * _) (ite_eq_rat_indicator_mul _)).trans (mul_assoc ..)
 
-theorem sym_weight_eq_sum : (sym c u n l q).UpperStack z = u.UpperStack (jointJetDomain z) + ∑ p, c.UpperStack (exists_scaled_trace_projection z p) := by
+theorem sym_weight_eq_sum : (sym c u n l q).UpperStack z = u.UpperStack (rightAssignment z) + ∑ p, c.UpperStack (exists_scaled_trace_projection z p) := by
   refine (kernel_pair_upper_stack 0 (selectionConfig c n 0 0) u (fun β α => ratIndicator (β = α)) z).trans ((add_comm ..).trans (congrArg _ ?_))
   refine (congrArg (· + n * c.w0) (Fintype.sum_sum_type
     fun v => (selectionConfig c n 0 0).wt v (z (.inl v)))).trans ?_
@@ -67,7 +67,7 @@ theorem diagonal_pair_eq_sym (δ h : ℝ) : diagonalPair δ (selectionConfig c n
 
 theorem shift_diagonal_pair_eq_sym (δ h : ℝ) :
     (diagonalPair 0 (selectionConfig c n δ h) u).shift !₂[0, δ] = sym c (u.shift !₂[0, δ]) n (δ + h) !₂[0, δ] := by
-  have h0 (p : EuclideanPlane) : p + !₂[0, 0] + !₂[0, δ] = p + !₂[0, δ] := by rw [horizontal_eq_zero_of_eq_zero, add_zero]
+  have h0 (p : EuclideanPlane) : p + !₂[0, 0] + !₂[0, δ] = p + !₂[0, δ] := by rw [plane_zero_eq_zero, add_zero]
   refine relabel_congr (sym c u n 0 0) (funext ?_) rfl rfl
   rintro (((_ | _) | p) | v)
   · exact (h0 _).trans (zero_add _)
@@ -86,7 +86,7 @@ theorem sym_value_le_of_move_index (hc : ∃ ω, c.T ω ≠ 0) (hu : ∃ ω, u.T
   exact h
 
 theorem sym_top_maps_to_product : (sym c u n l !₂[0, l]).Reaches ((diagonalPair l (Compatibility.basis2 A) u).mul (oppositeSideDelta l c n)) := by
-  refine comparison_of_local_map (fun z => Sum.rec (canonicalLift l u (top z (stepIndex z)) (jointJetDomain z))
+  refine comparison_of_local_map (fun z => Sum.rec (prependBasisAssignment l u (top z (stepIndex z)) (rightAssignment z))
     (stackLift l c (fun p => top z ((stepIndex z).succAbove p)) (exists_scaled_trace_projection z))) ?_ (fun z => ?_) fun z _ => ?_
   · have hloc (x₁ x₂ : ∀ v, (sym c u n l !₂[0, l]).X v)
         (h : ∀ v, (sym c u n l !₂[0, l]).y v = 0 + !₂[0, l] → x₁ v = x₂ v) : top x₁ = top x₂ ∧ stepIndex x₁ = stepIndex x₂ :=
@@ -108,15 +108,15 @@ theorem sym_top_value_le (hc : ∃ ω, c.T ω ≠ 0) (hu : ∃ ω, u.T ω ≠ 0)
 
 abbrev symWithIndexCopies : WeightedTensor := (sym c c n l 0).diagonalColorTensor (M := Fin (n + 1)) (indexVertex c c n l 0) (fun i => i) c.d
 
-abbrev copySupport : WeightedTensor := WeightedTensor.scaleParameter (Fin (n + 1)) fun o : Option c.L => o.elim 0 c.d
+abbrev augmentedScaleTensor : WeightedTensor := WeightedTensor.scaleParameter (Fin (n + 1)) fun o : Option c.L => o.elim 0 c.d
 
-theorem copied_sym_maps_to_stack_product : (symWithIndexCopies c n l).Reaches ((copySupport c n).mul (oppositeSideDelta l c (n + 1))) := by
+theorem copied_sym_maps_to_stack_product : (symWithIndexCopies c n l).Reaches ((augmentedScaleTensor c n).mul (oppositeSideDelta l c (n + 1))) := by
   let s (z : ∀ v, (symWithIndexCopies c n l).X v) : ∀ v, (sym c c n l 0).X v := fun v => z (.inl v)
   let i (z : ∀ v, (symWithIndexCopies c n l).X v) (v : c.L) : Fin (n + 1) := z (.inr v)
   let w (z : ∀ v, (symWithIndexCopies c n l).X v) (j : Fin (n + 1)) (v : c.L) : c.X v :=
-    Fin.insertNth (α := fun _ => c.X v) (i z v) (jointJetDomain (s z) v) (fun p => exists_scaled_trace_projection (s z) p v) j
+    Fin.insertNth (α := fun _ => c.X v) (i z v) (rightAssignment (s z) v) (fun p => exists_scaled_trace_projection (s z) p v) j
   have hw (z) (h : ∀ v, i z v = stepIndex (s z)) :
-      w z (stepIndex (s z)) = jointJetDomain (s z) ∧ ∀ p, w z ((stepIndex (s z)).succAbove p) = exists_scaled_trace_projection (s z) p :=
+      w z (stepIndex (s z)) = rightAssignment (s z) ∧ ∀ p, w z ((stepIndex (s z)).succAbove p) = exists_scaled_trace_projection (s z) p :=
     ⟨funext fun v => by simp only [w, h v, Fin.insertNth_apply_same],
       fun p => funext fun v => by simp only [w, h v, Fin.insertNth_apply_succAbove]⟩
   have hT (z) : (symWithIndexCopies c n l).T z = ratIndicator (∀ v, i z v = stepIndex (s z)) * (sym c c n l 0).T (s z) := ite_eq_rat_indicator_mul _
@@ -127,11 +127,11 @@ theorem copied_sym_maps_to_stack_product : (symWithIndexCopies c n l).Reaches ((
     · exact h (.inr v) rfl
     · exact congrFun (h (.inl (.inl (.inl true))) (zero_add _).symm) j
     · have h₁ : i x₁ v = i x₂ v := h (.inr v) rfl
-      have h₂ : jointJetDomain (s x₁) v = jointJetDomain (s x₂) v := h (.inl (.inr v)) rfl
+      have h₂ : rightAssignment (s x₁) v = rightAssignment (s x₂) v := h (.inl (.inr v)) rfl
       have h₃ (p) : exists_scaled_trace_projection (s x₁) p v = exists_scaled_trace_projection (s x₂) p v := h (.inl (.inl (.inr (p, v)))) rfl
       change w x₁ j v = w x₂ j v
       simp only [w, h₁, h₂, h₃]
-  · have hU : (copySupport c n).T (Option.rec (stepIndex (s z)) (i z)) = ratIndicator (∀ v, i z v = stepIndex (s z)) := by
+  · have hU : (augmentedScaleTensor c n).T (Option.rec (stepIndex (s z)) (i z)) = ratIndicator (∀ v, i z v = stepIndex (s z)) := by
       refine (ite_eq_rat_indicator_mul 1).trans ((mul_one _).trans (congrArg ratIndicator (propext ⟨fun h v => h (some v) none, ?_⟩)))
       rintro h (_ | v) (_ | v')
       exacts [rfl, (h v').symm, h v, (h v).trans (h v').symm]
@@ -141,7 +141,7 @@ theorem copied_sym_maps_to_stack_product : (symWithIndexCopies c n l).Reaches ((
       simp only [(hw z h).2]
     · rw [rat_indicator_of_false h, zero_mul, zero_mul]
   · have h : ∀ v, i z v = stepIndex (s z) := rat_indicator_ne_zero_iff.1 (left_ne_zero_of_mul ((hT z).symm.trans_ne hz))
-    have hU (x) : (copySupport c n).UpperStack x = 0 := (add_zero _).trans sum_const_zero
+    have hU (x) : (augmentedScaleTensor c n).UpperStack x = 0 := (add_zero _).trans sum_const_zero
     refine (WeightedTensor.upper_stack_attach_copies _ _ _ _ z).trans_le (ge_of_eq
       ((StackedPowers.upper_stack_mul ..).trans ((congrArg₂ (· + ·) (hU _) (stack_weight_lift_eq_sum l c (n + 1) ..)).trans ?_)))
     rw [zero_add, Fin.sum_univ_succAbove _ (stepIndex (s z)), (hw z h).1]
@@ -153,7 +153,7 @@ theorem sym_origin_value_le (hc : ∃ ω, c.T ω ≠ 0) {R : ℝ} (hR : c.radius
     (n + 1) * (diagonalPair l (Compatibility.basis2 A) c).eval3 F + Real.pi * R * Real.log (n + 1) := by
   have h := ((WeightedTensor.forward_to_copy_label ..).trans (copied_sym_maps_to_stack_product c n l)).value_le F (sym_tensor_ne_zero n l 0 hc hc)
   have h0 : 0 ≤ R := c.radius_nonneg.trans hR
-  have hU : (copySupport c n).T ≠ 0 := Function.ne_iff.2 ⟨fun _ => (0 : Fin (n + 1)),
+  have hU : (augmentedScaleTensor c n).T ≠ 0 := Function.ne_iff.2 ⟨fun _ => (0 : Fin (n + 1)),
     ((ite_eq_rat_indicator_mul 1).trans (mul_one _)).trans_ne (rat_indicator_ne_zero_iff.2 fun _ _ => rfl)⟩
   have hV : halfSupportIntegral (fun o : Option c.L => o.elim 0 c.d) ≤ Real.pi * R := by
     refine (halfSupport_le_of_close _ (fun _ => 0) h0 ?_).trans_eq (by rw [halfSupport_const, zero_add])

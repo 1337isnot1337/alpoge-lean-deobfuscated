@@ -41,7 +41,7 @@ theorem Span.coneSum {σ : Type} {s : Finset σ} {u v : σ → M.F} (h : ∀ i �
     | cons a l ih => exact .box (hl a List.mem_cons_self) (ih fun i hi => hl i (List.mem_cons_of_mem a hi))
   exact list _ fun i hi => h i (Finset.mem_toList.1 hi)
 
-theorem Span.left_mem {𝒦 : Set M.F} (hKValid : TangentRealization 𝒦) (hS : ∀ x y, S x y → x ∈ 𝒦) (h : Span S x y) : x ∈ 𝒦 := by
+theorem Span.left_mem {𝒦 : Set M.F} (hKValid : IsBoxCone 𝒦) (hS : ∀ x y, S x y → x ∈ 𝒦) (h : Span S x y) : x ∈ 𝒦 := by
   induction h with
   | gen h => exact hS _ _ h
   | zero => exact hKValid.zero

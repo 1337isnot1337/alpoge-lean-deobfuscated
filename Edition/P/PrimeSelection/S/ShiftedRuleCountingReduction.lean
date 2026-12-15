@@ -41,7 +41,7 @@ theorem shift_preserves_bounds_and_support {k : ℕ} {A : Set V} (he : 0 ≤ e) 
     cases a with
     | t z T θ => exact ⟨⟨h.1.1, shifted_threshold_bounds he heBound2 h' h.1.2.2⟩, h.2⟩
     | c ω γ =>
-      have k1_2 : (1 : ℝ) ≤ k := by exact_mod_cast hk
+      have hKGeOne : (1 : ℝ) ≤ k := by exact_mod_cast hk
       obtain ⟨⟨h₁, h₂, h₃, h₄⟩, -⟩ := h
       exact ⟨⟨h₁, h₂, by nlinarith, by nlinarith⟩, trivial⟩
   | sup x y ih ih' => exact ⟨ih h.1 h'.1, ih' h.2 h'.2⟩
@@ -107,14 +107,14 @@ theorem rule_inequality_of_shift {len : LatticeExpression (Constraint T.ι T.V) 
   exact mul_le_mul_of_nonneg_right (by nlinarith) h₄
 
 theorem apply_rule_with_height : scaleToLengthReduction := by
-  intro hD L hL T grading_rep c E wf hτ hc hE sp J hIndexJ M hM hLeJ
-  obtain ⟨s, hcLe3, hSupport5, boxAverage, sF, additionLawsExistIff⟩ := hD T.dep T.n c E wf.ne wf.dep hc hE
+  intro hD L hL T grading_rep c E wf hτ hc hE sp J hBound M hM hMRange
+  obtain ⟨s, hSSpec, hSupport, boxAverage, sF, hAddLaw⟩ := hD T.dep T.n c E wf.ne wf.dep hc hE
   have hFourLeAuxHeight : 4 ≤ auxiliaryHeight c T.n E := by
     have pos : 0 < auxiliaryHeight c T.n E := Nat.pos_of_ne_zero fun h => by
       rw [h, Nat.cast_zero, zero_mul] at sF
       exact absurd sF (by norm_num)
     exact Nat.le_of_dvd pos ((Dvd.intro _ rfl).mul_right _)
-  unfold scaledGrowth at hIndexJ ⊢
+  unfold scaledGrowth at hBound ⊢
   generalize auxiliaryHeight c T.n E = F at *
   have hFourLeE : (4 : ℝ) ≤ E := by exact_mod_cast hE
   have he : (0 : ℝ) ≤ 1 / E := by positivity
@@ -126,15 +126,15 @@ theorem apply_rule_with_height : scaleToLengthReduction := by
   have hFourMulSuccLe : 4 * ((T.k : ℝ) + 1) ≤ (T.k + 1) * F := by nlinarith
   have hFLeSuccMulSq : (F : ℝ) ≤ ((T.k + 1) * F ^ 2 : ℕ) := by rw [hm]; nlinarith
   have km : (T.k : ℝ) + 1 ≤ ((T.k + 1) * F ^ 2 : ℕ) := by rw [hm]; nlinarith
-  have hJ8 : 0 ≤ J := (Nat.cast_nonneg _).trans hIndexJ
-  obtain ⟨q, hq, hMBound3, hTwoLe7, hy⟩ := hL (shiftRuleSystem e T) (fun v => (1 - e) * grading_rep v - e) s ((T.k + 1) * F ^ 2) J
-    ⟨shift_rule_system_valid wf he heBound2 sp, hτ, Nat.cast_le.1 ((le_add_of_nonneg_right zero_le_one).trans km), hcLe3.trans hFLeSuccMulSq, hSupport5, boxAverage,
+  have hJNonneg : 0 ≤ J := (Nat.cast_nonneg _).trans hBound
+  obtain ⟨q, hq, hMBound, hQSpec, hy⟩ := hL (shiftRuleSystem e T) (fun v => (1 - e) * grading_rep v - e) s ((T.k + 1) * F ^ 2) J
+    ⟨shift_rule_system_valid wf he heBound2 sp, hτ, Nat.cast_le.1 ((le_add_of_nonneg_right zero_le_one).trans km), hSSpec.trans hFLeSuccMulSq, hSupport, boxAverage,
       sF.trans (mul_le_mul_of_nonneg_right hFLeSuccMulSq s.N_pos.le)⟩
     (fun r' hr' => by
       obtain ⟨r, hr, rfl⟩ := List.mem_map.1 hr'
       exact shifted_threshold_bounds he heBound2 (sp r hr).1 (sp r hr).2.1)
-    hIndexJ M hM (hLeJ.trans (mul_le_mul_of_nonneg_right (by linarith) hJ8))
-  refine ⟨q, hq, hMBound3, hTwoLe7, fun y a hV => ?_⟩
+    hBound M hM (hMRange.trans (mul_le_mul_of_nonneg_right (by linarith) hJNonneg))
+  refine ⟨q, hq, hMBound, hQSpec, fun y a hV => ?_⟩
   obtain ⟨p, hp, hp0, W, ζ, σ, X, hNotDvdProduct, ex, un, hSigmaMem, hReduction, rules⟩ := hy y a (admissible_data_shift hV)
   have σ1 : 1 ≤ σ := by linarith
   have hNBound := s.N_pos
@@ -146,7 +146,7 @@ theorem apply_rule_with_height : scaleToLengthReduction := by
   refine ⟨p, hp, (1 - e) * (s.N * σ), hNotDvdProduct, ?_, by nlinarith, ?_, fun y' hy' => ?_⟩
   · exact_mod_cast (km.trans hSigmaMem).trans ((le_self_pow₀ σ1 (by norm_num)).trans hReduction)
   · exact (pow_le_pow_left₀ (mul_nonneg (by linarith) (by positivity)) (by nlinarith) 3).trans hReduction
-  · have law := additionLawsExistIff p W ζ σ X y' T.k wf.card.2.2 ex un hSigmaMem hReduction
+  · have law := hAddLaw p W ζ σ X y' T.k wf.card.2.2 ex un hSigmaMem hReduction
     refine ⟨_, law, rule_inequality_of_shift he heBound2 (by linarith) ?_ law.nonneg (rules y' hy')⟩
     rw [hm, mul_one_div, mul_one_div, div_le_div_iff₀ (by positivity) hCastKPos, ← mul_assoc, mul_comm (F : ℝ)]
     exact mul_le_mul_of_nonneg_right (by nlinarith) (by linarith)

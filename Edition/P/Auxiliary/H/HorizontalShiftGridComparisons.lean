@@ -104,7 +104,7 @@ abbrev gridConfig (n : Fin q → ℕ) (m : Matrix κ ι ℚ) (p₀ : EuclideanPl
   matrixPair 1 (fun k => tupleCompatibility n p₀ (horizontalPoints (z k)) (d k)) (fun i => tupleCompatibility n p₀ (horizontalPoints (x i)) (c i)) m
 
 abbrev gridAssignment2 (n : Fin q → ℕ) (m : Matrix κ ι ℚ) (p₀ : EuclideanPlane) (z : κ → Fin q → ℝ) (d : κ → ℝ) (x : ι → Fin q → ℝ)
-    (c : ι → ℝ) : (κ × ι) × ChainRealization n → ∀ v, (gridConfig n m p₀ z d x c).X v :=
+    (c : ι → ℝ) : (κ × ι) × CoordinateIndex n → ∀ v, (gridConfig n m p₀ z d x c).X v :=
   matrixPairEncoding 1 m (fun k => tupleEncoding p₀ (horizontalPoints (z k)) (d k)) fun i => tupleEncoding p₀ (horizontalPoints (x i)) (c i)
 
 variable (z : κ → Fin q → ℝ) (d : κ → ℝ) (x : ι → Fin q → ℝ) (c : ι → ℝ)
@@ -113,7 +113,7 @@ theorem gridAssignment_spec (p₀ : EuclideanPlane) : HasWeightedRepresentation 
   matrix_pair_representation 1 m (fun _ => deterministic_tuple_compatibility _ _ _) fun _ => deterministic_tuple_compatibility _ _ _
 
 theorem gridConfig_weight (p₀ : EuclideanPlane) (σ) : (gridConfig n m p₀ z d x c).UpperStack (gridAssignment2 n m p₀ z d x c σ) =
-    d σ.1.1 + c σ.1.2 - 1 * Real.log (Fintype.card (ChainRealization n)) := by
+    d σ.1.1 + c σ.1.2 - 1 * Real.log (Fintype.card (CoordinateIndex n)) := by
   rw [matrix_pair_upper_stack, upper_stack_tuple_compatibility, upper_stack_tuple_compatibility]
 
 private theorem embedCoord_congr {A : Type} {a : ι → Compatibility A} (ψ : ∀ i, A → ∀ l, (a i).X l) {i i' : ι} {ω ω' : A}
@@ -123,11 +123,11 @@ abbrev extendedGridConfig (n : Fin q → ℕ) (m : Matrix κ ι ℚ) (δ : ℝ) 
     (c : ι → ℝ) : WeightedTensor :=
   ext (gridConfig n m 0 z d x c) (fun σ => m σ.1.1 σ.1.2) (gridAssignment2 n m 0 z d x c) Prod.snd (shiftedEdge δ)
 
-instance : MulAction.IsPretransitive (∀ r, Equiv.Perm (Fin (n r))) (ChainRealization n) :=
+instance : MulAction.IsPretransitive (∀ r, Equiv.Perm (Fin (n r))) (CoordinateIndex n) :=
   ⟨fun ω ω' => ⟨fun r => Equiv.swap (ω r) (ω' r), funext fun _ => Equiv.swap_apply_left _ _⟩⟩
 
 theorem grid_ex_mul_le_extended {δ : ℝ} (hδ : 0 ≤ δ) (hz : ∀ k r, 0 ≤ z k r) (hx : ∀ i r, 0 ≤ x i r) {G : ℝ} (hG : 0 < G) :
-    (gridConfig n m 0 z d x c).ex F G * Real.exp (δ * Real.log (Fintype.card (ChainRealization n)) / G) ≤
+    (gridConfig n m 0 z d x c).ex F G * Real.exp (δ * Real.log (Fintype.card (CoordinateIndex n)) / G) ≤
       (extendedGridConfig n m δ z d x c).ex F G := by
   have hC := HasWeightedRepresentation.le_ex_extension_of_transitive_action F (Γ := ∀ r, Equiv.Perm (Fin (n r))) (μ := fun σ : κ × ι => m σ.1 σ.2)
     (gridAssignment_spec (n := n) m z d x c 0) ?_ ?_ (.inr none)
@@ -142,10 +142,10 @@ theorem grid_ex_mul_le_extended {δ : ℝ} (hδ : 0 ≤ δ) (hz : ∀ k r, 0 ≤
     rintro ((_ | ⟨k, _ | r⟩) | _ | ⟨i, _ | r⟩)
     exacts [top 0 le_rfl rfl, top 0 le_rfl rfl, top _ (hz k r) rfl, low 0 le_rfl rfl, low 0 le_rfl rfl,
       low _ (hx i r) rfl]
-  · have hg : ∀ (g : ∀ r, Equiv.Perm (Fin (n r))) (p : Fin q → EuclideanPlane) (c : ℝ) l (ω ω' : ChainRealization n),
+  · have hg : ∀ (g : ∀ r, Equiv.Perm (Fin (n r))) (p : Fin q → EuclideanPlane) (c : ℝ) l (ω ω' : CoordinateIndex n),
         tupleEncoding 0 p c ω l = tupleEncoding 0 p c ω' l → tupleEncoding 0 p c (g • ω) l = tupleEncoding 0 p c (g • ω') l := by
       rintro g p c (_ | r) ω ω' h
-      exacts [congrArg (g • · : ChainRealization n → ChainRealization n) h, congrArg (g r) h]
+      exacts [congrArg (g • · : CoordinateIndex n → CoordinateIndex n) h, congrArg (g r) h]
     rintro ((_ | ⟨k, l⟩) | _ | ⟨i, l⟩) g σ σ' h
     · exact h
     · exact block_encoding_eq_of_fiber_imp (ψ := fun k ω => tupleEncoding (n := n) 0 (horizontalPoints (z k)) (d k) (g • ω))
@@ -160,9 +160,9 @@ theorem grid_ex_mul_le_extended {δ : ℝ} (hδ : 0 ≤ δ) (hz : ∀ k r, 0 ≤
     rintro ((_ | ⟨k, l⟩) | _ | ⟨i, l⟩) g σ
     exacts [rfl, hElimZero _ _, rfl, hElimZero _ _]
 
-theorem extended_ex_le_grid_mul [Nonempty (ChainRealization n)] {δ : ℝ} (hδ : 0 ≤ δ) {G : ℝ} (hG : 0 < G) :
+theorem extended_ex_le_grid_mul [Nonempty (CoordinateIndex n)] {δ : ℝ} (hδ : 0 ≤ δ) {G : ℝ} (hG : 0 < G) :
     (extendedGridConfig n m δ z d x c).ex F G ≤
-      (gridConfig n m 0 z d x c).ex F G * Real.exp (δ * Real.log (Fintype.card (ChainRealization n)) / G) := by
+      (gridConfig n m 0 z d x c).ex F G * Real.exp (δ * Real.log (Fintype.card (CoordinateIndex n)) / G) := by
   have h := (gridAssignment_spec (n := n) m z d x c 0).ex_extension_le F Prod.snd unitEdge ?_ (shiftedEdge δ) hG
   · rwa [integral_shiftedEdge_increment hδ] at h
   · intro u
@@ -170,15 +170,15 @@ theorem extended_ex_le_grid_mul [Nonempty (ChainRealization n)] {δ : ℝ} (hδ 
     · exact (matrix_pair_determines_right 1 m (component2 := id) fun _ => ⟨none, rfl, fun _ _ h => h⟩).mono fun _ _ h => (Prod.ext_iff.1 h).2
     · exact (matrix_pair_determines_shifted_left 1 m (component2 := id) fun _ => ⟨none, rfl, fun _ _ h => h⟩).mono fun _ _ h => (Prod.ext_iff.1 h).2
 
-abbrev projectedLift (n : Fin q → ℕ) (δ : ℝ) (x : Fin q → ℝ) (c : ℝ) : Compatibility (ChainRealization n) :=
-  (tupleCompatibility n (integerLogHeight δ) (horizontalPoints x) c).attach2 (fun r => Fin (n r)) (fun r ω => ω r) fun _ => 0
+abbrev projectedLift (n : Fin q → ℕ) (δ : ℝ) (x : Fin q → ℝ) (c : ℝ) : Compatibility (CoordinateIndex n) :=
+  (tupleCompatibility n (integerLogHeight δ) (horizontalPoints x) c).extend_labels2 (fun r => Fin (n r)) (fun r ω => ω r) fun _ => 0
 
-abbrev projectedLiftMap (n : Fin q → ℕ) (δ : ℝ) (x : Fin q → ℝ) (c : ℝ) : ChainRealization n → ∀ l, (projectedLift n δ x c).X l :=
+abbrev projectedLiftMap (n : Fin q → ℕ) (δ : ℝ) (x : Fin q → ℝ) (c : ℝ) : CoordinateIndex n → ∀ l, (projectedLift n δ x c).X l :=
   extendedEncoding (fun r => Fin (n r)) (fun r ω => ω r) (fun _ => 0) (tupleEncoding (integerLogHeight δ) (horizontalPoints x) c)
 
-theorem projectedLift_spec [Nonempty (ChainRealization n)] {δ : ℝ} (hδ : 0 < δ) {x : Fin q → ℝ} (hx : ∀ r, 0 ≤ x r) (c : ℝ) :
+theorem projectedLift_spec [Nonempty (CoordinateIndex n)] {δ : ℝ} (hδ : 0 < δ) {x : Fin q → ℝ} (hx : ∀ r, 0 ≤ x r) (c : ℝ) :
     (projectedLift n δ x c).IsAttachRefinement (tupleCompatibility n (integerLogHeight δ) (horizontalPoints x) c) := by
-  obtain ⟨witness⟩ := ‹Nonempty (ChainRealization n)›
+  obtain ⟨witness⟩ := ‹Nonempty (CoordinateIndex n)›
   refine ⟨Fin q, inferInstance, _, inferInstance, _, _, Compatibility.Reaches.refl2 _, fun r => ⟨{none, some r},
     Option.rec (fun ω => ω r) fun r' v => Function.update witness r' v r, ?_, fun ω y hy => ?_⟩⟩
   · refine segment_subset_convexHull ?_ ?_ (zero_mem_segment hδ (hx r))
@@ -187,15 +187,15 @@ theorem projectedLift_spec [Nonempty (ChainRealization n)] {δ : ℝ} (hδ : 0 <
     rintro _ (rfl | rfl)
     exacts [rfl, Function.update_self r _ witness]
 
-theorem extended_ex_le_shifted [Nonempty (ChainRealization n)] {δ : ℝ} (hδ : 0 < δ) (hz : ∀ k r, 0 ≤ z k r) (hx : ∀ i r, 0 ≤ x i r)
+theorem extended_ex_le_shifted [Nonempty (CoordinateIndex n)] {δ : ℝ} (hδ : 0 < δ) (hz : ∀ k r, 0 ≤ z k r) (hx : ∀ i r, 0 ≤ x i r)
     (e : ℝ) {G : ℝ} (hG : 0 < G) : (extendedGridConfig n m δ z d x c).ex F G ≤
       Real.exp (2 * e / G) * (gridConfig n m (integerLogHeight δ) z (fun k => d k - e) x fun i => c i - e).ex F G := by
   let χ := fun k => projectedLiftMap n δ (z k) (d k - e)
   let ψ := fun i => projectedLiftMap n δ (x i) (c i - e)
   let χ₀ := fun k => tupleEncoding (n := n) 0 (horizontalPoints (z k)) (d k)
   let liftMap := fun i => tupleEncoding (n := n) 0 (horizontalPoints (x i)) (c i)
-  have hM := matrix_pair_representation 1 m (χ := χ) (ψ := ψ) (fun _ => (deterministic_tuple_compatibility _ _ _).attach2 _ _ _)
-    fun _ => (deterministic_tuple_compatibility _ _ _).attach2 _ _ _
+  have hM := matrix_pair_representation 1 m (χ := χ) (ψ := ψ) (fun _ => (deterministic_tuple_compatibility _ _ _).extend_labels2 _ _ _)
+    fun _ => (deterministic_tuple_compatibility _ _ _).extend_labels2 _ _ _
   refine ((extension_representation _ _).ex_le hM ?_ (fun σ => ?_) F hG).trans (mul_le_mul_of_nonneg_left
     (ex_le_of_refines F hG (fun k => projectedLift_spec hδ (hz k) _) (fun i => projectedLift_spec hδ (hx i) _) m)
     (Real.exp_nonneg _))
@@ -217,7 +217,7 @@ theorem extended_ex_le_shifted [Nonempty (ChainRealization n)] {δ : ℝ} (hδ :
     · fin_cases u
       · exact fun σ _ h => (block_encoding_eq_imp_index_and_value (ψ := ψ) (h (.inr (some ⟨σ.1.2, .inl none⟩)) rfl)).2
       · exact fun σ _ h => (block_encoding_eq_imp_index_and_value (ψ := χ) (h (.inl (some ⟨σ.1.1, .inl none⟩)) rfl)).2
-  · rw [upper_stack_extension_encoding, gridConfig_weight, matrix_pair_upper_stack, attach_weight, attach_weight, upper_stack_tuple_compatibility, upper_stack_tuple_compatibility]
+  · rw [upper_stack_extension_encoding, gridConfig_weight, matrix_pair_upper_stack, upper_stack_extended_encoding, upper_stack_extended_encoding, upper_stack_tuple_compatibility, upper_stack_tuple_compatibility]
     linarith
 
 theorem shifted_ex_le_extended {δ : ℝ} (hδ : 0 ≤ δ) (e : ℝ) {G : ℝ} (hG : 0 < G) :
@@ -256,13 +256,13 @@ theorem shifted_ex_le_extended {δ : ℝ} (hδ : 0 ≤ δ) (e : ℝ) {G : ℝ} (
   · rw [upper_stack_extension_encoding, upper_stack_extension_encoding, upper_stack_extension_encoding, gridConfig_weight, gridConfig_weight]
     linarith
 
-theorem shifted_ex_comparison [Nonempty (ChainRealization n)] {δ : ℝ} (hδ : 0 < δ) (hz : ∀ k r, 0 ≤ z k r) (hx : ∀ i r, 0 ≤ x i r) :
-    let e := δ / 2 * Real.log (Fintype.card (ChainRealization n))
+theorem shifted_ex_comparison [Nonempty (CoordinateIndex n)] {δ : ℝ} (hδ : 0 < δ) (hz : ∀ k r, 0 ≤ z k r) (hx : ∀ i r, 0 ≤ x i r) :
+    let e := δ / 2 * Real.log (Fintype.card (CoordinateIndex n))
     let L := (gridConfig n m (integerLogHeight δ) z (fun k => d k - e) x fun i => c i - e).ex F 1
     let H := (gridConfig n m 0 z d x c).ex F 1
     H ≤ L ∧ L * Real.exp (-(δ * (Real.log (Fintype.card (Option ι)) + Real.log (Fintype.card (Option κ))))) ≤ H := by
   intro e L H
-  have he : δ * Real.log (Fintype.card (ChainRealization n)) / 1 = 2 * e / 1 := by simp only [e]; ring
+  have he : δ * Real.log (Fintype.card (CoordinateIndex n)) / 1 = 2 * e / 1 := by simp only [e]; ring
   have h1 := (grid_ex_mul_le_extended F (n := n) m z d x c hδ.le hz hx one_pos).trans
     (extended_ex_le_shifted F m z d x c hδ hz hx e one_pos)
   have h2 := shifted_ex_le_extended F (n := n) m z d x c hδ.le e one_pos

@@ -39,12 +39,12 @@ theorem loc_matrixBlock_of_encoding (n : ∀ i, (∀ l, (c i).X l) → ∀ l, e.
       rintro rfl
       exact hl ⟨l', hq⟩
   · rintro rfl (⟨j, l⟩ | l)
-    · intro v hWitness
+    · intro v hv
       by_cases hj : j = i
       · subst hj
-        obtain rfl : y l = v := Option.some.inj ((copy_index_same y l).symm.trans hWitness)
+        obtain rfl : y l = v := Option.some.inj ((copy_index_same y l).symm.trans hv)
         exact hr j y l
-      · cases (copy_index_ne y hj l).symm.trans hWitness
+      · cases (copy_index_ne y hj l).symm.trans hv
     · intro h
       exact hn i y l fun l' hl => by cases (copy_index_same y l').symm.trans (h ⟨i, l'⟩ hl)
 
@@ -99,7 +99,7 @@ variable {ι' : Type} [Fintype ι'] (a : ι → Compatibility A) (a' : ι' → C
 def blockProduct2 : Compatibility ((ι × ι') × A × B) :=
   ((matrixBlock a).mul (matrixBlock a')).comap2 fun ω => ((ω.1.1, ω.2.1), (ω.1.2, ω.2.2))
 
-private def productEncoding (p : ι × ι') (y : ∀ l, ((a p.1).mul (a' p.2)).X l) : ∀ l, (blockProduct2 a a').X l :=
+private def copyProductIndex (p : ι × ι') (y : ∀ l, ((a p.1).mul (a' p.2)).X l) : ∀ l, (blockProduct2 a a').X l :=
   Sum.rec (copyIndex a p.1 fun l => y (.inl l)) (copyIndex a' p.2 fun l => y (.inr l))
 
 private def blockProductLabel : (Σ p : ι × ι', ((a p.1).mul (a' p.2)).L) → (blockProduct2 a a').L
@@ -107,7 +107,7 @@ private def blockProductLabel : (Σ p : ι × ι', ((a p.1).mul (a' p.2)).L) →
   | ⟨p, .inr l⟩ => .inr (some ⟨p.2, l⟩)
 
 private theorem blockProduct_tensor_eq_sum (ω x) : (blockProduct2 a a').T ω x =
-    ∑ y, ratIndicator (x = productEncoding a a' ω.1 y) * ((a ω.1.1).mul (a' ω.1.2)).T ω.2 y := by
+    ∑ y, ratIndicator (x = copyProductIndex a a' ω.1 y) * ((a ω.1.1).mul (a' ω.1.2)).T ω.2 y := by
   refine (congrArg₂ (· * ·) (matrix_block_tensor_expansion ..) (matrix_block_tensor_expansion ..)).trans
     ((sum_mul_sum_index_functions (X := ((a ω.1.1).mul (a' ω.1.2)).X) _ _).symm.trans (sum_congr rfl fun y _ => ?_))
   refine (mul_mul_mul_comm ..).trans (congrArg (· * _) ((rat_indicator_and ..).symm.trans (congrArg ratIndicator (propext ?_))))
@@ -117,14 +117,14 @@ private theorem blockProduct_tensor_eq_sum (ω x) : (blockProduct2 a a').T ω x 
   · rintro rfl
     exact ⟨rfl, rfl⟩
 
-private theorem upperStack_blockProduct_copy (p y) : (blockProduct2 a a').UpperStack (productEncoding a a' p y) = ((a p.1).mul (a' p.2)).UpperStack y :=
+private theorem upperStack_blockProduct_copy (p y) : (blockProduct2 a a').UpperStack (copyProductIndex a a' p y) = ((a p.1).mul (a' p.2)).UpperStack y :=
   (upper_stack_mul (matrixBlock a) (matrixBlock a') _).trans ((congrArg₂ (· + ·) (upper_stack_copy_index _) (upper_stack_copy_index _)).trans (upper_stack_mul ..).symm)
 
 private theorem blockProduct_label_eq (q) : (blockProduct2 a a').d (blockProductLabel a a' q) = ((a q.1.1).mul (a' q.1.2)).d q.2 := by
   rcases q with ⟨p, l | l⟩ <;> rfl
 
 theorem blockProduct_loc_matrixBlock : (blockProduct2 a a').Loc (matrixBlock fun p : ι × ι' => (a p.1).mul (a' p.2)) := by
-  refine loc_matrixBlock_of_encoding (productEncoding a a') (blockProduct_tensor_eq_sum a a') (fun p y => (upperStack_blockProduct_copy a a' p y).le) (blockProductLabel a a')
+  refine loc_matrixBlock_of_encoding (copyProductIndex a a') (blockProduct_tensor_eq_sum a a') (fun p y => (upperStack_blockProduct_copy a a' p y).le) (blockProductLabel a a')
     (blockProduct_label_eq a a') (fun | ⟨_, .inl _⟩ => some | ⟨_, .inr _⟩ => some) ?_
     (fun | .inl none => Prod.fst | .inr none => Prod.snd | .inl (some _) => fun _ => none
          | .inr (some _) => fun _ => none) ?_ ?_
@@ -140,7 +140,7 @@ theorem blockProduct_loc_matrixBlock : (blockProduct2 a a').Loc (matrixBlock fun
 
 theorem matrixBlock_loc_blockProduct_step : (matrixBlock fun p : ι × ι' => (a p.1).mul (a' p.2)).Loc
     ((blockProduct2 a a').component2 id Prod.fst (blockProduct2 a a').d) := by
-  refine matrixBlock_loc_step_of_decoding (productEncoding a a') (blockProduct_tensor_eq_sum a a') (fun p y => (upperStack_blockProduct_copy a a' p y).ge) (blockProductLabel a a')
+  refine matrixBlock_loc_step_of_decoding (copyProductIndex a a') (blockProduct_tensor_eq_sum a a') (fun p y => (upperStack_blockProduct_copy a a' p y).ge) (blockProductLabel a a')
     (blockProduct_label_eq a a') (fun | ⟨_, .inl _⟩ => id | ⟨_, .inr _⟩ => id) ?_ (l₀ := .inl none) rfl
   rintro p y (l | l)
   exacts [copy_index_same _ l, copy_index_same _ l]

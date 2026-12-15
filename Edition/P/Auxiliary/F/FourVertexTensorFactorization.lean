@@ -29,15 +29,15 @@ def assembleSideValues (row : Bool) (a b : Bool → V) : Fin 4 → V := ![a true
 lemma prod_four_eq_prod_sides (row : Bool) (f : Fin 4 → K) : ∏ v, f v = ∏ sd, ∏ b, f (sideVertex row sd b) := by
   cases row <;> simp [Fin.prod_univ_four, sideVertex] <;> ring
 
-def oppositeSideDelta (row : Bool) (cut int : Bool → V) : Fin 4 → V :=
+def orderedPairs (row : Bool) (cut int : Bool → V) : Fin 4 → V :=
   cond row ![cut false, cut true, int false, int true] ![int false, int true, cut false, cut true]
 lemma opposite_side_delta_at_edge (row sd b c : Bool) (cut int : Bool → V) :
-    oppositeSideDelta row cut int (sharedEdgeIndex (sideVertex row sd b) c) = if c = row then int sd else cut (b == sd) := by
+    orderedPairs row cut int (sharedEdgeIndex (sideVertex row sd b) c) = if c = row then int sd else cut (b == sd) := by
   cases row <;> cases sd <;> cases b <;> cases c <;> rfl
 lemma sum_four_eq_sum_cut_internal [Fintype V] (row : Bool) (f : (Fin 4 → V) → K) :
-    ∑ u, f u = ∑ cut, ∑ int, f (oppositeSideDelta row cut int) := by
+    ∑ u, f u = ∑ cut, ∑ int, f (orderedPairs row cut int) := by
   rw [← Fintype.sum_prod_type']
-  refine (Fintype.sum_bijective (fun q : (Bool → V) × (Bool → V) => oppositeSideDelta row q.1 q.2) ?_ _ _ fun _ => rfl).symm
+  refine (Fintype.sum_bijective (fun q : (Bool → V) × (Bool → V) => orderedPairs row q.1 q.2) ?_ _ _ fun _ => rfl).symm
   refine Function.bijective_iff_has_inverse.2 ⟨fun u => (fun t => u (sharedEdgeIndex (sideVertex row false !t) !row),
     fun sd => u (sharedEdgeIndex (sideVertex row sd true) row)), fun q => ?_, fun u => ?_⟩
   · ext t <;> simp [opposite_side_delta_at_edge]
@@ -106,15 +106,15 @@ lemma HasBoundedSideFactorization.of_bounded_tensor_card_eight (h : IsBoundedCub
     cases row <;> fin_cases v <;> simp [z, assembleSideValues, sideVertex]
 
 abbrev VertexInputIndex := Option (Fin 4 ⊕ Bool × Fin 5)
-def curveParamPoint {W : Type} (θ : W) (x : Fin 4 → W) (u : Bool → Fin 5 → W) : VertexInputIndex → W :=
+def evaluate2 {W : Type} (θ : W) (x : Fin 4 → W) (u : Bool → Fin 5 → W) : VertexInputIndex → W :=
   fun o => o.elim θ (Sum.elim x fun p => u p.1 p.2)
 def fourVertexContraction (B : Fin 4 → (VertexInputIndex → LatticeExpression l) → LaurentPoly) (x : Fin 4 → Fin 4 → LatticeExpression l) : LaurentPoly :=
-  ∑ θ, ∑ u : Fin 4 → Fin 5 → LatticeExpression l, ∏ v, B v (curveParamPoint θ (x v) fun c => u (sharedEdgeIndex v c))
+  ∑ θ, ∑ u : Fin 4 → Fin 5 → LatticeExpression l, ∏ v, B v (evaluate2 θ (x v) fun c => u (sharedEdgeIndex v c))
 
 def sideContraction (B : Fin 4 → (VertexInputIndex → LatticeExpression l) → LaurentPoly) (row sd : Bool) (x : Bool × Fin 4 → LatticeExpression l)
     (z : Option (Bool × Fin 5) → LatticeExpression l) : LaurentPoly :=
   ∑ i : Fin 5 → LatticeExpression l, ∏ b, B (sideVertex row sd b)
-    (curveParamPoint (z none) (fun t => x (b, t)) fun c => if c = row then i else fun q => z (some (b == sd, q)))
+    (evaluate2 (z none) (fun t => x (b, t)) fun c => if c = row then i else fun q => z (some (b == sd, q)))
 
 variable {B : Fin 4 → (VertexInputIndex → LatticeExpression l) → LaurentPoly}
 
@@ -123,20 +123,20 @@ lemma four_vertex_eq_sum_prod_sides (row : Bool) (x : Fin 4 → Fin 4 → Lattic
     fourVertexContraction B x = ∑ z, ∏ sd, sideContraction B row sd (fun p => x (sideVertex row sd p.1) p.2) z := by
   simp only [fourVertexContraction, sum_four_eq_sum_cut_internal row, prod_four_eq_prod_sides row, opposite_side_delta_at_edge]
   exact (sum_eq_sum_option_prod _).trans (sum_congr rfl fun z _ => sum_prod_pi fun sd (i : Fin 5 → LatticeExpression l) =>
-    ∏ b, B (sideVertex row sd b) (curveParamPoint (z none) (x (sideVertex row sd b)) fun c =>
+    ∏ b, B (sideVertex row sd b) (evaluate2 (z none) (x (sideVertex row sd b)) fun c =>
       if c = row then i else fun q => z (some (b == sd, q))))
 
 lemma side_contraction_bound (hB : ∀ v, IsBoundedCubeFunction D j s (B v)) (gatherAt : Option (Bool × Fin 5) → Option M) (row sd : Bool) :
     IsBoundedCubeFunction D j (5 * 2 ^ l + 2 * s) fun a : Bool × Fin 4 ⊕ M → LatticeExpression l =>
       sideContraction B row sd (fun p => a (.inl p)) fun o => (gatherAt o).elim 0 fun m => a (.inr m) := by
   have hRowComp := fun b => (hB (sideVertex row sd b)).comp (κ := (Bool × Fin 4 ⊕ M) ⊕ Fin 5)
-    (t := fun y => curveParamPoint ((gatherAt none).elim 0 fun m => y (.inl (.inr m))) (fun t => y (.inl (.inl (b, t))))
+    (t := fun y => evaluate2 ((gatherAt none).elim 0 fun m => y (.inl (.inr m))) (fun t => y (.inl (.inl (b, t))))
       fun c => if c = row then fun q => y (.inr q)
         else fun q => (gatherAt (some (b == sd, q))).elim 0 fun m => y (.inl (.inr m))) (by
       rintro (_ | t | ⟨c, q⟩)
       · exact IsCoordinateOrZero.opt _ _
       · exact IsCoordinateOrZero.coord3 _
-      · by_cases e : c = row <;> simp only [curveParamPoint, e, Option.elim_some, Sum.elim_inr, ite_true, ite_false]
+      · by_cases e : c = row <;> simp only [evaluate2, e, Option.elim_some, Sum.elim_inr, ite_true, ite_false]
         exacts [IsCoordinateOrZero.coord3 _, IsCoordinateOrZero.opt _ _])
   exact ((IsBoundedCubeFunction.abelianProd hRowComp).sum2.mono (by simp)).congr fun a => rfl
 
@@ -145,7 +145,7 @@ lemma shared_input_zero_off_support {isActiveSlot : Fin 5 → Prop} (h0 : ∀ v 
     {x z} (h : sideContraction B row false x z ≠ 0) (t : Bool) {q : Fin 5} (hq : ¬ isActiveSlot q) : z (some (t, q)) = 0 := by
   obtain ⟨i, -, hi⟩ := exists_ne_zero_of_sum_ne_zero h
   have := h0 _ _ (prod_ne_zero_iff.1 hi (!t) (mem_univ _)) q hq
-  simpa [curveParamPoint] using this
+  simpa [evaluate2] using this
 
 lemma HasBoundedSideFactorization.cut2 (hB : ∀ v, IsBoundedCubeFunction D j s (B v)) (isActiveSlot : Fin 5 → Prop)
     (h0 : ∀ v y, B v y ≠ 0 → ∀ q, ¬ isActiveSlot q → y (some (.inr (!row, q))) = 0)

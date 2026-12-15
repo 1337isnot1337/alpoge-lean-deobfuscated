@@ -44,31 +44,31 @@ end controlled_approx_of_same_point
 
 def admissible_of_choice (v : Fin 3) : Fin 3 → Fin 7 := ![![1, 0, 1] v, 4, 5]
 
-def exists_fourth_roots : Fin 2 → Fin 7 := ![0, 1]
+def selectedCoordinates : Fin 2 → Fin 7 := ![0, 1]
 
 theorem choice_ne_six (v k : Fin 3) : admissible_of_choice v k ≠ 6 := by revert v k; decide
-theorem rootSlot_ne_six (k : Fin 2) : exists_fourth_roots k ≠ 6 := by revert k; decide
+theorem rootSlot_ne_six (k : Fin 2) : selectedCoordinates k ≠ 6 := by revert k; decide
 theorem choice_mem_active (v k : Fin 3) : admissible_of_choice v k ∈ one2 := by revert v k; decide
-theorem rootSlot_mem_active (k : Fin 2) : exists_fourth_roots k ∈ one2 := by revert k; decide
+theorem rootSlot_mem_active (k : Fin 2) : selectedCoordinates k ∈ one2 := by revert k; decide
 
 theorem sevenSlotDepth_of_ne_six {n : ℕ} {l : Fin 7} (h : l ≠ 6) : sevenSlotDepth n l = n := ite_eq_right h
 theorem sevenSlotDepth_le (m : ℕ) (l : Fin 7) : sevenSlotDepth (m + 1) l ≤ m + 1 := by unfold sevenSlotDepth; split_ifs <;> omega
 theorem constantDepth_eq_choice (n : ℕ) (v k : Fin 3) : constantDepth 3 n k = sevenSlotDepth n (admissible_of_choice v k) := (sevenSlotDepth_of_ne_six (choice_ne_six v k)).symm
-theorem constantDepth_eq_rootSlot (n : ℕ) (k : Fin 2) : constantDepth 2 n k = sevenSlotDepth n (exists_fourth_roots k) := (sevenSlotDepth_of_ne_six (rootSlot_ne_six k)).symm
+theorem constantDepth_eq_rootSlot (n : ℕ) (k : Fin 2) : constantDepth 2 n k = sevenSlotDepth n (selectedCoordinates k) := (sevenSlotDepth_of_ne_six (rootSlot_ne_six k)).symm
 
 section ring
 variable {A B : Type} [CommRing A] [CommRing B] (v : Fin 3) (e : ℕ)
 
-def pulledSignature (w : Fin 7 → A) (k : Fin 2) : A := sig v e (fun i => w (admissible_of_choice v i)) (exists_fourth_roots k)
+def pulledSignature (w : Fin 7 → A) (k : Fin 2) : A := sig v e (fun i => w (admissible_of_choice v i)) (selectedCoordinates k)
 
 theorem map_sig (f : A →+* B) (z : Fin 3 → A) (k : Fin 2) :
-    f (sig v e z (exists_fourth_roots k)) = sig v e (fun i => f (z i)) (exists_fourth_roots k) := by
-  fin_cases v <;> fin_cases k <;> simp [sig, exists_fourth_roots]
+    f (sig v e z (selectedCoordinates k)) = sig v e (fun i => f (z i)) (selectedCoordinates k) := by
+  fin_cases v <;> fin_cases k <;> simp [sig, selectedCoordinates]
 
 theorem map_pulledSignature (f : A →+* B) (w : Fin 7 → A) (k : Fin 2) : f (pulledSignature v e w k) = pulledSignature v e (fun l => f (w l)) k :=
   map_sig v e f _ k
 
-theorem pulledSignature_sig (z : Fin 3 → A) (k : Fin 2) : pulledSignature v e (sig v e z) k = sig v e z (exists_fourth_roots k) := by
+theorem pulledSignature_sig (z : Fin 3 → A) (k : Fin 2) : pulledSignature v e (sig v e z) k = sig v e z (selectedCoordinates k) := by
   have : (fun i => sig v e z (admissible_of_choice v i)) = z := by
     funext i
     fin_cases v <;> fin_cases i <;> rfl
@@ -79,14 +79,14 @@ section toFiltration3
 variable {p : ℕ} [Fact p.Prime] {S : Type} [CommRing S] {Φ : WittAuxiliary.Filtration2 S} {m : ℕ} (v : Fin 3) (e : ℕ)
 
 theorem sig_rootSlot_degree_bound (hm : Monotone Φ.F) {z : Fin 3 → WittVector p S} (hz : ∀ i, HasWittDegreeBound Φ 1 m (z i)) (k : Fin 2) :
-    HasWittDegreeBound Φ (e + 1 : ℕ) m (sig v e z (exists_fourth_roots k)) := by
+    HasWittDegreeBound Φ (e + 1 : ℕ) m (sig v e z (selectedCoordinates k)) := by
   have h0 : HasWittDegreeBound Φ (e + 1 : ℕ) m (z 0) := (hz 0).mono hm (by omega)
   have h1 : HasWittDegreeBound Φ (e + 1 : ℕ) m (z 1 ^ e * z 2) := (((hz 1).pow e).mul (hz 2)).of_eq2 (by simp)
   have h2 : HasWittDegreeBound Φ (e + 1 : ℕ) m (z 1 ^ e * z 2 - z 0) := by rw [sub_eq_add_neg]; exact h1.add h0.neg2
   fin_cases v <;> fin_cases k <;> assumption
 
 theorem sig_rootSlot_controlled (hm : Monotone Φ.F) {z z' : Fin 3 → WittVector p S} (hz : ∀ i, ControlledApprox Φ m (z i) (z' i)) (k : Fin 2) :
-    ControlledApprox Φ m (sig v e z (exists_fourth_roots k)) (sig v e z' (exists_fourth_roots k)) := by
+    ControlledApprox Φ m (sig v e z (selectedCoordinates k)) (sig v e z' (selectedCoordinates k)) := by
   have h0 := hz 0
   have h1 := ((hz 1).pow hm e).mul hm (hz 2)
   have h2 := h1.sub2 h0
@@ -97,7 +97,7 @@ variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {m : ℕ} (v : Fin 3) (e 
 
 variable (p K m) in
 def etaOfScale : CoordinateFamily p (Fin 2) (CoordPolynomial K (sevenSlotDepth (m + 1))) :=
-  fun k => wittVariables p (sevenSlotDepth (m + 1)) K (exists_fourth_roots k) - pulledSignature v e (wittVariables p (sevenSlotDepth (m + 1)) K) k
+  fun k => wittVariables p (sevenSlotDepth (m + 1)) K (selectedCoordinates k) - pulledSignature v e (wittVariables p (sevenSlotDepth (m + 1)) K) k
 
 variable (K m) in
 def coordLevel : CoordPolynomial K (constantDepth 3 (m + 1)) →ₐ[K] CoordPolynomial K (sevenSlotDepth (m + 1)) := rename (mapCoordIndex (admissible_of_choice v) (constantDepth_eq_choice (m + 1) v))
@@ -107,7 +107,7 @@ theorem embed_ev_localJet (Q : CoordPolynomial K (constantDepth 2 (m + 1))) :
   rw [ev_map_eq]
   congr 2
   funext k
-  have hx : localJetTuple p K m v e k = sig v e (wittVariables p (constantDepth 3 (m + 1)) K) (exists_fourth_roots k) := by fin_cases k <;> rfl
+  have hx : localJetTuple p K m v e k = sig v e (wittVariables p (constantDepth 3 (m + 1)) K) (selectedCoordinates k) := by fin_cases k <;> rfl
   rw [CoordinateFamily.map, hx, map_sig, pulledSignature]
   congr 1
   funext i
@@ -139,7 +139,7 @@ theorem scaleEta_translated_bound (z : Fin 3 → ℤ) (k : Fin 2) :
   have h1 := variable_controlled_by_constant (m := m) y (rootSlot_ne_six k) (rootSlot_mem_active k)
   have h2 := sig_rootSlot_controlled v e (translateFiltration_monotone y) (fun i => variable_controlled_by_constant (m := m) y (choice_ne_six v i) (choice_mem_active v i)) k
   have h3 := (h1.sub2 h2).diff
-  have h4 : pulledSignature v e (CoordinateFamily.map (C : K →+* CoordPolynomial K (sevenSlotDepth (m + 1))) y) k = CoordinateFamily.map (C : K →+* CoordPolynomial K (sevenSlotDepth (m + 1))) y (exists_fourth_roots k) := by
+  have h4 : pulledSignature v e (CoordinateFamily.map (C : K →+* CoordPolynomial K (sevenSlotDepth (m + 1))) y) k = CoordinateFamily.map (C : K →+* CoordPolynomial K (sevenSlotDepth (m + 1))) y (selectedCoordinates k) := by
     rw [hy, CoordinateFamily.map_integer_family]
     have := map_pulledSignature v e (Int.castRingHom (WittVector p (CoordPolynomial K (sevenSlotDepth (m + 1))))) (sig v e z) k
     rw [pulledSignature_sig] at this
@@ -148,9 +148,9 @@ theorem scaleEta_translated_bound (z : Fin 3 → ℤ) (k : Fin 2) :
   rwa [h4, sub_self, sub_zero] at h3
 
 theorem ev_eq_sum_deriv_mul (P : CoordPolynomial K (constantDepth 2 (m + 1))) :
-    ev K _ (fun k => wittVariables p (sevenSlotDepth (m + 1)) K (exists_fourth_roots k)) P = ∑ I ∈ (wittAdditionPullback p _ K P).support,
+    ev K _ (fun k => wittVariables p (sevenSlotDepth (m + 1)) K (selectedCoordinates k)) P = ∑ I ∈ (wittAdditionPullback p _ K P).support,
       coordLevel K m v (ev K _ (localJetTuple p K m v e) (D p K I P)) * ev K _ (etaOfScale p K m v e) (monomial I 1) := by
-  have : (fun k => wittVariables p (sevenSlotDepth (m + 1)) K (exists_fourth_roots k)) = pulledSignature v e (wittVariables p (sevenSlotDepth (m + 1)) K) + etaOfScale p K m v e := by
+  have : (fun k => wittVariables p (sevenSlotDepth (m + 1)) K (selectedCoordinates k)) = pulledSignature v e (wittVariables p (sevenSlotDepth (m + 1)) K) + etaOfScale p K m v e := by
     funext k; simp [etaOfScale]
   rw [this, ev_add_taylor _ _ P subset_rfl]
   simp only [embed_ev_localJet]

@@ -23,14 +23,14 @@ omit [Fact p.Prime] in
 theorem ae_mem_interval {m : Measure ℝ} (h : m (Set.Ico 1 (p : ℝ))ᶜ = 0) : ∀ᵐ μ ∂m, μ ∈ Set.Ico 1 (p : ℝ) := h
 include hγ
 omit [Fact p.Prime] in
-theorem integrable_admissible_weight {m : Measure ℝ} [IsFiniteMeasure m] (h : m (Set.Ico 1 (p : ℝ))ᶜ = 0) :
+theorem integrable_of_admissible_weight {m : Measure ℝ} [IsFiniteMeasure m] (h : m (Set.Ico 1 (p : ℝ))ᶜ = 0) :
     Integrable (fun μ => (γ μ : ℝ)) m := by
   obtain ⟨C, hC⟩ := hγ.2
   refine Integrable.of_bound hγ.1.coe_nnreal_real.aestronglyMeasurable C ((ae_mem_interval h).mono fun μ hμ => ?_)
   simpa using hC ⟨μ, hμ, rfl⟩
 include hγ' in
 theorem integrable_mul_comp {m : Measure ℝ} [IsFiniteMeasure m] (h : m (Set.Ico 1 (p : ℝ))ᶜ = 0) :
-    Integrable (fun μ => (γ μ * γ' μ : ℝ)) m := integrable_admissible_weight (hγ.mul hγ') h
+    Integrable (fun μ => (γ μ * γ' μ : ℝ)) m := integrable_of_admissible_weight (hγ.mul hγ') h
 include hd
 include hγ' in
 theorem F_congr_ae (h : ∀ μ ∈ Set.Ico 1 (p : ℝ), γ μ = γ' μ) : B.F γ d = B.F γ' d :=
@@ -58,7 +58,7 @@ section Frame
 variable {s t : OnePoint (ZMod p)} {γ γ' : ℝ → ℝ≥0} (hγ : isAdmissibleWeight p γ) (hγ' : isAdmissibleWeight p γ')
 theorem exists_flatSubcone_point_pair (h : s ≠ t) : ∃ 𝒦 : Set M.F, FlatSubcone 𝒦 ∧ ∀ γ, isAdmissibleWeight p γ → ratio_scalar_descends B γ s ∈ 𝒦 ∧ ratio_scalar_descends B γ t ∈ 𝒦 := by
   obtain ⟨φ, fin, dual⟩ := exists_admissible_dual_forms _ (projectiveVectors_independent h)
-  obtain ⟨𝒦, flat, mem, -⟩ := B.flat_permuted_directSum _ φ fin dual
+  obtain ⟨𝒦, flat, mem, -⟩ := B.exists_common_cancellation_set _ φ fin dual
   exact ⟨𝒦, flat, fun γ hγ => ⟨(mem γ 0 hγ).1, (mem γ 1 hγ).1⟩⟩
 def companionPoint (t : OnePoint (ZMod p)) : OnePoint (ZMod p) := t.elim (0 : ZMod p) fun _ => OnePoint.infty
 theorem otherPoint_ne (t : OnePoint (ZMod p)) : companionPoint t ≠ t := by induction t <;> simp [companionPoint]
@@ -160,13 +160,13 @@ theorem field_split_two_points (hst : s ≠ t) : field B a b = ratio_scalar_desc
     (plane_pair_eq_projective_sums B h.base hst).1, box_point_pairs_add B h.base h.base (h.importedHeightGapProof s) (h.importedHeightGapProof t) hst]
 theorem field_eq_of_two_point_support (hst : s ≠ t) (h0 : ∀ u, u ≠ s → u ≠ t → ∀ μ ∈ Set.Ico 1 (p : ℝ), b u μ = 0) :
     field B a b = ratio_scalar_descends B (a + b s) s ⊞₂ ratio_scalar_descends B (a + b t) t := by
-  rw [h.field_split_two_points B hst, box_sum_eq_zero, box_zero]
+  rw [h.field_split_two_points B hst, finsetBoxSum_zero, box_zero]
   intro u hu
   simp only [Finset.mem_erase] at hu
   exact F_eq_zero_of_zero_on_interval B (h.importedHeightGapProof u) (projectiveVector_ne_zero u) (h0 u hu.2.1 hu.1)
 theorem field_eq_of_single_point_support (h0 : ∀ u, u ≠ s → ∀ μ ∈ Set.Ico 1 (p : ℝ), b u μ = 0) :
     field B a b = V B a ⊞₂ ratio_scalar_descends B (b s) s := by
-  rw [field, (projectivePairs_compatible B σ).orthogonal_core_flat.box_sum_eq_single (u := fun t => ratio_scalar_descends B (b t) t) (Finset.mem_univ s) (h.point_mem_cone B s)
+  rw [field, (projectivePairs_compatible B σ).orthogonal_core_flat.finsetBoxSum_eq_single (u := fun t => ratio_scalar_descends B (b t) t) (Finset.mem_univ s) (h.point_mem_cone B s)
     fun u _ hu => F_eq_zero_of_zero_on_interval B (h.importedHeightGapProof u) (projectiveVector_ne_zero u) (h0 u hu)]
 theorem dist_field_le {σ'} (h' : AdmissibleScale σ' a' b') {ε : ℝ} (hε : 0 ≤ ε)
     (ha : ∀ μ ∈ Set.Ico 1 (p : ℝ), |(a μ : ℝ) - a' μ| ≤ ε)

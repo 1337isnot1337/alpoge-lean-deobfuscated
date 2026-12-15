@@ -113,19 +113,19 @@ theorem finite_weight_measure : IsFiniteMeasure D.m := D.measure_finite_support_
 theorem measure_compl_support_eq_zero : D.m (Set.Ico 1 (p : ℝ))ᶜ = 0 := D.measure_finite_support_mass.2.1
 
 theorem weighted_support_congr_on_ico (hγ : isAdmissibleWeight p γ) (hγ' : isAdmissibleWeight p γ') (he : Uniform2 e) (h : ∀ μ ∈ Set.Ico (1 : ℝ) p, γ μ = γ' μ) :
-    D.weightedSupport γ e = D.weightedSupport γ' e :=
+    D.fibre_interp_indicator_eq_box_add γ e = D.fibre_interp_indicator_eq_box_add γ' e :=
   D.congr hγ hγ' he (Filter.mem_of_superset (mem_ae_iff.2 D.measure_compl_support_eq_zero) h)
 
 theorem weighted_support_comp_even_power (hγ : isAdmissibleWeight p γ) (he : Uniform2 e) {q n : ℕ} (hq : q = p ^ (2 * n)) :
-    D.weightedSupport (γ ∘ liftArgumentPerm p √q) e = D.weightedSupport γ e := by
+    D.fibre_interp_indicator_eq_box_add (γ ∘ fractionalScale p √q) e = D.fibre_interp_indicator_eq_box_add γ e := by
   have pos : (0 : ℝ) < p := Nat.cast_pos.2 (Fact.out : p.Prime).pos
   have root : √(q : ℝ) = (p : ℝ) ^ n := by
     rw [hq, Nat.cast_pow, pow_mul', Real.sqrt_sq (pow_pos pos n).le]
   rw [root]
-  exact D.weighted_support_congr_on_ico (hγ.liftArgumentPerm (pow_pos pos n)) hγ he fun μ hμ => congrArg γ (normalized_scaling_prime_pow n hμ)
+  exact D.weighted_support_congr_on_ico (hγ.fractionalScale (pow_pos pos n)) hγ he fun μ hμ => congrArg γ (normalized_scaling_prime_pow n hμ)
 
 theorem dist_sq_eq_integral_shiftOverlap (hγ : isAdmissibleWeight p γ) (hγ' : isAdmissibleWeight p γ') (he : Uniform2 e) :
-    dist (D.weightedSupport γ e) (D.weightedSupport γ' e) ^ 2 = ∫ μ, (γ μ - γ' μ : ℝ) ^ 2 ∂D.m := by
+    dist (D.fibre_interp_indicator_eq_box_add γ e) (D.fibre_interp_indicator_eq_box_add γ' e) ^ 2 = ∫ μ, (γ μ - γ' μ : ℝ) ^ 2 ∂D.m := by
   have := D.finite_weight_measure
   have h := hγ.profile_mem_lp_two D.measure_compl_support_eq_zero
   have h' := hγ'.profile_mem_lp_two D.measure_compl_support_eq_zero
@@ -139,16 +139,16 @@ theorem dist_sq_eq_integral_shiftOverlap (hγ : isAdmissibleWeight p γ) (hγ' :
   ext μ
   ring
 
-def weightedSupportSum (γ : σ → ℝ → ℝ≥0) (E : σ → SampleDomain → ZMod p) : W.M.F := coneSum Finset.univ fun α => D.weightedSupport (γ α) (E α)
+def weightedSupportSum (γ : σ → ℝ → ℝ≥0) (E : σ → SampleDomain → ZMod p) : W.M.F := coneSum Finset.univ fun α => D.fibre_interp_indicator_eq_box_add (γ α) (E α)
 
 omit [W.IsDense] in
-theorem weighted_support_fixed_by_digit (hγ : isAdmissibleWeight p γ) (hE : Uniform2 fun ω α => E α ω) (α : σ) :
-    Invariant2 (fun ω α => E α ω) (D.weightedSupport γ (E α)) :=
+theorem weighted_support_fixed_by_stabilizer (hγ : isAdmissibleWeight p γ) (hE : Uniform2 fun ω α => E α ω) (α : σ) :
+    Invariant2 (fun ω α => E α ω) (D.fibre_interp_indicator_eq_box_add γ (E α)) :=
   ((D.eqv γ hγ).perm_apply_eq_of_fixes_torsion (hE.one2 α)).mono fun _ _ h => congrFun h α
 
 omit [W.IsDense] in
 theorem fixed_weighted_support_sum {γ : σ → ℝ → ℝ≥0} (hγ : ∀ α, isAdmissibleWeight p (γ α)) (hE : Uniform2 fun ω α => E α ω) :
-    Invariant2 (fun ω α => E α ω) (D.weightedSupportSum γ E) := (stabilizer_fixed_closed_subcone _).1.coneSum fun α _ => D.weighted_support_fixed_by_digit (hγ α) hE α
+    Invariant2 (fun ω α => E α ω) (D.weightedSupportSum γ E) := (stabilizer_fixed_closed_subcone _).1.coneSum fun α _ => D.weighted_support_fixed_by_stabilizer (hγ α) hE α
 
 omit [W.IsDense] in
 theorem smul_weighted_support_sum (g : RenamingGroup) {γ : σ → ℝ → ℝ≥0} (hγ : ∀ α, isAdmissibleWeight p (γ α)) (hE : Uniform2 fun ω α => E α ω) :
@@ -156,12 +156,12 @@ theorem smul_weighted_support_sum (g : RenamingGroup) {γ : σ → ℝ → ℝ�
   simp only [weightedSupportSum, smul_finset_box_sum, fun α => D.eqv _ (hγ α) g _ (hE.one2 α)]
 
 theorem gram_weighted_support_eq_zero (hγ : isAdmissibleWeight p γ) (hE : Uniform2 fun ω α => E α ω) {a : σ} {τ : Type} {i : τ → σ} (hi : ∀ t, i t ≠ a)
-    {y : W.M.F} (hy : Invariant2 (fun ω t => E (i t) ω) y) : pairing2 (D.weightedSupport γ (E a)) y = 0 :=
+    {y : W.M.F} (hy : Invariant2 (fun ω t => E (i t) ω) y) : pairing2 (D.fibre_interp_indicator_eq_box_add γ (E a)) y = 0 :=
   gram_eq_zero_of_indep (hE.indep_of_avoiding_coordinate hi) ((D.symmetric2 hγ).outputNode _ (hE.one2 a)) ((D.eqv γ hγ).perm_apply_eq_of_fixes_torsion (hE.one2 a)) hy
 
 theorem exists_flat_coordinate_representation (hE : Uniform2 fun ω α => E α ω) {J : Type} [Fintype J] (a : J → σ) (γ : J → ℝ → ℝ≥0)
     (hγ : ∀ j, isAdmissibleWeight p (γ j)) : ∃ (ν : Measure (J → ℝ)) (_ : IsFiniteMeasure ν) (Φ : Filtration2.Flat (W.M.Sub Unit) ν),
-      ∀ j, Φ.Rep (fun ω => ω j) (D.weightedSupport (γ j) (E (a j))) := by
+      ∀ j, Φ.Rep (fun ω => ω j) (D.fibre_interp_indicator_eq_box_add (γ j) (E (a j))) := by
   obtain ⟨E', hEPrime⟩ := exists_nondegenerate_family p (Σ _ : σ, Fin 1)
   obtain ⟨M₀, φ, ψ, hφ, hψ, x, x', comm, hx⟩ := D.power2 (fun _ => 1) (fun _ => one_pos) hE hEPrime
   have all := map_compatible_opposite_pairs φ hφ comm
@@ -173,45 +173,45 @@ theorem exists_flat_coordinate_representation (hE : Uniform2 fun ω α => E α �
 variable {Ω : Type} [MeasurableSpace Ω] {ν : Measure Ω} [IsFiniteMeasure ν] {Φ : Filtration2.Flat (W.M.Sub Unit) ν}
 
 theorem integral_weighted_rep_mul_eq_zero (hγ : isAdmissibleWeight p γ) (he : Uniform2 e) {Δ : Type} {Z : SampleDomain → Δ} (hDataZ : Loc Z) {y z : W.M.F}
-    (hFixE : Invariant2 Z y) (hFixedPair : Invariant2 Z z) (hySpec : pairing2 (D.weightedSupport γ e) y = 0) (coreSides : pairing2 (D.weightedSupport γ e) z = 0) {f g h : Ω → ℝ}
-    (hRep4 : Φ.Rep f (D.weightedSupport γ e)) (ry : Φ.Rep g y) (hControl5 : Φ.Rep h z) {F : ℝ × ℝ → ℝ} (hF : Measurable F)
+    (compatibility_of_successive_data : Invariant2 Z y) (hFixedPair : Invariant2 Z z) (hySpec : pairing2 (D.fibre_interp_indicator_eq_box_add γ e) y = 0) (coreSides : pairing2 (D.fibre_interp_indicator_eq_box_add γ e) z = 0) {f g h : Ω → ℝ}
+    (hRep4 : Φ.Rep f (D.fibre_interp_indicator_eq_box_add γ e)) (ry : Φ.Rep g y) (hControl5 : Φ.Rep h z) {F : ℝ × ℝ → ℝ} (hF : Measurable F)
     (int : Integrable (fun ω => f ω * F (g ω, h ω)) ν) : ∫ ω, f ω * F (g ω, h ω) ∂ν = 0 := by
-  have pos : ∀ u : W.M.F, Invariant2 Z u → 0 ≤ pairing2 u (D.weightedSupport γ e) := fun u hu =>
+  have pos : ∀ u : W.M.F, Invariant2 Z u → 0 ≤ pairing2 u (D.fibre_interp_indicator_eq_box_add γ e) := fun u hu =>
     (gram_nonneg_of_le_self (D.symmetric2 hγ) (D.le hγ hγ fun _ _ => le_rfl) he (hu.fixed_by_finite_coord_stabilizer hDataZ)).trans_eq (inner_comm _ _)
-  have steps : ∀ u : W.M.F, Invariant2 Z u → pairing2 (D.weightedSupport γ e) u = 0 → ∀ a, pairing2 (Filtration2.indicator2 (u.step a)) (D.weightedSupport γ e) = 0 :=
+  have steps : ∀ u : W.M.F, Invariant2 Z u → pairing2 (D.fibre_interp_indicator_eq_box_add γ e) u = 0 → ∀ a, pairing2 (Filtration2.indicator2 (u.step a)) (D.fibre_interp_indicator_eq_box_add γ e) = 0 :=
     fun u hu h0 => Filtration2.gram_step_eq_zero_of_gram_eq_zero ((D.symmetric2 hγ).outputNode e he).mean2
       (fun a => by simpa using pos _ (hu.fixed_step_inf_sup_indicators hu a a).1) ((inner_comm _ _).trans h0)
-  exact Filtration2.Flat.integral_weighted_rep_mul_eq_zero hRep4 ry hControl5 (fun a b => pos _ (hFixE.fixed_step_inf_sup_indicators hFixedPair a b).1)
-    (fun a b => pos _ (hFixE.fixed_step_inf_sup_indicators hFixedPair a b).2) (steps y hFixE hySpec) (steps z hFixedPair coreSides) hF int
+  exact Filtration2.Flat.integral_weighted_rep_mul_eq_zero hRep4 ry hControl5 (fun a b => pos _ (compatibility_of_successive_data.fixed_step_inf_sup_indicators hFixedPair a b).1)
+    (fun a b => pos _ (compatibility_of_successive_data.fixed_step_inf_sup_indicators hFixedPair a b).2) (steps y compatibility_of_successive_data hySpec) (steps z hFixedPair coreSides) hF int
 
 theorem tail_second_moment_weighted_box (hγ : isAdmissibleWeight p γ) (he : Uniform2 e) {Δ : Type} {Z : SampleDomain → Δ} (hDataZ : Loc Z) {y z : W.M.F}
-    (hFixE : Invariant2 Z y) (hFixedPair : Invariant2 Z z) (hySpec : pairing2 (D.weightedSupport γ e) y = 0) (coreSides : pairing2 (D.weightedSupport γ e) z = 0) {f g h : Ω → ℝ}
-    (hRep4 : Φ.Rep f (D.weightedSupport γ e)) (ry : Φ.Rep g y) (hControl5 : Φ.Rep h z) (a : ℝ) :
-    Filtration2.tailSecondMoment (D.weightedSupport γ e ⊞₂ y) z a = Filtration2.tailSecondMoment (D.weightedSupport γ e) z a + Filtration2.tailSecondMoment y z a := by
+    (compatibility_of_successive_data : Invariant2 Z y) (hFixedPair : Invariant2 Z z) (hySpec : pairing2 (D.fibre_interp_indicator_eq_box_add γ e) y = 0) (coreSides : pairing2 (D.fibre_interp_indicator_eq_box_add γ e) z = 0) {f g h : Ω → ℝ}
+    (hRep4 : Φ.Rep f (D.fibre_interp_indicator_eq_box_add γ e)) (ry : Φ.Rep g y) (hControl5 : Φ.Rep h z) (a : ℝ) :
+    Filtration2.tailSecondMoment (D.fibre_interp_indicator_eq_box_add γ e ⊞₂ y) z a = Filtration2.tailSecondMoment (D.fibre_interp_indicator_eq_box_add γ e) z a + Filtration2.tailSecondMoment y z a := by
   have hA : MeasurableSet (h ⁻¹' Set.Ici a) := Φ.measurable_coe_real hControl5 measurableSet_Ici
   have cut : ∀ ω, f ω * (Set.univ ×ˢ Set.Ici a).indicator Prod.fst (g ω, h ω) =
       (h ⁻¹' Set.Ici a).indicator (fun ω => f ω * g ω) ω := fun ω => by
     by_cases hω : a ≤ h ω <;> simp [hω]
-  have := D.integral_weighted_rep_mul_eq_zero hγ he hDataZ hFixE hFixedPair hySpec coreSides hRep4 ry hControl5
+  have := D.integral_weighted_rep_mul_eq_zero hγ he hDataZ compatibility_of_successive_data hFixedPair hySpec coreSides hRep4 ry hControl5
     (measurable_fst.indicator (MeasurableSet.univ.prod measurableSet_Ici (t := Set.Ici a)))
     (by simp only [cut]; exact ((Φ.memLp hRep4).integrable_mul (Φ.memLp ry)).indicator hA)
   simp only [cut] at this
   exact Filtration2.Flat.tail_second_moment_weighted_box hRep4 ry hControl5 a ((integral_indicator hA).symm.trans this)
 
 theorem integrable_weighted_support_abs_pow (hγ : isAdmissibleWeight p γ) (he : Uniform2 e) (n : ℕ) :
-    Integrable (fun t => |t| ^ n) (D.weightedSupport γ e).extendedGroupLaw := by
+    Integrable (fun t => |t| ^ n) (D.fibre_interp_indicator_eq_box_add γ e).extendedGroupLaw := by
   obtain ⟨ϱ, hRho⟩ := hγ.exists_uniform_bound
   have hc : isAdmissibleWeight p ((fun _ => ϱ) - γ) := (isAdmissibleWeight.const ϱ).sub2 hγ.1
   have one : isAdmissibleWeight p 1 := isAdmissibleWeight.const 1
-  have total : D.weightedSupport γ e ⊞₂ D.weightedSupport ((fun _ => ϱ) - γ) e = ϱ • partitionValue W e := by
+  have total : D.fibre_interp_indicator_eq_box_add γ e ⊞₂ D.fibre_interp_indicator_eq_box_add ((fun _ => ϱ) - γ) e = ϱ • partitionValue W e := by
     rw [← D.add hγ hc he, ← D.one e he, ← D.smul one he]
     exact D.weighted_support_congr_on_ico (hγ.add hc) (one.smul ϱ) he fun μ hμ => by simp [add_tsub_cancel_of_le (hRho μ hμ)]
   have hProbabilityAll : ∀ x : W.M.F, IsProbabilityMeasure x.extendedGroupLaw := fun x =>
     ⟨(ENNReal.toReal_eq_one_iff _).1 ((Filtration2.distribution_univ x).trans W.mass)⟩
-  have := hProbabilityAll (D.weightedSupport γ e)
+  have := hProbabilityAll (D.fibre_interp_indicator_eq_box_add γ e)
   have := hProbabilityAll (ϱ • partitionValue W e)
   have fix := (D.eqv γ hγ).perm_apply_eq_of_fixes_torsion he
-  refine integrable_abs_pow_of_posPart_le (μ' := (ϱ • partitionValue W e).extendedGroupLaw) ((Filtration2.memLp_two_weighted_sum _).integrable one_le_two)
+  refine integrable_abs_pow_of_posPart_le (μ' := (ϱ • partitionValue W e).extendedGroupLaw) ((Filtration2.memLp_two_id2 _).integrable one_le_two)
     (fun s => ?_) ?_ (fun c => total ▸ Filtration2.integral_pos_part_le_box (fun a => ?_) c) n
   · rw [Filtration2.law_smul, partitionElement_law_gaussian he.1, integrable_map_measure (by fun_prop) (by fun_prop)]
     simpa only [Function.comp_def, ← mul_assoc] using ProbabilityTheory.integrable_exp_mul_gaussianReal (s * ϱ)
@@ -220,7 +220,7 @@ theorem integrable_weighted_support_abs_pow (hγ : isAdmissibleWeight p γ) (he 
     simpa using gram_nonneg_of_le_self (D.symmetric2 hc) (D.le hc hc fun _ _ => le_rfl) he ((fix.fixed_step_inf_sup_indicators fix a a).1.fixed_by_finite_coord_stabilizer he.1)
 
 omit [IsFiniteMeasure ν] in
-theorem weighted_support_rep_has_all_moments (hγ : isAdmissibleWeight p γ) (he : Uniform2 e) {f : Ω → ℝ} (hRep4 : Φ.Rep f (D.weightedSupport γ e)) : HasAllMoments ν f :=
+theorem weighted_support_rep_has_all_moments (hγ : isAdmissibleWeight p γ) (he : Uniform2 e) {f : Ω → ℝ} (hRep4 : Φ.Rep f (D.fibre_interp_indicator_eq_box_add γ e)) : HasAllMoments ν f :=
   ⟨Φ.measurable_coe_real hRep4, fun n => (Filtration2.Flat.integrable_law_iff hRep4 (by fun_prop)).1 (D.integrable_weighted_support_abs_pow hγ he n)⟩
 end WeightedSupportSystem
 

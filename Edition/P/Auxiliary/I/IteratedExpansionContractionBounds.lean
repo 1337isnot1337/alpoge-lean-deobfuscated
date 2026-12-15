@@ -40,7 +40,7 @@ lemma val_add_le : c + 8 ≤ C := by
   omega
 lemma constant_pow_pos (I : ℕ) : 0 < C ^ I := Nat.pow_pos (lt_of_lt_of_le (by omega) h.val_add_le)
 
-lemma sum_load_le_of_active_bit_count (K : ℕ) : c * (K + 1) + 2 ≤ C * (K + 2) := by nlinarith [h.val_add_le]
+lemma load_bound (K : ℕ) : c * (K + 1) + 2 ≤ C * (K + 2) := by nlinarith [h.val_add_le]
 
 lemma extended_state_factor_count_le (B : ℕ) : c * ((c + 8) * B) ≤ C * B := by
   rw [← mul_assoc]
@@ -90,7 +90,7 @@ lemma scaled_parameter_step_le : C ^ I * (c * hSymm) ≤ C ^ (I + 1) * hSymm := 
 lemma next_load_le : C ^ I * (c * (K + 1) + 2) ≤ 𝒜.z := by
   refine le_trans ?_ sd.load
   rw [pow_succ, mul_assoc]
-  exact Nat.mul_le_mul_left _ (hc.sum_load_le_of_active_bit_count K)
+  exact Nat.mul_le_mul_left _ (hc.load_bound K)
 
 lemma move (s' : ℕ) : StepBudget 𝒜 c nR K hSymm (s + s') ((c + 8) * B) x where
   load := by
@@ -142,7 +142,7 @@ private lemma quadratic_bound_halving {c : ℕ} {l x : ℝ} (hl : l ≤ 1 / 8) :
         nlinarith [sq_nonneg (c : ℝ)]
     _ = ((c + 8) * (x / 2)) ^ 2 := by ring
 
-lemma transferStep.discretize {c q C e f I : ℕ} {l w : ℝ} (h : transferStep hyp D D e l w 0 c f) (hl : l ≤ 1 / 8) (hw : w ≤ 1 / 2)
+lemma transferStep.next_permutation_expansion {c q C e f I : ℕ} {l w : ℝ} (h : transferStep hyp D D e l w 0 c f) (hl : l ≤ 1 / 8) (hw : w ≤ 1 / 2)
     (hc : IterationConstants c q C) {𝒜 : ExpansionContext} {nR N K hSymm s s' B : ℕ} {x : ℝ} (ok : 𝒜.withinBounds) (hy : 𝒜.satisfiesStageHypotheses hyp)
     (sd : IterationBounds 𝒜 C e (I + 1) nR K hSymm s B x) (H : HasPermutationExpansion 𝒜 0 D nR N K hSymm (s + s' + f) x (((c + 8) * x) ^ 2)) :
     HasPermutationExpansion ((𝒜.next e).up q) 0 D (nR + c * ((c + 8) * B) * 𝒜.z) (N + c * ((c + 8) * B)) (c * (K + 1)) (c * hSymm) (s + s')
@@ -153,10 +153,10 @@ lemma transferStep.discretize {c q C e f I : ℕ} {l w : ℝ} (h : transferStep 
     push_cast
     gcongr
     exact sd.nodes
-  have maskedPushforward := h 𝒜 nR N K hSymm (s + s') ((c + 8) * B) x _ ok hy hkLe2 (sd.move hc s') weight_test_cost_bound H
-  exact (maskedPushforward.up (sd.move hc s').load hc.reset).mono le_rfl le_rfl le_rfl le_rfl le_rfl (by nlinarith) (quadratic_bound_halving hl)
+  have hStep := h 𝒜 nR N K hSymm (s + s') ((c + 8) * B) x _ ok hy hkLe2 (sd.move hc s') weight_test_cost_bound H
+  exact (hStep.up (sd.move hc s').load hc.reset).mono le_rfl le_rfl le_rfl le_rfl le_rfl (by nlinarith) (quadratic_bound_halving hl)
 
-lemma transferStep.exists_balanced_key_coloring {c q C e f : ℕ} {l w : ℝ} (h : transferStep hyp D D e l w 0 c f) (hl : l ≤ 1 / 8) (hw : w ≤ 1 / 2)
+lemma transferStep.iterate2 {c q C e f : ℕ} {l w : ℝ} (h : transferStep hyp D D e l w 0 c f) (hl : l ≤ 1 / 8) (hw : w ≤ 1 / 2)
     (hc : IterationConstants c q C) (I : ℕ) : ∀ (𝒜 : ExpansionContext) (nR N K hSymm s B k' : ℕ) (x : ℝ), 𝒜.withinBounds → 𝒜.satisfiesStageHypotheses hyp →
     k' = 𝒜.k + e * I → IterationBounds 𝒜 C e I nR K hSymm s B x → HasPermutationExpansion 𝒜 0 D nR N K hSymm (s + f * I) x (((c + 8) * x) ^ 2) →
     ∃ Γ : ValueContext (Fin 𝒜.z) 𝒜.z, Γ.S ≤ C ^ I * (𝒜.Γ.S + 𝒜.z ^ C) ∧
@@ -173,7 +173,7 @@ lemma transferStep.exists_balanced_key_coloring {c q C e f : ℕ} {l w : ℝ} (h
     intro 𝒜 nR N K hSymm s B k' x ok hy hk sd H
     obtain ⟨Γ, hΓ, H'⟩ := ih ((𝒜.next e).up q) _ _ _ _ s B k' (x / 2) ok hy
       (by simp only [hk, mul_add_one, add_assoc, add_comm e]) (sd.exists_power_series_correction hc)
-      (h.discretize hl hw hc ok hy sd (by rwa [add_assoc]))
+      (h.next_permutation_expansion hl hw hc ok hy sd (by rwa [add_assoc]))
     refine ⟨Γ, hΓ.trans ?_, H'.mono le_rfl (IterationBounds.index_budget_step hc _) ?_ le_rfl (IterationBounds.scaled_parameter_step_le hc)
       (le_of_eq (by ring)) (le_of_eq (by ring))⟩
     · rw [pow_succ, mul_assoc]
@@ -187,7 +187,7 @@ lemma transferStep.exists_iterated_contraction {c e f : ℕ} {l w : ℝ} (h : tr
   have start : (B : ℝ) ^ 2 ≤ ((c + 8) * B) ^ 2 := by
     gcongr
     exact le_mul_of_one_le_left B.cast_nonneg (by linarith [c.cast_nonneg (α := ℝ)])
-  obtain ⟨Γ, hΓ, H'⟩ := h.exists_balanced_key_coloring hl hw hc I 𝒜 nR N K hSymm s B _ B ok hy rfl
+  obtain ⟨Γ, hΓ, H'⟩ := h.iterate2 hl hw hc I 𝒜 nR N K hSymm s B _ B ok hy rfl
     ⟨hkLe2, load, first_effective_companion, le_rfl, index, size, Nat.cast_le.2 activeBoolBitCount⟩
     (H.mono le_rfl le_rfl le_rfl le_rfl le_rfl le_rfl start)
   refine ⟨Γ, hΓ, H'.mono le_rfl le_rfl le_rfl le_rfl le_rfl le_rfl ?_⟩

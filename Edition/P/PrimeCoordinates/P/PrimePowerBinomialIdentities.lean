@@ -16,11 +16,11 @@ theorem cast_choose_add_prime_pow (m : ℤ) {J n : ℕ} (hn : n < p ^ J) :
     ((Ring.choose (m + (p ^ J : ℕ)) n : ℤ) : K) = ((Ring.choose m n : ℤ) : K) := by
   rw [Ring.add_choose_eq n (Commute.all _ _), Int.cast_sum, Finset.sum_eq_single (n, 0)]
   · simp
-  · rintro ⟨a, b⟩ hab hNonzero
+  · rintro ⟨a, b⟩ hab hMem
     have hab : a + b = n := by simpa using hab
     have hb : b ≠ 0 := by
       rintro rfl
-      exact hNonzero (by simpa using hab)
+      exact hMem (by simpa using hab)
     have hdvd : p ∣ (p ^ J).choose b := (Fact.out : p.Prime).dvd_choose_pow hb (by omega)
     rw [Ring.choose_natCast, Int.cast_mul, Int.cast_natCast, (CharP.cast_eq_zero_iff K p _).2 hdvd, mul_zero]
   · simp
@@ -52,9 +52,9 @@ theorem cast_int_choose_prime_pow_mul (m : ℤ) (j i : ℕ) :
     refine ⟨_, Int.toNat_of_nonneg ?_⟩
     have : m.natAbs ≤ p ^ (j + i) * m.natAbs := Nat.le_mul_of_pos_left _ (by positivity)
     omega
-  have hDivEq2 : ((m' / p ^ j : ℕ) : ℤ) = m / (p ^ j : ℕ) + (p ^ i * m.natAbs : ℕ) := by
+  have hDivEq : ((m' / p ^ j : ℕ) : ℤ) = m / (p ^ j : ℕ) + (p ^ i * m.natAbs : ℕ) := by
     rw [Int.natCast_ediv, hm', pow_add, mul_assoc, Nat.cast_mul, Int.add_mul_ediv_left _ _ (by exact_mod_cast hj.ne')]
-  rw [← cast_choose_add_prime_pow_mul K p m hji m.natAbs, ← cast_choose_add_prime_pow_mul K p _ hi m.natAbs, ← hm', ← hDivEq2,
+  rw [← cast_choose_add_prime_pow_mul K p m hji m.natAbs, ← cast_choose_add_prime_pow_mul K p _ hi m.natAbs, ← hm', ← hDivEq,
     Ring.choose_natCast, Ring.choose_natCast, Int.cast_natCast, Int.cast_natCast, cast_nat_choose_prime_pow_mul]
 
 end AuxiliaryTheory.PrimeCoordinates.BinomialFiltrationBounds

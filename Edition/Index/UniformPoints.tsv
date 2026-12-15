@@ -1,4 +1,23 @@
 projects	original	reading	layout	locals
 project-01 project-04	P.M72264	P.UniformPoints.A.AffineLineCoprimalityCriterion	-	-
-project-01 project-04	P.M12038	P.UniformPoints.C.ComputableCommonMultipleConstruction	-	-
+project-04	P.M31108	P.UniformPoints.B.BoundedPolynomialsAndCriticalValues	-	-
+project-01	P.M67057	P.UniformPoints.C.ComplexPointSpecialization	-	-
+project-01 project-04	P.M12038	P.UniformPoints.C.ComputableCommonMultipleConstruction	-	w857491:hPowPrimrec
+project-01 project-04	P.M63292	P.UniformPoints.C.ComputableSpanPowerExponent	-	-
+project-04	P.M50957	P.UniformPoints.D.DeterminantValuationEstimates	-	-
+project-04	P.M79677	P.UniformPoints.D.DoubleExponentialInductionBounds	-	-
+project-01 project-04	P.M61875	P.UniformPoints.E.EffectiveNullstellensatzDegreeBounds	-	w277002:base_specialization w857491:hPowPrimrec
+project-04	P.M84306	P.UniformPoints.G.GenericPointAndTensorSpecialization	-	-
+project-04	P.M66159	P.UniformPoints.G.GenericPointsInLargeFields	-	-
+project-04	P.M50417	P.UniformPoints.G.GradedPowerSpansAndDimensionGrowth	-	-
+project-04	P.M36474	P.UniformPoints.I.IndependentCoefficientDecomposition	-	-
 project-04	P.M90400	P.UniformPoints.I.IteratedAckermannBounds	-	-
+project-01 project-04	P.M42770	P.UniformPoints.L.LastVariableSpecialization	-	-
+project-01 project-04	P.M88208	P.UniformPoints.N.NormPolynomialPrimitiveDescent	-	-
+project-04	P.M23253	P.UniformPoints.R.RationalFunctionPlaceExtension	-	-
+project-01	P.M74091	P.UniformPoints.R.RationalGraphVanishing	-	-
+project-01 project-04	P.M39647	P.UniformPoints.S.SmoothAffineChartsStatement	-	-
+project-04	P.M09188	P.UniformPoints.S.SubsetProductValuationCharts	-	-
+project-04	P.M82783	P.UniformPoints.T.TranscendenceBasisFromSubspace	-	-
+project-01 project-04	P.M52257	P.UniformPoints.U.UniformValuationDenominator	-	-
+project-01 project-04	P.M56209	P.UniformPoints.V.ValuationExtensionsAndProductBounds	-	-

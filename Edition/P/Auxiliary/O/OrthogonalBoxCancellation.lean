@@ -24,7 +24,7 @@ theorem Orthogonal2.box_box_cancel_opposite (hn : n ⊞₂ n' = 0) (hxPolar : Or
   have hn' : n' ⊞₂ n = 0 := (box_comm _ _).trans hn
   rw [Orthogonal2.box_box_comm2 hn hn' hxPolar ny hxPolar.symm ny.symm (compatible_self_of_box_eq_zero hn).symm, hn, box_zero]
 
-theorem Orthogonal2.gram_sum_le_gram_box_box (hn : n ⊞₂ n' = 0) (hm : m ⊞₂ m' = 0) (hxPolar : Orthogonal2 n n' x) (ny : Orthogonal2 n n' y)
+theorem Orthogonal2.gram_add_add (hn : n ⊞₂ n' = 0) (hm : m ⊞₂ m' = 0) (hxPolar : Orthogonal2 n n' x) (ny : Orthogonal2 n n' y)
     (nm : Orthogonal2 n n' m) (hMax2 : Orthogonal2 m m' x) (my : Orthogonal2 m m' y) (combinedGeneratorSystem : Orthogonal2 m m' n) :
     pairing2 (x ⊞₂ n) (y ⊞₂ m) = pairing2 x y + pairing2 n y + (pairing2 x m + pairing2 n m) := by
   rw [Orthogonal2.inner_box_left_of_compatible hm my (Orthogonal2.box hm hMax2 combinedGeneratorSystem), inner_comm _ y, inner_comm _ m, Orthogonal2.inner_box_left_of_compatible hn hxPolar ny, Orthogonal2.inner_box_left_of_compatible hn hxPolar nm,

@@ -12,7 +12,7 @@ open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.PrimeBounds
 open AuxiliaryTheory AuxiliaryTheory.FiniteRankModel AuxiliaryTheory.SubmoduleModel
-open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (PrimeFieldClosure2 logT exists_gl_conj_of_reindex respectsWeights GeometricPoint2 Orthogonal2 coordLevel lowerUnit)
+open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (PrimeFieldClosure2 logT coordinateFamily respectsWeights GeometricPoint2 Orthogonal2 coordLevel lowerUnit)
 open AuxiliaryTheory.CoordinateModels.WittPolynomials (CoordIndex)
 
 private theorem val_inf_le_of_complement_split {L : Type*} [CompleteValuedLattice L] {V V' Y T E Z : L} (hV : IsCompl V V')
@@ -40,7 +40,7 @@ private theorem measurable_set_finite_forall {B Ω : Type} [Finite B] [Measurabl
 section Shadow2
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K}
 
-private theorem aeval_image_le_of_pow_image_le {g : M.toSubmoduleModel.endomorphismAlgebra} (f : Polynomial K) {n : ℕ} {A B : M.Sub Unit}
+private theorem map_aeval_le_of_map_pow_le {g : M.toSubmoduleModel.endomorphismAlgebra} (f : Polynomial K) {n : ℕ} {A B : M.Sub Unit}
     (hA : A ≤ Sub.comapEnd (g ^ n) ⊥) (h : ∀ i ≤ n, A.mapEnd (g ^ i) ≤ B) :
     A.mapEnd (Polynomial.aeval g f) ≤ B := by
   rw [Polynomial.aeval_eq_sum_range]
@@ -63,7 +63,7 @@ private theorem aeval_image_le_of_invariant {g : M.toSubmoduleModel.endomorphism
   rw [Polynomial.aeval_eq_sum_range]
   exact Sub.endoMap_sum_le fun i _ => (Sub.endoMap_smul_le _ _ _).trans (pow i)
 
-private theorem proj_image_le_of_respects {ι : Type} {G : respectsWeights M ι} {S : M.Sub Unit} (hS : G.weightedCoeffBound S)
+private theorem map_base_change_le {ι : Type} {G : respectsWeights M ι} {S : M.Sub Unit} (hS : G.weightedCoeffBound S)
     (s : Set ι) : S.mapEnd (G.prob s) ≤ S := by
   classical
   unfold respectsWeights.prob Finsupp.sum
@@ -79,9 +79,9 @@ private theorem dim_projected_aeval_eq {ι : Type} {G : respectsWeights M ι} {H
     (hA : A ≤ Sub.comapEnd (g ^ h) ⊥) :
     size2 A = size2 ((A.mapEnd (Polynomial.aeval g f)).mapEnd (G.prob H)) := by
   set F := Polynomial.aeval g f with hF
-  have setProj_idempotent : ∀ s, G.prob s * G.prob s = G.prob s := fun s => by rw [G.setProj_mul_setProj, Set.inter_self]
+  have hIdem : ∀ s, G.prob s * G.prob s = G.prob s := fun s => by rw [G.setProj_mul_setProj, Set.inter_self]
   set B := A ⊓ Sub.comapEnd (G.prob H * F) ⊥ with hB
-  have hBSubsetU : B.mapEnd F ≤ G.sub2 U := by
+  have hMapEndLe : B.mapEnd F ≤ G.sub2 U := by
     rw [Sub.endoMap_le_iff]
     intro x hx
     have h₁ := aeval_image_le_of_invariant f hEntropyBound
@@ -89,29 +89,29 @@ private theorem dim_projected_aeval_eq {ι : Type} {G : respectsWeights M ι} {H
     have h₂ : (G.prob H).1 (F.1 (x ())) = 0 := congrFun (Sub.mem_bot2.1 (Sub.mem_comapEnd.1 hx.2)) ()
     change _ ∈ (Sub.mapEnd (G.prob (H ∪ U)) ⊤).1 at h₁
     change _ ∈ (Sub.mapEnd (G.prob U) ⊤).1
-    rw [Sub.mem_endoMap_top_iff_fixed (setProj_idempotent _)] at h₁ ⊢
+    rw [Sub.mem_endoMap_top_iff_fixed (hIdem _)] at h₁ ⊢
     rintro ⟨⟩
     have h₃ := h₁ ()
     rw [G.setProj_union_of_disjoint hdisj] at h₃
     change (G.prob H).1 (F.1 (x ())) + (G.prob U).1 (F.1 (x ())) = F.1 (x ()) at h₃
     rw [h₂, zero_add] at h₃
     exact h₃
-  have wittAdditionPullback : IsCoprime f Polynomial.X := ⟨1, -f.divX, by
+  have hCoprimeX : IsCoprime f Polynomial.X := ⟨1, -f.divX, by
     have e₀ := Polynomial.X_mul_divX_add f
     rw [hf, Polynomial.C_1] at e₀
     linear_combination -e₀⟩
-  obtain ⟨u, w, huw⟩ := wittAdditionPullback.pow_right (n := h)
+  obtain ⟨u, w, huw⟩ := hCoprimeX.pow_right (n := h)
   have one : Polynomial.aeval g u * F + Polynomial.aeval g w * g ^ h = 1 := by
     simpa [hF] using congrArg (Polynomial.aeval g) huw
-  have hBUpper : B ≤ G.sub2 U := by
+  have hBLeSub : B ≤ G.sub2 U := by
     refine (Sub.mapEnd_one B).ge.trans ?_
     rw [← one]
     refine (Sub.mapEnd_add_le _ _ _).trans (sup_le ?_ ?_) <;> rw [Sub.mapEnd_mul]
-    · exact (Sub.map_end_mono _ hBSubsetU).trans (aeval_image_le_of_invariant u hU)
+    · exact (Sub.map_end_mono _ hMapEndLe).trans (aeval_image_le_of_invariant u hU)
     · exact (Sub.map_end_mono _ ((Sub.gc_mapEnd_comapEnd _).l_le (inf_le_left.trans hA))).trans
         ((Sub.endoMap_bot _).trans_le bot_le)
   have hB0 : B = ⊥ := by
-    have h₁ := le_inf (inf_le_left.trans hLogNonneg3) hBUpper
+    have h₁ := le_inf (inf_le_left.trans hLogNonneg3) hBLeSub
     rwa [← G.sub_inter, hdisj.inter_eq, G.sub_empty, le_bot_iff] at h₁
   have h₁ := dim_eq_endo_add_ker (G.prob H * F) A
   rwa [← hB, hB0, dim_bot, add_zero, Sub.mapEnd_mul] at h₁
@@ -137,7 +137,7 @@ private theorem nu_pow_mul_proj (Z : GradedWittAction p dep) (β : CoordIndex de
   induction k generalizing t with
   | zero => simp
   | succ k ih =>
-    rw [pow_succ, mul_assoc, Z.move_agreeOn, ← mul_assoc, ih, mul_assoc, ← pow_succ, add_assoc,
+    rw [pow_succ, mul_assoc, Z.exists_uniform_gram_eq, ← mul_assoc, ih, mul_assoc, ← pow_succ, add_assoc,
       ← Pi.single_add, add_comm 1 k]
 
 private theorem nu_scaled_pow_map_sub_le (Z : GradedWittAction p dep) (β : CoordIndex dep) (i : ℕ)
@@ -156,13 +156,13 @@ theorem coordinateKernelBound : kernelTailReduction := by
   intro scale len p _ ι _ _ dep n a e σ S I β hβ
   set b := Fintype.card (CoordIndex dep)
   set P := gridCorner b n a e σ
-  obtain ⟨hEvalBound, hDeltaAux5, -, hSigmaPow, -, -, -, -⟩ := scale b n a e σ P S.sizes rfl
+  obtain ⟨hEvalBound, hDeltaAux, -, hSigmaPow, -, -, -, -⟩ := scale b n a e σ P S.sizes rfl
   have hb1 : (1 : ℝ) ≤ b := by exact_mod_cast S.sizes.blocks
   have ha : 3 ≤ a := S.sizes.tail.1
   have hA : P.A = n * a * σ := rfl
   set h := ⌈P.N⌉₊
   have hhN : (h : ℝ) < P.N + 1 := Nat.ceil_lt_add_one (by linarith)
-  have hhNonneg2 : (0 : ℝ) ≤ h := Nat.cast_nonneg h
+  have hhNonneg : (0 : ℝ) ≤ h := Nat.cast_nonneg h
   have hσ : 0 < σ := by linarith
   have hn : (β.1.2 : ℝ) + 1 ≤ n := by
     have h₁ := β.2
@@ -170,7 +170,7 @@ theorem coordinateKernelBound : kernelTailReduction := by
     exact_mod_cast (by omega : β.1.2 + 1 ≤ n)
   have hn1 : (1 : ℝ) ≤ n := by linarith [Nat.cast_nonneg (α := ℝ) β.1.2]
   set q := p ^ β.1.2
-  obtain ⟨f, hfNeZero2, hf⟩ := S.Z.last β
+  obtain ⟨f, hfProp, hf⟩ := S.Z.last β
   set g := S.Z.ν β ^ q with hg
   set F := Polynomial.aeval g f
   set H : Set (CoordIndex dep → ℕ) := {t | ∀ β', scaledCoord2 p t β' - (if β' ∈ I then (h : ℝ) else 0) ∈
@@ -182,9 +182,9 @@ theorem coordinateKernelBound : kernelTailReduction := by
   have hdisj : Disjoint H U :=
     Set.disjoint_left.2 fun t ht hu => by linarith [(hMemIco t ht).2, hu.2]
   set V := S.Z.G.sub2 H ⊓ Sub.comapEnd (S.Z.ν β ^ (q * h)) ⊥
-  have hKer : V ≤ Sub.comapEnd (g ^ h) ⊥ := by rw [hg, ← pow_mul]; exact inf_le_right
-  have hHAux4 : V ≤ S.Z.G.sub2 H := inf_le_left
-  have hUNondegenerate : (S.Z.G.sub2 U).mapEnd g ≤ S.Z.G.sub2 U := by
+  have hVLePow : V ≤ Sub.comapEnd (g ^ h) ⊥ := by rw [hg, ← pow_mul]; exact inf_le_right
+  have hVLeSub : V ≤ S.Z.G.sub2 H := inf_le_left
+  have hSubMapLe : (S.Z.G.sub2 U).mapEnd g ≤ S.Z.G.sub2 U := by
     have := nu_scaled_pow_map_sub_le S.Z.toGradedWittAction β 1 (H := U) (H' := U) fun t ht t' ht' => by
       refine ⟨fun β' hNonzero => ?_, ?_⟩
       · simp only [ht' β', hNonzero, ↓reduceIte, add_zero]
@@ -210,49 +210,49 @@ theorem coordinateKernelBound : kernelTailReduction := by
       · exact Or.inr ⟨fun β' hNonzero => (other β' hNonzero).symm ▸ ht.1 β' hNonzero, by linarith [ht.2]⟩
     rwa [pow_one] at this
   have step₁ : size2 V = size2 ((V.mapEnd F).mapEnd (S.Z.G.prob H)) :=
-    dim_projected_aeval_eq hdisj hUNondegenerate hEntropyBound hfNeZero2 hHAux4 hKer
+    dim_projected_aeval_eq hdisj hSubMapLe hEntropyBound hfProp hVLeSub hVLePow
   set a' := P.A - P.Δ - 9 with ha'
   set a₀ := P.A - P.Δ - h - 6 with ha₀
-  set yCell := S.X.Y (Pi.single β (p ^ β.1.2)) (Pi.single β 1) 0 a'
+  set subY := S.X.Y (Pi.single β (p ^ β.1.2)) (Pi.single β 1) 0 a'
   set Ξ := S.X.Ξ β (a₀ + a')
   set E := P.boundedStrip ∩ {ω : logT (CoordIndex dep) | a₀ ≤ (ω β).1}
   set shiftedBox := P.boundedStrip ∩ {ω : logT (CoordIndex dep) | ∀ β', P.y ω β' - (if β' ∈ I then (h : ℝ) else 0) ∈
     Set.Icc P.Δ (2 * P.Δ + 6)}
   set T := {ω : logT (CoordIndex dep) | ∃ β', P.R ≤ (ω β').2} with hT
-  have hMeasSet2 : MeasurableSet (P.boundedStrip : Set (logT (CoordIndex dep))) := P.measurableSet_truncated_strip
-  have hSetMeasurable : MeasurableSet (P.admissibleRegion : Set (logT (CoordIndex dep))) := P.measurableSet_lower_region
-  have hSetCond : MeasurableSet (P.sumStrip : Set (logT (CoordIndex dep))) := P.measurableSet_sum_strip
-  have hMemSet : MeasurableSet {ω : logT (CoordIndex dep) | a₀ ≤ (ω β).1} :=
+  have hStripMeas : MeasurableSet (P.boundedStrip : Set (logT (CoordIndex dep))) := P.measurableSet_truncated_strip
+  have hAdmissibleMeas : MeasurableSet (P.admissibleRegion : Set (logT (CoordIndex dep))) := P.measurableSet_lower_region
+  have hSumStripMeas : MeasurableSet (P.sumStrip : Set (logT (CoordIndex dep))) := P.measurableSet_sum_strip
+  have hLowerMeas : MeasurableSet {ω : logT (CoordIndex dep) | a₀ ≤ (ω β).1} :=
     measurableSet_le measurable_const (by fun_prop)
-  have hEMeasurable : MeasurableSet E := hMeasSet2.inter hMemSet
+  have hEMeas : MeasurableSet E := hStripMeas.inter hLowerMeas
   have my := P.measurable_y (B := CoordIndex dep)
-  have hDeltaMem : ∀ β', Measurable fun ω : logT (CoordIndex dep) => P.y ω β' :=
+  have hyMeas : ∀ β', Measurable fun ω : logT (CoordIndex dep) => P.y ω β' :=
     fun β' => (measurable_pi_apply β').comp my
-  have hMeasShiftedBox : MeasurableSet shiftedBox :=
-    hMeasSet2.inter (measurable_set_finite_forall fun β' => (hDeltaMem β').sub_const _ measurableSet_Icc)
-  have hMeasBoxes : ∀ τ : CoordIndex dep → ℝ,
+  have hShiftedBoxMeas : MeasurableSet shiftedBox :=
+    hStripMeas.inter (measurable_set_finite_forall fun β' => (hyMeas β').sub_const _ measurableSet_Icc)
+  have hShiftBallMeas : ∀ τ : CoordIndex dep → ℝ,
       MeasurableSet (P.boundedStrip ∩ {ω : logT (CoordIndex dep) | ∀ β', |P.y ω β' - τ β'| ≤ 3}) :=
-    fun τ => hMeasSet2.inter (measurable_set_finite_forall fun β' =>
-      measurableSet_le (continuous_abs.measurable.comp ((hDeltaMem β').sub_const _)) measurable_const)
-  have hMeas4 : MeasurableSet T := by
+    fun τ => hStripMeas.inter (measurable_set_finite_forall fun β' =>
+      measurableSet_le (continuous_abs.measurable.comp ((hyMeas β').sub_const _)) measurable_const)
+  have hTMeas : MeasurableSet T := by
     rw [hT, Set.ofPred_exists]
     exact MeasurableSet.iUnion fun β' => measurableSet_le measurable_const (by fun_prop)
-  have hSubsetBox : P.boundedStrip ⊆ (P.admissibleRegion : Set (logT (CoordIndex dep))) := fun ω hω β' => ⟨(hω.1 β').1, (hω.2 β').1⟩
-  have hMLe2 : S.X.C.cell E ≤ S.X.M P :=
-    S.X.C.cell_mono_ae hEMeasurable hSetMeasurable (LE.le.eventuallySubset (Set.inter_subset_left.trans hSubsetBox))
+  have hStripSubset : P.boundedStrip ⊆ (P.admissibleRegion : Set (logT (CoordIndex dep))) := fun ω hω β' => ⟨(hω.1 β').1, (hω.2 β').1⟩
+  have hCellELeM : S.X.C.cell E ≤ S.X.M P :=
+    S.X.C.cell_mono_ae hEMeas hAdmissibleMeas (LE.le.eventuallySubset (Set.inter_subset_left.trans hStripSubset))
   set W := V.mapEnd F
-  set pointMap := S.Z.L.lift Ξ
-  have hWY : W ≤ S.Z.L.lift yCell := by
-    refine (Sub.map_end_mono _ hHAux4).trans (S.Z.G.endoMap_sub_le_sup fun t ht => hf t a' ?_)
+  set liftXi := S.Z.L.lift Ξ
+  have hWY : W ≤ S.Z.L.lift subY := by
+    refine (Sub.map_end_mono _ hVLeSub).trans (S.Z.G.endoMap_sub_le_sup fun t ht => hf t a' ?_)
     linarith [(hMemIco t ht).2]
-  have hWBound : W ≤ S.Z.L.lift (S.X.C.cell E) := by
-    refine aeval_image_le_of_pow_image_le f hKer fun i hi => ?_
-    refine (Sub.map_end_mono _ hHAux4).trans ((nu_scaled_pow_map_sub_le S.Z.toGradedWittAction β i
+  have hWLeLiftE : W ≤ S.Z.L.lift (S.X.C.cell E) := by
+    refine map_aeval_le_of_map_pow_le f hVLePow fun i hi => ?_
+    refine (Sub.map_end_mono _ hVLeSub).trans ((nu_scaled_pow_map_sub_le S.Z.toGradedWittAction β i
       (H' := {t' | ∃ t ∈ H, ∀ β',
         scaledCoord2 p t' β' = scaledCoord2 p t β' + if β' = β then (i : ℝ) else 0})
       fun t ht t' ht' => ⟨t, ht, ht'⟩).trans (S.Z.G.scheme_sub_le_sum_pair fun t' ht' => ?_))
     obtain ⟨t, ht, ht'⟩ := ht'
-    refine (S.Z.L.le_lift t').trans (S.Z.L.mono (S.X.C.cell_mono_ae (hMeasBoxes _) hEMeasurable
+    refine (S.Z.L.le_lift t').trans (S.Z.L.mono (S.X.C.cell_mono_ae (hShiftBallMeas _) hEMeas
       (LE.le.eventuallySubset fun ω hω => ⟨hω.1, ?_⟩)))
     have h₁ := (abs_le.1 (hω.2 β)).2
     simp only [ht' β, ↓reduceIte, Orthogonal2.y] at h₁
@@ -260,73 +260,73 @@ theorem coordinateKernelBound : kernelTailReduction := by
     have h₃ : (i : ℝ) ≤ h := by exact_mod_cast hi
     change a₀ ≤ (ω β).1
     linarith
-  have hLeCellSup : S.X.baseKernel P ≤ S.X.C.cell P.sumStripᶜ ⊔ S.X.C.cell T := by
-    rw [← S.X.C.cellUnion _ _ hSetCond.compl hMeas4]
-    refine S.X.C.cell_mono_ae (hSetMeasurable.diff hMeasSet2) (hSetCond.compl.union hMeas4)
+  have hKernelLe : S.X.baseKernel P ≤ S.X.C.cell P.sumStripᶜ ⊔ S.X.C.cell T := by
+    rw [← S.X.C.cellUnion _ _ hSumStripMeas.compl hTMeas]
+    refine S.X.C.cell_mono_ae (hAdmissibleMeas.diff hStripMeas) (hSumStripMeas.compl.union hTMeas)
       (LE.le.eventuallySubset fun ω hω => ?_)
     by_contra hOmega
     simp only [Set.mem_union, Set.mem_compl_iff, not_or, not_not, hT, Set.mem_ofPred_eq, not_exists,
       not_le] at hOmega
     exact hω.2 ⟨hOmega.1, fun β' => ⟨(hω.1 β').2, hOmega.2 β'⟩⟩
-  have keep : yCell = yCell ⊓ S.X.C.cell P.sumStrip ⊔ yCell ⊓ S.X.C.cell P.sumStripᶜ :=
+  have keep : subY = subY ⊓ S.X.C.cell P.sumStrip ⊔ subY ⊓ S.X.C.cell P.sumStripᶜ :=
     S.X.shifted_step_split_sum_cell β a' {v | ∀ β', P.A ≤ v β' ∧ v β' < P.A + P.Δ} (measurable_set_finite_forall fun β' =>
       (measurableSet_le measurable_const (measurable_pi_apply β')).inter
         (measurableSet_lt (measurable_pi_apply β') measurable_const))
-  set Q := S.X.C.cell E ⊓ (yCell ⊓ S.X.M P ⊔ S.X.baseKernel P)
-  have hImage : Q ≤ S.X.M P := inf_le_left.trans hMLe2
-  have hDimQ : size2 Q ≤ size2 (S.X.C.cell E ⊓ yCell) + size2 (S.X.C.cell T) :=
-    val_inf_le_of_complement_split (S.X.C.cell_isCompl hSetCond) keep
-      (S.X.C.cell_mono_ae hEMeasurable hSetCond (LE.le.eventuallySubset fun ω hω => hω.1.1))
-      (by rw [sup_assoc]; exact sup_le_sup inf_le_left hLeCellSup)
-  have hCellDim : size2 (S.X.C.cell T) = (exists_gl_conj_of_reindex (coordLevel dep) (σ ^ 2)).real T := by
-    rw [← FiniteRankModel.val_eq_dim, S.X.C.valCell T hMeas4, S.X.law]
-  have hInfLe : S.X.C.cell E ⊓ yCell ≤ Q ⊓ Ξ :=
-    le_inf (le_inf inf_le_left (le_sup_of_le_left (le_inf inf_le_right (inf_le_left.trans hMLe2))))
+  set Q := S.X.C.cell E ⊓ (subY ⊓ S.X.M P ⊔ S.X.baseKernel P)
+  have hQLeM : Q ≤ S.X.M P := inf_le_left.trans hCellELeM
+  have hDimQLe : size2 Q ≤ size2 (S.X.C.cell E ⊓ subY) + size2 (S.X.C.cell T) :=
+    val_inf_le_of_complement_split (S.X.C.cell_isCompl hSumStripMeas) keep
+      (S.X.C.cell_mono_ae hEMeas hSumStripMeas (LE.le.eventuallySubset fun ω hω => hω.1.1))
+      (by rw [sup_assoc]; exact sup_le_sup inf_le_left hKernelLe)
+  have hDimCellTEq : size2 (S.X.C.cell T) = (coordinateFamily (coordLevel dep) (σ ^ 2)).real T := by
+    rw [← FiniteRankModel.val_eq_dim, S.X.C.valCell T hTMeas, S.X.law]
+  have hCellInfLe : S.X.C.cell E ⊓ subY ≤ Q ⊓ Ξ :=
+    le_inf (le_inf inf_le_left (le_sup_of_le_left (le_inf inf_le_right (inf_le_left.trans hCellELeM))))
       ((inf_le_inf_right _
-        (S.X.C.cell_mono_ae hEMeasurable hMemSet (LE.le.eventuallySubset Set.inter_subset_right))).trans
+        (S.X.C.cell_mono_ae hEMeas hLowerMeas (LE.le.eventuallySubset Set.inter_subset_right))).trans
           (S.X.inf_le β a₀ a'))
-  have hDimLoss : size2 W - size2 (W ⊓ pointMap) ≤ (exists_gl_conj_of_reindex (coordLevel dep) (σ ^ 2)).real T + 1 / (4 * σ) := by
-    have hW3 : W ≤ S.Z.L.lift Q := by
-      have h₁ := le_inf hWBound hWY
-      rwa [← S.Z.L.liftEq yCell, ← S.Z.L.lift_inf _ _ le_sup_right] at h₁
-    have m₁ := dim_sup_add_dim_inf W pointMap
-    have m₂ := dim_sup_add_dim_inf (S.Z.L.lift Q) pointMap
-    have m₃ := dim_mono (sup_le_sup_right hW3 pointMap)
+  have hDimDiffLe : size2 W - size2 (W ⊓ liftXi) ≤ (coordinateFamily (coordLevel dep) (σ ^ 2)).real T + 1 / (4 * σ) := by
+    have hWLeLiftQ : W ≤ S.Z.L.lift Q := by
+      have h₁ := le_inf hWLeLiftE hWY
+      rwa [← S.Z.L.liftEq subY, ← S.Z.L.lift_inf _ _ le_sup_right] at h₁
+    have m₁ := dim_sup_add_dim_inf W liftXi
+    have m₂ := dim_sup_add_dim_inf (S.Z.L.lift Q) liftXi
+    have m₃ := dim_mono (sup_le_sup_right hWLeLiftQ liftXi)
     have m₄ := dim_mono (le_inf (S.Z.L.mono inf_le_left) (S.Z.L.mono inf_le_right) :
-      S.Z.L.lift (Q ⊓ Ξ) ≤ S.Z.L.lift Q ⊓ pointMap)
-    have hMapMem := (len p (CoordIndex dep) (coordLevel dep) S.Ω S.Z.N (σ ^ 2) (1 / (4 * σ)) 3 S.X.toGeometricPoint2 P S.Z.G
-      (scaledCoord2 p) S.Z.L Q (Q ⊓ Ξ) hImage).2 inf_le_left
-    have hCompare3 := dim_mono hInfLe
+      S.Z.L.lift (Q ⊓ Ξ) ≤ S.Z.L.lift Q ⊓ liftXi)
+    have hLen := (len p (CoordIndex dep) (coordLevel dep) S.Ω S.Z.N (σ ^ 2) (1 / (4 * σ)) 3 S.X.toGeometricPoint2 P S.Z.G
+      (scaledCoord2 p) S.Z.L Q (Q ⊓ Ξ) hQLeM).2 inf_le_left
+    have hStepBound := dim_mono hCellInfLe
     linarith
-  have hInner : size2 (pointMap ⊓ S.Z.G.sub2 H) ≤
-      Real.exp (-(a - 1) ^ 2 / 4) * (exists_gl_conj_of_reindex (coordLevel dep) (σ ^ 2)).real shiftedBox + 1 / (4 * σ) := by
-    have hE3 : S.Z.G.sub2 H ≤ S.Z.L.lift (S.X.C.cell shiftedBox) := by
+  have hDimInfLe : size2 (liftXi ⊓ S.Z.G.sub2 H) ≤
+      Real.exp (-(a - 1) ^ 2 / 4) * (coordinateFamily (coordLevel dep) (σ ^ 2)).real shiftedBox + 1 / (4 * σ) := by
+    have hSubHLeLift : S.Z.G.sub2 H ≤ S.Z.L.lift (S.X.C.cell shiftedBox) := by
       refine S.Z.G.scheme_sub_le_sum_pair fun t ht => (S.Z.L.le_lift t).trans (S.Z.L.mono (S.X.C.cell_mono_ae
-        (hMeasBoxes _) hMeasShiftedBox (LE.le.eventuallySubset fun ω hω => ⟨hω.1, fun β' => ?_⟩)))
+        (hShiftBallMeas _) hShiftedBoxMeas (LE.le.eventuallySubset fun ω hω => ⟨hω.1, fun β' => ?_⟩)))
       have h₁ := abs_le.1 (hω.2 β')
       have h₂ := ht β'
       exact ⟨by linarith [h₂.1], by linarith [h₂.2]⟩
-    have hLeCellCompl : S.X.baseKernel P ≤ S.X.C.cell shiftedBoxᶜ :=
-      S.X.C.cell_mono_ae (hSetMeasurable.diff hMeasSet2) hMeasShiftedBox.compl (LE.le.eventuallySubset fun ω hω hOmega => hω.2 hOmega.1)
+    have hKernelLeCompl : S.X.baseKernel P ≤ S.X.C.cell shiftedBoxᶜ :=
+      S.X.C.cell_mono_ae (hAdmissibleMeas.diff hStripMeas) hShiftedBoxMeas.compl (LE.le.eventuallySubset fun ω hω hOmega => hω.2 hOmega.1)
     set S₂ := S.X.C.cell shiftedBox ⊓ (Ξ ⊓ S.X.M P ⊔ S.X.baseKernel P) with hS₂
-    have h₁ : pointMap ⊓ S.Z.G.sub2 H ≤ S.Z.L.lift S₂ := by
+    have h₁ : liftXi ⊓ S.Z.G.sub2 H ≤ S.Z.L.lift S₂ := by
       rw [hS₂, S.Z.L.lift_inf _ _ le_sup_right, S.Z.L.liftEq]
-      exact le_inf (inf_le_right.trans hE3) inf_le_left
+      exact le_inf (inf_le_right.trans hSubHLeLift) inf_le_left
     have h₂ := (Set.mem_Icc.1 (S.Z.L.length S₂)).2
     have h₃ : size2 S₂ ≤ size2 (S.X.C.cell shiftedBox ⊓ Ξ) + size2 (⊥ : S.Ω.Sub Unit) :=
-      val_inf_le_of_complement_split (S.X.C.cell_isCompl hMeasShiftedBox) (S.X.eval_pairing_cancels β _ shiftedBox hMeasShiftedBox) le_rfl
+      val_inf_le_of_complement_split (S.X.C.cell_isCompl hShiftedBoxMeas) (S.X.eval_pairing_cancels β _ shiftedBox hShiftedBoxMeas) le_rfl
         (sup_le (inf_le_left.trans (le_sup_left.trans le_sup_left))
-          (hLeCellCompl.trans (le_sup_right.trans le_sup_left)))
+          (hKernelLeCompl.trans (le_sup_right.trans le_sup_left)))
     rw [dim_bot, add_zero] at h₃
-    have h₄ := S.X.tail β shiftedBox (a₀ + a') ((a - 1) * σ) hMeasShiftedBox (mul_nonneg (by linarith) hσ.le)
+    have h₄ := S.X.tail β shiftedBox (a₀ + a') ((a - 1) * σ) hShiftedBoxMeas (mul_nonneg (by linarith) hσ.le)
       fun ω hω => by
-      obtain ⟨hAct, hy⟩ := hω
-      have hYEq := hy β
-      simp only [hβ, ↓reduceIte, sub_zero, Orthogonal2.y, Set.mem_Icc] at hYEq
-      have hWitness := (hAct.1 β).2
-      simp only [lowerUnit] at hWitness
-      have hIndexJ : (coordLevel dep β : ℝ) = β.1.2 := rfl
-      rw [hIndexJ]
+      obtain ⟨hStrip, hy⟩ := hω
+      have hyBeta := hy β
+      simp only [hβ, ↓reduceIte, sub_zero, Orthogonal2.y, Set.mem_Icc] at hyBeta
+      have hStripBeta := (hStrip.1 β).2
+      simp only [lowerUnit] at hStripBeta
+      have hLevelEq : (coordLevel dep β : ℝ) = β.1.2 := rfl
+      rw [hLevelEq]
       have hJNonneg : (0 : ℝ) ≤ β.1.2 := Nat.cast_nonneg _
       have hJ1 : (0 : ℝ) < β.1.2 + 1 := by linarith
       suffices (β.1.2 * (ω β).1 + (ω β).2) / (β.1.2 + 1) ≤ a₀ + a' - (a - 1) * σ - (ω β).1 by
@@ -343,10 +343,10 @@ theorem coordinateKernelBound : kernelTailReduction := by
       rw [ha₀, ha', hA]
       linear_combination p₁ + p₂ + p₃ + lin
     rw [S.X.law] at h₄
-    have hExp : -((a - 1) * σ) ^ 2 / (4 * σ ^ 2) = -(a - 1) ^ 2 / 4 := by
+    have hExpEq : -((a - 1) * σ) ^ 2 / (4 * σ ^ 2) = -(a - 1) ^ 2 / 4 := by
       have := hσ.ne'
       field_simp
-    rw [hExp] at h₄
+    rw [hExpEq] at h₄
     have h₅ := dim_mono h₁
     have h₆ := dim_nonneg (S₂ ⊓ S.X.baseKernel P)
     have h₇ := dim_mono (inf_le_left : S₂ ⊓ S.X.M P ≤ S₂)
@@ -357,13 +357,13 @@ theorem coordinateKernelBound : kernelTailReduction := by
     field_simp
     ring
   have e₁ := dim_eq_endo_add_ker (S.Z.G.prob H) W
-  have e₂ := dim_eq_endo_add_ker (S.Z.G.prob H) (W ⊓ pointMap)
-  have e₃ := dim_mono (inf_le_inf_right (Sub.comapEnd (S.Z.G.prob H) ⊥) (inf_le_left : W ⊓ pointMap ≤ W))
-  have e₄ : (W ⊓ pointMap).mapEnd (S.Z.G.prob H) ≤ pointMap ⊓ S.Z.G.sub2 H :=
+  have e₂ := dim_eq_endo_add_ker (S.Z.G.prob H) (W ⊓ liftXi)
+  have e₃ := dim_mono (inf_le_inf_right (Sub.comapEnd (S.Z.G.prob H) ⊥) (inf_le_left : W ⊓ liftXi ≤ W))
+  have e₄ : (W ⊓ liftXi).mapEnd (S.Z.G.prob H) ≤ liftXi ⊓ S.Z.G.sub2 H :=
     le_inf ((Sub.map_end_mono _ inf_le_right).trans
-      (proj_image_le_of_respects (S.Z.L.blockOfSubmodules _ (S.X.eval_pairing_cancels β _)) H)) (Sub.map_end_mono _ le_top)
+      (map_base_change_le (S.Z.L.blockOfSubmodules _ (S.X.eval_pairing_cancels β _)) H)) (Sub.map_end_mono _ le_top)
   have e₅ := dim_mono e₄
-  have e₆ := dim_nonneg (W ⊓ pointMap ⊓ Sub.comapEnd (S.Z.G.prob H) ⊥)
+  have e₆ := dim_nonneg (W ⊓ liftXi ⊓ Sub.comapEnd (S.Z.G.prob H) ⊥)
   rw [step₁]
   linarith
 

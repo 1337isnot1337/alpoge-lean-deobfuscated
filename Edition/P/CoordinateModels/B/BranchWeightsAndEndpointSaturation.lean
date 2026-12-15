@@ -85,7 +85,7 @@ theorem pairedLift_box_endpoint_eq_branches (hb : BranchWeights p η' l' wtTop w
     (weighted_digit_sum_linear_and_gram hω hω c u).2.1, (weighted_digit_sum_linear_and_gram hω hω c u').2.1, ← smul_box, ← V,
     weightedDigitSum_single D j.succ_pos _ u, weightedDigitSum_single D j.succ_pos _ u', weightedDigitSum_single D j.lt_succ_self _ u,
     weightedDigitSum_single D j.lt_succ_self _ u', projectiveEndpointSupport, (indicator_mul_window _ _).1, (indicator_mul_window _ _).2,
-    hb.weightedSupport D (hS.diff hw) (nondegenerate_slot_pair hE j.succ_pos), hb.weightedSupport D (hS.inter hw) (nondegenerate_slot_pair hE j.lt_succ_self),
+    hb.fibre_interp_indicator_eq_box_add D (hS.diff hw) (nondegenerate_slot_pair hE j.succ_pos), hb.fibre_interp_indicator_eq_box_add D (hS.inter hw) (nondegenerate_slot_pair hE j.lt_succ_self),
     slot_digitLinearCombo _ _ _ _ j.succ_pos, slot_digitLinearCombo _ _ _ _ j.succ_pos, slot_digitLinearCombo _ _ _ _ j.lt_succ_self, slot_digitLinearCombo _ _ _ _ j.lt_succ_self]
   rfl
 
@@ -109,7 +109,7 @@ theorem saturated_of_lift_base (hb : BranchWeights p η' l' wtTop wtBot) (hS : M
       generator_pair_eq_graph O h hG g zero_ne_one, generatorSum_eq_of_span_eq h hG g 1 _ _ hg.sp, ← generator_pair_eq_graph O h hG 1 zero_ne_one]
     rfl
   · have n₁ := (hx.controlledApprox_fibreInterp h hG hE (zeroTwoThreePoints p) (card_zeroTwoThree h).ge (six_not_mem_zeroTwoThree h)).1
-    have n₂ := chart_transition_relations D (by linarith [h.hLarge]) hE (isUnit_pencilMatrix h)
+    have n₂ := controlled_approx_prefix_sum_of_unit D (by linarith [h.hLarge]) hE (isUnit_pencilMatrix h)
       (transition_weights_admissible (η := η) (l := l) (j := j) (ϱ := residue_zero_iff_exists_nsmul p l') (hb.hp.indicator3 hS))
       (transition_weights_admissible (η := η) (l := l) (j := j) (ϱ := residue_zero_iff_exists_nsmul p l') (hb.hm.indicator3 hS))
     have e := (digitSum_change_basis_and_expand (W := W) (nondegenerate_fin_two hE) _ (isUnit_pencilMatrix h)).1
@@ -123,27 +123,27 @@ theorem saturated_of_lift_base (hb : BranchWeights p η' l' wtTop wtBot) (hS : M
   · obtain ⟨-, hFixed8, iA⟩ := nondegenerate_pair_iff.1 (nondegenerate_input_and_two (p := p) (j := j))
     have i := iA.mono hg.of_determined fun _ _ e => e
     have u₃ := nondegenerate_pair_iff.2 ⟨hE, hFixed8, i⟩
-    obtain ⟨hNondegX, -, iX⟩ := nondegenerate_pair_iff.1 (u₃.comp (uniform_fibers_equiv (Equiv.prodAssoc _ _ _)) :
+    obtain ⟨hPairNondegenerate2, -, iX⟩ := nondegenerate_pair_iff.1 (u₃.comp (uniform_fibers_equiv (Equiv.prodAssoc _ _ _)) :
       Uniform2 (pair2 (evenLinearForm (survives g 0)) (pair2 (evenLinearForm (survives g 1)) (inputCoord p j 2))))
-    obtain ⟨τ, t₁, t₂⟩ := exists_renaming_conditional_perm hNondegX iX fun z => Equiv.addRight z.2
+    obtain ⟨τ, t₁, t₂⟩ := exists_renaming_conditional_perm hPairNondegenerate2 iX fun z => Equiv.addRight z.2
     have tX : ∀ ω, evenLinearForm (survives g 0) (τ.1.symm ω) = evenLinearForm (survives g 0) ω + inputCoord p j 2 ω := congrFun t₁
-    have hTauInv : ∀ ω, evenLinearForm (survives g 1) (τ.1.symm ω) = evenLinearForm (survives g 1) ω := fun ω => congrArg Prod.fst (congrFun t₂ ω)
-    have hTauFixTwo : rename2 τ (inputCoord p j 2) = inputCoord p j 2 := funext fun ω => congrArg Prod.snd (congrFun t₂ ω)
-    refine ⟨τ, ?_, ?_, hTauFixTwo, ?_⟩
-    · rw [hg.input_zero_eq_six_combo]; funext ω; simp only [Function.comp_apply, tX, hTauInv]; ring
-    · rw [hg.input_one_eq_two_combo]; funext ω; simp only [Function.comp_apply, tX, hTauInv]; ring
+    have hEvenFormInvariant : ∀ ω, evenLinearForm (survives g 1) (τ.1.symm ω) = evenLinearForm (survives g 1) ω := fun ω => congrArg Prod.fst (congrFun t₂ ω)
+    have hInputCoordFixed : rename2 τ (inputCoord p j 2) = inputCoord p j 2 := funext fun ω => congrArg Prod.snd (congrFun t₂ ω)
+    refine ⟨τ, ?_, ?_, hInputCoordFixed, ?_⟩
+    · rw [hg.input_zero_eq_six_combo]; funext ω; simp only [Function.comp_apply, tX, hEvenFormInvariant]; ring
+    · rw [hg.input_one_eq_two_combo]; funext ω; simp only [Function.comp_apply, tX, hEvenFormInvariant]; ring
     rw [box_comm, residue_zero_iff_exists_nsmul, ← projective_op_box_indep_partition hFixed8 i.symm _ _ fun v _ => fix v]
-    refine (fixed_set_closed_projective_op {τ}).fib _ _ _ (fun v hWitness _ e => ?_) τ rfl
-    obtain ⟨s, -, rfl⟩ := Finset.mem_map.1 hWitness
-    obtain ⟨hLAux, fL, -⟩ := nondegenerate_shear hE (s : OnePoint (ZMod p))
-    obtain ⟨hEqvFst, hEqvSnd, -⟩ := nondegenerate_pair_iff.1 hLAux
-    have hAtomTight : rename2 τ (projectiveForm (evenLinearForm (survives g 0)) (evenLinearForm (survives g 1)) (s : OnePoint (ZMod p))) =
+    refine (fixed_set_closed_projective_op {τ}).fib _ _ _ (fun v hFiberMem _ e => ?_) τ rfl
+    obtain ⟨s, -, rfl⟩ := Finset.mem_map.1 hFiberMem
+    obtain ⟨linearMap, fL, -⟩ := nondegenerate_shear hE (s : OnePoint (ZMod p))
+    obtain ⟨hPairNondegenerate, hLeftNondegenerate, -⟩ := nondegenerate_pair_iff.1 linearMap
+    have hRenameProjectiveForm : rename2 τ (projectiveForm (evenLinearForm (survives g 0)) (evenLinearForm (survives g 1)) (s : OnePoint (ZMod p))) =
         fun ω => projectiveForm (evenLinearForm (survives g 0)) (evenLinearForm (survives g 1)) (s : OnePoint (ZMod p)) ω + inputCoord p j 2 ω := by
-      funext ω; simp only [projectiveForm, Function.comp_apply, tX, hTauInv]; ring
-    rw [e, Function.Embedding.coeFn_mk, component2, smul_box2, smul_box2, hx.symmetric2.eqv τ _ hEqvFst, ny.eqv τ _ hEqvSnd, smul_comm, smul_partitionElement τ hFixed8.1,
-      hTauFixTwo, hAtomTight, show rename2 τ (projectiveCompanion (evenLinearForm (survives g 0)) (evenLinearForm (survives g 1)) (s : OnePoint (ZMod p))) = _ from funext hTauInv,
+      funext ω; simp only [projectiveForm, Function.comp_apply, tX, hEvenFormInvariant]; ring
+    rw [e, Function.Embedding.coeFn_mk, component2, smul_box2, smul_box2, hx.symmetric2.eqv τ _ hPairNondegenerate, ny.eqv τ _ hLeftNondegenerate, smul_comm, smul_partitionElement τ hFixed8.1,
+      hInputCoordFixed, hRenameProjectiveForm, show rename2 τ (projectiveCompanion (evenLinearForm (survives g 0)) (evenLinearForm (survives g 1)) (s : OnePoint (ZMod p))) = _ from funext hEvenFormInvariant,
       box_comm (x _), box_comm (x _)]
-    exact box_shift_absorb hx.symmetric2.eqv hx.le (nondegenerate_pair_iff.2 ⟨hLAux, hFixed8, i.mono fL fun _ _ e => e⟩) (ny.outputNode _ hEqvSnd)
-      (ny.eqv.perm_apply_eq_of_fixes_torsion hEqvSnd)
+    exact box_shift_absorb hx.symmetric2.eqv hx.le (nondegenerate_pair_iff.2 ⟨linearMap, hFixed8, i.mono fL fun _ _ e => e⟩) (ny.outputNode _ hLeftNondegenerate)
+      (ny.eqv.perm_apply_eq_of_fixes_torsion hLeftNondegenerate)
 
 end AuxiliaryTheory.CoordinateModels.TaggedMatrixLimits2

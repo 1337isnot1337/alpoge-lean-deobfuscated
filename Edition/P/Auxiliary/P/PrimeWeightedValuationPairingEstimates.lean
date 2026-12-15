@@ -91,7 +91,7 @@ theorem valuation_pairing_mul_pow_diff_le {v' u : ℤ} (hWitness : v' ≠ 0) (hu
     rw [localValuationPairing, localValuationPairing, val]
     generalize padicValInt ℓ v' = α
     generalize padicValInt ℓ u = β
-    have controlled_approx_of_same_point : dist (((α + β * r : ℕ) : ℝ≥0) • z) ((β : ℝ≥0) • w) ≤ α * norm2 z + β * dist w ((r : ℝ≥0) • z) := by
+    have hSmulDistLe : dist (((α + β * r : ℕ) : ℝ≥0) • z) ((β : ℝ≥0) • w) ≤ α * norm2 z + β * dist w ((r : ℝ≥0) • z) := by
       refine (dist_triangle _ ((β : ℝ≥0) • (r : ℝ≥0) • z) _).trans (le_of_eq ?_)
       rw [MetricCone.dist_smul_smul, ← mul_smul, dist_scale, dist_comm _ w, norm2]
       push_cast
@@ -100,7 +100,7 @@ theorem valuation_pairing_mul_pow_diff_le {v' u : ℤ} (hWitness : v' ≠ 0) (hu
     have h₂ := (A.pl ℓ).busemann_center_sub_le y y ((β : ℝ≥0) • w) (((α + β * r : ℕ) : ℝ≥0) • z)
     rw [dist_self, zero_mul, zero_add] at h₁ h₂
     rw [dist_comm] at h₂
-    have h₃ := mul_le_mul_of_nonneg_left controlled_approx_of_same_point (normOf_nonneg y)
+    have h₃ := mul_le_mul_of_nonneg_left hSmulDistLe (normOf_nonneg y)
     rw [← mul_sub, abs_mul, abs_of_nonneg (Real.log_natCast_nonneg _), mul_assoc, mul_assoc, ← mul_add]
     exact mul_le_mul_of_nonneg_left (abs_le.2 ⟨by linarith, by linarith⟩) (Real.log_natCast_nonneg _)
   have diff := (has_sum_local_valuation_pairing (v' * u ^ r) y z).sub (has_sum_local_valuation_pairing u y w)

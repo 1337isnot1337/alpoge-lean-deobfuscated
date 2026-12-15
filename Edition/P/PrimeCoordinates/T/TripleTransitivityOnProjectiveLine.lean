@@ -71,13 +71,13 @@ theorem exists_gl_map_infty_zero_one {s t u : OnePoint K} (h₁ : s ≠ t) (h₂
   set a := wedge2 (rep u) (rep t) with ha'
   set b := wedge2 (rep s) (rep u) with hb'
   let M : Matrix (Fin 2) (Fin 2) K := !![a * rep s 0, b * rep t 0; a * rep s 1, b * rep t 1]
-  have hDetAux4 : M.det ≠ 0 := by
+  have hDetNeZero : M.det ≠ 0 := by
     have : M.det = a * b * wedge2 (rep s) (rep t) := by
       simp only [M, det_fin_two_of, wedge2]
       ring
     rw [this]
     exact mul_ne_zero (mul_ne_zero ha hb) hst
-  refine ⟨GeneralLinearGroup.mkOfDetNeZero M hDetAux4, smul_eq_of_mulVec_rep (r := a) ?_,
+  refine ⟨GeneralLinearGroup.mkOfDetNeZero M hDetNeZero, smul_eq_of_mulVec_rep (r := a) ?_,
     smul_eq_of_mulVec_rep (r := b) ?_, smul_eq_of_mulVec_rep (r := wedge2 (rep s) (rep t)) ?_⟩
   · ext i
     fin_cases i <;> simp [M, mulVec, dotProduct]

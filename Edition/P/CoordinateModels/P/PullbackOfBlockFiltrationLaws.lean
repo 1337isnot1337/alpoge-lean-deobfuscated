@@ -60,7 +60,7 @@ theorem IsModularEmbedding.pull (mass : Ω.mass2 = M.mass2) (z : IsModularEmbedd
   gram_fg_cofinite N N' a b := by rw [← FiniteRankModel.gram_mapFiltration φ h, e _ (.inl a), e _ (.inr b), z.gram_fg_cofinite N N' a b]
   gram_cofinite N N' a b := by rw [← FiniteRankModel.gram_mapFiltration φ h, e _ (.inr a), e _ (.inr b), z.gram_cofinite N N' a b]
 
-theorem pair_extend_from_one (g : LinearGroup p m) {y : Ω.F} (hy : Cone (zetaZero '' {N | Split2 g N}) y) :
+theorem map_cone (g : LinearGroup p m) {y : Ω.F} (hy : Cone (zetaZero '' {N | Split2 g N}) y) :
     Cone (ζ '' {N | Split2 g N}) (mapFiltration φ h y) :=
   hy.mapFiltration φ h (by rintro _ ⟨N, hN, rfl⟩; exact ⟨N, hN, (e N hN.is_tame).symm⟩)
 
@@ -72,8 +72,8 @@ theorem IsGaussianEmbedding.pull (mass : Ω.mass2 = M.mass2) (z : IsGaussianEmbe
       box := fun _ hx _ hy => .box hx hy
       add := fun x hx y hy w hw => by
         rw [← FiniteRankModel.gram_mapFiltration φ h, ← FiniteRankModel.gram_mapFiltration φ h w x, ← FiniteRankModel.gram_mapFiltration φ h w y, FiniteRankModel.isoTransfer_add]
-        exact (z.flat g).add _ (pair_extend_from_one φ h e g hx) _ (pair_extend_from_one φ h e g hy) _ (pair_extend_from_one φ h e g hw) }
-  normal g y hy := (gaussian_map_filtration_iff φ h).1 (z.normal g _ (pair_extend_from_one φ h e g hy))
+        exact (z.flat g).add _ (map_cone φ h e g hx) _ (map_cone φ h e g hy) _ (map_cone φ h e g hw) }
+  normal g y hy := (gaussian_map_filtration_iff φ h).1 (z.normal g _ (map_cone φ h e g hy))
   base g := by
     refine projective_limit_eq_of_map_eq φ h ?_
     rw [map_filtration_three_point_family, map_filtration_three_point_family, e _ (admissible_sheared_block g 0), e _ (admissible_sheared_block g 1), e _ (admissible_span_of_finite (Set.finite_singleton _)),

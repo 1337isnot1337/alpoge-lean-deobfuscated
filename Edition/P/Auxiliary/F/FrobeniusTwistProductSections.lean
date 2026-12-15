@@ -31,7 +31,7 @@ theorem isFrobeniusPower_of_data (Λ : FrobeniusData K) : IsFrobeniusExponent K 
   · simp [Λ.q_pos.ne']
   · have : C α * X + C β = C α * (X - C (-β / α)) := by
       rw [mul_sub, ← C_mul, mul_div_cancel₀ _ h, C_neg, sub_neg_eq_add]
-    rw [this, mul_pow, Λ.poly, ← C_pow, mul_sub, ← C_mul, ← Λ.apply_eq_pow, ← Λ.apply_eq_pow, ← map_mul, mul_div_cancel₀ _ h, map_neg,
+    rw [this, mul_pow, Λ.poly, ← C_pow, mul_sub, ← C_mul, ← Λ.action_eq_iff_eventually, ← Λ.action_eq_iff_eventually, ← map_mul, mul_div_cancel₀ _ h, map_neg,
       C_neg, sub_neg_eq_add]
 
 theorem isFrobeniusPower_prime_pow (P i : ℕ) [Fact P.Prime] [CharP K P] : IsFrobeniusExponent K (P ^ i) := by

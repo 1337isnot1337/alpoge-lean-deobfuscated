@@ -221,10 +221,10 @@ theorem exists_vanishingProduct_quotient (m : ι → ℕ) (b : ι → OnePoint k
   | empty => exact ⟨D, q, by simp, hq, by simp [vanishingProduct]⟩
   | insert v N hWitness ih =>
     obtain ⟨e, r, rfl, hr, rfl⟩ := (h v (Finset.mem_insert_self v N)).exists_pointFactor_quotient h0 hq
-    have hNonzero : ∀ w ∈ N, b v ≠ b w := fun w hw e =>
+    have hImagesNe : ∀ w ∈ N, b v ≠ b w := fun w hw e =>
       hWitness (hb (by simp) (by simp [hw]) e ▸ hw)
     obtain ⟨e', r', rfl, hr', rfl⟩ := ih (hb.mono (by simp)) (right_ne_zero_of_mul h0) hr
-      fun w hw => (h w (Finset.mem_insert_of_mem hw)).cancel_pointFactor_pow_of_ne (hNonzero w hw) hr
+      fun w hw => (h w (Finset.mem_insert_of_mem hw)).cancel_pointFactor_pow_of_ne (hImagesNe w hw) hr
     refine ⟨e', r', by rw [Finset.sum_insert hWitness, add_assoc], hr', ?_⟩
     rw [vanishingProduct, vanishingProduct, Finset.prod_insert hWitness, mul_assoc]
 

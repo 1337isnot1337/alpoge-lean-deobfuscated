@@ -46,8 +46,8 @@ lemma Val.withinBounds.sum2 (h : V.withinBounds D lo hi) (h' : V'.withinBounds D
 lemma Val.withinBounds.mono (h : V.withinBounds D lo hi) (h0 : D ≤ D') (h1 : lo' ≤ lo) (h2 : hi ≤ hi') : V.withinBounds D' lo' hi' :=
   fun t => ⟨h1.trans (h t).1, (h t).2.1.trans_le h2, fun v => ((h t).2.2 v).trans (Int.ofNat_le.2 h0)⟩
 lemma card_relations : card (@LocalRelation V) = 6561 + card V.Target3 * (4 * 4 ^ V.a) := by
-  have fix_eighth_roots : card SignType = 3 := rfl
-  simp [fix_eighth_roots]
+  have hCardSign : card SignType = 3 := rfl
+  simp [hCardSign]
 end
 
 def gadgetParams (K C C' l : ℕ) : GadgetParams := ⟨C * 2 ^ l / K, K * C * 2 ^ l, C' * 2 ^ l / K, K * 2 ^ l * size2 (2 ^ l)⟩
@@ -55,27 +55,27 @@ def gadgetParams (K C C' l : ℕ) : GadgetParams := ⟨C * 2 ^ l / K, K * C * 2 
 def recursiveStep (a e K n₀ : ℕ) : Prop := ∀ (relationArity : Val) (D₁ i₀ l I C C' n M γ hFirstCoord2 : ℕ), relationArity.withinBounds D₁ 0 i₀ → 1 ≤ I →
   relationArity.a + 3 ≤ 2 ^ I → 1 ≤ C → K * C ≤ C' → n₀ * (C + C') ^ 3 ≤ n → n ∣ 2 ^ l → K * n ≤ 2 ^ l →
   K * (C + C') * n ≤ D₁ → 1 ≤ γ → γ ≤ 2 ^ I → a * I + 1 ≤ M → card (@LocalRelation relationArity) + a * I < 2 ^ hFirstCoord2 →
-  ∃ (V : Val) (E : (InitialLabel (a * I + 1) M γ hFirstCoord2 l (relationArity.a + a + 1) ⊕ DyadicOutputIndex (a * I + 1) M × BinaryVector l → F) → LaurentPoly),
+  ∃ (V : Val) (E : (TaggedExpansionIndex (a * I + 1) M γ hFirstCoord2 l (relationArity.a + a + 1) ⊕ DyadicOutputIndex (a * I + 1) M × BinaryVector l → F) → LaurentPoly),
     V.withinBounds D₁ 0 (i₀ + e * I) ∧ V.a = relationArity.a + K * n ∧ card V.Target3 ≤ card relationArity.Target3 + 2 * (e * I) ∧ E 0 = 1 ∧
     (∀ x, norm2 D₁ (E x) ≤ 2 ^ ((a * I + 2) * 2 ^ M * γ * ((relationArity.a + a + 1) * 2 ^ l + 2 * (K * 2 ^ l * size2 (2 ^ l)))) ∧
       VarsInRange 0 (i₀ + e * I) (E x)) ∧
     (∀ q, 2 ^ (a * I + 1) * γ ≤ 2 ^ l → card (@LocalRelation relationArity) + a * I + hFirstCoord2 ≤ q → relationArity.a + a + 1000 ≤ q → l ≤ q →
       @hasSizeBound V _ ((a * I + 2) * 2 ^ M * γ * (K * 2 ^ l * size2 (2 ^ l) * q ^ 50)) E) ∧
-    ∀ (T' T y n₁ σ₁ : ℕ) (ε : BinaryVector T' × BinaryVector l ≃+ BinaryVector T) (Pl : Type) [Fintype Pl] (P : ProductExpansionParams) (classIndex : Bool → ℕ),
+    ∀ (T' T y n₁ σ₁ : ℕ) (ε : BinaryVector T' × BinaryVector l ≃+ BinaryVector T) (Pl : Type) [Fintype Pl] (P : ProductExpansionParams) (sideBound : Bool → ℕ),
       1 ≤ y → card Pl ≤ y → n₁ = (relationArity.a + 3) ^ 2 * y * 2 ^ T' → (relationArity.a + 3) ^ 2 * y * 2 ^ (a * I) ≤ 2 ^ T' →
       2 ^ (a * I) * σ₁ ≤ n₁ → D₁ ≤ P.Frame2.D → P.i₀ = i₀ → P.Frame2.Flat i₀ (i₀ + e * I) P.h →
       P.c + P.Q * (2 ^ (a * I) * n₁) * (4 * (K * 2 ^ l * size2 (2 ^ l)) + 3) + P.Frame2.s ≤ P.h →
       (gadgetParams K C C' l).AdmissibleScale P.h (P.Q * (2 ^ (a * I) * n₁)) P.σ →
-      2 * (a * (I + 2) * n₁ + γ * (card Pl * 2 ^ T')) ≤ classIndex false * (2 ^ M * γ) →
-      16 * a * 2 ^ (a * I) * n₁ ≤ classIndex true * 2 ^ M →
+      2 * (a * (I + 2) * n₁ + γ * (card Pl * 2 ^ T')) ≤ sideBound false * (2 ^ M * γ) →
+      16 * a * 2 ^ (a * I) * n₁ ≤ sideBound true * 2 ^ M →
       ∀ f : (BinaryVector T → Pl → F) → LaurentPoly, @hasTranslationInvariantSize relationArity _ _ y f →
-        IsSplitAlong P (e * I) σ₁ (2 ^ (a * I) * n₁) (a * n₁) (2 ^ I)
-          (10 ^ 5 + 4 * 2 ^ (a * I + 1) * γ + hFirstCoord2 + (relationArity.a + a + 1) * (l + (a * I + 1))) (2 ^ M) classIndex E
+        HasTaggedProductExpansion P (e * I) σ₁ (2 ^ (a * I) * n₁) (a * n₁) (2 ^ I)
+          (10 ^ 5 + 4 * 2 ^ (a * I + 1) * γ + hFirstCoord2 + (relationArity.a + a + 1) * (l + (a * I + 1))) (2 ^ M) sideBound E
           fun x : Pl × BinaryVector T' → LatticeExpression l => f fun g q => x (q, (ε.symm g).1) (ε.symm g).2
 
 private lemma one_le_logCube (w : ℕ) : 1 ≤ size2 w := Nat.one_le_pow _ _ (Nat.succ_pos _)
 
-private def Decoration {H G : Type} [Fintype H] [Fintype G] [AddCommGroup H] (fl : G → Equiv.Perm H)
+private def HasUniformPermutationGadgets {H G : Type} [Fintype H] [Fintype G] [AddCommGroup H] (fl : G → Equiv.Perm H)
     (β ld K n₀ : ℕ) : Prop :=
   ∀ D l C C' n : ℕ, 1 ≤ C → K * C ≤ C' → n₀ * (C + C') ^ 3 ≤ n → n ∣ 2 ^ l → K * n ≤ 2 ^ l → K * (C + C') * n ≤ D →
     ∃ (a₁ a₂ : ℕ) (φ₁ : (Fin a₁ → F) → SignType × ℤ) (φ₂ : (Fin a₂ → F) → SignType × ℤ), a₁ + a₂ ≤ K * n ∧
@@ -97,10 +97,10 @@ private lemma tableBox_of_gadget {kappa43 β K C C' n l D j : ℕ} {φ} (h : Uni
     (h1 : 160 * (1 + β) ≤ K) (h2 : 1000 * (kappa43 + 1) ≤ K) (hl : n ∣ 2 ^ l) (hn : K * n ≤ 2 ^ l)
     (hD : K * (C + C') * n ≤ D) (V : Val) (hV : V.Has2 j φ) :
     @hasSquareGadget V D j (gadgetParams K C C' l) l (K * 2 ^ l * size2 (2 ^ l)) := by
-  have normalize_to_quadric := h.2 V D j (2 ^ l) 4 hV (param_sum_le hC (by omega) hD) hl
+  have hApplied := h.2 V D j (2 ^ l) 4 hV (param_sum_le hC (by omega) hD) hl
     ((Nat.mul_le_mul_right n (by omega)).trans hn) le_rfl
   have short : 2 ^ l ≤ 2 ^ l * size2 (2 ^ l) := Nat.le_mul_of_pos_right _ (one_le_logCube _)
-  refine (hasSquareGadget_of_rows normalize_to_quadric).mono ?_ (Nat.div_le_div_left (by omega) (by omega)) ?_
+  refine (hasSquareGadget_of_rows hApplied).mono ?_ (Nat.div_le_div_left (by omega) (by omega)) ?_
     (Nat.div_le_div_left (by omega) (by omega)) ?_
   · calc 1000 * (kappa43 * 2 ^ l * size2 (2 ^ l) + 2 ^ l) ≤ 1000 * (kappa43 * 2 ^ l * size2 (2 ^ l) + 2 ^ l * size2 (2 ^ l)) := by omega
       _ = 1000 * (kappa43 + 1) * 2 ^ l * size2 (2 ^ l) := by ring
@@ -117,23 +117,23 @@ private lemma shiftBox_of_gadget {k d β ld width4 b K C C' n l D j : ℕ} {g : 
     (Nat.div_le_div_left h1 h0) (Nat.mul_le_mul_right _ ?_) (Nat.div_le_div_left h1 h0) size
   simpa using mul_le_K_mul (c := 1) hC (by omega : 1 * (1 + b) ≤ K)
 
-private lemma exists_local_vertex_factors (h₁ : DiagonalApproximationHypothesis) {k d β ld hProd5 b width4 : ℕ} {g : Fin d → BinaryVector k} (h0 : 0 < width4)
+private lemma exists_translation_gadget_constants (h₁ : DiagonalApproximationHypothesis) {k d β ld hProd5 b width4 : ℕ} {g : Fin d → BinaryVector k} (h0 : 0 < width4)
     (hr : ∀ C C' n : ℕ, 1 ≤ C → width4 * (C + b) ≤ C' → hProd5 * (C + C') ^ 3 ≤ n → ∃ φ, shiftEncoding g β ld width4 C C' b n φ) :
-    ∃ K n₀, 1 ≤ K ∧ Decoration (fun i => Equiv.addRight (g i)) β ld K n₀ := by
-  obtain ⟨hPolar, baseConst, kappa43, -, hq⟩ := exists_witness_above_cubic_threshold h₁ 4
+    ∃ K n₀, 1 ≤ K ∧ HasUniformPermutationGadgets (fun i => Equiv.addRight (g i)) β ld K n₀ := by
+  obtain ⟨width, baseConst, kappa43, -, hq⟩ := exists_witness_above_cubic_threshold h₁ 4
   have hb : 1 + b ≤ width4 * (1 + b) := Nat.le_mul_of_pos_left _ h0
-  obtain ⟨K, k1_2, k2, hLower8, hFirstTerm⟩ : ∃ K, 160 * (1 + baseConst) ≤ K ∧ 1000 * (kappa43 + 1) ≤ K ∧ width4 * (1 + b) ≤ K ∧ 16 + width4 ≤ K :=
+  obtain ⟨K, hBaseLe, hKappaLe, hWidthLe, hSixteenAddWidthLeK⟩ : ∃ K, 160 * (1 + baseConst) ≤ K ∧ 1000 * (kappa43 + 1) ≤ K ∧ width4 * (1 + b) ≤ K ∧ 16 + width4 ≤ K :=
     ⟨160 * (1 + baseConst) + 1000 * (kappa43 + 1) + width4 * (1 + b) + (16 + width4), by omega, by omega, by omega, by omega⟩
-  refine ⟨K, hPolar + hProd5, by omega, fun D l C C' n hC hC' hn hl hK hD => ?_⟩
+  refine ⟨K, width + hProd5, by omega, fun D l C C' n hC hC' hn hl hK hD => ?_⟩
   rw [add_mul] at hn
-  obtain ⟨φ₁, q⟩ := hq C C' n hC ((mul_le_K_mul hC k1_2).trans hC') (by omega)
-  obtain ⟨φ₂, r⟩ := hr C C' n hC ((mul_le_K_mul hC hLower8).trans hC') (by omega)
+  obtain ⟨φ₁, q⟩ := hq C C' n hC ((mul_le_K_mul hC hBaseLe).trans hC') (by omega)
+  obtain ⟨φ₂, r⟩ := hr C C' n hC ((mul_le_K_mul hC hWidthLe).trans hC') (by omega)
   have n1 : 1 ≤ n := Nat.pos_of_dvd_of_pos hl (by positivity)
   refine ⟨_, _, φ₁, φ₂, ?_, fun v => (q.1 v).trans (Int.ofNat_le.2 (param_sum_le hC (by omega) hD)),
     fun v => (r.1 v).trans (Int.ofNat_le.2 (param_sum_le hC (by omega) hD)), fun V j v₁ v₂ =>
-    ⟨tableBox_of_gadget q hC k1_2 k2 hl hK hD V v₁, shiftBox_of_gadget r hC h0 (by omega) (by omega) hl hK hD V v₂⟩⟩
+    ⟨tableBox_of_gadget q hC hBaseLe hKappaLe hl hK hD V v₁, shiftBox_of_gadget r hC h0 (by omega) (by omega) hl hK hD V v₂⟩⟩
   calc 8 * n + 8 + width4 * n ≤ (16 + width4) * n := by rw [add_mul]; omega
-    _ ≤ K * n := Nat.mul_le_mul_right _ hFirstTerm
+    _ ≤ K * n := Nat.mul_le_mul_right _ hSixteenAddWidthLeK
 
 private lemma exists_val_extension {relationArity : Val} {D i₀ a₁ a₂ A : ℕ} (m : ℕ) (hV : relationArity.withinBounds D 0 i₀)
     {φ₁ : (Fin a₁ → F) → SignType × ℤ} {φ₂ : (Fin a₂ → F) → SignType × ℤ} (hA : a₁ + a₂ ≤ A)
@@ -159,37 +159,37 @@ private lemma exists_injective_nonzero_code {A : Type} [Fintype A] {hFirstCoord2
     fun k e => Option.some_ne_none k (c.injective (e.trans hc.symm))⟩
 
 private lemma reduction_of_gadgets {H G : Type} [Fintype H] [Fintype G] [AddCommGroup H] {fl : G → Equiv.Perm H}
-    {β ld a e K n₀ : ℕ} (hK : 1 ≤ K) (hT : Decoration fl β ld K n₀) (hc : Core a e fl β ld) : recursiveStep a e K n₀ := by
-  intro relationArity D i₀ l I C C' n M γ hFirstCoord2 hV hI hα hC hC' hn hl hKReal hD hγ hγ' hM hKindsBound
-  obtain ⟨a₁, a₂, φ₁, φ₂, hA, b₁, b₂, hDecomp5⟩ := hT D l C C' n hC hC' hn hl hKReal hD
-  obtain ⟨V, ok, arity, coordinate_product, le, has_transfer⟩ := exists_val_extension (e * I) hV hA b₁ b₂
+    {β ld a e K n₀ : ℕ} (hK : 1 ≤ K) (hT : HasUniformPermutationGadgets fl β ld K n₀) (hc : Core a e fl β ld) : recursiveStep a e K n₀ := by
+  intro relationArity D i₀ l I C C' n M γ hFirstCoord2 hV hI hα hC hC' hn hl hLAux hD hγ hγ' hM hMAux
+  obtain ⟨a₁, a₂, φ₁, φ₂, hA, b₁, b₂, hDecomp5⟩ := hT D l C C' n hC hC' hn hl hLAux hD
+  obtain ⟨V, ok, arity, hValExtension, le, hValSpec⟩ := exists_val_extension (e * I) hV hA b₁ b₂
   have n1 : 1 ≤ n := Nat.pos_of_dvd_of_pos hl (by positivity)
-  have D_one_pos : 0 < D := (Nat.mul_pos (Nat.mul_pos hK (by omega)) n1).trans_le hD
+  have hDPos : 0 < D := (Nat.mul_pos (Nat.mul_pos hK (by omega)) n1).trans_le hD
   have hs : 2 ^ l ≤ K * 2 ^ l * size2 (2 ^ l) :=
     (Nat.le_mul_of_pos_left _ hK).trans (Nat.le_mul_of_pos_right _ (one_le_logCube _))
-  obtain ⟨𝓜, kinds, args, hRepr, gradedRepresentative⟩ := hc relationArity V D i₀ l _ I (gadgetParams K C C' l) D_one_pos le hV hs hI hα
-    fun j l r => hDecomp5 V j (has_transfer j l r).1 (has_transfer j l r).2
-  obtain ⟨cd, inj, nz⟩ := exists_injective_nonzero_code (kinds.trans_lt hKindsBound)
+  obtain ⟨𝓜, kinds, args, hRepr, hArgsSpec⟩ := hc relationArity V D i₀ l _ I (gadgetParams K C C' l) hDPos le hV hs hI hα
+    fun j l r => hDecomp5 V j (hValSpec j l r).1 (hValSpec j l r).2
+  obtain ⟨cd, inj, nz⟩ := exists_injective_nonzero_code (kinds.trans_lt hMAux)
   have em : ∀ k, 𝓜.RelationInput k ↪ Fin (relationArity.a + a + 1) := fun k =>
     (Function.Embedding.nonempty_of_card_le (by simpa using (args k).trans (Nat.le_succ _))).some
-  refine ⟨V, dyadicBlockProduct em cd (a * I + 1) M γ, ok, arity, coordinate_product, dyadic_product_zero_eq_one em cd nz, dyadic_product_norm_and_support em cd inj (fun k x => ?_) hM,
+  refine ⟨V, dyadicBlockProduct em cd (a * I + 1) M γ, ok, arity, hValExtension, dyadic_product_zero_eq_one em cd nz, dyadic_product_norm_and_support em cd inj (fun k x => ?_) hM,
     fun q h1 h2 h3 h4 => dyadic_product_cost_bound em cd hRepr hM hγ h1 (by omega) h3 h4 ?_ hs, ?_⟩
-  · exact ⟨hasSizeBound.norm_le_of_boundedBy (hRepr k) ok fun p => x p.1 p.2, hasSizeBound.f670928 (hRepr k) ok fun p => x p.1 p.2⟩
+  · exact ⟨hasSizeBound.norm_from_zero_le (hRepr k) ok fun p => x p.1 p.2, hasSizeBound.f670928 (hRepr k) ok fun p => x p.1 p.2⟩
   · exact (Nat.pow_le_pow_iff_right one_lt_two).1 ((Nat.le_mul_of_pos_right _ hγ).trans h1)
-  intro T' T y n₁ σ₁ ε Pl _ P classIndex one_le_y hPl hn₁ hT' hσ hDBound3 hi flat width_params_exist admissibleScale_weightTarget hFlatBound hClassSpec f hf
-  refine exists_bounded_tagged_contractions em inj nz (gradedRepresentative T' T y n₁ σ₁ ε Pl P one_le_y hPl hn₁ hT' hσ hDBound3 hi flat (le_trans ?_ width_params_exist) admissibleScale_weightTarget f hf)
-    rfl hγ hγ' hM classIndex (by simpa using hFlatBound) hClassSpec
+  intro T' T y n₁ σ₁ ε Pl _ P sideBound hOneLeY hPl hn₁ hT' hσ hDBound hi flat hWidthParams hScaleWeightTarget hFlatBound hClassSpec f hf
+  refine exists_bounded_tagged_contractions em inj nz (hArgsSpec T' T y n₁ σ₁ ε Pl P hOneLeY hPl hn₁ hT' hσ hDBound hi flat (le_trans ?_ hWidthParams) hScaleWeightTarget f hf)
+    rfl hγ hγ' hM sideBound (by simpa using hFlatBound) hClassSpec
   have : 2 ^ l + 2 * (K * 2 ^ l * size2 (2 ^ l)) + (gadgetParams K C C' l).m + 3 ≤ 4 * (K * 2 ^ l * size2 (2 ^ l)) + 3 := by
     simp only [gadgetParams]; omega
   gcongr
 
 theorem importedProjectiveLevelBound (h₁ : DiagonalApproximationHypothesis) (h₂ : PermutationApproximationHypothesis) : ∃ a e K n₀, 1 ≤ a ∧ 1 ≤ e ∧ 1 ≤ K ∧ recursiveStep a e K n₀ := by
   obtain ⟨K₀, exists_cube_assignment⟩ := exists_shift_encoding h₂
-  obtain ⟨ν, k₀, hThreeTerm⟩ := normalize_with_positions (exists_balanced_key_coloring routing_exists) K₀
-  obtain ⟨k, hk, d, g, β, ld, d0, hd, hBetaPos, hLogD, hProd5, b, width4, hRatioBound4, hr⟩ := exists_cube_assignment ν k₀
-  obtain ⟨a, e, a1, e1, hc⟩ := hThreeTerm k hk (Fin d) (fun i => Equiv.addRight (g i)) β ld (by simpa using d0)
-    (by simpa using hd) hBetaPos (by simpa using hLogD)
-  obtain ⟨K, n₀, K1, hT⟩ := exists_local_vertex_factors h₁ hRatioBound4 hr
+  obtain ⟨ν, k₀, hNuSpec⟩ := normalize_with_positions (iterate2 routing_exists) K₀
+  obtain ⟨k, hk, d, g, β, ld, d0, hd, hBetaPos, hBetaBound, hProd5, b, width4, hRatioBound4, hr⟩ := exists_cube_assignment ν k₀
+  obtain ⟨a, e, a1, e1, hc⟩ := hNuSpec k hk (Fin d) (fun i => Equiv.addRight (g i)) β ld (by simpa using d0)
+    (by simpa using hd) hBetaPos (by simpa using hBetaBound)
+  obtain ⟨K, n₀, K1, hT⟩ := exists_translation_gadget_constants h₁ hRatioBound4 hr
   exact ⟨a, e, K, n₀, a1, e1, K1, reduction_of_gadgets K1 hT hc⟩
 
 end

@@ -35,8 +35,8 @@ theorem height_bound_of_offdiag (hM : M.mass2 = 1) (D : Data2 M k) (hk : 2 ≤ k
 theorem eval_frobeniusLift (Λ : FrobeniusData K) (D D' : Data2 M k) (hg : ∀ v a, D.g v 0 a = Λ.φ (D'.g v 0 a))
     (hz : ∀ v, D'.z v = (Λ.q : ℝ≥0) • D.z v) (p : K × K) (hp : p ≠ 0) :
     D'.supportFiltration.eval2 p = (Λ.q : ℝ≥0) • D.supportFiltration.eval2 (Λ.φ p.1, Λ.φ p.2) := by
-  rw [Λ.apply_eq_pow, Λ.apply_eq_pow]
-  exact PolynomialAction.genericFiber_frobenius_noRadius (PolynomialAction.isFrobeniusPower_of_data Λ) D D' (fun v a => (hg v a).trans (Λ.apply_eq_pow _)) hz hp
+  rw [Λ.action_eq_iff_eventually, Λ.action_eq_iff_eventually]
+  exact PolynomialAction.genericFiber_frobenius_noRadius (PolynomialAction.isFrobeniusPower_of_data Λ) D D' (fun v a => (hg v a).trans (Λ.action_eq_iff_eventually _)) hz hp
 theorem iterateFrobenius2 (P i : ℕ) [Fact P.Prime] [CharP K P] [PerfectRing K P] (D D' : Data2 M k) (p : K × K) (hp : p ≠ 0)
     (hg : ∀ v a, D.g v 0 a = D'.g v 0 a ^ P ^ i) (hz : ∀ v, D'.z v = ((P : ℝ≥0) ^ i) • D.z v) :
     D'.supportFiltration.eval2 p = ((P : ℝ≥0) ^ i) • D.supportFiltration.eval2 (p.1 ^ P ^ i, p.2 ^ P ^ i) := by

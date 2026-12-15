@@ -72,8 +72,8 @@ theorem eventually_lambda_power_absorption (c : ℝ) (b a : ℕ) : ∀ᶠ s : Sc
   exact mul_pow_inv_pow_le (one_pos.trans_le h1) hc b a
 theorem eventually_invLambda_le_invLogPow (c : ℝ) (a : ℕ) : ∀ᶠ s : Sc in scaleFilter, c * s.invLambdaPow 1 ≤ s.invLogPow a := by
   filter_upwards [eventually_mul_log_pow_le_lambda c a, eventually_le_log 1, eventually_le_lambda 1] with s hc ht hl
-  have hPowAux4 : 0 < s.t ^ a := by positivity
-  rw [Sc.invLambdaPow, Sc.invLogPow, pow_one, inv_pow, ← div_eq_mul_inv, ← one_div, div_le_div_iff₀ (by positivity) hPowAux4, one_mul]
+  have hTPowPos : 0 < s.t ^ a := by positivity
+  rw [Sc.invLambdaPow, Sc.invLogPow, pow_one, inv_pow, ← div_eq_mul_inv, ← one_div, div_le_div_iff₀ (by positivity) hTPowPos, one_mul]
   exact hc
 theorem eventually_one_le_invLogPow_mul_lambda (a : ℕ) : ∀ᶠ s : Sc in scaleFilter, 1 ≤ s.invLogPow a * s.lam := by
   filter_upwards [eventually_mul_log_pow_le_lambda 1 a, eventually_le_log 1] with s hc ht
@@ -90,18 +90,18 @@ theorem eventually_size_and_log_bounds (n : ℕ) {C₀ : ℕ} (h : 1 ≤ C₀) :
   filter_upwards [eventually_le_J 2, eventually_le_J (2 ^ (n + 3)), eventually_le_log 0] with s h2 hn ht
   set N := (n + 4) * C₀ + 20 with hN
   have hIndexJ : 0 < s.J := by linarith
-  have hJDef : 1 ≤ s.J ^ N := one_le_pow₀ (by linarith)
-  have hLow4 : s.J ^ N ≤ s.base_proof n C₀ := Nat.le_ceil _
-  have hInd2 : (s.base_proof n C₀ : ℝ) ≤ s.J ^ (N + 1) :=
+  have hOneLeJPow : 1 ≤ s.J ^ N := one_le_pow₀ (by linarith)
+  have hJPowLeBase : s.J ^ N ≤ s.base_proof n C₀ := Nat.le_ceil _
+  have hBaseLeJPowSucc : (s.base_proof n C₀ : ℝ) ≤ s.J ^ (N + 1) :=
     calc (s.base_proof n C₀ : ℝ) ≤ s.J ^ N + 1 := (Nat.ceil_lt_add_one (by positivity)).le
       _ ≤ s.J ^ N * 2 := by linarith
       _ ≤ s.J ^ N * s.J := by gcongr
       _ = s.J ^ (N + 1) := (pow_succ _ _).symm
-  refine ⟨?_, ?_, le_trans ?_ hLow4⟩
+  refine ⟨?_, ?_, le_trans ?_ hJPowLeBase⟩
   · calc 20 * s.t ≤ (N : ℝ) * s.t := by gcongr; exact_mod_cast Nat.le_add_left _ _
       _ = Real.log (s.J ^ N) := (Real.log_pow _ _).symm
-      _ ≤ s.logSizeBound n C₀ := Real.log_le_log (by positivity) hLow4
-  · calc s.logSizeBound n C₀ ≤ Real.log (s.J ^ (N + 1)) := Real.log_le_log (by linarith) hInd2
+      _ ≤ s.logSizeBound n C₀ := Real.log_le_log (by positivity) hJPowLeBase
+  · calc s.logSizeBound n C₀ ≤ Real.log (s.J ^ (N + 1)) := Real.log_le_log (by linarith) hBaseLeJPowSucc
       _ = ((n + 4) * C₀ + 21) * s.t := by rw [Real.log_pow, hN, Sc.t]; push_cast; ring
   · have hC : (2 : ℝ) ^ (n + 3) ≤ s.J ^ C₀ := hn.trans (le_self_pow₀ (by linarith) (by omega))
     calc (2 * s.J ^ C₀) ^ (n + 3) * s.J ^ 20 = 2 ^ (n + 3) * ((s.J ^ C₀) ^ (n + 3) * s.J ^ 20) := by ring
@@ -111,18 +111,18 @@ theorem eventually_of_lambda_in_log_pow_band {p : Sc → Prop} (h : ∀ᶠ s in 
     ∀ l : ℝ, Real.log J ^ b / 2 ≤ l → l ≤ Real.log J ^ b → p ⟨J, l⟩ := by
   obtain ⟨C, hC⟩ := eventually_scale_iff.1 h
   refine ⟨C + 1, fun b hb => ?_⟩
-  have hUpper : ∀ᶠ J : ℝ in atTop, Real.log J ^ (b * C) ≤ J := by
+  have hEventuallyLogPowLe : ∀ᶠ J : ℝ in atTop, Real.log J ^ (b * C) ≤ J := by
     filter_upwards [(Real.isLittleO_pow_log_id_atTop (n := b * C)).eventuallyLE, eventually_ge_atTop 0] with J hIndexJ h0
     simpa [abs_of_nonneg h0] using (le_abs_self _).trans hIndexJ
-  filter_upwards [hUpper, Real.tendsto_log_atTop.eventually_ge_atTop (C : ℝ),
+  filter_upwards [hEventuallyLogPowLe, Real.tendsto_log_atTop.eventually_ge_atTop (C : ℝ),
     Real.tendsto_log_atTop.eventually_ge_atTop 2] with J hIndexJ hMulBound h2 l hl hl'
-  have hPowBound8 : Real.log J ^ C ≤ l :=
+  have hLogPowLeL : Real.log J ^ C ≤ l :=
     calc Real.log J ^ C = Real.log J ^ C * 2 / 2 := by ring
       _ ≤ Real.log J ^ C * Real.log J / 2 := by gcongr
       _ ≤ Real.log J ^ b / 2 := by rw [← pow_succ]; gcongr; linarith
       _ ≤ l := hl
-  refine hC _ ⟨hMulBound, hPowBound8, ?_⟩
-  calc l ^ C ≤ (Real.log J ^ b) ^ C := pow_le_pow_left₀ (le_trans (by positivity) hPowBound8) hl' C
+  refine hC _ ⟨hMulBound, hLogPowLeL, ?_⟩
+  calc l ^ C ≤ (Real.log J ^ b) ^ C := pow_le_pow_left₀ (le_trans (by positivity) hLogPowLeL) hl' C
     _ ≤ J := by rwa [← pow_mul]
 
 def PowerOfTwoConstraints (C₀ : ℕ) (J : ℝ) : Type := {p : Nat.Primes // J ^ C₀ ≤ (p : ℕ) ∧ ((p : ℕ) : ℝ) ≤ 2 * J ^ C₀}
@@ -152,7 +152,7 @@ theorem of_forall2 (hε : 0 ≤ ε) (h : ∀ p, Q p) : ForMostGoodPrimes ε Q :=
 theorem mono (h : ForMostGoodPrimes ε Q) (hε : ε ≤ ε') (hQ : ∀ p, Q p → Q' p) : ForMostGoodPrimes ε' Q' :=
   let ⟨b, hb, H⟩ := h
   ⟨b, hb.trans (mul_le_mul_of_nonneg_right hε (Nat.cast_nonneg _)), fun p hp => hQ p (H p hp)⟩
-theorem of_finset_sum (T : Finset (PowerOfTwoConstraints C₀ J)) (hT : (T.card : ℝ) ≤ ε * goodPrimeCount C₀ J) (h : ∀ p ∉ T, Q p) : ForMostGoodPrimes ε Q :=
+theorem of_exceptional_finset (T : Finset (PowerOfTwoConstraints C₀ J)) (hT : (T.card : ℝ) ≤ ε * goodPrimeCount C₀ J) (h : ∀ p ∉ T, Q p) : ForMostGoodPrimes ε Q :=
   ⟨T.image fun p => p.1.1, le_trans (by exact_mod_cast Finset.card_image_le) hT,
     fun p hp => h p fun hpT => hp (Finset.mem_image_of_mem _ hpT)⟩
 theorem conj2 (h : ForMostGoodPrimes ε Q) (h' : ForMostGoodPrimes ε' Q') : ForMostGoodPrimes (ε + ε') fun p => Q p ∧ Q' p := by
@@ -170,7 +170,7 @@ theorem forall_fin {N : ℕ} {Q : Fin N → PowerOfTwoConstraints C₀ J → Pro
   calc ((Finset.univ.biUnion b).card : ℝ) ≤ ∑ i, ((b i).card : ℝ) := by exact_mod_cast Finset.card_biUnion_le
     _ ≤ ∑ _i : Fin N, ε * goodPrimeCount C₀ J := Finset.sum_le_sum fun i _ => hb i
     _ = N * ε * goodPrimeCount C₀ J := by simp [mul_assoc]
-theorem exists_growth_data_of_samples (h : ForMostGoodPrimes ε Q) (hε : ε < 1) (hn : 0 < goodPrimeCount C₀ J) : ∃ p, Q p := by
+theorem exists_of_lt_one (h : ForMostGoodPrimes ε Q) (hε : ε < 1) (hn : 0 < goodPrimeCount C₀ J) : ∃ p, Q p := by
   obtain ⟨b, hb, H⟩ := h
   have hn' : (0 : ℝ) < goodPrimeCount C₀ J := by exact_mod_cast hn
   have hlt : b.card < goodPrimeCount C₀ J := by exact_mod_cast hb.trans_lt (mul_lt_of_lt_one_left hn' hε)
@@ -184,19 +184,19 @@ theorem of_log_weighted_sum_bound (f : Nat.Primes → ℝ) (h0 : ∀ p, 0 ≤ f 
   have := Fintype.ofFinite (PowerOfTwoConstraints C₀ J)
   have hB0 : 0 ≤ B := by simpa using h ∅
   have hM : 0 ≤ ε * goodPrimeCount C₀ J := nonneg_of_mul_nonneg_right (a := δ) (by linarith) hδ
-  have hlog : ∀ p : Nat.Primes, 1 ≤ 2 * Real.log (p : ℕ) := fun p => by
+  have hOneLeTwoLogPrime : ∀ p : Nat.Primes, 1 ≤ 2 * Real.log (p : ℕ) := fun p => by
     have : Real.log 2 ≤ Real.log (p : ℕ) := Real.log_le_log two_pos (by exact_mod_cast p.2.two_le)
     linarith [Real.log_two_gt_d9]
   have hsum : ∑ p : PowerOfTwoConstraints C₀ J, f p.1 ≤ δ * (ε * goodPrimeCount C₀ J) :=
     calc ∑ p : PowerOfTwoConstraints C₀ J, f p.1 ≤ ∑ p : PowerOfTwoConstraints C₀ J, 2 * (f p.1 * Real.log (p.1 : ℕ)) :=
-          Finset.sum_le_sum fun p _ => by nlinarith [h0 p.1, hlog p.1]
+          Finset.sum_le_sum fun p _ => by nlinarith [h0 p.1, hOneLeTwoLogPrime p.1]
       _ = 2 * ∑ q ∈ Finset.univ.image fun p : PowerOfTwoConstraints C₀ J => p.1, f q * Real.log (q : ℕ) := by
           rw [← Finset.mul_sum]
           exact congrArg _ (Finset.sum_image (f := fun q : Nat.Primes => f q * Real.log (q : ℕ))
             fun _ _ _ _ h => Subtype.ext h).symm
       _ ≤ 2 * B := by gcongr; exact h _
       _ ≤ δ * (ε * goodPrimeCount C₀ J) := by linarith
-  exact of_finset_sum _ (InfiniteDepthScaling.markov_card_gt_le _ _ (fun p _ => h0 p.1) hδ.le hM hsum) fun p hp => by simpa using hp
+  exact of_exceptional_finset _ (InfiniteDepthScaling.markov_card_gt_le _ _ (fun p _ => h0 p.1) hδ.le hM hsum) fun p hp => by simpa using hp
 theorem not_dvd_of_log_bound {m : ℤ} (hm : m ≠ 0) (h : 2 * Real.log |(m : ℝ)| ≤ ε * goodPrimeCount C₀ J) :
     ForMostGoodPrimes (C₀ := C₀) (J := J) ε fun p => ¬ ((p.1.1 : ℕ) : ℤ) ∣ m := by
   have hm' : m.natAbs ≠ 0 := Int.natAbs_ne_zero.2 hm
@@ -210,11 +210,11 @@ theorem choice {Θ : Type} [Fintype Θ] [Nonempty Θ] (f₀ : Θ → ℝ) (f : �
   classical
   have := Fintype.ofFinite (PowerOfTwoConstraints C₀ J)
   set good : Finset (PowerOfTwoConstraints C₀ J) := Finset.univ.filter fun p => (𝔼 θ, f θ p) ≤ B
-  have hIntegralZero : (𝔼 θ, ∑ p ∈ good, f θ p) ≤ B * good.card := by
+  have hExpectedSumBound : (𝔼 θ, ∑ p ∈ good, f θ p) ≤ B * good.card := by
     rw [Finset.expect_sum_comm, mul_comm, ← nsmul_eq_mul]
     exact Finset.sum_le_card_nsmul _ _ _ fun p hp => (Finset.mem_filter.1 hp).2
   obtain ⟨θ, hθ₀, hθ⟩ := InfiniteDepthScaling.exists_both_le_three_mul_avg f₀ (fun θ => ∑ p ∈ good, f θ p) h₀
-    (fun θ => Finset.sum_nonneg fun p _ => h θ p) hB₀ hIntegralZero
+    (fun θ => Finset.sum_nonneg fun p _ => h θ p) hB₀ hExpectedSumBound
   refine ⟨θ, hθ₀, ?_⟩
   have hcard : ((good.filter fun p => 3 * B / ε < f θ p).card : ℝ) ≤ ε * good.card := by
     rcases good.eq_empty_or_nonempty with hg | ⟨p, hp⟩
@@ -223,7 +223,7 @@ theorem choice {Θ : Type} [Fintype Θ] [Nonempty Θ] (f₀ : Θ → ℝ) (f : �
     refine InfiniteDepthScaling.markov_card_gt_le _ _ (fun p _ => h θ p) (by positivity) (by positivity) (hθ.trans_eq ?_)
     field_simp
   have hMostPrimesBound : ForMostGoodPrimes ε fun p => p ∈ good → f θ p ≤ 3 * B / ε := by
-    refine of_finset_sum _ (hcard.trans ?_) fun p hp hg => not_lt.1 fun hlt => hp (Finset.mem_filter.2 ⟨hg, hlt⟩)
+    refine of_exceptional_finset _ (hcard.trans ?_) fun p hp hg => not_lt.1 fun hlt => hp (Finset.mem_filter.2 ⟨hg, hlt⟩)
     gcongr
     exact PowerOfTwoConstraints.card_le_pow_two_of_fixed_squares good
   exact (hMostPrimesBound.conj2 hB).mono le_rfl fun p hp => hp.1 (Finset.mem_filter.2 ⟨Finset.mem_univ p, hp.2⟩)
@@ -238,12 +238,12 @@ theorem eventually_J_pow_nine_le_primeCount {C₀ : ℕ} (h : 10 ≤ C₀) : ∀
   have hle : (m : ℝ) ≤ s.J ^ C₀ := Nat.floor_le (by positivity)
   have hsub : InfiniteDepthScaling.dyadicPrimes m ⊆ (Finset.Icc ⌈s.J ^ C₀⌉₊ ⌊2 * s.J ^ C₀⌋₊).filter Nat.Prime := by
     refine Finset.filter_subset_filter _ fun q hq => ?_
-    obtain ⟨hqLower, hTwoLe7⟩ := Finset.mem_Ioc.1 hq
-    refine Finset.mem_Icc.2 ⟨Nat.ceil_le.2 (hlt.le.trans (by exact_mod_cast hqLower)), Nat.le_floor ?_⟩
-    have : (q : ℝ) ≤ 2 * m := by exact_mod_cast hTwoLe7
+    obtain ⟨hLowerLtQ, hQLeUpper⟩ := Finset.mem_Ioc.1 hq
+    refine Finset.mem_Icc.2 ⟨Nat.ceil_le.2 (hlt.le.trans (by exact_mod_cast hLowerLtQ)), Nat.le_floor ?_⟩
+    have : (q : ℝ) ≤ 2 * m := by exact_mod_cast hQLeUpper
     linarith
-  have hScaleAux2 : s.J ^ 10 ≤ 2 * m := by linarith [pow_le_pow_right₀ h1 h]
-  exact (InfiniteDepthScaling.pow_nine_le_card_dyadicPrimes hIndexJ hScaleAux2).trans (by exact_mod_cast Finset.card_le_card hsub)
+  have hJPowTenLeTwiceM : s.J ^ 10 ≤ 2 * m := by linarith [pow_le_pow_right₀ h1 h]
+  exact (InfiniteDepthScaling.pow_nine_le_card_dyadicPrimes hIndexJ hJPowTenLeTwiceM).trans (by exact_mod_cast Finset.card_le_card hsub)
 theorem eventually_goodPrimeCount_pos {C₀ : ℕ} (h : 10 ≤ C₀) : ∀ᶠ s : Sc in scaleFilter, 0 < goodPrimeCount C₀ s.J := by
   filter_upwards [eventually_J_pow_nine_le_primeCount h, eventually_le_J 1] with s hs h1
   exact_mod_cast (one_pos.trans_le (one_le_pow₀ h1)).trans_le hs

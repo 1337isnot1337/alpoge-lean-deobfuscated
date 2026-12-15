@@ -32,27 +32,27 @@ theorem Compatible3.compat_pairing_nonneg (h : Compatible3 X Y) : 0 ≤ pairing4
   linarith
 theorem Le.pairing_mono (h : Le X Y) (hX : Compatible3 X Z) (hY : Compatible3 Y Z) : pairing4 X Z ≤ pairing4 Y Z := by
   obtain ⟨W, hW⟩ := h
-  have hIndepXZ := hW.compatible_right_of_sum hX hY
-  rw [hW.pairing4 hX hIndepXZ]
-  exact le_add_of_nonneg_right hIndepXZ.compat_pairing_nonneg
+  have hXYAux := hW.compatible_right_of_sum hX hY
+  rw [hW.pairing4 hX hXYAux]
+  exact le_add_of_nonneg_right hXYAux.compat_pairing_nonneg
 theorem crossPairing_any_points (A B Y : EquivariantFiltrationPair a) {s t u} (h₁ : s ≠ t) (h₂ : s ≠ u) (h₃ : t ≠ u) :
     crossPairing A B Y = -pairing2 (Y.coordinateSetoid u) (A.coordinateSetoid s ⊞₂ B.coordinateSetoid t) := by
   obtain ⟨g, hg⟩ := exists_gl_map_projective_triple (a := a) projective_zero_ne_infty zero_ne_one' projective_infty_ne_one h₁ h₂ h₃
-  rw [crossPairing, ← gram_action (a := a) g, transfer_add_of_inner_eq, (hg A).1, (hg B).2.1, (hg Y).2.2]
+  rw [crossPairing, ← gram_to_filtration_action (a := a) g, transfer_add_of_inner_eq, (hg A).1, (hg B).2.1, (hg Y).2.2]
 theorem crossPairing_comm (A B Y : EquivariantFiltrationPair a) : crossPairing A B Y = crossPairing B A Y := by
   rw [crossPairing_any_points B A Y projective_zero_ne_infty.symm projective_infty_ne_one zero_ne_one', box_comm, crossPairing]
-theorem crossPairing_sumCertificate {A' B' C : EquivariantFiltrationPair a} (hA : SumCertificate A C A') (hB : SumCertificate B C B') (hAB : Compatible3 A B) (Y) :
+theorem crossPairing_sumCertificate {A' B' C : EquivariantFiltrationPair a} (hA : IsCompatibleDecomposition A C A') (hB : IsCompatibleDecomposition B C B') (hAB : Compatible3 A B) (Y) :
     crossPairing A' B' Y = crossPairing A B Y := by
   rw [crossPairing, hA.coordinateSetoid, hB.coordinateSetoid, Orthogonal2.box_box_cancel_opposite (C.opposite_projective_midpoints projective_zero_ne_infty) (orthogonal_of_distinct_coordinates hA.1 projective_zero_ne_infty)
     (orthogonal_projective_pair_right hB.1 projective_zero_ne_infty), crossPairing]
 theorem crossPairing_smul (s t : ℝ≥0) (A B Y : EquivariantFiltrationPair a) : crossPairing (s • A) (s • B) (t • Y) = s * t * crossPairing A B Y := by
   rw [crossPairing, crossPairing, smul_projective_coordinate, smul_projective_coordinate, smul_projective_coordinate, ← smul_box, inner_smul_smul]
   ring
-theorem crossPairing_of_sum (h : SumCertificate B Z A) (hDataZ : Compatible3 Z Y) : crossPairing A B Y = pairing4 Z Y / 2 := by
+theorem crossPairing_of_sum (h : IsCompatibleDecomposition B Z A) (hDataZ : Compatible3 Z Y) : crossPairing A B Y = pairing4 Z Y / 2 := by
   rw [crossPairing, h.symm.coordinateSetoid, Orthogonal2.field_point_ext_of_base_change (B.opposite_projective_midpoints projective_zero_ne_infty) (orthogonal_of_distinct_coordinates h.1.symm projective_zero_ne_infty), inner_comm,
     gram_distinct_coordinates hDataZ zero_ne_one']
   ring
-theorem crossPairing_subadd_left {A₁ A₂ B₁ B₂} (hA : SumCertificate A₁ A₂ A) (hB : SumCertificate B₁ B₂ B) (h₁₁ : Compatible3 A₁ B₁)
+theorem crossPairing_subadd_left {A₁ A₂ B₁ B₂} (hA : IsCompatibleDecomposition A₁ A₂ A) (hB : IsCompatibleDecomposition B₁ B₂ B) (h₁₁ : Compatible3 A₁ B₁)
     (h₁₂ : Compatible3 A₁ B₂) (h₂₁ : Compatible3 A₂ B₁) (h₂₂ : Compatible3 A₂ B₂) (Y) :
     crossPairing A B Y ≤ crossPairing A₁ B₁ Y + crossPairing A₂ B₂ Y := by
   have ne := projective_zero_ne_infty (p := p)
@@ -60,14 +60,14 @@ theorem crossPairing_subadd_left {A₁ A₂ B₁ B₂} (hA : SumCertificate A₁
     (orthogonal_projective_pair_right h₂₁.symm ne) (orthogonal_projective_pair_right h₁₂ ne.symm) (orthogonal_of_distinct_coordinates hB.1 ne.symm) (orthogonal_projective_pair_right h₂₂ ne.symm)]
   linarith [inner_box_left_of_compatible (Y.coordinateSetoid (1 : ZMod p)) (A₁.coordinateSetoid (0 : ZMod p) ⊞₂ B₁.coordinateSetoid OnePoint.infty)
     (A₂.coordinateSetoid (0 : ZMod p) ⊞₂ B₂.coordinateSetoid OnePoint.infty)]
-theorem crossPairing_subadd_right {Y₁ Y₂} (h : SumCertificate Y₁ Y₂ Y) (A B) : crossPairing A B Y ≤ crossPairing A B Y₁ + crossPairing A B Y₂ := by
+theorem crossPairing_subadd_right {Y₁ Y₂} (h : IsCompatibleDecomposition Y₁ Y₂ Y) (A B) : crossPairing A B Y ≤ crossPairing A B Y₁ + crossPairing A B Y₂ := by
   rw [crossPairing, crossPairing, crossPairing, h.coordinateSetoid, inner_comm, inner_comm (Y₁.coordinateSetoid _), inner_comm (Y₂.coordinateSetoid _)]
   linarith [inner_box_left_of_compatible (A.coordinateSetoid (0 : ZMod p) ⊞₂ B.coordinateSetoid OnePoint.infty) (Y₁.coordinateSetoid (1 : ZMod p)) (Y₂.coordinateSetoid (1 : ZMod p))]
 theorem le_of_crossPairing_bound (h : Compatible3 X Z) (hN : crossPairing Z X X ≤ (pairing4 Z X - pairing4 X X) / 2) : Le X Z := by
-  refine MixedBoxConstant.le (fun s t u hst hsu => ?_) h.symm
+  refine MixedBoxConstant.le (fun s t u hst hTu => ?_) h.symm
   rcases eq_or_ne t u with rfl | htu
   · rfl
-  · exact mixed_box_eq_of_neg_gram_le h.symm hst hsu (crossPairing_any_points Z X X hst hsu htu ▸ hN)
+  · exact mixed_box_eq_of_neg_gram_le h.symm hst hTu (crossPairing_any_points Z X X hst hTu htu ▸ hN)
 variable [IsAlgClosed K] (hM : M.mass2 = 1)
 include hM
 theorem IsExtremalWitness.le {P : EquivariantFiltrationPair a} (h : IsExtremalWitness X P) : Le X P ∧ Le P ((p : ℝ≥0) • X) := by

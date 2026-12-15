@@ -67,13 +67,13 @@ theorem val_tensorLayer_le (F : TensorValuation P) (y : V → P) {β η : ℝ} (
     F.val (mkLabeled (cmFieldPropertiesProof Y E ν k) y) ≤ ν * (β + F.g y * Real.log 2) - k * η := by
   refine (F.val_sum_le_log_card _ y (s := ν * β - k * η) (fun σ hσ => ?_) h).trans_eq ?_
   · split_ifs at hσ ⊢ with hk
-    · have hNonzero (i) : cond (σ i) Y E ≠ 0 := fun e => hσ <| funext fun w => prod_eq_zero (mem_univ i) (congrFun e _)
-      have initialNodeLabel (i) : F.val (mkLabeled (cond (σ i) Y E) y) ≤ β - if σ i = true then η else 0 := by
-        have := hNonzero i
+    · have hCondNeZero (i) : cond (σ i) Y E ≠ 0 := fun e => hσ <| funext fun w => prod_eq_zero (mem_univ i) (congrFun e _)
+      have hCondValueBound (i) : F.val (mkLabeled (cond (σ i) Y E) y) ≤ β - if σ i = true then η else 0 := by
+        have := hCondNeZero i
         cases hi : σ i <;> rw [hi] at this
         exacts [by simpa using hE this, hY this]
-      rw [F.bigTensor _ hNonzero]
-      refine (sum_le_sum fun i _ => initialNodeLabel i).trans_eq ?_
+      rw [F.bigTensor _ hCondNeZero]
+      refine (sum_le_sum fun i _ => hCondValueBound i).trans_eq ?_
       rw [sum_sub_distrib, ← sum_filter, sum_const, sum_const, hk]
       simp
     · exact absurd rfl hσ

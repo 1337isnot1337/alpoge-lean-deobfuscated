@@ -30,7 +30,7 @@ theorem two_mul_gram_le_norm_sq_add {X : Type*} [MetricSpace X] [MetricCone X] (
 theorem support_fiber_limit_of_cancellation [DecidableEq (OnePoint K)] {a b c : OnePoint K} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
     {y : OnePoint K → TriBits M} (hn : Filtration2.IsOpposite (y a) (y b)) (hz : Filtration2.CancelsOnSteps (y a) (y b) (y c)) (s : OnePoint K) :
     supportFiberLimit p {a, b, c} y s = y c := by
-  have growthLabelVertex : Orthogonal2 (y a) (y b) (y c) := (hn.compatible_iff_inner_add_eq_zero _).1 hz
+  have hTripleY : Orthogonal2 (y a) (y b) (y c) := (hn.compatible_iff_inner_add_eq_zero _).1 hz
   have hn' : y b ⊞₂ y a = 0 := by rw [box_comm]; exact hn
   let y₀ : OnePoint K → TriBits M := fun v => if v = a then 0 else y v
   let α : OnePoint K → ℝ≥0 := fun v => if v = a then 1 else 0
@@ -42,7 +42,7 @@ theorem support_fiber_limit_of_cancellation [DecidableEq (OnePoint K)] {a b c : 
     rcases hWitness with rfl | rfl | rfl
     · simp [y₀]
     · simpa [y₀, hab.symm, Orthogonal2] using (compatible_self_of_box_eq_zero hn').symm
-    · simpa [y₀, hac.symm, Orthogonal2] using growthLabelVertex
+    · simpa [y₀, hac.symm, Orthogonal2] using hTripleY
   have hsum : ∑ v ∈ ({a, b, c} : Finset (OnePoint K)), α v = 1 := by simp [α]
   have hsub : supportFiberLimit p {a, b, c} y₀ s = supportFiberLimit p {b, c} y₀ s :=
     supportFiberLimit_subset_zero p y₀ s (Finset.subset_insert _ _) fun v hWitness hv' => by
@@ -53,7 +53,7 @@ theorem support_fiber_limit_of_cancellation [DecidableEq (OnePoint K)] {a b c : 
     supportFiberLimit_pair p y₀ s hbc]
   simp only [y₀, hab.symm, hac.symm, ite_false]
   rw [box_comm (y b)]
-  exact Orthogonal2.field_point_ext_of_base_change hn' growthLabelVertex.symm
+  exact Orthogonal2.field_point_ext_of_base_change hn' hTripleY.symm
 
 theorem exists_log_nat_between [DecidableEq (OnePoint K)] {a b c : OnePoint K} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
     (x y z : TriBits M) : ∃ l : OnePoint K → TriBits M, l a = x ∧ l b = y ∧ l c = z ∧ ∀ ξ : FrobeniusProjectiveFiltration p M,
@@ -104,7 +104,7 @@ theorem generic_fiber_eq_of_full_pairing {s : OnePoint K} {z : TriBits M} {ξ : 
   exact (eq_of_norm_le_and_sq_le_gram (by rw [ProjectiveFiltration.normFromZero_genericFiber]; linarith)).symm
 
 structure Frame (η : FrobeniusProjectiveFiltration p M) (a b c : OnePoint K) (n n' y : TriBits M) : Prop where
-  exists_fourth_roots : a ≠ b
+  selectedCoordinates : a ≠ b
   ac : a ≠ c
   quarterMin : b ≠ c
   of_equiv2 : Filtration2.IsOpposite n n'
@@ -117,7 +117,7 @@ variable {η : FrobeniusProjectiveFiltration p M} {a b c : OnePoint K} {n n' y z
 
 theorem gram_le_constant_lift_with_error (h : Frame η a b c n n' y) (hz : Orthogonal2 n n' z) {ε : ℝ≥0} (hε : 0 < ε) :
     pairing2 y z ≤ pairing2 η (ProjectiveFiltration.constantLift _ z) + ε * norm2 z ^ 2 / 2 := by
-  have h₁ := three_point_norm_sq_le_gram_sum h.exists_fourth_roots h.ac h.quarterMin h.of_equiv2 (hz.smul ε) h.fin
+  have h₁ := three_point_norm_sq_le_gram_sum h.selectedCoordinates h.ac h.quarterMin h.of_equiv2 (hz.smul ε) h.fin
   rw [ProjectiveFiltration.constantLift_smul, inner_smul_right2] at h₁
   have h₂ := ProjectiveFiltration.local_pairing_sub_le_dist_mul_norm η c y (ε • z)
   have h₃ := dist_sq_eq_norm_sq_sub_inner y (ε • z)
@@ -142,13 +142,13 @@ theorem gram_constantLift (h : Frame η a b c n n' y) (hz : Orthogonal2 n n' z) 
       nlinarith
     linarith
 
-theorem local_pairing_root_chart (h : Frame η a b c n n' y) (hz : Orthogonal2 n n' z) :
+theorem local_pairing_eq (h : Frame η a b c n n' y) (hz : Orthogonal2 n n' z) :
     ProjectiveFiltration.localPairing a z η = ProjectiveFiltration.localPairing a n η + pairing2 y (z ⊞₂ n') := by
   have hn' : n' ⊞₂ n = 0 := by rw [box_comm]; exact h.of_equiv2
   have hk : Orthogonal2 n n' (z ⊞₂ n') := hz.box h.of_equiv2 (compatible_self_of_box_eq_zero hn').symm
   have h₁ := ProjectiveFiltration.local_pairing_add_limit_le η a n (z ⊞₂ n')
   rw [box_comm n, Orthogonal2.field_point_ext_of_base_change hn' hz.symm, inner_comm, h.gram_constantLift hk] at h₁
-  have h₂ := local_pairing_pair_sub_degree_le_gram p h.exists_fourth_roots z n' h.fin
+  have h₂ := local_pairing_pair_sub_degree_le_gram p h.selectedCoordinates z n' h.fin
   rw [h.gram_constantLift hk] at h₂
   linarith [h.dg]
 end Frame

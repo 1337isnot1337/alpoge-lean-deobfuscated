@@ -149,13 +149,13 @@ theorem jetConstraints_expand_prime {ι : Type} {n : ι → ℕ} {N : Finset ι}
     {x y : (ZMod p)[X]} (h : SatisfiesJetConstraints n N b l D x y) :
     SatisfiesJetConstraints (fun v => p * n v) N b l (p * D) (expand _ p x) (expand _ p y) := by
   obtain ⟨hx, hy, h⟩ := h
-  refine ⟨?_, ?_, fun v hWitness => ?_⟩
+  refine ⟨?_, ?_, fun v hVCondition => ?_⟩
   · rw [natDegree_expand, mul_comm]
     exact Nat.mul_le_mul_left p hx
   · rw [natDegree_expand, mul_comm]
     exact Nat.mul_le_mul_left p hy
   · rw [targetPolynomial_expand, projectiveVanishingOrder_expand_prime]
-    rcases h v hWitness with h | h
+    rcases h v hVCondition with h | h
     · left
       rw [h, map_zero]
     · right
@@ -184,7 +184,7 @@ theorem maximizingPair_expand_prime {a : OnePoint (ZMod p) → ℕ} (ha : ∀ v,
   refine ⟨hfg, fun f' g' h' => ?_⟩
   rw [diagonalPairScore_expand_prime, ← h0, mul_zero]
   obtain ⟨G, x, y, x', y', hG, hs, hs', hd⟩ := exists_jet_pair_det (fun v => a v / 2) N id id (Set.injOn_id _)
-  have hGNonneg : G = 0 := by
+  have hGZero : G = 0 := by
     have key := pairScore_dichotomy (Set.injOn_id _) hG hs hs' hd h.1
     rw [two_mul_half_eq_of_even ha] at key
     unfold diagonalPairScore at h0
@@ -193,17 +193,17 @@ theorem maximizingPair_expand_prime {a : OnePoint (ZMod p) → ℕ} (ha : ∀ v,
       omega
     · have := key.2 e
       omega
-  subst hGNonneg
+  subst hGZero
   have he := jetConstraints_expand_prime hs
-  have heBound2 := jetConstraints_expand_prime hs'
-  simp only [Nat.sub_zero, Nat.add_zero, Finset.mul_sum] at he heBound2
+  have hSumAtS := jetConstraints_expand_prime hs'
+  simp only [Nat.sub_zero, Nat.add_zero, Finset.mul_sum] at he hSumAtS
   have hd' : expand _ p x * expand _ p y' - expand _ p y * expand _ p x' =
       finiteVanishingProduct (fun v => p * (a v / 2)) N id := by
     rw [finiteVanishingProduct_mul_prime, ← hd, map_sub, map_mul, map_mul]
-  have key := pairScore_dichotomy (G := 0) (Set.injOn_id _) (Nat.zero_le _) he heBound2 hd' h'
-  have haAux6 : (fun v => 2 * (p * (a v / 2))) = fun v => p * a v := funext fun v => by
+  have key := pairScore_dichotomy (G := 0) (Set.injOn_id _) (Nat.zero_le _) he hSumAtS hd' h'
+  have hDoubleHalfMul : (fun v => 2 * (p * (a v / 2))) = fun v => p * a v := funext fun v => by
     rw [mul_left_comm, Nat.two_mul_div_two_of_even (ha v)]
-  rw [haAux6] at key
+  rw [hDoubleHalfMul] at key
   by_cases e : f' * expand _ p y = g' * expand _ p x
   · exact (key.1 e).le.trans (by simp)
   · exact (key.2 e).trans (by simp)

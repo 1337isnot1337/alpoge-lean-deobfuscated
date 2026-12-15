@@ -49,11 +49,11 @@ theorem box_prime_shift_estimate {s : Sc} {p : Nat.Primes} (S : ImportedHeightTr
       have := hE.rename2 hY (B.g p)⁻¹
       rwa [show rename2 (B.g p)⁻¹ (lift2 B.Y) = lift2 B.Y from
         congrArg lift2 ((congrArg (rename2 (B.g p)⁻¹) (B.fixCoord p).symm).trans (rename_inv_rename _ _))] at this
-    have maskedPushforward : yo (rename2 (B.g p) B.X) ⊞₂ ϱ • S.T.G j E = B.g p • (yo B.X ⊞₂ ϱ • S.T.G j (rename2 (B.g p)⁻¹ E)) := by
+    have hRenameSmulEq : yo (rename2 (B.g p) B.X) ⊞₂ ϱ • S.T.G j E = B.g p • (yo B.X ⊞₂ ϱ • S.T.G j (rename2 (B.g p)⁻¹ E)) := by
       rw [smul_box2, smul_comm, eqv _ _ hX, (S.T.up_symmetric j hj).eqv _ _ hEPrime.1, rename_rename_inv]
     have h₁ := close _ hEPrime
     rw [← dist_smul (B.g p), dist_comm] at h₁
-    rw [maskedPushforward, ← S.dist_pushforward, S.pushforward_group_smul]
+    rw [hRenameSmulEq, ← S.dist_pushforward, S.pushforward_group_smul]
     linarith [close E hE, dist_triangle4 (B.g p • S.shiftIncrement (yo B.X ⊞₂ ϱ • S.T.G j (rename2 (B.g p)⁻¹ E)))
       (B.g p • (y ⊞₂ ϱ • G)) (y ⊞₂ ϱ • G) (S.shiftIncrement (yo B.X ⊞₂ ϱ • S.T.G j E))]
   intro X Y E hXY hE
@@ -99,17 +99,17 @@ theorem iterate (b : ℕ) (hb : 0 < b) : ∃ a : ℕ, ∀ c : ℕ, ∃ C' : ℕ,
   have ht := hs.t
   have hε0 : 0 < ε := hs.errorBound_pos _
   set M := ⌊2 * s.t ^ (2 * b + 2)⌋₊ + 1 with hM
-  have hPowBound8 : 1 ≤ s.t ^ (2 * b + 2) := one_le_pow₀ (by linarith)
-  have hTwoPowLt : 2 * s.t ^ (2 * b + 2) < M := by rw [hM]; push_cast; exact Nat.lt_floor_add_one _
-  have hMLePow : (M : ℝ) ≤ s.t ^ (2 * b + 3) := by
+  have hOneLeTPow : 1 ≤ s.t ^ (2 * b + 2) := one_le_pow₀ (by linarith)
+  have hTwoMulTPowLtM : 2 * s.t ^ (2 * b + 2) < M := by rw [hM]; push_cast; exact Nat.lt_floor_add_one _
+  have hMLeTPow : (M : ℝ) ≤ s.t ^ (2 * b + 3) := by
     have := Nat.floor_le (a := 2 * s.t ^ (2 * b + 2)) (by linarith)
     rw [hM, pow_succ s.t (2 * b + 2)]
     push_cast
     nlinarith
-  have bounds2 : ∀ i < M, s.lam ^ 2 + i * (4 * s.lam * s.t) ≤ s.lam ^ 3 ∧
+  have hStepBounds : ∀ i < M, s.lam ^ 2 + i * (4 * s.lam * s.t) ≤ s.lam ^ 3 ∧
       s.lam ^ C₁ + i * s.lam ^ C₂ ≤ s.lam ^ (C₁ + C₂ + 2) ∧ (i + 1) * ε ≤ s.invLogPow b := by
     intro i hi
-    have hi₁ : (i : ℝ) + 1 ≤ s.t ^ (2 * b + 3) := le_trans (by exact_mod_cast hi) hMLePow
+    have hi₁ : (i : ℝ) + 1 ≤ s.t ^ (2 * b + 3) := le_trans (by exact_mod_cast hi) hMLeTPow
     have hi₂ : (i : ℝ) ≤ s.lam := by linarith
     refine ⟨?_, ?_, (mul_le_mul_of_nonneg_right hi₁ hε0.le).trans_eq (hs.t_pow_mul_errorBound_add _ _)⟩
     · have h₁ : (i : ℝ) * (4 * s.lam * s.t) ≤ s.lam * (4 * s.lam * s.t) := by gcongr
@@ -123,21 +123,21 @@ theorem iterate (b : ℕ) (hb : 0 < b) : ∃ a : ℕ, ∀ c : ℕ, ∃ C' : ℕ,
     (St := fun i y => SumProductState d 𝒮 B y (s.lam ^ 2 + i * (4 * s.lam * s.t)) (s.lam ^ C₁ + i * s.lam ^ C₂) ((i + 1) * ε))
     (Good := fun y => HasLabelSymmetry B y G (s.invLogPow b) (3 * (s.invLogPow b * s.lam) + 1))
     (by have := hs.errorBound_pos (2 * b); positivity) (fun _ => sq_nonneg _) ?_ ?_ ?_).elim
-    fun i ⟨hi, y, hy, move⟩ => ⟨y, sumProductState_mono hs hy (bounds2 i hi).1 (bounds2 i hi).2.1 (bounds2 i hi).2.2, move⟩
+    fun i ⟨hi, y, hy, move⟩ => ⟨y, sumProductState_mono hs hy (hStepBounds i hi).1 (hStepBounds i hi).2.1 (hStepBounds i hi).2.2, move⟩
   · have h₁ : s.t ^ (2 * b + 2) * s.invLogPow (2 * b) = s.t ^ 2 := by
       have := hs.t_pow_mul_errorBound_add (2 * b) 0
       rw [zero_add, Sc.invLogPow, Sc.invLogPow, pow_zero] at this
       rw [pow_add, mul_right_comm, Sc.invLogPow, this, one_mul]
-    have h₂ := mul_lt_mul_of_pos_right hTwoPowLt (half_pos (mul_pos (hs.errorBound_pos (2 * b)) (pow_pos hl 2)))
+    have h₂ := mul_lt_mul_of_pos_right hTwoMulTPowLtM (half_pos (mul_pos (hs.errorBound_pos (2 * b)) (pow_pos hl 2)))
     refine lt_of_eq_of_lt ?_ h₂
     rw [mul_pow, ← h₁]
     ring
   · obtain ⟨y, hy, hNormBound⟩ := hBase4 𝒮 j hj B G (offCoordinateLift_mono_error hG (hs.errorBound_antitone (by omega)))
     exact ⟨y, by simpa using hy, pow_le_pow_left₀ (normOf_nonneg _) hNormBound 2⟩
   · intro i hi y hy hNormBound
-    obtain ⟨hR, hD, he⟩ := bounds2 i hi
-    have hNorm : norm2 y ≤ s.t * s.lam := (abs_le_of_sq_le_sq' hNormBound (by positivity)).2
-    obtain ⟨y', Ψ, hΨ, hy', hStep5, move⟩ := hStep17 𝒮 j hj B G y _ _ _ (offCoordinateLift_mono_error hG (hs.errorBound_antitone (by omega))) hy hR
+    obtain ⟨hR, hD, he⟩ := hStepBounds i hi
+    have hYLeTMulLam : norm2 y ≤ s.t * s.lam := (abs_le_of_sq_le_sq' hNormBound (by positivity)).2
+    obtain ⟨y', Ψ, hΨ, hy', hMoveAux, move⟩ := hStep17 𝒮 j hj B G y _ _ _ (offCoordinateLift_mono_error hG (hs.errorBound_antitone (by omega))) hy hR
       (by linarith) (by linarith [hs.hundred_mul_errorBound_le_one hb]) (by nlinarith)
     rcases le_or_gt Ψ ((s.invLogPow b * s.lam) ^ 2) with small | exists_cubic_dominant
     · have : √Ψ ≤ s.invLogPow b * s.lam := Real.sqrt_le_iff.2 ⟨(mul_pos (hs.errorBound_pos b) hl).le, small⟩

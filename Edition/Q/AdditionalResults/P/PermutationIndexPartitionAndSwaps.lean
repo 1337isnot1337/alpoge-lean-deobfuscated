@@ -41,7 +41,7 @@ def swapResidualIndex (b b' : Bool) (k : ResidualIndex D depth4) : ResidualIndex
 lemma swapResidualIndex_involutive (b : Bool) (b' : D → Bool) : Function.Involutive fun k : ResidualIndex D depth4 => swapResidualIndex b (b' k.1.1) k :=
   fun k => by simp [swapResidualIndex]
 def extendedKey (π : D → Equiv.Perm X) : ExtendedLabel D depth4 → Equiv.Perm X := Sum.elim (fun l => π l.2.1) fun _ => 1
-def exists_gl_conj_of_reindex (g : TaggedIndex D depth4) : Fin 4 → ExtendedLabel D depth4 := ![(falseTaggedIndex g).2.1, (trueTaggedIndex g).2.1, .inr g.2.2.2, .inr g.2.2.2]
+def coordinateFamily (g : TaggedIndex D depth4) : Fin 4 → ExtendedLabel D depth4 := ![(falseTaggedIndex g).2.1, (trueTaggedIndex g).2.1, .inr g.2.2.2, .inr g.2.2.2]
 def fourPermutations (π : D → Equiv.Perm X) (g : TaggedIndex D depth4) : Fin 4 → Equiv.Perm X := ![1, 1, π g.2.1, π g.1]
 
 def endpointPermutation (π : D → Equiv.Perm X) : ResidualIndex D depth4 ⊕ TaggedIndex D depth4 → Bool → Equiv.Perm X :=

@@ -30,7 +30,7 @@ omit [Fact p.Prime] in
 theorem line_point_le_hyp_of_ne {a b : ℕ} (h : a ≠ b) (i : ℕ) : linearCombo (basisVector a : LevelVector p m) i ≤ hyp 1 b :=
   (line_point_le_span _ i).trans ((Submodule.span_singleton_le_iff_mem _ _).2 (SupportedCoordinates.mem_hyp_iff.2 (by simp [h])))
 
-theorem disjoint_linePoint_of_le_hyp (i i' : ℕ) : Disjoint (linearCombo (basisVector 0 : LevelVector p m) i) (linearCombo (basisVector 1) i') :=
+theorem disjoint_basis_families (i i' : ℕ) : Disjoint (linearCombo (basisVector 0 : LevelVector p m) i) (linearCombo (basisVector 1) i') :=
   (isCompl_span_hyp (1 : LinearGroup p m) 0).disjoint.mono (line_point_le_span _ i) (line_point_le_hyp_of_ne one_ne_zero i')
 
 theorem sheared_line_sup_eq : linearCombo (basisVector 0 : LevelVector p m) (m + 1) ⊔ linearCombo (basisVector 0 + (p ^ m : ZMod (p ^ (m + 1))) • basisVector 1) (m + 1) =
@@ -43,7 +43,7 @@ theorem sheared_line_sup_eq : linearCombo (basisVector 0 : LevelVector p m) (m +
 
 theorem sheared_line_inf_eq : linearCombo (basisVector 0 : LevelVector p m) (m + 1) ⊓ linearCombo (basisVector 0 + (p ^ m : ZMod (p ^ (m + 1))) • basisVector 1) (m + 1) =
     splitBlock p m ⊓ linearCombo (basisVector 0) (m + 1) := by
-  rw [splitBlock, sup_inf_assoc_of_le _ (linePoint_mono _ m.le_succ), (disjoint_linePoint_of_le_hyp (m + 1) 1).symm.eq_bot, sup_bot_eq]
+  rw [splitBlock, sup_inf_assoc_of_le _ (linePoint_mono _ m.le_succ), (disjoint_basis_families (m + 1) 1).symm.eq_bot, sup_bot_eq]
   refine le_antisymm ?_ (le_inf (linePoint_mono _ m.le_succ) ?_)
   · rw [linePoint_full, linePoint_full]
     rintro _ ⟨hw, hw'⟩
@@ -64,7 +64,7 @@ variable {M : FiniteRankModel.{0} (PrimeFieldClosure p)} {κ : ℝ} {ζ : Condit
 include h
 
 theorem zeta_split_block_eq_sum : ζ (linearCombo (basisVector 0) m) ⊞₂ ζ (linearCombo (basisVector 1) 1) = ζ (splitBlock p m) :=
-  h.zeta_sup_of_disjoint (.inl (linePoint_fg _ _)) (.inl (linePoint_fg _ _)) (disjoint_linePoint_of_le_hyp _ _)
+  h.zeta_sup_of_disjoint (.inl (linePoint_fg _ _)) (.inl (linePoint_fg _ _)) (disjoint_basis_families _ _)
 
 theorem zeta_sheared_pair_eq : ζ (linearCombo (basisVector 0) (m + 1)) ⊞₂ ζ (linearCombo (basisVector 0 + (p ^ m : ZMod (p ^ (m + 1))) • basisVector 1) (m + 1)) =
     ζ (splitBlock p m) ⊞₂ ζ (linearCombo (basisVector 0) (m + 1)) := by

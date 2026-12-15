@@ -24,11 +24,11 @@ def HasConeUpperBound (S : A.M.Sub ι) (B : ℝ) : Prop :=
     ∀ {μ : Type} [Fintype μ] (S' : A.M.Sub μ) (a' : μ → ℝ) (X : ℝ≥0∞) (y : ℝ),
       A.Elimination2 (ι ⊕ μ) (blockSum2 S S') (Sum.elim 0 a') 0 X y →
       ∃ X' y', X ≤ X' ∧ y - B + A.weightedEntropyBound U a₀ ≤ y' ∧
-        A.Elimination2 (Fin n ⊕ μ) (blockSum2 (LocalModels.sigmaTensor U) S') (Sum.elim a₀ a') 0 X' y'
+        A.Elimination2 (Fin n ⊕ μ) (blockSum2 (LocalModels.productSub U) S') (Sum.elim a₀ a') 0 X' y'
 
 def HasConeLowerBound (S : A.M.Sub ι) (α s : ℝ) : Prop :=
   ∃ (n : ℕ) (U : Fin n → A.M.Sub Unit) (a : Fin n → ℝ) (X : ℝ≥0∞) (y : ℝ), (∀ j, U j ∈ A.basicSubs) ∧
-    A.Elimination2 (ι ⊕ Fin n) (blockSum2 S (LocalModels.sigmaTensor U)) (Sum.elim (fun _ => α) a) 0 X y ∧
+    A.Elimination2 (ι ⊕ Fin n) (blockSum2 S (LocalModels.productSub U)) (Sum.elim (fun _ => α) a) 0 X y ∧
     (X = ∞ ∨ s ≤ X.toReal + y - A.weightedEntropyBound U a)
 
 variable {A}
@@ -46,7 +46,7 @@ private theorem upper_bound_iff_fintype_witness {S : A.M.Sub ι} {B : ℝ} : A.H
     exact ⟨X', y', hX, by rw [weight_comp_equiv]; linarith, hc'⟩
 
 private theorem lower_bound_of_fintype_witness {S : A.M.Sub ι} {α s : ℝ} {U : μ → A.M.Sub Unit} {a : μ → ℝ} {X y}
-    (hU : ∀ j, U j ∈ A.basicSubs) (hc : A.Elimination2 (ι ⊕ μ) (blockSum2 S (LocalModels.sigmaTensor U)) (Sum.elim (fun _ => α) a) 0 X y)
+    (hU : ∀ j, U j ∈ A.basicSubs) (hc : A.Elimination2 (ι ⊕ μ) (blockSum2 S (LocalModels.productSub U)) (Sum.elim (fun _ => α) a) 0 X y)
     (hs : X ≠ ∞ → s ≤ X.toReal + y - A.weightedEntropyBound U a) : A.HasConeLowerBound S α s := by
   let e := Fintype.equivFin μ
   obtain ⟨X', y', hX, hy, hc'⟩ := canTransfer.right (b := a ∘ e.symm) e (perm_matrix_sigmaTensor e U) (fun i => by simp) X y hc
@@ -114,7 +114,7 @@ theorem HasConeLowerBound.binomialRowFactor {g : Matrix κ ι ℤ} (hg : Functio
   rw [weight_sum_elim, weight_bot]
   linarith
 theorem HasConeLowerBound.remove_basic_tensor {S : A.M.Sub ι} {U : μ → A.M.Sub Unit} (hU : ∀ j, U j ∈ A.basicSubs)
-    (h : A.HasConeLowerBound (blockSum2 S (LocalModels.sigmaTensor U)) α s) : A.HasConeLowerBound S α (s - A.weightedEntropyBound U fun _ => α) := by
+    (h : A.HasConeLowerBound (blockSum2 S (LocalModels.productSub U)) α s) : A.HasConeLowerBound S α (s - A.weightedEntropyBound U fun _ => α) := by
   obtain ⟨n, V, a, X, y, hV, hc, hs⟩ := h
   have hc' := hc.reindex3 (b := Sum.elim (fun _ => α) (Sum.elim (fun _ => α) a)) _ perm_matrix_sumAssoc_directSum
     (by rintro ((i | i) | i) <;> rfl)

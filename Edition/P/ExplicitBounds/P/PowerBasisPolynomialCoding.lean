@@ -41,8 +41,8 @@ private theorem subst_monomial_weighted_homogeneous (θ : 𝓞 F) (m : ι →₀
   exact (Finsupp.sum_single m).symm
 
 private theorem scale_degree_succ (Δ : 𝓞 F) {k : ℕ} {P : MvPolynomial ι (𝓞 F)}
-    (hP : P.totalDegree ≤ k) : homogenizeWith Δ (k + 1) P = C Δ * homogenizeWith Δ k P := by
-  unfold homogenizeWith
+    (hP : P.totalDegree ≤ k) : homogenizeAt Δ (k + 1) P = C Δ * homogenizeAt Δ k P := by
+  unfold homogenizeAt
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun m hm => ?_
   rw [C_mul_monomial, Nat.sub_add_comm ((le_totalDegree hm).trans hP), pow_succ]
@@ -50,7 +50,7 @@ private theorem scale_degree_succ (Δ : 𝓞 F) {k : ℕ} {P : MvPolynomial ι (
 
 private theorem coeff_subst_scaled_polynomial (θ Δ : 𝓞 F) (e : ℕ) (P : MvPolynomial ι (𝓞 F))
     (n : ι × Fin d →₀ ℕ) :
-    (aeval (powerBasisForm θ d) (homogenizeWith Δ e P)).coeff n =
+    (aeval (powerBasisForm θ d) (homogenizeAt Δ e P)).coeff n =
       P.coeff (n.weight (coordinateWeight2 ι d)) *
         Δ ^ (e - (n.weight (coordinateWeight2 ι d)).degree) *
         (aeval (powerBasisForm θ d)
@@ -59,7 +59,7 @@ private theorem coeff_subst_scaled_polynomial (θ Δ : 𝓞 F) (e : ℕ) (P : Mv
   have hPointwise (m : ι →₀ ℕ) (c : 𝓞 F) : aeval (powerBasisForm θ d) (monomial m c) =
       C c * aeval (powerBasisForm θ d) (monomial m (1 : 𝓞 F)) := by
     rw [aeval_monomial, aeval_monomial, map_one, one_mul, algebraMap_eq]
-  unfold homogenizeWith
+  unfold homogenizeAt
   rw [map_sum, coeff_sum, Finset.sum_eq_single (n.weight (coordinateWeight2 ι d))]
   · rw [hPointwise, coeff_C_mul]
     rfl
@@ -131,7 +131,7 @@ private theorem log_house_coeff_subst_scaled (θ : 𝓞 F) (Δ : ℤ) {k : ℕ}
     {P : MvPolynomial ι (𝓞 F)} {B : ℝ} (hdeg : P.totalDegree ≤ k)
     (hB : ∀ a, Real.log (max 1 (house ((P.coeff a : 𝓞 F) : F))) ≤ B) (n : ι × Fin d →₀ ℕ) :
     Real.log (max 1 (house
-        (((aeval (powerBasisForm θ d) (homogenizeWith (Δ : 𝓞 F) k P)).coeff n : 𝓞 F) : F))) ≤
+        (((aeval (powerBasisForm θ d) (homogenizeAt (Δ : 𝓞 F) k P)).coeff n : 𝓞 F) : F))) ≤
       B + k * (ArithmeticCore.integerLogHeight Δ + Real.log (powerBasisHouseFactor θ d)) := by
   obtain ⟨m, hm⟩ : ∃ m, n.weight (coordinateWeight2 ι d) = m := ⟨_, rfl⟩
   set A := max 1 (house ((P.coeff m : 𝓞 F) : F))
@@ -139,17 +139,17 @@ private theorem log_house_coeff_subst_scaled (θ : 𝓞 F) (Δ : ℤ) {k : ℕ}
   have hA : 1 ≤ A := le_max_left _ _
   have hD : 1 ≤ D := le_max_left _ _
   have hE : 1 ≤ powerBasisHouseFactor θ d := one_le_power_basis_house_factor θ
-  have hbound : house (((aeval (powerBasisForm θ d) (homogenizeWith (Δ : 𝓞 F) k P)).coeff n : 𝓞 F) :
+  have hbound : house (((aeval (powerBasisForm θ d) (homogenizeAt (Δ : 𝓞 F) k P)).coeff n : 𝓞 F) :
       F) ≤ A * D ^ k * powerBasisHouseFactor θ d ^ k := by
     rw [coeff_subst_scaled_polynomial, hm]
     rcases eq_or_ne (P.coeff m) 0 with h | h
     · simp only [h, zero_mul]
       simpa [house] using by positivity
-    have hAuxBound6 : m.degree ≤ k := (le_totalDegree (mem_support_iff.2 h)).trans hdeg
+    have hmDegLe : m.degree ≤ k := (le_totalDegree (mem_support_iff.2 h)).trans hdeg
     push_cast
     refine (house_mul_le _ _).trans (mul_le_mul ((house_mul_le _ _).trans
       (mul_le_mul (le_max_right _ _) ?_ (house_nonneg _) (by positivity)))
-      ((house_coeff_subst_monomial θ m n).trans (pow_le_pow_right₀ hE hAuxBound6))
+      ((house_coeff_subst_monomial θ m n).trans (pow_le_pow_right₀ hE hmDegLe))
       (house_nonneg _) (by positivity))
     rw [house_pow]
     exact (pow_le_pow_left₀ (house_nonneg _) (by simp [D]) _).trans
@@ -173,7 +173,7 @@ theorem exists_integer_coordinate_polynomials {F : Type} [Field F] [NumberField 
       (∀ q a, ArithmeticCore.integerLogHeight ((ρ' q).coeff a) ≤ B + relationHeightFactor d k * ArithmeticCore.HeightElimination.lD2 F) ∧
       ∀ i, ∑ b : Fin d, C (θ ^ (b : ℕ)) * map (Int.castRingHom (𝓞 F)) (ρ' (i, b)) =
         aeval (fun l : ι => ∑ a : Fin d, C (θ ^ (a : ℕ)) * X (l, a))
-          (homogenizeWith (Δ : 𝓞 F) (k + 1) (ρ i)) := by
+          (homogenizeAt (Δ : 𝓞 F) (k + 1) (ρ i)) := by
   classical
   have hL : 1 ≤ ArithmeticCore.HeightElimination.lD2 F := by
     have : (1 : ℝ) ≤ |(discr F : ℝ)| := by exact_mod_cast Int.one_le_abs (discr_ne_zero F)
@@ -189,20 +189,20 @@ theorem exists_integer_coordinate_polynomials {F : Type} [Field F] [NumberField 
     rw [Real.log_mul (by positivity) (by positivity), Real.log_pow]
     linarith [Real.log_le_sub_one_of_pos (show (0 : ℝ) < d + 1 by positivity),
       mul_le_mul_of_nonneg_left hT.logHouse_le (Nat.cast_nonneg d)]
-  let T (i : κ) := aeval (powerBasisForm θ d) (homogenizeWith (Δ : 𝓞 F) k (ρ i))
-  obtain ⟨ρ', hRhoBound2⟩ : ∃ ρ' : κ × Fin d → MvPolynomial (ι × Fin d) ℤ,
+  let T (i : κ) := aeval (powerBasisForm θ d) (homogenizeAt (Δ : 𝓞 F) k (ρ i))
+  obtain ⟨ρ', hRho⟩ : ∃ ρ' : κ × Fin d → MvPolynomial (ι × Fin d) ℤ,
       ∀ q n, (ρ' q).coeff n = co ((T q.1).coeff n) q.2 :=
     ⟨fun q => ∑ n ∈ (T q.1).support, monomial n (co ((T q.1).coeff n) q.2), fun q n => by
       by_cases h : (T q.1).coeff n = 0 <;> simp [coeff_monomial, h]⟩
   refine ⟨ρ', fun q => ?_, fun q n => ?_, fun i => ?_⟩
   · refine Finset.sup_le fun n hn => ?_
-    have hTPow2 : (T q.1).coeff n ≠ 0 := fun h => mem_support_iff.1 hn (by simp [hRhoBound2, h])
-    rw [coeff_subst_scaled_polynomial] at hTPow2
+    have hCoeffNeZero : (T q.1).coeff n ≠ 0 := fun h => mem_support_iff.1 hn (by simp [hRho, h])
+    rw [coeff_subst_scaled_polynomial] at hCoeffNeZero
     change n.degree ≤ k
     rw [← coordinate_weight_degree]
-    exact (le_totalDegree (mem_support_iff.2 (left_ne_zero_of_mul (left_ne_zero_of_mul hTPow2)))).trans
+    exact (le_totalDegree (mem_support_iff.2 (left_ne_zero_of_mul (left_ne_zero_of_mul hCoeffNeZero)))).trans
       (hdeg q.1)
-  · rw [hRhoBound2]
+  · rw [hRho]
     have hk : (0 : ℝ) ≤ k := Nat.cast_nonneg k
     calc ArithmeticCore.integerLogHeight (co ((T q.1).coeff n) q.2)
         ≤ B + k * (ArithmeticCore.integerLogHeight Δ + Real.log (powerBasisHouseFactor θ d)) + coordinateHeightFactor d *
@@ -219,6 +219,6 @@ theorem exists_integer_coordinate_polynomials {F : Type} [Field F] [NumberField 
     refine MvPolynomial.ext _ _ fun n => ?_
     rw [coeff_C_mul, hT.mul_eq_sum_proj_mul, coeff_sum]
     refine Finset.sum_congr rfl fun b _ => ?_
-    rw [coeff_C_mul, coeff_map, hRhoBound2, eq_intCast, zsmul_eq_mul, mul_comm]
+    rw [coeff_C_mul, coeff_map, hRho, eq_intCast, zsmul_eq_mul, mul_comm]
 
 end ArithBounds.IntegralCoordinateTransfer

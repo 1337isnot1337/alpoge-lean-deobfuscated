@@ -21,7 +21,7 @@ namespace HeightModel
 open GrowthScale TransvectionCancel L2
 variable {R : GrowthScale} (W : HeightModel R)
 
-private theorem local_model_log_estimate {σ : Type} [Fintype σ] {Z : σ → IntegerProcess} (h : StructuralData R Z) {m : ℕ} (a : σ × Fin R.n → ℝ≥0)
+private theorem exists_combination_realization {σ : Type} [Fintype σ] {Z : σ → IntegerProcess} (h : StructuralData R Z) {m : ℕ} (a : σ × Fin R.n → ℝ≥0)
     (b : Fin m → σ × Fin R.n → ℝ≥0) :
     ∃ (Γ : Option (Fin m) → Option (Fin m) → ℝ) (c : GramCombination W.X _ Γ), Set.range c.comb ⊆ Set.range (W.K Z) ∧
       c.comb (Pi.single none 1) = W.K Z a ∧ ∀ l, c.comb (Pi.single (some l) 1) = W.K Z (b l) := by
@@ -40,8 +40,8 @@ theorem dist_map_le_of_orthogonal_shifts {𝔭 : Place2} (hPrime : 𝔭.withinBo
     dist (W.ν 𝔭 x) (W.ν 𝔭 x') ≤ e := by
   refine W.dist_proj_le_of_flat_approx hPrime x x' e N fun m => ?_
   obtain ⟨σ, _, Z, Z', a, a', b, b', hDataZ, hZ', hc, hc', rfl, rfl, hb, hN, ho, he⟩ := h m
-  obtain ⟨Γ, c, s, ha, hy⟩ := W.local_model_log_estimate hDataZ a b
-  obtain ⟨Γ', c', s', ha', hy'⟩ := W.local_model_log_estimate hZ' a' b'
+  obtain ⟨Γ, c, s, ha, hy⟩ := W.exists_combination_realization hDataZ a b
+  obtain ⟨Γ', c', s', ha', hy'⟩ := W.exists_combination_realization hZ' a' b'
   refine ⟨fun l => W.K Z (b l), _, _, hc, hc', hN, ho,
     ⟨Γ, Γ', c, c', s, s', ha, ha', fun l => ⟨hy l, (hy' l).trans (hb l).symm⟩⟩, fun l => ?_⟩
   have := he l
@@ -73,17 +73,17 @@ private def branchWeights (n r : ℕ) {m : ℕ} (l : Fin m) (p : (Fin 2 ⊕ Fin 
 private def endpointWeights (n r m : ℕ) (p : (Fin 2 ⊕ Fin m × Fin r) × Fin n) : ℝ≥0 :=
   p.1.elim (fun α => pairWeights n r (α, p.2)) 0
 
-private def intermediate_bounds_of_final_bound (z : ℕ → ℕ → ℝ) (r m : ℕ) : Fin 2 ⊕ Fin m × Fin r → ℕ → ℝ :=
+private def chainScales2 (z : ℕ → ℕ → ℝ) (r m : ℕ) : Fin 2 ⊕ Fin m × Fin r → ℕ → ℝ :=
   Sum.elim ![z 0, z r] fun q => z q.2
 
-private theorem chain_scales_mem {𝔭 : Place2} {𝔖 r z} (hl : W.ForwardChain 𝔭 𝔖 r z) (m : ℕ) : ∀ δ, intermediate_bounds_of_final_bound z r m δ ∈ 𝔖 := by
+private theorem chain_scales_mem {𝔭 : Place2} {𝔖 r z} (hl : W.ForwardChain 𝔭 𝔖 r z) (m : ℕ) : ∀ δ, chainScales2 z r m δ ∈ 𝔖 := by
   rintro (α | q)
   · fin_cases α
     exacts [(hl.1 0 r.zero_le).1, (hl.1 r le_rfl).1]
   · exact (hl.1 _ q.2.2.le).1
 
 private theorem cancels_on_branch_chain {𝔭 : Place2} {𝔖 r z} (hr : 0 < r) (hl : W.ForwardChain 𝔭 𝔖 r z) {m : ℕ} (l : Fin m) :
-    CancelsOnSteps W 𝔭 (intermediate_bounds_of_final_bound z r m) (endpointWeights R.n r m + branchWeights R.n r l) (.inl 0) (.inl 1) (𝔭.convolveMatrix ^ r) := by
+    CancelsOnSteps W 𝔭 (chainScales2 z r m) (endpointWeights R.n r m + branchWeights R.n r l) (.inl 0) (.inl 1) (𝔭.convolveMatrix ^ r) := by
   have h := cancels_on_steps_chain_pow_and_neg (a := endpointWeights R.n r m + branchWeights R.n r l) hl (W.chain_scales_mem hl m) (chainIndex r l) ?_ ?_ ?_
     (r - 1) (by omega)
   · rw [Nat.sub_add_cancel hr] at h
@@ -122,7 +122,7 @@ private theorem map_pairWeights_shift_eq {𝔭 : Place2} (hPrime : 𝔭.withinBo
     (hl : W.ForwardChain 𝔭 𝔖 r z) {Z Y : IntegerProcess} (h : R.JointBoxLaw ![Z, Y] ![z 0, z r]) :
     R.JointBoxLaw ![Z + (𝔭.convolveMatrix ^ r) • Y, Y] ![z 0, z r] ∧
     W.ν 𝔭 (W.K ![Z, Y] (pairWeights R.n r)) = W.ν 𝔭 (W.K ![Z + (𝔭.convolveMatrix ^ r) • Y, Y] (pairWeights R.n r)) := by
-  have hExistsProc : ∀ m : ℕ, ∃ V : Fin m × Fin r → IntegerProcess, R.JointBoxLaw (Sum.elim ![Z, Y] V) (intermediate_bounds_of_final_bound z r m) := fun m => by
+  have hExistsProc : ∀ m : ℕ, ∃ V : Fin m × Fin r → IntegerProcess, R.JointBoxLaw (Sum.elim ![Z, Y] V) (chainScales2 z r m) := fun m => by
     obtain ⟨V, -, -, hV⟩ := exists_independent_box_extension h.1 (w := fun q : Fin m × Fin r => z q.2) fun q => (hl.1 _ q.2.2.le).2
     exact ⟨V, hV (fun α _ x => x α) _ h⟩
   have hProcProp : ∀ {m : ℕ} (V : Fin m × Fin r → IntegerProcess),

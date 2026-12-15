@@ -44,42 +44,42 @@ theorem scaled_C_sq_bound_le_C_zero_aux : 256 * hFirstTerm.C ^ 2 * (hFirstTerm.x
 theorem constant_sum_mul_n_le_D : (P.C₀ + P.C₀' + hFirstTerm.β) * P.n ≤ P.D := by
   unpackBounds h
   proveSizeBound h
-theorem triple_T_pow_le_two_pow_l_succ : (P.T + P.T + P.T) ^ hFirstTerm.C₂ ≤ 2 ^ (P.l + 1) := le_of_upper_bound (h.triple_T_upper_bound.pow _) (.two_pow _) (by rw [h.lin.l]; omega)
+theorem triple_T_pow_le_two_pow_l_succ : (P.T + P.T + P.T) ^ hFirstTerm.C₂ ≤ 2 ^ (P.l + 1) := le_of_pow_bounds (h.triple_T_upper_bound.pow _) (.two_pow _) (by rw [h.lin.l]; omega)
 theorem scaled_index_count_le_v : (card P.BlockIndex * card (P.FirstSlots k) + (P.π + (P.inWidth + (P.firstRadius * 2 + P.auxWidth)))) * 2 ^ (P.l + 1) ≤ P.v := by
   unpackBounds h
   proveSizeBound h
 theorem three_quarter_pow_mul_l_capacity_le_v : 2 ^ (3 * P.T / 4 + hFirstTerm.C₂) * 2 ^ (P.l + 1) ≤ P.v := by
   have := h.sc.paramBound
-  exact le_of_upper_bound ((Upper.two_pow _).mul (.two_pow _)) h.scale2.v.lo (by orthogonal_point_hyp h)
+  exact le_of_pow_bounds ((Upper.two_pow _).mul (.two_pow _)) h.scale2.v.lo (by orthogonal_point_hyp h)
 theorem C_two_mul_v_zero_le_v : hFirstTerm.C₂ * P.v₀ ≤ P.v := by
   unpackBounds h
   proveSizeBound h
 theorem C_two_mul_v_le_two_pow_T : hFirstTerm.C₂ * P.v ≤ 2 ^ P.T := by
   unpackBounds h
   proveSizeBound h
-theorem triple_T_pow_le_combined_count : (P.T + P.T + P.T) ^ hFirstTerm.C₂ ≤ P.secondVolume k := le_of_upper_bound (h.triple_T_upper_bound.pow _) combined_count_lower_bound (by rw [h.lin.l]; omega)
+theorem triple_T_pow_le_combined_count : (P.T + P.T + P.T) ^ hFirstTerm.C₂ ≤ P.secondVolume k := le_of_pow_bounds (h.triple_T_upper_bound.pow _) combined_count_lower_bound (by rw [h.lin.l]; omega)
 theorem ambient_mul_combined_count_le_v : (P.W₀ + P.ambient) * P.secondVolume k ≤ P.v := by
   unpackBounds h
   proveSizeBound h
 theorem three_quarter_pow_mul_count_le_v : 2 ^ (3 * P.T / 4 + hFirstTerm.C₂) * P.secondVolume k ≤ P.v := by
   have := h.sc.paramBound
-  exact le_of_upper_bound ((Upper.two_pow _).mul h.combined_count_upper_bound) h.scale2.v.lo (by orthogonal_point_hyp h)
+  exact le_of_pow_bounds ((Upper.two_pow _).mul h.combined_count_upper_bound) h.scale2.v.lo (by orthogonal_point_hyp h)
 theorem encoding_length_le_T : P.levelStepCount ≤ P.T := by orthogonal_point_hyp h
-theorem encoding_length_sq_le_z_pow : P.levelStepCount ^ 2 ≤ P.z ^ hFirstTerm.e' := le_of_upper_bound (h.scale2.levelStepCount.up.pow _) (h.scale2.z.lo.pow _) h.sc.τ
+theorem encoding_length_sq_le_z_pow : P.levelStepCount ^ 2 ≤ P.z ^ hFirstTerm.e' := le_of_pow_bounds (h.scale2.levelStepCount.up.pow _) (h.scale2.z.lo.pow _) h.sc.τ
 theorem C_three_le_z : hFirstTerm.C₃ ≤ P.z := by
   unpackBounds h
   proveSizeBound h
-theorem log_T_add_two_pow_le_lam : (Nat.log 2 P.T + 2) ^ hFirstTerm.C₃ ≤ P.lam := le_of_upper_bound (h.log_T_add_two_upper_bound.pow _) h.scale2.lam.lo h.sc.ζ
+theorem log_T_add_two_pow_le_lam : (Nat.log 2 P.T + 2) ^ hFirstTerm.C₃ ≤ P.lam := le_of_pow_bounds (h.log_T_add_two_upper_bound.pow _) h.scale2.lam.lo h.sc.ζ
 theorem scaled_n_add_log_sq_le_kt : hFirstTerm.C₃ * (P.n + (Nat.log 2 P.T + 2) ^ 2) ≤ P.kt := by
   unpackBounds h
   proveSizeBound h
 theorem W_three_encoding_cost_le_v : P.W₃ * 2 ^ (2 * P.levelStepCount) * (P.levelStepCount + 1) ≤ P.v := by
   have := h.sc.w₃
-  exact le_of_upper_bound ((h.scale2.W₃.up.mul (.two_pow _)).mul (h.scale2.levelStepCount.up.add .one2)) h.scale2.v.lo (by orthogonal_point_hyp h)
+  exact le_of_pow_bounds ((h.scale2.W₃.up.mul (.two_pow _)).mul (h.scale2.levelStepCount.up.add .one2)) h.scale2.v.lo (by orthogonal_point_hyp h)
 theorem half_T_encoding_cost_le_v : 2 ^ (P.T / 2 + 2 * P.levelStepCount + P.kt) * P.T ^ hFirstTerm.C₃ ≤ P.v := by
   have := h.sc.paramBound
   have := h.sc.kt
-  exact le_of_upper_bound ((Upper.two_pow _).mul ((h.triple_T_upper_bound.of_le2 (by omega)).pow _)) h.scale2.v.lo (by orthogonal_point_hyp h)
+  exact le_of_pow_bounds ((Upper.two_pow _).mul ((h.triple_T_upper_bound.of_le2 (by omega)).pow _)) h.scale2.v.lo (by orthogonal_point_hyp h)
 theorem C_three_mul_v_zero_le_v : hFirstTerm.C₃ * P.v₀ ≤ P.v := by
   unpackBounds h
   proveSizeBound h

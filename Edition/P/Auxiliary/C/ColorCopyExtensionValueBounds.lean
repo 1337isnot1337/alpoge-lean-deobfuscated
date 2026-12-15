@@ -35,7 +35,7 @@ theorem value_increment_le_of_symmetry {V : Type} {X : V → Type} [Fintype V] [
   set b : V → ℝ := fun v => ∑ a, wt v a * τ v a
   have hres : RatRestricts (coordinateSubmodule (fun _ a => a) T n τ) (cut2 T wt n b) := by
     refine rat_restricts_of_masked_comap (fun v a => HasMultiplicity a (τ v)) (fun _ a => a) (fun z hz => ?_) fun z hz => (of_multiplicity_slice_ne_zero hz).1
-    rw [multiplicity_slice_apply, ite_eq_left hz, cut2, ite_eq_left fun v => (hz v).sum_eq_sum_enum (wt v)]
+    rw [multiplicity_slice_apply, ite_eq_left hz, cut2, ite_eq_left fun v => (hz v).sum_weights_eq (wt v)]
   have hResTau := hres.ne_zero_of_ne_zero hτ
   have : MulAction.IsPretransitive (Fin n → Γ) (Fin n → I) := ⟨fun ω ω' =>
     ⟨fun i => (MulAction.exists_smul_eq Γ (ω i) (ω' i)).choose,

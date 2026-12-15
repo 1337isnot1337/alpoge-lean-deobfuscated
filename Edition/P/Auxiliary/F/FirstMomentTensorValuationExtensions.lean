@@ -44,14 +44,14 @@ theorem firstMoment_one : mean2 F w σ (mkLabeled (fun _ : P ⊕ Z → Unit => 1
   rw [this, mul_zero]
 
 theorem val_marginal_le_relabel [Inhabited P] {X : Type} [Fintype X] (f : Z → X → ℚ) (W : (P ⊕ Z → X) → ℚ) (s : Z → P) :
-    F.val (mkLabeled (Place2.powAct f W) id) ≤ F.val (mkLabeled W (Sum.elim id s)) := by
-  refine le_trans ?_ (F.upper_companion (S := Place2.ignoreExtra Z (Place2.powAct f W)) (ignoreExtra_marginal_restricts f W) (Sum.elim id s))
-  exact F.val_le_of_factorization (Sum.elim id s) (Place2.powAct f W) (Place2.ignoreExtra Z (Place2.powAct f W)) (fun _ _ => 1) (fun _ a => a)
+    F.val (mkLabeled (Place2.contractRight f W) id) ≤ F.val (mkLabeled W (Sum.elim id s)) := by
+  refine le_trans ?_ (F.upper_companion (S := Place2.ignoreExtra Z (Place2.contractRight f W)) (ignoreExtra_marginal_restricts f W) (Sum.elim id s))
+  exact F.val_le_of_factorization (Sum.elim id s) (Place2.contractRight f W) (Place2.ignoreExtra Z (Place2.contractRight f W)) (fun _ _ => 1) (fun _ a => a)
     (fun z => by rw [prod_const_one, one_mul]; rfl) id
 
 theorem val_marginal_le_firstMoment [Inhabited P] (hw : ∀ ω, 0 ≤ w ω) (hw1 : ∑ ω, w ω = 1) {X : Type} [Fintype X]
-    (f : Z → X → ℚ) (W : (P ⊕ Z → X) → ℚ) : F.val (mkLabeled (Place2.powAct f W) id) ≤ mean2 F w σ (mkLabeled W id) :=
-  calc F.val (mkLabeled (Place2.powAct f W) id) = ∑ ω, w ω * F.val (mkLabeled (Place2.powAct f W) id) := by rw [← sum_mul, hw1, one_mul]
+    (f : Z → X → ℚ) (W : (P ⊕ Z → X) → ℚ) : F.val (mkLabeled (Place2.contractRight f W) id) ≤ mean2 F w σ (mkLabeled W id) :=
+  calc F.val (mkLabeled (Place2.contractRight f W) id) = ∑ ω, w ω * F.val (mkLabeled (Place2.contractRight f W) id) := by rw [← sum_mul, hw1, one_mul]
     _ ≤ _ := sum_le_sum fun ω _ => mul_le_mul_of_nonneg_left (val_marginal_le_relabel F f W (σ                               ω)) (hw ω)
 
 def firstMomentWeights (w : Ω → ℝ) (G : ℝ) : Set (TensorRestrictions.FiniteTensor ℚ (P ⊕ Z) × ℝ) :=
@@ -73,7 +73,7 @@ theorem firstMomentWeights_admissible [Inhabited P] (hw : ∀ ω, 0 ≤ w ω) (h
     unfold TensorValuation.expWeight
     split_ifs with h
     · exact hb.1.le
-    · have h₁ : b.1.f ≠ 0 := fun e => h (funext fun x => by simp [Place2.powAct, e])
+    · have h₁ : b.1.f ≠ 0 := fun e => h (funext fun x => by simp [Place2.contractRight, e])
       exact (Real.exp_le_exp.2 (div_le_div_of_nonneg_right (val_marginal_le_firstMoment F σ hw hw1 f _) hG.le)).trans (hb.2 h₁)
 
 omit [Fintype Z] [DecidableEq Z] in
@@ -89,10 +89,10 @@ theorem mul_log_expWeight_push {G : ℝ} (hG : 0 < G) (x : LabeledTensor P) :
 theorem exists_finite_firstMoment_extension [Inhabited P] (hw : ∀ ω, 0 ≤ w ω) (hw1 : ∑ ω, w ω = 1) :
     ∃ G : TensorValuation (P ⊕ Z), G.comap2 Sum.inl = F ∧ ∀ x, G.val x ≤ mean2 F w σ x := by
   have hs : 0 < F.g (id : P → P) + 1 := by linarith [F.g_nonneg2 (id : P → P)]
-  obtain ⟨φ, hφ, hu, height_condition_of_normalization⟩ := (firstMomentWeights_admissible F σ hw hw1 hs).exists_separating_functional (F.expWeight_isValuation id (by linarith) hs)
+  obtain ⟨φ, hφ, hu, hPhiAux⟩ := (firstMomentWeights_admissible F σ hw hw1 hs).exists_separating_functional (F.expWeight_isValuation id (by linarith) hs)
   obtain ⟨G, hG⟩ := TensorValuation.exists_of_log_valuation hφ
   refine ⟨G.scale_transfer_props _ hs.le, TensorValuation.ext (funext fun x => ?_), fun x => ?_⟩
-  · rw [← mul_log_expWeight_push F hs x, ← height_condition_of_normalization]
+  · rw [← mul_log_expWeight_push F hs x, ← hPhiAux]
     exact congrArg (_ * ·) (hG _)
   · by_cases hT : x.T = 0
     · have : G.val x = 0 := (congrArg (fun T => G.val (mkLabeled T x.y)) hT).trans (G.zero _)
@@ -133,11 +133,11 @@ theorem FirstMomentExtensionClass.coordinateSubmodule [Nonempty P] {𝒞 : ∀ {
   · refine (hle (mkLabeled x.T (τ ∘ x.y))).trans (le_of_eq (sum_congr rfl fun ω _ => ?_))
     have e : ι ∘ Sum.elim id (fun z : s.toRight => (.inr (ω, z) : A)) ∘ τ ∘ x.y = Sum.elim id (σ ω) ∘ x.y := by
       funext v
-      have hWitness := hx v
+      have hXAtV := hx v
       simp only [Function.comp]
-      rcases hy : x.y v with p | z <;> rw [hy] at hWitness
-      · exact hρ p hWitness
-      · simp [ι, τ, hWitness]
+      rcases hy : x.y v with p | z <;> rw [hy] at hXAtV
+      · exact hρ p hXAtV
+      · simp [ι, τ, hXAtV]
     exact congrArg (fun y => w ω * F.val (mkLabeled x.T y)) e
 
 theorem eventually_labels_mem {Q : Type} (x : LabeledTensor Q) : ∀ᶠ s : Finset Q in atTop, ∀ v, x.y v ∈ s := by
@@ -152,12 +152,12 @@ theorem FirstMomentExtensionClass.exists_extension_preserving_asymp [Nonempty P]
   choose H hH hF hle using h𝒞.coordinateSubmodule F σ hmem
   let 𝒰 : Ultrafilter (Finset (P ⊕ Z)) := Ultrafilter.of atTop
   have h𝒰 : (𝒰 : Filter (Finset (P ⊕ Z))) ≤ atTop := Ultrafilter.of_le _
-  have hRealization : ∀ x, ∀ᶠ s in (𝒰 : Filter (Finset (P ⊕ Z))), (H s).val x ≤ mean2 F w σ x := fun x =>
+  have hValEventuallyLe : ∀ x, ∀ᶠ s in (𝒰 : Filter (Finset (P ⊕ Z))), (H s).val x ≤ mean2 F w σ x := fun x =>
     ((eventually_labels_mem x).filter_mono h𝒰).mono fun s hs => hle s x hs
-  obtain ⟨G, hG, hCongr3⟩ := TensorValuation.exists_ultralimit 𝒰 H fun p q => ⟨_, (hRealization _).mono fun s hs =>
+  obtain ⟨G, hG, hValLimit⟩ := TensorValuation.exists_ultralimit 𝒰 H fun p q => ⟨_, (hValEventuallyLe _).mono fun s hs =>
     div_le_div_of_nonneg_right hs (Real.log_nonneg one_le_two)⟩
-  refine ⟨G, fun O h => hCongr3 O (.of_forall fun s => h _ (hH s)), TensorValuation.ext (funext fun x => ?_),
-    fun x => le_of_tendsto (hG x) (hRealization x)⟩
+  refine ⟨G, fun O h => hValLimit O (.of_forall fun s => h _ (hH s)), TensorValuation.ext (funext fun x => ?_),
+    fun x => le_of_tendsto (hG x) (hValEventuallyLe x)⟩
   refine tendsto_nhds_unique (hG (mkLabeled x.T (Sum.inl ∘ x.y))) (tendsto_const_nhds.congr' ?_)
   exact ((eventually_labels_mem (mkLabeled x.T (Sum.inl ∘ x.y))).filter_mono h𝒰).mono fun s hs => (hF s x hs).symm
 
@@ -169,7 +169,7 @@ theorem exists_firstMoment_extension_nonempty [Nonempty P] (hw : ∀ ω, 0 ≤ w
 
 theorem exists_asymp_extension_empty [IsEmpty P] (hw1 : ∑ ω, w ω = 1) : ∃ G : TensorValuation (P ⊕ Z), (∀ O, F.AsympMonotone O → G.AsympMonotone O) ∧
     G.comap2 Sum.inl = F ∧ ∀ x, G.val x ≤ mean2 F w σ x := by
-  rcases isEmpty_or_nonempty Ω with hOmegaPos | ⟨⟨pt2⟩⟩
+  rcases isEmpty_or_nonempty Ω with hOmegaEmpty | ⟨⟨pt2⟩⟩
   · simp at hw1
   refine ⟨F.comap2 (Sum.elim id (σ pt2)), fun O h => TensorValuation.AsympMonotone.comap2 h _, TensorValuation.ext rfl, fun x => le_of_eq ?_⟩
   rw [← one_mul (TensorValuation.val _ x), ← hw1, sum_mul]

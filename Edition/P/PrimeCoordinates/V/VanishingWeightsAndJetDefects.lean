@@ -24,7 +24,7 @@ namespace VectorJetEstimates
 
 def vectorJet (X : EquivariantFiltrationPair a) (j : ℕ) (c : CellDecomposition M) (v : CoordSpace p) : M.F :=
   (primeFieldInterp fun s => X.F (incidentLine v s)).gradedJetSpace j (0 : K) c
-structure VanishingWeights (X : EquivariantFiltrationPair a) (j : ℕ) (c : CellDecomposition M) (η : ℝ) : Prop where
+structure InvariantJetApproximation (X : EquivariantFiltrationPair a) (j : ℕ) (c : CellDecomposition M) (η : ℝ) : Prop where
   inv : ∀ g, a.toFiltration3 (reindexHom p succEmbedding g) c.z = c.z ∧ a.toFiltration3 (reindexHom p succEmbedding g) c.z' = c.z'
   eval_pairing_cancels : ∀ x, X.cancelsAt 0 x → Filtration2.CancelsOnSteps c.z c.z' x
   controlled_approx_of_same_point : dist (((FrobeniusData.iterateFrobenius2 K p).Q j)⁻¹ • c.z) (X.f 0) ≤ η
@@ -35,7 +35,7 @@ theorem chosen_weights_congr {n n' m m' : M.F} (h : Filtration2.IsOpposite n n')
     primePowerCell p h j θ ϱ = primePowerCell p h' j θ ϱ := by subst e e'; rfl
 omit [Infinite K] [Algebra (ZMod p) K] in
 theorem chosen_weights_vanishing (hM : M.mass2 = 1) (X : EquivariantFiltrationPair a) (j : ℕ) {θ : ℝ} (hθ : θ ∈ Set.Ico (0 : ℝ) 1) (ϱ : ℕ) :
-    VanishingWeights X j (primePowerCell p X.of_equiv2 j θ ϱ) (dist (X.f 0) ((X.f 0).truncate2 ϱ) + 2 / p ^ j) := by
+    InvariantJetApproximation X j (primePowerCell p X.of_equiv2 j θ ϱ) (dist (X.f 0) ((X.f 0).truncate2 ϱ) + 2 / p ^ j) := by
   have Q : (FrobeniusData.iterateFrobenius2 K p).Q j = (p : ℝ≥0) ^ j := Nat.cast_pow p j
   refine ⟨fun g => ?_, fun x => rounded_pair_cancels_on_steps X.of_equiv2 j θ ϱ, ?_, ?_⟩
   · have of_equiv2 := (isoTransfer_equiv (a.hom (reindexHom p succEmbedding g)) (a.size2 _ Unit)).2 X.of_equiv2
@@ -69,8 +69,8 @@ theorem chosen_weights_map (θ : ℝ) (ϱ : ℕ) (φ : M.toSubmoduleModel.Hom N.
   rw [vectorJet_basis_zero, graded_jet_space_map _ _ _ _ φ hφ _ hz hz']
   exact sum_gram_le_gram_jet _ _ _ (rounded_pair_cancels_on_steps of_equiv2 j θ ϱ (cancelsOnSteps_swap_opposite_pairs of_equiv2 hn (hk _) (hk _)).1)
 
-namespace VanishingWeights
-variable {X j c} {η : ℝ} (h : VanishingWeights X j c η)
+namespace InvariantJetApproximation
+variable {X j c} {η : ℝ} (h : InvariantJetApproximation X j c η)
 include h
 theorem vectorJet_equivariant (g : finitaryGL p) {v : CoordSpace p} (hWitness : v ≠ 0) :
     a.toFiltration3 (reindexHom p succEmbedding g) (vectorJet X j c v) = vectorJet X j c (g.1 v) := by
@@ -87,7 +87,7 @@ theorem vectorJet_gram_V_and_orthogonal : pairing2 (vectorJet X j c (e p 0)) X.V
   simp only [gram_standard_line_vector_sum, sum_const_prime_projective_line] at eq
   exact ⟨eq, par⟩
 omit [Infinite K] [Algebra (ZMod p) K] in
-theorem defect_quadratic_bound {y : M.F} (hy : Filtration2.CancelsOnSteps c.z c.z' y) : sectionMassDefect (X.f 0) (X.h 0) y ≤ 2 * η * norm2 y := by
+theorem cancellation_defect_le {y : M.F} (hy : Filtration2.CancelsOnSteps c.z c.z' y) : sectionMassDefect (X.f 0) (X.h 0) y ≤ 2 * η * norm2 y := by
   set δ := ((FrobeniusData.iterateFrobenius2 K p).Q j)⁻¹
   have par : Orthogonal2 (δ • c.z) (δ • c.z') y := Orthogonal2.smul_left2 ((c.of_equiv2.compatible_iff_inner_add_eq_zero y).1 hy) δ
   have h₁ := (inner_sub_le_norm_mul_dist y _ _).trans (mul_le_mul_of_nonneg_left h.controlled_approx_of_same_point (normOf_nonneg y))
@@ -95,7 +95,7 @@ theorem defect_quadratic_bound {y : M.F} (hy : Filtration2.CancelsOnSteps c.z c.
   rw [Orthogonal2] at par
   rw [sectionMassDefect]; linarith
 theorem vectorJet_defect_zero_le : sectionMassDefect (X.f 0) (X.h 0) (vectorJet X j c (e p 0)) ≤ 2 * η * norm2 X.vectorStarAtInfinity := by
-  rw [← vectorJet_basis_zero_norm X j c]; exact h.defect_quadratic_bound (ProjectiveFiltration.gradedJetSpace_cancels _ _ _ _)
+  rw [← vectorJet_basis_zero_norm X j c]; exact h.cancellation_defect_le (ProjectiveFiltration.gradedJetSpace_cancels _ _ _ _)
 theorem vectorJet_gram_f_one : pairing2 (vectorJet X j c (e p 0)) (X.f 1) =
     pairing2 (vectorJet X j c (e p 0)) (X.h 0) + (p + 1) * norm2 (X.f 0) ^ 2 := by
   rw [f_one_eq_h_zero_box_vector_sum, Orthogonal2.inner_box_left_of_compatible X.opposite_V (orthogonal_sum_pair_h_zero X) h.vectorJet_gram_V_and_orthogonal.2, h.vectorJet_gram_V_and_orthogonal.1]
@@ -127,7 +127,7 @@ theorem vectorJet_gram_sum_error_le : |pairing2 (vectorJet X j c (e p 0)) (X.f 0
   rw [sectionMassDefect] at h₁
   rw [h.vectorJet_gram_f_one, abs_le]
   constructor <;> linarith
-end VanishingWeights
+end InvariantJetApproximation
 
 theorem localPairing_eq_at_zero (Y : EquivariantFiltrationPair a) (s : OnePoint (ZMod p)) :
     ProjectiveFiltration.localPairing (embed2 p s) (Y.F (projectiveVector s)) (primeFieldInterp fun s => X.F (projectiveVector s)) =
@@ -151,7 +151,7 @@ theorem dist_projective_values_eq_norm {Y : EquivariantFiltrationPair a} (hY : X
     ← Orthogonal2.dist_box_eq_of_compatible of_equiv2 (orthogonal_zero_pair_f X 0).symm (Orthogonal2.symm ((X.of_equiv2.compatible_iff_inner_add_eq_zero _).1 hY)), dist_comm,
     show X.F (e p 0) ⊞₂ X.h 0 = 0 from X.of_equiv2, norm2]
 variable {X j c} in
-theorem VanishingWeights.coord3 {η : ℝ} (h : VanishingWeights X j c η) {Y : EquivariantFiltrationPair a} (hY : X.cancelsAt 0 (Y.f 0)) :
+theorem InvariantJetApproximation.coord3 {η : ℝ} (h : InvariantJetApproximation X j c η) {Y : EquivariantFiltrationPair a} (hY : X.cancelsAt 0 (Y.f 0)) :
     Y.doubleLowerThreshold ≤ X.doubleLowerThreshold + 2 * (p + 1) * pairing2 (vectorJet X j c (e p 0)) (Y.f 0 ⊞₂ X.h 0) +
       2 * ((p + 1) * norm2 (Y.f 0 ⊞₂ X.h 0)) ^ 2 + 4 * (p + 1) * η * norm2 X.vectorStarAtInfinity := by
   set ξ : FrobeniusProjectiveFiltration p M := primeFieldInterp fun s => X.F (projectiveVector s)

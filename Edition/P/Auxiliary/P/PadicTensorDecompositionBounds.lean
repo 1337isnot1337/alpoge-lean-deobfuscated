@@ -109,7 +109,7 @@ theorem of_eq_one (h : ∀ x, S x = 1) : PadicDecompBound F ℓ G y S 0 := by
       (PadicTensorBound.of_integral2 (ℓ := ℓ) (S := scale2 0 S) fun _ => ⟨1, by simp [scale2]⟩)
   exact h1.of_intRestricts hGNonneg (IntRestricts.sub' (fun _ _ => Fin.elim0) fun x => by simp [h, scale2])
 
-private theorem fixedMultiplicityTensor {ι : Type} [Fintype ι] [DecidableEq ι] {X : ι → V → Type} [∀ i v, Fintype (X i v)]
+private theorem finset_prod2 {ι : Type} [Fintype ι] [DecidableEq ι] {X : ι → V → Type} [∀ i v, Fintype (X i v)]
     {T : ∀ i, (∀ v, X i v) → ℚ} {r : ι → ℝ} (h : ∀ i, PadicDecompBound F ℓ G y (T i) (r i)) (s : Finset ι) :
     PadicDecompBound F ℓ G y (fun z : ∀ v, ∀ i, X i v => ∏ i ∈ s, T i fun v => z v i) (∑ i ∈ s, r i) := by
   induction s using Finset.induction_on with
@@ -120,7 +120,7 @@ private theorem fixedMultiplicityTensor {ι : Type} [Fintype ι] [DecidableEq ι
 
 protected theorem bigTensor {ι : Type} [Fintype ι] [DecidableEq ι] {X : ι → V → Type} [∀ i v, Fintype (X i v)]
     {T : ∀ i, (∀ v, X i v) → ℚ} {r : ι → ℝ} (h : ∀ i, PadicDecompBound F ℓ G y (T i) (r i)) :
-    PadicDecompBound F ℓ G y (bigTensor T) (∑ i, r i) := fixedMultiplicityTensor hGNonneg h univ
+    PadicDecompBound F ℓ G y (bigTensor T) (∑ i, r i) := finset_prod2 hGNonneg h univ
 
 protected theorem scale2 (h : PadicDecompBound F ℓ G y S r) (n : ℕ) : PadicDecompBound F ℓ G y (scale2 n S) (n * r) := by
   simpa [tensorPow_eq_bigTensor] using PadicDecompBound.bigTensor hGNonneg (X := fun _ : Fin n => X) fun _ => h

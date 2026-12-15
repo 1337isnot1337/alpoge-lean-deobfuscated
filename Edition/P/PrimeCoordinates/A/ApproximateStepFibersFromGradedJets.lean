@@ -25,7 +25,7 @@ open EquivariantFiltrationPair VectorJetEstimates
 variable [IsAlgClosed K] (hM : M.mass2 = 1) (X : EquivariantFiltrationPair a)
 include hM
 theorem exists_uniform_approx_step_fiber {ε : ℝ} (hε : 0 < ε) : ∃ j₀ rho5, ∀ j ≥ j₀, ∀ ϱ ≥ rho5, ∀ θ ∈ Set.Ico (0 : ℝ) 1,
-    ∃ Φ : StepFiber X ε, Φ.H = X.gradedPencilPoint j θ ϱ ∧ (∀ Z, Φ.SlotIndex 0 Z) ∧ (∀ Y, Φ.CoordIndex ε Y) ∧ Φ.BoundedTensorSublattice 0 := by
+    ∃ Φ : EquivariantFamilyData X ε, Φ.H = X.gradedPencilPoint j θ ϱ ∧ (∀ Z, Φ.SlotIndex 0 Z) ∧ (∀ Y, Φ.CoordIndex ε Y) ∧ Φ.BoundedTensorSublattice 0 := by
   have hS := normOf_nonneg X.vectorStarAtInfinity
   obtain ⟨η, hLeftEstimate, hRightEstimate, hη⟩ := ((eventually_le_of_continuous_zero (E := fun η => 4 * (p + 1) * η * norm2 X.vectorStarAtInfinity)
     (by fun_prop) (by simp) hε).and ((eventually_le_of_continuous_zero (E := fun η =>
@@ -34,15 +34,15 @@ theorem exists_uniform_approx_step_fiber {ε : ℝ} (hε : 0 < ε) : ∃ j₀ rh
     (by fun_prop) (by simp) hε).and self_mem_nhdsWithin)).exists
   have hη : 0 < η := hη
   have hEtaBound2 : 2 * η * norm2 X.vectorStarAtInfinity ≤ ε := by nlinarith [mul_nonneg hη.le hS, Nat.cast_nonneg (α := ℝ) p]
-  have clippedFloor : Tendsto (fun j : ℕ => 2 / (p : ℝ) ^ j) atTop (𝓝 0) :=
+  have hTendstoZero : Tendsto (fun j : ℕ => 2 / (p : ℝ) ^ j) atTop (𝓝 0) :=
     (tendsto_pow_atTop_atTop_of_one_lt (Nat.one_lt_cast.2 (Fact.out : p.Prime).one_lt)).const_div_atTop 2
-  obtain ⟨j₀, hjZero⟩ := eventually_atTop.1 (clippedFloor.eventually (eventually_le_nhds (half_pos hη)))
+  obtain ⟨j₀, hjZero⟩ := eventually_atTop.1 (hTendstoZero.eventually (eventually_le_nhds (half_pos hη)))
   obtain ⟨rho5, hEventually2⟩ :=
     eventually_atTop.1 ((Filtration2.tendsto_dist_truncate (X.f 0)).eventually (eventually_le_nhds (half_pos hη)))
   refine ⟨j₀, rho5, fun j hj ϱ hRhoBound θ hθ => ?_⟩
   have agreeOn := chosen_weights_vanishing hM X j hθ ϱ
   have le : dist (X.f 0) ((X.f 0).truncate2 ϱ) + 2 / p ^ j ≤ η := by linarith [hjZero j hj, hEventually2 ϱ hRhoBound]
-  have h : VanishingWeights X j (primePowerCell p X.of_equiv2 j θ ϱ) η := ⟨agreeOn.inv, agreeOn.eval_pairing_cancels, agreeOn.controlled_approx_of_same_point.trans le, agreeOn.hApproxBound2.trans le⟩
+  have h : InvariantJetApproximation X j (primePowerCell p X.of_equiv2 j θ ϱ) η := ⟨agreeOn.inv, agreeOn.eval_pairing_cancels, agreeOn.controlled_approx_of_same_point.trans le, agreeOn.hApproxBound2.trans le⟩
   refine ⟨{ H := vectorJet X j (primePowerCell p X.of_equiv2 j θ ϱ)
             actionEq := fun g _ => h.vectorJet_equivariant g
             H_smul_weight := fun _ v hr => vectorJet_smul X j _ hr v
@@ -76,10 +76,10 @@ theorem swapped_basis_value_eq_graded_jet (h : Filtration2.IsOpposite (X.h 1) (X
     funext (swap_dual_line_neg_reparam X h₁ h₂)
   rw [corrected_basis_value_eq_graded_jet hM, GroupAction2.toFiltration3, graded_jet_space_map _ _ _ _ _ _ _ cells.1 cells.2, sumFamily, ← projective_embedding_zero (p := p), graded_jet_space_change_coordinates,
     h₂, mul_zero]
-theorem StepFiber.exists_glb_finite_approx {ε : ℝ} (hε : 0 < ε) : ∃ η > 0, ∀ (Φ : StepFiber X η) (c : LocalModels.CellDecomposition M),
+theorem EquivariantFamilyData.exists_glb_finite_approx {ε : ℝ} (hε : 0 < ε) : ∃ η > 0, ∀ (Φ : EquivariantFamilyData X η) (c : LocalModels.CellDecomposition M),
     (∀ g, a.toFiltration3 (reindexHom p succEmbedding g) c.z = c.z ∧ a.toFiltration3 (reindexHom p succEmbedding g) c.z' = c.z') →
     (∀ i ≤ 1, Filtration2.CancelsOnSteps c.z c.z' (X.f i) ∧ Filtration2.CancelsOnSteps c.z c.z' (X.h i)) →
-    ∃ Φ' : StepFiber X ε, (∀ v, Φ'.H v = c.pushforward2.toFiltration3 (Φ.H v)) ∧ ∀ δ, Φ.BoundedTensorSublattice δ → Φ'.BoundedTensorSublattice δ := by
+    ∃ Φ' : EquivariantFamilyData X ε, (∀ v, Φ'.H v = c.pushforward2.toFiltration3 (Φ.H v)) ∧ ∀ δ, Φ.BoundedTensorSublattice δ → Φ'.BoundedTensorSublattice δ := by
   obtain ⟨η, hLeftEstimate, hRightEstimate, hη⟩ := ((eventually_le_of_continuous_zero (E := fun η => 3 * η) (by fun_prop) (by simp) hε).and
     ((eventually_le_of_continuous_zero (E := fun η => η + 2 * ((p + 1) * √(2 * η)) * ((p + 1) * (norm2 X.vectorStarAtInfinity + η + norm2 (X.f 0))))
       (by fun_prop) (by simp) hε).and self_mem_nhdsWithin)).exists

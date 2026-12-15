@@ -31,7 +31,7 @@ theorem gram_lower_bound_of_disjoint (hM : M.mass2 = 1) (N N' : Finset (OnePoint
     MetricCone.pairing2 (supportFiberLimit p N (fun v => a v ⊞₂ r v) s) (supportFiberLimit p N' q s) := by
   have hg := projective_limit_condition p N' q
   have hh := projective_limit_condition p N fun v => a v ⊞₂ r v
-  have hTLe : (3 : ℝ) ≤ N'.card := by exact_mod_cast h3
+  have hThreeLeCard : (3 : ℝ) ≤ N'.card := by exact_mod_cast h3
   have hXiNeZero : ξ ≠ 0 := by rintro rfl; simp at hξ; linarith
   have h₁ := hh.le _ hg.fin
   have h₂ := LocalModels.ProjectiveFiltration.gram_le_gram_genericFiber (projectiveLimit p N' q) (projectiveLimit p N fun v => a v ⊞₂ r v) s
@@ -40,7 +40,7 @@ theorem gram_lower_bound_of_disjoint (hM : M.mass2 = 1) (N N' : Finset (OnePoint
     unfold MetricCone.pairing2; rw [dist_comm]; ring
   have self : ∀ x : FrobeniusProjectiveFiltration p M, MetricCone.pairing2 x x = MetricCone.norm2 x ^ 2 := fun x => by unfold MetricCone.pairing2; simp
   rw [← norm_projective_limit_eq_fiber]
-  have third_joint_of_generation_and_bounds : (projectiveLimit p N' q).degree4 ≤ MetricCone.norm2 (projectiveLimit p N' q) * (∑ t ∈ N', MetricCone.norm2 (q t) - MetricCone.norm2 (projectiveLimit p N' q)) := by
+  have hLimitNormBound : (projectiveLimit p N' q).degree4 ≤ MetricCone.norm2 (projectiveLimit p N' q) * (∑ t ∈ N', MetricCone.norm2 (q t) - MetricCone.norm2 (projectiveLimit p N' q)) := by
     have e := hg.eq
     have : ∑ t ∈ N', LocalModels.ProjectiveFiltration.localPairing t (q t) (projectiveLimit p N' q) ≤ ∑ t ∈ N', MetricCone.norm2 (projectiveLimit p N' q) * MetricCone.norm2 (q t) :=
       Finset.sum_le_sum fun t _ => by

@@ -61,7 +61,7 @@ lemma prefix_count_circuit {ι J : Type} [Fintype J] [Nonempty ι] {w : ℕ} {ac
   let e := Fintype.equivFin J
   have z : ∀ i : Fin w, DependsOnOneCoord fun _ : ι → F => (0 : Fin w → F) i := fun _ => DependsOnOneCoord.const _
   refine congr_fun2 (of_size_le (indicator_and (binary_add_circuit w z z (hr 0) (DependsOnOneCoord.const 0)) (indicator_forall fun t : Fin (card J) =>
-    binary_add_circuit w (hr t.castSucc) z (hr t.succ) (ha (e.symm t)))) (by simp [add_mul, add_comm])) fun x => boolIndicator_congr ?_
+    binary_add_circuit w (hr t.castSucc) z (hr t.succ) (ha (e.symm t)))) (by simp [add_mul, add_comm])) fun x => bool_indicator_congr ?_
   have k : ∀ t : Fin (card J), height_bound_of_offdiag (act x · = 1) (t + 1) =
       height_bound_of_offdiag (act x · = 1) t + (act x (e.symm t)).val := fun t => by
     have : (act x (e.symm t)).val = ∑ j, if j = e.symm t then (if act x j = 1 then 1 else 0) else 0 := by
@@ -75,7 +75,7 @@ lemma prefix_count_circuit {ι J : Type} [Fintype J] [Nonempty ι] {w : ℕ} {ac
   | zero => simp [h.1, height_bound_of_offdiag]
   | succ t ih => rw [h.2, ih]; exact (k t).symm
 
-theorem compaction_circuit : HasActiveSelectionBound := fun ι J Kv _ _ σ n act val out hIndexJ ha hWitness ho => by
+theorem compaction_circuit : HasActiveSelectionBound := fun ι J Kv _ _ σ n act val out hInput ha hWitness ho => by
   rcases n.eq_zero_or_pos with rfl | hn
   · exact congr_fun2 representable_one fun x => by simp
   let e := Fintype.equivFin J
@@ -92,7 +92,7 @@ theorem compaction_circuit : HasActiveSelectionBound := fun ι J Kv _ _ σ n act
       (fun x j k => j.elim (fun j => cond k.1 (x (.inr (.inl ((e j).castSucc, k.2))))
         (if act (fun i => x (.inl i)) j = 1 then 0 else binaryDecode (σ + 1) (e j + 1) k.2))
         fun i : Fin n => cond k.1 (binaryDecode (σ + 1) i k.2) 0)
-      (fun x j => j.elim (val fun i => x (.inl i)) (out fun i => x (.inl i))) (by simpa using hIndexJ) ?_ ?_)))
+      (fun x j => j.elim (val fun i => x (.inl i)) (out fun i => x (.inl i))) (by simpa using hInput) ?_ ?_)))
     (fun x => Sum.elim (fun p => binaryDecode (σ + 1) (height_bound_of_offdiag (act x · = 1) p.1) p.2)
       fun i => indicator2 (i < height_bound_of_offdiag (act x · = 1) (card J))) fun x b => ?_) ?_
   · rintro (j | j) ⟨_ | _, k⟩
@@ -162,7 +162,7 @@ lemma sum_identify_eq {J ι A V : Type} [Fintype J] [Fintype A] [Fintype V] (nm 
     dsimp only
     rcases e : nm j with i | a
     exacts [(this.2 j i e).symm, this.1 _ _ (by rw [hs, e])]
-  · rw [boolIndicator_congr (iff_true_intro ⟨fun j j' e => by simp [e], fun j i e => by simp [e]⟩)]; simp
+  · rw [bool_indicator_congr (iff_true_intro ⟨fun j j' e => by simp [e], fun j i e => by simp [e]⟩)]; simp
 
 private lemma exists_ternary_form {ι : Type} {s : ℕ} {Φ : (ι → F) → LaurentPoly} (h : hasPlainSizeBound s Φ) :
     ∃ (A C : Type) (_ : Fintype A) (_ : Fintype C) (arg : C → Fin 3 → ι ⊕ A) (rel : C → (Fin 3 → F) → SignType),
@@ -188,7 +188,7 @@ private lemma exists_uniform_form {ι S : Type} [Fintype S] {s : ℕ} {Φ : (ι 
     (d j.1).elim (.inr (.inr ())) fun c => (arg c t).map id .inl,
     fun c v => if c ∈ Set.range f then (d c).elim (if v 0 = 0 then 1 else 0) (rel · v) else 1, by simpa,
     fun a => ⟨(e a, none), congrArg _ (Function.leftInverse_invFun e.injective a)⟩, fun x => ?_⟩
-  rw [h3, sum_mul_sum_index_functions]
+  rw [h3, sum_sum_type_fun]
   refine sum_congr rfl fun a _ => ?_
   refine (sum_indicator_eq_mul_right (0 : Unit → F) fun _ => _).symm.trans (sum_congr rfl fun u _ => ?_)
   rw [← Fintype.prod_of_injective f f.injective _ _ (fun c hc => by simp only [hc, ite_false, SignType.coe_one])
@@ -202,7 +202,7 @@ theorem localization_circuit : HasUniversalTranslatedEvaluator := fun P _ T s σ
   let S := Fin (s + 1) × Option (Fin 3)
   let D := Fin T ⊕ Fin (s + 1) × (Fin 3 → F) × SignType ⊕ (S ⊕ P) × Fin (σ + T)
   have cS : card S = (s + 1) * 4 := by simp [S]
-  have finiteness_branch_of_auxiliary_results : card SignType = 3 := rfl
+  have hCardSign : card SignType = 3 := rfl
   obtain ⟨Θ, h1, h2⟩ := shifted_tag_value_consistency ((D ⊕ P) ⊕ S) (S ⊕ P) (Fin (σ + T)) Unit (σ + 2) T (fun i => .inl (.inl (.inl i)))
     (fun x j k => x (.inl (.inl (.inr (.inr (j, k)))))) (fun x j _ => x (j.elim .inr fun p => .inl (.inr p)))
     (by rw [Fintype.card_sum, cS, pow_add]; omega) (fun _ _ => DependsOnOneCoord.coord3 _) fun _ _ => DependsOnOneCoord.coord3 _
@@ -210,10 +210,10 @@ theorem localization_circuit : HasUniversalTranslatedEvaluator := fun P _ T s σ
     prod_uniform fun v : (Fin 3 → F) × SignType => representable_conditional_relation (.coord3 (.inl (.inl (.inr (.inl (c, v))))))
       (Sum.elim (fun t => .inr (c, some t)) fun _ => .inr (c, none))
       (.inl fun y => if y = v.1 then v.2 else 1))))) ?_, fun Φ h => ?_⟩
-  · simp [D, cS, finiteness_branch_of_auxiliary_results]
+  · simp [D, cS, hCardSign]
     nlinarith [Nat.zero_le (s * σ), Nat.zero_le (s * T), Nat.zero_le (card P * σ), Nat.zero_le (card P * T),
       Nat.mul_le_mul_left (s + 1) hK]
-  · simp only [Fintype.card_sum, cS, finiteness_branch_of_auxiliary_results, Fintype.card_fin, Fintype.card_unit, Fintype.card_fun, ZMod.card,
+  · simp only [Fintype.card_sum, cS, hCardSign, Fintype.card_fin, Fintype.card_unit, Fintype.card_fun, ZMod.card,
       Fintype.card_prod]
     have a1 : ((s + 1) * 4 + card P) * (σ + T + 1 + 1) * (σ + 2 + T + 1) ^ 2 ≤
       (4 * (s + card P + 1)) * (2 * (σ + T + 1)) * (3 * (σ + T + 1)) ^ 2 := by gcongr ?_ * ?_ * ?_ ^ 2 <;> omega
@@ -221,17 +221,17 @@ theorem localization_circuit : HasUniversalTranslatedEvaluator := fun P _ T s σ
       Nat.mul_le_mul_left _ (Nat.pow_pos (by omega))
     nlinarith [Nat.zero_le (card P)]
   have hT : 0 < 2 ^ T := by positivity
-  obtain ⟨A, _, nm, rel, k1_2, k2, hLower8⟩ := exists_uniform_form (S := BinaryVector T × Fin (s + 1)) h (by simp; nlinarith)
+  obtain ⟨A, _, nm, rel, hRel, k2, hForm⟩ := exists_uniform_form (S := BinaryVector T × Fin (s + 1)) h (by simp; nlinarith)
   clear h
   obtain ⟨cd⟩ : Nonempty ((BinaryVector T × P) ⊕ A ↪ BinaryVector (σ + T)) := Function.Embedding.nonempty_of_card_le (by
     simp [pow_add]; nlinarith [Nat.mul_le_mul_right (2 ^ T) (by omega : s + card P + 1 ≤ 2 ^ σ)])
   refine ⟨fun g => Sum.elim g (Sum.elim (fun p => indicator2 (rel (g, p.1) p.2.1 = p.2.2)) fun p =>
     cd (p.1.elim (fun j => nm ((g, j.1), j.2)) fun q => .inl (g, q)) p.2), fun x => ?_⟩
-  rw [hLower8, ← sum_identify_eq nm k2 _ fun u => ∏ c, ((rel c fun t => u (c, t) : SignType) : LaurentPoly)]
+  rw [hForm, ← sum_identify_eq nm k2 _ fun u => ∏ c, ((rel c fun t => u (c, t) : SignType) : LaurentPoly)]
   refine Fintype.sum_equiv ⟨fun u j => u j.1.1 (j.1.2, j.2), fun u g j => u ((g, j.1), j.2),
     fun _ => rfl, fun _ => rfl⟩ _ _ fun u => ?_
   rw [h2 _ fun _ _ => rfl, Fintype.prod_prod_type]
-  refine congrArg₂ _ (boolIndicator_congr ?_) (prod_congr rfl fun g _ => prod_congr rfl fun c _ => by
+  refine congrArg₂ _ (bool_indicator_congr ?_) (prod_congr rfl fun g _ => prod_congr rfl fun c _ => by
     simp [Fintype.prod_prod_type, eq_indicator_iff_one_iff.1 rfl, LocalRelation.ev, apply_ite (SignType.cast : SignType → LaurentPoly)])
   simp only [Sum.forall, Sum.elim_inl, Sum.elim_inr, funext_iff (α := Unit), forall_const, Equiv.coe_fn_mk]
   simp only [cd.injective.eq_iff, S, Prod.forall, Sum.inl.injEq, Prod.mk.injEq]

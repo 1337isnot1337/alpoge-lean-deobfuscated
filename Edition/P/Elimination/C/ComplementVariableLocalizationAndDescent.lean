@@ -215,7 +215,7 @@ theorem descend_monic_ideal_relation (G : Set (MvPolynomial φ (Polynomial (MvPo
     rfl
   rw [hd, ← map_mul] at e
   set M := x.coeff 0
-  have hxM : x = C M := by
+  have hXEq : x = C M := by
     apply MvPolynomial.map_injective (Polynomial.mapRingHom (localizeComplement f (K := K)).toRingHom)
       (Polynomial.map_injective _ (localize_complement_injective f))
     change localizeNestedCoefficients f x = localizeNestedCoefficients f (C M)
@@ -225,16 +225,16 @@ theorem descend_monic_ideal_relation (G : Set (MvPolynomial φ (Polynomial (MvPo
     simp only [localizeNestedCoefficients, MvPolynomial.coeff_map] at h0
     simp at h0
     exact h0.symm
-  have hMapEq8 : M.map (localizeComplement f (K := K)).toRingHom = Polynomial.C t * p := by
+  have hMapEq : M.map (localizeComplement f (K := K)).toRingHom = Polynomial.C t * p := by
     have := e
-    rw [hxM, hlift] at this
+    rw [hXEq, hlift] at this
     exact C_injective _ _ this
   have hlc : M.leadingCoeff = rename Subtype.val q := by
     apply localize_complement_injective f
     have h1 := Polynomial.leadingCoeff_map_of_injective (localize_complement_injective f (K := K)) M
-    rw [hMapEq8, Polynomial.leadingCoeff_mul, Polynomial.leadingCoeff_C, hp.leadingCoeff, mul_one] at h1
+    rw [hMapEq, Polynomial.leadingCoeff_mul, Polynomial.leadingCoeff_C, hp.leadingCoeff, mul_one] at h1
     exact h1.symm
-  refine ⟨M, ?_, ?_, hxM ▸ hx⟩
+  refine ⟨M, ?_, ?_, hXEq ▸ hx⟩
   · rw [hlc]
     exact fun h0 => nonZeroDivisors.ne_zero hq
       (rename_injective _ Subtype.val_injective (h0.trans (map_zero _).symm))

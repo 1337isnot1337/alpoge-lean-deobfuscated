@@ -28,7 +28,7 @@ variable {P Q : Type} (F : TensorValuation P)
 @[ext] theorem ext {F G : TensorValuation P} (h : F.val = G.val) : F = G := by
   cases F; cases G; congr
 
-private theorem val_one2 (y : V → P) : F.val (mkLabeled (RationalPoint2.one2 V) y) = 0 := by
+private theorem val_one_eq_zero (y : V → P) : F.val (mkLabeled (RationalPoint2.one2 V) y) = 0 := by
   have h0 := RationalPoint2.one_ne_zero' (V := V)
   have h1 : RatRestricts (tensor2 (RationalPoint2.one2 V) (RationalPoint2.one2 V)) (RationalPoint2.one2 V) :=
     RatRestricts.sub' (fun _ _ => ()) fun _ => by simp [tensor2, RationalPoint2.one2]
@@ -49,7 +49,7 @@ private theorem val_nonneg_aux (T : (∀ v, X v) → ℚ) (y : V → P) : 0 ≤ 
   have h : RatRestricts (RationalPoint2.one2 V) T := by
     convert RatRestricts.prod_coeff_dominated (X := fun _ : V => Unit) (fun _ _ => 1) hT using 1
     funext x; simp [RationalPoint2.one2]
-  exact (F.val_one2 y).symm.trans_le (F.mono _ _ y h RationalPoint2.one_ne_zero')
+  exact (F.val_one_eq_zero y).symm.trans_le (F.mono _ _ y h RationalPoint2.one_ne_zero')
 
 theorem nonneg2 (x : LabeledTensor P) : 0 ≤ F.val x := F.val_nonneg_aux x.T x.y
 
@@ -75,7 +75,7 @@ theorem val_prod_le_add (S : (∀ v, X v) → ℚ) (T : (∀ v, Y v) → ℚ) (y
   refine (F.mul S T y ?_ ?_).le <;> rintro rfl <;> exact h (funext fun z => by simp [tensor2])
 
 private theorem val_eq_zero_of_const_one {S : (∀ v, X v) → ℚ} (h : ∀ z, S z = 1) (y : V → P) : F.val (mkLabeled S y) = 0 :=
-  le_antisymm ((F.upper_companion (RatRestricts.sub' (T := RationalPoint2.one2 V) (fun _ _ => ()) h) y).trans (F.val_one2 y).le) (F.nonneg2 _)
+  le_antisymm ((F.upper_companion (RatRestricts.sub' (T := RationalPoint2.one2 V) (fun _ _ => ()) h) y).trans (F.val_one_eq_zero y).le) (F.nonneg2 _)
 
 private theorem val_finset_prod_eq_sum {ι : Type} [Fintype ι] [DecidableEq ι] {X : ι → V → Type} [∀ i v, Fintype (X i v)]
     (T : ∀ i, (∀ v, X i v) → ℚ) (h : ∀ i, T i ≠ 0) (y : V → P) (s : Finset ι) :
@@ -184,7 +184,7 @@ protected theorem scaleParameter {A : Type} [Fintype A] [DecidableEq A] (y : V �
     push_cast at hUpperCompanion hScaledIneq
     rw [abs_le]
     constructor <;> linarith
-  have := RationalPoint2.nonpos_of_nat_mul_bddAbove fun n => by simpa only [abs_mul, Nat.abs_cast] using key n
+  have := RationalPoint2.nonpos_of_forall_nat_mul_le fun n => by simpa only [abs_mul, Nat.abs_cast] using key n
   exact sub_eq_zero.1 (abs_nonpos_iff.1 this)
 
 theorem val_uniform {A : Type} [Fintype A] [DecidableEq A] (S : Finset V) (y : V → P) :
@@ -520,7 +520,7 @@ theorem expWeight_isValuation [Inhabited V] (y : V → P) {G : ℝ} (hG : F.g y 
     rw [F.expWeight_of_ne_zero y G (T := TensorRestrictions.ofFunction S) hS, F.expWeight_of_ne_zero y G (T := TensorRestrictions.ofFunction T) hT]
     exact (le _).trans (F.exp_val_add_le S T y hG h0 hS hT)
   · rw [F.expWeight_of_ne_zero y G (T := 1) RationalPoint2.one_ne_zero']
-    exact (congrArg (fun a => Real.exp (a / G)) (F.val_one2 y)).trans (by simp)
+    exact (congrArg (fun a => Real.exp (a / G)) (F.val_one_eq_zero y)).trans (by simp)
   · by_cases h : S.f = 0 ∨ T.f = 0
     · have : (S * T).f = 0 := funext fun z => by
         show S.f _ * T.f _ = 0

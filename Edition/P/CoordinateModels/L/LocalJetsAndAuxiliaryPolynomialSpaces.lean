@@ -163,7 +163,7 @@ variable (p m) in
 private def outerSlotWeight (v : CoordIndex (constantDepth 3 (m + 1))) : ℤ := if v.1.1 = 1 then 0 else (p : ℤ) ^ v.1.2
 
 omit [Fact p.Prime] in
-private theorem witt_variable_degree_bound (σ : ℤ) (t : Fin 3) :
+private theorem slot_filtration_bound (σ : ℤ) (t : Fin 3) :
     WittAuxiliary.HasWittDegreeBound (WittAuxiliary.weightFiltration2 K fun v => σ * outerSlotWeight p m v) (if t = 1 then 0 else σ) m (wittVariables p (constantDepth 3 (m + 1)) K t) := by
   intro j hj
   have hj' : j < constantDepth 3 (m + 1) t := Nat.lt_succ_of_le hj
@@ -175,11 +175,11 @@ private theorem witt_variable_degree_bound (σ : ℤ) (t : Fin 3) :
   rw [hc, hw]
   exact WittAuxiliary.X_mem_weightFiltration (R := K) (fun v => σ * outerSlotWeight p m v) w
 
-private theorem local_jet_tuple_degree_bound (σ : ℤ) (v : Fin 3) (e : ℕ) (i : Fin 2) :
+private theorem coordinate_filtration_bound (σ : ℤ) (v : Fin 3) (e : ℕ) (i : Fin 2) :
     WittAuxiliary.HasWittDegreeBound (WittAuxiliary.weightFiltration2 K fun v => σ * outerSlotWeight p m v) σ m (localJetTuple p K m v e i) := by
-  have h0 := witt_variable_degree_bound (p := p) (K := K) (m := m) σ 0
-  have h1 := witt_variable_degree_bound (p := p) (K := K) (m := m) σ 1
-  have h2 := witt_variable_degree_bound (p := p) (K := K) (m := m) σ 2
+  have h0 := slot_filtration_bound (p := p) (K := K) (m := m) σ 0
+  have h1 := slot_filtration_bound (p := p) (K := K) (m := m) σ 1
+  have h2 := slot_filtration_bound (p := p) (K := K) (m := m) σ 2
   rw [ite_eq_right (by decide)] at h0 h2
   rw [ite_eq_left rfl] at h1
   have hl := ((h1.pow e).mul h2).of_eq2 (δ := σ) (by ring)
@@ -198,7 +198,7 @@ private theorem eval_monomial_outer_weight {v : Fin 3} {e : ℕ} {a : WittMultiI
       refine ev_mem_filtration_of_slot_bound (K := K) (dep := constantDepth 2 (m + 1)) (WittAuxiliary.weightFiltration2 K fun v => σ * outerSlotWeight p m v) (WittAuxiliary.weightFiltration_monotone _)
         (fun c => ?_) (z := localJetTuple p K m v e) (g := fun _ => σ) (fun i j hj => ?_) fun a' ha' => ?_
       · rw [algebraMap_eq]; exact WittAuxiliary.C_mem_weightFiltration _ c
-      · exact local_jet_tuple_degree_bound σ v e i j (Nat.le_of_lt_succ hj)
+      · exact coordinate_filtration_bound σ v e i j (Nat.le_of_lt_succ hj)
       · rw [Finset.mem_singleton.1 (support_monomial_subset ha'), Finset.mul_sum]
     have hle := WittAuxiliary.mem_weightFiltration_iff.1 hEvalMonomialMem b hb
     have hσ : Finsupp.weight (fun v => σ * outerSlotWeight p m v) b = σ * Finsupp.weight (outerSlotWeight p m) b := by

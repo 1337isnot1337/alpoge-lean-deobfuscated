@@ -2,7 +2,7 @@ import Statements.FueterPolyaExplicit
 import P.M12871
 
 /-!
-Apply the equality between the two injectivity predicates to the specific cutoff 421.
+The lower bound on the odd exponent applies x ↦ 2 ^ x six times, starting at 421.
 
 Source · project-03 · Statements.FueterPolyaExplicitProved · lines 1–12
 -/

@@ -176,7 +176,7 @@ private theorem exists_doubling_element (prod : DisjointDimensionProduct Partiti
     split_ifs
     exacts [SubmoduleModel.Generated.top _, SubmoduleModel.Generated.bot _]
   have eventually_low_gap_top := FiniteRankModel.Indep.dist_sum_sq_eq_add (prod.linear_independent_of_cover hd) (SubmoduleModel.closed_generated _) (SubmoduleModel.closed_generated _) A.mass on (zero _)
-    (zero _) hStep (mean.trans Filtration2.degree_eq_zero.symm)
+    (zero _) hStep (mean.trans Filtration2.first_moment_eq_zero2.symm)
   rw [box_zero, zero_box, dist_comm 0, ← norm2, ← norm2, ← inner_self (A.modularAction g y), A.inner_actOn, inner_self] at eventually_low_gap_top
   exact ⟨g, eventually_low_gap_top.trans (two_mul _).symm⟩
 theorem truncation_eq_zero_of_invariant (prod : DisjointDimensionProduct PartitionPath.IsAdapted2 A.F)

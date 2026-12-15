@@ -65,17 +65,17 @@ theorem localHeight_reindex (e : ι ≃ κ) (S : A.M.Sub ι) (n : A.X ℓ) : A.l
   classical
   rw [← localHeight_map_of_left_inverse ℓ (permMatrix_symm_mul e) S n, commutant_bound_of_pow_sub, intMatrixCast_permMatrix]
 
-theorem localHeight_sigmaTensor (U : ι → A.M.Sub Unit) (n : A.X ℓ) : A.localHeight ℓ (LocalModels.sigmaTensor U) n = ∑ j, A.localHeight ℓ (U j) n := by
+theorem localHeight_sigmaTensor (U : ι → A.M.Sub Unit) (n : A.X ℓ) : A.localHeight ℓ (LocalModels.productSub U) n = ∑ j, A.localHeight ℓ (U j) n := by
   revert U
   refine Fintype.induction_empty_option (P := fun ι _ => ∀ U : ι → A.M.Sub Unit,
-    A.localHeight ℓ (LocalModels.sigmaTensor U) n = ∑ j, A.localHeight ℓ (U j) n) (fun α β _ e ih U => ?_) (fun U => ?_) (fun α _ ih U => ?_) ι
+    A.localHeight ℓ (LocalModels.productSub U) n = ∑ j, A.localHeight ℓ (U j) n) (fun α β _ e ih U => ?_) (fun U => ?_) (fun α _ ih U => ?_) ι
   · let : Fintype α := .ofEquiv β e.symm
-    have h := localHeight_reindex ℓ e (LocalModels.sigmaTensor (U ∘ e)) n
+    have h := localHeight_reindex ℓ e (LocalModels.productSub (U ∘ e)) n
     rw [SubmoduleReindexing.perm_matrix_sigmaTensor, Function.comp_assoc, e.self_comp_symm, Function.comp_id, ih] at h
     rw [h, ← e.sum_comp]
     rfl
-  · rw [SubmoduleReindexing.eq_of_isEmpty (LocalModels.sigmaTensor U) ⊥, localHeight_bot, Fintype.sum_empty]
-  · have h := localHeight_reindex ℓ (Equiv.optionEquivSumPUnit α) (LocalModels.sigmaTensor U) n
+  · rw [SubmoduleReindexing.eq_of_isEmpty (LocalModels.productSub U) ⊥, localHeight_bot, Fintype.sum_empty]
+  · have h := localHeight_reindex ℓ (Equiv.optionEquivSumPUnit α) (LocalModels.productSub U) n
     have e : U ∘ (Equiv.optionEquivSumPUnit α).symm = Sum.elim (U ∘ some) fun _ : Unit => U none := by
       funext j
       cases j <;> rfl
@@ -124,13 +124,13 @@ open ArithmeticModel
 variable {A : ArithmeticModel} (d : DegreeTheory A) {y z : A.M.F} {δ R : ℝ}
 include d
 
-theorem rel_reduce_box_step_le (hδ : 0 < δ) (hFixE : A.isFiniteBasic y) (hFixedPair : A.isFiniteBasic z) (hy : GridBounded y δ R) (hz : GridBounded z δ R)
+theorem rel_reduce_box_step_le (hδ : 0 < δ) (compatibility_of_successive_data : A.isFiniteBasic y) (hFixedPair : A.isFiniteBasic z) (hy : GridBounded y δ R) (hz : GridBounded z δ R)
     (P : Nat.Primes) (i : ℤ) :
     ValuedLattice.rel ((A.restrictValue P (y ⊞₂ z)).step (i * δ)) ((A.restrictValue P y ⊞₂ A.restrictValue P z).step (i * δ)) ≤
       ((A.pl P).T.rel (A.transferMap P ((y ⊞₂ z).step (i * δ)))
         ((Finset.Icc (-(⌊R / δ⌋₊ : ℤ)) ⌊R / δ⌋₊).sup fun j =>
           A.transferMap P (y.step (j * δ) ⊓ z.step ((i - j : ℤ) * δ)))).toReal := by
-  have fin := d.grid_convolution_rel_ne_top hδ hFixE hFixedPair hy hz P i
+  have fin := d.grid_convolution_rel_ne_top hδ compatibility_of_successive_data hFixedPair hy hz P i
   rw [step_reduce, (gridBounded_reduceFiltration P hy).box_step_eq_iSup_int hδ (gridBounded_reduceFiltration P hz)]
   rw [hy.box_step_eq_iSup_int hδ hz] at fin ⊢
   set s := Finset.Icc (-(⌊R / δ⌋₊ : ℤ)) ⌊R / δ⌋₊
@@ -142,7 +142,7 @@ theorem rel_reduce_box_step_le (hδ : 0 < δ) (hFixE : A.isFiniteBasic y) (hFixe
   rw [ValuedLattice.rel, inf_eq_right.2 low, FiniteRankModel.val_eq_dim, FiniteRankModel.val_eq_dim, ← FiniteRankModel.rel_toReal_eq_dim_sub low]
   exact ENNReal.toReal_mono fin (rel_red_sup_le_rel_lift_sup P s S)
 
-theorem integral_abs_reduce_box_le (hδ : 0 < δ) (hFixE : A.isFiniteBasic y) (hFixedPair : A.isFiniteBasic z) (hy : GridBounded y δ R) (hz : GridBounded z δ R)
+theorem integral_abs_reduce_box_le (hδ : 0 < δ) (compatibility_of_successive_data : A.isFiniteBasic y) (hFixedPair : A.isFiniteBasic z) (hy : GridBounded y δ R) (hz : GridBounded z δ R)
     (P : Nat.Primes) :
     ∫ p, |p.1 - p.2| ∂Filtration2.jointMeasure (A.restrictValue P (y ⊞₂ z)) (A.restrictValue P y ⊞₂ A.restrictValue P z) ≤ 2 * A.mapVector P y z := by
   have hw := gridBounded_reduceFiltration P ((hy.floor_radius hδ).box hδ (hz.floor_radius hδ))
@@ -154,7 +154,7 @@ theorem integral_abs_reduce_box_le (hδ : 0 < δ) (hFixE : A.isFiniteBasic y) (h
       (fun a ha => ValuedLattice.rel_eq_zero_of_le (by rw [hw.2.2 a (two ▸ ha)]; exact bot_le))]
   refine mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left ?_ hδ.le) zero_le_two
   push_cast
-  exact Finset.sum_le_sum fun i _ => by exact_mod_cast d.rel_reduce_box_step_le hδ hFixE hFixedPair hy hz P i
+  exact Finset.sum_le_sum fun i _ => by exact_mod_cast d.rel_reduce_box_step_le hδ compatibility_of_successive_data hFixedPair hy hz P i
 
 end DegreeTheory
 end AuxiliaryTheory

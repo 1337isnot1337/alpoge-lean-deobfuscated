@@ -59,7 +59,7 @@ private theorem pi_box_tail_zero {τ : Type} [Fintype τ] (w : τ → ℝ) :
 
 theorem box_law_shear : BoxLawShear := by
   intro σ _ _ Z z π h α f hf N hN
-  have hNBound : 0 ≤ N := (abs_nonneg _).trans (hN 0 fun β => by simp [(Real.exp_pos _).le])
+  have hNNonneg : 0 ≤ N := (abs_nonneg _).trans (hN 0 fun β => by simp [(Real.exp_pos _).le])
   set P := Measure.pi fun β => box_estimate_of_components (z β)
   set s := Equiv.funSplitAt α ℤ
   set g : (σ → ℤ) → σ → ℤ := fun v => Function.update v α (v α + f v)
@@ -70,7 +70,7 @@ theorem box_law_shear : BoxLawShear := by
     · rw [Function.update_of_ne hβ]
       exact h.1 β
   have hl := measurable_local_family h.1
-  have hDistEq : jointLaw (Function.update Z α fun ω => Z α ω + f fun β => Z β ω) =
+  have hUpdateEq : jointLaw (Function.update Z α fun ω => Z α ω + f fun β => Z β ω) =
       (jointLaw Z).map g := by
     rw [jointLaw, jointLaw, Measure.map_map Measurable.of_discrete hl]
     congr 1
@@ -102,17 +102,17 @@ theorem box_law_shear : BoxLawShear := by
         · simpa [s, hβ] using not_lt.1 fun hb => hw ⟨⟨β, hβ⟩, hb⟩
     rwa [pi_box_tail_zero, add_zero] at hs
   have : IsProbabilityMeasure (jointLaw Z) := by unfold jointLaw; infer_instance
-  rw [hDistEq]
+  rw [hUpdateEq]
   exact (total_variation_triangle _ _ _).trans (add_le_add ((total_variation_map_le _ _ _).trans h.2) hshift)
 
 theorem box_law_row_op : BoxLawRowOp := by
-  intro σ _ _ Z z π h α γ hNonzero χ
+  intro σ _ _ Z z π h α γ hAlphaGamma χ
   have key := box_law_shear Z z π h α (fun v => χ * v γ)
-    (fun x y hxy => by simp only [hxy γ (Set.mem_compl_singleton_iff.mpr hNonzero.symm)])
-    (|(χ : ℝ)| * Real.exp (z γ)) fun v hWitness => by
+    (fun x y hxy => by simp only [hxy γ (Set.mem_compl_singleton_iff.mpr hAlphaGamma.symm)])
+    (|(χ : ℝ)| * Real.exp (z γ)) fun v hv => by
       push_cast
       rw [abs_mul]
-      exact mul_le_mul_of_nonneg_left (hWitness γ) (abs_nonneg _)
+      exact mul_le_mul_of_nonneg_left (hv γ) (abs_nonneg _)
   rw [Real.exp_sub, ← mul_div_assoc, mul_assoc]
   simpa [updateLinearCombination] using key
 

@@ -56,7 +56,7 @@ theorem tendsto_val_of_dist_tendsto_zero2 {c : ApproximableFamily Λ M} {g : One
     rw [Real.dist_eq, abs_sub_comm, ← val_apply2 c s]
     exact abs_val_sub_le_valDist _ _) h)
 
-private theorem rel_le_valDist {L : Type*} [Lattice L] [ValuedLattice L] (a b : L) : rel a b ≤ dist2 a b := by
+private theorem rel_le_dist3 {L : Type*} [Lattice L] [ValuedLattice L] (a b : L) : rel a b ≤ dist2 a b := by
   linarith [valDist_eq_rel_add_rel a b, rel_nonneg b a]
 
 variable [Infinite K]
@@ -95,7 +95,7 @@ theorem exists_approx_pointwise_inf (x y : ApproximableFamily Λ M) : ∃ m : Ap
     rw [valDist_comm] at h₂
     exact h₁.trans (by linarith [ha.2 s, hb.2 s])
 
-theorem exists_envelope (x y : ApproximableFamily Λ M) : ∃ j : ApproximableFamily Λ M, Tendsto (fun s => dist2 (j.1 s) (x.1 s ⊔ y.1 s)) cofinite (𝓝 0) :=
+theorem exists_join (x y : ApproximableFamily Λ M) : ∃ j : ApproximableFamily Λ M, Tendsto (fun s => dist2 (j.1 s) (x.1 s ⊔ y.1 s)) cofinite (𝓝 0) :=
   exists_limit_of_approx fun ε hε => by
     obtain ⟨f, 𝔞, 𝔟, ha, hb⟩ := exists_common_controlledApprox x y (ε := ε / 3) (by positivity)
     refine ⟨ApproximableFamily.gen Λ f _ (ha.1.join2 hb.1), ?_⟩
@@ -107,19 +107,19 @@ theorem exists_envelope (x y : ApproximableFamily Λ M) : ∃ j : ApproximableFa
 
 theorem isGLB_of_tendsto_dist_inf {x y m : ApproximableFamily Λ M} (h : Tendsto (fun s => dist2 (m.1 s) (x.1 s ⊓ y.1 s)) cofinite (𝓝 0)) :
     IsGLB {x, y} m := by
-  refine ⟨fun z hz => le_of_tendsto_rel_zero h fun s => (rel_anti_right _ ?_).trans (rel_le_valDist _ _),
+  refine ⟨fun z hz => le_of_tendsto_rel_zero h fun s => (rel_anti_right _ ?_).trans (rel_le_dist3 _ _),
     fun w hw => le_of_tendsto_rel_zero h fun s => ?_⟩
   · rcases hz with rfl | rfl
     exacts [inf_le_left, inf_le_right]
   · rw [valDist_comm]
-    exact (rel_mono_left (le_inf (hw (by simp) s) (hw (by simp) s)) _).trans (rel_le_valDist _ _)
+    exact (rel_mono_left (le_inf (hw (by simp) s) (hw (by simp) s)) _).trans (rel_le_dist3 _ _)
 
 theorem isLUB_of_tendsto_dist_sup {x y j : ApproximableFamily Λ M} (h : Tendsto (fun s => dist2 (j.1 s) (x.1 s ⊔ y.1 s)) cofinite (𝓝 0)) :
     IsLUB {x, y} j := by
   refine ⟨fun z hz => le_of_tendsto_rel_zero h fun s => ?_,
-    fun w hw => le_of_tendsto_rel_zero h fun s => (rel_anti_right _ ?_).trans (rel_le_valDist _ _)⟩
+    fun w hw => le_of_tendsto_rel_zero h fun s => (rel_anti_right _ ?_).trans (rel_le_dist3 _ _)⟩
   · rw [valDist_comm]
-    refine (rel_mono_left ?_ _).trans (rel_le_valDist _ _)
+    refine (rel_mono_left ?_ _).trans (rel_le_dist3 _ _)
     rcases hz with rfl | rfl
     exacts [le_sup_left, le_sup_right]
   · exact sup_le (hw (by simp) s) (hw (by simp) s)
@@ -131,7 +131,7 @@ theorem tendsto_dist_inf_of_isGLB {x y m : ApproximableFamily Λ M} (h : IsGLB {
 
 theorem tendsto_dist_sup_of_isLUB {x y j : ApproximableFamily Λ M} (h : IsLUB {x, y} j) :
     Tendsto (fun s => dist2 (j.1 s) (x.1 s ⊔ y.1 s)) cofinite (𝓝 0) := by
-  obtain ⟨j', hj⟩ := exists_envelope x y
+  obtain ⟨j', hj⟩ := exists_join x y
   rwa [h.unique (isLUB_of_tendsto_dist_sup hj)]
 
 theorem val_sup_add_val_inf {x y j m : ApproximableFamily Λ M} (hj : IsLUB {x, y} j) (hm : IsGLB {x, y} m) :
@@ -141,7 +141,7 @@ theorem val_sup_add_val_inf {x y j m : ApproximableFamily Λ M} (hj : IsLUB {x, 
   exact tendsto_nhds_unique h tendsto_const_nhds
 
 theorem exists_lub_directed (S : Set (ApproximableFamily Λ M)) : ∃ b, IsLUB S b := by
-  choose j hj using fun x y : ApproximableFamily Λ M => (exists_envelope x y).imp fun _ => isLUB_of_tendsto_dist_sup
+  choose j hj using fun x y : ApproximableFamily Λ M => (exists_join x y).imp fun _ => isLUB_of_tendsto_dist_sup
   choose m hm using fun x y : ApproximableFamily Λ M => (exists_approx_pointwise_inf x y).imp fun _ => isGLB_of_tendsto_dist_inf
   let : Lattice (ApproximableFamily Λ M) :=
     { (inferInstance : PartialOrder (ApproximableFamily Λ M)) with

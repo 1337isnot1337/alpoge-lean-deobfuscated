@@ -111,17 +111,17 @@ theorem exists_log_le_linear (G : ℝ) (ϱ : ℕ) {η : ℝ} (hη : 0 < η) :
     ∃ k : ℕ, 2 ≤ k ∧ G * Real.log (k * ϱ + 1) + 1 ≤ η * k := by
   have hG : 0 < |G| + 1 := by positivity
   have hδ : 0 < η / (2 * (|G| + 1)) := by positivity
-  obtain ⟨k, h2, hExp, hBase4⟩ := ((eventually_ge_atTop 2).and ((eventually_linear_le_exp (ϱ + 1) hδ).and
+  obtain ⟨k, h2, hGrowthBound, hkAux⟩ := ((eventually_ge_atTop 2).and ((eventually_linear_le_exp (ϱ + 1) hδ).and
     (tendsto_natCast_atTop_atTop.eventually_ge_atTop (2 / η)))).exists
   refine ⟨k, h2, ?_⟩
   have hk : (1 : ℝ) ≤ k := by exact_mod_cast one_le_two.trans h2
   have hpos : (0 : ℝ) ≤ k * ϱ := by positivity
-  have hlog : Real.log (k * ϱ + 1) ≤ η / (2 * (|G| + 1)) * k :=
-    (Real.log_le_iff_le_exp (by positivity)).2 (le_trans (by nlinarith) hExp)
+  have hLogGrowthLe : Real.log (k * ϱ + 1) ≤ η / (2 * (|G| + 1)) * k :=
+    (Real.log_le_iff_le_exp (by positivity)).2 (le_trans (by nlinarith) hGrowthBound)
   have h0 : 0 ≤ Real.log (k * ϱ + 1) := Real.log_nonneg (by linarith)
   have h3 : (|G| + 1) * Real.log (k * ϱ + 1) ≤ η * k / 2 :=
-    (mul_le_mul_of_nonneg_left hlog hG.le).trans_eq (by field_simp)
-  have h4 : 2 ≤ k * η := (div_le_iff₀ hη).1 hBase4
+    (mul_le_mul_of_nonneg_left hLogGrowthLe hG.le).trans_eq (by field_simp)
+  have h4 : 2 ≤ k * η := (div_le_iff₀ hη).1 hkAux
   nlinarith [mul_le_mul_of_nonneg_right (le_abs_self G) h0]
 
 end ThreeStepRestriction

@@ -39,11 +39,11 @@ theorem profileTerm_eq_sum [Nontrivial Λ] (hpos : Function.Injective pos) (hh :
   · simp only [glue2, hsum, gridContraction_sum]
   · refine HeightRestricts.trans_intRestricts (grid_contraction_height_restricts hpos hSelection _ (fun s => sz s (P s)) (fun s => (hP s _).1)
       (fun s => (hP s _).2.1) (show 0 < u by omega) ?_) (tensorPow_mul _ n β).1
-    have hEstimate8 := sum_load_le_of_active_bit_count hu hJNonneg hIndexJ hτ _ fun s => (hP s (P s)).2.2.2
+    have hP2 := sum_le_log_bound hu hJNonneg hIndexJ hτ _ fun s => (hP s (P s)).2.2.2
     have hlen := grid_load_cost_le (n := n) (Nat.cast_nonneg κ) (Nat.cast_pos.2 hh) (Nat.cast_nonneg k) (Nat.cast_nonneg u)
-      (by exact_mod_cast hk) (by simpa only [Nat.cast_mul] using hEstimate8)
+      (by exact_mod_cast hk) (by simpa only [Nat.cast_mul] using hP2)
     have hcard : Real.log (Fintype.card (Fin k → Fin (2 ^ u))) = k * u * Real.log 2 := by simp [mul_assoc]
-    have hEPrime : (#(univ : Finset Λ).offDiag : ℝ) ≤ n := by exact_mod_cast hE
+    have hCardLe : (#(univ : Finset Λ).offDiag : ℝ) ≤ n := by exact_mod_cast hE
     rw [hcard]
     calc _ ≤ u * (n * ((3 / 2 * κ ^ 2 + 13 * κ) * Real.log 2)) + (u : ℝ) * n := by gcongr
       _ = u * (n * ((3 / 2 * κ ^ 2 + 13 * κ) * Real.log 2 + 1)) := by ring
@@ -62,7 +62,7 @@ theorem grid_bounded_expansion [Nontrivial Λ] (hpos : Function.Injective pos) (
       ((((k + 1) ^ 3) ^ (κ * h) ^ 2 * (u * k + 1) ^ (κ * h) ^ 2 : ℕ) : ℝ) ((H ^ k) ^ (κ * h) ^ 2)
       (scale2 n (push hm (line_estimates κ (Fin (2 ^ u))))) (scale2 n (scale2 β (distanceTensor pos u))) := by
   set A := k * (κ * h) ^ 2 / 100 + 1 with hA
-  obtain ⟨θ₁, Z, hDataZ⟩ := exists_common_frame_coordinates L hL (κ * h) k 1 A A θ
+  obtain ⟨θ₁, Z, hTheta⟩ := exists_common_frame_coordinates L hL (κ * h) k 1 A A θ
   obtain ⟨r, hr⟩ := exists_tensorPow_grid_refinement (Q := Fin (2 ^ u)) (a := κ) (h := h) (k := k) (j := 1) (n := n) (by omega)
   choose R hsum hR using fun τ : admissibleMultiplicityFamilies (κ * h) k 1 A A => profileTerm_eq_sum hpos hh hSelection hu hJNonneg hIndexJ hH hβ hk hE τ.2
   let x : (Λ → Fin n → Compatibility κ → Fin (2 ^ u)) → Compatibility (κ * h) → Fin 1 → Fin k → Fin (2 ^ u) :=
@@ -85,7 +85,7 @@ theorem grid_bounded_expansion [Nontrivial Λ] (hpos : Function.Injective pos) (
       rw [Fintype.sum_prod_type, ← sum_coe_sort]
       refine sum_congr rfl fun τ _ => ?_
       simp [bigTensor, hsum τ]
-    have h3 := hDataZ (x z)
+    have h3 := hTheta (x z)
     rw [one_mul, h2] at h3
     rw [h1, ← mul_sum]
     exact h3
@@ -101,22 +101,22 @@ theorem grid_asymp_restricts_cubic [Nontrivial Λ] (hpos : Function.Injective po
   have hlH : 0 ≤ Real.log H := Real.log_nonneg hOneLeH
   obtain ⟨n₁, hn₁⟩ := eventually_scaled_log_le_linear (16 * κ ^ 2) (3 * u) (by positivity) (by linarith) hη
   obtain ⟨n₂, hn₂⟩ := eventually_quadratic_le_exp (4 * κ ^ 2 * Real.log H) hη
-  obtain ⟨n₀, hFactorBound2, hE, h₁, h₂⟩ : ∃ n₀ : ℝ, 200 ≤ n₀ ∧ #(univ : Finset Λ).offDiag ≤ n₀ ∧ n₁ ≤ n₀ ∧ n₂ ≤ n₀ :=
+  obtain ⟨n₀, hN0Ge200, hE, h₁, h₂⟩ : ∃ n₀ : ℝ, 200 ≤ n₀ ∧ #(univ : Finset Λ).offDiag ≤ n₀ ∧ n₁ ≤ n₀ ∧ n₂ ≤ n₀ :=
     ⟨max (max 200 #(univ : Finset Λ).offDiag) (max n₁ n₂), by simp, by simp, by simp, by simp⟩
   refine ⟨fun C => n₀ * C ^ 3, ⟨n₀, fun _ _ => le_rfl⟩, fun C hC n hn θ => ?_⟩
   replace hn : n₀ * C ^ 3 ≤ n := hn
-  have hCLe : C ≤ C ^ 3 := le_self_pow₀ hC (by norm_num)
-  have hn₀ : n₀ ≤ n := (le_mul_of_one_le_right (by linarith) (hC.trans hCLe)).trans hn
-  have hnLarge : 200 * C ≤ n := le_trans (by gcongr) hn
-  obtain ⟨h, hCBound, hhCastNe⟩ : ∃ h : ℕ, C ≤ h ∧ (h : ℝ) ≤ 2 * C :=
+  have hCLeCube : C ≤ C ^ 3 := le_self_pow₀ hC (by norm_num)
+  have hn₀ : n₀ ≤ n := (le_mul_of_one_le_right (by linarith) (hC.trans hCLeCube)).trans hn
+  have hNLarge : 200 * C ≤ n := le_trans (by gcongr) hn
+  obtain ⟨h, hCBound, hHLeTwoC⟩ : ∃ h : ℕ, C ≤ h ∧ (h : ℝ) ≤ 2 * C :=
     ⟨⌈C⌉₊, Nat.le_ceil C, by linarith [Nat.ceil_lt_add_one (zero_le_one.trans hC)]⟩
   have hh : 0 < h := by exact_mod_cast (show (0 : ℝ) < h by linarith)
-  have hNotMaxIdeal : 100 * h ≤ n := by exact_mod_cast (show (100 : ℝ) * h ≤ n by linarith)
-  obtain ⟨k, hnk, hUpper13⟩ : ∃ k, n ≤ h * k ∧ h * k ≤ n + h :=
+  have hHundredHLe : 100 * h ≤ n := by exact_mod_cast (show (100 : ℝ) * h ≤ n by linarith)
+  obtain ⟨k, hnk, hHKLe⟩ : ∃ k, n ≤ h * k ∧ h * k ≤ n + h :=
     ⟨n / h + 1, (Nat.lt_mul_div_succ n hh).le, by rw [mul_add, mul_one]; gcongr; exact Nat.mul_div_le n h⟩
-  have hkBound6 : k ≤ 2 * n := le_trans (Nat.le_mul_of_pos_left k hh) (by omega)
-  have hnCompare : (n : ℝ) ≤ h * k := by exact_mod_cast hnk
-  have hkAux3 : (h : ℝ) * k ≤ 2 * n := by exact_mod_cast (show h * k ≤ 2 * n by omega)
+  have hKLe : k ≤ 2 * n := le_trans (Nat.le_mul_of_pos_left k hh) (by omega)
+  have hNLeHK : (n : ℝ) ≤ h * k := by exact_mod_cast hnk
+  have hHKLeTwoN : (h : ℝ) * k ≤ 2 * n := by exact_mod_cast (show h * k ≤ 2 * n by omega)
   have hN : ((k * (κ * h) ^ 2 : ℕ) : ℝ) = κ ^ 2 * (h * (h * k)) := by push_cast; ring
   refine (grid_bounded_expansion hpos hh (hSelection h hh) hu hJNonneg hIndexJ hH hL hβ hnk (by omega)
     (by exact_mod_cast hE.trans hn₀) θ).mono ?_ ?_ ?_
@@ -124,7 +124,7 @@ theorem grid_asymp_restricts_cubic [Nontrivial Λ] (hpos : Function.Injective po
     rw [hN]
     gcongr
     nlinarith
-  · refine (extended_state_factor_count_le (by omega) (by omega) hkBound6).trans (Real.exp_le_exp.2 ?_)
+  · refine (extended_state_factor_count_le (by omega) (by omega) hKLe).trans (Real.exp_le_exp.2 ?_)
     refine le_trans ?_ (hn₁ C hC n (le_trans (by gcongr) hn))
     have : 0 ≤ Real.log (3 * u * n) := Real.log_nonneg (by nlinarith)
     push_cast

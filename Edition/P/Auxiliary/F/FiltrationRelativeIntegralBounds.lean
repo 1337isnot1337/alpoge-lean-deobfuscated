@@ -46,12 +46,12 @@ variable {L : Type*} [CompleteValuedLattice L]
 
 theorem exists_bound_of_finite_range {x : Filtration2 L} (hx : (range x.step).Finite) : ∃ R : ℝ≥0, SupportedIn x R := by
   have hx' : (x.step '' univ).Finite := by rwa [image_univ]
-  obtain ⟨b, -, hMin2⟩ := Set.Finite.exists_minimalFor' x.step univ hx' univ_nonempty
+  obtain ⟨b, -, hBMinimal⟩ := Set.Finite.exists_minimalFor' x.step univ hx' univ_nonempty
   obtain ⟨c, -, hmax⟩ := Set.Finite.exists_maximalFor' x.step univ hx' univ_nonempty
   have hb : x.step b = ⊥ := by
     refine le_bot_iff.1 (x.bot ▸ le_iInf fun a => ?_)
     rcases le_total b a with h | h
-    exacts [hMin2 trivial (x.anti h), x.anti h]
+    exacts [hBMinimal trivial (x.anti h), x.anti h]
   have hc : x.step c = ⊤ := by
     refine top_le_iff.1 (x.top ▸ iSup_le fun a => ?_)
     rcases le_total c a with h | h

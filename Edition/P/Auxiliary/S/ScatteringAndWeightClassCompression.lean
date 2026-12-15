@@ -29,14 +29,14 @@ section
 variable {J P V CodeBit Kv : Type} [Fintype J] {S : J → F} {ν : J → P}
 
 lemma scatter_apply_active (h : Set.InjOn ν {i | S i = 1}) {i : J} (hi : S i = 1) (v : J → F) : maskedPushforward S ν v (ν i) = v i := by
-  rw [maskedPushforward, Fintype.sum_eq_single i fun j n => mul_eq_zero_of_left (boolIndicator_of_false fun o => n (h o.1 hi o.2)) _,
-    boolIndicator_of_true ⟨hi, rfl⟩, one_mul]
+  rw [maskedPushforward, Fintype.sum_eq_single i fun j n => mul_eq_zero_of_left (bool_indicator_of_false fun o => n (h o.1 hi o.2)) _,
+    bool_indicator_of_true ⟨hi, rfl⟩, one_mul]
 
 lemma scatter_eq_zero_of_unhit {p : P} (h : ¬ ∃ i, S i = 1 ∧ ν i = p) (v : J → F) : maskedPushforward S ν v p = 0 :=
-  sum_eq_zero fun i _ => mul_eq_zero_of_left (boolIndicator_of_false fun o => h ⟨i, o⟩) _
+  sum_eq_zero fun i _ => mul_eq_zero_of_left (bool_indicator_of_false fun o => h ⟨i, o⟩) _
 
 lemma pairConsistency_eq_one_of_inactive {x : P × ComplexSubfield CodeBit Kv → F} (h : ∀ i, x (i, act2) ≠ 1) : pairConsistencyIndicator x = 1 :=
-  boolIndicator_of_true ⟨fun i m => absurd m (h i), fun i _ m => absurd m.1 (h i)⟩
+  bool_indicator_of_true ⟨fun i m => absurd m (h i), fun i _ m => absurd m.1 (h i)⟩
 
 lemma pairConsistency_scatter (x : J × ComplexSubfield CodeBit Kv → F) (hS : ∀ i, S i = x (i, act2)) (h : Set.InjOn ν {i | S i = 1}) :
     pairConsistencyIndicator (fun p : P × ComplexSubfield CodeBit Kv => maskedPushforward S ν (fun i => x (i, p.2)) p.1) = pairConsistencyIndicator x := by
@@ -60,15 +60,15 @@ end
 lemma exists_weight_class_compression : ∃ c, ∀ (a j k κ : ℕ) (J CodeBit Kv : Type) [Fintype J] [Fintype CodeBit] [Fintype Kv],
     card J ≤ 2 ^ j * a → a ≤ 2 ^ k → 0 < a → κ ≤ j →
     ∃ (J₁ : Type) (_ : Fintype J₁) (Y : (J × ComplexSubfield CodeBit Kv → F) → J₁ × ComplexSubfield CodeBit Kv → F), card J₁ ≤ c * (j + 1) * 2 ^ κ * a ∧
-      (∀ x, SchemeClass a κ (wt fun i => x (i, act2)) → pairConsistencyIndicator (Y x) = pairConsistencyIndicator x) ∧
+      (∀ x, InThresholdInterval a κ (wt fun i => x (i, act2)) → pairConsistencyIndicator (Y x) = pairConsistencyIndicator x) ∧
       hasGraphSizeBound (c * (j + 1) ^ 2 * 2 ^ j * a * (card CodeBit + card Kv + k + 1))
-        fun x => Sum.elim (fun _ : Unit => indicator2 (SchemeClass a κ (wt fun i => x (i, act2)))) (Y x) := by
+        fun x => Sum.elim (fun _ : Unit => indicator2 (InThresholdInterval a κ (wt fun i => x (i, act2)))) (Y x) := by
   obtain ⟨c, H⟩ := localPairing
   refine ⟨60 * c + 300, fun a j k κ J CodeBit Kv _ _ _ hIndexJ hk a0 hκ => ?_⟩
   obtain ⟨i, rfl⟩ := Nat.exists_eq_add_of_le hκ
   obtain ⟨J₁, _, ν, c1, c2, finiteness_branch_of_auxiliary_results⟩ := H J (ComplexSubfield CodeBit Kv) i (2 ^ κ * a) (κ + k) (hIndexJ.trans_eq (by ring))
     (by rw [pow_add]; exact Nat.mul_le_mul_left _ hk)
-  refine ⟨J₁, inferInstance, fun x p => if SchemeClass a κ (wt fun i => x (i, act2)) then
+  refine ⟨J₁, inferInstance, fun x p => if InThresholdInterval a κ (wt fun i => x (i, act2)) then
     maskedPushforward (fun i => x (i, act2)) (ν fun i => x (i, act2)) (fun i => x (i, p.2)) p.1 else 0,
     c1.trans (by rw [mul_assoc (_ * _)]; gcongr <;> omega), fun x h => ?_, ?_⟩
   · simp only [h, ite_true]
@@ -97,11 +97,11 @@ lemma exists_weight_class_compression : ∃ c, ∀ (a j k κ : ℕ) (J CodeBit K
       (60 * c + 300) * (κ + i + 1) * N * M by rw [hM]; ring]
     linarith
   · rw [ite_indicator_eq, indicator_mul]
-    refine boolIndicator_congr ?_
+    refine bool_indicator_congr ?_
     simp only [funext_iff, Sum.forall, Unique.forall_iff, Sum.elim_inl, Sum.elim_inr, Prod.forall (α := J₁)]
     refine and_congr_right fun h => ?_
     rw [h, indicator_eq_one_iff]
-    by_cases q : SchemeClass a κ (wt fun i => x (.inl (i, act2)))
+    by_cases q : InThresholdInterval a κ (wt fun i => x (.inl (i, act2)))
     · simp only [q, q.le, ite_true, true_and, not_true, false_imp_iff, and_true, true_imp_iff, maskedPushforward]
     · simp only [q, ite_false, false_imp_iff, true_and, not_false_iff, true_imp_iff]
 

@@ -87,7 +87,7 @@ private theorem pair_diagonal_refines_scale_param {M Q Q' : Type} [Fintype M] [F
   · rw [pair_energy_eq_of_zero_weights (fun _ _ => rfl) fun _ _ => rfl]
     exact le_of_eq (by simp [WeightedTensor.UpperStack, WeightedTensor.up, WeightedTensor.scaleParameter, fiberSumTensor])
 
-private theorem scaled_point_mem_segment {a α : ℝ} (h : a ∈ Set.Icc 0 α) (y : ℝ) :
+private theorem mem_horizontal_segment {a α : ℝ} (h : a ∈ Set.Icc 0 α) (y : ℝ) :
     (!₂[a, y] : EuclideanPlane) ∈ segment ℝ !₂[0, y] !₂[α, y] := by
   rcases (h.1.trans h.2).eq_or_lt with rfl | hα
   · rw [le_antisymm h.2 h.1]
@@ -106,9 +106,9 @@ theorem pair_diagonal_ex_le_exp_sq {M Q Q' : Type} [Fintype M] [Nonempty M] [Fin
   refine (WeightedTensor.Reaches.ex_le F (pair_diagonal_refines_scale_param q q' _ _) hG).trans ?_
   set P : Fin 4 → EuclideanPlane := ![!₂[0, 0], !₂[α, 0], !₂[0, s], !₂[γ, s]] with hP
   have top : ∀ a ∈ Set.Icc 0 γ, (!₂[a, s] : EuclideanPlane) ∈ convexHull ℝ (Set.range P) := fun a ha =>
-    segment_subset_convexHull (Set.mem_range_self 2) (Set.mem_range_self 3) (scaled_point_mem_segment ha s)
+    segment_subset_convexHull (Set.mem_range_self 2) (Set.mem_range_self 3) (mem_horizontal_segment ha s)
   have low : ∀ a ∈ Set.Icc 0 α, (!₂[a, 0] : EuclideanPlane) ∈ convexHull ℝ (Set.range P) := fun a ha =>
-    segment_subset_convexHull (Set.mem_range_self 0) (Set.mem_range_self 1) (scaled_point_mem_segment ha 0)
+    segment_subset_convexHull (Set.mem_range_self 0) (Set.mem_range_self 1) (mem_horizontal_segment ha 0)
   have hV : halfSupportIntegral P ≤ s + (α + γ) / 2 + (α - γ) ^ 2 / (4 * s) := by
     rw [hP, halfSupport_trapezoid hα hγ hs.le]
     have h₁ := (sqrt_sq_add_bounds (x := 0 - 0) hs).2

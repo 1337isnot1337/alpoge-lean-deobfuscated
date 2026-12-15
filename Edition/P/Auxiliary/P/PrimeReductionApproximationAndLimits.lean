@@ -55,20 +55,20 @@ theorem IntegralChangeOfBasis.controlled_approx_of_same_point (h : S.IntegralCha
 theorem IntegralChangeOfBasis.congr (h : S.IntegralChangeOfBasis x w) (e : S.ControlledApprox w w') : S.IntegralChangeOfBasis x w' :=
   h.imp fun _ hy => ⟨hy.1, ControlledApprox.trans hy.2 e⟩
 
-private theorem sum_reduction_defect_log_le {y y' : S.A.M.F} {ρ : ℕ} (hFixE : S.A.isFiniteBasic y) (hEqvMono : S.A.isFiniteBasic y') (hy : LocalModels.IsIntegerStep y ρ)
+private theorem sum_reduction_defect_log_le {y y' : S.A.M.F} {ρ : ℕ} (compatibility_of_successive_data : S.A.isFiniteBasic y) (hEqvMono : S.A.isFiniteBasic y') (hy : LocalModels.IsIntegerStep y ρ)
     (hy' : LocalModels.IsIntegerStep y' ρ) (hρ : 1 ≤ ρ) (s : Finset Nat.Primes) :
     ∑ P ∈ s, S.A.mapVector P y y' * Real.log P ≤ S.d.D y + S.d.D y' + 2 * S.c₀ * (ρ : ℝ) ^ 2 := by
   have one : (1 : ℝ) ≤ ρ := by exact_mod_cast hρ
-  have clippedFloor := grid_bounded_one_iff_integer_step.2 hy
+  have hGridY := grid_bounded_one_iff_integer_step.2 hy
   have hYPrimeMem := grid_bounded_one_iff_integer_step.2 hy'
-  have box := S.hA.box y y' 1 ρ one_pos one hFixE hEqvMono clippedFloor hYPrimeMem
-  have part := (S.d.summable_log_mul_map_vector one_pos hFixE hEqvMono clippedFloor hYPrimeMem).sum_le_tsum s fun ℓ _ =>
+  have box := S.hA.box y y' 1 ρ one_pos one compatibility_of_successive_data hEqvMono hGridY hYPrimeMem
+  have part := (S.d.summable_log_mul_map_vector one_pos compatibility_of_successive_data hEqvMono hGridY hYPrimeMem).sum_le_tsum s fun ℓ _ =>
     mul_nonneg (Real.log_natCast_nonneg _) (ArithmeticModel.map_vector_nonneg ℓ y y')
   have log : Real.log (2 * ρ) ≤ 2 * ρ := (Real.log_le_sub_one_of_pos (by linarith)).trans (by linarith)
-  have exponent_le_vanishing_bound := mul_le_mul_of_nonneg_left log (mul_nonneg S.hA.nonneg (by linarith : (0 : ℝ) ≤ ρ))
+  have hLogMul := mul_le_mul_of_nonneg_left log (mul_nonneg S.hA.nonneg (by linarith : (0 : ℝ) ≤ ρ))
   simp only [DegreeTheory.boxDegreeDefect, div_one] at box
   simp only [mul_comm _ (Real.log _)]
-  linarith [S.d.D_nonneg (hFixE.box hEqvMono)]
+  linarith [S.d.D_nonneg (compatibility_of_successive_data.box hEqvMono)]
 theorem eventually_reduction_box_error_le {y y' : ℕ → S.A.M.F} {ρ : ℕ → ℕ}
     (h : ∀ᶠ i in (R.U : Filter ℕ), S.A.isFiniteBasic (y i) ∧ S.A.isFiniteBasic (y' i) ∧ LocalModels.IsIntegerStep (y i) (ρ i) ∧ LocalModels.IsIntegerStep (y' i) (ρ i) ∧
       1 ≤ ρ i ∧ (ρ i : ℝ) ≤ R.J i ∧ S.d.D (y i) ≤ R.J i ^ 3 ∧ S.d.D (y' i) ≤ R.J i ^ 3) :
@@ -78,17 +78,17 @@ theorem eventually_reduction_box_error_le {y y' : ℕ → S.A.M.F} {ρ : ℕ →
   have small := R.eventually_primes_le_inv_sq (fun i P => S.A.mapVector P (y i) (y' i))
     (.of_forall fun i P => ArithmeticModel.map_vector_nonneg P _ _) (by
       filter_upwards [h, top.eventually_ge_atTop 1, top.eventually_ge_atTop (2 + 2 * S.c₀)]
-        with i ⟨hFixE, hEqvMono, hy, hy', one, range, hD, hD'⟩ h₁ h₂ s
+        with i ⟨compatibility_of_successive_data, hEqvMono, hy, hy', one, range, hD, hD'⟩ h₁ h₂ s
       have sq : (ρ i : ℝ) ^ 2 ≤ R.J i ^ 3 :=
         (pow_le_pow_left₀ (Nat.cast_nonneg _) range 2).trans (pow_le_pow_right₀ h₁ (by norm_num))
-      calc _ ≤ _ := sum_reduction_defect_log_le hFixE hEqvMono hy hy' one s
+      calc _ ≤ _ := sum_reduction_defect_log_le compatibility_of_successive_data hEqvMono hy hy' one s
         _ ≤ (2 + 2 * S.c₀) * R.J i ^ 3 := by linarith [mul_le_mul_of_nonneg_left sq S.hA.nonneg]
         _ ≤ R.J i * R.J i ^ 3 := by gcongr
         _ = R.J i ^ 4 := by ring)
   filter_upwards [small, R.tendsto_fst_primesFilter.eventually h, R.tendsto_fst_primesFilter.eventually (top.eventually_ge_atTop 8)]
-    with p hp ⟨hFixE, hEqvMono, hy, hy', _, range, _⟩ hundred_le_lam
+    with p hp ⟨compatibility_of_successive_data, hEqvMono, hy, hy', _, range, _⟩ hundred_le_lam
   refine ⟨hp, (sq_le_one_iff₀ dist_nonneg).1 ?_⟩
-  calc _ ≤ _ := (S.d.reduce_dist_sq_and_inner_le one_pos hFixE hEqvMono (grid_bounded_one_iff_integer_step.2 hy) (grid_bounded_one_iff_integer_step.2 hy') p.2).1
+  calc _ ≤ _ := (S.d.reduce_dist_sq_and_inner_le one_pos compatibility_of_successive_data hEqvMono (grid_bounded_one_iff_integer_step.2 hy) (grid_bounded_one_iff_integer_step.2 hy') p.2).1
     _ ≤ R.J p.1 * R.J p.1 * (1 / R.J p.1 ^ 2) := by
       gcongr
       exact ArithmeticModel.map_vector_nonneg _ _ _
@@ -106,7 +106,7 @@ private theorem eventually_le_scale_of_tenth_power {f : ℕ → ℝ} (h : f =O[(
       rw [← Real.rpow_add (by linarith)]
       exact Real.rpow_le_rpow_of_exponent_le one (by norm_num)
     _ = R.J i := Real.rpow_one _
-private theorem IsAdmissibleExtension.height_bound_or_degenerate {y} (h : S.IsAdmissibleExtension y) : ∀ᶠ i in (R.U : Filter ℕ), S.d.D (y i) ≤ R.J i ^ 3 := by
+private theorem IsAdmissibleExtension.eventually_height_le_cube {y} (h : S.IsAdmissibleExtension y) : ∀ᶠ i in (R.U : Filter ℕ), S.d.D (y i) ≤ R.J i ^ 3 := by
   obtain ⟨C, hC⟩ := h.height.bound
   filter_upwards [hC, eventually_le_scale_of_tenth_power (FiltrationApproximation.lambda_isBigO_J_tenth S), eventually_le_scale_of_tenth_power ((FiltrationApproximation.lambda_isBigO_J_tenth S).const_mul_left C),
     FiltrationApproximation.eventually_one_le_J R] with i hi h₁ h₂ one
@@ -115,20 +115,20 @@ private theorem IsAdmissibleExtension.height_bound_or_degenerate {y} (h : S.IsAd
         exact (le_abs_self _).trans (hi.trans_eq (by ring))
     _ ≤ R.J i * (R.J i * R.J i) := mul_le_mul h₂ (by gcongr) (by positivity) (by positivity)
     _ = R.J i ^ 3 := by ring
-private theorem IsAdmissibleExtension.exists_radius {y y'} (h : S.IsAdmissibleExtension y) (h' : S.IsAdmissibleExtension y') : ∃ ρ : ℕ → ℕ,
+private theorem IsAdmissibleExtension.exists_common_scale {y y'} (h : S.IsAdmissibleExtension y) (h' : S.IsAdmissibleExtension y') : ∃ ρ : ℕ → ℕ,
     ∀ᶠ i in (R.U : Filter ℕ), S.A.isFiniteBasic (y i) ∧ S.A.isFiniteBasic (y' i) ∧ LocalModels.IsIntegerStep (y i) (ρ i) ∧ LocalModels.IsIntegerStep (y' i) (ρ i) ∧
       1 ≤ ρ i ∧ (ρ i : ℝ) ≤ R.J i ∧ S.d.D (y i) ≤ R.J i ^ 3 ∧ S.d.D (y' i) ≤ R.J i ^ 3 := by
-  obtain ⟨ρ, component2, hρ⟩ := h.range
-  obtain ⟨ρ', extendedStep, hRhoBound2⟩ := h'.range
+  obtain ⟨ρ, hRhoStep, hρ⟩ := h.range
+  obtain ⟨ρ', hRhoPrimeStep, hRhoBound⟩ := h'.range
   refine ⟨fun i => ρ i + ρ' i + 1, ?_⟩
-  filter_upwards [eventually_le_scale_of_tenth_power ((hρ.add hRhoBound2).add (FiltrationApproximation.const_isBigO_J_tenth R 1)), h.height_bound_or_degenerate, h'.height_bound_or_degenerate] with i hi hD hD'
-  exact ⟨h.fin i, h'.fin i, (component2 i).mono (by omega), (extendedStep i).mono (by omega), by omega, by exact_mod_cast hi,
+  filter_upwards [eventually_le_scale_of_tenth_power ((hρ.add hRhoBound).add (FiltrationApproximation.const_isBigO_J_tenth R 1)), h.eventually_height_le_cube, h'.eventually_height_le_cube] with i hi hD hD'
+  exact ⟨h.fin i, h'.fin i, (hRhoStep i).mono (by omega), (hRhoPrimeStep i).mono (by omega), by omega, by exact_mod_cast hi,
     hD, hD'⟩
 
 theorem IntegralChangeOfBasis.box (h : S.IntegralChangeOfBasis x w) (h' : S.IntegralChangeOfBasis z w') : S.IntegralChangeOfBasis (x ⊞ z) fun p => w p ⊞₂ w' p := by
   obtain ⟨y, hy, e⟩ := h
   obtain ⟨y', hy', e'⟩ := h'
-  obtain ⟨ρ, hρ⟩ := IsAdmissibleExtension.exists_radius hy.1 hy'.1
+  obtain ⟨ρ, hρ⟩ := IsAdmissibleExtension.exists_common_scale hy.1 hy'.1
   refine ⟨_, (DegreeCompatible.box hy hy').1, controlled_approx_of_dist_le ((const_is_little_o_scale 1).add (e.add e')) ?_⟩
   exact (eventually_reduction_box_error_le hρ).mono fun p hp => (dist_triangle _ _ _).trans (add_le_add hp.2 (dist_box_eq_of_compatible _ _ _ _))
 theorem IntegralChangeOfBasis.smul (h : S.IntegralChangeOfBasis x w) (t : ℝ≥0) : S.IntegralChangeOfBasis (t • x) fun p => t • w p := by
@@ -149,7 +149,7 @@ theorem zero_reduction_rep : S.IntegralChangeOfBasis 0 fun _ => 0 :=
 
 private theorem DegreeCompatible.tendsto_scaled_reduction_gram {y y'} (h : S.DegreeCompatible y x.1) (h' : S.DegreeCompatible y' z.1) : Tendsto (fun p =>
     MetricCone.pairing2 (S.A.restrictValue p.2 (y p.1)) (S.A.restrictValue p.2 (y' p.1)) / (S.lam p.1 : ℝ) ^ 2) R.indexedPrimeFilter (𝓝 (pairing2 x z)) := by
-  obtain ⟨ρ, hρ⟩ := IsAdmissibleExtension.exists_radius h.1 h'.1
+  obtain ⟨ρ, hρ⟩ := IsAdmissibleExtension.exists_common_scale h.1 h'.1
   have low := (DegreeCompatible.tendsto_scaled_inner h h').comp R.tendsto_fst_primesFilter
   have top := (tendsto_pow_atTop two_ne_zero).comp (tendsto_scale_indexed_primes (S := S))
   have high := low.add (tendsto_const_nhds (x := 4).div_atTop top)
@@ -157,8 +157,8 @@ private theorem DegreeCompatible.tendsto_scaled_reduction_gram {y y'} (h : S.Deg
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' low high
     (.of_forall fun p => div_le_div_of_nonneg_right (ArithmeticModel.inner_le_inner_reduce p.2 _ _) (sq_nonneg _)) ?_
   filter_upwards [eventually_reduction_box_error_le hρ, R.tendsto_fst_primesFilter.eventually hρ, R.tendsto_fst_primesFilter.eventually (FiltrationApproximation.eventually_one_le_J R)]
-    with p hp ⟨hFixE, hEqvMono, hy, hy', _, range, _⟩ one
-  have gp := (S.d.reduce_dist_sq_and_inner_le one_pos hFixE hEqvMono (grid_bounded_one_iff_integer_step.2 hy) (grid_bounded_one_iff_integer_step.2 hy') p.2).2
+    with p hp ⟨compatibility_of_successive_data, hEqvMono, hy, hy', _, range, _⟩ one
+  have gp := (S.d.reduce_dist_sq_and_inner_le one_pos compatibility_of_successive_data hEqvMono (grid_bounded_one_iff_integer_step.2 hy) (grid_bounded_one_iff_integer_step.2 hy') p.2).2
   have small : ρ p.1 * S.A.mapVector p.2 (y p.1) (y' p.1) ≤ 1 :=
     calc _ ≤ R.J p.1 ^ 2 * (1 / R.J p.1 ^ 2) :=
           mul_le_mul (range.trans (le_self_pow₀ one two_ne_zero)) hp.1 (ArithmeticModel.map_vector_nonneg _ _ _) (sq_nonneg _)

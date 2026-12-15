@@ -33,7 +33,7 @@ private theorem node_values_first_moment_zero {z : Fin k → M.F} (hz : ∀ i, (
   unfold nodeValues
   split_ifs
   · exact hz _
-  · exact Filtration2.degree_eq_zero
+  · exact Filtration2.first_moment_eq_zero2
 
 variable (hc : Function.Injective fun i => (c i : K))
 include hc
@@ -78,39 +78,39 @@ private theorem node_casts_injective_and_disjoint (K : Type) [Field K] {p k h : 
     · simp only [branchSpace]; omega
 
 theorem choose_test_family : testFamilyEstimate := by
-  intro p _ _ V n t η l ν q width_params_exist hν weightedColumnBlocks
-  unfold lineEstimates at weightedColumnBlocks
-  have t0 : 0 < t := by linarith [width_params_exist.hundred_le_lam]
-  have t1 : 1 ≤ t := by linarith [width_params_exist.hundred_le_lam]
+  intro p _ _ V n t η l ν q hWidthParams hν hRegularFamily
+  unfold lineEstimates at hRegularFamily
+  have t0 : 0 < t := by linarith [hWidthParams.hundred_le_lam]
+  have t1 : 1 ≤ t := by linarith [hWidthParams.hundred_le_lam]
   have hl : l ≤ ⌈l⌉₊ := Nat.le_ceil l
-  have hCeil : (⌈l⌉₊ : ℝ) < l + 1 := Nat.ceil_lt_add_one (by linarith [width_params_exist.par.routing_lower_bound])
-  have hPowSevenLe : t ^ 7 + 3 ≤ l := by
+  have hCeilLt : (⌈l⌉₊ : ℝ) < l + 1 := Nat.ceil_lt_add_one (by linarith [hWidthParams.par.routing_lower_bound])
+  have hPowAddThreeLe : t ^ 7 + 3 ≤ l := by
     have a : t ≤ t ^ 7 := le_self_pow₀ t1 (by norm_num)
     have b : t ≤ t ^ 13 := le_self_pow₀ t1 (by norm_num)
     have : t ^ 7 * t ≤ t ^ 7 * t ^ 13 := mul_le_mul_of_nonneg_left b (by positivity)
-    nlinarith [width_params_exist.pow, pow_add t 7 13, width_params_exist.hundred_le_lam]
-  have hh : (exists_balanced_address_split t : ℝ) < t ^ 7 + 1 := Nat.ceil_lt_add_one (by positivity)
-  generalize hk : ⌈l⌉₊ = k at weightedColumnBlocks hl hCeil
-  generalize hH : exists_balanced_address_split t = h at hh ⊢
+    nlinarith [hWidthParams.pow, pow_add t 7 13, hWidthParams.hundred_le_lam]
+  have hh : (ceilSeventhPower t : ℝ) < t ^ 7 + 1 := Nat.ceil_lt_add_one (by positivity)
+  generalize hk : ⌈l⌉₊ = k at hRegularFamily hl hCeilLt
+  generalize hH : ceilSeventhPower t = h at hh ⊢
   have hp : h + 1 + k < p := by
-    have : (h : ℝ) + 1 + k < p := by linarith [width_params_exist.par.lp]
+    have : (h : ℝ) + 1 + k < p := by linarith [hWidthParams.par.lp]
     exact_mod_cast this
-  have hLower8 : 3 ≤ k := by
+  have hThreeLeK : 3 ≤ k := by
     have : (3 : ℝ) ≤ k := by linarith [pow_pos t0 7]
     exact_mod_cast this
   obtain ⟨hc', hc, hd⟩ := node_casts_injective_and_disjoint (AlgebraicClosure (ZMod p)) hp
-  have hK6 : (0 : ℝ) < k := by positivity
+  have hkPos : (0 : ℝ) < k := by positivity
   set c' : Fin k → ℤ := fun i => ((i : ℕ) : ℤ) + 1
   set z : Fin k → V.M.F := fun i => q (c' i)
   set g : ℤ → V.M.F := hDataZ p c' z
-  have hz : ∑ i, norm2 (z i) = k * ν := by simp [z, fun σ => (weightedColumnBlocks σ).1]
+  have hz : ∑ i, norm2 (z i) = k * ν := by simp [z, fun σ => (hRegularFamily σ).1]
   have hNormConst : ∀ σ, norm2 (g σ) = norm2 (g 0) := fun σ => by
     simp only [g, dependent_eq_support_fiber_limit]
     exact norm_supportFiberLimit_indep p _ _ _ _
   refine ⟨fun σ => (k : ℝ≥0)⁻¹ • g σ, (k : ℝ)⁻¹ * norm2 (g 0), fun σ => ?_⟩
-  obtain ⟨hq, -, hg⟩ := weightedColumnBlocks σ
-  obtain ⟨low, controlled_approx_of_same_point⟩ := hg (g σ) rfl
-  have hNormBound : norm2 ((k : ℝ≥0)⁻¹ • g σ) = (k : ℝ)⁻¹ * norm2 (g σ) := by rw [normOf_smul]; simp
+  obtain ⟨hq, -, hg⟩ := hRegularFamily σ
+  obtain ⟨low, hUpper⟩ := hg (g σ) rfl
+  have hNormInvSmul : norm2 ((k : ℝ≥0)⁻¹ • g σ) = (k : ℝ)⁻¹ * norm2 (g σ) := by rw [normOf_smul]; simp
   have hdist : dist ((k : ℝ≥0)⁻¹ • g σ) (q σ) ≤ 3 / t := by
     have e : q σ = (k : ℝ≥0)⁻¹ • ((k : ℝ≥0) • q σ) := by
       rw [smul_smul, inv_mul_cancel₀ (by positivity), one_smul]
@@ -118,36 +118,36 @@ theorem choose_test_family : testFamilyEstimate := by
     calc ((k : ℝ≥0)⁻¹ : ℝ) * dist (g σ) ((k : ℝ≥0) • q σ) ≤ (k : ℝ)⁻¹ * (3 * l / t) := by
           push_cast; gcongr
       _ = 3 / t * (l / k) := by ring
-      _ ≤ 3 / t := mul_le_of_le_one_right (by positivity) ((div_le_one hK6).2 hl)
-  refine ⟨by rw [hNormBound, hNormConst], hdist, fun a ha => ?_⟩
+      _ ≤ 3 / t := mul_le_of_le_one_right (by positivity) ((div_le_one hkPos).2 hl)
+  refine ⟨by rw [hNormInvSmul, hNormConst], hdist, fun a ha => ?_⟩
   set G := norm2 (g σ) with hG
-  have hG7 : 0 ≤ G := normOf_nonneg _
+  have hGNonneg : 0 ≤ G := normOf_nonneg _
   rw [← hNormConst σ, ← hG]
   have key : k * ν - G ≤ scaleGapProduct η l / (ν - 1) := by
-    have hNonneg7 : 0 ≤ k * ν - G := by linarith [(norm_eval_int_le_sum p hc' z σ).trans_eq hz]
-    have hApproxBound2 : ν - (k : ℝ)⁻¹ * G ≤ 3 / t := by
+    have hKNuSubGNonneg : 0 ≤ k * ν - G := by linarith [(norm_eval_int_le_sum p hc' z σ).trans_eq hz]
+    have hNuGapLe : ν - (k : ℝ)⁻¹ * G ≤ 3 / t := by
       have := LevelStepLifting.abs_norm_sub_norm_le_dist (q σ) ((k : ℝ≥0)⁻¹ • g σ)
-      rw [hq, hNormBound, dist_comm] at this
+      rw [hq, hNormInvSmul, dist_comm] at this
       exact (le_abs_self _).trans (this.trans hdist)
-    have hEstimate13 : 3 / t ≤ 2 := by rw [div_le_iff₀ t0]; linarith [width_params_exist.hundred_le_lam]
-    have hGrowth5 : k * (ν - 2) ≤ G := by
-      have : k * (ν - (k : ℝ)⁻¹ * G) ≤ k * 2 := mul_le_mul_of_nonneg_left (by linarith) hK6.le
-      rw [mul_sub, ← mul_assoc, mul_inv_cancel₀ hK6.ne', one_mul] at this
+    have hThreeDivTLeTwo : 3 / t ≤ 2 := by rw [div_le_iff₀ t0]; linarith [hWidthParams.hundred_le_lam]
+    have hGLower : k * (ν - 2) ≤ G := by
+      have : k * (ν - (k : ℝ)⁻¹ * G) ≤ k * 2 := mul_le_mul_of_nonneg_left (by linarith) hkPos.le
+      rw [mul_sub, ← mul_assoc, mul_inv_cancel₀ hkPos.ne', one_mul] at this
       linarith
     rw [le_div_iff₀ (by linarith)]
     have : 2 * k * ((k * ν - G) * (ν - 1)) ≤ 2 * k * scaleGapProduct η l := by
-      nlinarith [mul_le_mul_of_nonneg_left (show 2 * k * (ν - 1) ≤ k * ν + G by linarith) hNonneg7]
+      nlinarith [mul_le_mul_of_nonneg_left (show 2 * k * (ν - 1) ≤ k * ν + G by linarith) hKNuSubGNonneg]
     exact le_of_mul_le_mul_left this (by positivity)
-  have hDisjoint7 : Disjoint (nodeSupport (AlgebraicClosure (ZMod p)) (branchSpace (h + 2))) (nodeSupport _ c') := by
+  have hDisjoint : Disjoint (nodeSupport (AlgebraicClosure (ZMod p)) (branchSpace (h + 2))) (nodeSupport _ c') := by
     rw [Finset.disjoint_left]
     intro x hx hx'
     simp only [nodeSupport, Finset.mem_image, Finset.mem_univ, true_and] at hx hx'
     obtain ⟨v, rfl⟩ := hx
     obtain ⟨i, e⟩ := hx'
     exact hd i v (OnePoint.coe_injective e)
-  have test := EffectiveMixedShimuraModelForm.gram_lower_bound_of_disjoint p V.mass _ _ hDisjoint7 (by rw [card_node_support hc']; exact hLower8) (nodeValues (branchSpace (h + 2)) a)
+  have test := EffectiveMixedShimuraModelForm.gram_lower_bound_of_disjoint p V.mass _ _ hDisjoint (by rw [card_node_support hc']; exact hThreeLeK) (nodeValues (branchSpace (h + 2)) a)
     (fun _ => 0) (nodeValues c' z)
-    (fun v => ⟨node_values_first_moment_zero ha v, Filtration2.degree_eq_zero, node_values_first_moment_zero (fun i => (weightedColumnBlocks _).2.1) v⟩) (k : ℝ≥0)
+    (fun v => ⟨node_values_first_moment_zero ha v, Filtration2.first_moment_eq_zero2, node_values_first_moment_zero (fun i => (hRegularFamily _).2.1) v⟩) (k : ℝ≥0)
     (by rw [card_node_support hc']; simp) ((σ : AlgebraicClosure (ZMod p)) : OnePoint _)
   have hz' : ∑ v ∈ nodeSupport _ c', norm2 (nodeValues c' z v) = k * ν := by
     rw [sum_node_support hc', ← hz]
@@ -165,7 +165,7 @@ theorem choose_test_family : testFamilyEstimate := by
   rw [e] at test
   have main : G * (∑ v, ((k : ℝ)⁻¹ * G - dist (a v) ((k : ℝ≥0)⁻¹ • g (branchSpace (h + 2) v))) - scaleGapProduct η l / (ν - 1))
       ≤ pairing2 (hDataZ p (branchSpace (h + 2)) a σ) (g σ) := by
-    nlinarith [mul_le_mul_of_nonneg_left key hG7]
+    nlinarith [mul_le_mul_of_nonneg_left key hGNonneg]
   push_cast
   rw [mul_assoc]
   exact mul_le_mul_of_nonneg_left main (by positivity)

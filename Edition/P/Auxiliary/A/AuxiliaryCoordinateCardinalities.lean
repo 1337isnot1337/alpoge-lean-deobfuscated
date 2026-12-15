@@ -39,7 +39,7 @@ lemma card_translated_row_index_le (hN : card J ≤ N) : card (squareCoords x ×
   exact (Nat.mul_le_mul_left _ (Nat.mul_le_mul hN this)).trans_eq (by ring)
 lemma card_consistency_row_index_le (hN : card J ≤ N) : card (ConsistencyRowIndex J x) ≤ 100 * (x + 2) ^ 2 * N := by
   have := card_translated_row_index_le (x := x) hN
-  have : card (Option (degree2 x) × J) ≤ 2 * (x + 2) ^ 2 * N := by
+  have : card (Option (MaskIndex x) × J) ≤ 2 * (x + 2) ^ 2 * N := by
     rw [Fintype.card_prod]; exact Nat.mul_le_mul (by simp; nlinarith) hN
   rw [Fintype.card_sum]; linarith [Nat.zero_le ((x + 2) ^ 2 * N)]
 lemma add_two_le_square : x + 2 ≤ (x + 2) ^ 2 := Nat.le_self_pow two_ne_zero _

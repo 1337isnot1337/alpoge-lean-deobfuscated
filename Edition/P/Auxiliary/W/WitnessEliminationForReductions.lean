@@ -34,11 +34,11 @@ lemma reduction_of_lifted_witness {T s a : ℕ} {ι κ A : Type} [Fintype A] {f 
     (r : (ι ⊕ A → F) → κ → F) (hr : ∀ k, DependsOnOneCoord (r · k)) (e : ∀ x, P x → f x = g fun h => r (Sum.elim (x h) (U x h))) :
     ExactReduction s 0 a (fun x => indicator2 (P x) * f x) g := by
   refine ⟨A, inferInstance, _, r, hA, hL, fun _ => IsSign.indicator2 _, hr, fun x => ?_⟩
-  simp only [Sum.elim_inl, Sum.elim_inr, boolIndicator_and, mul_assoc, ← mul_sum]
+  simp only [Sum.elim_inl, Sum.elim_inr, bool_indicator_and, mul_assoc, ← mul_sum]
   rw [sum_indicator_eq_mul_right (U x) fun u => g fun h => r (Sum.elim (x h) (u h))]
   by_cases h : P x
   · rw [e x h]
-  · rw [boolIndicator_of_false h, zero_mul, zero_mul]
+  · rw [bool_indicator_of_false h, zero_mul, zero_mul]
 
 lemma combined_size_arith_bound {c d j W a t k T P q n : ℕ} (hq : q ≤ W) (hn : n ≤ c * (j + 1) * P * a) (hT : T ≤ a * (t + 1))
     (a0 : 0 < a) (P0 : 0 < P) :
@@ -73,17 +73,17 @@ lemma pair_consistency_forward_step : ∃ c, ∀ (T W a j k κ : ℕ) (Q J CodeB
       2 ^ κ * card Q₁ ≤ c * (j + 1) ^ 3 * W ∧ card J₁ ≤ c * (j + 1) * 2 ^ κ * a ∧
       (∀ S, wt S ≤ a * W * 2 ^ T → Good S) ∧
       (∀ x, Good (fun p => x p.1 (p.2.1, p.2.2, act2)) → flaggedConsistencyProduct (Z x) =
-        ∏ g, ∏ q, if SchemeClass a κ (wt fun i => x g (q, i, act2)) then pairConsistencyIndicator fun p => x g (q, p) else 1) ∧
+        ∏ g, ∏ q, if InThresholdInterval a κ (wt fun i => x g (q, i, act2)) then pairConsistencyIndicator fun p => x g (q, p) else 1) ∧
       hasTranslationInvariantSize (c * (j + 1) ^ 5 * 2 ^ j * W * a * (card CodeBit + card Kv + k + 1))
         fun x : BinaryVector T → Q × J × ComplexSubfield CodeBit Kv ⊕ Q₁ × J₁ × ComplexSubfield CodeBit Kv → F =>
           indicator2 (Good (fun p => x p.1 (.inl (p.2.1, p.2.2, act2))) ∧
             (fun g p => x g (.inr p)) = Z fun g p => x g (.inl p)) := by
   obtain ⟨c, H⟩ := exists_weight_class_compression
-  obtain ⟨d, D⟩ := splitInitialState
+  obtain ⟨d, D⟩ := exists_bounded_masked_pushforward
   refine ⟨(d + 1) * (3 * c + 2), fun T W a j k κ Q J CodeBit Kv _ _ _ _ hQ hBound hk a0 hκ hW hW' hT => ?_⟩
   obtain ⟨J₁, _, Y, hY, y2, hYAux⟩ := H a j k κ J CodeBit Kv hBound hk a0 hκ
   obtain ⟨Q₁, _, auxData, ν, d1, d2, d3, hDAux⟩ := D T W j κ Q (J₁ × ComplexSubfield CodeBit Kv) hQ hκ hW hW'
-  let fl : (BinaryVector T × Q × J → F) → BinaryVector T × Q → F := fun S p => indicator2 (SchemeClass a κ (wt fun i => S (p.1, p.2, i)))
+  let fl : (BinaryVector T × Q × J → F) → BinaryVector T × Q → F := fun S p => indicator2 (InThresholdInterval a κ (wt fun i => S (p.1, p.2, i)))
   let fx : (BinaryVector T → Q × J × ComplexSubfield CodeBit Kv → F) → BinaryVector T × Q → F := fun x => fl fun p => x p.1 (p.2.1, p.2.2, act2)
   refine ⟨Q₁, J₁, inferInstance, inferInstance, fun S => auxData (fl S),
     fun x g p => maskedPushforward (fx x) (ν (fx x)) (fun r => Y (fun s => x r.1 (r.2, s)) p.2) (g, p.1),
@@ -93,8 +93,8 @@ lemma pair_consistency_forward_step : ∃ c, ∀ (T W a j k κ : ℕ) (Q J CodeB
   · rw [flaggedConsistencyProduct, ← Fintype.prod_prod_type', ← Fintype.prod_prod_type']
     refine (prod_scatter_eq (d3 _ h) (fun r => Y fun s => x r.1 (r.2, s)) pairConsistencyIndicator (pairConsistency_eq_one_of_inactive fun _ => zero_ne_one)).trans
       (prod_congr rfl fun r _ => ?_)
-    by_cases q : SchemeClass a κ (wt fun i => x r.1 (r.2, i, act2))
-    · rw [ite_eq_left q, ite_eq_left (boolIndicator_of_true q), y2 _ q]
+    by_cases q : InThresholdInterval a κ (wt fun i => x r.1 (r.2, i, act2))
+    · rw [ite_eq_left q, ite_eq_left (bool_indicator_of_true q), y2 _ q]
     · rw [ite_eq_right q, ite_eq_right fun o => q (indicator_eq_one_iff.1 o)]
   refine local_rules.mono (eliminate_determined_variables (B := Q × (Unit ⊕ J₁ × ComplexSubfield CodeBit Kv)) (translated_mono_congr (translated_mul (local_rules.loc (indicator_forall fun q : Q =>
     reindex_vars hYAux (Sum.elim (fun s => .inl (.inl (q, s))) fun s => .inr (q, s))))

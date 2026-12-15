@@ -21,7 +21,7 @@ open TruncatedDuality in
 theorem exists_dual_projection {c : ℕ → ℕ} (hc : IsWittCharacterSequence p c) (K : Type) [Field K] [CharP K p] [Infinite K] :
     ∃ π, WittDualityData p dep K π (integerCharacterPolynomial p dep c K) := by
   classical
-  choose π₀ hMapEq12 hStepError using fun (N : ℝ) (hN : N ≤ p) => exists_model_at_tower_stage (dep := dep) (K := K) hc hN
+  choose π₀ hMapEq12 hStepError using fun (N : ℝ) (hN : N ≤ p) => exists_truncation_map_annihilator (dep := dep) (K := K) hc hN
   have hControl4 : ∀ N hN τ γ, (dualWeightGE p dep K τ γ).map (π₀ N hN) = truncatedAnnihilator p dep K N (weightBelow p dep K τ γ) := fun N hN τ γ => by
     simpa only [dualWeightGE, weightBelow, reversedWeight_eq_slotVectorWeight, indexWeight_eq_slotVectorWeight, not_le] using hMapEq12 N hN fun w => γ ≤ slotVectorWeight p dep τ w
   have hle : ∀ N hN τ γ, (dualWeightLE p dep K τ γ).map (π₀ N hN) = truncatedAnnihilator p dep K N (weightAbove p dep K τ γ) := fun N hN τ γ => by

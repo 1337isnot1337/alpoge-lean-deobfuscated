@@ -36,8 +36,8 @@ theorem window_limits_eq_and_fiber_dist_le (h : PrimeCoordinates.Orthogonal2 p �
   have low : ∀ E, Uniform2 E → S.G (schemeTensor η l) (m + 1) m E = LevelFunction.mul (lo η l).toNNReal ((L.G m).up (m + 1)) E :=
     fun E hE => (S.generator_smul_weight (isWindowWeight_windowIndicator hI) _ m.le_succ hE).trans
       (congrArg _ (S.link η l h hI L m _ (hE.comp (balanced_reduce m.le_succ))))
-  obtain ⟨eA, eB, hEq9⟩ := projective_constructions_congr hE top low
-  simp only [weightedProjectiveTriple, subspaceLiftSum, weightedSlopeSum, eA, eB, hEq9]
+  obtain ⟨eA, eB, eC⟩ := projective_constructions_congr hE top low
+  simp only [weightedProjectiveTriple, subspaceLiftSum, weightedSlopeSum, eA, eB, eC]
   exact shifted_triples_of_nondegenerate_pair h L m hE
 
 variable {ξ : FrobeniusProjectiveFiltration p W.M} (s : ZMod p)
@@ -61,10 +61,10 @@ theorem gram_open_lower_bound_of_tests {U : Set ℝ} (hU : IsOpen U) (hI : U ⊆
     (8 * m + 5) * logInner p (indicatorWeight U) (indicatorWeight U) ≤ pairing2 (ξ.eval2 (embed2 p s)) (weightedSlopeSum S (indicatorWeight U) X Y s) := by
   have pf := isWindowWeight_identityIndicator hU.measurableSet hI
   have one : (1 : ℝ) ≤ 8 * m + 5 := by linarith [m.cast_nonneg (α := ℝ)]
-  have hXi2 := normOf_nonneg ξ
+  have hXi := normOf_nonneg ξ
   rw [← norm_weightedSlopeSum_sq S hE pf s]
   refine norm_sq_le_gram_of_approx (8 * m + 5 + (12 * norm2 ξ + 8)) fun t ht htLower => ?_
-  obtain ⟨η, Λ, hη, prodRows, sub, controlled_approx_of_same_point⟩ := exists_routing_approx S.hLarge hU hI (pow_pos ht 2)
+  obtain ⟨η, Λ, hη, hLambda, sub, controlled_approx_of_same_point⟩ := exists_routing_approx S.hLarge hU hI (pow_pos ht 2)
   have hAdmissibleFamily : ∀ l ∈ Λ, isWindowWeight p (schemeTensor η l) := fun l hl => (isWindowWeight_windowIndicator ((sub l hl).trans hI)).smul _
   refine ⟨weightedSlopeSum S (∑ l ∈ Λ, schemeTensor η l) X Y s, ?_, ?_⟩
   · refine le_trans (b := (8 * m + 5) * t) (abs_le_of_sq_le_sq' ?_ (by positivity)).2
@@ -72,9 +72,9 @@ theorem gram_open_lower_bound_of_tests {U : Set ℝ} (hU : IsOpen U) (hI : U ⊆
     rw [dist_comm, dist_weightedSlopeSum_sq S hE pf (isWindowWeight.sum2 hAdmissibleFamily), mul_pow]
     exact mul_le_mul (le_self_pow₀ one two_ne_zero) controlled_approx_of_same_point.le
       (MeasureTheory.integral_nonneg fun _ => sq_nonneg _) (sq_nonneg _)
-  · have sum := (Finset.sum_le_sum fun l hl => gram_window_lower_bound_of_test hE S s (prodRows.par l hl) ((sub l hl).trans hI) ht htLower hη.le
-      (test η l (prodRows.par l hl) (sub l hl))).trans (sum_gram_le_gram_weightedSlopeSum S hE hAdmissibleFamily s _)
-    rw [← Finset.mul_sum, ← weightPairing_window_sum_self prodRows fun l hl => (sub l hl).trans hI] at sum
+  · have sum := (Finset.sum_le_sum fun l hl => gram_window_lower_bound_of_test hE S s (hLambda.par l hl) ((sub l hl).trans hI) ht htLower hη.le
+      (test η l (hLambda.par l hl) (sub l hl))).trans (sum_gram_le_gram_weightedSlopeSum S hE hAdmissibleFamily s _)
+    rw [← Finset.mul_sum, ← weightPairing_window_sum_self hLambda fun l hl => (sub l hl).trans hI] at sum
     rw [norm_weightedSlopeSum_sq S hE (isWindowWeight.sum2 hAdmissibleFamily), ← mul_assoc]
     refine le_trans (mul_le_mul_of_nonneg_right ?_ (MeasureTheory.integral_nonneg fun _ => by positivity)) sum
     have : 0 ≤ (12 * norm2 ξ + 8) * t := by positivity

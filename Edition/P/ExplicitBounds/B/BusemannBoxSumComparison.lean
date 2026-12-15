@@ -55,7 +55,7 @@ section IndexSet
 
 variable {𝔏 : Type} [CompleteValuedLattice 𝔏] (v : IndexSet 𝔏)
 
-private theorem abs_coord_sub_le_dist_mul (y : Filtration2 𝔏) (n n' : v.T.toMeasuredLattice.X) :
+private theorem abs_sub_b_le_norm_mul_dist (y : Filtration2 𝔏) (n n' : v.T.toMeasuredLattice.X) :
     |v.b y n - v.b y n'| ≤ norm2 y.center2 * dist n n' :=
   (v.center_properties y y).2.2.1.abs_rayPairing_sub_le n n'
 
@@ -74,7 +74,7 @@ private theorem busemann_box_sum_lower (x Θ T : Filtration2 𝔏) :
     linarith
   have hNormNonneg : 0 ≤ norm2 T.center2 := dist_nonneg
   have hNuEstimate := dist_nu_box_sum_le v x Θ
-  have hCoordDiffLeDistMul := abs_coord_sub_le_dist_mul v T (v.nu2 (x ⊞₂ Θ)) (v.nu2 x)
+  have hCoordDiffLeDistMul := abs_sub_b_le_norm_mul_dist v T (v.nu2 (x ⊞₂ Θ)) (v.nu2 x)
   have hCenteredEq := abs_inner_le_norm_mul_norm T.center2 Θ.center2
   rw [← hrDef] at hNuEstimate hCenteredEq
   rcases (show (0 : ℝ) ≤ r from dist_nonneg).eq_or_lt with hr0 | hr
@@ -113,7 +113,7 @@ private theorem busemann_box_sum_lower (x Θ T : Filtration2 𝔏) :
       refine le_trans ?_ (inner_box_left_of_compatible _ _ _)
       rw [inner_smul_right2, inner_self, NNReal.coe_natCast]
     have hLowerBound : N * r ^ 2 - c ≤ r * dist p₀ shiftedPoint := by
-      have := abs_le.1 (abs_coord_sub_le_dist_mul v Θ shiftedPoint p₀)
+      have := abs_le.1 (abs_sub_b_le_norm_mul_dist v Θ shiftedPoint p₀)
       rw [inner_comm] at hGramBound2
       rw [dist_comm]
       linarith
@@ -126,7 +126,7 @@ private theorem busemann_box_sum_lower (x Θ T : Filtration2 𝔏) :
       rw [hCenteredAdd]
       refine le_trans ?_ (inner_box_left_of_compatible _ _ _)
       rw [inner_smul_right2, NNReal.coe_natCast]
-    have hlip := abs_le.1 (abs_coord_sub_le_dist_mul v T m p₁)
+    have hlip := abs_le.1 (abs_sub_b_le_norm_mul_dist v T m p₁)
     have hNormDistLe : norm2 T.center2 * dist m p₁ ≤ norm2 T.center2 * √(2 * c) := by
       rw [dist_comm]; exact mul_le_mul_of_nonneg_left hm hNormNonneg
     have hMulBound := mul_le_mul_of_nonneg_left hGramSumLe ht.1

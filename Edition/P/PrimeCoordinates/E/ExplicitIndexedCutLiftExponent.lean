@@ -26,12 +26,12 @@ theorem _root_.ArithmeticCore.Scales.exists_rat_indexed_cut_approx (hA : DegreeE
       ForMostGoodPrimes (s.invLambdaPow c) fun p : PowerOfTwoConstraints C₀ s.J => ∀ yb : Fin 3 → (A.res p.1).M.F,
         dist (A.restrictValue p.1 w) (hDataZ (K := AlgebraicClosure (ZMod p.1)) p.1 (fun v => (sampleDegrees v : ℤ)) yb 6 ⊞₂
           θ • indexElement (A.res p.1) I) ≤ ∑ v, dist (A.restrictValue p.1 (y v)) (yb v) + 15) := by
-  obtain ⟨C₁, hConstPos, ratio_height_double⟩ := ArithmeticCore.Scales.exists_rat_threePoint_approx hA h₀ (c + 3) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
-  obtain ⟨C₂, hConstantPos, neg⟩ := ArithmeticCore.Scales.exists_rat_approx_indexElement hA (c + 3) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
-  obtain ⟨C₃, hCSecond, box⟩ := ArithmeticCore.Scales.exists_rat_approx_add_reduction hA h₀ (c + 3) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
+  obtain ⟨C₁, hApproxConst, hThreePointApprox⟩ := ArithmeticCore.Scales.exists_rat_threePoint_approx hA h₀ (c + 3) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
+  obtain ⟨C₂, hNegConst, neg⟩ := ArithmeticCore.Scales.exists_rat_approx_indexElement hA (c + 3) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
+  obtain ⟨C₃, hBoxConst, box⟩ := ArithmeticCore.Scales.exists_rat_approx_add_reduction hA h₀ (c + 3) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
   set m := C₁ + C₂ + C₃ + 1
   refine ⟨m + 1, by omega, ?_⟩
-  filter_upwards [ratio_height_double,
+  filter_upwards [hThreePointApprox,
     neg,
     box,
     ArithmeticCore.Scales.eventually_le_lambda 18 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
@@ -40,8 +40,8 @@ theorem _root_.ArithmeticCore.Scales.exists_rat_indexed_cut_approx (hA : DegreeE
     ArithmeticCore.Scales.eventually_le_J 2 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
     ArithmeticCore.Scales.eventually_lambda_power_absorption 2 1 (c + 1) (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
     ArithmeticCore.Scales.eventually_lambda_power_absorption 2 0 c (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
-    ArithmeticCore.Scales.eventually_invPowers_pos_antitone] with s ratio_height_double neg box hl hTLeL hm hIndexJ hLeftEstimate hRightEstimate ⟨_, _, pos, anti⟩ y R D I θ hy hR hD hI hθ
-  clear hOffNe hConstPos hConstantPos hCSecond
+    ArithmeticCore.Scales.eventually_invPowers_pos_antitone] with s hThreePointApprox neg box hl hTLeL hm hIndexJ hLeftEstimate hRightEstimate ⟨_, _, pos, anti⟩ y R D I θ hy hR hD hI hθ
+  clear hOffNe hApproxConst hNegConst hBoxConst
   have h1 : 1 ≤ s.lam := by linarith
   have hLamPowMono : ∀ {a b : ℕ}, a ≤ b → s.lam ^ a ≤ s.lam ^ b := pow_le_pow_right₀ h1
   have hInvLambdaPowLeOne : ∀ a, s.invLambdaPow a ≤ 1 := fun a => by simpa [Sc.invLambdaPow] using anti (Nat.zero_le a)
@@ -49,10 +49,10 @@ theorem _root_.ArithmeticCore.Scales.exists_rat_indexed_cut_approx (hA : DegreeE
     rw [pow_succ, mul_comm]
     gcongr
   have hFourJLeCube : 4 * s.J ≤ s.J ^ 3 := by nlinarith [mul_le_mul hIndexJ hIndexJ (by norm_num) (by linarith)]
-  obtain ⟨h, rat, hRatioHeight, hRatioBound⟩ := ratio_height_double y R D hy (hR.trans (hLamPowMono (by omega))) hD
-  obtain ⟨n₀, hNonzero2, dist_le_of_le⟩ := neg I hI
+  obtain ⟨h, rat, hRatioHeight, hRatioBound⟩ := hThreePointApprox y R D hy (hR.trans (hLamPowMono (by omega))) hD
+  obtain ⟨n₀, hNZeroMem, hNZeroSpec⟩ := neg I hI
   have hIsRat : IsRat d (θ • n₀) (2 * s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2) (2 * s.lam ^ m) := by
-    refine (hNonzero2.smul hA θ).mono (by gcongr) ?_
+    refine (hNZeroMem.smul hA θ).mono (by gcongr) ?_
     calc θ * s.lam ^ C₂ ≤ 2 * s.lam * s.lam ^ C₂ := by gcongr
       _ = 2 * s.lam ^ (C₂ + 1) := by ring
       _ ≤ 2 * s.lam ^ m := by gcongr; omega

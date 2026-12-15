@@ -71,12 +71,12 @@ theorem _root_.ArithmeticCore.Scales.exists_rat_threePoint_approx (hA : DegreeEs
     linarith [ht 0, ht 1, ht 2]
   have hBound := degree_genericFiber_six_le hA int fin (one_le_pow₀ (by linarith)) hRhoLeLam
   set E := threePointIntegralData z ρ int fin
-  have hAbsLe : |(E.eval2 (discriminantSecondFactor (6, 1))).mean2| ≤ 6 := by
+  have hAbsLe : |(E.eval2 (intPairToRat (6, 1))).mean2| ≤ 6 := by
     rw [hRangeBound2]
     refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
     rw [Fin.sum_univ_three]
     linarith [mean 0, mean 1, mean 2]
-  have rat := IsRat.center2 hA (ArithmeticModel.finite_basic_data_fiber E.toData2 fin (discriminantSecondFactor (6, 1))) range
+  have rat := IsRat.center2 hA (ArithmeticModel.finite_basic_data_fiber E.toData2 fin (intPairToRat (6, 1))) range
   refine ⟨_, rat.mono (by push_cast; linarith) (hBound.trans (add_le_add hSumLe ?_)), ?_, ?_⟩
   · rw [← pow_mul, mul_comm (c + 1), pow_succ, mul_comm]
     gcongr
@@ -95,7 +95,7 @@ theorem _root_.ArithmeticCore.Scales.exists_rat_threePoint_approx (hA : DegreeEs
     have htJ : ∑ v, d.D (E.z v) ≤ s.J ^ 4 := hSumLe.trans (by nlinarith [pow_le_pow_left₀ (by norm_num) hIndexJ 3])
     refine (fib E (by rw [degree2]; linarith) log htJ).mono (anti (by omega)) fun p hp yb => ?_
     obtain ⟨E', red, hReduced, e⟩ := exists_threePoint_reduction p.1 (hSevenLe p) int fin
-    have h₁ : dist (A.restrictValue p.1 (E.eval2 (discriminantSecondFactor (6, 1))).center2) (A.restrictValue p.1 (E.eval2 (discriminantSecondFactor (6, 1)))) ≤ 6 :=
+    have h₁ : dist (A.restrictValue p.1 (E.eval2 (intPairToRat (6, 1))).center2) (A.restrictValue p.1 (E.eval2 (intPairToRat (6, 1)))) ≤ 6 :=
       (lipschitz_reduce _ _ _).trans ((dist_centered_eq_abs_first_moment (L := A.M.Sub Unit) A.mass _).trans_le hAbsLe)
     have h₂ := (hp E' red (6, 1) hReduced).trans (anti (Nat.zero_le _))
     have h₃ := dist_eval_int_le_sum p.1 (injective_cast_zero_two_three (hSevenLe p)) (fun v => A.restrictValue p.1 (z v)) yb 6

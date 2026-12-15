@@ -102,26 +102,26 @@ theorem exists_block_pderiv_zero_elimination [CharP K p] [Infinite K] (hy : y.1.
   have htop : (D p K I ^ p ^ y.1.2) Q = 0 := by
     rw [hI, D_zero_pow_prime_pow_eq_D_single y.1.1 h0 y.1.2 y.2]
     exact D_terminal_eq_zero_of_supported_ne hy hs
-  obtain ⟨i, hi, hNonzero, hz⟩ := exists_last_nonzero_iterate hQ htop
-  have hdeg : indexWeight p 1 I = 1 / (p : ℝ) ^ y.1.2 := by
+  obtain ⟨i, hi, hIndexSpec, hz⟩ := exists_last_nonzero_iterate hQ htop
+  have hWeightEqInvPow : indexWeight p 1 I = 1 / (p : ℝ) ^ y.1.2 := by
     refine (multiIndexWeight_single _ 1).trans ?_
     change ((1 : ℕ) : ℝ) * ((p : ℝ) ^ (0 + 1) / (p : ℝ) ^ dep y.1.1) = _
     rw [← hy, zero_add, pow_one, pow_succ, Nat.cast_one]
     field_simp
   have hi1 : i * indexWeight p 1 I ≤ 1 := by
-    rw [hdeg, mul_one_div, div_le_one (by positivity)]
+    rw [hWeightEqInvPow, mul_one_div, div_le_one (by positivity)]
     exact_mod_cast hi.le
-  refine ⟨(D p K I ^ i) Q, γ - i * indexWeight p 1 I, hNonzero, D_pow_mem_exactWeight I i hγ, ?_, eliminationSpace_mono hi1 Q (D_pow_mem_eliminationSpace I i Q), ?_, ?_⟩
+  refine ⟨(D p K I ^ i) Q, γ - i * indexWeight p 1 I, hIndexSpec, D_pow_mem_exactWeight I i hγ, ?_, eliminationSpace_mono hi1 Q (D_pow_mem_eliminationSpace I i Q), ?_, ?_⟩
   · exact sub_le_self _ (mul_nonneg (Nat.cast_nonneg i) (unit_index_weight_nonneg I))
-  · clear hi hNonzero hz hi1
+  · clear hi hIndexSpec hz hi1
     induction i with
     | zero => exact hs
     | succ i ih =>
       rw [pow_succ', Module.End.mul_apply]
       exact D_single_mem_supported_ne_terminal hy _ ih
-  · refine pderiv_eq_zero_of_slot_diff_eq_zero (p := p) fun v hWitness => ?_
+  · refine pderiv_eq_zero_of_slot_diff_eq_zero (p := p) fun v hV => ?_
     obtain ⟨⟨l, j⟩, hj⟩ := v
-    obtain rfl : l = y.1.1 := hWitness
+    obtain rfl : l = y.1.1 := hV
     obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero (pow_ne_zero j (Fact.out : p.Prime).ne_zero)
     rw [← D_zero_pow_prime_pow_eq_D_single y.1.1 h0 j hj, ← hI, hk, pow_succ, Module.End.mul_apply, hz, map_zero]
 

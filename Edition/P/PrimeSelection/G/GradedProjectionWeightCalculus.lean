@@ -41,7 +41,7 @@ theorem set_proj_finset_eq_sum (s : Finset κ) : G.prob ↑s = ∑ u ∈ s, G.π
     rw [Finset.coe_insert, Set.insert_eq, G.setProj_union_of_disjoint (by simpa using ha), G.setProj_singleton, ih,
       Finset.sum_insert ha]
 
-theorem compare_scales (x y : M.toSubmoduleModel.endomorphismAlgebra) (t t'' : κ) : G.π t'' * (x * y) * G.π t =
+theorem block_mul_eq_sum2 (x y : M.toSubmoduleModel.endomorphismAlgebra) (t t'' : κ) : G.π t'' * (x * y) * G.π t =
     ∑ u ∈ G.π.support, G.π t'' * x * G.π u * (G.π u * y * G.π t) := by
   calc G.π t'' * (x * y) * G.π t = G.π t'' * (x * (∑ u ∈ G.π.support, G.π u) * y) * G.π t := by
         rw [sum_support_proj_eq_one, mul_one]
@@ -169,7 +169,7 @@ theorem HasWeightLowerBound.mul [IsOrderedAddMonoid V] (h' : HasWeightLowerBound
   simp only [Finsupp.sum, Finset.mul_sum, Finset.sum_mul]
   refine Finset.sum_eq_zero fun a₁ _ => Finset.sum_eq_zero fun a₂ _ => ?_
   split_ifs with ha
-  · rw [compare_scales]
+  · rw [block_mul_eq_sum2]
     refine Finset.sum_eq_zero fun u _ => ?_
     by_contra hu
     have h₁ := h' a₁ u t'' (left_ne_zero_of_mul hu)

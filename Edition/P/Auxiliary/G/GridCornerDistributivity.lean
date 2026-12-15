@@ -28,22 +28,22 @@ theorem sup_inf_le_truncate_sup (hx : Antitone x) (hy : Antitone y) (s : Finset 
   classical
   set R := (truncate2 a s).sup (gridCorner x y)
   have hR : ∀ p ∈ s, gridCorner x y (max p.1 a, p.2) ≤ R := fun p hp => Finset.le_sup (Finset.mem_image_of_mem _ hp)
-  have hLow4 : ∀ p ∈ s, a ≤ p.1 → gridCorner x y p ≤ R := fun p hp h => by
+  have hGridCornerLeR : ∀ p ∈ s, a ≤ p.1 → gridCorner x y p ≤ R := fun p hp h => by
     have := hR p hp
     rwa [max_eq_left h] at this
-  have hBallMem : R ≤ x a := Finset.sup_le fun q hq => by
+  have hRLeXa : R ≤ x a := Finset.sup_le fun q hq => by
     obtain ⟨p, -, rfl⟩ := Finset.mem_image.1 hq
     exact inf_le_of_left_le (hx (le_max_right ..))
   rcases (s.filter fun p => p.1 < a).eq_empty_or_nonempty with h | h
-  · exact inf_le_of_left_le (Finset.sup_le fun p hp => hLow4 p hp (not_lt.1 (Finset.filter_eq_empty_iff.1 h hp)))
+  · exact inf_le_of_left_le (Finset.sup_le fun p hp => hGridCornerLeR p hp (not_lt.1 (Finset.filter_eq_empty_iff.1 h hp)))
   obtain ⟨p₀, hp₀, hMin2⟩ := Finset.exists_min_image _ Prod.snd h
   rw [Finset.mem_filter] at hp₀
   have hs : s.sup (gridCorner x y) ≤ R ⊔ y p₀.2 := Finset.sup_le fun p hp => by
     rcases le_or_gt a p.1 with h | h
-    · exact le_sup_of_le_left (hLow4 p hp h)
+    · exact le_sup_of_le_left (hGridCornerLeR p hp h)
     · exact le_sup_of_le_right (inf_le_of_right_le (hy (hMin2 p (Finset.mem_filter.2 ⟨hp, h⟩))))
   calc s.sup (gridCorner x y) ⊓ x a ≤ (R ⊔ y p₀.2) ⊓ x a := inf_le_inf_right _ hs
-    _ = R ⊔ y p₀.2 ⊓ x a := sup_inf_assoc_of_le _ hBallMem
+    _ = R ⊔ y p₀.2 ⊓ x a := sup_inf_assoc_of_le _ hRLeXa
     _ ≤ R := sup_le le_rfl <| le_trans (by rw [max_eq_right hp₀.2.le, inf_comm]; rfl) (hR p₀ hp₀.1)
 
 def cornerDistribUpTo (x : α → L) (y : β → L) (z : L) (n : ℕ) : Prop :=
@@ -69,14 +69,14 @@ theorem cornerDistrib_step_of_fst_le (hx : Antitone x) (hy : Antitone y) (ih : c
     s.sup (gridCorner x y) ⊓ t.sup (gridCorner x y) ≤ z := by
   classical
   have ht : t.sup (gridCorner x y) ≤ x v.1 := Finset.sup_le fun q hq => inf_le_of_left_le (hx (hMin2 q hq))
-  have hDistBound2 : s.sup (gridCorner x y) ⊓ t.sup (gridCorner x y) ≤ (truncate2 v.1 s).sup (gridCorner x y) ⊓ t.sup (gridCorner x y) :=
+  have hInfSupLe : s.sup (gridCorner x y) ⊓ t.sup (gridCorner x y) ≤ (truncate2 v.1 s).sup (gridCorner x y) ⊓ t.sup (gridCorner x y) :=
     le_inf ((inf_le_inf_left _ ht).trans (sup_inf_le_truncate_sup hx hy s v.1)) inf_le_right
   have hcard : (truncate2 v.1 s).card ≤ s.card := Finset.card_image_le
   have H' : ∀ p ∈ truncate2 v.1 s, ∀ q ∈ t, gridCorner x y p ⊓ gridCorner x y q ≤ z := fun p' hp' q hq => by
     obtain ⟨p, hp, rfl⟩ := Finset.mem_image.1 hp'
     exact (inf_le_inf_right _ (inf_le_inf_right _ (hx (le_max_left ..)))).trans (H p hp q hq)
   have hu' : (v.1, u.2) ∈ truncate2 v.1 s := Finset.mem_image.2 ⟨u, hu, by rw [max_eq_right huv]⟩
-  refine hDistBound2.trans ?_
+  refine hInfSupLe.trans ?_
   rcases le_total u.2 v.2 with h | h
   · exact cornerDistrib_step_of_le ih (by omega) H' hu' hWitness (gridCorner_antitone hx hy le_rfl h)
   · rw [inf_comm]
@@ -96,9 +96,9 @@ theorem cornerDistrib_all (hx : Antitone x) (hy : Antitone y) (z : L) (n : ℕ) 
     rcases t.eq_empty_or_nonempty with rfl | ht
     · simp
     obtain ⟨u, hu, huMin⟩ := s.exists_min_image Prod.fst hs
-    obtain ⟨v, hWitness, hvMin⟩ := t.exists_min_image Prod.fst ht
+    obtain ⟨v, hWitness, hFstMin⟩ := t.exists_min_image Prod.fst ht
     rcases le_total u.1 v.1 with h | h
-    · exact cornerDistrib_step_of_fst_le hx hy ih hn H hu hWitness h hvMin
+    · exact cornerDistrib_step_of_fst_le hx hy ih hn H hu hWitness h hFstMin
     · rw [inf_comm]
       exact cornerDistrib_step_of_fst_le hx hy ih (by omega) (fun q hq p hp => (inf_comm ..).le.trans (H p hp q hq)) hWitness hu h huMin
 

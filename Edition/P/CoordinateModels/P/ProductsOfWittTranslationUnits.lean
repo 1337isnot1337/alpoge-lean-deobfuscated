@@ -46,13 +46,13 @@ private theorem indicator_filtration_congr {z z' : σ → ℤ} {T : Finset σ} (
     rw [d.indicator_filtration_insert z hβ, d.indicator_filtration_insert z' hβ, h β (Finset.mem_insert_self β T),
       ih fun β' hβ' => h β' (Finset.mem_insert_of_mem hβ')]
 
-private theorem restrictedStabilizer (β β' : σ) (h : β ≠ β') (w w') :
+private theorem sheared_grading_cancels_of_ne (β β' : σ) (h : β ≠ β') (w w') :
     (d.shearedGrading β w).CancelsOnSteps (d.shearedGrading β' w').up ∧ (d.shearedGrading β w).CancelsOnSteps (d.shearedGrading β' w').down2 := d.sheared_gradings_cancel_of_ne h w w'
 
 variable {d} {D : ℕ} {c : ℝ} (u : ∀ β, WittOperatorExpansion (d.shearedGrading β) D c)
 
 private def translationUnitProd (ξ : CoordinateModels.WittPolynomials.CoordinateFamily p σ (PrimeFieldClosure2 p)) : (Compatibility W.M)ˣ :=
-  orderedUnitProd d.restrictedStabilizer (fun β => (u β).U (ξ β)) fun β => (u β).over (ξ β)
+  orderedUnitProd d.sheared_grading_cancels_of_ne (fun β => (u β).U (ξ β)) fun β => (u β).over (ξ β)
 
 private theorem translationUnitProd_val (ξ : CoordinateModels.WittPolynomials.CoordinateFamily p σ (PrimeFieldClosure2 p)) : (translationUnitProd u ξ).1 = orderedProd fun β => ((u β).U (ξ β)).1 := rfl
 private theorem translationUnitProd_inv_val (ξ : CoordinateModels.WittPolynomials.CoordinateFamily p σ (PrimeFieldClosure2 p)) : (translationUnitProd u ξ)⁻¹.1 = orderedProd fun β => ((u β).U (ξ β))⁻¹.1 := rfl
@@ -67,8 +67,8 @@ private theorem orderedProd_weighted_coeff_bound {f : σ → WittVector p (Prime
   obtain ⟨x, wt, val⟩ := list_prod_mem_forms_sum (fun β => (inducedMap β).block_mem_single_slot_forms (k' β) (k β)) Finset.univ.toList
   refine ⟨x, fun I hI β => ?_, fun ξ => ?_⟩
   · rw [wt I hI, Finset.sum_map_toList, Finset.univ_sum_single]
-  · rw [cell, cell, orderedProd_mul_orderedProd d.restrictedStabilizer (pr k') fun β => hf β _,
-      orderedProd_mul_orderedProd d.restrictedStabilizer (fun β => (pr k' β).mul (hf β _)) (pr k)]
+  · rw [cell, cell, orderedProd_mul_orderedProd d.sheared_grading_cancels_of_ne (pr k') fun β => hf β _,
+      orderedProd_mul_orderedProd d.sheared_grading_cancels_of_ne (fun β => (pr k' β).mul (hf β _)) (pr k)]
     exact val ξ
 
 private theorem translationUnitProd_stab {S : W.M.Sub Unit} (h : ∀ β w, (d.shearedGrading β w).IsCellSplit S) (ξ : CoordinateModels.WittPolynomials.CoordinateFamily p σ (PrimeFieldClosure2 p)) :
@@ -91,28 +91,28 @@ private theorem translationUnitProd_defect_isEigen (ξ ε : CoordinateModels.Wit
     IsEigen ((translationUnitProd u ε)⁻¹ * (translationUnitProd u ξ)⁻¹ * translationUnitProd u (ξ + ε)).1 (d.shearedGrading β 0).up (d.shearedGrading β 0).up
       (Fintype.card σ * (c / (p : ℝ) ^ D)) := by
   have inv : ∀ (ξ : CoordinateModels.WittPolynomials.CoordinateFamily p σ (PrimeFieldClosure2 p)) β, Over (d.shearedGrading β) ((u β).U (ξ β))⁻¹.1 := fun ξ β => ((u β).over _).inv2
-  rw [Units.val_mul, Units.val_mul, translationUnitProd_inv_val, translationUnitProd_inv_val, translationUnitProd_val, orderedProd_mul_orderedProd d.restrictedStabilizer (inv ε) (inv ξ),
-    orderedProd_mul_orderedProd d.restrictedStabilizer (fun β => (inv ε β).mul (inv ξ β)) fun β => (u β).over _, ← Finset.card_univ,
+  rw [Units.val_mul, Units.val_mul, translationUnitProd_inv_val, translationUnitProd_inv_val, translationUnitProd_val, orderedProd_mul_orderedProd d.sheared_grading_cancels_of_ne (inv ε) (inv ξ),
+    orderedProd_mul_orderedProd d.sheared_grading_cancels_of_ne (fun β => (inv ε β).mul (inv ξ β)) fun β => (u β).over _, ← Finset.card_univ,
     ← Finset.length_toList]
   refine isEigen_list_prod (fun β' => ?_) _
   by_cases h : β' = β
   · subst h
     exact (approx_unitAction_iff.1 ((u β').spliceComm (ξ β') (ε β'))).1
-  · have admissibleMultiplicityFamilies := fun a w => (d.sheared_gradings_cancel_of_ne h w 0).1 a
+  · have hEigenCoord := fun a w => (d.sheared_gradings_cancel_of_ne h w 0).1 a
     refine (IsEigen.of_stab fun a => ?_).mono (by positivity)
-    exact (((u β').related_inv _ (admissibleMultiplicityFamilies a)).mul ((u β').related_inv _ (admissibleMultiplicityFamilies a))).mul ((u β').stab_of_cellSplit _ (admissibleMultiplicityFamilies a))
+    exact (((u β').related_inv _ (hEigenCoord a)).mul ((u β').related_inv _ (hEigenCoord a))).mul ((u β').stab_of_cellSplit _ (hEigenCoord a))
 
 private theorem single_translation_indicator_isEigen {z z' : σ → ℤ} {β : σ} (h₀ : z β = 0) (off : ∀ β', β' ≠ β → z' β' = z β')
     (T : Finset σ) : IsEigen ((u β).U (z' β)).1 (shearedFiltration ζ j E z (ratIndicator T) 0) (shearedFiltration ζ j E z' (ratIndicator T) 0) (c / (p : ℝ) ^ D) := by
-  have combined_hypotheses : ∀ T : Finset σ, β ∉ T → IsEigen ((u β).U (z' β)).1 (shearedFiltration ζ j E z (ratIndicator T) 0) (shearedFiltration ζ j E z' (ratIndicator T) 0) 0 :=
+  have hEigenSheared : ∀ T : Finset σ, β ∉ T → IsEigen ((u β).U (z' β)).1 (shearedFiltration ζ j E z (ratIndicator T) 0) (shearedFiltration ζ j E z' (ratIndicator T) 0) 0 :=
     fun T hT => by
     rw [d.indicator_filtration_congr (z := z') (z' := z) fun β' hβ' => off β' fun e => hT (e ▸ hβ')]
     exact .of_stab fun a => (u β).stab_of_cellSplit _ fun w => d.cancelsOnSteps_of_adapted β w z (ite_eq_right hT) a
   by_cases hβ : β ∈ T
   · rw [← Finset.insert_erase hβ, d.indicator_filtration_insert z (T.notMem_erase β), d.indicator_filtration_insert z' (T.notMem_erase β), h₀,
       Int.cast_zero]
-    simpa only [add_zero] using (approx_unitAction_iff.1 ((u β).pt (z' β))).1.box (combined_hypotheses _ (T.notMem_erase β))
-  · exact (combined_hypotheses T hβ).mono (by positivity)
+    simpa only [add_zero] using (approx_unitAction_iff.1 ((u β).pt (z' β))).1.box (hEigenSheared _ (T.notMem_erase β))
+  · exact (hEigenSheared T hβ).mono (by positivity)
 
 private theorem list_translation_indicator_isEigen (z : σ → ℤ) (T : Finset σ) {l : List σ} (hl : l.Nodup) :
     IsEigen (l.map fun β => ((u β).U (z β)).1).prod (shearedFiltration ζ j E 0 (ratIndicator T) 0)

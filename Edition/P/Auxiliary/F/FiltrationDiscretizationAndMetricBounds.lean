@@ -33,7 +33,7 @@ theorem sum_Ioc_sub_succ (f : ℤ → ℝ) (m : ℤ) (N : ℕ) :
 
 theorem integral_sub_right_sum_bound {g h : ℝ → ℝ} {φ ε δ : ℝ} (hδ : 0 < δ) (hφ : 0 ≤ φ)
     (int : ∀ a b, IntervalIntegrable g volume a b) (anti : Antitone h)
-    (profile_le_add_abs : ∀ a b, a ≤ b → |g a - g b| ≤ φ * (h a - h b) + ε) (m : ℤ) (N : ℕ) :
+    (distBound2 : ∀ a b, a ≤ b → |g a - g b| ≤ φ * (h a - h b) + ε) (m : ℤ) (N : ℕ) :
     |(∫ a in (m * δ)..((m + N) * δ), g a) - δ * ∑ i ∈ Finset.Ioc m (m + N), g (i * δ)| ≤
       δ * (φ * (h (m * δ) - h ((m + N) * δ)) + N * ε) := by
   induction N with
@@ -51,7 +51,7 @@ theorem integral_sub_right_sum_bound {g h : ℝ → ℝ} {φ ε δ : ℝ} (hδ :
         (f := fun s => g s - g (a + δ)) (C := φ * (h a - h (a + δ)) + ε) fun s hs => by
           rw [uIoc_of_le (by linarith)] at hs
           have := mul_le_mul_of_nonneg_left (anti hs.1.le) hφ
-          exact (profile_le_add_abs s _ hs.2).trans (by linarith)
+          exact (distBound2 s _ hs.2).trans (by linarith)
       rwa [add_sub_cancel_left, abs_of_pos hδ, mul_comm] at bound
     rw [sum_Ioc_succ, e, e', ← intervalIntegral.integral_add_adjacent_intervals (int _ a) (int a _)]
     have := abs_add_le _ _ |>.trans (add_le_add ih last)
@@ -115,13 +115,13 @@ theorem SupportedIn.integral_discretize_eq_sum {x : Filtration2 L} {R δ : ℝ} 
 
 theorem SupportedIn.integral_step_sub_sum_bound {x : Filtration2 L} {R φ ε δ : ℝ} (h : SupportedIn x R) (fin : (range x.step).Finite)
     (hδ : 0 < δ) (hφ : 0 ≤ φ) (χ : L → ℝ) (h₀ : χ ⊥ = 0) (h₁ : χ ⊤ = 0)
-    (profile_le_add_abs : ∀ a b, a ≤ b → |χ (x.step a) - χ (x.step b)| ≤ φ * (val (x.step a) - val (x.step b)) + ε)
+    (distBound2 : ∀ a b, a ≤ b → |χ (x.step a) - χ (x.step b)| ≤ φ * (val (x.step a) - val (x.step b)) + ε)
     {K : ℕ} (hK : R ≤ K * δ) :
     |(∫ a, χ (x.step a)) - δ * ∑ i ∈ Finset.Ioc (-(K : ℤ)) K, χ (x.step (i * δ))| ≤
       δ * (φ * mass2 L + 2 * K * ε) := by
   have int := integrable_step_of_finite_range fin χ h₀ h₁
   have main := integral_sub_right_sum_bound hδ hφ (fun a b => int.intervalIntegrable)
-    (fun a b hab => val_mono (x.anti hab)) profile_le_add_abs (-K) (2 * K)
+    (fun a b hab => val_mono (x.anti hab)) distBound2 (-K) (2 * K)
   have e₁ : -(K : ℤ) + (2 * K : ℕ) = K := by push_cast; ring
   have e₂ : (((-K : ℤ) : ℝ) + (2 * K : ℕ)) * δ = K * δ := by push_cast; ring
   have e₃ : ((-K : ℤ) : ℝ) * δ = -(K * δ) := by push_cast; ring
@@ -145,7 +145,7 @@ theorem dist_translate_self (hm : mass2 L = 1) (x : Filtration2 L) (c : ℝ) : d
 theorem abs_degree_sub_le_dist (hm : mass2 L = 1) (x y : Filtration2 L) : |x.mean2 - y.mean2| ≤ dist x y := by
   have h := abs_inner_sub_le_norm_mul_dist (const 1) x y
   have e : norm2 (const 1 : Filtration2 L) = 1 := by
-    rw [← Real.sqrt_sq (normOf_nonneg _), ← inner_self, inner_const_left, average_const, hm]
+    rw [← Real.sqrt_sq (normOf_nonneg _), ← inner_self, inner_const_left, firstMoment_const, hm]
     simp
   rwa [inner_const_left, inner_const_left, e, one_mul, one_mul, one_mul] at h
 

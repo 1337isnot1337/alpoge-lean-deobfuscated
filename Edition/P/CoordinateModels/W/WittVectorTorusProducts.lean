@@ -61,8 +61,8 @@ private theorem exists_graded_torus_pair_expansions (hL : ∀ z, (L z).down2 = (
   have hp : p ≠ 0 := (Fact.out : p.Prime).ne_zero
   obtain ⟨G, π, fn, -, lt⟩ := (L 0).exists_grading_of_opposite hp D
   refine ⟨G, π, fun w j => ?_⟩
-  obtain ⟨G', -, hFactor8, -, hSteps⟩ := (L (w * 2⁻¹)).exists_grading_of_opposite hp D
-  have target_matches : ∀ i, G'.lowerTail i = G.lowerTail i := fun i => by rw [lt, hSteps, hL]
+  obtain ⟨G', -, hGradingSpec, -, hGradingTail⟩ := (L (w * 2⁻¹)).exists_grading_of_opposite hp D
+  have hLowerTailEq : ∀ i, G'.lowerTail i = G.lowerTail i := fun i => by rw [lt, hGradingTail, hL]
   have hπ : ∀ a, G.π a ∈ gradingInvariantSubalgebra L := fun a => π a ▸ diagonal_mem_invariantSubalgebra L 0 _
   have tor : ∀ t : Kˣ, ((L 0).tor p D t).1 = G.subst_computed_inputs fun i => (t : K) ^ i := fun t => (fn _).symm
   have tensorEval : ∀ (u : (Compatibility M)ˣ) (f : K → (Compatibility M)ˣ), u.1 ∈ gradingInvariantSubalgebra L → (∀ a b, b < a → G.π a * u.1 * G.π b = 0) →
@@ -76,15 +76,15 @@ private theorem exists_graded_torus_pair_expansions (hL : ∀ z, (L z).down2 = (
     · rw [f₁ t ht, ← map_inv, Units.val_mul, Units.val_mul, tor, tor, Units.val_inv_eq_inv_val]
       exact GradedPowerSeries.conjugated_block_eq_pow_smul up ht a b
   let s : ℤ → K := fun i => ((-1 : Kˣ) : K) ^ i
-  have hSignSq : ∀ i, s i * s i = 1 := fun i => by simp [s, ← mul_zpow]
+  have hSMulSelf : ∀ i, s i * s i = 1 := fun i => by simp [s, ← mul_zpow]
   have hTorZero : ((L 0).tor p D (-1)).1 = G.subst_computed_inputs s := by simp only [tor, s]
   have hTorHalf : ((L (w * 2⁻¹)).tor p D (-1)).1 = G'.subst_computed_inputs s := by
-    simp only [GradingRep.tor_val, hFactor8, s]
+    simp only [GradingRep.tor_val, hGradingSpec, s]
   have val : (torusReflectionPair L D w).1 = G'.subst_computed_inputs s * G.subst_computed_inputs s := by rw [torusReflectionPair, Units.val_mul, hTorZero, hTorHalf]
   have val' : (torusReflectionPair L D w)⁻¹.1 = G.subst_computed_inputs s * G'.subst_computed_inputs s := by
     rw [torusReflectionPair, mul_inv_rev, ← map_inv, ← map_inv, inv_neg_one, Units.val_mul, hTorZero, hTorHalf]
   have mem₀ : G.subst_computed_inputs s ∈ gradingInvariantSubalgebra L := fn s ▸ diagonal_mem_invariantSubalgebra L 0 _
-  have mem₁ : G'.subst_computed_inputs s ∈ gradingInvariantSubalgebra L := hFactor8 s ▸ diagonal_mem_invariantSubalgebra L _ _
+  have mem₁ : G'.subst_computed_inputs s ∈ gradingInvariantSubalgebra L := hGradingSpec s ▸ diagonal_mem_invariantSubalgebra L _ _
   have block : ∀ a b, G.π a * (torusReflectionPair L D w).1 * G.π b = s b • (G.π a * G'.subst_computed_inputs s * G.π b) := fun a b => by
     rw [val, ← mul_assoc, mul_assoc _ (G.subst_computed_inputs s), G.diagonal_mul_proj, mul_smul_comm]
   have hConj2 : ∀ a b, G.π a * (torusReflectionPair L D w)⁻¹.1 * G.π b = s a • (G.π a * G'.subst_computed_inputs s * G.π b) := fun a b => by
@@ -92,12 +92,12 @@ private theorem exists_graded_torus_pair_expansions (hL : ∀ z, (L z).down2 = (
   constructor
   · refine tensorEval (torusReflectionPair L D w) (conjugatedTorusPair L D w) (val ▸ mul_mem mem₁ mem₀) (fun a b h => ?_) (fun a => ?_) (conjugatedTorusPair_zero L D w)
       fun t ht => dite_eq_right ht
-    · rw [block, GradedPowerSeries.diagonal_block_eq_zero_of_lt target_matches s h, _root_.smul_zero]
-    · rw [block, GradedPowerSeries.diagonal_block_eq_smul_proj target_matches, smul_smul, hSignSq, one_smul]
+    · rw [block, GradedPowerSeries.diagonal_block_eq_zero_of_lt hLowerTailEq s h, _root_.smul_zero]
+    · rw [block, GradedPowerSeries.diagonal_block_eq_smul_proj hLowerTailEq, smul_smul, hSMulSelf, one_smul]
   · refine tensorEval (torusReflectionPair L D w)⁻¹ (fun t => (conjugatedTorusPair L D w t)⁻¹) (val' ▸ mul_mem mem₀ mem₁) (fun a b h => ?_) (fun a => ?_)
       (by rw [conjugatedTorusPair_zero, inv_one]) fun t ht => ?_
-    · rw [hConj2, GradedPowerSeries.diagonal_block_eq_zero_of_lt target_matches s h, _root_.smul_zero]
-    · rw [hConj2, GradedPowerSeries.diagonal_block_eq_smul_proj target_matches, smul_smul, hSignSq, one_smul]
+    · rw [hConj2, GradedPowerSeries.diagonal_block_eq_zero_of_lt hLowerTailEq s h, _root_.smul_zero]
+    · rw [hConj2, GradedPowerSeries.diagonal_block_eq_smul_proj hLowerTailEq, smul_smul, hSMulSelf, one_smul]
     · rw [conjugatedTorusPair, dite_eq_right ht, mul_inv_rev, mul_inv_rev, inv_inv, mul_assoc]
 
 omit [Fact p.Prime] in

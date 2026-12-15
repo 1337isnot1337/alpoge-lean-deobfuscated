@@ -159,7 +159,7 @@ theorem realize_meet {l l' : StageRepresentative A σ} (h : l.BoundedBelowByShif
   obtain ⟨-, -, hUpper10⟩ := (h.mono (le_join_left l l')).U R
   obtain ⟨hLower5, -, hVolumeLim⟩ := (h.meet2 h').U R
   have volume3 := tendsto_nhds_unique hVolumeLim (((lim.add lim').sub hUpper10).congr' ?_)
-  · have hUnitPair := MeasuredLattice.volume_sup_add_volume_inf (⟨_, mem⟩ : R.C.L Unit) ⟨_, mem'⟩
+  · have hUnitPair := MeasuredLattice.volume_sup_add_inf (⟨_, mem⟩ : R.C.L Unit) ⟨_, mem'⟩
     rw [realize_join] at volume3
     refine congrArg Subtype.val (ValuedLattice.eq_of_le_of_val_le (L := R.C.L Unit)
       (a := ⟨_, hLower5⟩) (b := ⟨_, mem⟩ ⊓ ⟨_, mem'⟩) le ?_)

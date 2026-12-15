@@ -53,12 +53,12 @@ private theorem BoundedValuationFamily.q_sum_of_empty_rows {s : Scheme2 BinaryIn
     (hs' : s'.IsStandard (Local2 I E)) (h : IsEmpty ρ ∨ IsEmpty ρ') : Φ.q (s.sum2 s') = Φ.q s + Φ.q s' := by
   rcases h with h | h
   · rw [Φ.q_eq_zero_of_empty_rows hs, zero_add]
-    refine limit_eq_of_eventually_eq (Φ.tendsto_score_q (sum_preserves_predicate hs hs')) (Φ.tendsto_score_q hs')
+    refine limit_eq_of_eventually_eq (Φ.tendsto_score_q (is_standard_sum3 hs hs')) (Φ.tendsto_score_q hs')
       ((eventually_pos_and_level_ge #I).mono fun p hp => score_eq_of_raw_score_eq (by simp) fun _ => ?_)
     rw [← weightedSchemeValue_right_block _ s (standard_matrix_ne_zero hs') hp.2, ← Subsingleton.elim s.v 0]
     rfl
   · rw [Φ.q_eq_zero_of_empty_rows hs', add_zero]
-    refine limit_eq_of_eventually_eq (Φ.tendsto_score_q (sum_preserves_predicate hs hs')) (Φ.tendsto_score_q hs)
+    refine limit_eq_of_eventually_eq (Φ.tendsto_score_q (is_standard_sum3 hs hs')) (Φ.tendsto_score_q hs)
       ((eventually_pos_and_level_ge #I).mono fun p hp => score_eq_of_raw_score_eq (by simp) fun _ => ?_)
     rw [← weightedSchemeValue_left_block _ s' (standard_matrix_ne_zero hs) hp.2, ← Subsingleton.elim s'.v 0]
     rfl
@@ -86,7 +86,7 @@ theorem q_mono : IsSchemeMonotone I E Φ.q := by
 
 theorem q_glue_mono : IsGlueMonotone I E Φ.q := by
   intro ρ κ ρ' κ' _ _ _ _ _ _ s u s' hs hs' hu
-  have hsum := sum_preserves_predicate hs hs'
+  have hsum := is_standard_sum3 hs hs'
   refine le_of_tendsto_of_tendsto (Φ.tendsto_score_q hsum) (Φ.tendsto_score_q hu)
     (((eventually_pos_and_level_ge #I).mono fun p hp => ?_).filter_mono (Ultrafilter.of_le _))
   simpa using score_le_of_raw_score_le (c := 0) rfl fun _ =>
@@ -95,7 +95,7 @@ theorem q_glue_mono : IsGlueMonotone I E Φ.q := by
 theorem q_renaming_invariant : IsRenamingInvariant I E Φ.q := by
   intro ρ κ ρ' κ' _ _ _ _ _ _ s s' g hs hs' hg
   have hm : (s.mapPaths (PartitionPath.move g)).IsStandard (Local2 I E) := ⟨fun i => (hs.1 i).move hg, hs.2⟩
-  refine limit_eq_of_eventually_eq (Φ.tendsto_score_q (sum_preserves_predicate hm hs')) (Φ.tendsto_score_q (sum_preserves_predicate hs hs'))
+  refine limit_eq_of_eventually_eq (Φ.tendsto_score_q (is_standard_sum3 hm hs')) (Φ.tendsto_score_q (is_standard_sum3 hs hs'))
     ((eventually_pos_and_level_ge #I).mono fun p hp => score_eq_of_raw_score_eq rfl fun hρ => scheme_value_sum_rename_left _ s s' hg ?_ hp.2)
   rcases nonempty_sum.1 hρ with _ | _
   exacts [.inl (standard_matrix_ne_zero hs), .inr (standard_matrix_ne_zero hs')]
@@ -112,9 +112,9 @@ theorem q_sum_subadditive : IsSumSubadditive I E Φ.q := by
   have hb : (1 : ℝ) ≤ Fintype.card ρ := Nat.one_le_cast.2 Fintype.card_pos
   have hb' : (1 : ℝ) ≤ Fintype.card ρ' := Nat.one_le_cast.2 Fintype.card_pos
   have hB : 0 ≤ B * Real.log B := mul_nonneg (by positivity) (Real.log_nonneg (by linarith))
-  refine limit_le_of_vanishing_errors (Φ.tendsto_score_q (sum_preserves_predicate hs hs')) ((Φ.tendsto_score_q hs).add (Φ.tendsto_score_q hs'))
+  refine limit_le_of_vanishing_errors (Φ.tendsto_score_q (is_standard_sum3 hs hs')) ((Φ.tendsto_score_q hs).add (Φ.tendsto_score_q hs'))
     (B * Real.log B * C) (2 * max K K' ^ 2) ?_
-  filter_upwards [eventually_pos_and_level_ge #I, hK, hK', tendsto_fst_atTop.eventually_ge_atTop (max K K')] with p hp h1 h2 hL
+  filter_upwards [eventually_pos_and_level_ge #I, hK, hK', tendsto_fst_nat_cast_at_top.eventually_ge_atTop (max K K')] with p hp h1 h2 hL
   have hpPos : (0 : ℝ) < p.1 := Nat.cast_pos.2 hp.1
   obtain ⟨hG, hG'⟩ := hC p hp.1
   have h := exp_weightedSchemeValue_sum_le (Φ.Φ p) (standard_matrix_ne_zero hs) (standard_matrix_ne_zero hs') hp.2 (hpPos.trans_le hG)
@@ -129,7 +129,7 @@ theorem q_doubling : IsDoubling I E Φ.q := by
   rcases isEmpty_or_nonempty ρ with hρ | hρ
   · exact ((Φ.q_sum_of_empty_rows hs hs (.inl hρ)).trans (two_mul _).symm).ge
   obtain ⟨C, hC⟩ := exists_G_variance_bounds Φ (positive_labels_of_standard_local hs)
-  refine le_of_tendsto_of_tendsto ((Φ.tendsto_score_q hs).const_mul 2) (Φ.tendsto_score_q (sum_preserves_predicate hs hs))
+  refine le_of_tendsto_of_tendsto ((Φ.tendsto_score_q hs).const_mul 2) (Φ.tendsto_score_q (is_standard_sum3 hs hs))
     (((eventually_pos_and_level_ge #I).mono fun p hp => ?_).filter_mono (Ultrafilter.of_le _))
   have hb : (0 : ℝ) < Fintype.card ρ := Nat.cast_pos.2 Fintype.card_pos
   have h := weightedSchemeValue_self_sum (Φ.Φ p) (standard_matrix_ne_zero hs) hp.2

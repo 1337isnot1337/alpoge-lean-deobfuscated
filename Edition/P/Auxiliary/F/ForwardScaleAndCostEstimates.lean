@@ -39,12 +39,12 @@ lemma admissible_scale_of_constant_bounds {K x C C₀ C₀' β w h bigN : ℕ} (
     have a1 := Nat.mul_le_mul he hσ
     have a2 := Nat.mul_le_mul_right h hC
     have a3 := Nat.mul_le_mul_right (C * bigN) hC
-    have hMulLeftLe := Nat.mul_le_mul (Nat.mul_le_mul_right bigN h2) hw
+    have hMulBigNBound := Nat.mul_le_mul (Nat.mul_le_mul_right bigN h2) hw
     linarith
   · have a1 : C ^ 2 * ((C₀ + β) * (bigN * w)) ≤ 4 * (ζ * σ) := by
       refine Nat.le_of_mul_le_mul_left ?_ (show 0 < 256 * (x + 2) by omega)
-      have b1 := Nat.mul_le_mul hζ hσ
-      have b2 := Nat.mul_le_mul_right (w * bigN) h3
+      have hZetaMulSigmaLe := Nat.mul_le_mul hζ hσ
+      have hMulWBigNLe := Nat.mul_le_mul_right (w * bigN) h3
       linarith
     have a2 : 4 * h ≤ (C₀ + β) * (bigN * w) :=
       le_trans (Nat.mul_le_mul_right _ (by omega)) (h1.trans (Nat.mul_le_mul_right _ (by omega)))
@@ -68,7 +68,7 @@ lemma pair_box_of_value_card_le [Val] {T : ℕ} {Q J CodeBit Kv Kw : Type} [Fint
     · simp only [Sum.elim_inr]
       cases Function.partialInv e l
       exacts [(DependsOnOneCoord.coord3 (q, j, .inl (.inl true))).map fun _ => 0, .coord3 _]
-  · refine prod_congr rfl fun g _ => prod_congr rfl fun q _ => boolIndicator_congr (and_congr_right' ?_)
+  · refine prod_congr rfl fun g _ => prod_congr rfl fun q _ => bool_indicator_congr (and_congr_right' ?_)
     refine forall₃_congr fun a b _ => ⟨fun H l => ?_, fun H k => ?_⟩
     · simp only [Sum.elim_inr]
       cases Function.partialInv e l
@@ -99,18 +99,18 @@ lemma succ_sq_le_twice_width_mul {T C W u : ℕ} (hC : 1 ≤ C) (hW : 2 ^ (T / 2
     _ ≤ W * (2 * u) := Nat.mul_le_mul (by omega) (by omega)
     _ = _ := by ring
 
-lemma mono_of_span_eq {E R B C W N w s t U : ℕ} (hC : 400000 * (E + 2) + E * (2 * R + 6) + 5 * B ≤ C) (hw : 1 ≤ w) (hs : w ≤ s)
+lemma forward_step_size_bounds {E R B C W N w s t U : ℕ} (hC : 400000 * (E + 2) + E * (2 * R + 6) + 5 * B ≤ C) (hw : 1 ≤ w) (hs : w ≤ s)
     (ht : t ≤ 2 * (W * (N * w))) (hU : C * (W * N * s) = U) :
     W * (E * N * w + E * N * (R * (s + 1) + w) + E * N * (s + 2)) + W * (E * N * w) + B * (W * N) * (2 * w) ≤ U ∧
     4 * (10 ^ 5 * (W * (E * N) + t)) + W * (E * N * (R * (s + 1) + w)) + W * (E * N * w) +
       (B * (W * N) * (3 * w) + B * (W * N) * (2 * w)) ≤ U := by
   have u1 : W * N * w ≤ W * N * s := Nat.mul_le_mul_left _ hs
-  have hLeMul3 : W * N ≤ W * N * s := Nat.le_mul_of_pos_right _ (by omega)
-  have hLeU := (Nat.mul_le_mul_right (W * N * s) hC).trans_eq hU
+  have hWNLeWNs : W * N ≤ W * N * s := Nat.le_mul_of_pos_right _ (by omega)
+  have hProductLeU := (Nat.mul_le_mul_right (W * N * s) hC).trans_eq hU
   have u4 := Nat.mul_le_mul_left E u1
-  have hComparison := Nat.mul_le_mul_left E hLeMul3
-  have hSix := Nat.mul_le_mul_left B u1
-  have hExpBound2 := Nat.mul_le_mul_left (E * R) hLeMul3
+  have hEMulLe := Nat.mul_le_mul_left E hWNLeWNs
+  have hBMulLe := Nat.mul_le_mul_left B u1
+  have hERMulLe := Nat.mul_le_mul_left (E * R) hWNLeWNs
   constructor <;> linarith [(W * N * s).zero_le, (E * (W * N * s)).zero_le, (B * (W * N * s)).zero_le]
 
 end

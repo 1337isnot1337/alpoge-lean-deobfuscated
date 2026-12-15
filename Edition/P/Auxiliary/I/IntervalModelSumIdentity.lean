@@ -84,7 +84,7 @@ lemma both_prodGates_eq (e : R ↪ N) (E : (GateInput → F) → LaurentPoly) (z
   · simp only [prodGates, Fintype.prod_sum_type, Fintype.prod_prod_type, prod_mul_distrib]
     rfl
 
-def intervalModel (cd : ℕ → CodeBit → F) (component2 : R → Option (ℕ × Bool)) (σ σ₁ : ℕ) (R₀ : ((R ⊕ X) ⊕ RowIndex × GateInput → F) → LaurentPoly)
+def intervalFactor (cd : ℕ → CodeBit → F) (component2 : R → Option (ℕ × Bool)) (σ σ₁ : ℕ) (R₀ : ((R ⊕ X) ⊕ RowIndex × GateInput → F) → LaurentPoly)
     (R₁ : ((R ⊕ X) ⊕ Gate × GateInput → F) → LaurentPoly) (z : BinaryVector T → CoordIndex Q B R X CodeBit RowIndex Gate GateInput → F) : LaurentPoly :=
   indicator2 (∀ j, ∑ q, left_independent_input_proof component2 (fun r => gatherAt inputVar z q (.inl r)) j ≤ σ) *
     combinedTensor cd R₀ R₁ (fun q => ¬ Good σ₁ component2 fun r => gatherAt inputVar z q (.inl r)) (gatherAt inputVar z) (gatherAt queryTagVar z) (gatherAt blockTagVar z) (gatherAt blockInputVar z)
@@ -94,11 +94,11 @@ variable {cd : ℕ → CodeBit → F} {component2 : R → Option (ℕ × Bool)} 
   {R₁ : ((R ⊕ X) ⊕ Gate × GateInput → F) → LaurentPoly}
 
 lemma isSign_intervalModel (h₀ : ∀ x, IsSign (R₀ x)) (h₁ : ∀ x, IsSign (R₁ x)) (z : BinaryVector T → CoordIndex Q B R X CodeBit RowIndex Gate GateInput → F) :
-    IsSign (intervalModel cd component2 σ σ₁ R₀ R₁ z) :=
+    IsSign (intervalFactor cd component2 σ σ₁ R₀ R₁ z) :=
   (IsSign.indicator2 _).mul ((IsSign.indicator2 _).mul ((IsSign.abelianProd fun _ => (IsSign.indicator2 _).mul ((IsSign.indicator2 _).ite_guard (h₀ _))).mul
     (IsSign.abelianProd fun _ => (h₁ _).ite_guard (IsSign.indicator2 _))))
 
-lemma step_sum {G S Λ A : Type} [Fintype G] [Fintype S] [Fintype Λ] [Fintype A] (f : (G → S × Λ ⊕ A → F) → LaurentPoly) :
+lemma sum_split_assignments {G S Λ A : Type} [Fintype G] [Fintype S] [Fintype Λ] [Fintype A] (f : (G → S × Λ ⊕ A → F) → LaurentPoly) :
     ∑ u, f u = ∑ a : G × S → Λ → F, ∑ b : G → A → F, f fun g => Sum.elim (fun l => a (g, l.1) l.2) (b g) := by
   rw [sum_assignments_sum_type, sum_curry_prod]
 
@@ -107,20 +107,20 @@ theorem sum_intervalModel_eq (hl : ∀ r j, component2 r = some j → i₀ ≤ j
     {E : (GateInput → F) → LaurentPoly} (hE : E 0 = 1) {V : (R → F) → (X → F) → LaurentPoly}
     (h₀ : ∀ κ, Good σ₁ component2 κ → ∀ x, V κ x = ∑ w, R₀ (Sum.elim (Sum.elim κ x) w) * prodRows E w)
     (h₁ : ∀ κ x, V κ x = ∑ w, R₁ (Sum.elim (Sum.elim κ x) w) * prodRows E w) (x : BinaryVector T → Q × X → F) :
-    ∑ u : BinaryVector T → AuxVar Q B R X CodeBit RowIndex Gate GateInput → F, intervalModel cd component2 σ σ₁ R₀ R₁ (fun g => Sum.elim (x g) (u g)) *
+    ∑ u : BinaryVector T → AuxVar Q B R X CodeBit RowIndex Gate GateInput → F, intervalFactor cd component2 σ σ₁ R₀ R₁ (fun g => Sum.elim (x g) (u g)) *
         both globalFlaggedConsistency (prodGates E) (fun g => outputMatrix e (Sum.elim (x g) (u g))) =
       ∑ κ : BinaryVector T × Q → R → F, indicator2 (∀ j, ∑ q, left_independent_input_proof component2 (κ q) j ≤ σ) * ∏ q, V (κ q) fun i => x q.1 (q.2, i) := by
   have hZeroInputEqOne : ∀ (RowIndex : Type) [Fintype RowIndex], prodRows E (0 : RowIndex × GateInput → F) = 1 := fun RowIndex _ => prod_eq_one fun _ _ => hE
-  simp only [both_prodGates_eq, step_sum, sum_curry_prod (X := BinaryVector T) (S := B) (Λ := Gate × GateInput)]
+  simp only [both_prodGates_eq, sum_split_assignments, sum_curry_prod (X := BinaryVector T) (S := B) (Λ := Gate × GateInput)]
   refine sum_congr rfl fun κ _ => ?_
   have hp : ∀ u : BinaryVector T → _ → F, gatherAt inputVar (fun g => Sum.elim (x g) (Sum.elim (fun l => κ (g, l.1) l.2) (u g)) :
       BinaryVector T → CoordIndex Q B R X CodeBit RowIndex Gate GateInput → F) = fun q => Sum.elim (κ q) fun i => x q.1 (q.2, i) := fun u => by
     funext q i
     cases i <;> rfl
-  simp only [intervalModel, hp, Sum.elim_inl, mul_assoc, ← mul_sum]
+  simp only [intervalFactor, hp, Sum.elim_inl, mul_assoc, ← mul_sum]
   by_cases hκ : ∀ j, ∑ q, left_independent_input_proof component2 (κ q) j ≤ σ
   swap
-  · simp only [boolIndicator_of_false hκ, zero_mul]
+  · simp only [bool_indicator_of_false hκ, zero_mul]
   congr 1
   refine (sum_combinedTensor_eq_product (count_growth_failures_le hl hσ hκ) hcd R₀ R₁ (hZeroInputEqOne RowIndex) (hZeroInputEqOne Gate) (extendInput_injective e) _).trans (prod_congr rfl fun q _ => ?_)
   split_ifs with a
@@ -132,7 +132,7 @@ theorem intervalModel_circuit_bound {w x s₀ s₁ : ℕ} (hl : ∀ r j, compone
     hasSizeWithAdvice (10 ^ 5 * (card Q * card R + 2 * k * (T + 1) ^ 2) + (x * T ^ 4 +
       (card Q * (3000 * (card R + (k + 1) * (T + 1 + 1)) + (10 * card (RowIndex × GateInput) + 10 * s₀)) +
         card B * (10 * s₁ + 10 * (card (R ⊕ X) + card (Gate × GateInput)))))) (x * T ^ 2)
-      (intervalModel (T := T) (Q := Q) (B := B) (centeredMatrixOfCode e) component2 σ σ₁ R₀ R₁) := by
+      (intervalFactor (T := T) (Q := Q) (B := B) (centeredMatrixOfCode e) component2 σ σ₁ R₀ R₁) := by
   have hw' : card CodeBit = T + T := by rw [Fintype.card_congr e, Fintype.card_fin, hw]
   have T5 : 100 * T ≤ T ^ 5 := by
     rw [pow_succ]
@@ -142,13 +142,13 @@ theorem intervalModel_circuit_bound {w x s₀ s₁ : ℕ} (hl : ∀ r j, compone
   have p0 := Nat.two_pow_pos T
   have finalCost : ∀ (I : Type) [Fintype I], card (BinaryVector T × I) = 2 ^ T * card I := fun I _ => by simp
   have c0 : hasPlainSizeBound (x * 2 ^ T) fun y : BinaryVector T × ((Q ⊕ B) × (Bool ⊕ CodeBit)) → F =>
-      indicator2 (TagCodeIndex (centeredMatrixOfCode e) (fun (j : BinaryVector T × Q) t => y (j.1, .inl j.2, t))
+      indicator2 (IsIntervalEncoding (centeredMatrixOfCode e) (fun (j : BinaryVector T × Q) t => y (j.1, .inl j.2, t))
         fun (j : BinaryVector T × B) t => y (j.1, .inr j.2, t)) := by
     let := Val.empty2
     rcases isEmpty_or_nonempty (Q ⊕ B) with h | h
     · have : IsEmpty Q := ⟨fun q => h.elim (.inl q)⟩
       have : IsEmpty B := ⟨fun q => h.elim (.inr q)⟩
-      exact congr_fun2 representable_one fun y => boolIndicator_of_true ⟨Subsingleton.elim _ _, Subsingleton.elim _ _⟩
+      exact congr_fun2 representable_one fun y => bool_indicator_of_true ⟨Subsingleton.elim _ _, Subsingleton.elim _ _⟩
     refine of_size_le (auxiliary_binary_code_relation e ?_ ?_ (fun _ _ => DependsOnOneCoord.coord3 _) fun _ _ => DependsOnOneCoord.coord3 _) ?_
     · rw [finalCost, hw, pow_add]
       exact Nat.mul_lt_mul_of_pos_left (by omega) p0
@@ -176,7 +176,7 @@ theorem intervalModel_circuit_bound {w x s₀ s₁ : ℕ} (hl : ∀ r j, compone
     exact auxiliary_eval_with_parameters h₁ (DependsOnOneCoord.coord3 _) (fun _ => DependsOnOneCoord.coord3 _) fun _ => DependsOnOneCoord.coord3 _
   refine ((hasFamilySizeWithAdvice.of_dist_le2 (shifted_auxiliary_fiber_sum_bound (σ := σ) hl hR (κ := fun (z : CoordIndex Q B R X CodeBit RowIndex Gate GateInput → F) q r => z (inputVar q (.inl r)))
     fun _ _ => DependsOnOneCoord.coord3 _)).mul (c1.mul (hasFamilySizeWithAdvice.compare_of_coordinate_dependence (c2.mul hGateBound)))).mono le_rfl (by simp) fun _ z => ?_
-  simp only [intervalModel, combinedTensor, Fintype.prod_prod_type, prod_mul_distrib (s := (univ : Finset (BinaryVector T)))]
+  simp only [intervalFactor, combinedTensor, Fintype.prod_prod_type, prod_mul_distrib (s := (univ : Finset (BinaryVector T)))]
   rfl
 
 end IntervalModel
@@ -205,9 +205,9 @@ theorem exists_layered_model [Val] {P : ProductExpansionParams} {k σ₁ nR T am
     have : 0 < T ^ 5 := Nat.pow_pos (by omega)
     nlinarith [Nat.zero_le (card Q * T ^ 5)]
   refine ⟨AuxVar Q (Fin ambient) R X (Fin T ⊕ Fin T) (Fin (width3 false)) (Fin (width3 true)) GateInput, inferInstance,
-    intervalModel (centeredMatrixOfCode finSumFinEquiv) component2 P.σ σ₁ R₀ R₁, outputMatrix e, ?_,
+    intervalFactor (centeredMatrixOfCode finSumFinEquiv) component2 P.σ σ₁ R₀ R₁, outputMatrix e, ?_,
     (intervalModel_circuit_bound hV.1 finSumFinEquiv n₀ n₁ hT rfl (hQ.trans h5) (by simpa using h3) h4).mono ?_ le_rfl fun _ _ => rfl,
-    fun z => ⟨by simpa using (isSign_intervalModel s₀ s₁ z).norm_le_of_boundedBy, (isSign_intervalModel s₀ s₁ z).f670928⟩, dependsOnOneCoord_regroup e, fun h => ?_⟩
+    fun z => ⟨by simpa using (isSign_intervalModel s₀ s₁ z).norm_from_zero_le, (isSign_intervalModel s₀ s₁ z).f670928⟩, dependsOnOneCoord_regroup e, fun h => ?_⟩
   · simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin, Fintype.card_bool]
     nlinarith [Nat.mul_le_mul_left (card Q) (by omega : 2 ≤ T), Nat.mul_le_mul_left ambient (by omega : 2 ≤ T)]
   · simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin]
@@ -224,7 +224,7 @@ theorem exists_layered_model [Val] {P : ProductExpansionParams} {k σ₁ nR T am
       (fun (_ : BinaryVector T → Q × X → F) (_ _ : Unit) _ => 1) (fun z _ _ _ q i => z q.1 (q.2, i))
       (fun _ _ _ _ => IsSign.one2.f670928) (by simp) le_rfl).congr (fun z _ _ => ?_) fun z _ _ => ?_
     · simp [prodGates, Fintype.prod_prod_type]
-    · rw [sum_intervalModel_eq hV.1 (finalCost ▸ h2) (name_code_injective _ ?_) e h0 (fun κ a => v₀ κ (.inr a)) fun κ => v₁ κ (.inl rfl)]
+    · rw [sum_intervalModel_eq hV.1 (finalCost ▸ h2) (code_injective_of_lt _ ?_) e h0 (fun κ a => v₀ κ (.inr a)) fun κ => v₁ κ (.inl rfl)]
       · simp
       · rw [finalCost, pow_add]
         exact Nat.mul_le_mul_right _ hW

@@ -28,7 +28,7 @@ def centeredMatrixOfCode (act : Prop) (g : TriState → LaurentPoly) (b : Bool �
 
 lemma encoded_factor_zero_of_both_bits (act : Prop) (g : TriState → LaurentPoly) {b : Bool ⊕ Unit → F} (h0 : b (.inl false) = 1)
     (h1 : b (.inl true) = 1) : centeredMatrixOfCode act g b = 0 := by
-  rw [centeredMatrixOfCode, boolIndicator_of_false, zero_mul]
+  rw [centeredMatrixOfCode, bool_indicator_of_false, zero_mul]
   rintro ⟨h, h'⟩
   by_cases ha : act
   · obtain ⟨s, hs⟩ := h ha
@@ -40,7 +40,7 @@ lemma conditional_eq_sum_encoded_factors (act : Prop) (g : TriState → LaurentP
   have two : ∀ Φ : (Unit → F) → LaurentPoly, ∑ v, Φ v = Φ (fun _ => 0) + Φ fun _ => 1 := fun Φ => by
     rw [← (Equiv.funUnique Unit F).symm.sum_comp]
     exact Fin.sum_univ_two fun a : F => Φ fun _ => a
-  rw [sum_mul_sum_index_functions]
+  rw [sum_sum_type_fun]
   simp only [Sum.elim_inl, ← funext_iff, ← mul_sum, sum_indicator_eq_mul_right]
   rw [two]
   by_cases ha : act <;> rcases s with _ | _ | _ <;>
@@ -123,10 +123,10 @@ lemma encoded_product_linked_expansion [Nonempty H] (fl : G → Equiv.Perm H) (A
     (fun i => translationEdgeArity (card H) β ld (decodeChoice i.2)) (fun i v w => A i.1.2 (decodeChoice i.2) v fun l => w (l.map (hAdmissible4 v i.1) id))
     (fun i v => LocalFunctionFamily.comp (hA ..) _) (wd := activeChoiceLoad β ld r b) (fun i => by rw [activeChoiceLoad]; congr) rfl hz) (badLocus r b)
   refine ⟨h1, h2.trans ?_, fun x => Eq.trans ?_ (h3 x)⟩
-  · have k1_2 : o097893 (fun i : UniformBounds2 z H => i.1.1 < r ∧ b i = 1) ≤ r * card H * 3 :=
+  · have hPrefixOnesBound : o097893 (fun i : UniformBounds2 z H => i.1.1 < r ∧ b i = 1) ≤ r * card H * 3 :=
       (count_mono2 fun _ h => h.1).trans ((count_prefix_triples_le _).trans_eq (by simp))
-    have k2 := Nat.mul_le_mul_left (card H * card G) (sum_active_choice_load_le (β := β) (ld := ld) (r := r) b)
-    have hLower8 := bad_locus_count_le (r := r) b
+    have hCardMulBound := Nat.mul_le_mul_left (card H * card G) (sum_active_choice_load_le (β := β) (ld := ld) (r := r) b)
+    have hCountBound := bad_locus_count_le (r := r) b
     rw [← mul_add, mul_assoc, Fintype.card_prod]
     refine Nat.mul_le_mul_left _ ?_
     generalize card H * (ld + 1 + 4 * β * card H) = L at *

@@ -41,16 +41,16 @@ lemma equality_reduction {𝓦 : LocalFunctionFamily} {Λ : Type} {z : ℕ} (cl 
 
 variable {X X' : Type} [Fintype X] [Fintype X']
 
-def shiftedVariableValue (π' : D → Equiv.Perm X') (s : D × Bool) : Equiv.Perm X' := cond s.2 (π' s.1) 1
+def sidePermutation (π' : D → Equiv.Perm X') (s : D × Bool) : Equiv.Perm X' := cond s.2 (π' s.1) 1
 def liftShift (π' : D → Equiv.Perm X') (v : D → X' → H) (o : X') (s : D × Bool) : H := cond s.2 (v s.1 ((π' s.1)⁻¹ o)) 0
 def liftedPoint (π' : D → Equiv.Perm X') (ε : X' × H ≃ X) (v : D → X' → H) (o : X') (p : (D × Bool) × H) : X :=
-  ε ((shiftedVariableValue π' p.1)⁻¹ o, p.2 - liftShift π' v o p.1)
+  ε ((sidePermutation π' p.1)⁻¹ o, p.2 - liftShift π' v o p.1)
 
 lemma sum_liftedPoint (π' : D → Equiv.Perm X') (ε : X' × H ≃ X) (v : D → X' → H) (φ : D → X → ℕ) :
     ∑ o, ∑ p : (D × Bool) × H, φ p.1.1 (liftedPoint π' ε v o p) = 2 * ∑ k, ∑ x, φ k x := by
   have k : ∀ p : D × Bool, ∑ o, ∑ f, φ p.1 (liftedPoint π' ε v o (p, f)) = ∑ x, φ p.1 x := fun p => by
-    rw [← ε.sum_comp, Fintype.sum_prod_type, ← Equiv.sum_comp (shiftedVariableValue π' p)⁻¹ fun o => ∑ f, φ p.1 (ε (o, f))]
-    exact sum_congr rfl fun o _ => (Equiv.subRight (liftShift π' v o p)).sum_comp fun f => φ p.1 (ε ((shiftedVariableValue π' p)⁻¹ o, f))
+    rw [← ε.sum_comp, Fintype.sum_prod_type, ← Equiv.sum_comp (sidePermutation π' p)⁻¹ fun o => ∑ f, φ p.1 (ε (o, f))]
+    exact sum_congr rfl fun o _ => (Equiv.subRight (liftShift π' v o p)).sum_comp fun f => φ p.1 (ε ((sidePermutation π' p)⁻¹ o, f))
   simp only [Fintype.sum_prod_type (α₂ := H)]
   rw [sum_comm]
   simp only [k]
@@ -97,11 +97,11 @@ lemma lift_state (port : D × Bool ↪ H) {𝒜 : ExpansionContext} {R Λ : Type
     cond b (.inr p.1.2) (.inl (p.1.2, p.2 - liftShift π' v o p.1))), .inl (some (p.1.2, p.2 - liftShift π' v o p.1), j)),
     (s.mono (by simp; omega) (by simp)).congr fun ω a => ?_⟩
   simp only [one_mul, FiniteConstructions.GroundRelation, Option.forall, forall_and]
-  refine boolIndicator_congr (and_congr Iff.rfl ⟨fun H k o ⟨b, f⟩ j => ?_, fun H o ⟨⟨k, b⟩, u⟩ j => ?_⟩)
-  · have := H (shiftedVariableValue π' (k, b) o) ((k, b), f + liftShift π' v (shiftedVariableValue π' (k, b) o) (k, b)) j
-    cases b <;> simpa [liftedPoint, shiftedVariableValue, liftShift, selectPort, portEndpoint, normalize_permutation_endpoints, hL.1] using this
-  · have := H k ((shiftedVariableValue π' (k, b))⁻¹ o) (b, u - liftShift π' v o (k, b)) j
-    cases b <;> simpa [liftedPoint, shiftedVariableValue, liftShift, selectPort, portEndpoint, normalize_permutation_endpoints, hL.1] using this
+  refine bool_indicator_congr (and_congr Iff.rfl ⟨fun H k o ⟨b, f⟩ j => ?_, fun H o ⟨⟨k, b⟩, u⟩ j => ?_⟩)
+  · have := H (sidePermutation π' (k, b) o) ((k, b), f + liftShift π' v (sidePermutation π' (k, b) o) (k, b)) j
+    cases b <;> simpa [liftedPoint, sidePermutation, liftShift, selectPort, portEndpoint, normalize_permutation_endpoints, hL.1] using this
+  · have := H k ((sidePermutation π' (k, b))⁻¹ o) (b, u - liftShift π' v o (k, b)) j
+    cases b <;> simpa [liftedPoint, sidePermutation, liftShift, selectPort, portEndpoint, normalize_permutation_endpoints, hL.1] using this
 
 end OneHotPermutationExpansion
 

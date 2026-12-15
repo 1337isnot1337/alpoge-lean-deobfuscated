@@ -26,8 +26,8 @@ private theorem Choice.admissible_of_choice {k : ConstParams} {hFirstTerm : AuxC
 set_option linter.unusedVariables false in
 theorem exists_exponent_for_admissibility (k : ConstParams) (h1 : 1 ≤ k.a) (h2 : 1 ≤ k.e) (h3 : 1 ≤ k.K) : ∃ e', 8 ≤ e' ∧ ∀ hFirstTerm : AuxConstants, hFirstTerm.e' = e' →
     0 < hFirstTerm.K → ∃ P, Orthogonal2 k hFirstTerm P := by
-  obtain ⟨e', hProduct4, H⟩ := exists_exponent_for_parameter_choice k h1 h3
-  refine ⟨e', hProduct4, fun hFirstTerm he _ => ?_⟩
+  obtain ⟨e', hExponentSpec, H⟩ := exists_exponent_for_parameter_choice k h1 h3
+  refine ⟨e', hExponentSpec, fun hFirstTerm he _ => ?_⟩
   obtain ⟨P, g, h⟩ := H hFirstTerm he
   exact ⟨P, h.admissible_of_choice⟩
 

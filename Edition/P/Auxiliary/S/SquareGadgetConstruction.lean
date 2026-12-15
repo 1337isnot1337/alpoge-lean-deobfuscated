@@ -30,7 +30,7 @@ def flattenAssignment (e : Fin (2 ^ l) ≃ BinaryVector l) (a : VertexInputIndex
 lemma sum_fin_pow_eq_sum_cube (e : Fin (2 ^ l) ≃ BinaryVector l) (f : (Fin (2 ^ l) → F) → LaurentPoly) :
     ∑ θ, f θ = ∑ θ : LatticeExpression l, f fun k => θ (e k) :=
   ((e.arrowCongr (Equiv.refl F)).symm.sum_comp f).symm
-lemma sum_prod_replicated_coordinates (e : Fin (2 ^ l) ≃ BinaryVector l) (f : (Fin 4 → BlockCoordinate (4 + 1) (2 ^ l) → F) → LaurentPoly) :
+lemma sum_block_assignments_eq_sum_lattice (e : Fin (2 ^ l) ≃ BinaryVector l) (f : (Fin 4 → BlockCoordinate (4 + 1) (2 ^ l) → F) → LaurentPoly) :
     ∑ u, f u = ∑ u : Fin 4 → Fin 5 → LatticeExpression l, f fun v q => u v q.1 (e q.2) :=
   Fintype.sum_equiv ⟨fun u v q k => u v (q, e.symm k), fun u v q => u v q.1 (e q.2), fun _ => by simp,
     fun _ => by simp⟩ _ _ fun _ => by simp
@@ -56,7 +56,7 @@ lemma exists_split_operators (h : HasFourVertexRepresentation D j p 4 (2 ^ l) s)
     · simp only [X, funext_iff, Prod.forall, e.surjective.forall]
     · funext st
       rcases st with _ | b
-      · simp only [fourVertexEvaluation, Option.elim_none, fourVertexContraction, sum_fin_pow_eq_sum_cube e, sum_prod_replicated_coordinates e]
+      · simp only [fourVertexEvaluation, Option.elim_none, fourVertexContraction, sum_fin_pow_eq_sum_cube e, sum_block_assignments_eq_sum_lattice e]
         refine sum_congr rfl fun c _ => sum_congr rfl fun θ _ => sum_congr rfl fun u _ =>
           prod_congr rfl fun v _ => congrArg _ ?_
         ext (_ | _ | _) <;> rfl

@@ -17,7 +17,7 @@ open LocalModels FiniteRankModel
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K}
 
 def toSubmodule2 (A : M.Sub Unit) : Submodule K M.W := A.1.comap (LinearMap.pi fun _ : Unit => LinearMap.id)
-theorem mem_iff_mem_toSubmodule {A : M.Sub Unit} {x : Unit → M.W} : x ∈ A.1 ↔ x () ∈ toSubmodule2 A := Iff.rfl
+theorem mem_iff_apply_unit_mem_to_submodule {A : M.Sub Unit} {x : Unit → M.W} : x ∈ A.1 ↔ x () ∈ toSubmodule2 A := Iff.rfl
 theorem toSubmodule_mono {A B : M.Sub Unit} (h : A ≤ B) : toSubmodule2 A ≤ toSubmodule2 B := fun _ hw => h hw
 
 def co {e : ℕ} (j : ℕ) (f : Fin e → M.W) : M.W := ∑ i : Fin e, (((i : ℕ).choose j : ℕ) : K) • f i
@@ -78,7 +78,7 @@ theorem eq_zero_of_sum_and_coordWeight_eq_zero {e : ℕ} {f : Fin (e + 1) → M.
 variable (A A' : ℕ → M.Sub Unit) (P : ℤ → M.Sub Unit)
 
 def coefficientSpace (e : ℕ) (l : ℤ) : M.Sub (Fin e) :=
-  sigmaTensor (fun i : Fin e => A i ⊓ A' (e - 1 - i)) ⊓ (sigmaTensor fun j : Fin e => P (l - j)).comap2 (binomialMatrix K e)
+  productSub (fun i : Fin e => A i ⊓ A' (e - 1 - i)) ⊓ (productSub fun j : Fin e => P (l - j)).comap2 (binomialMatrix K e)
 def Val (e : ℕ) (l : ℤ) : M.Sub Unit := (coefficientSpace A A' P e l).map (ev K e)
 
 variable {A A' P}
@@ -94,7 +94,7 @@ theorem mem_val_iff {e : ℕ} {l : ℤ} {y : M.W} : y ∈ toSubmodule2 (Val A A'
     fun ⟨f, hf, h⟩ => ⟨f, hf, funext fun _ => (ev_action_eq_sum f).trans h⟩⟩
 
 theorem val_le_step (e : ℕ) (l : ℤ) : Val A A' P e l ≤ P l := fun y hy => by
-  obtain ⟨f, hf, h⟩ := mem_val_iff.1 (mem_iff_mem_toSubmodule.1 hy)
+  obtain ⟨f, hf, h⟩ := mem_val_iff.1 (mem_iff_apply_unit_mem_to_submodule.1 hy)
   have := (mem_coefficientSpace_iff.1 hf).2 0
   rwa [co_zero_eq_sum, h, Nat.cast_zero, sub_zero] at this
 

@@ -27,10 +27,10 @@ section
 variable {J P P' : Type} [Fintype J] [Fintype P] {S v : J → F} {ν : J → P}
 
 lemma masked_pushforward_eq_zero {p : P} (h : ∀ j, S j = 1 → ν j ≠ p) : maskedPushforward S ν v p = 0 :=
-  sum_eq_zero fun j _ => by rw [boolIndicator_of_false fun e => h j e.1 e.2, zero_mul]
+  sum_eq_zero fun j _ => by rw [bool_indicator_of_false fun e => h j e.1 e.2, zero_mul]
 
 lemma masked_pushforward_at_image (h : Set.InjOn ν {j | S j = 1}) {j : J} (hj : S j = 1) : maskedPushforward S ν v (ν j) = v j := by
-  rw [maskedPushforward, Fintype.sum_eq_single j fun i hi => by rw [boolIndicator_of_false fun e => hi (h e.1 hj e.2), zero_mul]]
+  rw [maskedPushforward, Fintype.sum_eq_single j fun i hi => by rw [bool_indicator_of_false fun e => hi (h e.1 hj e.2), zero_mul]]
   simp [hj]
 
 lemma pushforward_mask_eq_one_iff (h : Set.InjOn ν {j | S j = 1}) {p : P} : maskedPushforward S ν S p = 1 ↔ ∃ j, S j = 1 ∧ ν j = p := by
@@ -44,7 +44,7 @@ lemma masked_pushforward_comp (h : Set.InjOn ν {j | S j = 1}) (ν' : P → P') 
     maskedPushforward (maskedPushforward S ν S) ν' (maskedPushforward S ν v) p = maskedPushforward S (fun j => ν' (ν j)) v p := by
   have key : ∀ j, ∑ q, indicator2 (maskedPushforward S ν S q = 1 ∧ ν' q = p) * (indicator2 (S j = 1 ∧ ν j = q) * v j) =
       indicator2 (S j = 1 ∧ ν' (ν j) = p) * v j := fun j => by
-    rw [Fintype.sum_eq_single (ν j) fun q hq => by rw [boolIndicator_of_false (p := _ ∧ ν j = q) fun e => hq e.2.symm]; simp]
+    rw [Fintype.sum_eq_single (ν j) fun q hq => by rw [bool_indicator_of_false (p := _ ∧ ν j = q) fun e => hq e.2.symm]; simp]
     by_cases hj : S j = 1
     · simp [masked_pushforward_at_image h hj, hj]
     · simp [hj]
@@ -80,10 +80,10 @@ lemma masked_pushforward_shift (ν : (Q → F) → Q → Q₁) (sh : Q₁ → Bi
     maskedPushforward S (shift ν sh S) v (g + sh p, p) =
       maskedPushforward (fun q => S (g, q)) (ν fun q => S (g, q)) (fun q => v (g, q)) p := by
   rw [maskedPushforward, Fintype.sum_prod_type, Fintype.sum_eq_single g fun g' hg => sum_eq_zero fun q _ => ?_]
-  · refine sum_congr rfl fun q _ => congrArg (· * _) (boolIndicator_congr (and_congr_right fun _ => ?_))
+  · refine sum_congr rfl fun q _ => congrArg (· * _) (bool_indicator_congr (and_congr_right fun _ => ?_))
     simp only [shift, Prod.mk.injEq]
     exact ⟨fun e => e.2, fun e => ⟨by rw [e], e⟩⟩
-  · rw [boolIndicator_of_false, zero_mul]
+  · rw [bool_indicator_of_false, zero_mul]
     simp only [shift, Prod.mk.injEq]
     rintro ⟨-, e, rfl⟩
     exact hg (add_right_cancel e)
@@ -99,7 +99,7 @@ lemma HasBoundedRouting.shift {Good : (Q → F) → Prop} {ν : (Q → F) → Q 
   refine translated_mono_congr (translated_product_of_local (reindex_vars h.2 fun i => (i.elim (fun _ => 0) fun r => r.1.elim (fun _ => 0) sh, i))) le_rfl
     fun x => ?_
   simp only [prod_boolIndicator, Sum.elim_inl, Sum.elim_inr, add_zero, forall_and]
-  refine boolIndicator_congr (and_congr_right fun _ => ⟨fun H g p k => ?_, fun H g p k => ?_⟩)
+  refine bool_indicator_congr (and_congr_right fun _ => ⟨fun H g p k => ?_, fun H g p k => ?_⟩)
   · rw [H, masked_pushforward_shift]
   · rw [← sub_add_cancel g (sh p), H, masked_pushforward_shift]
 

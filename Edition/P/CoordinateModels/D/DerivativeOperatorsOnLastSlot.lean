@@ -18,7 +18,7 @@ variable {p : ℕ} [Fact p.Prime] {ι : Type} [Fintype ι] [DecidableEq ι] {dep
 section ring
 variable {K : Type} [CommRing K] {y : CoordIndex dep}
 
-theorem diff_single_mul (x : CoordIndex dep) (Q R : CoordPolynomial K dep) :
+theorem derivation_single_mul (x : CoordIndex dep) (Q R : CoordPolynomial K dep) :
     D p K (Finsupp.single x 1) (Q * R) = Q * D p K (Finsupp.single x 1) R + R * D p K (Finsupp.single x 1) Q := by
   rw [diff_single_eq_sum_pderiv x (Q * R), diff_single_eq_sum_pderiv x Q, diff_single_eq_sum_pderiv x R, Finset.mul_sum, Finset.mul_sum,
     ← Finset.sum_add_distrib]
@@ -43,7 +43,7 @@ theorem deriv_mem_avoiding (hy : y.1.2 + 1 = dep y.1.1) (x : CoordIndex dep) {a 
     rw [diff_single_eq_sum_pderiv]
     exact sum_mem fun u _ => by rw [algebraMap_eq, pderiv_C, mul_zero]; exact zero_mem _
   | add a b _ _ ha hb => rw [map_add]; exact add_mem ha hb
-  | mul a b ha' hb' ha hb => rw [diff_single_mul]; exact add_mem (mul_mem ha' hb) (mul_mem hb' ha)
+  | mul a b ha' hb' ha hb => rw [derivation_single_mul]; exact add_mem (mul_mem ha' hb) (mul_mem hb' ha)
 
 theorem deriv_last_eq_pderiv (hy : y.1.2 + 1 = dep y.1.1) (Q : CoordPolynomial K dep) : D p K (Finsupp.single y 1) Q = pderiv y Q := by
   rw [diff_single_eq_sum_pderiv, Finset.sum_eq_single y, (diff_single_X_triangular y y).1 rfl, one_mul]
@@ -74,7 +74,7 @@ theorem conj_iterate (E : Module.End K (CoordPolynomial K dep)) (i : ℕ) (Q : C
 
 theorem conj_isSplitGadget (hy : y.1.2 + 1 = dep y.1.1) (x : CoordIndex dep) : IsSplitGadget (conj K y (D p K (Finsupp.single x 1))) where
   mul f g := by
-    rw [conj_apply2, conj_apply2, conj_apply2, map_mul, diff_single_mul, map_add, map_mul, map_mul, toPoly_fromPoly, toPoly_fromPoly]
+    rw [conj_apply2, conj_apply2, conj_apply2, map_mul, derivation_single_mul, map_add, map_mul, map_mul, toPoly_fromPoly, toPoly_fromPoly]
   const a := ⟨⟨_, deriv_mem_avoiding hy x a.2⟩, by rw [conj_apply2, fromPoly_C]; exact toPoly_coe ⟨_, deriv_mem_avoiding hy x a.2⟩⟩
   var := ⟨⟨_, deriv_X_mem_avoiding hy x y⟩, by rw [conj_apply2, fromPoly_X]; exact toPoly_coe ⟨_, deriv_X_mem_avoiding hy x y⟩⟩
 
@@ -106,8 +106,8 @@ theorem deriv_pow_mem_ideal_span (I : WittMultiIndex dep) (i : ℕ) {c : ℝ} (h
   generalize D p K I ^ i = E at hE
   induction hE using Submodule.span_induction with
   | mem E hE =>
-    obtain ⟨J, hIndexJ, rfl⟩ := hE
-    exact Ideal.subset_span ⟨J, (indexWeight_of_scaled_degree hIndexJ).trans_le h, rfl⟩
+    obtain ⟨J, hJMem, rfl⟩ := hE
+    exact Ideal.subset_span ⟨J, (indexWeight_of_scaled_degree hJMem).trans_le h, rfl⟩
   | zero => exact zero_mem _
   | add E E' _ _ hE hEPrime => exact add_mem hE hEPrime
   | smul a E _ hE =>

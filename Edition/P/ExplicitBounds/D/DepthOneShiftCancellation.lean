@@ -69,41 +69,41 @@ theorem localRelSum_le_log_mul_rel (h : K.ScaleHypotheses2) (hs : DepthWeightBou
     (hsAux7 : ∀ β, s β = if G.SignedDigitExpansion.slot β = l then 1 else 0) :
     LatticeReductionBounds.shiftedRelation A u (g * K.levelScale) (V.stageSubobject ⟨z, s, 0, b⟩) (V.stageSubobject ⟨0, s, 0, b
         - g⟩) ≤
-      3 * K.heightError 2 * K.J := by
+      3 * K.levelLambdaDivPow 2 * K.J := by
   have hN := h.numerical_bounds
   obtain ⟨β₀, hBetaMem2, hBetaLe4, hBetaSpec2⟩ := exists_unique_signedDigit_of_dep_one hl
-  have hBetaSpec : ∀ β, s β = if β = β₀ then 1 else 0 := fun β => by
+  have hSIndicator : ∀ β, s β = if β = β₀ then 1 else 0 := fun β => by
     by_cases hβ : β = β₀
     · subst hβ
       simp [hsAux7, hBetaMem2]
     · have hBetaAux4 : G.SignedDigitExpansion.slot β ≠ l := fun h' => hβ (hBetaSpec2 β h')
       simp [hsAux7, hβ, hBetaAux4]
   have hst : ∀ β, s β ≤ 1 ∧ (0 : SignedDigitExpansion dep → ℝ≥0) β ≤ 1 := fun β =>
-    ⟨by rw [hBetaSpec]; split_ifs <;> simp, by simp⟩
-  have hw : admissibleWeights s 0 := ⟨hst, β₀, Or.inl (by simp [hBetaSpec])⟩
-  obtain ⟨hSubseq, hrep, hD, -, -⟩ := V.rep_spec s 0 hst
-  have hIL : InterlacingTails (fun j : Fin n => G.wt dep s 0 ((β₀, false), j))
+    ⟨by rw [hSIndicator]; split_ifs <;> simp, by simp⟩
+  have hw : admissibleWeights s 0 := ⟨hst, β₀, Or.inl (by simp [hSIndicator])⟩
+  obtain ⟨hSRep, hrep, hD, -, -⟩ := V.rep_spec s 0 hst
+  have hTails : InterlacingTails (fun j : Fin n => G.wt dep s 0 ((β₀, false), j))
       fun j => G.wt dep s 0 ((β₀, true), j) := by
     convert stepProfile_succ_interlacingTails hs β₀ 0 using 1 <;> funext j <;>
-      simp [G.wt, depthWeight, hBetaLe4, hBetaSpec]
+      simp [G.wt, depthWeight, hBetaLe4, hSIndicator]
   have hsum : ∑ x, (G.wt (n := n) dep s 0 x : ℝ) ≤ (K.Q : ℝ) ^ 28 := by
     have h₁ := (gramNorm_and_sum_scaledWt_le hN hs 1 s 0 hst).2
     have h₂ : (K.Q : ℝ) ^ 2 ≤ (K.Q : ℝ) ^ 28 := hN.q_pow_mono (by norm_num)
     nlinarith [hN.hundred_le_q_real]
-  have hBaseRelation := box_law_rename a.frame a.coordWeight3 0 a.hCoordFamily (a.move z)
-  have hReduction : K.ShearConditions (renameFamily (a.move z) a.frame) a.coordWeight3 (β₀, false) (β₀, true)
+  have hFrame := box_law_rename a.frame a.coordWeight3 0 a.hCoordFamily (a.move z)
+  have hKRel : K.ShearConditions (renameFamily (a.move z) a.frame) a.coordWeight3 (β₀, false) (β₀, true)
       (G.wt dep s 0) (a.move z • V.rep s 0) :=
-    { hCoordFamily := hBaseRelation
+    { hCoordFamily := hFrame
       hundred_le_lam := fun δ => (a.size δ).2
       card := (card_indexTypes_le_pow hN hs).2.2
       ne := by simp
       importedHeightGapProof := a.importedHeightGapProof β₀
-      rank_bound_fin := hSubseq.smul hN _ (V.isFinite s 0)
+      rank_bound_fin := hSRep.smul hN _ (V.isFinite s 0)
       rep := hrep.smul hN _ a.hCoordFamily.1
-      compat7 := hIL
+      compat7 := hTails
       sum_le := hsum }
-  obtain ⟨f, hFiberSum, hcon⟩ := h.params_height_approx_spec _ _ _ _ _ _ hReduction
-  have hzLeExp : (z l : ℝ) ≤ Real.exp (3 * K.J) := by
+  obtain ⟨f, hF0, hcon⟩ := h.params_height_approx_spec _ _ _ _ _ _ hKRel
+  have hZLe : (z l : ℝ) ≤ Real.exp (3 * K.J) := by
     have hq : (0 : ℝ) < (a.q : ℕ) := by exact_mod_cast a.q.2.pos
     have h₁ : ((a.q : ℕ) : ℝ) ^ a.exponent2 l = Real.exp (a.exponent2 l * Real.log (a.q : ℕ)) := by
       rw [← Real.log_pow, Real.exp_log (pow_pos hq _)]
@@ -115,172 +115,172 @@ theorem localRelSum_le_log_mul_rel (h : K.ScaleHypotheses2) (hs : DepthWeightBou
         rw [h₁, Real.exp_add]
       _ ≤ Real.exp (3 * K.J) := Real.exp_le_exp.2 (by linarith)
   obtain ⟨s₀, hs₀⟩ : ∃ s₀ : ℕ, (s₀ : ℤ) = z l := ⟨(z l).toNat, Int.toNat_of_nonneg hz4.le⟩
-  have hsZeroPos : 0 < s₀ := by omega
-  have hDvd7 : u ∣ s₀ := by
+  have hS0Pos : 0 < s₀ := by omega
+  have hDvd : u ∣ s₀ := by
     rw [← hs₀] at hu
     exact_mod_cast hu
-  have hsZeroLeExp : (s₀ : ℝ) ≤ Real.exp (3 * K.J) := by
+  have hS0Le : (s₀ : ℝ) ≤ Real.exp (3 * K.J) := by
     have : (s₀ : ℝ) = (z l : ℝ) := by exact_mod_cast hs₀
     linarith
-  have hLogLower : Real.log u ≤ 3 * K.J := by
-    have : (u : ℝ) ≤ s₀ := by exact_mod_cast Nat.le_of_dvd hsZeroPos hDvd7
-    rw [Real.log_le_iff_le_exp (by exact_mod_cast Nat.pos_of_dvd_of_pos hDvd7 hsZeroPos)]
+  have hLogULe : Real.log u ≤ 3 * K.J := by
+    have : (u : ℝ) ≤ s₀ := by exact_mod_cast Nat.le_of_dvd hS0Pos hDvd
+    rw [Real.log_le_iff_le_exp (by exact_mod_cast Nat.pos_of_dvd_of_pos hDvd hS0Pos)]
     linarith
   have hkPos : 0 < K.k := by have := hN.nodes.1; omega
-  have hCast : (0 : ℝ) < K.k := by exact_mod_cast hkPos
-  obtain ⟨hC₁, hC₂, hConstPos2, -⟩ := hN.ceil_scaled_lambda_four_bounds
+  have hKPosReal : (0 : ℝ) < K.k := by exact_mod_cast hkPos
+  obtain ⟨hC₁, hC₂, hCThird, -⟩ := hN.ceil_scaled_lambda_four_bounds
   have hφ : 0 ≤ g * K.levelScale := mul_nonneg hg hN.level_scale_pos.le
-  have hOneLeErrorFour : 1 ≤ K.heightError 4 := hN.one_le_scaled_lambda (by norm_num)
-  have hkErrorLeFiftyTwo : (K.k : ℝ) * (2 * K.heightError 60) ≤ K.k * K.heightError 52 := by
+  have hOneLeW4 : 1 ≤ K.levelLambdaDivPow 4 := hN.one_le_scaled_lambda (by norm_num)
+  have hKWLe : (K.k : ℝ) * (2 * K.levelLambdaDivPow 60) ≤ K.k * K.levelLambdaDivPow 52 := by
     have := hN.hundred_mul_scaled_lambda_le (i := 52) (j := 60) (by norm_num)
     have := hN.scaled_lambda_pos 60
     gcongr
     linarith
-  have hErrorEstimate : (K.k : ℝ) * (2 * K.heightError 60) ≤ K.k * K.heightError 50 :=
-    hkErrorLeFiftyTwo.trans (by gcongr; exact hN.scaled_lambda_antitone (by norm_num))
-  have hQTen : 2 ≤ K.Q ^ 10 := by
+  have hKWLeFifty : (K.k : ℝ) * (2 * K.levelLambdaDivPow 60) ≤ K.k * K.levelLambdaDivPow 50 :=
+    hKWLe.trans (by gcongr; exact hN.scaled_lambda_antitone (by norm_num))
+  have hTwoLeQPow : 2 ≤ K.Q ^ 10 := by
     have := hN.hundred_mul_q_pow_le_nat (i := 0) (j := 10) (by norm_num)
     simp only [pow_zero, mul_one] at this
     omega
-  have hNinthIter : 100 ≤ K.Q ^ 9 := by
+  have hHundredLeQPow : 100 ≤ K.Q ^ 9 := by
     have := hN.hundred_mul_q_pow_le_nat (i := 0) (j := 9) (by norm_num)
     simp only [pow_zero, mul_one] at this
     omega
-  obtain ⟨c, hc₁, hc₂, hcLarge⟩ := hcon s₀ u ⌈g * K.levelScale⌉₊ (K.k * ⌈K.heightError 4⌉₊)
-    (K.k * V.level s 0 b - (K.k * ⌈K.heightError 4⌉₊ : ℕ)) hsZeroPos hDvd7 (Nat.mul_pos hkPos hConstPos2)
-  have hcLower : (K.k : ℝ) * V.level s 0 b - K.k * ⌈K.heightError 4⌉₊ < c := by
-    have : (K.k : ℤ) * V.level s 0 b - K.k * ⌈K.heightError 4⌉₊ < c := by
+  obtain ⟨c, hc₁, hc₂, hCSpec⟩ := hcon s₀ u ⌈g * K.levelScale⌉₊ (K.k * ⌈K.levelLambdaDivPow 4⌉₊)
+    (K.k * V.level s 0 b - (K.k * ⌈K.levelLambdaDivPow 4⌉₊ : ℕ)) hS0Pos hDvd (Nat.mul_pos hkPos hCThird)
+  have hCLower : (K.k : ℝ) * V.level s 0 b - K.k * ⌈K.levelLambdaDivPow 4⌉₊ < c := by
+    have : (K.k : ℤ) * V.level s 0 b - K.k * ⌈K.levelLambdaDivPow 4⌉₊ < c := by
       push_cast at hc₁
       linarith
     exact_mod_cast this
-  have hcLe : (c : ℝ) ≤ K.k * V.level s 0 b := by
+  have hCUpper : (c : ℝ) ≤ K.k * V.level s 0 b := by
     have : c ≤ (K.k : ℤ) * V.level s 0 b := by
       push_cast at hc₂
       linarith
     exact_mod_cast this
-  have hLevelUpper : (V.level s 0 b : ℝ) - ⌈K.heightError 4⌉₊ ≤ c / K.k := by
-    rw [le_div_iff₀ hCast]
+  have hLevelUpper : (V.level s 0 b : ℝ) - ⌈K.levelLambdaDivPow 4⌉₊ ≤ c / K.k := by
+    rw [le_div_iff₀ hKPosReal]
     linarith
   have hLevelLower : (c : ℝ) / K.k ≤ V.level s 0 b := by
-    rw [div_le_iff₀ hCast]
+    rw [div_le_iff₀ hKPosReal]
     linarith
   have hw₁ := V.levelBounds s 0 b
   have hw₂ := V.levelBounds s 0 (b - g)
   have hG₁ : g * K.levelScale ≤ ⌈g * K.levelScale⌉₊ := Nat.le_ceil _
   have hG₂ : (⌈g * K.levelScale⌉₊ : ℝ) < g * K.levelScale + 1 := Nat.ceil_lt_add_one hφ
-  have hd₁ : |(c : ℝ) / K.k - V.level s 0 b| ≤ 2 * K.heightError 4 := by
+  have hd₁ : |(c : ℝ) / K.k - V.level s 0 b| ≤ 2 * K.levelLambdaDivPow 4 := by
     rw [abs_le]
     constructor <;> linarith
-  have hCastMul : ((c - ⌈g * K.levelScale⌉₊ * K.k : ℤ) : ℝ) = c - ⌈g * K.levelScale⌉₊ * K.k := by
+  have hCastEq : ((c - ⌈g * K.levelScale⌉₊ * K.k : ℤ) : ℝ) = c - ⌈g * K.levelScale⌉₊ * K.k := by
     push_cast
     ring
   have hd₂ : |((c - ⌈g * K.levelScale⌉₊ * K.k : ℤ) : ℝ) / K.k - V.level s 0 (b - g)| ≤
-      5 * K.heightError 4 := by
-    rw [hCastMul, sub_div, mul_div_cancel_right₀ _ hCast.ne', abs_le]
+      5 * K.levelLambdaDivPow 4 := by
+    rw [hCastEq, sub_div, mul_div_cancel_right₀ _ hKPosReal.ne', abs_le]
     constructor <;> linarith
-  have hf₀ := hFiberSum 0 (by rw [Nat.cast_zero]; positivity)
+  have hf₀ := hF0 0 (by rw [Nat.cast_zero]; positivity)
   simp only [Nat.cast_zero, neg_zero, rowComb_one_zero] at hf₀
-  have hOffZero : K.representsWeights (G.survives dep z a.frame) ((K.k : ℝ≥0) • G.wt dep s 0) (f 0)
-      (K.k * K.heightError 52) 90 2 :=
-    (hf₀.change_frame (i := 97) hN (a.move_agreeOff_digit_image z hz)).mono hN hkErrorLeFiftyTwo (by norm_num) le_rfl
-  have hInvSmul := hf₀.smul hN (a.move z)⁻¹ hBaseRelation.1
-  rw [renameFamily_inv_self] at hInvSmul
-  have hHL := a.weighted_mass_sub_error_le_degree hN hs K.k s 0 _ hkPos hst (hInvSmul.mono hN hErrorEstimate (by norm_num) hQTen)
+  have hSurvives : K.representsWeights (G.survives dep z a.frame) ((K.k : ℝ≥0) • G.wt dep s 0) (f 0)
+      (K.k * K.levelLambdaDivPow 52) 90 2 :=
+    (hf₀.change_frame (i := 97) hN (a.move_agreeOff_digit_image z hz)).mono hN hKWLe (by norm_num) le_rfl
+  have hSmul := hf₀.smul hN (a.move z)⁻¹ hFrame.1
+  rw [renameFamily_inv_self] at hSmul
+  have hHL := a.weighted_mass_sub_error_le_degree hN hs K.k s 0 _ hkPos hst (hSmul.mono hN hKWLeFifty (by norm_num) hTwoLeQPow)
   rw [ScaleParameters.degree_rename _ hf₀.1.1] at hHL
-  rw [ScaleParameters.degree_rename _ (V.isFinite s 0)] at hcLarge
-  have hFrameEstimate := (hFiberSum s₀ hsZeroLeExp).change_frame (i := 97) hN (rowComb_preserves_close (a.move_agreeOff_digit_image z hz) _ _ 1 _)
-  rw [hs₀, rowComb_survives_zero_slot a.frame z l β₀ hBetaMem2 hBetaSpec2] at hFrameEstimate
-  have hCompare : ∀ β, s β ≤ (0 : SignedDigitExpansion dep → ℝ≥0) β ∨ Function.update z l 0 (G.SignedDigitExpansion.slot β) = 0 := by
+  rw [ScaleParameters.degree_rename _ (V.isFinite s 0)] at hCSpec
+  have hStep := (hF0 s₀ hS0Le).change_frame (i := 97) hN (rowComb_preserves_close (a.move_agreeOff_digit_image z hz) _ _ 1 _)
+  rw [hs₀, rowComb_survives_zero_slot a.frame z l β₀ hBetaMem2 hBetaSpec2] at hStep
+  have hSOrZero : ∀ β, s β ≤ (0 : SignedDigitExpansion dep → ℝ≥0) β ∨ Function.update z l 0 (G.SignedDigitExpansion.slot β) = 0 := by
     intro β
     by_cases hβ : G.SignedDigitExpansion.slot β = l
     · right
       simp [hβ]
     · left
       simp [hsAux7, hβ]
-  have hOffShift : K.representsWeights (G.survives dep (0 : ι → ℤ) a.frame) ((K.k : ℝ≥0) • G.wt dep s 0) (f s₀)
-      (K.k * K.heightError 52) 90 2 := by
+  have hSurvivesZero : K.representsWeights (G.survives dep (0 : ι → ℤ) a.frame) ((K.k : ℝ≥0) • G.wt dep s 0) (f s₀)
+      (K.k * K.levelLambdaDivPow 52) 90 2 := by
     rw [ScaleParameters.approxFiltration_survives_iff a.frame (0 : ι → ℤ) s 0 _ _ _ _ _ fun _ => Or.inr rfl]
-    rw [ScaleParameters.approxFiltration_survives_iff a.frame (Function.update z l 0) s 0 _ _ _ _ _ hCompare] at hFrameEstimate
-    exact hFrameEstimate.mono hN hkErrorLeFiftyTwo (by norm_num) le_rfl
-  have ts₁ := a.step_approx_target_model hN hs K.k 2 z s 0 (f 0) c (V.level s 0 b) (2 * K.heightError 4) hkPos hw
-    hOffZero hd₁
+    rw [ScaleParameters.approxFiltration_survives_iff a.frame (Function.update z l 0) s 0 _ _ _ _ _ hSOrZero] at hStep
+    exact hStep.mono hN hKWLe (by norm_num) le_rfl
+  have ts₁ := a.step_approx_target_model hN hs K.k 2 z s 0 (f 0) c (V.level s 0 b) (2 * K.levelLambdaDivPow 4) hkPos hw
+    hSurvives hd₁
   have ts₂ := a.step_approx_target_model hN hs K.k 2 0 s 0 (f s₀) (c - ⌈g * K.levelScale⌉₊ * K.k)
-    (V.level s 0 (b - g)) (5 * K.heightError 4) hkPos hw hOffShift hd₂
-  rw [hCastMul] at ts₂
-  have hZeroValid : a.IsBounded2 0 := fun _ => by
+    (V.level s 0 (b - g)) (5 * K.levelLambdaDivPow 4) hkPos hw hSurvivesZero hd₂
+  rw [hCastEq] at ts₂
+  have hZeroBound : a.IsBounded2 0 := fun _ => by
     simp only [Pi.zero_apply, Int.cast_zero, abs_zero]
     positivity
-  have hzSpec2 := (stage_approximation_bounds hN hs V ⟨z, s, 0, b⟩ ⟨hz, hw⟩).1
-  have hZeroSpec := (stage_approximation_bounds hN hs V ⟨0, s, 0, b - g⟩ ⟨hZeroValid, hw⟩).1
-  have dA := hzSpec2.dist_le_of_common_approximation hN hs ts₁ (by omega)
-  have hMAux := ts₂.dist_le_of_common_approximation hN hs hZeroSpec (by omega)
+  have hRelZ := (stage_approximation_bounds hN hs V ⟨z, s, 0, b⟩ ⟨hz, hw⟩).1
+  have hRelZero := (stage_approximation_bounds hN hs V ⟨0, s, 0, b - g⟩ ⟨hZeroBound, hw⟩).1
+  have dA := hRelZ.dist_le_of_common_approximation hN hs ts₁ (by omega)
+  have hTs := ts₂.dist_le_of_common_approximation hN hs hRelZero (by omega)
   have hmid : LatticeReductionBounds.shiftedRelation A u ⌈g * K.levelScale⌉₊ ((f 0).step c)
-      ((f s₀).step ((c : ℝ) - ⌈g * K.levelScale⌉₊ * K.k)) ≤ 5 * K.heightError 5 * K.J := by
+      ((f s₀).step ((c : ℝ) - ⌈g * K.levelScale⌉₊ * K.k)) ≤ 5 * K.levelLambdaDivPow 5 * K.J := by
     have hX := (LatticeReductionBounds.shifted_relation_range A u (⌈g * K.levelScale⌉₊ : ℝ) ((f 0).step c)
       ((f s₀).step ((c : ℝ) - ⌈g * K.levelScale⌉₊ * K.k)) (Nat.cast_nonneg _)).1
-    have hkBound5 : (1 : ℝ) ≤ K.k * K.heightError 9 * K.lambdaScale :=
+    have hOneLeProdK : (1 : ℝ) ≤ K.k * K.levelLambdaDivPow 9 * K.lambdaScale :=
       one_le_mul_of_one_le_of_one_le (one_le_mul_of_one_le_of_one_le (by exact_mod_cast hkPos)
         (hN.one_le_scaled_lambda (by norm_num))) hN.one_le_lambda
-    have hIndexJ := le_mul_of_one_le_left hN.j_pos.le hkBound5
-    have hScaleSixty : (K.k : ℝ) * (K.heightError 60 * K.lambdaScale * K.J) ≤
-        K.k * (K.heightError 9 * K.lambdaScale * K.J) := by
+    have hIndexJ := le_mul_of_one_le_left hN.j_pos.le hOneLeProdK
+    have hKMulLe : (K.k : ℝ) * (K.levelLambdaDivPow 60 * K.lambdaScale * K.J) ≤
+        K.k * (K.levelLambdaDivPow 9 * K.lambdaScale * K.J) := by
       have := hN.scaled_lambda_antitone (i := 9) (j := 60) (by norm_num)
       have := hN.lambda_pos
       have := hN.j_pos
       gcongr
-    have hA := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hC₁ hCast.le) hX
-    have hB := mul_le_mul_of_nonneg_left hD hCast.le
-    have e : (K.k : ℝ) * K.heightError 4 * (5 * K.heightError 5 * K.J) =
-        5 * (K.k * K.heightError 9 * K.lambdaScale * K.J) := by
+    have hA := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hC₁ hKPosReal.le) hX
+    have hB := mul_le_mul_of_nonneg_left hD hKPosReal.le
+    have e : (K.k : ℝ) * K.levelLambdaDivPow 4 * (5 * K.levelLambdaDivPow 5 * K.J) =
+        5 * (K.k * K.levelLambdaDivPow 9 * K.lambdaScale * K.J) := by
       linear_combination (5 * K.k * K.J) * K.scaled_lambda_mul 4 5
-    push_cast at hcLarge
-    refine le_of_mul_le_mul_left ?_ (mul_pos hCast (hN.scaled_lambda_pos 4))
+    push_cast at hCSpec
+    refine le_of_mul_le_mul_left ?_ (mul_pos hKPosReal (hN.scaled_lambda_pos 4))
     linarith
   have hmono := (LocalDegreeBounds.shifted_relation_bounds A d a.q _ _ ts₁.1 ts₂.1).1 u _ _ hφ hG₁
   have hσ : K.levelScale ≤ K.lambdaScale := by
     linarith [hN.level_scale_bounds.2, hN.lambda_pos]
-  have hPhiMap : g * K.levelScale ≤ K.Q * K.lambdaScale :=
+  have hGMulLe : g * K.levelScale ≤ K.Q * K.lambdaScale :=
     mul_le_mul hUnitEval hσ hN.level_scale_pos.le hN.qpow_pos.le
-  have hValThreeTwo := hN.hundred_mul_div_q_pow_le zero_le_one (i := 4) (j := 32) (by norm_num)
-  have hPowSixty := hN.hundred_mul_div_q_pow_le zero_le_one (i := 4) (j := 60) (by norm_num)
-  have hLowerBound := hN.lambda_pos.ne'
+  have hQPowBound2 := hN.hundred_mul_div_q_pow_le zero_le_one (i := 4) (j := 32) (by norm_num)
+  have hQPowBound := hN.hundred_mul_div_q_pow_le zero_le_one (i := 4) (j := 60) (by norm_num)
+  have hNNe := hN.lambda_pos.ne'
   have hq4 := (hN.q_pow_pos 4).ne'
-  have hr₁ : 2 * (2 * K.heightError 4) / K.lambdaScale = 4 * (1 / (K.Q : ℝ) ^ 4) := by
+  have hr₁ : 2 * (2 * K.levelLambdaDivPow 4) / K.lambdaScale = 4 * (1 / (K.Q : ℝ) ^ 4) := by
     rw [ScaleParameters.scaled_lambda_eq_div_pow]
     field_simp
     ring
-  have hr₂ : 2 * (5 * K.heightError 4) / K.lambdaScale = 10 * (1 / (K.Q : ℝ) ^ 4) := by
+  have hr₂ : 2 * (5 * K.levelLambdaDivPow 4) / K.lambdaScale = 10 * (1 / (K.Q : ℝ) ^ 4) := by
     rw [ScaleParameters.scaled_lambda_eq_div_pow]
     field_simp
     ring
   rw [hr₁] at dA
-  rw [hr₂] at hMAux
-  have hLAuxiliary := ValuedLattice.rel_nonneg ((f 0).step c) (V.stageSubobject ⟨z, s, 0, b⟩)
-  have hStep2_2 := ValuedLattice.rel_nonneg (V.stageSubobject ⟨0, s, 0, b - g⟩)
+  rw [hr₂] at hTs
+  have hRelNonneg := ValuedLattice.rel_nonneg ((f 0).step c) (V.stageSubobject ⟨z, s, 0, b⟩)
+  have hRelNonnegZero := ValuedLattice.rel_nonneg (V.stageSubobject ⟨0, s, 0, b - g⟩)
     ((f s₀).step ((c : ℝ) - ⌈g * K.levelScale⌉₊ * K.k))
-  rw [ValuedLattice.valDist_eq_rel_add_rel] at dA hMAux
+  rw [ValuedLattice.valDist_eq_rel_add_rel] at dA hTs
   have hrel : ValuedLattice.rel (V.stageSubobject ⟨z, s, 0, b⟩) ((f 0).step c) +
       ValuedLattice.rel ((f s₀).step ((c : ℝ) - ⌈g * K.levelScale⌉₊ * K.k))
         (V.stageSubobject ⟨0, s, 0, b - g⟩) ≤ 30 * (1 / (K.Q : ℝ) ^ 4) := by
     have := hN.q_pow_pos 4
     have : (0 : ℝ) ≤ 1 / (K.Q : ℝ) ^ 4 := by positivity
     linarith
-  have hEndpoint : Real.log u * (g * K.levelScale) * (ValuedLattice.rel (V.stageSubobject ⟨z, s, 0, b⟩)
+  have hLogMulRel : Real.log u * (g * K.levelScale) * (ValuedLattice.rel (V.stageSubobject ⟨z, s, 0, b⟩)
       ((f 0).step c) + ValuedLattice.rel ((f s₀).step ((c : ℝ) - ⌈g * K.levelScale⌉₊ * K.k))
-        (V.stageSubobject ⟨0, s, 0, b - g⟩)) ≤ 90 * K.heightError 3 * K.J := by
+        (V.stageSubobject ⟨0, s, 0, b - g⟩)) ≤ 90 * K.levelLambdaDivPow 3 * K.J := by
     have hIndexJ := hN.j_pos
     have h₁ : Real.log u * (g * K.levelScale) ≤ 3 * K.J * (K.Q * K.lambdaScale) :=
-      mul_le_mul hLogLower hPhiMap hφ (by linarith)
+      mul_le_mul hLogULe hGMulLe hφ (by linarith)
     have h₂ := mul_le_mul h₁ hrel (add_nonneg (ValuedLattice.rel_nonneg _ _) (ValuedLattice.rel_nonneg _ _))
       (by have := hN.qpow_pos; have := hN.lambda_pos; positivity)
     have e : 3 * K.J * (K.Q * K.lambdaScale) * (30 * (1 / (K.Q : ℝ) ^ 4)) =
-        90 * K.heightError 3 * K.J := by
+        90 * K.levelLambdaDivPow 3 * K.J := by
       have := hN.qpow_pos.ne'
       rw [ScaleParameters.scaled_lambda_eq_div_pow]
       field_simp
       ring
     linarith
-  have hfin : 90 * K.heightError 3 * K.J + 5 * K.heightError 5 * K.J ≤ 3 * K.heightError 2 * K.J := by
+  have hfin : 90 * K.levelLambdaDivPow 3 * K.J + 5 * K.levelLambdaDivPow 5 * K.J ≤ 3 * K.levelLambdaDivPow 2 * K.J := by
     have h₁ := mul_le_mul_of_nonneg_right
       (hN.hundred_mul_scaled_lambda_le (i := 2) (j := 3) (by norm_num)) hN.j_pos.le
     have h₂ := mul_le_mul_of_nonneg_right

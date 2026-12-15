@@ -27,11 +27,11 @@ theorem choose_prime_power_block_eq {q J k n i : ℕ} (hn : n < p ^ J) {H : ℤ}
     (h₁ : (p ^ q : ℕ) * ((p ^ J * k : ℕ) - H - 1) ≤ (i : ℤ)) (h₂ : (i : ℤ) < (p ^ q : ℕ) * ((p ^ J * k : ℕ) - H)) :
     ((i.choose (p ^ q * n) : ℕ) : K) = binomialSequence K (-1) (-1) n H := by
   have hq : (0 : ℤ) < (p ^ q : ℕ) := by exact_mod_cast pow_pos (Fact.out : p.Prime).pos q
-  have hDivEq2 : (i : ℤ) / (p ^ q : ℕ) = -1 * H + -1 + (p ^ J * k : ℕ) :=
+  have hDivEq : (i : ℤ) / (p ^ q : ℕ) = -1 * H + -1 + (p ^ J * k : ℕ) :=
     (Int.ediv_eq_iff_of_pos hq).2 ⟨by linarith, by linarith⟩
-  rw [binomialSequence, ← cast_choose_add_prime_pow_mul K p _ hn k, ← hDivEq2, ← cast_int_choose_prime_pow_mul, Ring.choose_natCast, Int.cast_natCast]
+  rw [binomialSequence, ← cast_choose_add_prime_pow_mul K p _ hn k, ← hDivEq, ← cast_int_choose_prime_pow_mul, Ring.choose_natCast, Int.cast_natCast]
 
-variable (T : CycleLabelStep M) (G : IntegerGrading M) {Lower : ℤ → M.Sub Unit} {N : ℤ} {q J k n W : ℕ}
+variable (T : FiltrationConfiguration M) (G : IntegerGrading M) {Lower : ℤ → M.Sub Unit} {N : ℤ} {q J k n W : ℕ}
 
 theorem map_val_le_shift_sup_error (h₁ : ∀ i, G.lowerTail i ≤ Lower i) (h₂ : ∀ i, Lower i ≤ G.lowerTail (i + 1)) (hn : n < p ^ J)
     (hR : T.R = p ^ q * (p ^ J * k))
@@ -40,11 +40,11 @@ theorem map_val_le_shift_sup_error (h₁ : ∀ i, G.lowerTail i ≤ Lower i) (h�
     (l : ℤ) : (Val T.A T.A' T.P (2 * T.R + d) l).mapEnd (G.subst_computed_inputs (binomialSequence K (-1) (-1) n)) ≤
       T.P (l - (p ^ q * n : ℕ)) ⊔ errorSubspace G Lower N := by
   rintro _ ⟨y, hy, rfl⟩
-  obtain ⟨f, hf, hy⟩ := mem_val_iff.1 (mem_iff_mem_toSubmodule.1 hy)
-  obtain ⟨hf, hSelection⟩ := mem_coefficientSpace_iff.1 hf
-  have badLocus : (G.subst_computed_inputs (binomialSequence K (-1) (-1) n)).1 (∑ i, f i) - co (p ^ q * n) f ∈ toSubmodule2 (errorSubspace G Lower N) := by
+  obtain ⟨f, hf, hy⟩ := mem_val_iff.1 (mem_iff_apply_unit_mem_to_submodule.1 hy)
+  obtain ⟨hf, hFCondition⟩ := mem_coefficientSpace_iff.1 hf
+  have hSubMemError : (G.subst_computed_inputs (binomialSequence K (-1) (-1) n)).1 (∑ i, f i) - co (p ^ q * n) f ∈ toSubmodule2 (errorSubspace G Lower N) := by
     refine weighted_subst_error_mem G h₁ h₂ fun H hH i => ?_
-    have hFiltration : (T.R : ℤ) = (p ^ q : ℕ) * (p ^ J * k : ℕ) := by exact_mod_cast hR
+    have hRCast : (T.R : ℤ) = (p ^ q : ℕ) * (p ^ J * k : ℕ) := by exact_mod_cast hR
     rcases le_or_gt ((p ^ q : ℕ) * (H + 1) : ℤ) (T.R - i) with hi | hi
     · exact .inl (toSubmodule_mono ((T.x₀.anti (by exact_mod_cast hi)).trans (hControl4 H hH)) (hf i).1)
     rcases le_or_gt (T.R - i + d : ℤ) ((p ^ q : ℕ) * H + W) with hi' | hi'
@@ -53,7 +53,7 @@ theorem map_val_le_shift_sup_error (h₁ : ∀ i, G.lowerTail i ≤ Lower i) (h�
       exact_mod_cast this
     · have : (d : ℤ) ≤ W := by exact_mod_cast hd
       exact .inr (.inr (choose_prime_power_block_eq p hn (by linarith) (by linarith)))
-  have := add_mem (toSubmodule_mono (le_sup_left (b := errorSubspace G Lower N)) (hSelection (p ^ q * n))) (toSubmodule_mono le_sup_right badLocus)
+  have := add_mem (toSubmodule_mono (le_sup_left (b := errorSubspace G Lower N)) (hFCondition (p ^ q * n))) (toSubmodule_mono le_sup_right hSubMemError)
   rwa [add_sub_cancel, hy] at this
 end Integer
 
@@ -66,19 +66,19 @@ theorem rel_map_le_dim_sub_add (f : M.toSubmoduleModel.endomorphismAlgebra) {Y P
     rw [ValuedLattice.rel_eq_val_sup_sub, sup_right_comm, sup_idem, val_eq_dim, val_eq_dim]
     linarith [dim_sup_le_add P' B]
 
-theorem rounded_truncation_step (R : ℕ) (z : M.F) (m : ℤ) :
+theorem normalize_trunc_step (R : ℕ) (z : M.F) (m : ℤ) :
     (normalizeTrunc R z).step m = if m ≤ -R then ⊤ else if m ≤ R then z.step m else ⊥ := by
   rw [normalizeTrunc, Filtration2.step_discretize, Filtration2.step_truncate]
   simp only [sub_zero, div_one, Int.ceil_intCast, one_mul, zero_add, NNReal.coe_natCast]
   norm_cast
 
 theorem normalizeTrunc_step_le {R : ℕ} (z : M.F) {m : ℤ} (h : -R < m) : (normalizeTrunc R z).step m ≤ z.step m := by
-  rw [rounded_truncation_step, ite_eq_right h.not_ge]
+  rw [normalize_trunc_step, ite_eq_right h.not_ge]
   split_ifs
   exacts [le_rfl, bot_le]
 
 theorem step_le_normalizeTrunc {R : ℕ} (z : M.F) {m : ℤ} (h : m ≤ R) : z.step m ≤ (normalizeTrunc R z).step m := by
-  rw [rounded_truncation_step, ite_eq_left h]
+  rw [normalize_trunc_step, ite_eq_left h]
   split_ifs
   exacts [le_top, le_rfl]
 
@@ -97,7 +97,7 @@ variable (S : AffineWeightedSystem M)
 
 theorem shifted_steps_isCompl {Λ : ℝ≥0} (hΛ : Λ ≠ 0) (R : ℕ) (m : ℤ) :
     IsCompl ((normalizeTrunc R (Λ • S.L₀)).step m) ((normalizeTrunc R ((Λ • S.L').translate2 1)).step (1 - m)) := by
-  rw [show 1 - (m : ℝ) = (1 - m : ℤ) by push_cast; rfl, rounded_truncation_step, rounded_truncation_step]
+  rw [show 1 - (m : ℝ) = (1 - m : ℤ) by push_cast; rfl, normalize_trunc_step, normalize_trunc_step]
   rcases le_or_gt m (-R) with h | h
   · rw [ite_eq_left h, ite_eq_right (by omega), ite_eq_right (by omega)]
     exact isCompl_top_bot
@@ -108,7 +108,7 @@ theorem shifted_steps_isCompl {Λ : ℝ≥0} (hΛ : Λ ≠ 0) (R : ℕ) (m : ℤ
   · rw [ite_eq_right h.not_ge, ite_eq_right h'.not_ge, ite_eq_left (by omega)]
     exact isCompl_bot_top
 
-def component2 {Λ : ℝ≥0} (hΛ : Λ ≠ 0) (R : ℕ) : CycleLabelStep M :=
+def component2 {Λ : ℝ≥0} (hΛ : Λ ≠ 0) (R : ℕ) : FiltrationConfiguration M :=
   ⟨normalizeTrunc R (Λ • S.L₀), normalizeTrunc R ((Λ • S.L').translate2 1), normalizeTrunc R (Λ • S.L₁), R, boundedBy_rounded_truncation _ _,
     boundedBy_rounded_truncation _ _, boundedBy_rounded_truncation _ _, S.shifted_steps_isCompl hΛ R⟩
 
@@ -125,11 +125,11 @@ theorem rel_binomial_map_le_norm_defect {Λ : ℝ≥0} (hΛ : Λ ≠ 0) {θ β :
   have hThetaNonneg : 0 ≤ θ := (mul_nonneg_iff_of_pos_left hLambdaPos).1 (hW ▸ W.cast_nonneg)
   have hThetaLeH : θ ≤ S.h := le_of_mul_le_mul_left (by rw [← hW, ← hQ]; exact_mod_cast hW3) hLambdaPos
   have hPowPosInt : (0 : ℤ) < (p ^ q : ℕ) := by exact_mod_cast hWZero.trans_le hW3
-  have hWLePowInt : (W : ℤ) ≤ (p ^ q : ℕ) := by exact_mod_cast hW3
-  obtain ⟨hβ₁, hBetaTwo⟩ := abs_le.1 (le_refl |⌊Λ * β⌋|)
+  have hWCastLe : (W : ℤ) ≤ (p ^ q : ℕ) := by exact_mod_cast hW3
+  obtain ⟨hβ₁, hFloorLeAbs⟩ := abs_le.1 (le_refl |⌊Λ * β⌋|)
   obtain ⟨s₀, hs₀⟩ : ∃ s₀ : ℕ, (s₀ : ℤ) = R - ⌊Λ * β⌋ := ⟨_, Int.toNat_of_nonneg (by omega)⟩
   set T := S.component2 hΛ R with hT
-  obtain ⟨a, ha, u, hu, hcol⟩ := T.map_pathRayCut_eq_map_column_sup hWitness (s₀ := s₀) hWZero (show _ ≤ 4 * R by omega)
+  obtain ⟨a, ha, u, hu, hcol⟩ := T.exists_window_entry_le_norm_gap hWitness (s₀ := s₀) hWZero (show _ ≤ 4 * R by omega)
   set l : ℤ := T.R - (s₀ + a : ℕ) with hl
   have hl' : l = ⌊Λ * β⌋ - a := by rw [hl, Nat.cast_add, hs₀, show T.R = R from rfl]; ring
   have main := map_val_le_shift_sup_error p T S.G (Lower := S.Lower θ) (N := N) (W := W)

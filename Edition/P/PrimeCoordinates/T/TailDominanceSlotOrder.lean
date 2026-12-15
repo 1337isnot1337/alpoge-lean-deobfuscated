@@ -17,21 +17,21 @@ open MetricCone
 
 section AdmissiblePathPair
 variable {ι : Type} {n : ℕ}
-def coordinateTail (A : ι × Fin n → ℝ≥0) (l : ι) (m : ℕ) : ℝ≥0 := ∑ j : Fin n, if m ≤ (j : ℕ) then A (l, j) else 0
+def aggregate (A : ι × Fin n → ℝ≥0) (l : ι) (m : ℕ) : ℝ≥0 := ∑ j : Fin n, if m ≤ (j : ℕ) then A (l, j) else 0
 
-theorem opposite_tail_sum_eq (A B : ι × Fin n → ℝ≥0) (l : ι) (m : ℕ) : coordinateTail (A + B) l m = coordinateTail A l m + coordinateTail B l m := by
-  simp only [coordinateTail, ← Finset.sum_add_distrib, Pi.add_apply]
+theorem coordinate_tail_add (A B : ι × Fin n → ℝ≥0) (l : ι) (m : ℕ) : aggregate (A + B) l m = aggregate A l m + aggregate B l m := by
+  simp only [aggregate, ← Finset.sum_add_distrib, Pi.add_apply]
   exact Finset.sum_congr rfl fun j _ => by split_ifs <;> simp
-theorem le_coordinateTail (A : ι × Fin n → ℝ≥0) (l : ι) {m : ℕ} {j : Fin n} (h : m ≤ j) : A (l, j) ≤ coordinateTail A l m :=
+theorem le_coordinateTail (A : ι × Fin n → ℝ≥0) (l : ι) {m : ℕ} {j : Fin n} (h : m ≤ j) : A (l, j) ≤ aggregate A l m :=
   (ite_eq_left h).ge.trans (Finset.single_le_sum (f := fun j : Fin n => if m ≤ (j : ℕ) then A (l, j) else 0)
     (fun _ _ => zero_le) (Finset.mem_univ j))
 theorem coordinateTail_eq_zero {A : ι × Fin n → ℝ≥0} {l : ι} {m : ℕ} (h : ∀ j : Fin n, m ≤ j → A (l, j) = 0) :
-    coordinateTail A l m = 0 := Finset.sum_eq_zero fun j _ => ite_eq_right_iff.2 (h j)
+    aggregate A l m = 0 := Finset.sum_eq_zero fun j _ => ite_eq_right_iff.2 (h j)
 
 variable [DecidableEq ι]
 theorem coordinateTail_single (l₀ : ι) (j₀ : Fin n) (t : ℝ≥0) (l : ι) (m : ℕ) :
-    coordinateTail (Pi.single (l₀, j₀) t) l m = if l = l₀ ∧ m ≤ j₀ then t else 0 := by
-  rw [coordinateTail, Finset.sum_eq_single j₀ (fun j _ e => by simp [e]) (by simp)]
+    aggregate (Pi.single (l₀, j₀) t) l m = if l = l₀ ∧ m ≤ j₀ then t else 0 := by
+  rw [aggregate, Finset.sum_eq_single j₀ (fun j _ e => by simp [e]) (by simp)]
   by_cases e : l = l₀ <;> simp [e]
 
 private theorem exists_split_off_single {κ : Type} [DecidableEq κ] (A : κ → ℝ≥0) (q : κ) {t : ℝ≥0} (h : t ≤ A q) :
@@ -44,7 +44,7 @@ private theorem exists_split_off_single {κ : Type} [DecidableEq κ] (A : κ →
 variable [Fintype ι]
 private def size (A : ι × Fin n → ℝ≥0) : ℕ := (Finset.univ.filter fun q => A q ≠ 0).card
 omit [DecidableEq ι] in
-private theorem quadratic_base_le_power {A A' : ι × Fin n → ℝ≥0} {q t} (h : A' q = A q - t) (h' : ∀ q' ≠ q, A' q' = A q') :
+private theorem size_sub_single_le_and_lt {A A' : ι × Fin n → ℝ≥0} {q t} (h : A' q = A q - t) (h' : ∀ q' ≠ q, A' q' = A q') :
     size A' ≤ size A ∧ (A q ≠ 0 → t = A q → size A' < size A) := by
   have sub : (Finset.univ.filter fun q => A' q ≠ 0) ⊆ Finset.univ.filter fun q => A q ≠ 0 :=
     Finset.monotone_filter_right _ fun q' _ hq' e => hq' (by
@@ -58,7 +58,7 @@ theorem tail_dominance_induction (i : ℕ) {P : (ι × Fin n → ℝ≥0) → (�
     (add : ∀ A B A' B', P A B → P A' B' → P (A + A') (B + B')) (zero : ∀ B, P 0 B)
     (low : ∀ l (j : Fin n) t, (j : ℕ) < i → P (Pi.single (l, j) t) 0)
     (pair : ∀ l (j j' : Fin n) t, (j : ℕ) ≤ j' + i → P (Pi.single (l, j) t) (Pi.single (l, j') t))
-    {A B : ι × Fin n → ℝ≥0} (h : ∀ l m, coordinateTail A l (m + i) ≤ coordinateTail B l m) : P A B := by
+    {A B : ι × Fin n → ℝ≥0} (h : ∀ l m, aggregate A l (m + i) ≤ aggregate B l m) : P A B := by
   induction hs : size A + size B using Nat.strong_induction_on generalizing A B with
   | _ N ih =>
   rcases (Finset.univ.filter fun q => A q ≠ 0).eq_empty_or_nonempty with e | ne
@@ -68,11 +68,11 @@ theorem tail_dominance_induction (i : ℕ) {P : (ι × Fin n → ℝ≥0) → (�
   replace hq : A (l, j) ≠ 0 := by simpa using hq
   rcases lt_or_ge (j : ℕ) i with hj | hj
   · obtain ⟨A', e, h₁, h₂⟩ := exists_split_off_single A (l, j) le_rfl
-    have lt := (quadratic_base_le_power h₁ h₂).2 hq rfl
+    have lt := (size_sub_single_le_and_lt h₁ h₂).2 hq rfl
     have := add _ _ _ _ (ih _ (by omega) (A := A') (B := B) (fun l' m => le_trans ?_ (h l' m)) rfl)
       (low l j (A (l, j)) hj)
     · rwa [← e, add_zero] at this
-    · rw [e, opposite_tail_sum_eq]; exact le_self_add
+    · rw [e, coordinate_tail_add]; exact le_self_add
   obtain ⟨j', hj', hB⟩ : ∃ j' : Fin n, (j : ℕ) - i ≤ j' ∧ B (l, j') ≠ 0 := by
     by_contra! none
     have := (le_coordinateTail A l (Nat.sub_add_cancel hj).le).trans (h l (j - i))
@@ -81,15 +81,15 @@ theorem tail_dominance_induction (i : ℕ) {P : (ι × Fin n → ℝ≥0) → (�
   obtain ⟨B', eB, b₁, b₂⟩ := exists_split_off_single B (l, j') (min_le_right (A (l, j)) _)
   have lt : size A' + size B' < size A + size B := by
     rcases le_total (A (l, j)) (B (l, j')) with hle | hle
-    · exact add_lt_add_of_lt_of_le ((quadratic_base_le_power a₁ a₂).2 hq (min_eq_left hle)) (quadratic_base_le_power b₁ b₂).1
-    · exact add_lt_add_of_le_of_lt (quadratic_base_le_power a₁ a₂).1 ((quadratic_base_le_power b₁ b₂).2 hB (min_eq_right hle))
+    · exact add_lt_add_of_lt_of_le ((size_sub_single_le_and_lt a₁ a₂).2 hq (min_eq_left hle)) (size_sub_single_le_and_lt b₁ b₂).1
+    · exact add_lt_add_of_le_of_lt (size_sub_single_le_and_lt a₁ a₂).1 ((size_sub_single_le_and_lt b₁ b₂).2 hB (min_eq_right hle))
   have := add _ _ _ _ (ih _ (hs ▸ lt) (A := A') (B := B') (fun l' m => ?_) rfl)
     (pair l j j' (min (A (l, j)) (B (l, j'))) (by omega))
   · rwa [← eA, ← eB] at this
   rcases le_or_gt (m + i) j with hm | hm
   · have := h l' m
     generalize min (A (l, j)) (B (l, j')) = t at eA eB
-    rw [eA, eB, opposite_tail_sum_eq, opposite_tail_sum_eq, coordinateTail_single, coordinateTail_single] at this
+    rw [eA, eB, coordinate_tail_add, coordinate_tail_add, coordinateTail_single, coordinateTail_single] at this
     simpa only [hm, show m ≤ j' by omega, add_le_add_iff_right] using this
   · refine (coordinateTail_eq_zero fun k hk => ?_).trans_le zero_le
     have hk' : j < k := hm.trans_le hk
@@ -136,7 +136,7 @@ theorem tower_taggedSlot {l : ℝ} (T : IntervalDimensionModel D n η l) (i : Fi
     obtain rfl : j = j' + 1 := by omega
     simpa using TaggedSlotIndex.mul (κ := p) (T.pairProperty j' hj) χ
 
-variable [W.IsDense] (T : ∀ l : Λ, IntervalDimensionModel D n η l) (h : DyadicPortRouting p η Λ)
+variable [W.IsDense] (T : ∀ l : Λ, IntervalDimensionModel D n η l) (h : SeparatedWindows p η Λ)
 include h
 omit T in
 theorem box_translation_interchange {T : ∀ l : Λ, IntervalDimensionModel D n η l} {E E' : SampleDomain → ZMod (p ^ n)} (hE : Uniform2 (pair2 E E')) {x x' y y' : W.M.F}
@@ -148,12 +148,12 @@ theorem box_translation_interchange {T : ∀ l : Λ, IntervalDimensionModel D n 
     (mem_cone_polar_and_fixed h₂ h hy).2 (mem_cone_polar_and_fixed h₂ h hy').2).2.2.symm
 
 open Classical in
-theorem weightedGeneratorSum_taggedSlot (i : Fin 2) (χ : ZMod (p ^ n)) {A B : Λ × Fin n → ℝ≥0} (hAB : ∀ l m, coordinateTail A l (m + i) ≤ coordinateTail B l m) :
+theorem weightedGeneratorSum_taggedSlot (i : Fin 2) (χ : ZMod (p ^ n)) {A B : Λ × Fin n → ℝ≥0} (hAB : ∀ l m, aggregate A l (m + i) ≤ aggregate B l m) :
     TaggedSlotIndex ((p : ZMod (p ^ n)) ^ (i : ℕ) * χ) (weightedGeneratorSum T A) (weightedGeneratorSum T B) := by
   have single : ∀ l j t E, Uniform2 E → weightedGeneratorSum T (Pi.single (l, j) t) E = t • (T l).G (j + 1) E := fun l j t E hE => by
     rw [weightedGeneratorSum_single T hE h (l, j) fun _ e => by simp [e], Pi.single_eq_same]
   refine tail_dominance_induction (P := fun A B => TaggedSlotIndex ((p : ZMod (p ^ n)) ^ (i : ℕ) * χ) (weightedGeneratorSum T A) (weightedGeneratorSum T B)) i
-    (fun A B A' B' s s' E E' hE => ?_) (fun B E E' _ => by rw [comb_zero, comb_zero]) (fun l j t hj => ?_)
+    (fun A B A' B' s s' E E' hE => ?_) (fun B E E' _ => by rw [digit_combination_zero, digit_combination_zero]) (fun l j t hj => ?_)
     (fun l j j' t hj => ?_) hAB
   · have hEPrime := nondegenerate_shear2 hE ((p : ZMod (p ^ n)) ^ (i : ℕ) * χ)
     have m := convex_combination_mem_Icc T
@@ -161,7 +161,7 @@ theorem weightedGeneratorSum_taggedSlot (i : Fin 2) (χ : ZMod (p ^ n)) {A B : �
       weightedGeneratorSum_add T (nondegenerate_pair_iff.1 hE).2.1 h, box_translation_interchange h hEPrime (m _ _) (m _ _) (m _ _) (m _ _),
       box_translation_interchange h hE (m _ _) (m _ _) (m _ _) (m _ _), s E E' hE, s' E E' hE]
   · exact ((tower_taggedSlot (T l) i χ j.2 n.zero_le (by omega)).smul t).congr (single l j t) fun E _ => by
-      rw [comb_zero, (T l).generator_zero_level, MetricCone.smul_zero2]
+      rw [digit_combination_zero, (T l).generator_zero_level, MetricCone.smul_zero2]
   · exact ((tower_taggedSlot (T l) i χ j.2 j'.2 (by omega)).smul t).congr (single l j t) (single l j' t)
 
 theorem weightedGeneratorSum_le_self (a : Λ × Fin n → ℝ≥0) : Le (weightedGeneratorSum T a) (weightedGeneratorSum T a) := by
@@ -172,12 +172,12 @@ private def topLevelWeights (Λ : Finset ℝ) (n : ℕ) (ϱ : ℝ≥0) : Λ × F
 private theorem weightedGeneratorSum_topLevel (ϱ : ℝ≥0) {E : SampleDomain → ZMod (p ^ n)} (hE : Uniform2 E) :
     weightedGeneratorSum T (topLevelWeights Λ n ϱ) E = ϱ • coneSum Finset.univ fun l => (T l).G n E := by
   have flat := cone_flat T hE h
-  rw [weightedGeneratorSum, flat.finsetBoxSum_prod fun q => flat.smul _ _ (generator_mem_cone2 T E q.1 q.2.2), smul_box_sum]
+  rw [weightedGeneratorSum, flat.finsetBoxSum_prod fun q => flat.smul _ _ (generator_mem_cone2 T E q.1 q.2.2), smul_finset_box_sum2]
   refine finsetBoxSum_congr fun l _ => ?_
   cases n with
   | zero => rw [(T l).generator_zero_level, MetricCone.smul_zero2, Finset.univ_eq_empty, finsetBoxSum_empty]
   | succ m =>
-    rw [flat.box_sum_eq_single (Finset.mem_univ (Fin.last m)) (flat.smul _ _ (generator_mem_cone2 T E l (Fin.last m).2))
+    rw [flat.finsetBoxSum_eq_single (Finset.mem_univ (Fin.last m)) (flat.smul _ _ (generator_mem_cone2 T E l (Fin.last m).2))
       fun j _ e => by rw [topLevelWeights, ite_eq_right fun e' => e (Fin.ext (by simpa using e')), MetricCone.zero_smul2]]
     simp [topLevelWeights]
 
@@ -200,7 +200,7 @@ theorem weightedGeneratorSum_le_top (a : Λ × Fin n → ℝ≥0) {ϱ : ℝ≥0}
     have mem := mem_cone_polar_and_fixed h₁ h (convex_combination_mem_Icc T L a)
     rw [← box_generators_complement_eq_top T h₂ h, smul_box, ← weightedGeneratorSum_topLevel T h ϱ h₂]
     exact (dist_box_and_assoc_of_indep ind mem.1 mem.2 (mem_cone_polar_and_fixed h₂ h (convex_combination_mem_Icc T E' _)).2
-      ((stabilizer_fixed_closed_subcone E').1.smul ϱ _ (support_sum_fixed_by_some_stabilizer h₂))).2
+      ((stabilizer_fixed_closed_subcone E').1.smul ϱ _ (digit_combination_fixed_by_stabilizer h₂))).2
   beta_reduce
   rw [assoc E hE, assoc _ (by simpa using nondegenerate_shear2 hE 1), top]
 

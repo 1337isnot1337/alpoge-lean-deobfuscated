@@ -26,7 +26,7 @@ private theorem intMatrix_map_algebraMap {ι κ : Type} (t : Matrix κ ι ℤ) :
 namespace FiniteRankModel.BaseChange
 variable {M : FiniteRankModel.{0} K} {N : FiniteRankModel.{0} K'} (B : FiniteRankModel.BaseChange M N) {ι : Type} [Fintype ι]
 
-private def ord2 (ι : Type) [Fintype ι] : M.Sub ι →o N.Sub ι := ⟨B.app ι, OrderHomClass.mono _⟩
+private def appOrderHom (ι : Type) [Fintype ι] : M.Sub ι →o N.Sub ι := ⟨B.app ι, OrderHomClass.mono _⟩
 
 private theorem rel_baseChange (S S' : M.Sub ι) : N.rel (B.app ι S) (B.app ι S') = M.rel S S' := by
   simp only [rel_eq_ofReal, ValuedLattice.rel, val_eq_dim, ← InfHomClass.map_inf, B.hDimPreserved]
@@ -37,7 +37,7 @@ variable [Algebra.IsAlgebraic K K']
 private theorem EquivariantModel.equivariant_baseChange (A : EquivariantModel K) {N : FiniteRankModel.{0} K'} (B : FiniteRankModel.BaseChange A.M N)
     {b : FiniteRankModel.GroupAction2 (finiteRenamingGroup CoordSlot) N}
     (hb : ∀ g S, (b.hom g).app Unit (B.app Unit S) = B.app Unit ((A.act.hom g).app Unit S)) :
-    A.ModelTransportData N (B.ord2 Unit) b where
+    A.ModelTransportData N (B.appOrderHom Unit) b where
   size2 := B.hDimPreserved Unit
   top := (B.app Unit).map_top'
   act := hb
@@ -52,10 +52,10 @@ theorem FrobeniusPointReduction.reduction_baseChange {A : EquivariantModel ℚ} 
   obtain ⟨N, ⟨B⟩⟩ := r.res.M.exists_algebraic_base_change (K' := K')
   obtain ⟨a, ha⟩ := B.exists_lifted_group_action ⟨r.res.act, r.res.hActDim⟩
   refine ⟨{ res := (r.res.equivariant_baseChange B fun g => ha g Unit).transportModel
-            red := (B.ord2 _).comp r.red
+            red := (B.appOrderHom _).comp r.red
             dim_red S := (B.hDimPreserved _ _).trans (r.dim_red S)
             redStep x c hx := congrArg (B.app Unit) (r.redStep x c hx)
-            red_act g ι _ S := (congrArg (B.app ι) (r.red_act g ι S)).trans (ha g ι _).symm
+            map_renaming_eq_action g ι _ S := (congrArg (B.app ι) (r.map_renaming_eq_action g ι S)).trans (ha g ι _).symm
             composed_sum S S' := (congrArg (B.app _) (r.composed_sum S S')).trans (B.app_prod _ _)
             composed_map_le t S := ?_ }⟩
   obtain ⟨le, rel⟩ := r.composed_map_le t S

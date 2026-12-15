@@ -23,11 +23,11 @@ variable {A : ArithmeticModel} {ι : Type} [Fintype ι] (ℓ : Nat.Primes) {U U'
 abbrev localShiftedRel (φ : ℝ) (U U' : A.M.Sub ι) : ℝ :=
   ((A.pl ℓ).T.rel (A.transferMap ℓ U) ((A.pl ℓ).T.joinShiftedUnit φ (A.transferMap ℓ U'))).toReal
 
-private theorem preserves_normalization_and_value (U : A.M.Sub ι) : (A.pl ℓ).T.isIntegralSaturated (A.transferMap ℓ U) := (A.pure2 ℓ U).1
+private theorem isIntegralSaturated_frobeniusLift (U : A.M.Sub ι) : (A.pl ℓ).T.isIntegralSaturated (A.transferMap ℓ U) := (A.pure2 ℓ U).1
 
 private theorem local_shifted_rel_ne_top (hφ : 0 ≤ φ) (U U' : A.M.Sub ι) :
     (A.pl ℓ).T.rel (A.transferMap ℓ U) ((A.pl ℓ).T.joinShiftedUnit φ (A.transferMap ℓ U')) ≠ ∞ :=
-  rel_shifted_unit_ne_top (preserves_normalization_and_value ℓ U).2.1 hφ _
+  rel_shifted_unit_ne_top (isIntegralSaturated_frobeniusLift ℓ U).2.1 hφ _
 
 private theorem local_join_defect_ne_top (d : DegreeTheory A) (h : A.Generated U) (h' : A.Generated U') :
     (A.pl ℓ).T.rel (A.transferMap ℓ (U ⊔ U')) (A.transferMap ℓ U ⊔ A.transferMap ℓ U') ≠ ∞ := by
@@ -63,12 +63,12 @@ theorem localShiftedRel_inf_right_le (d : DegreeTheory A) (hφ : 0 ≤ φ) (h : 
     localShiftedRel ℓ φ V (U ⊓ U') ≤ localShiftedRel ℓ φ V U + localShiftedRel ℓ φ V U' + A.localJoinDefect ℓ U U' := by
   refine toReal_le_add_add ?_ (local_shifted_rel_ne_top ℓ hφ V U) (local_shifted_rel_ne_top ℓ hφ V U') (local_join_defect_ne_top ℓ d h h')
   rw [ArithmeticModel.lift_inf2]
-  refine rel_shifted_inf_le_add_add (preserves_normalization_and_value ℓ U) (preserves_normalization_and_value ℓ U') (preserves_normalization_and_value ℓ _) ?_ hφ _
+  refine rel_shifted_inf_le_add_add (isIntegralSaturated_frobeniusLift ℓ U) (isIntegralSaturated_frobeniusLift ℓ U') (isIntegralSaturated_frobeniusLift ℓ _) ?_ hφ _
   simp only [← ArithmeticModel.lift_inf2, (A.pure2 ℓ _).2, FiniteRankModel.dim_sup_add_dim_inf]
 
 theorem mul_rel_le_localShiftedRel_add_defect (d : DegreeTheory A) (hφ : 0 ≤ φ) (h : A.Generated U) (h' : A.Generated U') :
     φ * rel U U' ≤ localShiftedRel ℓ φ U U' + A.localJoinDefect ℓ U U' := by
-  have le := ENNReal.toReal_le_add (mul_rank_sub_le_rel_add_rel_sup (preserves_normalization_and_value ℓ U') (preserves_normalization_and_value ℓ (U ⊔ U')) ((A.transferMap ℓ).mono le_sup_right) hφ _)
+  have le := ENNReal.toReal_le_add (mul_rank_sub_le_rel_add_rel_sup (isIntegralSaturated_frobeniusLift ℓ U') (isIntegralSaturated_frobeniusLift ℓ (U ⊔ U')) ((A.transferMap ℓ).mono le_sup_right) hφ _)
     (local_shifted_rel_ne_top ℓ hφ U U') (local_join_defect_ne_top ℓ d h h')
   rwa [(A.pure2 ℓ _).2, (A.pure2 ℓ _).2, ← FiniteRankModel.val_eq_dim, ← FiniteRankModel.val_eq_dim, ← rel_eq_val_sup_sub,
     ENNReal.toReal_ofReal (mul_nonneg hφ (rel_nonneg U U'))] at le

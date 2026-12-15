@@ -32,7 +32,7 @@ def degree2 : ℕ := ∑ v, D.R v
 def ratio_scalar_descends (v : Fin k) (p : K × K) : K := D.g v 0 0 * p.1 + D.g v 0 1 * p.2
 def IsAdapted (p : K × K) : Prop := p ≠ 0 ∧ ∀ v, D.ratio_scalar_descends v p ≠ 0
 def product_le_sections (e : ℕ) : M.Sub (Fin e) :=
-  ⨅ v, (sigmaTensor fun j : Fin e => (D.z v).step (D.R v - j)).map (symPowMatrix (D.g v) e)
+  ⨅ v, (productSub fun j : Fin e => (D.z v).step (D.R v - j)).map (symPowMatrix (D.g v) e)
 def product_le_shiftSpan (e e' : ℕ) : M.Sub (Fin e') := ⨆ i : Fin (e' - e + 1), (D.product_le_sections e).map (multMatrix (X ^ (i : ℕ)) e e')
 def productPolynomial_mul : K[X] := ∏ v, linearForm (D.g v) 0 ^ (2 * D.R v)
 def product_le_saturatedFamily (e : ℕ) : StructuralData M := fun e' =>

@@ -36,7 +36,7 @@ private theorem line_norm_and_first_moment (hl : 0 ≤ lo η l) (σ : ℤ) :
     norm2 (joinedRays T j E₁ E₂ σ) = lineNorm η l j ∧ (joinedRays T j E₁ E₂ σ).mean2 = 0 := by
   have hL := LevelStepLifting.nondegenerate_line_point_pair hE σ
   have h₂ := (nondegenerate_pair_iff.1 hE).2.1
-  have sq := SharedIntervalData.scaled_shift_norm_sq (T.up_symmetric (j + 1) hj) (T.up_symmetric j hj.le).eqv hE σ
+  have sq := WeightedStepFiberCompatibility.scaled_shift_norm_sq (T.up_symmetric (j + 1) hj) (T.up_symmetric j hj.le).eqv hE σ
   rw [(T.G_norm_sq_and_moments (j + 1) hj E₁ (nondegenerate_pair_iff.1 hE).1).1, (T.G_norm_sq_and_moments j hj.le E₂ h₂).1] at sq
   have hsq : norm2 (T.G (j + 1) (linearCombo E₁ E₂ σ) ⊞₂ T.G j E₂) = √((2 * j + 1) * dyadicScale η) := by
     rw [show (2 * j + 1) * dyadicScale η = ((j + 1 : ℕ) : ℝ) * dyadicScale η + j * dyadicScale η by push_cast; ring, ← sq,
@@ -47,7 +47,7 @@ private theorem line_norm_and_first_moment (hl : 0 ≤ lo η l) (σ : ℤ) :
   rw [hSlotEq, Filtration2.degree_smul, Filtration2.degree_box, first_moment_eq_zero_of_fixed_polar ((T.up_symmetric (j + 1) hj).outputNode _ hL),
     first_moment_eq_zero_of_fixed_polar ((T.up_symmetric j hj.le).outputNode _ h₂), add_zero, mul_zero]
 
-private theorem stageSlot (width_params_exist : HarmonicBalance p n t η l) : lineEstimates W t η l (lineNorm η l j) (joinedRays T j E₁ E₂) := by
+private theorem line_norm_estimate_of_width_params (width_params_exist : HarmonicBalance p n t η l) : lineEstimates W t η l (lineNorm η l j) (joinedRays T j E₁ E₂) := by
   have hw := LevelStepLifting.joinShiftedUnit width_params_exist.par.hEtaPos width_params_exist.par.hEtaLt (by linarith [width_params_exist.par.routing_lower_bound])
   have hLoPos : 0 < lo η l := by linarith [hw.lower_scale_ge_fifteen_sixteenths, width_params_exist.par.routing_lower_bound]
   have t1 : 1 ≤ t := by linarith [width_params_exist.hundred_le_lam]
@@ -65,11 +65,11 @@ private theorem stageSlot (width_params_exist : HarmonicBalance p n t η l) : li
   have hα : 2 * Real.exp (dyadicScale η) / ⌈l⌉₊ ≤ 1 := by
     rw [div_le_one hCeilPos]
     have : (3 : ℝ) ≤ ⌈l⌉₊ := by exact_mod_cast hThreeLeCeil
-    linarith [hw.expLe, hw.small]
+    linarith [hw.scaled_bound_le, hw.small]
   obtain ⟨norm, controlled_approx_of_same_point⟩ := T.row_interpolation_of_alpha_lower j hj ⌈l⌉₊ (fun v => ((v : ℕ) : ℤ) + 1) σ 1 E₁ E₂ hThreeLeCeil
     (positive_index_cast_injective (ZMod p) hCeilLe) hα le_rfl hE
   have h₁ : ∀ v : Fin ⌈l⌉₊, (⌈l⌉₊ * norm2 (joinedRays T j E₁ E₂ (((v : ℕ) : ℤ) + 1))) ^ 2 - norm2 g ^ 2 ≤
-      2 * ⌈l⌉₊ * lo η l * (hi2 η l - lo η l) := by
+      2 * ⌈l⌉₊ * lo η l * (upperWindow η l - lo η l) := by
     subst hg
     exact norm
   have h₂ : dist (((⌈l⌉₊ : ℝ≥0) * lowerScaleNN η l)⁻¹ • g)
@@ -132,9 +132,9 @@ private theorem stageSlot (width_params_exist : HarmonicBalance p n t η l) : li
     _ = 3 * l / t := by ring
 end Tower
 
-theorem line_estimates : lineFamilyEstimates := by
+theorem level_induction_of_width_params : lineFamilyEstimates := by
   intro p _ _ stage n j t η l S E₁ E₂ width_params_exist hj hE
-  have weightedColumnBlocks := stageSlot S.T hj hE width_params_exist
+  have weightedColumnBlocks := line_norm_estimate_of_width_params S.T hj hE width_params_exist
   refine ⟨weightedColumnBlocks, fun σ => ?_⟩
   obtain ⟨hBlockLeft, hBlockRight, hBlockDist⟩ := weightedColumnBlocks σ
   refine ⟨by rw [(S.pushforward_firstMoment_and_norm _).2, hBlockLeft], by rw [(S.pushforward_firstMoment_and_norm _).1, hBlockRight], fun g hg => ?_⟩

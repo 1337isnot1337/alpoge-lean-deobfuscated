@@ -14,7 +14,7 @@ open Finset
 
 namespace AuxiliaryTheory.FourPointObstruction.OneHotPermutationExpansion
 
-theorem quadrilateral_inequality {O : GrowthClass} (h : ¬ FourPointViolation O) {V : Type} {F : TensorValuation V} (hF : F.AsympMonotone O) (a b c e : V) :
+theorem four_point_condition {O : GrowthClass} (h : ¬ FourPointViolation O) {V : Type} {F : TensorValuation V} (hF : F.AsympMonotone O) (a b c e : V) :
     F.d a c + F.d b e ≤ max (F.d a b + F.d c e) (F.d a e + F.d b c) := by
   by_contra hlt
   refine h ⟨F.comap2 ![a, b, c, e], TensorValuation.AsympMonotone.comap2 hF _, ?_⟩
@@ -64,7 +64,7 @@ theorem weighted_distance_le_of_cut_le {O : GrowthClass} (h : ¬ FourPointViolat
     linarith
   · simp only [G, F.d_comm u v]
     ring
-  · rcases le_max_iff.1 (quadrilateral_inequality h hF u v w o) with q | q
+  · rcases le_max_iff.1 (four_point_condition h hF u v w o) with q | q
     · exact (min_le_left ..).trans (by simp only [G]; linarith)
     · exact (min_le_right ..).trans (by simp only [G]; linarith)
 

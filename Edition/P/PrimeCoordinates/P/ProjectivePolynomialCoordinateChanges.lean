@@ -98,7 +98,7 @@ theorem sub_point_linear_smul (b : OnePoint k) : ∃ c : k, c ≠ 0 ∧ sub2 γ 
   refine ⟨e, ?_, he⟩
   rintro rfl
   rw [C_0, zero_mul, sub_eq_zero_iff γ (natDegree_linear_le_one _)] at he
-  exact perp_pair_ne_zero _ he
+  exact point_polynomial_ne_zero _ he
 
 theorem vanishing_order_le_sub (b : OnePoint k) {D : ℕ} {q : k[X]} (hq : q.natDegree ≤ D) (h₀ : q ≠ 0) :
     projectiveVanishingOrder (γ • b) D q ≤ projectiveVanishingOrder b D (sub2 γ D q) := by
@@ -134,36 +134,36 @@ theorem coprime_sub {f g : k[X]} (h : IsCoprime f g) :
   rw [smul_inv_smul] at hLin2
   set s : OnePoint k := γ⁻¹ • OnePoint.infty
   set n := pairDegree u v + pairDegree f g
-  have hBezout4 : sub2 γ (pairDegree u v) u * sub2 γ (pairDegree f g) f + sub2 γ (pairDegree u v) v * sub2 γ (pairDegree f g) g =
+  have hSubPairSumEq : sub2 γ (pairDegree u v) u * sub2 γ (pairDegree f g) f + sub2 γ (pairDegree u v) v * sub2 γ (pairDegree f g) g =
       (C c * ratio_scalar_descends s) ^ n := by
-    rw [← sub_mul2 γ (natDegree_left_le_pairDegree u v) (natDegree_left_le_pairDegree f g),
-      ← sub_mul2 γ (natDegree_right_le_pairDegree u v) (natDegree_right_le_pairDegree f g), ← hLin2,
+    rw [← sub_mul2 γ (nat_degree_left_le_pair_degree u v) (nat_degree_left_le_pair_degree f g),
+      ← sub_mul2 γ (nat_degree_right_le_pair_degree u v) (nat_degree_right_le_pair_degree f g), ← hLin2,
       ← sub_linear_pow γ (natDegree_linear_le_one _), sub2, sub2, ← linear_form_add, huv]
     simp [sub2, ratio_scalar_descends, n]
-  have wittAdditionPullback : ∀ q : k[X], val (pairDegree f g) (sub2 γ (pairDegree f g) q) s ≠ 0 →
+  have hSubValNeZeroImp : ∀ q : k[X], val (pairDegree f g) (sub2 γ (pairDegree f g) q) s ≠ 0 →
       IsCoprime ((C c * ratio_scalar_descends s) ^ n) (sub2 γ (pairDegree f g) q) := fun q hq =>
     ((isCoprime_mul_unit_left_left (isUnit_C.mpr hc.isUnit) _ _).mpr
       (coprime_point_linear_of_val_ne_zero (nat_degree_sub_le _ _ _) hq)).pow_left
   refine IsRelPrime.isCoprime fun z hf hg => ?_
-  have hz : z ∣ (C c * ratio_scalar_descends s) ^ n := hBezout4 ▸ dvd_add (hf.mul_left _) (hg.mul_left _)
+  have hz : z ∣ (C c * ratio_scalar_descends s) ^ n := hSubPairSumEq ▸ dvd_add (hf.mul_left _) (hg.mul_left _)
   rcases val_sub_ne_zero_or_of_coprime γ h s with hs | hs
-  · exact (wittAdditionPullback f hs).isUnit_of_dvd' hz hf
-  · exact (wittAdditionPullback g hs).isUnit_of_dvd' hz hg
+  · exact (hSubValNeZeroImp f hs).isUnit_of_dvd' hz hf
+  · exact (hSubValNeZeroImp g hs).isUnit_of_dvd' hz hg
 
 omit [DecidableEq k] in
-theorem natDegree_targetPolynomial_le (l : OnePoint k) (f g : k[X]) : (targetPolynomial l f g).natDegree ≤ pairDegree f g := by
+theorem nat_degree_target_polynomial_le (l : OnePoint k) (f g : k[X]) : (targetPolynomial l f g).natDegree ≤ pairDegree f g := by
   cases l with
-  | infty => exact natDegree_left_le_pairDegree f g
+  | infty => exact nat_degree_left_le_pair_degree f g
   | coe v =>
     exact (Polynomial.natDegree_sub_le _ _).trans
-      (max_le (natDegree_right_le_pairDegree f g) ((natDegree_C_mul_le _ _).trans (natDegree_left_le_pairDegree f g)))
+      (max_le (nat_degree_right_le_pair_degree f g) ((natDegree_C_mul_le _ _).trans (nat_degree_left_le_pair_degree f g)))
 
 theorem local_pair_score_sub (a : ℕ) (b l : OnePoint k) {f g : k[X]} (h : IsCoprime f g) :
     localPairScore a b l (sub2 γ (pairDegree f g) f) (sub2 γ (pairDegree f g) g) = localPairScore a (γ • b) l f g := by
   rw [localPairScore, localPairScore, pair_degree_sub γ h, target_polynomial_sub]
   by_cases h₀ : targetPolynomial l f g = 0
   · simp [sub_zero2, h₀]
-  · simp [sub_eq_zero_iff γ (natDegree_targetPolynomial_le l f g), h₀, vanishing_order_sub γ b (natDegree_targetPolynomial_le l f g) h₀]
+  · simp [sub_eq_zero_iff γ (nat_degree_target_polynomial_le l f g), h₀, vanishing_order_sub γ b (nat_degree_target_polynomial_le l f g) h₀]
 
 theorem projective_pair_eval_sub {f g : k[X]} (h : IsCoprime f g) (s : OnePoint k) :
     projectivePairEval (sub2 γ (pairDegree f g) f) (sub2 γ (pairDegree f g) g) s = projectivePairEval f g (γ • s) := by
@@ -177,8 +177,8 @@ theorem val_linear_combination (D : ℕ) (a b : k) (f g : k[X]) (s : OnePoint k)
 
 omit [DecidableEq k] in
 theorem nat_degree_linear_combination_le (a b : k) (f g : k[X]) : (C a * g + C b * f).natDegree ≤ pairDegree f g :=
-  natDegree_add_le_of_degree_le ((natDegree_C_mul_le _ _).trans (natDegree_right_le_pairDegree f g))
-    ((natDegree_C_mul_le _ _).trans (natDegree_left_le_pairDegree f g))
+  natDegree_add_le_of_degree_le ((natDegree_C_mul_le _ _).trans (nat_degree_right_le_pair_degree f g))
+    ((natDegree_C_mul_le _ _).trans (nat_degree_left_le_pair_degree f g))
 
 omit [DecidableEq k] in
 theorem pair_degree_target_change {f g : k[X]} (h : IsCoprime f g) :
@@ -194,10 +194,10 @@ theorem coprime_target_change {f g : k[X]} (h : IsCoprime f g) :
   have hd : γ 0 0 * γ 1 1 - γ 0 1 * γ 1 0 ≠ 0 := by
     simpa [Matrix.det_fin_two] using γ.det_ne_zero
   obtain ⟨e, he⟩ := hd.isUnit.exists_right_inv
-  have heBound2 : (C (γ 0 0) * C (γ 1 1) - C (γ 0 1) * C (γ 1 0)) * C e = (1 : k[X]) := by
+  have hDetMulInv : (C (γ 0 0) * C (γ 1 1) - C (γ 0 1) * C (γ 1 0)) * C e = (1 : k[X]) := by
     rw [← C_mul, ← C_mul, ← C_sub, ← C_mul, he, C_1]
   exact ⟨C e * (C (γ 0 0) * u - C (γ 0 1) * v), C e * (C (γ 1 1) * v - C (γ 1 0) * u),
-    by linear_combination huv + (u * f + v * g) * heBound2⟩
+    by linear_combination huv + (u * f + v * g) * hDetMulInv⟩
 
 theorem target_polynomial_change_eq_const_mul (l : OnePoint k) (f g : k[X]) : ∃ c : k, c ≠ 0 ∧
     targetPolynomial (γ • l) (C (γ 1 0) * g + C (γ 1 1) * f) (C (γ 0 0) * g + C (γ 0 1) * f) = C c * targetPolynomial l f g := by

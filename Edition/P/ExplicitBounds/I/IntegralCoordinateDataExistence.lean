@@ -39,21 +39,21 @@ theorem exists_integral_coordinate_data (F : Type) [Field F] [NumberField F] (d 
     (hd : Module.finrank ℚ F = d) :
     ∃ (θ : 𝓞 F) (f : Polynomial ℤ) (Δ : ℤ) (co : 𝓞 F →+ (Fin d → ℤ)),
       IntegralCoordinateData F d θ f Δ co := by
-  obtain ⟨θ, hdeg, hθ⟩ := exists_small_integral_generator F d hd
-  obtain ⟨f, hMon, hfd, hRoot5, hind, hf⟩ := exists_bounded_monic_annihilator F d θ hd hdeg hθ
+  obtain ⟨θ, hThetaBound, hθ⟩ := exists_small_integral_generator F d hd
+  obtain ⟨f, hMonic, hfd, hfRoot, hind, hf⟩ := exists_bounded_monic_annihilator F d θ hd hThetaBound hθ
   obtain ⟨Δ, hΔ, hBezout, hDeltaHeight, hCoord⟩ :=
-    exists_bounded_bezout_denominator F d θ f hd hMon hfd hRoot5 hind hθ
+    exists_bounded_bezout_denominator F d θ f hd hMonic hfd hfRoot hind hθ
   choose c hc using hCoord
-  have hAdd2 (x y : 𝓞 F) : c (x + y) = c x + c y :=
+  have hcAdd (x y : 𝓞 F) : c (x + y) = c x + c y :=
     hind.fintypeLinearCombination_injective <| by
       simp only [Fintype.linearCombination_apply, Pi.add_apply, add_smul,
         Finset.sum_add_distrib, ← hc, mul_add]
   have hL := lD_nonneg F
-  refine ⟨θ, f, Δ, AddMonoidHom.mk' c hAdd2,
+  refine ⟨θ, f, Δ, AddMonoidHom.mk' c hcAdd,
     { finrank_eq := hd
-      monic := hMon
+      monic := hMonic
       natDegree_eq := hfd
-      aeval_eq_zero := hRoot5
+      aeval_eq_zero := hfRoot
       linearIndependent := hind
       exists_bounded_bezout_identity := hBezout
       ne_zero := hΔ
@@ -64,6 +64,6 @@ theorem exists_integral_coordinate_data (F : Type) [Field F] [NumberField F] (d 
         mul_le_mul_of_nonneg_right (two_mul_succ_le_coordinate_factor d) hL
       mul_eq_sum_proj_mul := hc
       power_basis_coordinate_height_le := fun x a =>
-        power_basis_coordinate_height_le F d θ f Δ hd hMon hfd hRoot5 hind hθ hΔ hDeltaHeight x (c x) (hc x) a }⟩
+        power_basis_coordinate_height_le F d θ f Δ hd hMonic hfd hfRoot hind hθ hΔ hDeltaHeight x (c x) (hc x) a }⟩
 
 end ArithBounds.IntegralCoordinateTransfer

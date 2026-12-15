@@ -59,7 +59,7 @@ theorem cell_proj_list_inter {σ : Type} {F : σ → Set (logT B)} (hF : ∀ β,
 theorem first_coord_measurable_memLp (β : B) : IsL2Measurable X.C fun ω => (ω β).1 where
   measurable_coe_real := by fun_prop
   mem := by
-    rw [X.law, exists_gl_conj_of_reindex]
+    rw [X.law, coordinateFamily]
     exact (memLp_id_gaussianReal 2).comp_measurePreserving
       (measurePreserving_fst.comp (measurePreserving_eval _ β))
 

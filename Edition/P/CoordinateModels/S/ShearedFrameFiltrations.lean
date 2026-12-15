@@ -48,7 +48,7 @@ private theorem admissible_span_singleton (v : LevelVector p m) : isTame (.span 
 private theorem admissible_hyp (l : ℕ) : isTame (hyp 1 l : Condition p m) := .inr (cofinite_hyp 1 l)
 private theorem basisVector_mem_hyp_of_ne {l l' : ℕ} (ne : l ≠ l') : basisVector l ∈ (hyp 1 l' : Condition p m) :=
   Submodule.subset_span ⟨l, ne, rfl⟩
-private theorem isCompl_coordinatePlane_tail (w : ZMod (p ^ (m + 1))) :
+private theorem is_compl_span_add_smul_hyp (w : ZMod (p ^ (m + 1))) :
     IsCompl (.span _ {basisVector 0 + w • basisVector 1} : Condition p m) (hyp 1 0) := by
   obtain ⟨g, zero, off, -⟩ := exists_shear_diagonal (1 : LinearGroup p m) w
   have target_matches : hyp g 0 = hyp 1 0 := congrArg (Submodule.span _) (Set.image_congr off)
@@ -69,12 +69,12 @@ structure RoundedOppositePair (C : MeasureLattice (logT σ) (W.M.Sub Unit)) : Pr
 
 private abbrev Z (β : σ) (N : Condition p (j β)) : W.M.F := mapFilt (d.b.size2 β) ((d.b.X β).ζ N)
 
-private theorem translated_up_eq_transfer_line (β : σ) (w : ZMod (p ^ (j β + 1))) :
+private theorem sheared_grading_up (β : σ) (w : ZMod (p ^ (j β + 1))) :
     (d.shearedGrading β w).up = d.Z β (.span _ {basisVector 0 + w • basisVector 1}) := by
   rw [← linePoint_full]
   exact congrArg (mapFilt (d.b.size2 β)) ((d.b.X β).slope_grading_up w)
-private theorem zero_up_eq_transfer_first_line (β : σ) : (d.shearedGrading β 0).up = d.Z β (.span _ {basisVector 0}) := by
-  rw [translated_up_eq_transfer_line, zero_smul, add_zero]
+private theorem sheared_grading_zero_up (β : σ) : (d.shearedGrading β 0).up = d.Z β (.span _ {basisVector 0}) := by
+  rw [sheared_grading_up, zero_smul, add_zero]
 private theorem shearedGrading_down (β : σ) (w : ZMod (p ^ (j β + 1))) : (d.shearedGrading β w).down2 = d.Z β (hyp 1 0) := rfl
 private theorem secondGrading_up (β : σ) : (d.secondGrading β).up = d.Z β (.span _ {basisVector 1}) := by
   rw [← linePoint_full]
@@ -97,21 +97,21 @@ private theorem cancelsOnSteps_of_distinct_blocks {β β' : σ} (ne : β ≠ β'
 private theorem sheared_cancels_other_block {β β' : σ} (ne : β ≠ β') (w : ZMod (p ^ (j β + 1))) {N : Condition p (j β')} (hN : isTame N) :
     (d.shearedGrading β w).CancelsOnSteps (d.Z β' N) := by
   have o := (d.shearedGrading β w).of_equiv2
-  rw [GradingRep.CancelsOnSteps, translated_up_eq_transfer_line, shearedGrading_down] at *
+  rw [GradingRep.CancelsOnSteps, sheared_grading_up, shearedGrading_down] at *
   exact d.cancelsOnSteps_of_distinct_blocks ne (admissible_span_singleton _) (admissible_hyp 0) hN o
 
 private theorem sheared_cancels_of_hyp_or_mem (β : σ) (w : ZMod (p ^ (j β + 1))) {N : Condition p (j β)} (hN : isTame N)
     (e : N ≤ hyp 1 0 ∨ basisVector 0 + w • basisVector 1 ∈ N) : (d.shearedGrading β w).CancelsOnSteps (d.Z β N) := by
   have additionLawsExistIff := (d.b.X β).additionLawsExistIff.toIsModularEmbedding
   have fg := Submodule.fg_span_singleton (R := ZMod (p ^ (j β + 1))) (basisVector 0 + w • basisVector 1 : LevelVector p (j β))
-  rw [GradingRep.CancelsOnSteps, translated_up_eq_transfer_line, shearedGrading_down]
-  refine d.map_cancelsOnSteps (additionLawsExistIff.of_equiv2 (.inl fg) (admissible_hyp 0) (isCompl_coordinatePlane_tail w)) ?_
+  rw [GradingRep.CancelsOnSteps, sheared_grading_up, shearedGrading_down]
+  refine d.map_cancelsOnSteps (additionLawsExistIff.of_equiv2 (.inl fg) (admissible_hyp 0) (is_compl_span_add_smul_hyp w)) ?_
   rcases e with e | e
-  · exact additionLawsExistIff.cancels_of_le_either fg (cofinite_hyp 1 0) (isCompl_coordinatePlane_tail w) hN (.inr e)
-  · exact additionLawsExistIff.cancels_of_ge_either fg (cofinite_hyp 1 0) (isCompl_coordinatePlane_tail w) hN
+  · exact additionLawsExistIff.cancels_of_le_either fg (cofinite_hyp 1 0) (is_compl_span_add_smul_hyp w) hN (.inr e)
+  · exact additionLawsExistIff.cancels_of_ge_either fg (cofinite_hyp 1 0) (is_compl_span_add_smul_hyp w) hN
       (.inl ((Submodule.span_singleton_le_iff_mem _ _).2 e))
 
-private theorem mul_eq_smul_one_of_reverse : Filtration2.CompatibleOppositePairs (fun α : σ × Bool => d.Z α.1 (.span _ {basisVector α.2.toNat}))
+private theorem basis_hyp_family_compatible : Filtration2.CompatibleOppositePairs (fun α : σ × Bool => d.Z α.1 (.span _ {basisVector α.2.toNat}))
     fun α => d.Z α.1 (hyp 1 α.2.toNat) := by
   have frame := fun β => (d.b.X β).additionLawsExistIff.toIsModularEmbedding.compatible_line_pairs 1
   have of_equiv2 := fun α : σ × Bool => FiniteRankModel.isoTransfer_equiv _ (d.b.size2 α.1 Unit) ((frame α.1).of_equiv2 α.2.toNat)
@@ -122,15 +122,15 @@ private theorem mul_eq_smul_one_of_reverse : Filtration2.CompatibleOppositePairs
       d.cancelsOnSteps_of_distinct_blocks ne (admissible_span_singleton _) (admissible_hyp _) (admissible_hyp _) (of_equiv2 (β, b))⟩
 
 theorem exists_cellDecomposition : ∃ C, d.RoundedOppositePair C := by
-  obtain ⟨C, coord, eval_pairing_cancels⟩ := d.mul_eq_smul_one_of_reverse.exists_cellDecomposition
+  obtain ⟨C, coord, eval_pairing_cancels⟩ := d.basis_hyp_family_compatible.exists_cellDecomposition
   let π : (σ × Bool → ℝ) → logT σ := fun x β => (x (β, false), x (β, true))
   have measurable_coe_real : Measurable π := by fun_prop
   refine ⟨C.comap2 π measurable_coe_real, fun β a => ?_, fun β a => (coord (β, false) a).2, fun β a => ?_,
     fun β a => (coord (β, true) a).2, fun S hS E hE => eval_pairing_cancels S (fun ⟨β, b⟩ => ?_) _ (measurable_coe_real hE)⟩
-  · exact d.zero_up_eq_transfer_first_line β ▸ (coord (β, false) a).1
+  · exact d.sheared_grading_zero_up β ▸ (coord (β, false) a).1
   · exact d.secondGrading_up β ▸ (coord (β, true) a).1
   · have admissibleMultiplicityFamilies := hS β
-    rw [GradingRep.IsCellSplit, GradingRep.IsCellSplit, zero_up_eq_transfer_first_line, secondGrading_up] at admissibleMultiplicityFamilies
+    rw [GradingRep.IsCellSplit, GradingRep.IsCellSplit, sheared_grading_zero_up, secondGrading_up] at admissibleMultiplicityFamilies
     cases b
     exacts [admissibleMultiplicityFamilies.1, admissibleMultiplicityFamilies.2]
 def C : MeasureLattice (logT σ) (W.M.Sub Unit) := d.exists_cellDecomposition.choose
@@ -168,7 +168,7 @@ private theorem shearedFiltration_single_weight (z : σ → ℤ) (β : σ) (b : 
 theorem shearedFiltration_single_left (z : σ → ℤ) (β : σ) : shearedFiltration ζ j E z (Pi.single β 1) 0 = (d.shearedGrading β (z β)).up := by
   have line := d.b.digitEq β (z β) ⟨j β, d.lt β⟩ le_rfl
   rw [reduce_eq_castHom (d.lt β), map_intCast, linePoint_full] at line
-  rw [d.shearedFiltration_single_weight z β false fun ⟨β', b⟩ => by cases b <;> simp [Pi.single_apply], translated_up_eq_transfer_line]
+  rw [d.shearedFiltration_single_weight z β false fun ⟨β', b⟩ => by cases b <;> simp [Pi.single_apply], sheared_grading_up]
   exact line.symm
 theorem shearedFiltration_single_right (z : σ → ℤ) (β : σ) : shearedFiltration ζ j E z 0 (Pi.single β 1) = (d.secondGrading β).up := by
   rw [d.shearedFiltration_single_weight z β true fun ⟨β', b⟩ => by cases b <;> simp [Pi.single_apply]]
@@ -225,7 +225,7 @@ theorem cancelsOnSteps_of_adapted (β : σ) (w : ZMod (p ^ (j β + 1))) (z : σ 
     · obtain rfl : c = 0 := by simpa using e
       rw [MetricCone.zero_smul2]
       exact o.compatible_const 0
-    · exact o.compatible_smul (d.translated_up_eq_transfer_line β' _ ▸ d.sheared_cancels_other_block ne w (admissible_span_singleton _)) c
+    · exact o.compatible_smul (d.sheared_grading_up β' _ ▸ d.sheared_cancels_other_block ne w (admissible_span_singleton _)) c
   · rw [secondGrading_up]
     rcases eq_or_ne β β' with rfl | ne
     · exact d.sheared_cancels_of_hyp_or_mem β w (admissible_span_singleton _)
@@ -233,9 +233,9 @@ theorem cancelsOnSteps_of_adapted (β : σ) (w : ZMod (p ^ (j β + 1))) (z : σ 
     · exact d.sheared_cancels_other_block ne w (admissible_span_singleton _)
 theorem sheared_gradings_cancel_of_ne {β β' : σ} (h : β ≠ β') (w w') :
     (d.shearedGrading β w).CancelsOnSteps (d.shearedGrading β' w').up ∧ (d.shearedGrading β w).CancelsOnSteps (d.shearedGrading β' w').down2 :=
-  ⟨d.translated_up_eq_transfer_line β' w' ▸ d.sheared_cancels_other_block h w (admissible_span_singleton _), d.sheared_cancels_other_block h w (admissible_hyp 0)⟩
+  ⟨d.sheared_grading_up β' w' ▸ d.sheared_cancels_other_block h w (admissible_span_singleton _), d.sheared_cancels_other_block h w (admissible_hyp 0)⟩
 
-private theorem exists_thresholds_of_chain_cover : ∃ f g : σ → Lp ℝ 2 d.C.ν, ∀ β,
+private theorem exists_lp_grading_coordinates : ∃ f g : σ → Lp ℝ 2 d.C.ν, ∀ β,
     ((f β =ᵐ[d.C.ν] fun ω => (ω β).1) ∧ d.C.level2 (f β) = (d.shearedGrading β 0).up ∧ d.C.level2 (-f β) = (d.shearedGrading β 0).down2) ∧
       (g β =ᵐ[d.C.ν] fun ω => (ω β).2) ∧ d.C.level2 (g β) = (d.secondGrading β).up ∧ d.C.level2 (-g β) = (d.secondGrading β).down2 := by
   choose f hf using fun β => MeasureFiltrations.exists_lp_of_opposite_level_sets d.C (g := fun ω => (ω β).1) (by fun_prop)
@@ -247,7 +247,7 @@ private theorem exists_thresholds_of_chain_cover : ∃ f g : σ → Lp ℝ 2 d.C
 private theorem coord_sum_cells (β : σ) (a : ℝ) :
     d.C.cell {ω | a ≤ lowerUnit ω β} = (d.Z β (.span _ {basisVector 0} ⊔ .span _ {basisVector 1})).step a ∧
       d.C.cell {ω | a ≤ -lowerUnit ω β} = (d.Z β (hyp 1 0 ⊓ hyp 1 1)).step a := by
-  obtain ⟨f, g, h⟩ := d.exists_thresholds_of_chain_cover
+  obtain ⟨f, g, h⟩ := d.exists_lp_grading_coordinates
   obtain ⟨⟨hEq6, hFixed7, fd⟩, eg, hEq10, hRelation3⟩ := h β
   have additionLawsExistIff := (d.b.X β).additionLawsExistIff.toIsModularEmbedding
   have measurable_coe_real : Measurable fun ω : logT σ => lowerUnit ω β := (measurable_pi_apply β).comp measurable_coordSum
@@ -257,7 +257,7 @@ private theorem coord_sum_cells (β : σ) (a : ℝ) :
   have le' : (.span _ {basisVector 0} : Condition p (j β)) ≤ hyp 1 1 :=
     (Submodule.span_singleton_le_iff_mem _ _).2 (basisVector_mem_hyp_of_ne zero_ne_one)
   constructor
-  · rw [← d.C.filtration_step _ measurable_coe_real e, d.C.filtration_add, hFixed7, hEq10, zero_up_eq_transfer_first_line, secondGrading_up, ← FiniteRankModel.isoTransfer_add,
+  · rw [← d.C.filtration_step _ measurable_coe_real e, d.C.filtration_add, hFixed7, hEq10, sheared_grading_zero_up, secondGrading_up, ← FiniteRankModel.isoTransfer_add,
       additionLawsExistIff.zeta_sup_of_disjoint (admissible_span_singleton (basisVector 0)) (admissible_span_singleton _) ((isCompl_span_hyp 1 0).disjoint.mono_right le)]
   · rw [← d.C.filtration_step _ measurable_coe_real.fun_neg ((Lp.coeFn_neg _).trans e.neg), neg_add, d.C.filtration_add, fd, hRelation3, shearedGrading_down, secondGrading_down,
       ← FiniteRankModel.isoTransfer_add, additionLawsExistIff.zeta_inf_of_codisjoint (admissible_hyp 0) (admissible_hyp 1)
@@ -278,7 +278,7 @@ theorem sheared_split_coord_sum_cell (β : σ) (w : ZMod (p ^ (j β + 1))) {F : 
     · exact d.sheared_cancels_of_hyp_or_mem β w (combined_hypotheses β) (.inl inf_le_left) a
     · exact d.sheared_cancels_other_block ne w (combined_hypotheses β') a
 theorem zero_shear_step_eq_cell (s t : σ → ℝ≥0) (c : ℝ) : (shearedFiltration ζ j E 0 s t).step c = d.C.cell {ω | c ≤ ratio_scalar_descends s t ω} := by
-  obtain ⟨f, g, h⟩ := d.exists_thresholds_of_chain_cover
+  obtain ⟨f, g, h⟩ := d.exists_lp_grading_coordinates
   have level : ∃ u : Lp ℝ 2 d.C.ν, u =ᵐ[d.C.ν] ratio_scalar_descends s t ∧ d.C.level2 u = shearedFiltration ζ j E 0 s t := by
     refine d.shearedFiltration_induction 0 (P := fun s t y => ∃ u : Lp ℝ 2 d.C.ν, u =ᵐ[d.C.ν] ratio_scalar_descends s t ∧ d.C.level2 u = y)
       ⟨0, (Lp.coeFn_zero ..).trans (.of_forall fun ω => by simp [ratio_scalar_descends]), d.C.filtration_zero⟩ ?_ (fun β c => ?_)

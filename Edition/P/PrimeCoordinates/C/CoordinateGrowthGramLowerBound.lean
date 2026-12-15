@@ -53,7 +53,7 @@ theorem integral_sq_le_gram_coordinate_box (hδ : isAdmissibleWeight p δ) (le :
   have hD := linearIndependent_of_form_separates (d' := d + d') hd h₃ (by simp [h₃, h₄])
   have hψ : IsAdmissibleForm p (φ' - φ) := ⟨fun e => by simpa [h₂, h₄] using LinearMap.congr_fun e d',
     (hφ.2.and hφ'.2).mono fun n hn => by simp [hn.1, hn.2]⟩
-  obtain ⟨𝒦, flat, mem, -⟩ := B.flat_permuted_directSum ![d', d + d'] ![φ' - φ, φ] (Fin.forall_fin_two.2 ⟨hψ, hφ⟩)
+  obtain ⟨𝒦, flat, mem, -⟩ := B.exists_common_cancellation_set ![d', d + d'] ![φ' - φ, φ] (Fin.forall_fin_two.2 ⟨hψ, hφ⟩)
     (by simp [Fin.forall_fin_two, h₁, h₂, h₃, h₄])
   have hSub := hγ.sub2 hδ.1
   have hSubRight := hγ'.sub2 hδ.1
@@ -150,9 +150,9 @@ theorem map_shiftedPair_eq_box_decomposition (le : c ≤ ϱ) : O.inducedMap (shi
   have C0 := (tail_opposite_eventually_orthogonal h hG g 0).2
   rw [g₀] at hIgnore u₃ v₂ C0
   rw [g₁] at u₁ v₁
-  have add : ∀ᶠ d in atTop, pairing2 (hasOppositePairs G d) ((x (evenLinearForm (basisVector m)) ⊞₂ c • prependDigit G (evenLinearForm (basisVector 0 + basisVector m))) ⊞₂
-      c • tailComplementSum D η l j (evenLinearForm (basisVector 0 + basisVector m))) = pairing2 (hasOppositePairs G d) (x (evenLinearForm (basisVector m)) ⊞₂ c • prependDigit G (evenLinearForm (basisVector 0 + basisVector m))) +
-        pairing2 (hasOppositePairs G d) (c • tailComplementSum D η l j (evenLinearForm (basisVector 0 + basisVector m))) := by
+  have add : ∀ᶠ d in atTop, pairing2 (truncatedSum G d) ((x (evenLinearForm (basisVector m)) ⊞₂ c • prependDigit G (evenLinearForm (basisVector 0 + basisVector m))) ⊞₂
+      c • tailComplementSum D η l j (evenLinearForm (basisVector 0 + basisVector m))) = pairing2 (truncatedSum G d) (x (evenLinearForm (basisVector m)) ⊞₂ c • prependDigit G (evenLinearForm (basisVector 0 + basisVector m))) +
+        pairing2 (truncatedSum G d) (c • tailComplementSum D η l j (evenLinearForm (basisVector 0 + basisVector m))) := by
     filter_upwards [EventuallyMatchesGrowth.box h hG u₁ hIgnore, EventuallyMatchesGrowth.box h hG u₁ u₃, C0] with d e₁ e₂ e₃
     have e₃ := (e₃ ⊥ bot_le).1
     rw [submoduleValue_bot h hG] at e₃

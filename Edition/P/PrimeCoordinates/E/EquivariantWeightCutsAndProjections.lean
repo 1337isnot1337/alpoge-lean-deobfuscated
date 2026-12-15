@@ -47,7 +47,7 @@ theorem smul_weight_cut (g : RenamingGroup) {u : W.M.F} (hu : FixedByFiniteCoord
   have target_matches := mutual_factor_of_ker_eq ((ker_rename g (restrictTo (I ∪ J))).trans (hg.move_coordinate_relations.1.trans (ker_restrict _).symm))
   rw [weight_cut_eq_of_support hu on, weight_cut_eq_of_support (hu.g g) (on.renaming hg), smul_stabilizer_proj, smul_box2, smul_comm, SupportedStabilizerProjections.smul_indexElement_of_renaming hg,
     stabilizer_proj_eq_of_mutual_dep target_matches.1 target_matches.2]
-theorem signed_tail_eq_indicator_sub {B : SignedDigitExpansion} {T : SampleDomain → Γ} (hB : B.Is T) {u : W.M.F} (hu : Invariant2 T u) (θ : ℝ≥0) :
+theorem signedStep_eq {B : SignedDigitExpansion} {T : SampleDomain → Γ} (hB : B.Is T) {u : W.M.F} (hu : Invariant2 T u) (θ : ℝ≥0) :
     cut2 W θ u = stabilizerProj T (u ⊞₂ θ • B.neg2 W) := by
   have plus := (hu.fixed_by_finite_coord_stabilizer hB.compare_of_coordinate_dependence).g B.g⁻¹
   have target_matches := mutual_factor_of_ker_eq ((ker_rename B.g (restrictTo B.I)).trans hB.symm)
@@ -68,7 +68,7 @@ private theorem weight_cut_box_defect_projection {B : SignedDigitExpansion} {T�
     (h₁ : Invariant2 T₁ u₁) (h₂ : Invariant2 Z secondVolume) (θ : ℝ≥0) (n₁ : InFixedPolar u₁) (n₁' : InFixedPolar (cut2 W θ u₁)) :
     dist (cut2 W θ (u₁ ⊞₂ secondVolume)) (cut2 W θ u₁ ⊞₂ cut2 W θ secondVolume) ^ 2 ≤
       2 * dist (u₁ ⊞₂ θ • B.neg2 W) (cut2 W θ u₁) * norm2 (fixedProj (cut2 W θ secondVolume)) := by
-  obtain ⟨A, hA⟩ := (hDataZ.1.rename2 B.g⁻¹).exists_generating_set
+  obtain ⟨A, hA⟩ := (hDataZ.1.rename2 B.g⁻¹).exists_on
   have hLeRenameKer : agreeOff B.I ≤ Setoid.ker (rename2 B.g⁻¹ Z) := by
     rw [← CoordIndex.move_le_move_iff B.g.1, ker_rename, ← CoordIndex.move_mul, ← Subgroup.coe_mul, mul_inv_cancel]
     exact hDataZ.2
@@ -98,7 +98,7 @@ theorem weight_cut_box_defect_le [Fintype Γ] {T₁ : SampleDomain → Γ} {Z : 
     rw [(norm_inner_dist_of_box_eq_zero B.of_equiv2).1, hB.top, ← normFromZero_partitionElement_sq (W := W) hT.1, Real.sqrt_sq (normOf_nonneg _)]
   have hDistTriangle := dist_triangle_left (u₁ ⊞₂ θ • B.neg2 W) 0 u₁
   rw [dist_self_box, normOf_smul, neg, add_comm] at hDistTriangle
-  rw [signed_tail_eq_indicator_sub hB h₁]
+  rw [signedStep_eq hB h₁]
   exact (dist_proj_le ((stabilizer_fixed_closed_subcone T₁).1.closed_convex_nonempty (stabilizer_fixed_closed_subcone T₁).2) _ (stabilizer_fixed_closed_subcone T₁).1.zero).trans hDistTriangle
 theorem weight_cut_scaled_partition_box [Fintype Γ] {T₁ : SampleDomain → Γ} {Z : SampleDomain → Δ} (hT : Uniform2 T₁) (h : Indep T₁ Z) {secondVolume : W.M.F} (h₂ : Invariant2 Z secondVolume)
     {θ ϱ : ℝ≥0} (hθ : θ ≤ ϱ) : cut2 W θ (ϱ • partitionValue W T₁ ⊞₂ secondVolume) = (ϱ - θ) • partitionValue W T₁ ⊞₂ cut2 W θ secondVolume := by
@@ -108,7 +108,7 @@ theorem weight_cut_scaled_partition_box [Fintype Γ] {T₁ : SampleDomain → Γ
     have := ((compatible_zero _ _).box_smul_add_and_cancel (B.of_equiv2 (W := W)) (ϱ - θ) θ).2
     rwa [tsub_add_cancel_of_le hθ, zero_box, zero_box, hB.top] at this
   have hShiftPartition : cut2 W θ (ϱ • partitionValue W T₁) = (ϱ - θ) • partitionValue W T₁ := by
-    rw [signed_tail_eq_indicator_sub hB (fix ϱ), level]
+    rw [signedStep_eq hB (fix ϱ), level]
     exact proj_eq_self ((stabilizer_fixed_closed_subcone T₁).1.closed_convex_nonempty (stabilizer_fixed_closed_subcone T₁).2) (fix _)
   have key := weight_cut_box_defect_projection hB hDataZ (fix ϱ) h₂ θ ((polar_partitionElement hT.1).smul ϱ) (hShiftPartition ▸ (polar_partitionElement hT.1).smul _)
   rw [level, hShiftPartition, dist_self, mul_zero, zero_mul] at key

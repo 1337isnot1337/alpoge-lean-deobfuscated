@@ -53,9 +53,9 @@ namespace EvaluationTransfer
 variable {M : FiniteRankModel.{0} K} {hM : M.mass2 = 1} (L : EvaluationTransfer M hM)
 def evalAt (s : K) (ξ : Filtration2 L.S) : M.F := Filtration2.map2 (L.ev s) (L.val_apply2 s) (L.evTop s) ξ
 def totalDegree2 (ξ : Filtration2 L.S) : ℝ≥0∞ := ∫⁻ a, L.dg (ξ.step a)
-theorem val_constantLift (U : M.Sub Unit) : val (L.constantLift U) = val U := by rw [← L.val_apply2 0, L.ev_constantLift]
+theorem val_map_submodule (U : M.Sub Unit) : val (L.constantLift U) = val U := by rw [← L.val_apply2 0, L.ev_constantLift]
 def constantFiltration (x : M.F) : Filtration2 L.S :=
-  Filtration2.map2 (⟨L.constantLift, OrderHomClass.mono L.constantLift⟩ : M.Sub Unit →o L.S) L.val_constantLift L.constantLift.map_top' x
+  Filtration2.map2 (⟨L.constantLift, OrderHomClass.mono L.constantLift⟩ : M.Sub Unit →o L.S) L.val_map_submodule L.constantLift.map_top' x
 variable {ι : Type} [Fintype ι]
 def penalizedEnergy (ν : ι → K) (ϑ : ℝ) (z : ι → M.F) (ξ : Filtration2 L.S) : ℝ :=
   (𝔼 i, dist (z i) (L.evalAt (ν i) ξ) ^ 2) / 2 + ϑ * (L.totalDegree2 ξ).toReal

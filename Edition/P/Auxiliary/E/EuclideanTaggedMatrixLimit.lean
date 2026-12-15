@@ -26,12 +26,12 @@ theorem exists_euclidean_tagged_matrix_limit (F : Flat) {q : ℕ} (n : ℕ → F
           (𝓝 (r.N (Tag.map (fun ξ => WithLp.toLp 2 fun i => ξ i * √(e i)) ∘ b)
             (Tag.map (fun ξ => WithLp.toLp 2 fun i => ξ i * √(e i)) ∘ a) m)) := by
   have hhy : (hyperUltrafilter : Filter ℕ) ≤ atTop := Nat.hyperfilter_le_atTop
-  have hMonoBound : VanishingRadius (hyperUltrafilter : Filter ℕ) (GaussianLimit.gaussianSequence n e) := fun ξ => (GaussianLimit.gaussianSequence_radius_tendsto n e ξ).mono_left hhy
-  have hNondeg := fun ξ ζ => (GaussianLimit.tendsto_pair_ex_gaussian F he hn ξ ζ).mono_left hhy
-  obtain ⟨r, hr, hshift⟩ := exists_eigen_rank_ultralimit F hyperUltrafilter one_pos (GaussianLimit.gaussianSequence n e) (GaussianLimit.gaussianSequence n e) hMonoBound hMonoBound
-    fun ξ ζ => ⟨_, (hNondeg ξ ζ).eventually_le_const (lt_add_one _)⟩
-  refine ⟨r, ⟨hshift, fun b a m ξ combined β β' θ hθ => ?_, fun b a m ζ ζ' β β' θ hθ => ?_,
-    fun ξ ζ => tendsto_nhds_unique (hr.one2 F ξ ζ) (hNondeg ξ ζ)⟩,
+  have hGaussianLimit : VanishingRadius (hyperUltrafilter : Filter ℕ) (GaussianLimit.gaussianSequence n e) := fun ξ => (GaussianLimit.gaussianSequence_radius_tendsto n e ξ).mono_left hhy
+  have hGaussianPairLimit := fun ξ ζ => (GaussianLimit.tendsto_pair_ex_gaussian F he hn ξ ζ).mono_left hhy
+  obtain ⟨r, hr, hshift⟩ := exists_eigen_rank_ultralimit F hyperUltrafilter one_pos (GaussianLimit.gaussianSequence n e) (GaussianLimit.gaussianSequence n e) hGaussianLimit hGaussianLimit
+    fun ξ ζ => ⟨_, (hGaussianPairLimit ξ ζ).eventually_le_const (lt_add_one _)⟩
+  refine ⟨r, ⟨hshift, fun b a m ξ xiPrime β β' θ hθ => ?_, fun b a m ζ ζ' β β' θ hθ => ?_,
+    fun ξ ζ => tendsto_nhds_unique (hr.one2 F ξ ζ) (hGaussianPairLimit ξ ζ)⟩,
     fun b a m hb ha => GaussianLimit.tendsto_ex_to_norm F he hn hhy hr b a m hb ha⟩
   · refine GaussianLimit.norm_log_convex F n e hr m hθ (fun _ => GaussianLimit.isConvexCombo_self θ _) ?_
     rintro (_ | i)

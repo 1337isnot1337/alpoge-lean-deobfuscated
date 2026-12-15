@@ -50,7 +50,7 @@ theorem Eqv.smul (hx : Eqv x) (c : ℝ≥0) : Eqv fun E => c • x E := fun g E 
   rw [smul_comm, hx g E hE]
 theorem Eqv.box (hx : Eqv x) (hy : Eqv y) : Eqv fun E => x E ⊞₂ y E := fun g E hE => by
   rw [smul_box2, hx g E hE, hy g E hE]
-theorem Le.smul_le2 [AddCommGroup Γ] (hx : Le x x) {ϱ rhoPrime : ℝ≥0} (hRhoBound : ϱ ≤ rhoPrime) :
+theorem Le.smul_mono3 [AddCommGroup Γ] (hx : Le x x) {ϱ rhoPrime : ℝ≥0} (hRhoBound : ϱ ≤ rhoPrime) :
     Le (fun E => ϱ • x E) fun E => rhoPrime • x E := fun E E' hE => by
   obtain ⟨δ, rfl⟩ := exists_add_of_le hRhoBound
   rw [← box_smul_assoc, ← box_smul_assoc, hx.smul ϱ E E' hE]
@@ -58,7 +58,7 @@ end Uniform2
 
 open SignedCoordinate
 namespace DegreeFiltration
-theorem digit_zero_eq_residueHom (x : ZMod (p ^ (j + 1))) :
+theorem slot_compression_zero_eq_cast_hom (x : ZMod (p ^ (j + 1))) :
     slotCompression p 0 x = ZMod.castHom (dvd_pow_self p j.succ_ne_zero) (ZMod p) x := by
   simp [slotCompression, ZMod.natCast_val]
 theorem reduceCoeffs_basis_ne_zero (i : ℕ) : reduceCoeffs (basisVector i : LevelVector p j) ≠ 0 := by simp [reduce_coeffs_basis]

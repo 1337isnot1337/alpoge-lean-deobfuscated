@@ -95,25 +95,25 @@ theorem split (hq : O.Lift ϱ γ q) (C : Finset (OnePoint (ZMod p))) {y : OnePoi
     fibreInterp p C (fun v => scaledShiftFamily q (fun E => ϱ • G.up (j + 1) E) 1 v ⊞₂ y v) s =
       fibreInterp p C (scaledShiftFamily q (fun E => ϱ • G.up (j + 1) E) 1) s ⊞₂ fibreInterp p C y s := by
   have T := eq_zero_of_zsmul_eq_zero O h hG 1
-  have hMax2 := fun v => (single_lift_shift_growth_and_image h hG hq 1 v).1
+  have hAtOne := fun v => (single_lift_shift_growth_and_image h hG hq 1 v).1
   have my := fun v hWitness => eventualEquality_zero_weights h hG 1 (hy v hWitness)
-  have hBox2 := fun v hWitness => (hMax2 v).box h hG (my v hWitness)
-  have hFirstEstimate2 := fun v => weighted_form_orthogonal_to_pair O h hG 1 hq.weight3 (generator_pencil_ne_zero (1 : LinearGroup p j) v)
-  have equivC := fun v hWitness => graph_orthogonal_of_avoids_level O h hG (hy v hWitness)
+  have hBoxAtV := fun v hWitness => (hAtOne v).box h hG (my v hWitness)
+  have hOneAux := fun v => weighted_form_orthogonal_to_pair O h hG 1 hq.weight3 (generator_pencil_ne_zero (1 : LinearGroup p j) v)
+  have hVAux := fun v hWitness => graph_orthogonal_of_avoids_level O h hG (hy v hWitness)
   obtain ⟨mem, saturated_of_lift_base⟩ := interpolated_shift_mem_and_image h hG hq 1 C s
   have mem' := EventuallyMatchesGrowth.mem_growth_matching_closure (EventuallyMatchesGrowth.eval2 h hG C my s)
   have label : ∀ v ∈ C, O.inducedMap (scaledShiftFamily q (fun E => ϱ • G.up (j + 1) E) 1 v ⊞₂ y v) =
       O.Z.F γ (generatorPencil (1 : LinearGroup p j) v) ⊞₂ O.inducedMap (y v) ⊞₂ ϱ • V' O 1 := fun v hWitness => by
-    rw [GrowthActionCompatibility.inducedMap, (map_preserves_cone_geometry h hG O.T (EventuallyMatchesGrowth.mem_growth_matching_closure (hMax2 v)) (EventuallyMatchesGrowth.mem_growth_matching_closure (my v hWitness))).2.1, box_comm,
-      box_comm (O.Z.F γ _), T.box_assoc2 (equivC v hWitness) (hFirstEstimate2 v)]
+    rw [GrowthActionCompatibility.inducedMap, (map_preserves_cone_geometry h hG O.T (EventuallyMatchesGrowth.mem_growth_matching_closure (hAtOne v)) (EventuallyMatchesGrowth.mem_growth_matching_closure (my v hWitness))).2.1, box_comm,
+      box_comm (O.Z.F γ _), T.box_assoc2 (hVAux v hWitness) (hOneAux v)]
     exact congrArg _ (single_lift_shift_growth_and_image h hG hq 1 v).2
-  refine dist_eq_zero.1 ((map_preserves_cone_geometry h hG O.T (EventuallyMatchesGrowth.mem_growth_matching_closure (EventuallyMatchesGrowth.eval2 h hG C hBox2 s))
+  refine dist_eq_zero.1 ((map_preserves_cone_geometry h hG O.T (EventuallyMatchesGrowth.mem_growth_matching_closure (EventuallyMatchesGrowth.eval2 h hG C hBoxAtV s))
     ((isSubcone_and_isClosed h hG 1).1.box _ mem _ mem')).1.symm.trans (dist_eq_zero.2 ?_))
-  rw [map_projective_evaluation h hG O.T C hBox2 s, projective_op_congr C s label, T.projective_op_pair_shift (fun v hWitness => T.orthogonal_to_both_box (hFirstEstimate2 v) (equivC v hWitness)),
+  rw [map_projective_evaluation h hG O.T C hBoxAtV s, projective_op_congr C s label, T.projective_op_pair_shift (fun v hWitness => T.orthogonal_to_both_box (hOneAux v) (hVAux v hWitness)),
     (O.Z.projective_box_split_orthogonal (generator_forms_independent 1) hq.weight3 C _ (fun v hWitness => O.cancelled_graph_of_avoids_level h hG (hy v hWitness)) s).1,
     (map_preserves_cone_geometry h hG O.T mem mem').2.1, map_projective_evaluation h hG O.T C my s, box_comm (O.T.inducedMap.toFiltration3 (fibreInterp p C _ s)),
     box_comm (fibreInterp p C _ s),
-    T.box_assoc2 (T.orthogonal_to_both_projective_op equivC s) (rat_indicator_orthogonal_to_pair h hG hq.weight3 1 C s)]
+    T.box_assoc2 (T.orthogonal_to_both_projective_op hVAux s) (rat_indicator_orthogonal_to_pair h hG hq.weight3 1 C s)]
   exact congrArg _ saturated_of_lift_base.symm
 private theorem norm_sq_of_orthogonal_graph_split {g : LinearGroup p j} {u : W.M.F} (mem : u ∈ growthMatchingClosure G g) {x : O.T.N.F} {c : ℝ≥0}
     (e : O.inducedMap u = x ⊞₂ c • V' O g) (hx : IsFiberStable O g x) (trace_zero_on_real_span : ∀ i, reduceCoeffs (survives g i) ≠ 0 → pairing2 x (O.G' (survives g i)) = 0) :

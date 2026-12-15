@@ -69,7 +69,7 @@ private theorem map_sub_le_of_proj_support [Fact p.Prime] {N : FiniteRankModel.{
   rw [← Sub.mapEnd_mul, G.setProj_singleton, hsplit, Sub.mapEnd_mul]
   exact Sub.map_end_mono _ le_top
 
-private theorem map_sub_le_of_maps_to [Fact p.Prime] [Fintype ι] [DecidableEq ι]
+private theorem map_sub_le_of_weight_shift [Fact p.Prime] [Fintype ι] [DecidableEq ι]
     (shift : gradingShiftUnit) (Z : GradedWittAction p dep) (ω : ι → ℝ) (φ : CoordPolynomial (PrimeFieldClosure2 p) dep)
     {s s' : Set (CoordIndex dep → ℕ)}
     (h : ∀ a ∈ φ.support, ∀ u t, t ∈ s →
@@ -90,7 +90,7 @@ private theorem map_sub_le_of_maps_to [Fact p.Prime] [Fintype ι] [DecidableEq �
     rw [hm, map_smul, mul_smul_comm, smul_mul_assoc, imported_bound_spec a ha, smul_zero]
   exact h a ha u t ht ((shift p ι dep Z).1 a t u hne' ω)
 
-private theorem weightedCoordSum_indicator [Fintype ι] [DecidableEq ι] (T : Finset ι)
+private theorem weighted_coord_sum_indicator [Fintype ι] [DecidableEq ι] (T : Finset ι)
     (t : CoordIndex dep → ℕ) :
     weightedCoordSum p (indicatorWeight2 T) t = ∑ β ∈ four_point_height_bound dep T, scaledCoord2 p t β := by
   simp only [weightedCoordSum, indicatorWeight2, four_point_height_bound, Finset.sum_filter, ite_mul, one_mul, zero_mul]
@@ -107,9 +107,9 @@ private theorem total_exponent_weight_nonneg [Fintype ι] (t : CoordIndex dep �
 end Cells
 
 theorem upperRelativeBound : upperLengthReduction := by
-  intro scale shift len eventually_low_gap_top controlled_approx_of_same_point word point p _ ι _ _ dep n a e σ S z w ws T T' x x' hT hTT' hz
+  intro scale shift len hLenSpec hControlled word point p _ ι _ _ dep n a e σ S z w ws T T' x x' hT hTT' hz
   set P := gridCorner (Fintype.card (CoordIndex dep)) n a e σ
-  obtain ⟨hΔ, hDeltaAux5, heN, hSigmaAux3, -, -, hσ, -⟩ := scale _ n a e σ P S.sizes rfl
+  obtain ⟨hΔ, hScaleSpec, heN, hScaleAux, -, -, hσ, -⟩ := scale _ n a e σ P S.sizes rfl
   set b : ℝ := (Fintype.card (CoordIndex dep) : ℝ) with hb
   have hb1 : (1 : ℝ) ≤ b := by
     rw [hb]
@@ -117,7 +117,7 @@ theorem upperRelativeBound : upperLengthReduction := by
   have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast S.sizes.order
   have he := S.sizes.importedHeightGapProof
   have hσ1 : 1 ≤ σ := by nlinarith
-  have hSigmaMem : σ ≤ p := (le_self_pow₀ hσ1 (by norm_num : (3 : ℕ) ≠ 0)).trans S.prime
+  have hSigmaLeP : σ ≤ p := (le_self_pow₀ hσ1 (by norm_num : (3 : ℕ) ≠ 0)).trans S.prime
   have hNPos : 0 < P.N := by linarith
   have hPLower3 : (1 + e) * P.N ≤ p := by nlinarith
   obtain ⟨π, hπ⟩ := S.dist
@@ -125,20 +125,20 @@ theorem upperRelativeBound : upperLengthReduction := by
     point p ι dep π S.E hπ ((1 + e) * P.N) (x * P.N) z (w :: ws) T (mul_pos (by linarith) hNPos)
       hPLower3 hz
   have hT' : T'.Nonempty := hT.mono hTT'
-  have hWord := eventually_low_gap_top p ι dep n a e σ S
+  have hLenApp := hLenSpec p ι dep n a e σ S
   have hW := word p ι dep n a e σ S (joinedThresholdExpr w ws T (x + x' + e))
     (every_atom_join_atoms _ w ws T _ fun _ => hT)
-  have hApprox4 := controlled_approx_of_same_point p ι dep n a e σ S z T' x' hT'
+  have hControlledApp := hControlled p ι dep n a e σ S z T' x' hT'
   set evalSup := (joinedThresholdExpr w ws T (x + x' + e)).eval S.Z.transportModel
-  have hImported : ∀ v ∈ w :: ws, S.Z.transportModel (.t v T (x + x' + e)) ≤ evalSup :=
+  have hTermsLe : ∀ v ∈ w :: ws, S.Z.transportModel (.t v T (x + x' + e)) ≤ evalSup :=
     atom_le_eval_join_atoms S.Z.transportModel w ws T _
-  have hLiftLe : S.Z.L.lift (S.X.CoordPolynomial P) ≤ evalSup := le_sup_right.trans (hImported w List.mem_cons_self)
+  have hLiftLe : S.Z.L.lift (S.X.CoordPolynomial P) ≤ evalSup := le_sup_right.trans (hTermsLe w List.mem_cons_self)
   set sz : Set (CoordIndex dep → ℕ) :=
     {t | ∑ β ∈ four_point_height_bound dep T', (scaledCoord2 p t β - P.Δ + 6) ≤ x' * P.N} with hAtomCount2
   have hZeroTerm : (S.Z.G.sub2 sz).mapEnd (S.Z.ϱ 0) ≤ evalSup := by
     rw [map_zero, Sub.mapEnd_zero]
     exact bot_le
-  have hAdd2 : ∀ f g, (S.Z.G.sub2 sz).mapEnd (S.Z.ϱ f) ≤ evalSup →
+  have hGBound : ∀ f g, (S.Z.G.sub2 sz).mapEnd (S.Z.ϱ f) ≤ evalSup →
       (S.Z.G.sub2 sz).mapEnd (S.Z.ϱ g) ≤ evalSup → (S.Z.G.sub2 sz).mapEnd (S.Z.ϱ (f + g)) ≤ evalSup :=
     fun f g hf hg => by
     rw [map_add]
@@ -149,17 +149,17 @@ theorem upperRelativeBound : upperLengthReduction := by
   have hcard : ((four_point_height_bound dep T').card : ℝ) ≤ b := by
     rw [hb]
     exact_mod_cast Finset.card_le_univ _
-  have hLow4 : ∀ v ∈ w :: ws, ∀ φ ∈ dualWeightLE p dep (PrimeFieldClosure2 p) (indicatorWeight2 T) (x * P.N),
+  have hPhiBound : ∀ v ∈ w :: ws, ∀ φ ∈ dualWeightLE p dep (PrimeFieldClosure2 p) (indicatorWeight2 T) (x * P.N),
       (S.Z.G.sub2 sz).mapEnd (S.Z.ϱ (S.E v * φ)) ≤ evalSup := by
     intro v hWitness φ hφ
     rw [map_mul, Sub.mapEnd_mul]
-    refine (Sub.map_end_mono _ (map_sub_le_of_maps_to shift S.Z.toGradedWittAction (indicatorWeight2 T) φ
+    refine (Sub.map_end_mono _ (map_sub_le_of_weight_shift shift S.Z.toGradedWittAction (indicatorWeight2 T) φ
       (s' := {t | ∑ β ∈ four_point_height_bound dep T, (scaledCoord2 p t β - P.Δ + 6) ≤ (x + x' + e) * P.N})
       ?_)).trans
-      (le_sup_left.trans (hImported v hWitness))
+      (le_sup_left.trans (hTermsLe v hWitness))
     intro c hc u t ht hut
     have hc' : dualIndexWeight p (indicatorWeight2 T) c ≤ x * P.N := ((MvPolynomial.mem_restrictSupport_iff _).1 hφ) hc
-    rw [weightedCoordSum_indicator, weightedCoordSum_indicator] at hut
+    rw [weighted_coord_sum_indicator, weighted_coord_sum_indicator] at hut
     have hmono :
         ∑ β ∈ four_point_height_bound dep T, scaledCoord2 p t β ≤ ∑ β ∈ four_point_height_bound dep T', scaledCoord2 p t β :=
       Finset.sum_le_sum_of_subset_of_nonneg hsub fun β _ _ => scaled_exponent_nonneg t β
@@ -171,44 +171,44 @@ theorem upperRelativeBound : upperLengthReduction := by
     have h2 : 0 ≤ ((four_point_height_bound dep T).card : ℝ) * (P.Δ - 6) :=
       mul_nonneg (Nat.cast_nonneg _) (by linarith)
     nlinarith
-  have hHigh : ∀ χ ∈ dualWeightGE p dep (PrimeFieldClosure2 p) 1 ((1 + e) * P.N),
+  have hChiBound : ∀ χ ∈ dualWeightGE p dep (PrimeFieldClosure2 p) 1 ((1 + e) * P.N),
       (S.Z.G.sub2 sz).mapEnd (S.Z.ϱ χ) ≤ evalSup := by
     intro χ hχ
-    refine (map_sub_le_of_maps_to shift S.Z.toGradedWittAction 1 χ ?_).trans
-      (hWord.2.2.1.trans hLiftLe)
+    refine (map_sub_le_of_weight_shift shift S.Z.toGradedWittAction 1 χ ?_).trans
+      (hLenApp.2.2.1.trans hLiftLe)
     intro c hc u t _ hut
     have hc' : (1 + e) * P.N ≤ dualIndexWeight p 1 c := ((MvPolynomial.mem_restrictSupport_iff _).1 hχ) hc
     have := total_exponent_weight_nonneg (p := p) t
     simp only [Set.mem_ofPred_eq]
     linarith
-  have hFirstMoment : S.Z.transportModel (.t z T' x') ≤ evalSup := by
+  have hZLe : S.Z.transportModel (.t z T' x') ≤ evalSup := by
     refine sup_le ?_ hLiftLe
-    obtain ⟨y, hy, χ, hχ, hChart2⟩ := Submodule.mem_sup.1 hE
-    rw [← hChart2]
-    refine hAdd2 y χ ?_ (hHigh χ hχ)
+    obtain ⟨y, hy, χ, hχ, hSumEq⟩ := Submodule.mem_sup.1 hE
+    rw [← hSumEq]
+    refine hGBound y χ ?_ (hChiBound χ hχ)
     refine Submodule.iSup_induction _ (motive := fun f => (S.Z.G.sub2 sz).mapEnd (S.Z.ϱ f) ≤ evalSup) hy
-      (fun v f hf => ?_) hZeroTerm hAdd2
+      (fun v f hf => ?_) hZeroTerm hGBound
     refine Submodule.iSup_induction _ (motive := fun f => (S.Z.G.sub2 sz).mapEnd (S.Z.ϱ f) ≤ evalSup) hf
-      (fun hWitness g hg => ?_) hZeroTerm hAdd2
+      (fun hWitness g hg => ?_) hZeroTerm hGBound
     obtain ⟨φ, hφ, rfl⟩ := hg
-    exact hLow4 v hWitness φ hφ
-  set termValue := initialNodeLabel S.X.toGeometricPoint2 P (.t z T' x')
+    exact hPhiBound v hWitness φ hφ
+  set evalPoint := initialNodeLabel S.X.toGeometricPoint2 P (.t z T' x')
   set J := (joinedThresholdExpr w ws T (x + x' + e)).eval (initialNodeLabel S.X.toGeometricPoint2 P)
-  have hLeM : termValue ≤ S.X.M P := sup_le inf_le_left hWord.2.1
-  have hLeMid : S.X.baseKernel P ≤ termValue := hWord.1.trans le_sup_right
+  have hLeM : evalPoint ≤ S.X.M P := sup_le inf_le_left hLenApp.2.1
+  have hLeMid : S.X.baseKernel P ≤ evalPoint := hLenApp.1.trans le_sup_right
   have hlen := ((len p (CoordIndex dep) (coordLevel dep) S.Ω S.Z.N (σ ^ 2) (1 / (4 * σ)) 3 S.X.toGeometricPoint2 P S.Z.G
-    (scaledCoord2 p) S.Z.L termValue J hLeM).1 hLeMid (hWord.1.trans hW.1.1) hW.1.2).1
-  have hrel : ValuedLattice.rel (S.Z.L.lift termValue) (S.Z.L.lift J) ≤
-      ValuedLattice.rel (S.Z.L.lift termValue) (S.Z.transportModel (.t z T' x')) :=
-    sub_le_sub_left (ValuedLattice.strict.monotone (inf_le_inf_left _ (hFirstMoment.trans hW.2.1))) _
-  have hStrictPos : 0 < σ := by linarith
+    (scaledCoord2 p) S.Z.L evalPoint J hLeM).1 hLeMid (hLenApp.1.trans hW.1.1) hW.1.2).1
+  have hrel : ValuedLattice.rel (S.Z.L.lift evalPoint) (S.Z.L.lift J) ≤
+      ValuedLattice.rel (S.Z.L.lift evalPoint) (S.Z.transportModel (.t z T' x')) :=
+    sub_le_sub_left (ValuedLattice.strict.monotone (inf_le_inf_left _ (hZLe.trans hW.2.1))) _
+  have hSigmaPos : 0 < σ := by linarith
   have hsum : (18 / 5 * b + 3 / 4) / σ + 1 / (4 * σ) = (18 / 5 * b + 1) / σ := by
     field_simp
     ring
-  calc ValuedLattice.rel termValue J ≤ ValuedLattice.rel (S.Z.L.lift termValue) (S.Z.L.lift J) + 1 / (4 * σ) := by
+  calc ValuedLattice.rel evalPoint J ≤ ValuedLattice.rel (S.Z.L.lift evalPoint) (S.Z.L.lift J) + 1 / (4 * σ) := by
         linarith [(abs_le.1 hlen).2]
-    _ ≤ (18 / 5 * b + 3 / 4) / σ + 1 / (4 * σ) := by linarith [hApprox4.2]
+    _ ≤ (18 / 5 * b + 3 / 4) / σ + 1 / (4 * σ) := by linarith [hControlledApp.2]
     _ = (18 / 5 * b + 1) / σ := hsum
-    _ ≤ 5 * b / σ := div_le_div_of_nonneg_right (by linarith) hStrictPos.le
+    _ ≤ 5 * b / σ := div_le_div_of_nonneg_right (by linarith) hSigmaPos.le
 
 end ArithmeticCore.PrimeBounds

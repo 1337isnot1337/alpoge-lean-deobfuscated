@@ -183,7 +183,7 @@ theorem basis_isPrimitive (g : LinearGroup p m) (l : ℕ) : IsPrimitive2 (PrimeC
 set_option linter.unusedVariables false in
 theorem mem_diagonal_iff (hj : ∀ l, j l ≤ m + 1) {a : LevelVector p m} : a ∈ diagonal2 g j ↔
     (∀ l : Fin d, (p : ZMod (p ^ (m + 1))) ^ (m + 1 - j l) ∣ g.1.symm a l) ∧ ∀ l, d ≤ l → g.1.symm a l = 0 := by
-  rw [CoordinateBoxes.diagonal_eq_box, CoordinateBoxes.mem_box_iff]
+  rw [CoordinateBoxes.diagonal_eq_box, CoordinateBoxes.mem_box_iff_dvd]
   refine ⟨fun h => ⟨fun l => ?_, fun l hl => ?_⟩, fun h l => ?_⟩
   · simpa only [dite_eq_left l.2] using h l
   · simpa only [dite_eq_right (not_lt.2 hl), CoordinateBoxes.modulus_pow_dvd_iff_zero] using h l

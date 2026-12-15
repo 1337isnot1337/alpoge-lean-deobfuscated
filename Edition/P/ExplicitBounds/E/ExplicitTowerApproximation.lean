@@ -24,7 +24,7 @@ def boundedTowerApproximation : Prop :=
         α) (z α) π) →
         π ≤ J ^ (-1 / 2 : ℝ) →
     ((Fintype.card σ : ℝ) * n ≤ t ^ 7) → ∑ x, (a x : ℝ) ≤ t ^ 3 →
-    ∃ y, A.isFiniteBasic y ∧ LocalModels.IsIntegerStep y ⌊t ^ (b + 16)⌋₊ ∧ S.IsFiniteInf y ∧
+    ∃ y, A.isFiniteBasic y ∧ LocalModels.IsIntegerStep y ⌊t ^ (b + 16)⌋₊ ∧ S.IsBoundedFiniteIntegerStep y ∧
       d.D y ≤ (1 + 3 / √(t)) * ∑ α,
           mass2 n S.κ (fun j => a (α, j)) * z α + (S.lam : ℝ) ^ 2 * J / t ^ 13 ∧
       towerApproximation S Z a y (S.lam * (4 * ∑ x, (a x : ℝ) / t ^ 3 + (1 + ∑ x, (a x : ℝ)) / t ^ 4))
@@ -35,22 +35,22 @@ private lemma probability_power_bounds {J : ℝ} (hIndexJ : 64 ≤ J) :
   have hJNonneg : 0 < J := by linarith
   set s := J ^ (-1 / 6 : ℝ) with hs
   have hs0 : 0 ≤ s := Real.rpow_nonneg hJNonneg.le _
-  have hPowBound8 (k : ℕ) : s ^ k = J ^ (-1 / 6 * (k : ℝ)) := by
+  have hPowScale (k : ℕ) : s ^ k = J ^ (-1 / 6 * (k : ℝ)) := by
     rw [hs, ← Real.rpow_natCast, ← Real.rpow_mul hJNonneg.le]
-  have h6 : s ^ 6 = J⁻¹ := by rw [hPowBound8]; norm_num [Real.rpow_neg_one]
-  have h2 : s ^ 2 = J ^ (-1 / 3 : ℝ) := by rw [hPowBound8]; norm_num
-  have h3 : s ^ 3 = J ^ (-1 / 2 : ℝ) := by rw [hPowBound8]; norm_num
-  have hHalf2 : s ≤ 1 / 2 := by
+  have hSixthPowEqInv : s ^ 6 = J⁻¹ := by rw [hPowScale]; norm_num [Real.rpow_neg_one]
+  have h2 : s ^ 2 = J ^ (-1 / 3 : ℝ) := by rw [hPowScale]; norm_num
+  have h3 : s ^ 3 = J ^ (-1 / 2 : ℝ) := by rw [hPowScale]; norm_num
+  have hsLeHalf : s ≤ 1 / 2 := by
     refine le_of_pow_le_pow_left₀ (n := 6) (by norm_num) (by norm_num) ?_
-    rw [h6]
+    rw [hSixthPowEqInv]
     calc J⁻¹ ≤ 64⁻¹ := inv_anti₀ (by norm_num) hIndexJ
       _ = (1 / 2) ^ 6 := by norm_num
-  rw [← h2, ← h3, ← h6]
-  have hPowTwentyTwo : s ^ 22 ≤ 1 / 2 := (pow_le_of_le_one hs0 (by linarith) (by norm_num)).trans hHalf2
+  rw [← h2, ← h3, ← hSixthPowEqInv]
+  have hsPowLeHalf : s ^ 22 ≤ 1 / 2 := (pow_le_of_le_one hs0 (by linarith) (by norm_num)).trans hsLeHalf
   constructor
-  · nlinarith [mul_le_mul_of_nonneg_left hPowTwentyTwo (pow_nonneg hs0 2),
-      mul_le_mul_of_nonneg_left hHalf2 (pow_nonneg hs0 2)]
-  · nlinarith [mul_le_mul_of_nonneg_left hHalf2 hs0]
+  · nlinarith [mul_le_mul_of_nonneg_left hsPowLeHalf (pow_nonneg hs0 2),
+      mul_le_mul_of_nonneg_left hsLeHalf (pow_nonneg hs0 2)]
+  · nlinarith [mul_le_mul_of_nonneg_left hsLeHalf hs0]
 
 private lemma weighted_mass_eq_sum {n : ℕ} {σ : Type} [Fintype σ] (κ : ℝ) (z : σ → ℝ) (a : σ × Fin n → ℝ≥0) :
     ∑ α, mass2 n κ (fun j => a (α, j)) * z α =
@@ -108,7 +108,7 @@ private lemma degree_remainder_bound {t L J errorRate s K c R : ℝ} (ht : 20 �
     errorRate * s + K * (2 * c * R ^ 2) ≤ L ^ 2 * J / t ^ 13 := by
   have hPos12 : 0 < t := by linarith
   set X := L ^ 2 / t ^ 14 with hX
-  have hXBound3 : t ^ 26 ≤ X := by
+  have htPowLeX : t ^ 26 ≤ X := by
     rw [hX, le_div_iff₀ (by positivity)]
     calc t ^ 26 * t ^ 14 = (t ^ 20) ^ 2 := by ring
       _ ≤ L ^ 2 := pow_le_pow_left₀ (by positivity) hL 2
@@ -122,11 +122,11 @@ private lemma degree_remainder_bound {t L J errorRate s K c R : ℝ} (ht : 20 �
     calc K * (2 * c * R ^ 2) ≤ K * (2 * t ^ 2 * J) := mul_le_mul_of_nonneg_left (by linarith) hK0
       _ ≤ t ^ 7 * (2 * t ^ 2 * J) := mul_le_mul_of_nonneg_right hK (by positivity)
       _ = 2 * t ^ 9 * J := by ring
-  have hGrowth : 2 * t ^ 9 ≤ X * (t - 1) := by
+  have hTwicePowLeProduct : 2 * t ^ 9 ≤ X * (t - 1) := by
     nlinarith [pow_le_pow_right₀ (by linarith : (1 : ℝ) ≤ t) (by norm_num : 9 ≤ 26),
       pow_nonneg hPos12.le 9]
   have e : L ^ 2 * J / t ^ 13 = X * J + X * (t - 1) * J := by rw [hX]; field_simp; ring
-  nlinarith [mul_le_mul_of_nonneg_right hGrowth hIndexJ]
+  nlinarith [mul_le_mul_of_nonneg_right hTwicePowLeProduct hIndexJ]
 
 private lemma total_degree_le_half_cube {t L J M h : ℝ} {b : ℕ} (ht : 20 ≤ t) (hhNonneg2 : 0 ≤ h) (hh : h ≤ 1)
     (hM : M ≤ t ^ 3 * (t * (2 / 5 * L ^ 2) * (2 * J))) (hLBound : 0 ≤ L) (hL : L ≤ 2 * t ^ b)
@@ -139,20 +139,20 @@ private lemma total_degree_le_half_cube {t L J M h : ℝ} {b : ℕ} (ht : 20 ≤
       (mul_le_mul_of_nonneg_right (by linarith) (by positivity))
   have h2 : L ^ 2 * J / t ^ 13 ≤ L ^ 2 * J := div_le_self (by positivity) (one_le_pow₀ htLower)
   have hL2 : L ^ 2 ≤ 4 * (t ^ b) ^ 2 := by nlinarith
-  have hCube2 : 8000 ≤ t ^ 3 := by nlinarith [pow_le_pow_left₀ (by norm_num) ht 3]
-  have hFourLe4 : 1 ≤ t ^ 4 := one_le_pow₀ htLower
+  have hCubeLower : 8000 ≤ t ^ 3 := by nlinarith [pow_le_pow_left₀ (by norm_num) ht 3]
+  have hOneLeFourthPow : 1 ≤ t ^ 4 := one_le_pow₀ htLower
   have hB : 0 ≤ (t ^ b) ^ 2 := sq_nonneg _
   have h3 : (8 / 5 * t ^ 4 + 1) * L ^ 2 ≤ (t ^ b) ^ 2 * t ^ 7 := by
     rw [show t ^ 7 = t ^ 4 * t ^ 3 by ring]
     nlinarith [mul_le_mul_of_nonneg_left hL2 (by positivity : (0 : ℝ) ≤ 8 / 5 * t ^ 4 + 1),
-      mul_le_mul_of_nonneg_left hFourLe4 hB,
-      mul_le_mul_of_nonneg_left hCube2 (mul_nonneg hB (by positivity : (0 : ℝ) ≤ t ^ 4))]
+      mul_le_mul_of_nonneg_left hOneLeFourthPow hB,
+      mul_le_mul_of_nonneg_left hCubeLower (mul_nonneg hB (by positivity : (0 : ℝ) ≤ t ^ 4))]
   have h4 := mul_le_mul_of_nonneg_right (h3.trans hIndexJ) hJNonneg
   have e : 2 * (t ^ 3 * (t * (2 / 5 * L ^ 2) * (2 * J))) + L ^ 2 * J =
       (8 / 5 * t ^ 4 + 1) * L ^ 2 * J := by ring
   nlinarith [mul_self_nonneg J]
 
-private lemma combined_error_le_geometric {t L s K e f tr : ℝ} (ht : 20 ≤ t) (hL : t ^ 12 ≤ L) (hs : 0 ≤ s)
+private lemma scaled_error_sum_le {t L s K e f tr : ℝ} (ht : 20 ≤ t) (hL : t ^ 12 ≤ L) (hs : 0 ≤ s)
     (hK0 : 0 ≤ K) (hK : K ≤ t ^ 7) (he : e ≤ L * (4 / t ^ 3 + 1 / t ^ 5)) (hf : f ≤ L / t ^ 6)
     (hStepError : tr ≤ 3) : s * (e + f) + K * (2 + tr) ≤ L * (4 * (s / t ^ 3) + (1 + s) / t ^ 4) := by
   have hPos12 : 0 < t := by linarith
@@ -166,9 +166,9 @@ private lemma combined_error_le_geometric {t L s K e f tr : ℝ} (ht : 20 ≤ t)
   have h2 : 5 * t ^ 7 ≤ L / t ^ 4 := by
     rw [le_div_iff₀ (by positivity)]
     nlinarith [show t ^ 12 = t * t ^ 11 by ring, pow_nonneg hPos12.le 11]
-  have hTermAux : K * (2 + tr) ≤ 5 * t ^ 7 := by nlinarith
+  have hTraceTermUpper : K * (2 + tr) ≤ 5 * t ^ 7 := by nlinarith
   calc s * (e + f) + K * (2 + tr) ≤ s * (L * (4 / t ^ 3 + 1 / t ^ 5) + L / t ^ 6) + 5 * t ^ 7 :=
-        add_le_add (mul_le_mul_of_nonneg_left (add_le_add he hf) hs) hTermAux
+        add_le_add (mul_le_mul_of_nonneg_left (add_le_add he hf) hs) hTraceTermUpper
     _ = 4 * (s / t ^ 3) * L + s * L * (1 / t ^ 5 + 1 / t ^ 6) + 5 * t ^ 7 := by ring
     _ ≤ 4 * (s / t ^ 3) * L + s * L * (1 / t ^ 4) + L / t ^ 4 :=
         add_le_add (add_le_add le_rfl (mul_le_mul_of_nonneg_left h1 (mul_nonneg hs hLBound))) h2
@@ -176,47 +176,47 @@ private lemma combined_error_le_geometric {t L s K e f tr : ℝ} (ht : 20 ≤ t)
 
 theorem bounded_tower_approximation : boundedTowerApproximation := by
   intro A d n S σ _ _ b C J t Z z π a hN hB hz hπ hcard ha
-  obtain ⟨-, hStepError, hEntropy⟩ := good_system_error_bounds S b C J t hN hB
-  have htBound6 : (n : ℝ) + 1 ≤ t := by linarith [hB.htLarge.2.1, (Nat.cast_nonneg n : (0 : ℝ) ≤ n)]
-  have hTwentyLeT : 20 ≤ t := by linarith [hB.htLarge.2.1, (Nat.cast_nonneg n : (0 : ℝ) ≤ n)]
+  obtain ⟨-, hStepError, hAuxBound⟩ := good_system_error_bounds S b C J t hN hB
+  have hSuccNLeT : (n : ℝ) + 1 ≤ t := by linarith [hB.htLarge.2.1, (Nat.cast_nonneg n : (0 : ℝ) ≤ n)]
+  have htGeTwenty : 20 ≤ t := by linarith [hB.htLarge.2.1, (Nat.cast_nonneg n : (0 : ℝ) ≤ n)]
   have htLower : 1 ≤ t := by linarith
   have hPowMono {k l : ℕ} (h : k ≤ l) : t ^ k ≤ t ^ l := pow_le_pow_right₀ htLower h
-  have hJNonneg2 : t ^ (10 * (b + 30)) ≤ J := hB.hPowB
+  have htPowLeJ : t ^ (10 * (b + 30)) ≤ J := hB.hPowB
   have hb20 : 20 ≤ b := hB.hbLarge
-  have hJLarge2 : 400 ≤ J := by nlinarith [(hPowMono (by omega : 2 ≤ 10 * (b + 30))).trans hJNonneg2]
+  have hJLarge2 : 400 ≤ J := by nlinarith [(hPowMono (by omega : 2 ≤ 10 * (b + 30))).trans htPowLeJ]
   have hJNonneg : 0 < J := by linarith
   have ha0 : 0 ≤ ∑ x, (a x : ℝ) := Finset.sum_nonneg fun x _ => (a x).2
   have hK : (Fintype.card (σ × Fin n) : ℝ) ≤ t ^ 7 := by
     rw [Fintype.card_prod, Fintype.card_fin]; push_cast; exact hcard
   set L : ℝ := (S.lam : ℝ) with hLDef
-  have hLBound2 : t ^ b ≤ L := by rw [hLDef, hN.lam]; exact Nat.le_ceil _
+  have htPowLeL : t ^ b ≤ L := by rw [hLDef, hN.lam]; exact Nat.le_ceil _
   have hL2 : L ≤ t ^ b + 1 := by
     rw [hLDef, hN.lam]; exact (Nat.ceil_lt_add_one (by positivity)).le
   have hr (x) : ⌈(a x : ℝ) * S.logPowerCutoff⌉₊ + 1 ≤ ⌈t ^ 3 * (S.logPowerCutoff : ℝ)⌉₊ + 1 := by
     have hax : (a x : ℝ) ≤ t ^ 3 :=
       (Finset.single_le_sum (fun y _ => (a y).2) (Finset.mem_univ x)).trans ha
     gcongr
-  have hKr := total_step_count_bound hTwentyLeT hK hN.logPowerCutoff
-  have hSize : Fintype.card (σ × Fin n) * (⌈t ^ 3 * (S.logPowerCutoff : ℝ)⌉₊ + 1) ≤ S.absSum := by
-    rw [hN.absSum]; exact Nat.le_floor (hKr.trans (step_power_le_quarter_power htLower hJNonneg2))
-  have hSizeSqLe : (S.absSum : ℝ) ^ 2 ≤ J := sq_le_of_le_quarter_power hJNonneg.le S.hOneLeFloor
+  have hKr := total_step_count_bound htGeTwenty hK hN.logPowerCutoff
+  have hCardMulLeAbsSum : Fintype.card (σ × Fin n) * (⌈t ^ 3 * (S.logPowerCutoff : ℝ)⌉₊ + 1) ≤ S.absSum := by
+    rw [hN.absSum]; exact Nat.le_floor (hKr.trans (step_power_le_quarter_power htLower htPowLeJ))
+  have hAbsSumSqLeJ : (S.absSum : ℝ) ^ 2 ≤ J := sq_le_of_le_quarter_power hJNonneg.le S.hOneLeFloor
     (by rw [hN.absSum]; exact Nat.floor_le (Real.rpow_nonneg hJNonneg.le _))
-  obtain ⟨hTolLower, hTolUpper⟩ := probability_power_bounds (J := J) (by linarith)
+  obtain ⟨hProbabilityPowLower, hProbabilityPowUpper⟩ := probability_power_bounds (J := J) (by linarith)
   have hπ' : max π 0 ≤ J ^ (-1 / 2 : ℝ) := max_le hπ (Real.rpow_nonneg hJNonneg.le _)
-  have hqPos2 : 0 ≤ S.scale3 + max π 0 + J ^ (-1 / 3 : ℝ) := by
+  have hScaleSumNonneg : 0 ≤ S.scale3 + max π 0 + J ^ (-1 / 3 : ℝ) := by
     linarith [hN.scale3.1, le_max_right π 0, Real.rpow_nonneg hJNonneg.le (-1 / 3 : ℝ)]
-  have hqLower : S.scale3 + max π 0 + J ^ (-1 / 3 : ℝ) ≤ 2 * J ^ (-1 / 3 : ℝ) :=
+  have hScaleSumUpper : S.scale3 + max π 0 + J ^ (-1 / 3 : ℝ) ≤ 2 * J ^ (-1 / 3 : ℝ) :=
       by linarith [hN.scale3.2]
-  obtain ⟨y, truncatedSupportFiber, hLinear, hD, hComparison2⟩ := exists_weighted_tower_approx S Z z (max π 0)
+  obtain ⟨y, hTowerSupport, hLinear, hD, hComparison⟩ := exists_weighted_tower_approx S Z z (max π 0)
     (J ^ (-1 / 3 : ℝ)) a _
-    (fun α => ⟨(hz α).1, (hz α).2.1, (hz α).2.2.trans (le_max_left _ _)⟩) hr hSize (by linarith)
+    (fun α => ⟨(hz α).1, (hz α).2.1, (hz α).2.2.trans (le_max_left _ _)⟩) hr hCardMulLeAbsSum (by linarith)
   have hsq : 3 ≤ √t := Real.le_sqrt_of_sq_le (by nlinarith)
   have hbound : weightedErrorBound S z a ≤
       (1 + 3 / √t) * ∑ α, mass2 n S.κ (fun j => a (α, j)) * z α + L ^ 2 * J / t ^ 13 := by
     rw [degree_bound_eq_weighted_mass, hN.inverseSqrtLogError, add_assoc]
     gcongr
-    exact degree_remainder_bound hTwentyLeT ((hPowMono hb20).trans hLBound2) hJNonneg.le hN.degreeBudget.2 ha0 ha
-      (Nat.cast_nonneg _) hK hN.scaleParameter2 hSizeSqLe
+    exact degree_remainder_bound htGeTwenty ((hPowMono hb20).trans htPowLeL) hJNonneg.le hN.degreeBudget.2 ha0 ha
+      (Nat.cast_nonneg _) hK hN.scaleParameter2 hAbsSumSqLeJ
   have hM : ∑ α, mass2 n S.κ (fun j => a (α, j)) * z α ≤
       t ^ 3 * (t * (2 / 5 * L ^ 2) * (2 * J)) := by
     rw [weighted_mass_eq_sum]
@@ -232,18 +232,18 @@ theorem bounded_tower_approximation : boundedTowerApproximation := by
           rw [← Finset.sum_mul]; exact mul_le_mul_of_nonneg_right ha (by positivity)
   have hbound' : weightedErrorBound S z a ≤ J ^ 3 / 2 := by
     have hLUpper : L ≤ 2 * t ^ b := by linarith [one_le_pow₀ (n := b) htLower]
-    have hbAux4 : (t ^ b) ^ 2 * t ^ 7 ≤ J := by
-      rw [← pow_mul, ← pow_add]; exact (hPowMono (by omega)).trans hJNonneg2
-    exact hbound.trans (total_degree_le_half_cube hTwentyLeT (by positivity) ((div_le_one (by linarith)).2 hsq) hM
-      (by positivity) hLUpper hbAux4 hJLarge2)
-  refine ⟨y, truncatedSupportFiber, hLinear.mono (Nat.le_floor hKr), ⟨truncatedSupportFiber, hLinear.mono hSize, ?_⟩,
-    hD.trans hbound, approx_mono S Z _ y _ _ _ _ _ _ hComparison2 ?_ le_rfl ?_⟩
+    have hPowProductLeJ : (t ^ b) ^ 2 * t ^ 7 ≤ J := by
+      rw [← pow_mul, ← pow_add]; exact (hPowMono (by omega)).trans htPowLeJ
+    exact hbound.trans (total_degree_le_half_cube htGeTwenty (by positivity) ((div_le_one (by linarith)).2 hsq) hM
+      (by positivity) hLUpper hPowProductLeJ hJLarge2)
+  refine ⟨y, hTowerSupport, hLinear.mono (Nat.le_floor hKr), ⟨hTowerSupport, hLinear.mono hCardMulLeAbsSum, ?_⟩,
+    hD.trans hbound, approx_mono S Z _ y _ _ _ _ _ _ hComparison ?_ le_rfl ?_⟩
   · rw [hN.cutoffAt]; linarith [pow_pos hJNonneg 3]
   · have hNegPowLeOne : J ^ (-7 / 8 : ℝ) ≤ 1 :=
       Real.rpow_le_one_of_one_le_of_nonpos (by linarith) (by norm_num)
     rw [← Finset.sum_div]
-    exact combined_error_le_geometric hTwentyLeT ((hPowMono (by omega)).trans hLBound2) ha0 (Nat.cast_nonneg _) hK hN.logPowerBudget
-      (hEntropy _ hqPos2 hqLower)
+    exact scaled_error_sum_le htGeTwenty ((hPowMono (by omega)).trans htPowLeL) ha0 (Nat.cast_nonneg _) hK hN.logPowerBudget
+      (hAuxBound _ hScaleSumNonneg hScaleSumUpper)
       (hStepError.trans (by linarith [hNegPowLeOne]))
   · rw [hN.η, div_eq_mul_inv, inv_pow, inv_inv]
     nlinarith [pow_pos hJNonneg 2]

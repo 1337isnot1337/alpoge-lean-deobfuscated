@@ -61,7 +61,7 @@ namespace TransferCertificate
 variable (p p' : TransferCertificate A)
 
 theorem generated_image : A.Generated (commutant_bound_of_pow_sub p.g p.S) := generated_map _ p.word
-def assembleLine : EquivariantBasisChanges A := weightLevelSet p.S p.word
+def toBasisChange : EquivariantBasisChanges A := weightLevelSet p.S p.word
 def targetClass : EquivariantBasisChanges A :=
   weightLevelSet (sharp_inequalities_and_all_degrees (commutant_bound_of_pow_sub p.g p.S)) (generated_map _ p.generated_image) + weightLevelSet (flat (commutant_bound_of_pow_sub p.g p.S)) (generated_comap _ p.generated_image)
 def val : ℝ := A.tau2 p.g p.S + A.tau2 (projLeft p.κ₁ p.κ₂) (commutant_bound_of_pow_sub p.g p.S) - FiniteRankModel.size2 p.S * Real.log p.R - logRowSupport p.g
@@ -144,7 +144,7 @@ theorem mem_and_val_add (h : p'.R = p.R) : (p.add p' h).val = p.val + p'.val := 
 
 end TransferCertificate
 
-def PolynomialAction (a b : EquivariantBasisChanges A) (v : ℝ) : Prop := ∃ p : TransferCertificate A, p.assembleLine = a ∧ p.targetClass = b ∧ v ≤ p.val
+def PolynomialAction (a b : EquivariantBasisChanges A) (v : ℝ) : Prop := ∃ p : TransferCertificate A, p.toBasisChange = a ∧ p.targetClass = b ∧ v ≤ p.val
 
 theorem PolynomialAction.mono {a b : EquivariantBasisChanges A} {v v' : ℝ} (h : PolynomialAction a b v) (hWitness : v' ≤ v) : PolynomialAction a b v' := by
   obtain ⟨p, h₁, h₂, h₃⟩ := h

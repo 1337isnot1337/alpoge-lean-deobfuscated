@@ -33,18 +33,18 @@ theorem HasBoundedFibers.conv_probability_left {ν : Measure ℝ} [SFinite ν] {
   simpa using lintegral_mono (μ := μ) fun x => h (a - x)
 
 theorem HasBoundedFibers.conv_symmetricLaw_half {ν : Measure ℝ} [SFinite ν] {c : ℝ} (hc : 0 ≤ c) {m : ℝ≥0∞} (h : HasBoundedFibers ν (2 * c) m) :
-    HasBoundedFibers (ν ∗ roundedChoice (c * (1 / 2))) c (m / 2) := fun a => by
+    HasBoundedFibers (ν ∗ symmetricTwoPointMeasure (c * (1 / 2))) c (m / 2) := fun a => by
   have split : ν (Ico (a - c * (1 / 2)) (a - c * (1 / 2) + c)) + ν (Ico (a + c * (1 / 2)) (a + c * (1 / 2) + c)) =
       ν (Ico (a - c * (1 / 2)) (a - c * (1 / 2) + 2 * c)) := by
     rw [show a + c * (1 / 2) = a - c * (1 / 2) + c by ring, ← measure_union Ico_disjoint_Ico_same measurableSet_Ico,
       Ico_union_Ico_eq_Ico (by linarith) (by linarith), add_assoc, two_mul]
-  rw [Measure.conv_comm, conv_Ico_eq_lintegral, roundedChoice, lintegral_smul_measure, lintegral_add_measure, lintegral_dirac,
+  rw [Measure.conv_comm, conv_Ico_eq_lintegral, symmetricTwoPointMeasure, lintegral_smul_measure, lintegral_add_measure, lintegral_dirac,
     lintegral_dirac, sub_neg_eq_add, split, one_div, smul_eq_mul, ← ENNReal.div_eq_inv_mul]
   exact ENNReal.div_le_div_right (h _) 2
 
 def iteratedSymmetricLaw (c : ℕ → ℝ) : ℕ → Measure ℝ
   | 0 => Measure.dirac 0
-  | n + 1 => iteratedSymmetricLaw c n ∗ roundedChoice (c n * (1 / 2))
+  | n + 1 => iteratedSymmetricLaw c n ∗ symmetricTwoPointMeasure (c n * (1 / 2))
 
 instance instProbabilityIteratedSymmetricLaw (c : ℕ → ℝ) : ∀ n, IsProbabilityMeasure (iteratedSymmetricLaw c n)
   | 0 => inferInstanceAs (IsProbabilityMeasure (Measure.dirac 0))

@@ -147,14 +147,14 @@ end Estimates7
 
 private theorem totalWeight_le_of_indexWeight {p : ℕ} [Fact p.Prime] {n : ℕ} (hn : 0 < n) (k : ℕ)
     (τ : ι → ℝ) (E : ℕ) (a : WittMultiIndex (fun _ : LiftedVar ι φ s => n))
-    (h : indexWeight p (tupleExpWeight n k τ) a ≤ E) : tupleWeight p n k τ a ≤ p ^ (n - 1) * E := by
+    (h : indexWeight p (liftedWeight n k τ) a ≤ E) : tupleWeight p n k τ a ≤ p ^ (n - 1) * E := by
   have hp : (p : ℝ) ≠ 0 := mod_cast (Fact.out : p.Prime).ne_zero
-  have key : (tupleWeight p n k τ a : ℝ) = (p : ℝ) ^ (n - 1) * indexWeight p (tupleExpWeight n k τ) a := by
+  have key : (tupleWeight p n k τ a : ℝ) = (p : ℝ) ^ (n - 1) * indexWeight p (liftedWeight n k τ) a := by
     simp only [tupleWeight, indexWeight, Finsupp.weight_apply, Finsupp.sum, smul_eq_mul, nsmul_eq_mul,
       Nat.cast_sum, Nat.cast_mul, Nat.cast_pow, Finset.mul_sum]
     refine Finset.sum_congr rfl fun v _ => ?_
     obtain ⟨⟨l | _ | _, j⟩, hj⟩ := v <;>
-    · simp only [tupleExpWeight, tupleSlotWeight, coordWeight]
+    · simp only [liftedWeight, tupleSlotWeight, coordWeight]
       rw [show (p : ℝ) ^ n = p ^ (n - 1) * p by rw [← pow_succ, Nat.sub_add_cancel hn]]
       field_simp
       push_cast
@@ -164,12 +164,12 @@ private theorem totalWeight_le_of_indexWeight {p : ℕ} [Fact p.Prime] {n : ℕ}
 theorem lifted_vanishing_transfer {n : ℕ} (k : ℕ) (hn : 0 < n) (J : ℝ) (z : ι → ℤ)
     (u : ℕ → φ → MvPolynomial ι ℤ) (τ : ι → ℝ) {q p : ℕ} [Fact p.Prime] (hpq : ¬ (p : ℤ) ∣ q)
     (E : ℕ) {P : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n)}
-    (hP : witt_filtration_criterion (s := s) (φ := φ) p (PrimeCoordinates.PrimeFieldClosure p) n k τ P ∈
-      weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) (tupleExpWeight (s := s) n k τ) E)
+    (hP : weightedHomogenization (s := s) (φ := φ) p (PrimeCoordinates.PrimeFieldClosure p) n k τ P ∈
+      weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) (liftedWeight (s := s) n k τ) E)
     {z' : LiftedVar ι φ s → ℤ}
     (hz' : scaledCongruence q ((p : ℤ) ^ n) (numeratorValue n k q J z u) (exponentValue n k q J τ z u) z')
     (h0 : ev (PrimeCoordinates.PrimeFieldClosure p) _ (integerWittPoint p (PrimeCoordinates.PrimeFieldClosure p) z')
-      (homogenizeToDegree (s := s) p (PrimeCoordinates.PrimeFieldClosure p) n k hn τ E (witt_filtration_criterion (s := s) p
+      (homogenizeToDegree (s := s) p (PrimeCoordinates.PrimeFieldClosure p) n k hn τ E (weightedHomogenization (s := s) p
         (PrimeCoordinates.PrimeFieldClosure p) n k τ P)) = 0) :
     ev (PrimeCoordinates.PrimeFieldClosure p) _ (integerWittPoint p (PrimeCoordinates.PrimeFieldClosure p) z) P = 0 := by
   set K := PrimeCoordinates.PrimeFieldClosure p
@@ -190,16 +190,16 @@ theorem lifted_vanishing_transfer {n : ℕ} (k : ℕ) (hn : 0 < n) (J : ℝ) (z 
       map_intCast (WittVector.constantCoeff (p := p) (R := K)) (z' homogVar)
     rw [torusRescale_coeff, hx0]
     simp [tupleSlotWeight, homogVar, hc]
-  have hF0 : ev K _ x' (witt_filtration_criterion (s := s) (φ := φ) p K n k τ P) = 0 := by
+  have hF0 : ev K _ x' (weightedHomogenization (s := s) (φ := φ) p K n k τ P) = 0 := by
     rw [← ev_homogenized_of_unit hn k τ (p ^ (n - 1) * E) x' hx',
-      ev_torusRescale_homogenized hn k τ _ c x (witt_filtration_criterion p K n k τ P) fun a ha =>
+      ev_torusRescale_homogenized hn k τ _ c x (weightedHomogenization p K n k τ P) fun a ha =>
         totalWeight_le_of_indexWeight hn k τ E a ((Finsupp.mem_supported K _).mp hP ha)]
     exact mul_eq_zero_of_right _ h0
-  rw [witt_filtration_criterion, ev_ev_comp, ev_eq_of_truncate_eq2 (w := integerWittPoint p K z) ?_ P] at hF0
+  rw [weightedHomogenization, ev_ev_comp, ev_eq_of_truncate_eq2 (w := integerWittPoint p K z) ?_ P] at hF0
   · exact hF0
   intro l
   obtain ⟨b, hb1, hb2⟩ := exists_truncate_scaled_eval k τ x' hx' l
-  have hCongr3 : z' (Sum.inl l) ≡ z l * z' homogVar ^ scaledWeight n k τ l [ZMOD (p : ℤ) ^ n] := by
+  have hCongr : z' (Sum.inl l) ≡ z l * z' homogVar ^ scaledWeight n k τ l [ZMOD (p : ℤ) ^ n] := by
     have h1 : (q : ℤ) ^ (I * scaledWeight n k τ l) * z' (Sum.inl l) ≡ z l [ZMOD (p : ℤ) ^ n] :=
       hz' (Sum.inl l)
     calc z' (Sum.inl l) = z' (Sum.inl l) * 1 ^ scaledWeight n k τ l := by ring
@@ -215,7 +215,7 @@ theorem lifted_vanishing_transfer {n : ℕ} (k : ℕ) (hn : 0 < n) (J : ℝ) (z 
         (z' (Sum.inl l) : WittVector p K)) = WittVector.truncate n (z l : WittVector p K) *
       WittVector.truncate n (WittVector.teichmuller p (c⁻¹ ^ 1) *
         (z' homogVar : WittVector p K)) ^ scaledWeight n k τ l
-    rw [map_mul, map_mul, truncate_intCast_of_modEq n hCongr3, Int.cast_mul, Int.cast_pow, map_mul,
+    rw [map_mul, map_mul, truncate_intCast_of_modEq n hCongr, Int.cast_mul, Int.cast_pow, map_mul,
       pow_one]
     simp only [map_pow]
     ring

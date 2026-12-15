@@ -53,7 +53,7 @@ theorem SaturatedFiltration.exists_limit_gram_generic_fiber (z : M.F) :
 theorem SaturatedFiltration.local_pairing_add_limit_le (z z' : M.F) {r : ℝ}
     (hr : Tendsto (fun s : OnePoint K => pairing2 z' (c.eval2 (point2 s))) cofinite (𝓝 r)) :
     c.localPairing g z + r ≤ c.localPairing g (z ⊞₂ z') := by
-  refine le_sub_iff_add_le'.1 (SecantLimit.le_of_normalized_limits (SecantLimit.tendsto_of_secant_bounds r) (c.tendsto_jetGramDiff_div hg z _) fun q => ?_)
+  refine le_sub_iff_add_le'.1 (SecantLimit.le_of_normalized_limits (SecantLimit.tendsto_mul_div r) (c.tendsto_jetGramDiff_div hg z _) fun q => ?_)
   have := inner_box_left_of_compatible (c.jets g hg q) (shiftedJetFiltration z q) (coordinateFiltration fun _ => z')
   rw [SaturatedFiltration.jetGramDiff, shiftedJetFiltration_box, inner_comm, inner_comm (shiftedJetFiltration z q)]
   linarith [c.mul_limit_le_gram_jets hg hr q]
@@ -70,7 +70,7 @@ theorem SaturatedFiltration.local_pairing_le_fiber_gram (z : M.F) : c.localPairi
   exact c.stepIntegral_mono ((const _).trans bot) bot (const _) fun a => (c.step a).local_pairing_le_fiber_gram hg z
 theorem SaturatedFiltration.local_pairing_mixed_diff_le (z z' : M.F) :
     (c.localPairing g z - c.localPairing g z') - (c'.localPairing g z - c'.localPairing g z') ≤ dist z z' * c.genericDist c' := by
-  refine SecantLimit.le_of_normalized_limits (u := fun q => c.jetGramDiff hg z' z q - c'.jetGramDiff hg z' z q) ?_ (SecantLimit.tendsto_of_secant_bounds _) fun q => ?_
+  refine SecantLimit.le_of_normalized_limits (u := fun q => c.jetGramDiff hg z' z q - c'.jetGramDiff hg z' z q) ?_ (SecantLimit.tendsto_mul_div _) fun q => ?_
   · simpa only [sub_div] using (c.tendsto_jetGramDiff_div hg z' z).sub (c'.tendsto_jetGramDiff_div hg z' z)
   have := (inner_four_point_le (shiftedJetFiltration z q) (shiftedJetFiltration z' q) _ _).trans
     (mul_le_mul_of_nonneg_left (SaturatedFiltration.jet_dist_le_sqrt_mul_generic_dist hg c c' q) dist_nonneg)
@@ -78,7 +78,7 @@ theorem SaturatedFiltration.local_pairing_mixed_diff_le (z z' : M.F) :
   rw [SaturatedFiltration.jetGramDiff, SaturatedFiltration.jetGramDiff]
   linarith
 theorem SaturatedFiltration.local_pairing_sub_le_dist_mul_norm (z z' : M.F) : c.localPairing g z - c.localPairing g z' ≤ dist z z' * √(c.genericInner c) := by
-  refine SecantLimit.le_of_normalized_limits (c.tendsto_jetGramDiff_div hg z' z) (SecantLimit.tendsto_of_secant_bounds _) fun q => ?_
+  refine SecantLimit.le_of_normalized_limits (c.tendsto_jetGramDiff_div hg z' z) (SecantLimit.tendsto_mul_div _) fun q => ?_
   rw [SaturatedFiltration.jetGramDiff, inner_comm, inner_comm (shiftedJetFiltration z' q), ← SecantLimit.sqrt_mul_mul_sqrt_mul, ← dist_shiftedJetFiltration, ← c.jet_norm_eq_sqrt_mul hg, mul_comm]
   exact inner_sub_le_norm_mul_dist _ _ _
 set_option linter.unusedSectionVars false in
@@ -107,7 +107,7 @@ set_option linter.unusedSectionVars false in
 set_option linter.unusedVariables false in
 theorem SaturatedFamily.extension_sub_le (h : 𝔟.HasFiniteDegree) (h' : other2.HasFiniteDegree) (z : M.F) :
     𝔟.localPairing g z - other2.localPairing g z ≤ norm2 z * √(𝔟.growthRate + other2.growthRate - 2 * (𝔟.inf2 other2).growthRate) := by
-  refine SecantLimit.le_of_normalized_limits (u := fun q => 𝔟.jetPairing g z q - other2.jetPairing g z q) ?_ (SecantLimit.tendsto_of_secant_bounds _) fun q => ?_
+  refine SecantLimit.le_of_normalized_limits (u := fun q => 𝔟.jetPairing g z q - other2.jetPairing g z q) ?_ (SecantLimit.tendsto_mul_div _) fun q => ?_
   · simpa only [sub_div] using (𝔟.tendsto_jetPairing_div hg z).sub (other2.tendsto_jetPairing_div hg z)
   have controlled_approx_of_same_point : dist (Filtration2.indicator2 (𝔟.jets g q)) (Filtration2.indicator2 (other2.jets g q)) ≤ √q * √(𝔟.growthRate + other2.growthRate - 2 * (𝔟.inf2 other2).growthRate) := by
     rw [← Real.sqrt_mul q.cast_nonneg]
@@ -123,7 +123,7 @@ theorem truncated_local_pairing_bounds (c : SaturatedFiltration M) (z : M.F) (R 
     limUnder cofinite (fun s : K => pairing2 z (c.eval2 (s, 1))) ≤ c.truncatedLocalPairing g z R ∧
       c.truncatedLocalPairing g z R ≤ pairing2 z (c.eval2 (-g 0 1, g 0 0)) := by
   obtain ⟨r, hr⟩ := c.exists_limit_gram_generic_fiber z
-  have zero : c.localPairing g 0 = 0 := by simp [SaturatedFiltration.localPairing, SaturatedFamily.extension_zero hg, Filtration2.degree_eq_zero]
+  have zero : c.localPairing g 0 = 0 := by simp [SaturatedFiltration.localPairing, SaturatedFamily.extension_zero hg, Filtration2.first_moment_eq_zero2]
   rw [← c.localPairing_eq_truncated hg hz, (tendsto_affine_of_onePoint (F := fun p => pairing2 z (c.eval2 p)) hr).limUnder_eq]
   exact ⟨by simpa only [zero, zero_add, zero_box] using c.local_pairing_add_limit_le hg 0 z hr, c.local_pairing_le_fiber_gram hg z⟩
 end EvaluationDefects

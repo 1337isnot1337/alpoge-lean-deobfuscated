@@ -54,13 +54,13 @@ theorem approximable_G_near_startRadius {j a c : ℕ} (hj : j ≤ n) (h : HasBou
 theorem graded_approximation_succ (C₁ : ℝ) {j : ℕ} (hj : j < n) (a' : ℕ) : ∃ a : ℕ, ∀ c : ℕ, ∃ C' : ℕ,
     HasBoundedInputLifts d n C₀ (j + 1) a c → HasLinearBoxLiftBound d n C₀ C₁ j a c → HasLinearBoxLiftBound d n C₀ C₁ (j + 1) a' C' := by
   refine ⟨a' + 3 + 6, fun c => ?_⟩
-  obtain ⟨c', hDouble⟩ := approximable_levelStep_sub_inv (n := n) hA h₀ C₁ (κ := a' + 3) (by omega)
+  obtain ⟨c', hcSpec⟩ := approximable_levelStep_sub_inv (n := n) hA h₀ C₁ (κ := a' + 3) (by omega)
   obtain ⟨M, hM⟩ := LevelStepLifting.exists_iteration_degree_exponent n h₀ C₁ c c'
-  refine ⟨M + 1, fun hT0 hT => ?_⟩
-  filter_upwards [hDouble, hM, hT, approximable_G_near_startRadius h₀ hj hT0 hA, LevelStepLifting.eventually_mul_J_le_geometric_growth C₁, LevelStepLifting.eventually_ceil_pow_bounds (κ := a' + 3) (by omega),
+  refine ⟨M + 1, fun threshold hT => ?_⟩
+  filter_upwards [hcSpec, hM, hT, approximable_G_near_startRadius h₀ hj threshold hA, LevelStepLifting.eventually_mul_J_le_geometric_growth C₁, LevelStepLifting.eventually_ceil_pow_bounds (κ := a' + 3) (by omega),
     LevelStepLifting.eventually_scaled_iteration_error_le (Nat.zero_lt_of_lt hj) (a' + 3), LevelStepLifting.eventually_total_iteration_error_le a', LevelStepLifting.eventually_scaled_variance_bounds, LevelStepLifting.eventually_unitIntervalModel, eventually_invPowers_pos_antitone,
     eventually_size_and_log_bounds n (C₀ := C₀) (by omega), eventually_scale_pos]
-    with s hDouble ⟨hB, hM⟩ hT hbase hDepthOne ⟨_, hk, hk'⟩ hStep17 productConfig ⟨σ, _⟩ hw ⟨pos, _⟩ ⟨hΔ, _⟩ ⟨ht, hLe3, _⟩ 𝒮 z hz hzJ
+    with s hcSpec ⟨hB, hM⟩ hT hbase hDepthOne ⟨_, hk, hk'⟩ hStep17 productConfig ⟨σ, _⟩ hw ⟨pos, _⟩ ⟨hΔ, _⟩ ⟨ht, hLe3, _⟩ 𝒮 z hz hzJ
   change 0 ≤ s.residueRatio at σ
   change s.t ^ (a' + 3) ≤ s.levelStepCount (a' + 3) at hk
   change (s.levelStepCount (a' + 3) : ℝ) ≤ _ at hk'
@@ -69,7 +69,7 @@ theorem graded_approximation_succ (C₁ : ℝ) {j : ℕ} (hj : j < n) (a' : ℕ)
   have hj' : (j : ℝ) + 1 ≤ n := by exact_mod_cast hj
   have hN : ∀ r ≤ ⌊5 * s.t⌋₊, (r : ℝ) ≤ 5 * s.t := fun r hr =>
     (Nat.cast_le.2 hr).trans (Nat.floor_le (by linarith))
-  have hPowBound8 : ∀ m, 0 ≤ s.lam ^ m := fun m => pow_nonneg (by linarith) m
+  have hLamPowNonneg : ∀ m, 0 ≤ s.lam ^ m := fun m => pow_nonneg (by linarith) m
   have hn : 0 ≤ s.residueRatio * (n * (s.logSizeBound n C₀ + 1)) := mul_nonneg σ (mul_nonneg n.cast_nonneg (by linarith))
   have unit : 0 ≤ s.invLogPow (a' + 3 + 6) + 2 * s.etaOfScale * √(dyadicScale s.etaOfScale) / k + s.invLogPow (a' + 3 + 5) := by
     have := hw.pos
@@ -82,17 +82,17 @@ theorem graded_approximation_succ (C₁ : ℝ) {j : ℕ} (hj : j < n) (a' : ℕ)
     simp only [P, LevelStepLifting.levelStep_one]
     refine LevelStepLifting.approximable_mono (hbase 𝒮 z (by linarith) h₂) (le_add_of_nonneg_right (by positivity)) ?_
     have : 0 ≤ s.residueRatio * (j + 1) * z := mul_nonneg (by positivity) (by linarith)
-    linarith [hPowBound8 c', mul_nonneg r.cast_nonneg (hPowBound8 M)]
+    linarith [hLamPowNonneg c', mul_nonneg r.cast_nonneg (hLamPowNonneg M)]
   have step : ∀ r < ⌊5 * s.t⌋₊, ∀ α z, 30 * s.logSizeBound n C₀ ≤ z → z ≤ C₁ * s.J → 1 - r * (1 / k) ≤ α → α ≤ 1 →
       P r α (z / 2 + s.logSizeBound n C₀) → P (r + 1) (α - 1 / k) z := fun r hr α z h₁ h₂ a₁ a₂ H => by
     have hr' := hN r hr.le
     obtain ⟨-, q₁, q₂⟩ := LevelStepLifting.floor_exp_half_log_bounds (show 0 ≤ z by linarith)
     have q₀ : 0 ≤ Real.log (halfExpFloor z) := Real.log_natCast_nonneg _
     have cellsFromWires := (productConfig k r hk r.cast_nonneg hr').1
-    have hNondeg3 := (hM j (z - Real.log (halfExpFloor z)) 0 (by linarith) (by linarith) (by linarith) (by linarith)).2
-    refine LevelStepLifting.approximable_mono (hDouble 𝒮 j hj α z _ _ _ _ h₁ h₂ (by linarith) a₂ H
+    have hShiftedBound := (hM j (z - Real.log (halfExpFloor z)) 0 (by linarith) (by linarith) (by linarith) (by linarith)).2
+    refine LevelStepLifting.approximable_mono (hcSpec 𝒮 j hj α z _ _ _ _ h₁ h₂ (by linarith) a₂ H
       (hT 𝒮 _ (by linarith) (by linarith)) (hStep17 k r hk₀ hk' hr')
-      (hM _ _ r hj' (by linarith) (by linarith) hr').2 (by linarith [hPowBound8 c'])) (le_of_eq ?_) ?_
+      (hM _ _ r hj' (by linarith) (by linarith) hr').2 (by linarith [hLamPowNonneg c'])) (le_of_eq ?_) ?_
     · simp only [LevelStepLifting.lowDigitSum, Nat.cast_succ]
       ring
     · have := mul_le_mul_of_nonneg_left (LevelStepLifting.halving_cost_le (Δ := s.logSizeBound n C₀) j.cast_nonneg hj'

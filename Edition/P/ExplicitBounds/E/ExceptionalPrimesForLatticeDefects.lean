@@ -75,10 +75,10 @@ theorem summable_exceptional_prime_bound : SummableExceptionalPrimeBound := by
     ((hs.sum_le_tsum _ fun P _ => mul_nonneg (Real.log_natCast_nonneg _) (hf P)).trans hX) hη
   exact ⟨B, hB, fun P hPProp => not_lt.1 fun h => not_lt.2 (hP P (hfin.mem_toFinset.2 h) hPProp) h⟩
 
-private theorem exists_of_everyAtom {α : Type} {q : α → Prop} : ∀ {x : LatticeExpression α}, x.everyAtom q → ∃ a, q a
+private theorem exists_of_every_atom {α : Type} {q : α → Prop} : ∀ {x : LatticeExpression α}, x.everyAtom q → ∃ a, q a
   | .atom a, h => ⟨a, h⟩
-  | .sup x _, h => exists_of_everyAtom (x := x) h.1
-  | .inf x _, h => exists_of_everyAtom (x := x) h.1
+  | .sup x _, h => exists_of_every_atom (x := x) h.1
+  | .inf x _, h => exists_of_every_atom (x := x) h.1
 
 private theorem combine_defect_exceptional_sets (A : ArithmeticModel) (d : DegreeTheory A) {α : Type} (f : α → A.M.Sub Unit)
     (D η N : ℝ) (hη : 0 < η) (hD : 0 ≤ D + 4) (y z : LatticeExpression α)
@@ -130,7 +130,7 @@ private theorem expression_defect_bound_aux (A : ArithmeticModel) (d : DegreeThe
 
 theorem expression_defect_prime_bound : ExpressionDefectPrimeBound := by
   intro A d α f D η x hx hη
-  obtain ⟨a, haMem2, ha⟩ := exists_of_everyAtom hx
+  obtain ⟨a, haMem2, ha⟩ := exists_of_every_atom hx
   have hD : 0 ≤ D := by linarith [d.nonpos _ haMem2]
   obtain ⟨B, hB, hP⟩ :=
     expression_defect_bound_aux A d f D η _ hη (by linarith) x hx le_rfl

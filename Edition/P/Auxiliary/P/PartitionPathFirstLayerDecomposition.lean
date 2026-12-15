@@ -26,7 +26,7 @@ omit [DecidableEq N] in
 theorem join_at_of_nonpos (hx : x.ImportedChain) {t : ℝ} (ht : t ≤ 0) : x.joinAt I t = agreeOn I := by
   rw [PartitionPath.joinAt, hx.2 t ht, bot_sup_eq]
 
-theorem agreeOn_inf_agreeOff_eq_bot (I : Finset N) : agreeOn I ⊓ agreeOff I = ⊥ :=
+theorem agreeOn_inf_agreeOff (I : Finset N) : agreeOn I ⊓ agreeOff I = ⊥ :=
   le_bot_iff.1 fun _ _ e => funext fun n =>
     if hn : n ∈ I then PartitionPathRenaming.agree_on_iff.1 e.1 n hn else PartitionPathRenaming.agree_off_iff.1 e.2 n hn
 
@@ -60,7 +60,7 @@ theorem cut_out_chain_and_adapted {φ : ℝ → CoordIndex N} (mono : Monotone �
     refine ⟨max t 1, ?_⟩
     rw [cut_out_in_weight_of_pos φ (lt_max_of_lt_right one_pos)]
     exact top_le_iff.1 (ht.ge.trans (mono (le_max_left _ _)))
-  · rw [PartitionPath.joinAt, neg t ht, bot_sup_eq, agreeOn_inf_agreeOff_eq_bot]
+  · rw [PartitionPath.joinAt, neg t ht, bot_sup_eq, agreeOn_inf_agreeOff]
 
 def four_point_height_bound (I : Finset N) (x : PartitionPath N) (r : ℝ) : Set ℝ := {t | 0 < t ∧ r ≤ partitionEntropy I (x t)}
 
@@ -78,15 +78,15 @@ theorem entropy_superlevel_bdd_above (h : x.Adapted2 I) {r : ℝ} (hr : 0 < r) :
 
 theorem entropy_superlevel_sup_nonneg (r : ℝ) : 0 ≤ sSup (four_point_height_bound I x r) := Real.sSup_nonneg fun _ ht => ht.1.le
 
-theorem clamped_floor_eq_of_no_mismatch (hx : x.ImportedChain) (h : x.Adapted2 I) {r : ℝ} (hr : 0 < r) : x.importedProjectiveLevelBound I r = sSup (four_point_height_bound I x r) := by
+theorem eq_sSup_of_adapted (hx : x.ImportedChain) (h : x.Adapted2 I) {r : ℝ} (hr : 0 < r) : x.importedProjectiveLevelBound I r = sSup (four_point_height_bound I x r) := by
   rw [PartitionPath.importedProjectiveLevelBound]
   rcases le_or_gt r (partitionEntropy I (agreeOn I)) with hle | hgt
-  · have hLevelSet : {t | r ≤ partitionEntropy I (x.joinAt I t)} = Set.Iic 0 ∪ four_point_height_bound I x r := by
+  · have hLevelSetEqUnion : {t | r ≤ partitionEntropy I (x.joinAt I t)} = Set.Iic 0 ∪ four_point_height_bound I x r := by
       ext t
       rcases le_or_gt t 0 with ht | ht
       · simp [join_at_of_nonpos hx ht, hle, ht]
       · simp [join_at_of_pos h ht, four_point_height_bound, ht]
-    rw [hLevelSet]
+    rw [hLevelSetEqUnion]
     rcases (four_point_height_bound I x r).eq_empty_or_nonempty with he | hNonzero
     · simp [he]
     · rw [csSup_union bddAbove_Iic Set.nonempty_Iic (entropy_superlevel_bdd_above h hr) hNonzero, csSup_Iic]
@@ -115,9 +115,9 @@ theorem map_add_of_quantile_add (m : PointModel N) (hw : w.ImportedChain) (hx : 
       dist (m.F w) ((2 : ℝ≥0) • m.F x) = dist (m.F x) (m.F y) := by
     intro x y hx hy hIncl hxSpec2 h
     have two_pos : (0 : ℝ) < (2 : ℝ≥0) := by norm_num
-    have two_mul_dist_le_of_geodesics := (hIncl.scale_transfer_props one_pos two_pos).1
-    rw [PartitionPath.scale_one] at two_mul_dist_le_of_geodesics
-    rw [← (one x hx).2.2.2 2 two_ne_zero, (two I _ _ hw (admissible_chain_closure.scale hx two_pos) two_mul_dist_le_of_geodesics).2.1,
+    have hPathSpec := (hIncl.scale_transfer_props one_pos two_pos).1
+    rw [PartitionPath.scale_one] at hPathSpec
+    rw [← (one x hx).2.2.2 2 two_ne_zero, (two I _ _ hw (admissible_chain_closure.scale hx two_pos) hPathSpec).2.1,
       (two I _ _ hx hy hxSpec2).2.1, quantileDist, quantileDist]
     congr 1
     refine intervalIntegral.integral_congr_ae (.of_forall fun r hr => ?_)
@@ -160,7 +160,7 @@ theorem scaled_unit_step_apply_of_pos (Y : CoordIndex N) {a t : ℝ} (ha : 0 < a
 theorem entropy_superlevel_sup_first_tail (h : x.Adapted2 I) {a : ℝ} (ha : 0 < a) (first : ∀ t, 0 < t → t ≤ a → x t = x a)
     {r : ℝ} (hr : 0 < r) :
     sSup (four_point_height_bound I x r) = sSup (four_point_height_bound I ((PartitionPath.F (x a)).scale_transfer_props a) r) + sSup (four_point_height_bound I (combined_hypotheses a x) r) := by
-  have hMemShift : ∀ t, t ∈ four_point_height_bound I (combined_hypotheses a x) r ↔ 0 < t ∧ r ≤ partitionEntropy I (x (t + a)) := fun t =>
+  have hShiftedLevelMem : ∀ t, t ∈ four_point_height_bound I (combined_hypotheses a x) r ↔ 0 < t ∧ r ≤ partitionEntropy I (x (t + a)) := fun t =>
     and_congr_right fun ht => by rw [combined_hypotheses, cut_out_in_weight_of_pos _ ht]
   have hLevelMem : ∀ t, t ∈ four_point_height_bound I ((PartitionPath.F (x a)).scale_transfer_props a) r ↔ (0 < t ∧ t ≤ a) ∧ r ≤ partitionEntropy I (x a) := by
     intro t
@@ -178,11 +178,11 @@ theorem entropy_superlevel_sup_first_tail (h : x.Adapted2 I) {a : ℝ} (ha : 0 <
     refine le_antisymm (csSup_le ⟨a, ha'⟩ fun t ht => ?_) ?_
     · rcases le_or_gt t a with hPowAux4 | hPowAux4
       · linarith [entropy_superlevel_sup_nonneg (I := I) (x := combined_hypotheses a x) r]
-      · have : t - a ∈ four_point_height_bound I (combined_hypotheses a x) r := (hMemShift _).2 ⟨by linarith, by simpa using ht.2⟩
+      · have : t - a ∈ four_point_height_bound I (combined_hypotheses a x) r := (hShiftedLevelMem _).2 ⟨by linarith, by simpa using ht.2⟩
         linarith [le_csSup (entropy_superlevel_bdd_above (tail_chain_and_adapted h ha.le).2 hr) this]
     · have bdd := entropy_superlevel_bdd_above h hr
       refine add_le_of_le_sub_left (Real.sSup_le (fun t ht => ?_) (sub_nonneg.2 (le_csSup bdd ha')))
-      rw [hMemShift] at ht
+      rw [hShiftedLevelMem] at ht
       exact le_sub_iff_add_le.2 (le_csSup bdd ⟨by linarith [ht.1], ht.2⟩)
   · have small : ∀ t, 0 < t → partitionEntropy I (x t) < r := fun t ht => by
       rcases le_or_gt t a with hPowAux4 | hPowAux4
@@ -192,7 +192,7 @@ theorem entropy_superlevel_sup_first_tail (h : x.Adapted2 I) {a : ℝ} (ha : 0 <
     have e₂ : four_point_height_bound I ((PartitionPath.F (x a)).scale_transfer_props a) r = ∅ :=
       Set.eq_empty_of_forall_notMem fun t ht => hgt.not_ge ((hLevelMem t).1 ht).2
     have e₃ : four_point_height_bound I (combined_hypotheses a x) r = ∅ := Set.eq_empty_of_forall_notMem fun t ht =>
-      (small (t + a) (by linarith [ht.1])).not_ge ((hMemShift t).1 ht).2
+      (small (t + a) (by linarith [ht.1])).not_ge ((hShiftedLevelMem t).1 ht).2
     simp [e₁, e₂, e₃]
 
 theorem map_eq_scaled_first_add_tail (m : PointModel N) (hx : x.ImportedChain) (h : x.Adapted2 I) {a : ℝ≥0} (ha : 0 < a)
@@ -213,6 +213,6 @@ theorem map_eq_scaled_first_add_tail (m : PointModel N) (hx : x.ImportedChain) (
   refine map_add_of_quantile_add m hx head tail (comparable_of_common_monotone_range h.mono hx head h hScaledSupport v₀ v₁)
     (comparable_of_common_monotone_range h.mono hx tail h hTail2 v₀ v₂)
     (comparable_of_common_monotone_range h.mono head tail hScaledSupport hTail2 v₁ v₂) fun r hr => ?_
-  rw [clamped_floor_eq_of_no_mismatch hx h hr, clamped_floor_eq_of_no_mismatch head hScaledSupport hr, clamped_floor_eq_of_no_mismatch tail hTail2 hr, entropy_superlevel_sup_first_tail h ha' first hr]
+  rw [eq_sSup_of_adapted hx h hr, eq_sSup_of_adapted head hScaledSupport hr, eq_sSup_of_adapted tail hTail2 hr, entropy_superlevel_sup_first_tail h ha' first hr]
 
 end AuxiliaryTheory.DyadicApproximation

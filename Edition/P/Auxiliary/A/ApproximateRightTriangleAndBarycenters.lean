@@ -81,33 +81,33 @@ theorem exists_approx_right_triangle (a b q q' : P) {δ : ℝ} (hδ : 0 < δ) (h
       ∀ i, dist ((![!₂[-(r * G.d a b), 0], !₂[(1 - r) * G.d a b, 0],
         G.d q (G.interp a b r) • !₂[Real.cos θ, Real.sin θ]] : Fin 3 → EuclideanPlane) i)
         ((![!₂[-8, 0], !₂[8, 0], !₂[0, 8]] : Fin 3 → EuclideanPlane) i) ≤ 17 * δ := by
-  have hQuadraticForm := G.normalize_to_quadric a q b q'
-  rw [G.d_comm a q, G.d_comm b q'] at hQuadraticForm
-  obtain ⟨hu, hWitness⟩ := both_near_sixteen_of_sum_bound hδ.le (by linarith) hs
+  have hDistEq := G.distance_bounds a q b q'
+  rw [G.d_comm a q, G.d_comm b q'] at hDistEq
+  obtain ⟨hu, hBoundAux⟩ := both_near_sixteen_of_sum_bound hδ.le (by linarith) hs
   have hab : 0 < G.d a b := by linarith [(abs_le.1 hu).1]
   obtain ⟨r, hr, hd⟩ := G.exists_differentiableAt_d_geodesic a b q (r₀ := 1 / 2) (r₁ := 1 / 2 + δ / 16) (by norm_num)
     (by linarith) (by linarith)
-  have hMinorBound : r ∈ Set.Ioo (0 : ℝ) 1 := ⟨by linarith [hr.1], by linarith [hr.2]⟩
-  have hα := scaled_length_near_eight hu hMinorBound (abs_le.2 ⟨by linarith [hr.1], by linarith [hr.2]⟩)
-  have hβ := scaled_length_near_eight (r := 1 - r) hu ⟨by linarith [hMinorBound.2], by linarith [hMinorBound.1]⟩
+  have hrIoo : r ∈ Set.Ioo (0 : ℝ) 1 := ⟨by linarith [hr.1], by linarith [hr.2]⟩
+  have hα := scaled_length_near_eight hu hrIoo (abs_le.2 ⟨by linarith [hr.1], by linarith [hr.2]⟩)
+  have hβ := scaled_length_near_eight (r := 1 - r) hu ⟨by linarith [hrIoo.2], by linarith [hrIoo.1]⟩
     (abs_le.2 ⟨by linarith [hr.2], by linarith [hr.1]⟩)
   have hα' : 8 - 2 * δ ≤ r * G.d a b := by linarith [(abs_le.1 hα).1]
   have hβ' : 8 - 2 * δ ≤ (1 - r) * G.d a b := by linarith [(abs_le.1 hβ).1]
-  have hInd2 := geodesic_dist_le_eight_add G hδ.le hδ1 hMinorBound ha hb hα' hβ'
-  have hFix2 := geodesic_dist_le_eight_add G hδ.le hδ1 hMinorBound ha' hb' hα' hβ'
-  have hTriangle := G.d_triangle q (G.interp a b r) q'
-  rw [G.d_comm (G.interp a b r) q'] at hTriangle
-  have hLow4 : 8 - 3 * δ ≤ G.d q (G.interp a b r) := by linarith [(abs_le.1 hWitness).1]
+  have hGeodA := geodesic_dist_le_eight_add G hδ.le hδ1 hrIoo ha hb hα' hβ'
+  have hGeodB := geodesic_dist_le_eight_add G hδ.le hδ1 hrIoo ha' hb' hα' hβ'
+  have hInterpEq := G.d_triangle q (G.interp a b r) q'
+  rw [G.d_comm (G.interp a b r) q'] at hInterpEq
+  have hDistLower : 8 - 3 * δ ≤ G.d q (G.interp a b r) := by linarith [(abs_le.1 hBoundAux).1]
   have hLowerBound : 0 < G.d q (G.interp a b r) := by linarith
-  obtain ⟨k, hk⟩ := exists_stieltjes_of_convex G hab hd
-  obtain ⟨h1, h2⟩ := geodesic_deriv_endpoint_bounds G a b q hMinorBound hk
+  obtain ⟨k, hk⟩ := exists_has_deriv_at_neg_mul_dist G hab hd
+  obtain ⟨h1, h2⟩ := geodesic_deriv_endpoint_bounds G a b q hrIoo hk
   have hX : |G.d q (G.interp a b r) * k| ≤ 7 * δ :=
-    abs_le.2 ⟨neg_le.1 (cross_term_factor_le_seven_delta hδ.le hδ1 hLow4 hβ' (by linarith)), cross_term_factor_le_seven_delta hδ.le hδ1 hLow4 hα' (by linarith)⟩
-  have hkBound5 : |k| < 1 := by
+    abs_le.2 ⟨neg_le.1 (cross_term_factor_le_seven_delta hδ.le hδ1 hDistLower hβ' (by linarith)), cross_term_factor_le_seven_delta hδ.le hδ1 hDistLower hα' (by linarith)⟩
+  have hAbsKLt : |k| < 1 := by
     rw [abs_mul, abs_of_pos hLowerBound] at hX
     exact lt_of_mul_lt_mul_left (by linarith) hLowerBound.le
-  obtain ⟨θ, hθ, rfl⟩ := exists_scaled_projection hkBound5
-  refine ⟨r, hMinorBound, θ, hθ, hab, hLowerBound, hk, fun i => ?_⟩
+  obtain ⟨θ, hθ, rfl⟩ := exists_cos_eq_of_abs_lt_one hAbsKLt
+  refine ⟨r, hrIoo, θ, hθ, hab, hLowerBound, hk, fun i => ?_⟩
   fin_cases i
   · refine (plane_dist_le_sum_abs_sub ..).trans ?_
     rw [sub_zero, abs_zero, ← abs_neg, show -(-(r * G.d a b) - -8) = r * G.d a b - 8 by ring]
@@ -125,7 +125,7 @@ theorem dist_weighted_sums_le {ι : Type} [Fintype ι] {l : ι → ℝ} (hl : �
         exact mul_le_mul_of_nonneg_left (h i) (hl i)
     _ = η := by rw [← sum_mul, hLamBound2, one_mul]
 
-theorem defect_quadratic_bound {ι : Type} [Fintype ι] {l : ι → ℝ} (hl : ∀ i, 0 ≤ l i) (hLamBound2 : ∑ i, l i = 1) {A B : ι → EuclideanPlane}
+theorem weighted_sq_dist_difference_le {ι : Type} [Fintype ι] {l : ι → ℝ} (hl : ∀ i, 0 ≤ l i) (hLamBound2 : ∑ i, l i = 1) {A B : ι → EuclideanPlane}
     {η R : ℝ} (h : ∀ i, dist (A i) (B i) ≤ η) {x : ι → ℝ} (hx0 : ∀ i, 0 ≤ x i)
     (hx : ∀ i, x i ≤ dist (∑ j, l j • B j) (B i)) (hR : ∀ i, dist (∑ j, l j • B j) (B i) ≤ R) :
     ∑ i, l i * (x i ^ 2 - dist (∑ j, l j • A j) (A i) ^ 2) ≤ 4 * R * η := by
@@ -136,12 +136,12 @@ theorem defect_quadratic_bound {ι : Type} [Fintype ι] {l : ι → ℝ} (hl : �
     have h3 := pow_le_pow_left₀ (hx0 i) (hx i) 2
     have h4 : dist (∑ j, l j • B j) (B i) - dist (∑ j, l j • A j) (A i) ≤ 2 * η := by linarith [h i]
     have h5 := mul_le_mul_of_nonneg_left h4 (dist_nonneg (x := ∑ j, l j • B j) (y := B i))
-    have h6 := mul_le_mul_of_nonneg_right (hR i) (dist_nonneg.trans (h i))
+    have hMulLe := mul_le_mul_of_nonneg_right (hR i) (dist_nonneg.trans (h i))
     nlinarith [sq_nonneg (dist (∑ j, l j • B j) (B i) - dist (∑ j, l j • A j) (A i))]
   calc _ ≤ ∑ i, l i * (4 * R * η) := sum_le_sum fun i _ => mul_le_mul_of_nonneg_left (key i) (hl i)
     _ = _ := by rw [← sum_mul, hLamBound2, one_mul]
 
-theorem exists_weighted_barycenter (p : EuclideanPlane) (hp : ‖p‖ ≤ 1) : ∃ l : Fin 3 → ℝ, (∀ i, 0 ≤ l i) ∧ ∑ i, l i = 1 ∧
+theorem exists_triangle_weights_of_norm_le_one (p : EuclideanPlane) (hp : ‖p‖ ≤ 1) : ∃ l : Fin 3 → ℝ, (∀ i, 0 ≤ l i) ∧ ∑ i, l i = 1 ∧
     ∑ j, l j • (![!₂[-8, 0], !₂[8, 0], !₂[0, 8]] : Fin 3 → EuclideanPlane) j = p + !₂[0, 3] := by
   have h0 := abs_le.1 ((PiLp.norm_apply_le p 0).trans hp)
   have h1 := abs_le.1 ((PiLp.norm_apply_le p 1).trans hp)

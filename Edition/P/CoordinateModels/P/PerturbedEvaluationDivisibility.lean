@@ -24,10 +24,10 @@ theorem ev_rename_fst {d : ℕ} {S : Type} [CommRing S] [Algebra K S] (z : Coord
   rw [WittAuxiliary.ev, aeval_rename]
   rfl
 
-theorem exists_word_equiv_of_renaming {d : ℕ} {P : MvPolynomial (WittAuxiliary.V d) K} (hP : P ∈ supported K {v : WittAuxiliary.V d | v.2 ≤ m}) :
+theorem exists_rename_eq_of_supported {d : ℕ} {P : MvPolynomial (WittAuxiliary.V d) K} (hP : P ∈ supported K {v : WittAuxiliary.V d | v.2 ≤ m}) :
     ∃ Q : CoordPolynomial K (fun _ : Fin d => m + 1), rename (fun v : CoordIndex (fun _ : Fin d => m + 1) => v.1) Q = P := by
-  refine exists_rename_eq_of_vars_subset_range P _ Subtype.val_injective fun v hWitness => ?_
-  have hvm : v.2 ≤ m := mem_supported.1 hP hWitness
+  refine exists_rename_eq_of_vars_subset_range P _ Subtype.val_injective fun v hVMem => ?_
+  have hvm : v.2 ≤ m := mem_supported.1 hP hVMem
   exact ⟨⟨v, Nat.lt_succ_of_le hvm⟩, rfl⟩
 
 variable {k : Type} [Field k] [Algebra K k] {β : Type} {B' : β → Matrix (Fin 2) (Fin 2) (WittVector p K)}
@@ -42,18 +42,18 @@ theorem X_pow_dvd_ev_perturbed {P : MvPolynomial (WittAuxiliary.V 2) K} (hP : Wi
   by_cases hM : μ₂ + 2 * T * e ≤ μ₁ * e
   swap
   · rw [Nat.sub_eq_zero_of_le (by omega), pow_zero]; exact one_dvd _
-  obtain ⟨Φ, hΦ, hPolyBound4, hunit, hdvd⟩ := WittAuxiliary.exists_local_filtration_at (0 : k)
+  obtain ⟨Φ, hΦ, hPhiCoeff, hunit, hdvd⟩ := WittAuxiliary.exists_local_filtration_at (0 : k)
   simp only [map_zero, sub_zero] at hΦ hdvd
   apply hdvd
   have : CharP (RatFunc k) p := charP_of_injective_algebraMap (algebraMap K (RatFunc k)).injective p
   have hk : ∀ x : K, algebraMap K (RatFunc k) x ∈ Φ.F 0 := fun x => by
-    rw [IsScalarTower.algebraMap_apply K k[X] (RatFunc k)]; exact hPolyBound4 _
+    rw [IsScalarTower.algebraMap_apply K k[X] (RatFunc k)]; exact hPhiCoeff _
   set φ : k[X] →ₐ[K] RatFunc k := IsScalarTower.toAlgHom K k[X] (RatFunc k) with hφ
   set W : WittVector p k[X] →+* WittVector p (RatFunc k) := WittVector.map (φ : k[X] →+* RatFunc k) with hW
-  have hValid3 : ∀ a j, (W a).coeff j = algebraMap k[X] (RatFunc k) (a.coeff j) := fun a j => rfl
-  have hVanish3 : ∀ a, WittAuxiliary.HasWittDegreeBound Φ 0 m (W a) := fun a j _ => by rw [hValid3, zero_mul]; exact hPolyBound4 _
+  have hCoeffEq : ∀ a j, (W a).coeff j = algebraMap k[X] (RatFunc k) (a.coeff j) := fun a j => rfl
+  have hFiltrationZero : ∀ a, WittAuxiliary.HasWittDegreeBound Φ 0 m (W a) := fun a j _ => by rw [hCoeffEq, zero_mul]; exact hPhiCoeff _
   have hsum : ∑ i, (![e, 0] : Fin 2 → ℕ) i = e := by simp
-  have hPoint4 : (fun i => W ((WittAuxiliary.act2 (B' b) ![u ^ e * u', l] + ε) i)) = WittAuxiliary.act2 (B' b)
+  have hActionEq : (fun i => W ((WittAuxiliary.act2 (B' b) ![u ^ e * u', l] + ε) i)) = WittAuxiliary.act2 (B' b)
       (fun i => W u ^ (![e, 0] : Fin 2 → ℕ) i * ![W u', W l] i + WittAuxiliary.act2 B (fun i => W (ε i)) i) := by
     rw [WittAuxiliary.arithmeticAction_add_apply, WittAuxiliary.arithmeticAction_comp_apply, hB, WittAuxiliary.arithmeticAction_one_apply]
     funext i
@@ -62,20 +62,20 @@ theorem X_pow_dvd_ev_perturbed {P : MvPolynomial (WittAuxiliary.V 2) K} (hP : Wi
     funext i
     fin_cases i <;> simp
   have key := WittAuxiliary.PoleOrderEstimate.change_support_weight_bound (Z := W u) (S := ![W u', W l]) (η := WittAuxiliary.act2 B fun i => W (ε i)) hΦ hk hP b
-    (e := ![e, 0]) (i0 := 0) he (E := e + m + 1) (fun i => by fin_cases i <;> simp) (hVanish3 u) (by rw [hValid3, hu])
-    (fun i => by fin_cases i <;> exact hVanish3 _)
+    (e := ![e, 0]) (i0 := 0) he (E := e + m + 1) (fun i => by fin_cases i <;> simp) (hFiltrationZero u) (by rw [hCoeffEq, hu])
+    (fun i => by fin_cases i <;> exact hFiltrationZero _)
     (fun i => by
       fin_cases i
       · exact hunit _ hu'
       · exact hunit _ hl)
     (fun i => WittAuxiliary.HasWittDegreeBound.act2 hk B (fun i j _ => ?_) i) (by rwa [hsum])
-  · rw [hsum, ← hPoint4] at key
+  · rw [hsum, ← hActionEq] at key
     have := WittAuxiliary.ev_map_eq φ (WittAuxiliary.act2 (B' b) ![u ^ e * u', l] + ε) P
     rw [← this] at key
     exact key
   · obtain ⟨c, hc⟩ := hε i j
-    rw [hValid3, hc, map_mul, map_pow]
-    have h := Φ.mul (Φ.pow hΦ.mem ((e + m + 1) * p ^ j)) (hPolyBound4 c)
+    rw [hCoeffEq, hc, map_mul, map_pow]
+    have h := Φ.mul (Φ.pow hΦ.mem ((e + m + 1) * p ^ j)) (hPhiCoeff c)
     convert h using 2
     push_cast; ring
 
@@ -100,7 +100,7 @@ theorem X_pow_dvd_ev_deriv [Infinite k] {Q : CoordPolynomial K (fun _ : Fin 2 =>
   refine WittAuxiliary.coeff_dvd_of_weighted_eval_dvd w Polynomial.X_ne_zero _ _ (fun ξ => ?_) I
   set ε : CoordinateFamily p (Fin 2) k[X] := fun i => WittVector.mk p fun j =>
     if h : j < m + 1 then Polynomial.X ^ ((e + m + 1) * p ^ j) * Polynomial.C (ξ ⟨(i, j), h⟩) else 0 with hε
-  have hUnitVal : ∀ v : CoordIndex (fun _ : Fin 2 => m + 1),
+  have hCoeffMonomial : ∀ v : CoordIndex (fun _ : Fin 2 => m + 1),
       (ε v.1.1).coeff v.1.2 = Polynomial.X ^ w v * Polynomial.C (ξ v) := fun v => by
     rw [hε, WittVector.coeff_mk, dite_eq_left v.2]
     rfl
@@ -114,6 +114,6 @@ theorem X_pow_dvd_ev_deriv [Infinite k] {Q : CoordPolynomial K (fun _ : Fin 2 =>
   convert hdvd using 2 with J _
   congr 1
   rw [ev, aeval_monomial, map_one, one_mul, Finsupp.prod]
-  exact Finset.prod_congr rfl fun v _ => by rw [hUnitVal]
+  exact Finset.prod_congr rfl fun v _ => by rw [hCoeffMonomial]
 
 end AuxiliaryTheory.CoordinateModels.WittPolynomials.SectorVanishing

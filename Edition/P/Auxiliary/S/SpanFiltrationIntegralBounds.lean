@@ -112,16 +112,16 @@ theorem integral_shiftOverlap_sub_le {φ : ℝ} (hφ : 0 < φ) :
   have mem := fun i b => (R.upper_ray_saturated_and_growth hQ hf hp (hs.1 i) b).1.1
   rw [towerSpan, shift_matrixSpan _ _ fun i => mem i _]
   refine SchemeComparison.shift_span_mono _ fun i => ?_
-  rw [show -b = -s.β i + -(b - s.β i) by ring, tensorPow_add _ _ (mem i _)]
+  rw [show -b = -s.β i + -(b - s.β i) by ring, shift_add5 _ _ (mem i _)]
   exact (shift_le_shift_iff _ (R.T.tensorPow_mem _ _ (mem i _)) (R.mem _ (hs.1 i))).2 ((R.isClosedLUB_shifted_upper_rays hQ hf hp (hs.1 i)).2.1 _ ⟨_, rfl⟩)
 
 theorem le_integral_growthRate :
     f s ≤ ∫ b, (R.T.growthRate (R.T.hom_isSaturated (R.towerSpan s b)) - if b < 0 then (Fintype.card ρ : ℝ) else 0) := by
   have sat := fun b => saturation_and_growth_limit (R.spanStep_mem hQ hf hp hs b) (R.spanStep_le_pow hQ hf hp hs b)
   have mem := fun i b => (R.upper_ray_saturated_and_growth hQ hf hp (hs.1 i) b).1.1
-  obtain ⟨n, hn, sup, volume3⟩ := exists_lub_volume_eq_integral (fun b => (sat b).1) (R.antitone_saturation_spanStep hQ hf hp hs)
+  obtain ⟨n, hn, sup, hSupWitness⟩ := exists_lub_volume_eq_integral (fun b => (sat b).1) (R.antitone_saturation_spanStep hQ hf hp hs)
     (R.integrable_growthRate_sub hQ hf hp hs)
-  rw [← R.value s hs, ← volume3]
+  rw [← R.value s hs, ← hSupWitness]
   refine LatticeGrowth.volume_mono hn (R.span_tensorPow_mem hs) (Finset.sup_le fun i _ => ?_)
   have hU := R.mem _ (hs.1 i)
   have hn' := R.T.tensorPow_mem (s.β i) n sup.1
@@ -132,11 +132,11 @@ theorem le_integral_growthRate :
       simpa only [add_sub_cancel_right, towerSpan] using
         SchemeComparison.mapVector_le_columnSpan s.v (fun i' => R.upperRay (s.x i') (b + s.β i - s.β i')) i
     refine ((shift_le_shift_iff _ (R.T.mapMem _ _ (mem i b)) (sat _).1.1).2 col).trans ?_
-    rw [show -b = s.β i + -(b + s.β i) by ring, tensorPow_add _ _ (sat _).1.1]
+    rw [show -b = s.β i + -(b + s.β i) by ring, shift_add5 _ _ (sat _).1.1]
     exact (shift_le_shift_iff _ (R.T.tensorPow_mem _ _ (sat _).1.1) sup.1).2 (sup.2.1 _ ⟨_, rfl⟩)
-  have parameterTimesShear := (shift_le_shift_iff (-s.β i) (R.T.mapMem _ _ hU) hn').2 le
-  rw [← tensorPow_add _ _ sup.1, neg_add_cancel, shift_zero sup.1] at parameterTimesShear
-  exact (tensorPow_mapVector _ _ hU).ge.trans parameterTimesShear
+  have hNegBetaBound := (shift_le_shift_iff (-s.β i) (R.T.mapMem _ _ hU) hn').2 le
+  rw [← shift_add5 _ _ sup.1, neg_add_cancel, shift_zero sup.1] at hNegBetaBound
+  exact (tensorPow_mapVector _ _ hU).ge.trans hNegBetaBound
 end Realization
 
 end AuxiliaryTheory

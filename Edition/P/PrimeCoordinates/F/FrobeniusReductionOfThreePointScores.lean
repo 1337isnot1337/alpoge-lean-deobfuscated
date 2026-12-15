@@ -40,11 +40,11 @@ theorem exists_frobenius_pair_wronskian_ne {f g : (ZMod p)[X]} (h : IsCoprime f 
     obtain ⟨g₁, rfl⟩ := exists_prime_pow_of_derivative_zero hg
     have hp : 1 < p := (Fact.out : p.Prime).one_lt
     rw [pairDegree_pow] at hD hn
-    have hDBound : pairDegree f₁ g₁ ≠ 0 := right_ne_zero_of_mul hD
+    have hDegNeZero : pairDegree f₁ g₁ ≠ 0 := right_ne_zero_of_mul hD
     have h₁ : IsCoprime f₁ g₁ := (IsCoprime.pow_iff (by omega) (by omega)).1 h
-    have hlt : pairDegree f₁ g₁ < n := hn ▸ lt_mul_of_one_lt_left (Nat.pos_of_ne_zero hDBound) hp
-    obtain ⟨i, f₀, g₀, rfl, rfl, h₀, hWZero⟩ := ih _ hlt h₁ hDBound rfl
-    exact ⟨i + 1, f₀, g₀, by rw [← pow_mul, pow_succ], by rw [← pow_mul, pow_succ], h₀, hWZero⟩
+    have hlt : pairDegree f₁ g₁ < n := hn ▸ lt_mul_of_one_lt_left (Nat.pos_of_ne_zero hDegNeZero) hp
+    obtain ⟨i, f₀, g₀, rfl, rfl, h₀, hPairNeZero2⟩ := ih _ hlt h₁ hDegNeZero rfl
+    exact ⟨i + 1, f₀, g₀, by rw [← pow_mul, pow_succ], by rw [← pow_mul, pow_succ], h₀, hPairNeZero2⟩
 
 theorem target_order_frobenius {f g : (ZMod p)[X]} (h : IsCoprime f g) (hD : pairDegree f g ≠ 0) (i : ℕ)
     (v : OnePoint (ZMod p)) : projectiveVanishingOrder v (pairDegree (f ^ p ^ i) (g ^ p ^ i)) (targetPolynomial v (f ^ p ^ i) (g ^ p ^ i)) =
@@ -54,7 +54,7 @@ theorem target_order_frobenius {f g : (ZMod p)[X]} (h : IsCoprime f g) (hD : pai
 theorem three_point_frobenius_score_bound (a : ℕ) {N : Finset (OnePoint (ZMod p))} (h3 : N.card = 3) {f g : (ZMod p)[X]}
     (h : IsCoprime f g) (hW : wronskian f g ≠ 0) (i : ℕ) :
     (2 * pairDegree f g + 1) * diagonalPairScore (fun _ => a) N (f ^ p ^ i) (g ^ p ^ i) ≤ 3 * a := by
-  have hdeg := natDegree_wronskian_add_two_le hW
+  have hReduce := natDegree_wronskian_add_two_le hW
   have hD : pairDegree f g ≠ 0 := by omega
   have hq : p ^ i ≠ 0 := pow_ne_zero _ (Fact.out : p.Prime).ne_zero
   have hsum := sum_target_order_add_two_le hW N
@@ -125,10 +125,10 @@ theorem three_point_score_le_or_frobenius (a : ℕ) {N : Finset (OnePoint (ZMod 
     omega
   obtain ⟨i, f₀, g₀, rfl, rfl, h₀, hW⟩ := exists_frobenius_pair_wronskian_ne h hD
   have hq : p ^ i ≠ 0 := pow_ne_zero _ (Fact.out : p.Prime).ne_zero
-  have hDAux : pairDegree f₀ g₀ ≠ 0 := fun e => hD (by rw [pairDegree_pow, e, mul_zero])
+  have hPairNeZero : pairDegree f₀ g₀ ≠ 0 := fun e => hD (by rw [pairDegree_pow, e, mul_zero])
   by_cases h₁ : pairDegree f₀ g₀ = 1
   · have hfix : ∀ v ∈ N, projectiveVanishingOrder v 1 (targetPolynomial v f₀ g₀) ≠ 0 := fun v hWitness e =>
-      hneg (three_point_score_nonpos_of_order_zero a h3 h hD hWitness (by rw [target_order_frobenius h₀ hDAux, h₁, e, mul_zero]))
+      hneg (three_point_score_nonpos_of_order_zero a h3 h hD hWitness (by rw [target_order_frobenius h₀ hPairNeZero, h₁, e, mul_zero]))
     obtain rfl := eq_mul_X_of_three_fixed_targets h₁ h3 hfix
     rw [mul_pow] at h hneg ⊢
     have := three_point_score_mul_X_pow_le a h3 hq h

@@ -39,7 +39,7 @@ def BoundedPairing (F : Flat) (𝒱 : Filter S) {𝒜 : S → Type} [∀ σ, Fin
 variable {F : Flat} (hF : F.PositivelyHomogeneous) {𝒱 : Ultrafilter S} {𝒜 : S → Type} [∀ σ, Fintype (𝒜 σ)]
   {u : C → ∀ σ, Compatibility (𝒜 σ)} {t : R → ∀ σ, Compatibility (𝒜 σ)}
 
-private theorem tendsto_lam_mul_log : Tendsto (fun m : ℕ => (1 : ℝ) / (m + 1)) hyperUltrafilter (𝓝 0) :=
+private theorem tendsto_one_div_succ_hyperfilter : Tendsto (fun m : ℕ => (1 : ℝ) / (m + 1)) hyperUltrafilter (𝓝 0) :=
   tendsto_one_div_add_atTop_nhds_zero_nat.mono_left Nat.hyperfilter_le_atTop
 
 theorem BoundedSupport.scaled (h : BoundedSupport (𝒱 : Filter S) u) :
@@ -48,20 +48,20 @@ theorem BoundedSupport.scaled (h : BoundedSupport (𝒱 : Filter S) u) :
   obtain ⟨B, hB⟩ := h c
   have hlim : Tendsto (fun z : ℕ × S => (1 : ℝ) / (z.1 + 1) * B) (ultrafilterProd hyperUltrafilter 𝒱) (𝓝 0) :=
     tendsto_ultrafilterProd (g := fun m : ℕ => (1 : ℝ) / (m + 1) * B) (.of_forall fun _ => tendsto_const_nhds)
-      (by simpa only [zero_mul] using tendsto_lam_mul_log.mul_const B)
+      (by simpa only [zero_mul] using tendsto_one_div_succ_hyperfilter.mul_const B)
   refine squeeze_zero' (.of_forall fun _ => Compatibility.radius_nonneg _) (eventually_ultrafilterProd_iff.2 (.of_forall fun m => ?_)) hlim
   filter_upwards [hB] with σ hσ
   have hδ : (0 : ℝ) ≤ 1 / (m + 1) := by positivity
   exact ((u c σ).radius_scale hδ).trans_le (mul_le_mul_of_nonneg_left hσ hδ)
 
 omit [∀ σ, Fintype (𝒜 σ)] in
-private theorem BoundedSupport.importedStrengthenedLargeImageExplicitBound (h : BoundedSupport (𝒱 : Filter S) u) {ι : Type} [Fintype ι] (c : ι → C) :
+private theorem BoundedSupport.exists_uniform_bound_finite (h : BoundedSupport (𝒱 : Filter S) u) {ι : Type} [Fintype ι] (c : ι → C) :
     ∃ B, ∀ᶠ σ in (𝒱 : Filter S), ∀ i, (u (c i) σ).radius2 ≤ B := by
   choose B hB using h
   obtain ⟨M, hM⟩ := Finite.exists_le fun i => B (c i)
   exact ⟨M, eventually_all.2 fun i => (hB (c i)).mono fun _ hσ => hσ.trans (hM i)⟩
 
-private theorem BoundedPairing.importedStrengthenedLargeImageExplicitBound (h : BoundedPairing F (𝒱 : Filter S) u t) {ι κ : Type} [Fintype ι] [Fintype κ]
+private theorem BoundedPairing.exists_uniform_bound_finite (h : BoundedPairing F (𝒱 : Filter S) u t) {ι κ : Type} [Fintype ι] [Fintype κ]
     (c : ι → C) (r : κ → R) : ∃ B, ∀ η ∈ Set.Ioc (0 : ℝ) 1, ∀ᶠ σ in (𝒱 : Filter S), ∀ k i,
       (pair2 1 ((t (r k) σ).scale_transfer_props η) ((u (c i) σ).scale_transfer_props η)).ex F 1 ≤ B := by
   choose B hB using h
@@ -80,9 +80,9 @@ variable {F u t}
 private theorem exists_val_bound (hu : BoundedSupport (𝒱 : Filter S) u) (ht : BoundedSupport (𝒱 : Filter S) t)
     (hb : BoundedPairing F (𝒱 : Filter S) u t) :
     ∃ B, ∀ η ∈ Set.Ioc (0 : ℝ) 1, ∀ᶠ σ in (𝒱 : Filter S), val F u t b a m η σ ≤ B := by
-  obtain ⟨baseParam, hEachNondegenerate⟩ := hu.importedStrengthenedLargeImageExplicitBound fun i => (a i).c
-  obtain ⟨firstRadius, hGSq2⟩ := ht.importedStrengthenedLargeImageExplicitBound fun k => (b k).c
-  obtain ⟨B, hB⟩ := hb.importedStrengthenedLargeImageExplicitBound (fun i => (a i).c) fun k => (b k).c
+  obtain ⟨baseParam, hEachNondegenerate⟩ := hu.exists_uniform_bound_finite fun i => (a i).c
+  obtain ⟨firstRadius, hGSq2⟩ := ht.exists_uniform_bound_finite fun k => (b k).c
+  obtain ⟨B, hB⟩ := hb.exists_uniform_bound_finite (fun i => (a i).c) fun k => (b k).c
   exact ⟨_, fun η hη => (hEachNondegenerate.and (hGSq2.and (hB η hη))).mono fun σ ⟨h1, h2, h3⟩ =>
     ScaledPairConvexity.scaledPair_ex_le_holder F _ _ _ _ m (R := max 0 (max baseParam firstRadius)) hη (le_max_left ..)
       (fun k => le_max_of_le_right (le_max_of_le_right (h2 k)))
@@ -113,7 +113,7 @@ private theorem exists_scaled_limit (hu : BoundedSupport (𝒱 : Filter S) u) (h
   obtain ⟨G, L, hG, hL⟩ := exists_iterated_limit b a m hu ht hb
   refine ⟨L, fun s hs => ?_⟩
   have hη : Tendsto (fun n : ℕ => (1 : ℝ) / (n + 1) / s) hyperUltrafilter (𝓝[>] 0) :=
-    tendsto_nhdsWithin_iff.2 ⟨by simpa only [zero_div] using tendsto_lam_mul_log.div_const s,
+    tendsto_nhdsWithin_iff.2 ⟨by simpa only [zero_div] using tendsto_one_div_succ_hyperfilter.div_const s,
       .of_forall fun n => show (0 : ℝ) < 1 / (n + 1) / s by positivity⟩
   refine tendsto_ultrafilterProd ?_ (hL.comp hη)
   filter_upwards [hη (Ioc_mem_nhdsGT one_pos)] with n hn

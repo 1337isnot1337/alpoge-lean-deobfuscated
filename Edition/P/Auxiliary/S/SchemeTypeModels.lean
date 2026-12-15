@@ -24,6 +24,6 @@ def typeWeights (s : Scheme2 BinaryIndex ρ κ) (I : Finset BinaryIndex) (E : Fi
   | _, _ => 0
 
 abbrev colCount (τ : SchemeVertex E → κ ⊕ ρ → ℕ) (i : κ) : ℕ := τ (.inl false) (.inl i)
-abbrev rowSupportCount (τ : SchemeVertex E → κ ⊕ ρ → ℕ) (r : ρ) : ℕ := τ (.inl true) (.inr r)
+abbrev trueRowMultiplicity (τ : SchemeVertex E → κ ⊕ ρ → ℕ) (r : ρ) : ℕ := τ (.inl true) (.inr r)
 
 end AuxiliaryTheory.PlanarValuation

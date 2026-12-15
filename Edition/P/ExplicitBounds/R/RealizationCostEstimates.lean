@@ -28,7 +28,7 @@ private theorem AlmostSuperadditive.cost_nonpos_of_le (L : AlmostSuperadditive T
     {S S' : L.carrier} (h : S ≤ S') : L.localDist r f S S' ≤ 0 := by
   simpa [rel_eq_zero_of_le2 h] using L.symm2 r hr f hf S S'
 
-private theorem StandingAssumptions.one_le_height (h : StandingAssumptions T s m) : 1 ≤ m := by
+private theorem StandingAssumptions.one_le_m2 (h : StandingAssumptions T s m) : 1 ≤ m := by
   refine Nat.one_le_iff_ne_zero.mpr fun h0 => ?_
   have h1 := h.hOneLe7
   norm_num [h0] at h1
@@ -39,7 +39,7 @@ theorem AlmostSuperadditive.cost_tagged_atom_le (L : AlmostSuperadditive T s m d
     L.localDist r f (L.evalScaled T true (.atom (.t r.z {f.ϖ} r.θ)))
       (L.evalScaled T false (.atom (.t T.o {f.ϖ} (f.g + r.θ)))) ≤ 7 * w *
           ε := by
-  have hm := h.one_le_height
+  have hm := h.one_le_m2
   have hwGe : 7 * m ^ 2 ≤ w := by nlinarith
   have hw1 : (1 : ℝ) ≤ w := by exact_mod_cast (show 1 ≤ w by nlinarith)
   set M : LatticeExpression (StageAtom T) := G.InfiniteDepthScaling.M T.dep s
@@ -99,7 +99,7 @@ theorem AlmostSuperadditive.cost_rule_split_le (L : AlmostSuperadditive T s m dp
   set P := L.evalScaled T false f.P
   set O := L.evalScaled T false (.atom (.t T.o {f.ϖ} (f.g + r.θ)))
   set t := L.evalScaled T true (.atom (.t r.z {f.ϖ} r.θ))
-  have hm := h.one_le_height
+  have hm := h.one_le_m2
   obtain ⟨hfMem, hFunctionBound⟩ := (rule_K_atomCount_and_piece_bounds T h.valid2 r hr).2 f hf
   have hAtomCount : atomCount f.P ≤ T.k :=
     ((rule_bounds_of_valid T h.valid2 T.k le_rfl r hr).2.2.2.2.2.2 f hf).2.2.2.1

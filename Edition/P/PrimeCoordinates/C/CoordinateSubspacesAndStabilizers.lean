@@ -22,7 +22,7 @@ abbrev A (p : ℕ) [Fact p.Prime] (n : ℕ) : SubFamily p := coord2 p (Finset.ra
 theorem mem_coord_iff {s : Finset ℕ} {v : CoordSpace p} : v ∈ coord2 p s ↔ ∀ i ∉ s, v i = 0 := by
   simp [Finsupp.mem_supported']
 theorem mem_initial_coord_iff {n : ℕ} {v : CoordSpace p} : v ∈ A p n ↔ ∀ i ≥ n, v i = 0 := by simp [mem_coord_iff]
-theorem coordForm_apply (i : ℕ) (v : CoordSpace p) : coordForm2 p i v = v i := rfl
+theorem coord_apply2 (i : ℕ) (v : CoordSpace p) : coordForm2 p i v = v i := rfl
 instance (s : Finset ℕ) : FiniteDimensional (ZMod p) (coord2 p s) := by
   rw [coord2, Finsupp.supported_eq_span_single]
   exact FiniteDimensional.span_of_finite _ (s.finite_toSet.image _)
@@ -37,7 +37,7 @@ theorem basis_mem_coord_iff {i : ℕ} {s : Finset ℕ} : e p i ∈ coord2 p s �
   · exact Finsupp.single_eq_of_ne (ne_of_mem_of_not_mem h hj).symm
 theorem coord_inf_ker_eq_erase (s : Finset ℕ) (i : ℕ) : coord2 p s ⊓ LinearMap.ker (coordForm2 p i) = coord2 p (s.erase i) := by
   ext v
-  simp only [mem_inf, mem_coord_iff, LinearMap.mem_ker, coordForm_apply, Finset.mem_erase]
+  simp only [mem_inf, mem_coord_iff, LinearMap.mem_ker, coord_apply2, Finset.mem_erase]
   grind
 
 theorem eventually_mem_initial_coord (v : CoordSpace p) : ∀ᶠ n in atTop, v ∈ A p n := by
@@ -135,7 +135,7 @@ theorem eventually_stabilizes_initial_coord (g : finitaryGL p) : ∀ᶠ n in atT
   filter_upwards [eventually_ge_atTop N] with n hn v
   refine mem_initial_coord_iff.trans (.trans (forall₂_congr fun i hi => ?_) mem_initial_coord_iff.symm)
   have := LinearMap.congr_fun (hN i (hn.trans hi)) (g.1 v)
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply, coordForm_apply] at this
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply, coord_apply2] at this
   rw [this]
 theorem map_inf_ker_of_stabilizer {B : SubFamily p} {g : finitaryGL p} (hg : g ∈ diagonal_equalizer_stable B) (φ : CoordDual p) :
     (B ⊓ LinearMap.ker φ).map g.1.toLinearMap = B ⊓ LinearMap.ker (dualAction g φ) := by

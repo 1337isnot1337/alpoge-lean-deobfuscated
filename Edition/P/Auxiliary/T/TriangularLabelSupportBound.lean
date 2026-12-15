@@ -88,11 +88,11 @@ private theorem empty_coordinate_value_le (G : Flat) {L : ℝ} (hL : 0 ≤ L) :
     (singleton_nonempty (.inl true)) (by simp [κ]) {.inl false}
   have readCoordinate := quotient_value_antitone G (int_matrix_ext_of_mod_mul_vec T) (trapezoidPositions ξ L) (κ := refineOn κ {.inl false} (coordinateSetoid T (.inl false)))
     (κ' := partialCoordinateSetoids T ∅) (by rintro ((_ | _) | e) <;> simp [refineOn, κ, partialCoordinateSetoids])
-  have h1 : volume3 (trapezoidPositions ξ L) ({.inl false} ∪ {.inl true}) ≤ halfSupportIntegral ![0, !₂[0, L], !₂[0, 0]] :=
+  have h1 : imageHalfSupportIntegral (trapezoidPositions ξ L) ({.inl false} ∪ {.inl true}) ≤ halfSupportIntegral ![0, !₂[0, L], !₂[0, 0]] :=
     volume_le_half_support_of_mem_hull fun p hp => subset_convexHull ℝ _ <| by
       rcases mem_union.1 hp with hp | hp <;> rw [mem_singleton.1 hp]
       exacts [⟨0, rfl⟩, ⟨1, rfl⟩]
-  have h2 : 0 ≤ volume3 (trapezoidPositions ξ L) {.inl true} := half_support_restrict_eq_volume _ _ ▸ halfSupport_nonneg _
+  have h2 : 0 ≤ imageHalfSupportIntegral (trapezoidPositions ξ L) {.inl true} := half_support_restrict_eq_volume _ _ ▸ halfSupport_nonneg _
   rw [half_support_integral_right_triangle hL, abs_zero, zero_pow two_ne_zero, add_zero, add_zero, Real.sqrt_sq hL] at h1
   rw [← log_support_size_eq_log_quotient] at tell
   nlinarith [log_support_card_nonneg T (.inl false)]
@@ -113,13 +113,13 @@ private theorem insert_coordinate_value_le (h : ChainedSymmetricConfig T ξ Y Γ
       · simp [refineOn, partialCoordinateSetoids]
       · simp [refineOn, partialCoordinateSetoids]
       · by_cases he : e' = e <;> simp [refineOn, partialCoordinateSetoids, he]
-  have h1 : volume3 (trapezoidPositions ξ L) ({.inr e} ∪ {.inl false, .inl true, u}) ≤ halfSupportIntegral ![0, !₂[0, L], !₂[ξ e, 0]] :=
+  have h1 : imageHalfSupportIntegral (trapezoidPositions ξ L) ({.inr e} ∪ {.inl false, .inl true, u}) ≤ halfSupportIntegral ![0, !₂[0, L], !₂[ξ e, 0]] :=
     volume_le_half_support_of_mem_hull fun p hp => by
       simp only [mem_union, mem_insert, mem_singleton] at hp
       rcases hp with rfl | rfl | rfl | rfl
       exacts [subset_convexHull ℝ _ ⟨2, rfl⟩, subset_convexHull ℝ _ ⟨0, rfl⟩, subset_convexHull ℝ _ ⟨1, rfl⟩,
         hu ▸ horizontal_point_mem_triangle h0 hm]
-  have h2 : halfSupportIntegral ![0, !₂[0, L], !₂[m, 0]] ≤ volume3 (trapezoidPositions ξ L) {.inl false, .inl true, u} :=
+  have h2 : halfSupportIntegral ![0, !₂[0, L], !₂[m, 0]] ≤ imageHalfSupportIntegral (trapezoidPositions ξ L) {.inl false, .inl true, u} :=
     half_support_le_volume_of_covered fun i => by
       fin_cases i
       exacts [⟨.inl false, by simp, rfl⟩, ⟨.inl true, by simp, rfl⟩, ⟨u, by simp, hu⟩]
@@ -146,8 +146,8 @@ private theorem exists_partial_value_bound (h : ChainedSymmetricConfig T ξ Y Γ
   | insert e D _ hmax ih =>
     obtain ⟨u, m, hu, h0, -, hnext, ih⟩ := ih
     obtain ⟨hm, hNext⟩ := hnext e hmax
-    refine ⟨.inr e, ξ e, rfl, (h.range e).1, (h.range e).2, fun e' heBound2 => ?_, ?_⟩
-    · have hee' := heBound2 e (mem_insert_self ..)
+    refine ⟨.inr e, ξ e, rfl, (h.range e).1, (h.range e).2, fun e' hEdgeSpec => ?_, ?_⟩
+    · have hee' := hEdgeSpec e (mem_insert_self ..)
       exact ⟨hee', by simpa [partialCoordinateSetoids] using edge_setoid_mono h hee'⟩
     · have hs : √(L ^ 2 + m ^ 2) ≤ √(L ^ 2 + ξ e ^ 2) := by gcongr
       nlinarith [insert_coordinate_value_le h G hL D e hu h0 hm hNext, integral_envelope_increment_le (T := T) hm,

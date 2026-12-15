@@ -22,30 +22,30 @@ theorem forwardStep_inf (hn : 0 < R.n) {u : ℕ → ℕ} (h : (Place2.inf u).wit
     (h1 : ∀ᶠ i in (R.U : Filter ℕ), Real.log (u i) + Real.log (R.J i) ≤ w' i)
     (h2 : ∀ᶠ i in (R.U : Filter ℕ), w' i + Real.log (u i) + 5 * Real.log (R.J i) ≤ w i) :
     W.toHeightModel.ForwardStep (.inf u) Set.univ w w' := by
-  intro σ _ _ Z z α γ x hNonzero hDataZ hα hγ _ hx
+  intro σ _ _ Z z α γ x hPowNeZero fibreInterpInt hα hγ _ hx
   subst hα hγ
   let y : Fin 2 → Fin R.n → ℝ≥0 := ![fun j => x (α, j), fun j => x (γ, j)]
   rw [Place2.convolveMatrix, one_smul]
   refine dist_le_zero.1 (W.toHeightModel.dist_map_le_of_orthogonal_shifts h _ _ 0
     √(∑ b, ∑ j : Fin R.n, ∑ j' : Fin R.n, (y b j : ℝ) * y b j' * ((min (j : ℕ) j' + 1) * W.κ)) fun m => ?_)
-  obtain ⟨C, -, -, hC⟩ := GrowthScale.exists_independent_box_extension hDataZ.1 fun k : Fin m × Fin 2 => ConeLimitData.intermediate_pair_scale_admissible hw hw' h2 k.2
-  have hCoordFamily : R.JointBoxLaw (Sum.elim Z C) _ := hC (fun β _ v => v β) z hDataZ
-  have hCoordTransform := ConeLimitData.box_family_update_add_coord hCoordFamily (Sum.inl_injective.ne hNonzero) (by
+  obtain ⟨C, -, -, hC⟩ := GrowthScale.exists_independent_box_extension fibreInterpInt.1 fun k : Fin m × Fin 2 => ConeLimitData.intermediate_pair_scale_admissible hw hw' h2 k.2
+  have hInterpProp : R.JointBoxLaw (Sum.elim Z C) _ := hC (fun β _ v => v β) z fibreInterpInt
+  have hDistinct := ConeLimitData.box_family_update_add_coord hInterpProp (Sum.inl_injective.ne hPowNeZero) (by
     filter_upwards [h2, ConeLimitData.eventually_log_J_nonneg] with i h₁ h₂
     change z γ i + Real.log (R.J i) ≤ z α i
     linarith [Real.log_natCast_nonneg (u i)])
-  have weightedColumnBlocks := HeightModel.StructuralData.of_joint_box_law hCoordFamily
-  have hGraded := HeightModel.StructuralData.of_joint_box_law hCoordTransform
+  have hJointLaw := HeightModel.StructuralData.of_joint_box_law hInterpProp
+  have hJointLawOther := HeightModel.StructuralData.of_joint_box_law hDistinct
   have clean := @W.flat_univ_of_depth_pos R a b c hn _ h (h.2.2 u rfl)
-  refine ⟨_, inferInstance, _, _, ConeLimitData.ext m x, ConeLimitData.ext m x, ConeLimitData.copyFiltration σ y, ConeLimitData.copyFiltration σ y, hGraded, weightedColumnBlocks,
-    clean _ _ hCoordTransform fun _ => trivial, clean _ _ hCoordFamily fun _ => trivial, ?_, ConeLimitData.K_ext_eq_restrict _ weightedColumnBlocks x,
-    ConeLimitData.K_copy_filtration_update_inl _ weightedColumnBlocks hGraded y, fun l => ?_, fun l l' e => ?_, fun l => dist_le_zero.2 ?_⟩
-  · rw [ConeLimitData.K_ext_eq_restrict _ hGraded, Function.update_comp_eq_of_injective _ Sum.inl_injective]
+  refine ⟨_, inferInstance, _, _, ConeLimitData.ext m x, ConeLimitData.ext m x, ConeLimitData.copyFiltration σ y, ConeLimitData.copyFiltration σ y, hJointLawOther, hJointLaw,
+    clean _ _ hDistinct fun _ => trivial, clean _ _ hInterpProp fun _ => trivial, ?_, ConeLimitData.K_ext_eq_restrict _ hJointLaw x,
+    ConeLimitData.K_copy_filtration_update_inl _ hJointLaw hJointLawOther y, fun l => ?_, fun l l' e => ?_, fun l => dist_le_zero.2 ?_⟩
+  · rw [ConeLimitData.K_ext_eq_restrict _ hJointLawOther, Function.update_comp_eq_of_injective _ Sum.inl_injective]
     rfl
   · refine Real.le_sqrt_of_sq_le (le_of_eq ?_)
-    rw [GramCone.norm_sq_eq_weighted_step_sum, ConeLimitData.gram_K_copy_filtration _ hGraded, ite_eq_left rfl]
-  · exact (ConeLimitData.gram_K_copy_filtration _ hGraded y l l').trans (ite_eq_right e)
-  · refine ConeLimitData.nu_K_update_add_via_pair W hn h (ConeLimitData.separation_of_intermediate_pair hNonzero h1 h2 l) hCoordFamily ?_ (fun j => ?_) fun j => ?_
+    rw [GramCone.norm_sq_eq_weighted_step_sum, ConeLimitData.gram_K_copy_filtration _ hJointLawOther, ite_eq_left rfl]
+  · exact (ConeLimitData.gram_K_copy_filtration _ hJointLawOther y l l').trans (ite_eq_right e)
+  · refine ConeLimitData.nu_K_update_add_via_pair W hn h (ConeLimitData.separation_of_intermediate_pair hPowNeZero h1 h2 l) hInterpProp ?_ (fun j => ?_) fun j => ?_
     · simpa [ConeLimitData.ext, ConeLimitData.copyFiltration, y] using hx
     · simp [ConeLimitData.ext, ConeLimitData.copyFiltration, y]
     · simp [ConeLimitData.ext, ConeLimitData.copyFiltration, y]

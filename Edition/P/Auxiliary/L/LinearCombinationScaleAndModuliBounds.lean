@@ -32,7 +32,7 @@ variable {X Y : κ → IntegerProcess} {W : τ → IntegerProcess} {x y w u}
 private theorem AdmissiblePathPair.tendsto_log_u_div_J (h : R.AdmissiblePathPair X Y W x y w u) : Tendsto (fun i => Real.log (u i) / R.J i)
     (R.U : Filter ℕ) (𝓝 (R.budget fun i => Real.log (u i))) := by
   obtain ⟨c, -, hc⟩ := h.hYSize.2
-  refine (batchedBoxRep.tendsto_scaled_log_increment ⟨c, ?_⟩).1
+  refine (ExpBounded.tendsto_log_div ⟨c, ?_⟩).1
   filter_upwards [hc, h.hyEq, eventually_one_le_log_J] with i hc hu hIndexJ
   have hu0 : (0 : ℝ) < u i := by exact_mod_cast hu.1.trans_lt' two_pos
   rw [Int.cast_natCast, Nat.abs_cast, ← Real.log_le_iff_le_exp hu0]
@@ -100,8 +100,8 @@ theorem AdmissiblePathPair.box_law_smul_left_add (h : R.AdmissiblePathPair X Y W
 theorem AdmissiblePathPair.budget_relations (h : R.AdmissiblePathPair X Y W x y w u) : R.budget (fun i => Real.log (u i)) ≤ R.budget y ∧ R.budget x = R.budget y ∧
     R.budget (fun i => x i + Real.log (u i)) = R.budget y + R.budget (fun i => Real.log (u i)) ∧
     R.budget (fun i => y i + Real.log (u i)) = R.budget y + R.budget fun i => Real.log (u i) := by
-  refine ⟨le_of_tendsto_of_tendsto h.tendsto_log_u_div_J h.hYSize.tendsto_pairing ?_, approximable_and_limit_eq h.tendsto_x_div_J,
-    approximable_and_limit_eq (h.tendsto_add_log_u_div_J h.tendsto_x_div_J), approximable_and_limit_eq (h.tendsto_add_log_u_div_J h.hYSize.tendsto_pairing)⟩
+  refine ⟨le_of_tendsto_of_tendsto h.tendsto_log_u_div_J h.hYSize.tendsto_pairing ?_, ultralimit_eq_of_tendsto h.tendsto_x_div_J,
+    ultralimit_eq_of_tendsto (h.tendsto_add_log_u_div_J h.tendsto_x_div_J), ultralimit_eq_of_tendsto (h.tendsto_add_log_u_div_J h.hYSize.tendsto_pairing)⟩
   filter_upwards [h.hyEq, eventually_one_le_log_J, eventually_J_pos] with i hu hl hIndexJ
   exact div_le_div_of_nonneg_right (by linarith [hu.2]) hIndexJ.le
 theorem AdmissiblePathPair.mod_equidist_add_smul_right (h : R.AdmissiblePathPair X Y W x y w u) :

@@ -69,8 +69,8 @@ theorem exists_generated_preimage {p : ℕ} [Fact p.Prime] [NeZero p] {W : Resid
     have hSubEqKSucc : n - r = k + 1 := by omega
     let i : Fin n := ⟨k, hKLtN⟩
     let B := c.box i
-    have hXLoc : B.hXLoc = c.idx k := (c.booleanVertices i).1
-    have hYAux2 : B.hYAux2 = c.idx (k + 1) := (c.booleanVertices i).2
+    have hXLoc : B.hXLoc = c.idx k := (c.top_and_neg_decomposition i).1
+    have hYAux2 : B.hYAux2 = c.idx (k + 1) := (c.top_and_neg_decomposition i).2
     have hFixX : rename2 (B.g p) (c.X k) = shift2 (c.X k) fun ω => (p : ℤ) * lift2 (c.X (k + 1)) ω := by
       have := B.hFixX p
       rw [hXLoc, hYAux2] at this
@@ -294,16 +294,16 @@ theorem lower_of_chain_transfer {p : ℕ} [Fact p.Prime] [NeZero p] {W : Residue
         (Locality.determined_comp (fun ω => E ω k) (reduce2 p (n - k)))) _⟩
   have hFixedProjectionEqU : stabilizerProj Z u = u := CompleteCATZeroSpace.proj_eq_self ((stabilizer_fixed_closed_subcone Z).1.closed_convex_nonempty (stabilizer_fixed_closed_subcone Z).2) hMonoZ
   have proj : ∀ {E : SampleDomain → Fin n → ZMod (p ^ n)}, Uniform2 E → Indep E Z →
-      stabilizerProj (pair2 (fun ω => E ω i) Z) (translatedCopiesValue L n E ⊞₂ u) = xs E i ⊞₂ u := by
+      stabilizerProj (pair2 (fun ω => E ω i) Z) (scaledLevelSum L n E ⊞₂ u) = xs E i ⊞₂ u := by
     intro E hE pivotIndex
     have hNondegFamily := ((nondegenerate_family_iff (E := fun k ω => E ω k)).1 hE).2
-    have peel : translatedCopiesValue L n E = xs E i ⊞₂ coneSum (Finset.univ.erase i) (xs E) :=
+    have peel : scaledLevelSum L n E = xs E i ⊞₂ coneSum (Finset.univ.erase i) (xs E) :=
       hIndepSplit hNondegFamily (hxs hE) (Finset.mem_univ i)
     obtain ⟨𝒦, hKSpec, hmem, hN⟩ := exists_flatSubcone_of_indep hNondegFamily (hxs hE)
     have outputNode : InFixedPolar (coneSum (Finset.univ.erase i) (xs E)) :=
-      hN _ (TangentRealization.coneSum ⟨hKSpec.zero, hKSpec.smul, hKSpec.box⟩ fun k _ => hmem k)
+      hN _ (IsBoxCone.coneSum ⟨hKSpec.zero, hKSpec.smul, hKSpec.box⟩ fun k _ => hmem k)
     have hNondegRest : Invariant2 (fun ω (β : {β // β ≠ i}) => E ω β) (coneSum (Finset.univ.erase i) (xs E)) :=
-      TangentRealization.coneSum (stabilizer_fixed_closed_subcone _).1 fun k hk =>
+      IsBoxCone.coneSum (stabilizer_fixed_closed_subcone _).1 fun k hk =>
         (hxs hE k).2.mono fun ω ω' e => congrFun e ⟨k, (Finset.mem_erase.1 hk).1⟩
     have hNondegAt := WeightedDigitApproximation.indep_pair_of_pair_indep (E := fun k ω => E ω k) hE i
     have hIndepPair : Indep (pair2 (fun ω => E ω i) fun ω (β : {β // β ≠ i}) => E ω β) Z :=
@@ -348,7 +348,7 @@ theorem lower_of_chain_transfer {p : ℕ} [Fact p.Prime] [NeZero p] {W : Residue
     funext ω
     have hXZ : x (Z ω) = c.X i ω := congrFun hx ω
     simp only [Function.comp_apply, hEZero, hXZ, project2, lift2, Int.cast_natCast]
-    rw [reduce_add (Nat.sub_le _ _), RowInterpolation.reduce_natCast (Nat.sub_le _ _)]
+    rw [reduce_add (Nat.sub_le _ _), RowInterpolation.reduce_nat_cast (Nat.sub_le _ _)]
   obtain ⟨errZero, hEZero2⟩ := lower_scale_pos_and_ratio_le_two growthLabelVertex
   have hENondegenerate : Uniform2 E₀ := RowInterpolation.nondegenerate_reduce (Nat.sub_le _ _) (comp hENondegenerate2 i)
   have hIndepEZero : Indep E₀ Z :=

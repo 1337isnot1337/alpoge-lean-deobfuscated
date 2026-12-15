@@ -20,7 +20,7 @@ variable {p m : ℕ} [Fact p.Prime] {Ω : FiniteRankModel.{0} (PrimeFieldClosure
 
 section EncodesPermutation
 
-private def digitIndex (m i : ℕ) : ℕ := if i ≤ m then i + 2 else 1
+private def shiftedIndex (m i : ℕ) : ℕ := if i ≤ m then i + 2 else 1
 
 private def spanLines (p m : ℕ) (s : Finset ℕ) : Condition p m := ⨆ l ∈ s, linearCombo (PrimeCoordinates.survives 1 l) (m + 3 - l)
 
@@ -67,13 +67,13 @@ private theorem pairModule_le_supported (i a b : ℕ) : (twistedBlock i a b 0 : 
     ((Submodule.span_singleton_le_iff_mem _ _).2 (smul_single_supported (by simp) _))
 
 omit [Fact p.Prime] in
-private theorem chainModule_split {i : ℕ} (hi : i ≤ m) : chainModule p m = twistedBlock i (digitIndex m i) (digitIndex m (i + 1)) 0 ⊔
-    spanLines p m (((Finset.Ico 2 (m + 3)).erase (digitIndex m i)).erase (digitIndex m (i + 1))) := by
-  rw [chainModule, spanLines_erase (a := i + 2) (by simp; omega), linePoint_eq_span (by omega), pairModule_zero, digitIndex, ite_eq_left hi, sup_assoc]
+private theorem chainModule_split {i : ℕ} (hi : i ≤ m) : chainModule p m = twistedBlock i (shiftedIndex m i) (shiftedIndex m (i + 1)) 0 ⊔
+    spanLines p m (((Finset.Ico 2 (m + 3)).erase (shiftedIndex m i)).erase (shiftedIndex m (i + 1))) := by
+  rw [chainModule, spanLines_erase (a := i + 2) (by simp; omega), linePoint_eq_span (by omega), pairModule_zero, shiftedIndex, ite_eq_left hi, sup_assoc]
   congr 1
   rcases hi.lt_or_eq with hi | rfl
-  · rw [digitIndex, ite_eq_left (by omega), spanLines_erase (a := i + 1 + 2) (by simp; omega), linePoint_eq_span (by omega)]
-  · rw [digitIndex, ite_eq_right (by omega), Finset.erase_eq_of_notMem (a := 1) (by simp),
+  · rw [shiftedIndex, ite_eq_left (by omega), spanLines_erase (a := i + 1 + 2) (by simp; omega), linePoint_eq_span (by omega)]
+  · rw [shiftedIndex, ite_eq_right (by omega), Finset.erase_eq_of_notMem (a := 1) (by simp),
       ← Nat.cast_smul_eq_nsmul (ZMod (p ^ (i + 1))), ZMod.natCast_self, zero_smul, toFamily2, Submodule.span_zero_singleton,
       bot_sup_eq]
 
@@ -100,18 +100,18 @@ end EncodesPermutation
 
 namespace TorusOrbits
 def IsTrivialOn (N : Condition p m) (x : CoeffChains p m ι) : Prop :=
-  PackedStages p (fun D i => X.projectiveNumerator x D i ⊞₂ X.ζ N) fun _ _ => X.ζ (toFamily2 (basisVector 0)) ⊞₂ X.ζ N
+  UniformGeometricApprox p (fun D i => X.projectiveNumerator x D i ⊞₂ X.ζ N) fun _ _ => X.ζ (toFamily2 (basisVector 0)) ⊞₂ X.ζ N
 variable {X} {N : Condition p m} {x y : CoeffChains p m ι}
-theorem IsTrivialOn.topPath : X.IsTrivialOn N (0 : CoeffChains p m ι) := PackedStages.of_eq2 fun D i => by rw [projectiveNumerator_zero]
+theorem IsTrivialOn.topPath : X.IsTrivialOn N (0 : CoeffChains p m ι) := UniformGeometricApprox.of_eq2 fun D i => by rw [projectiveNumerator_zero]
 
 private theorem IsTrivialOn.shift (h : isTame N) (hN : N ≤ hyp 1 0) (hx : X.IsTrivialOn N x) (y : CoeffChains p m ι) :
-    PackedStages p (fun D i => X.projectiveNumerator (y + x) D i ⊞₂ X.ζ N) fun D i => X.projectiveNumerator y D i ⊞₂ X.ζ N := by
-  have e : ∀ z : CoeffChains p m ι, PackedStages p (fun D i => X.chainAction y D i • (X.projectiveNumerator z D i ⊞₂ X.ζ N))
+    UniformGeometricApprox p (fun D i => X.projectiveNumerator (y + x) D i ⊞₂ X.ζ N) fun D i => X.projectiveNumerator y D i ⊞₂ X.ζ N := by
+  have e : ∀ z : CoeffChains p m ι, UniformGeometricApprox p (fun D i => X.chainAction y D i • (X.projectiveNumerator z D i ⊞₂ X.ζ N))
       fun D i => X.projectiveNumerator (y + z) D i ⊞₂ X.ζ N := fun z =>
-    (PackedStages.of_eq2 fun D i => by rw [ValPreservingAut.smul_box, X.chainAction_smul_of_le_hyp y D i h hN]).trans ((X.stable_chainAction_add y z).box (.refl2 _))
+    (UniformGeometricApprox.of_eq2 fun D i => by rw [ValPreservingAut.smul_box, X.chainAction_smul_of_le_hyp y D i h hN]).trans ((X.stable_chainAction_add y z).box (.refl2 _))
   have e₀ := e 0
   rw [add_zero] at e₀
-  exact (e x).symm.trans ((PackedStages.smul _ (PackedStages.trans hx IsTrivialOn.topPath.symm)).trans e₀)
+  exact (e x).symm.trans ((UniformGeometricApprox.smul _ (UniformGeometricApprox.trans hx IsTrivialOn.topPath.symm)).trans e₀)
 
 theorem IsTrivialOn.add (h : isTame N) (hN : N ≤ hyp 1 0) (hx : X.IsTrivialOn N x) (hy : X.IsTrivialOn N y) : X.IsTrivialOn N (x + y) :=
   (hy.shift h hN x).trans hx
@@ -123,9 +123,9 @@ theorem IsTrivialOn.neg2 (h : isTame N) (hN : N ≤ hyp 1 0) (hx : X.IsTrivialOn
 
 variable (X)
 
-private theorem trivial_one_first : X.IsTrivialOn (chainModule p m) (scaleChain (1 : MulGroupRing (ι → PrimeFieldClosure p)) (basisVector (digitIndex m 0))) := by
-  have one : scaleChain (1 : MulGroupRing (ι → PrimeFieldClosure p)) (basisVector (digitIndex m 0) : LevelVector p m) = Finsupp.single 1 (basisVector 2) := by
-    simpa [monoElt, digitIndex, MonoidAlgebra.one_def] using scaleChain_single (p := p) (m := m) (ι := ι) 1 1 (basisVector 2)
+private theorem trivial_one_first : X.IsTrivialOn (chainModule p m) (scaleChain (1 : MulGroupRing (ι → PrimeFieldClosure p)) (basisVector (shiftedIndex m 0))) := by
+  have one : scaleChain (1 : MulGroupRing (ι → PrimeFieldClosure p)) (basisVector (shiftedIndex m 0) : LevelVector p m) = Finsupp.single 1 (basisVector 2) := by
+    simpa [monoElt, shiftedIndex, MonoidAlgebra.one_def] using scaleChain_single (p := p) (m := m) (ι := ι) 1 1 (basisVector 2)
   have mem : (basisVector 2 : LevelVector p m) ∈ chainModule p m := by
     rw [chainModule, spanLines_erase (a := 0 + 2) (by simp), linePoint_eq_span (by omega), pow_zero, one_smul]
     exact Submodule.mem_sup_left (Submodule.mem_span_singleton_self _)
@@ -148,8 +148,8 @@ private theorem spliceComm_fix (D : ℕ) (x : ι) (h : isTame N) (hN : N ≤ hyp
   rw [spliceComm, mul_smul, mul_smul, inv, X.torusConjugate_smul_of_le_hyp _ _ _ _ h hN, inv]
 
 private theorem spliceComm_conj (ha : a ≠ 0) (hb : b ≠ 0) (hab : a ≠ b) (χ : MulGroupRing (ι → PrimeFieldClosure p)) :
-    PackedStages p (fun D x => X.spliceComm a b s t D x • X.projectiveNumerator (scaleChain χ (basisVector a)) D x)
-      (X.projectiveNumerator (scaleChain χ (basisVector a) + -scaleChain (χ * spliceInputs s t) (basisVector b))) := by
+    UniformGeometricApprox p (fun D x => X.spliceComm a b s t D x • X.projectiveNumerator (scaleChain χ (basisVector a)) D x)
+      (X.projectiveNumerator (scaleChain χ (basisVector a) + -scaleChain (χ * additivityDefect s t) (basisVector b))) := by
   have off : ∀ (χ' : MulGroupRing (ι → PrimeFieldClosure p)) {y : CoeffChains p m ι}, (∀ r, y r a = 0) → ∀ r, (scaleChain χ' (basisVector b) + y : CoeffChains p m ι) r a = 0 :=
     fun χ' y hy r => by rw [Finsupp.add_apply, Finsupp.add_apply, lift_apply_ne hab, hy, add_zero]
   have h₀ : ∀ r, (0 : CoeffChains p m ι) r a = 0 := fun _ => rfl
@@ -157,53 +157,53 @@ private theorem spliceComm_conj (ha : a ≠ 0) (hb : b ≠ 0) (hab : a ≠ b) (�
   have h₂ := X.stable_torusConjugate_shift ha χ (off (-(monoElt s * χ)) h₀) hb hab (s + t)
   have h₃ := X.stable_torusConjugate_inv_shift ha χ (off (monoElt (s + t) * χ) (off (-(monoElt s * χ)) h₀)) hb hab t
   have e : scaleChain (-(monoElt t * χ)) (basisVector b) + (scaleChain (monoElt (s + t) * χ) (basisVector b) + (scaleChain (-(monoElt s * χ)) (basisVector b) + 0)) =
-      -scaleChain (χ * spliceInputs s t) (basisVector b : LevelVector p m) := by
-    rw [add_zero, ← scaleChain_add, ← scaleChain_add, ← scaleChain_neg, spliceInputs]
+      -scaleChain (χ * additivityDefect s t) (basisVector b : LevelVector p m) := by
+    rw [add_zero, ← scaleChain_add, ← scaleChain_add, ← scaleChain_neg, additivityDefect]
     congr 1
     ring
   rw [e] at h₃
   rw [add_zero (scaleChain χ (basisVector a))] at h₁
-  exact (PackedStages.of_eq2 fun D x => by rw [spliceComm, mul_smul, mul_smul]; rfl).trans
-    ((PackedStages.smul _ ((PackedStages.smul _ h₁).trans h₂)).trans h₃)
+  exact (UniformGeometricApprox.of_eq2 fun D x => by rw [spliceComm, mul_smul, mul_smul]; rfl).trans
+    ((UniformGeometricApprox.smul _ ((UniformGeometricApprox.smul _ h₁).trans h₂)).trans h₃)
 
 private theorem trivial_mul_splice (ha : a ≠ 0) (hb : b ≠ 0) (hab : a ≠ b) (h : isTame N) (hN : N ≤ hyp 1 0)
-    (rel : PackedStages p (fun D x => X.spliceComm a b s t D x • X.ζ N) fun _ _ => X.ζ N) {χ : MulGroupRing (ι → PrimeFieldClosure p)}
-    (hχ : X.IsTrivialOn N (scaleChain χ (basisVector a))) : X.IsTrivialOn N (scaleChain (χ * spliceInputs s t) (basisVector b)) := by
-  have hDataZ : toFamily2 (basisVector 0 : LevelVector p m) ≤ hyp 1 a :=
+    (rel : UniformGeometricApprox p (fun D x => X.spliceComm a b s t D x • X.ζ N) fun _ _ => X.ζ N) {χ : MulGroupRing (ι → PrimeFieldClosure p)}
+    (hχ : X.IsTrivialOn N (scaleChain χ (basisVector a))) : X.IsTrivialOn N (scaleChain (χ * additivityDefect s t) (basisVector b)) := by
+  have hBasisZeroLeHyp : toFamily2 (basisVector 0 : LevelVector p m) ≤ hyp 1 a :=
     (Submodule.span_singleton_le_iff_mem _ _).2 (mem_hyp_one_iff.2 (Finsupp.single_eq_of_ne ha))
-  have maskedPushforward : X.IsTrivialOn N (scaleChain χ (basisVector a) + -scaleChain (χ * spliceInputs s t) (basisVector b)) := by
+  have hScaleChainDiff : X.IsTrivialOn N (scaleChain χ (basisVector a) + -scaleChain (χ * additivityDefect s t) (basisVector b)) := by
     refine ((X.spliceComm_conj s t ha hb hab χ).symm.box rel.symm).trans ?_
-    refine (PackedStages.of_eq2 fun D x => (ValPreservingAut.smul_box _ _ _).symm).trans ((PackedStages.smul _ hχ).trans ?_)
-    refine (PackedStages.of_eq2 fun D x => ?_).trans ((PackedStages.refl2 _).box rel)
-    rw [ValPreservingAut.smul_box, X.spliceComm_fix s t D x (.inl (Submodule.fg_span_singleton _)) hDataZ]
-  simpa using hχ.add h hN (maskedPushforward.neg2 h hN)
+    refine (UniformGeometricApprox.of_eq2 fun D x => (ValPreservingAut.smul_box _ _ _).symm).trans ((UniformGeometricApprox.smul _ hχ).trans ?_)
+    refine (UniformGeometricApprox.of_eq2 fun D x => ?_).trans ((UniformGeometricApprox.refl2 _).box rel)
+    rw [ValPreservingAut.smul_box, X.spliceComm_fix s t D x (.inl (Submodule.fg_span_singleton _)) hBasisZeroLeHyp]
+  simpa using hχ.add h hN (hScaleChainDiff.neg2 h hN)
 
 private theorem spliceComm_chain_fix {i : ℕ} (hi : i ≤ m) (hst : ∀ x, s x + t x ≠ 0) :
-    PackedStages p (fun D x => X.spliceComm (digitIndex m i) (digitIndex m (i + 1)) s t D x • X.ζ (chainModule p m)) fun _ _ => X.ζ (chainModule p m) := by
-  have ne : digitIndex m i ≠ digitIndex m (i + 1) := by unfold digitIndex; split_ifs <;> omega
-  have fg : (twistedBlock i (digitIndex m i) (digitIndex m (i + 1)) 0 : Condition p m).FG :=
+    UniformGeometricApprox p (fun D x => X.spliceComm (shiftedIndex m i) (shiftedIndex m (i + 1)) s t D x • X.ζ (chainModule p m)) fun _ _ => X.ζ (chainModule p m) := by
+  have ne : shiftedIndex m i ≠ shiftedIndex m (i + 1) := by unfold shiftedIndex; split_ifs <;> omega
+  have fg : (twistedBlock i (shiftedIndex m i) (shiftedIndex m (i + 1)) 0 : Condition p m).FG :=
     (Submodule.fg_span_singleton _).sup (Submodule.fg_span_singleton _)
   rw [chainModule_split hi, X.zeta_sup_disjoint (.inl fg) (.inl (spanLines_fg _)) ((Finsupp.disjoint_supported_supported (by
     simp +contextual [Set.disjoint_left])).mono (pairModule_le_supported _ _ _) (spanLines_le_supported _))]
-  refine (PackedStages.of_eq2 fun D x => ?_).trans ((X.stable_cocycle hi ne s t hst).box (.refl2 _))
+  refine (UniformGeometricApprox.of_eq2 fun D x => ?_).trans ((X.stable_cocycle hi ne s t hst).box (.refl2 _))
   rw [ValPreservingAut.smul_box, X.spliceComm_fix s t D x (.inl (spanLines_fg _)) (spanLines_le_hyp (by simp)), spliceComm]
 
 end Step
 
 private theorem trivial_chain_prod (s t : ℕ → ι → PrimeFieldClosure p) (h : ∀ j x, s j x + t j x ≠ 0) {i : ℕ} (hi : i ≤ m + 1) :
-    X.IsTrivialOn (chainModule p m) (scaleChain (∏ j ∈ Finset.range i, spliceInputs (s j) (t j)) (basisVector (digitIndex m i))) := by
+    X.IsTrivialOn (chainModule p m) (scaleChain (∏ j ∈ Finset.range i, additivityDefect (s j) (t j)) (basisVector (shiftedIndex m i))) := by
   induction i with
   | zero => exact X.trivial_one_first
   | succ i ih =>
     rw [Finset.prod_range_succ]
     refine X.trivial_mul_splice _ _ ?_ ?_ ?_ (.inl (spanLines_fg _)) chainModule_le_hyp (X.spliceComm_chain_fix _ _ (by omega) (h i)) (ih (by omega))
-    all_goals unfold digitIndex; split_ifs <;> omega
+    all_goals unfold shiftedIndex; split_ifs <;> omega
 
 private theorem trivial_bot_of_chain {χ : MulGroupRing (ι → PrimeFieldClosure p)} (h : X.IsTrivialOn (chainModule p m) (scaleChain χ (basisVector 1))) : X.IsTrivialOn ⊥ (scaleChain χ (basisVector 1)) := by
   have line : ∀ l, l ≠ 0 → ∀ u ∈ hyp (1 : LinearGroup p m) l, compatibleAt 1 l (toFamily2 (basisVector 0 + u.erase 0)) := fun l hl u hu =>
     .inl ⟨Submodule.fg_span_singleton _, (Submodule.span_singleton_le_iff_mem _ _).2 (mem_hyp_one_iff.2 (by
       simp [Finsupp.single_eq_of_ne hl, Finsupp.erase_ne hl, mem_hyp_one_iff.1 hu]))⟩
-  refine PackedStages.box ?_ (.refl2 _)
+  refine UniformGeometricApprox.box ?_ (.refl2 _)
   obtain ⟨c, hc⟩ := h
   refine ⟨c, hc.mono fun D hD x => controlled_approx_cancel_finset_lines 1 (Finset.Ico 2 (m + 3)) (j := fun l => m + 3 - l) (fun l hl => ?_)
     (fun l hl => ?_) (fun l hl => ?_) (hD x)⟩
@@ -214,14 +214,14 @@ private theorem trivial_bot_of_chain {χ : MulGroupRing (ι → PrimeFieldClosur
   · exact .zeta (by simpa using line l (by omega) 0 (zero_mem _))
 
 theorem trivial_bot_prod (s t : Fin (m + 1) → ι → PrimeFieldClosure p) (h : ∀ j i, s j i + t j i ≠ 0) :
-    X.IsTrivialOn ⊥ (scaleChain (∏ j, spliceInputs (s j) (t j)) (basisVector 1)) := by
+    X.IsTrivialOn ⊥ (scaleChain (∏ j, additivityDefect (s j) (t j)) (basisVector 1)) := by
   have e := X.trivial_chain_prod (fun j => s (Fin.ofNat _ j)) (fun j => t (Fin.ofNat _ j)) (fun _ => h _) le_rfl
-  rw [Finset.prod_range, digitIndex, ite_eq_right (by omega)] at e
+  rw [Finset.prod_range, shiftedIndex, ite_eq_right (by omega)] at e
   simp only [Fin.ofNat_val_eq_self] at e
   exact X.trivial_bot_of_chain e
 
 theorem packed_of_sub_mem_pow {χ χ' : MulGroupRing (ι → PrimeFieldClosure p)} (h : χ - χ' ∈ defectIdeal (ι → PrimeFieldClosure p) ^ (m + 1)) :
-    PackedStages p (X.projectiveNumerator (scaleChain χ (basisVector 1))) (X.projectiveNumerator (scaleChain χ' (basisVector 1))) := by
+    UniformGeometricApprox p (X.projectiveNumerator (scaleChain χ (basisVector 1))) (X.projectiveNumerator (scaleChain χ' (basisVector 1))) := by
   have adm : isTame (⊥ : Condition p m) := .inl Submodule.fg_bot
   have fx : X.IsTrivialOn ⊥ (scaleChain (χ - χ') (basisVector 1)) := by
     refine AddSubgroup.closure_induction (p := fun ψ _ => X.IsTrivialOn ⊥ (scaleChain ψ (basisVector 1))) ?_ ?_ ?_ ?_ (pow_mem_closure_products m h)

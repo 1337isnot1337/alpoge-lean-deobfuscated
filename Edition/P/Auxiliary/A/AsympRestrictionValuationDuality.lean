@@ -33,11 +33,11 @@ theorem exists_cone_func_mul_le {M : Type*} [Mul M] [One M] {c : M → ℝ} {C :
       linarith [nn 0 1]
     refine ⟨_, hC.sum2 p hp (N + 1), lt_of_lt_of_le (lt_trans (by positivity) hN) hB, ?_⟩
     rintro _ ⟨W, rfl⟩
-    have hSupport := sum_le_sum fun m (_ : m ∈ range N) => step m W
-    have hMass : 1 ≤ ε * (∑ m ∈ range (N + 1), p m) 1 := by
+    have hStepSum := sum_le_sum fun m (_ : m ∈ range N) => step m W
+    have hOneLeSum : 1 ≤ ε * (∑ m ∈ range (N + 1), p m) 1 := by
       rw [div_lt_iff₀ hε] at hN
       nlinarith
-    have hAbsBound := mul_le_mul_of_nonneg_left hMass (mul_nonneg hl (nn 0 (T * W)))
+    have hMulBound := mul_le_mul_of_nonneg_left hOneLeSum (mul_nonneg hl (nn 0 (T * W)))
     generalize (∑ m ∈ range (N + 1), p m) 1 = B at *
     simp only [Finset.sum_apply]
     rw [sum_range_succ', sum_range_succ, mul_add, mul_sum]
@@ -108,7 +108,7 @@ theorem nu_tensorPow_step_le {A A' : Type} [Fintype A] [Fintype A'] (S : (V → 
 theorem exists_separating_functional {A A' : Type} [Fintype A] [Fintype A'] {S : (V → A) → ℚ} {T : (V → A') → ℚ} (hT : Integral T)
     (h0 : T ≠ 0) (h : ¬AsympRestricts O S T) :
     ∃ φ : FiniteTensor ℚ V → ℝ, SubFamily φ ∧ φ (ofFunction T) < φ (ofFunction S) ∧ ∀ S' T' : FiniteTensor ℚ V, AsympRestricts O S'.f T'.f → φ S' ≤ φ T' := by
-  obtain ⟨η, hη, hIdentity⟩ : ∃ η : ℝ, 0 < η ∧ ∀ m J : ℕ, 0 < m → (J : ℝ) ≤ Real.exp (η * m) →
+  obtain ⟨η, hη, hEtaProp⟩ : ∃ η : ℝ, 0 < η ∧ ∀ m J : ℕ, 0 < m → (J : ℝ) ≤ Real.exp (η * m) →
       ¬AsympRestricts O (scale2 m S) (tensor2 (diagonalIndicator (A := Fin J) univ) (scale2 m T)) := by
     by_contra! hcon
     exact h (AsympRestricts.of_amortized_power_diagonal hT h0 hcon)
@@ -119,10 +119,10 @@ theorem exists_separating_functional {A A' : Type} [Fintype A] [Fintype A'] {S :
     (fun m => (Real.exp η ^ m)⁻¹ • fun W => ν O (scale2 m T) (ofFunction (scale2 m S) * W))
     (fun m => hC.smul _ (hC.tr _ ⟨hG m, nu_respects_relations (hT.scale2 m) (tensorPow_ne_zero h0 m)⟩ _) _ (by positivity))
     (fun m => by
-      obtain ⟨J, e, hIndexJ⟩ := exists_nu_eq_nat (O := O) (hT.scale2 (m + 1)) (tensorPow_ne_zero h0 _) (ofFunction (scale2 (m + 1) S))
+      obtain ⟨J, e, hEncode⟩ := exists_nu_eq_nat (O := O) (hT.scale2 (m + 1)) (tensorPow_ne_zero h0 _) (ofFunction (scale2 (m + 1) S))
       rw [Pi.smul_apply, smul_eq_mul, asympRestriction_cone.one _ (hG _), e, le_inv_mul_iff₀ (by positivity), mul_one,
         ← Real.exp_nat_mul, mul_comm]
-      exact le_of_not_ge fun hc => hIdentity _ J m.succ_pos hc hIndexJ)
+      exact le_of_not_ge fun hc => hEtaProp _ J m.succ_pos hc hEncode)
     fun m W => by
       simp only [Pi.smul_apply, smul_eq_mul]
       rw [← mul_assoc, show Real.exp η * (Real.exp η ^ (m + 1))⁻¹ = (Real.exp η ^ m)⁻¹ by rw [pow_succ]; field_simp]
@@ -149,13 +149,13 @@ theorem exists_tensorValuation_of_point {φ : FiniteTensor ℚ V → ℝ} (hφ :
 theorem asympRestricts_of_forall_val_le {S : (∀ v, X v) → ℚ} {T : (∀ v, Y v) → ℚ} (hT : Integral T) (h0 : T ≠ 0)
     (h : ∀ F : TensorValuation V, F.AsympMonotone O → F.val (mkLabeled S id) ≤ F.val (mkLabeled T id)) : AsympRestricts O S T := by
   by_contra hcon
-  have hAtZero := push_ne_zero h0 (id : V → V)
-  obtain ⟨φ, hφ, hlt, hCongr3⟩ := exists_separating_functional (O := O) (S := push id S) (hT.push id) hAtZero fun H =>
+  have hIdBound := push_ne_zero h0 (id : V → V)
+  obtain ⟨φ, hφ, hlt, hCongr3⟩ := exists_separating_functional (O := O) (S := push id S) (hT.push id) hIdBound fun H =>
     hcon ((H.trans_ratRestricts hT (TensorValuationExtension.push_id_restricts T)).ratRestricts_trans hT (TensorValuationExtension.restricts_push_id S))
-  obtain ⟨F, hF, hVal2⟩ := exists_tensorValuation_of_point hφ hCongr3
-  obtain ⟨t, ht⟩ := Function.ne_iff.1 hAtZero
+  obtain ⟨F, hF, hFProp⟩ := exists_tensorValuation_of_point hφ hCongr3
+  obtain ⟨t, ht⟩ := Function.ne_iff.1 hIdBound
   have hle := h F hF
-  rw [hVal2, hVal2] at hle
+  rw [hFProp, hFProp] at hle
   exact absurd hle (not_le.2 (Real.log_lt_log (one_pos.trans_le (hφ.one_le_height _ t ht)) hlt))
 
 end AuxiliaryTheory.OrderDual

@@ -27,20 +27,20 @@ theorem compatible_iff_inner_add_eq_zero (h : IsOpposite x x') (z : Filtration2 
     split_ifs <;> ring
   have int : Integrable fun a => pairing2 (indicator2 (z.step a)) x + pairing2 (indicator2 (z.step a)) x' :=
     ((integrable_centered_inner_step z x).add (integrable_centered_inner_step z x')).congr (.of_forall split)
-  have hIntegral13 : pairing2 z x + pairing2 z x' = ∫ a, (pairing2 (indicator2 (z.step a)) x + pairing2 (indicator2 (z.step a)) x') := by
+  have hGramAddIntegral : pairing2 z x + pairing2 z x' = ∫ a, (pairing2 (indicator2 (z.step a)) x + pairing2 (indicator2 (z.step a)) x') := by
     rw [inner_eq_integral_centered_step z x, inner_eq_integral_centered_step z x', ← integral_add (integrable_centered_inner_step z x) (integrable_centered_inner_step z x')]
     simp only [split]
-  rw [hIntegral13]
+  rw [hGramAddIntegral]
   refine ⟨fun k => integral_eq_zero_of_ae (.of_forall k), fun e a => ?_⟩
   have ae := ae_eq_of_ae_le_integral_ge int (integrable_zero ..) (.of_forall fun a => inner_add_nonpos_of_box_eq_zero h _) (by simp [e])
   exact eq_of_ae_eq_of_tendsto_left ae ((tendsto_gram_indicator_step_left z x a).add (tendsto_gram_indicator_step_left z x' a))
     tendsto_const_nhds
 
-private theorem defect_eq_extendedDegree (x x' : Filtration2 L) (S : L) :
+private theorem gram_boolIndicator_add_eq_integral (x x' : Filtration2 L) (S : L) :
     Integrable (fun a => val (S ⊓ x.step a) + val (S ⊓ x'.step (-a)) - val S) ∧
     pairing2 (indicator2 S) x + pairing2 (indicator2 S) x' = ∫ a, (val (S ⊓ x.step a) + val (S ⊓ x'.step (-a)) - val S) := by
   have int := integrable_centered_val_inf_step S x
-  have boundedBy_dual := (integrable_centered_val_inf_step S x').comp_neg
+  have hCompNeg := (integrable_centered_val_inf_step S x').comp_neg
   have ae : (fun a => (val (S ⊓ x.step a) - if a ≤ 0 then val S else 0) +
       (val (S ⊓ x'.step (-a)) - if -a ≤ 0 then val S else 0)) =ᵐ[volume]
       fun a => val (S ⊓ x.step a) + val (S ⊓ x'.step (-a)) - val S := by
@@ -50,8 +50,8 @@ private theorem defect_eq_extendedDegree (x x' : Filtration2 L) (S : L) :
       ring
     · rw [ite_eq_right h.not_ge, ite_eq_left (by linarith)]
       ring
-  refine ⟨(int.add boundedBy_dual).congr ae, ?_⟩
-  rw [← integral_congr_ae ae, integral_add int boundedBy_dual, inner_indicator_eq_integral, inner_indicator_eq_integral,
+  refine ⟨(int.add hCompNeg).congr ae, ?_⟩
+  rw [← integral_congr_ae ae, integral_add int hCompNeg, inner_indicator_eq_integral, inner_indicator_eq_integral,
     integral_neg_eq_self fun a => val (S ⊓ x'.step a) - if a ≤ 0 then val S else 0]
 
 private theorem val_sup_inf_steps_of_no_atom (h : IsOpposite x x') (S : L) {a : ℝ} (ha : x.extendedGroupLaw {a} = 0) :
@@ -60,7 +60,7 @@ private theorem val_sup_inf_steps_of_no_atom (h : IsOpposite x x') (S : L) {a : 
 
 theorem isCellSplit_iff_val_le (h : IsOpposite x x') (S : L) :
     IsCellSplit x x' S ↔ ∀ a, val S ≤ val (S ⊓ x.step a) + val (S ⊓ x'.step (-a)) := by
-  obtain ⟨int, eq⟩ := defect_eq_extendedDegree x x' S
+  obtain ⟨int, eq⟩ := gram_boolIndicator_add_eq_integral x x' S
   refine ⟨fun k a => ?_, fun k => (inner_add_nonpos_of_box_eq_zero h _).antisymm (eq ▸ integral_nonneg fun a => sub_nonneg.2 (k a))⟩
   have le : ∀ᵐ b, val (S ⊓ x.step b) + val (S ⊓ x'.step (-b)) - val S ≤ (0 : ℝ → ℝ) b := by
     filter_upwards [ae_law_singleton_zero x] with b hb
@@ -79,7 +79,7 @@ theorem isCellSplit_iff (h : IsOpposite x x') (S : L) : IsCellSplit x x' S ↔
   · refine (ValuedLattice.eq_of_le_of_val_le (sup_le inf_le_left inf_le_left) ?_).symm
     rw [val_sup_inf_steps_of_no_atom h S ha]
     exact (isCellSplit_iff_val_le h S).1 k a
-  · rw [(defect_eq_extendedDegree x x' S).2]
+  · rw [(gram_boolIndicator_add_eq_integral x x' S).2]
     refine integral_nonneg_of_ae ?_
     filter_upwards [ae_law_singleton_zero x] with a ha
     rw [← val_sup_inf_steps_of_no_atom h S ha, ← k a ha, sub_self]

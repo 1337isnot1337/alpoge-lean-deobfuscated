@@ -91,8 +91,8 @@ theorem eval_sections_monotone {p : K × K} (hp : p ≠ 0) : Monotone fun e => (
 
 private theorem dim_sections_shift_aux (e : ℕ) :
     FiniteRankModel.size2 (D.product_le_sections (e + 2 * D.degree2)) = e * M.mass2 + ∑ v, ((D.z v).mean2 + D.R v * M.mass2) := by
-  obtain ⟨jet_block_map_eq_top, ker⟩ := D.joint_jet_map_exact e
-  rw [PolynomialTruncation.dim_eq_map_add_comap_of_exact (D.comap_mul_product_bot e) ker, comap_mul_product_sections_eq_top, sections_eq_joint_jet_comap, SubmoduleModel.Sub.map_comap_eq2, jet_block_map_eq_top,
+  obtain ⟨hDecompEq, ker⟩ := D.joint_jet_map_exact e
+  rw [PolynomialTruncation.dim_eq_map_add_comap_of_exact (D.comap_mul_product_bot e) ker, comap_mul_product_sections_eq_top, sections_eq_joint_jet_comap, SubmoduleModel.Sub.map_comap_eq2, hDecompEq,
     top_inf_eq, PolynomialTruncation.dim_sigmaSub, FiniteRankModel.dim_top, Fintype.card_fin, add_comm]
   refine congrArg _ (Finset.sum_congr rfl fun v _ => ?_)
   rw [(D.int v).state_comparison_of_same_subset, jetStepSpace, rank_sigmaTensor, Finset.sum_range]

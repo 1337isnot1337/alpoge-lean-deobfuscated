@@ -84,19 +84,19 @@ theorem rel_inf_unit_low_le_localApproxError (hComparisonStep : 0 ≤ ϑ) (t : �
       (low (D.placeEmbedding.transferMap (S 0)) (fun i : Fin n => mapVector (fun j => v j i) D.R.T.o) ϑ) ≤ localApproxError D x b (ϑ * (n + 1)) t := by
   set Y : D.R.T.Sub ρ := Finset.univ.sup fun i : Fin n =>
     D.R.T.scale2 (ϑ * ((i : ℕ) + 1)) (mapVector (fun j => v j i) D.R.T.o) with hY
-  have hFrobLe : Y ≤ D.R.T.o.pow ρ := Finset.sup_le fun i _ =>
-    (D.R.T.tensorPow_le _ (by positivity) _ (mapVector_mem _ base_pow_mem_closed)).trans (mapVector_le_pow _ _)
+  have hYLePow : Y ≤ D.R.T.o.pow ρ := Finset.sup_le fun i _ =>
+    (D.R.T.pow_le_pow_of_le _ (by positivity) _ (mapVector_mem _ base_pow_mem_closed)).trans (mapVector_le_pow _ _)
   have e : (span_bounded_elements_eq_top (rankStructure x b v (Real.exp t) ϑ).v fun i => D.R.T.scale2 (-(rankStructure x b v (Real.exp t) ϑ).β i)
       (D.R.U ((rankStructure x b v (Real.exp t) ϑ).x i))) ⊓ D.R.T.o.pow ρ =
       Y ⊔ span_bounded_elements_eq_top 1 fun j => D.R.truncatedScaledSub (x j) (b j) t := by
     simp only [rankStructure, columnSpan_fromCols, importedMixedShimuraHeightsProof, Sum.elim_inl, Sum.elim_inr, neg_neg, D.R.U_zero]
-    have secondStandardForm : (span_bounded_elements_eq_top v fun i : Fin n => D.R.T.scale2 (ϑ * ((i : ℕ) + 1)) D.R.T.o) = Y := by
+    have hTensorEqY : (span_bounded_elements_eq_top v fun i : Fin n => D.R.T.scale2 (ϑ * ((i : ℕ) + 1)) D.R.T.o) = Y := by
       simp only [hY, tensorPow_mapVector _ _ base_pow_mem_closed, span_bounded_elements_eq_top]
-    rw [secondStandardForm, sup_comm, sup_inf_assoc_of_le _ hFrobLe, columnSpan_one_inf_pow]
+    rw [hTensorEqY, sup_comm, sup_inf_assoc_of_le _ hYLePow, columnSpan_one_inf_pow]
     rfl
-  have hTraceZero : Y ≤ low (D.placeEmbedding.transferMap (S 0)) (fun i : Fin n => mapVector (fun j => v j i) D.R.T.o) ϑ :=
+  have hYLeLow : Y ≤ low (D.placeEmbedding.transferMap (S 0)) (fun i : Fin n => mapVector (fun j => v j i) D.R.T.o) ϑ :=
     le_sup_of_le_left le_sup_right
-  rw [e, D.R.T.toMeasuredSystem.rel_sup_eq_right_of_le hTraceZero]
+  rw [e, D.R.T.toMeasuredSystem.rel_sup_eq_right_of_le hYLeLow]
   refine (rel_columnSpan_le_sum _ _ _ _).trans (Finset.sum_le_sum fun j _ => ?_)
   refine le_trans (D.R.T.toMeasuredSystem.rel_anti_right _ ?_) (D.R.T.toMeasuredSystem.rel_map_le _ _ _)
   rw [Closed2.joinShiftedUnit, SubmoduleModel.Sub.map_sup2, pow_unit]
@@ -113,7 +113,7 @@ include hx h hComparisonStep hℓ in
 theorem shiftedChainCost_le_gap_add_error (t : ℝ) : shiftedChainCost D v S ϑ ≤
     ENNReal.ofReal (Z.J (rankStructure x b v (Real.exp t) ϑ) - Z.Δ ℓ (rankStructure x b v (Real.exp t) ϑ)) +
       localApproxError D x b (ϑ * (n + 1)) t := by
-  obtain ⟨B, hB, hrel⟩ := exists_envelope hℓ D (scaledScheme_isStandard hx (b := b) (v := v) (ϑ := ϑ) t)
+  obtain ⟨B, hB, hrel⟩ := exists_tower_bound_with_rel_eq hℓ D (scaledScheme_isStandard hx (b := b) (v := v) (ϑ := ϑ) t)
   rw [scaledScheme_filtrations_eq hx] at hB
   have hpure := fun k => (D.placeEmbedding.pure (S k)).1
   have h₁ := sum_rel_le_rel_low (P := fun k => D.placeEmbedding.transferMap (S k))
@@ -129,7 +129,7 @@ theorem shiftedChainCost_le_gap_add_error (t : ℝ) : shiftedChainCost D v S ϑ 
     rw [neg_neg] at h₂
     exact ((Closed2.shift_le_shift_iff _ (hpure k).1 (D.placeEmbedding.pure _).1.1).2
       (D.placeEmbedding.transferMap.monotone (h.chain_le_shifted_span (expNNReal_ne_zero t) hComparisonStep hk le_rfl))).trans h₂
-  · exact (D.R.T.tensorPow_le _ (by positivity) _ (hpure k).1).trans (hpure k).2.1
+  · exact (D.R.T.pow_le_pow_of_le _ (by positivity) _ (hpure k).1).trans (hpure k).2.1
 end Local
 
 include hx h hComparisonStep in
@@ -140,41 +140,41 @@ theorem exists_transportEntropy_bound (D : ∀ ℓ : Nat.Primes, Z.Local2 ℓ) (
       ∑ ℓ ∈ P, ENNReal.ofReal (Real.log ℓ) * shiftedChainCost (D ℓ) v S ϑ ≤
         ENNReal.ofReal (transportEntropy (Matrix.fromCols (1 : Matrix ρ ρ ℤ) v) w) + ENNReal.ofReal ε := by
   have hε' := half_pos hε
-  have hEventually : ∀ᶠ t in atTop, ∀ j, FiniteRankModel.size2 ((Z.F (x j)).step (b j - (ϑ * n + 1) / Real.exp t)) ≤
+  have hEventuallyStepLe : ∀ᶠ t in atTop, ∀ j, FiniteRankModel.size2 ((Z.F (x j)).step (b j - (ϑ * n + 1) / Real.exp t)) ≤
       FiniteRankModel.size2 ((Z.F (x j)).step (b j)) + ε := eventually_all.2 fun j =>
     (tendsto_dim_step_sub_div_exp _ _ (by positivity)).eventually (eventually_le_nhds (lt_add_of_pos_right _ hε))
-  have hAsympBound : ∀ᶠ t in atTop, ∑ ℓ ∈ P, ENNReal.ofReal (Real.log ℓ) * localApproxError (D ℓ) x b (ϑ * (n + 1)) t ≤
+  have hEventuallySumLe : ∀ᶠ t in atTop, ∑ ℓ ∈ P, ENNReal.ofReal (Real.log ℓ) * localApproxError (D ℓ) x b (ϑ * (n + 1)) t ≤
       ENNReal.ofReal (ε / 2) := by
     have lim := tendsto_finsetSum P fun ℓ _ => ENNReal.Tendsto.const_mul (a := ENNReal.ofReal (Real.log ℓ))
       (tendsto_localApproxError_zero hx (b := b) ℓ.2 (D ℓ) (ϑ * (n + 1))) (.inr ENNReal.ofReal_ne_top)
     simp only [mul_zero, Finset.sum_const_zero] at lim
     exact lim.eventually (eventually_le_nhds (ENNReal.ofReal_pos.2 hε'))
-  obtain ⟨t, h₁, h₂⟩ := (hEventually.and hAsympBound).exists
+  obtain ⟨t, h₁, h₂⟩ := (hEventuallyStepLe.and hEventuallySumLe).exists
   have hs := scaledScheme_isStandard hx (b := b) (v := v) (ϑ := ϑ) t
   set s := rankStructure x b v (Real.exp t) ϑ with hsDef
-  obtain ⟨sh, w, hFormula, hw, hle⟩ := Z.model.transfer_prime_family_laws.star s hs
+  obtain ⟨sh, w, hShift, hw, hle⟩ := Z.model.transfer_prime_family_laws.star s hs
     (P.map ⟨fun ℓ : Nat.Primes => (ℓ : ℕ), Nat.Primes.coe_nat_injective⟩)
     (fun ℓ hℓ => by obtain ⟨p, -, rfl⟩ := Finset.mem_map.1 hℓ; exact p.2) _ hε'
-  have hFormulaApp : ∀ β', integratedStepDimension (Matrix.fromCols 1 v) (scaledExtendedFiltrations n (fun j => Z.F (x j)) (expNNReal t)) (importedMixedShimuraHeightsProof n b (expNNReal t) ϑ) +
+  have hBetaBound : ∀ β', integratedStepDimension (Matrix.fromCols 1 v) (scaledExtendedFiltrations n (fun j => Z.F (x j)) (expNNReal t)) (importedMixedShimuraHeightsProof n b (expNNReal t) ϑ) +
       ∑ i, sh i * (β' i - importedMixedShimuraHeightsProof n b (expNNReal t) ϑ i) ≤
       integratedStepDimension (Matrix.fromCols 1 v) (scaledExtendedFiltrations n (fun j => Z.F (x j)) (expNNReal t)) β' := fun β' => by
-    have : Z.J s + ∑ i, sh i * (β' i - s.β i) ≤ Z.J (s.withShifts β') := hFormula β'
+    have : Z.J s + ∑ i, sh i * (β' i - s.β i) ≤ Z.J (s.withShifts β') := hShift β'
     rw [J_eq_integratedStepDimension hs, J_eq_integratedStepDimension (s := s.withShifts β') hs] at this
     rw [← scaledScheme_filtrations_eq hx (b := b) (v := v) (ϑ := ϑ) t]
     exact this
   refine ⟨w, mem_transportPolytope_of_transport hw ?_, ?_⟩
   · rintro (j | i)
-    · exact (h.left_subgradient_le_shifted_dim (expNNReal_ne_zero t) hComparisonStep Z.rep.mass hFormulaApp j).trans (h₁ j)
-    · exact (h.right_subgradient_le_dim_increment (expNNReal_ne_zero t) hComparisonStep Z.rep.mass hFormulaApp i).trans (le_add_of_nonneg_right hε.le)
-  · have hlog : ∀ ℓ : Nat.Primes, 0 ≤ Real.log ℓ := fun ℓ => Real.log_natCast_nonneg _
-    have hIndexJ : ∀ ℓ : Nat.Primes, 0 ≤ Z.J s - Z.Δ ℓ s := fun ℓ => sub_nonneg.2 (Z.model.transfer_prime_family_laws.le ℓ ℓ.2 s hs)
+    · exact (h.left_subgradient_le_shifted_dim (expNNReal_ne_zero t) hComparisonStep Z.rep.mass hBetaBound j).trans (h₁ j)
+    · exact (h.right_subgradient_le_dim_increment (expNNReal_ne_zero t) hComparisonStep Z.rep.mass hBetaBound i).trans (le_add_of_nonneg_right hε.le)
+  · have hLogPrimeNonneg : ∀ ℓ : Nat.Primes, 0 ≤ Real.log ℓ := fun ℓ => Real.log_natCast_nonneg _
+    have hJSubDeltaNonneg : ∀ ℓ : Nat.Primes, 0 ≤ Z.J s - Z.Δ ℓ s := fun ℓ => sub_nonneg.2 (Z.model.transfer_prime_family_laws.le ℓ ℓ.2 s hs)
     rw [Finset.sum_map] at hle
     calc _ ≤ ∑ ℓ ∈ P, (ENNReal.ofReal (Real.log ℓ * (Z.J s - Z.Δ ℓ s)) +
           ENNReal.ofReal (Real.log ℓ) * localApproxError (D ℓ) x b (ϑ * (n + 1)) t) := Finset.sum_le_sum fun ℓ _ => by
-          rw [ENNReal.ofReal_mul (hlog ℓ), ← mul_add]
+          rw [ENNReal.ofReal_mul (hLogPrimeNonneg ℓ), ← mul_add]
           exact mul_le_mul_right (shiftedChainCost_le_gap_add_error hx h hComparisonStep ℓ.2 (D ℓ) t) _
       _ ≤ ENNReal.ofReal (transportEntropy s.v w + ε / 2) + ENNReal.ofReal (ε / 2) := by
-          rw [Finset.sum_add_distrib, ← ENNReal.ofReal_sum_of_nonneg fun ℓ _ => mul_nonneg (hlog ℓ) (hIndexJ ℓ)]
+          rw [Finset.sum_add_distrib, ← ENNReal.ofReal_sum_of_nonneg fun ℓ _ => mul_nonneg (hLogPrimeNonneg ℓ) (hJSubDeltaNonneg ℓ)]
           exact add_le_add (ENNReal.ofReal_le_ofReal hle) h₂
       _ ≤ _ := by
           refine (add_le_add ENNReal.ofReal_add_le le_rfl).trans_eq ?_

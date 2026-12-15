@@ -17,11 +17,11 @@ open MetricCone CompleteCATZeroSpace
 section Cone
 variable {X : Type} [MetricSpace X] [MetricCone X] [CompleteCATZeroSpace X] {σ : Type} {𝒦 : Set X} {s : Finset σ} {u v : σ → X}
 
-theorem toClosedCone (h : FlatSubcone 𝒦) : TangentRealization 𝒦 := ⟨h.zero, h.smul, h.box⟩
+theorem toClosedCone (h : FlatSubcone 𝒦) : IsBoxCone 𝒦 := ⟨h.zero, h.smul, h.box⟩
 @[simp] theorem finsetBoxSum_empty (u : σ → X) : coneSum ∅ u = 0 := by simp [coneSum]
 theorem finsetBoxSum_congr (h : ∀ i ∈ s, u i = v i) : coneSum s u = coneSum s v := by
   rw [coneSum, coneSum, List.map_congr_left fun i hi => h i (Finset.mem_toList.1 hi)]
-theorem smul_box_sum (c : ℝ≥0) (s : Finset σ) (u : σ → X) : c • coneSum s u = coneSum s fun i => c • u i := by
+theorem smul_finset_box_sum2 (c : ℝ≥0) (s : Finset σ) (u : σ → X) : c • coneSum s u = coneSum s fun i => c • u i := by
   rw [coneSum, coneSum]
   induction s.toList with
   | nil => exact MetricCone.smul_zero2 c
@@ -93,7 +93,7 @@ theorem box_sum_range_of_tail_zero (h : FlatSubcone 𝒦) {j : ℕ} (hj : j ≤ 
       (lt_or_ge i j).elim (hu i) fun hji => (h0 i hji hi).symm ▸ h.zero
     rw [box_sum_range_succ h mem, h0 n hj n.lt_succ_self, box_zero, ih fun i hi hi' => h0 i hi (hi'.trans n.lt_succ_self)]
 
-theorem orthogonal_set_subcone {n n' : X} (h : n ⊞₂ n' = 0) : TangentRealization {z | Orthogonal2 n n' z} :=
+theorem orthogonal_set_subcone {n n' : X} (h : n ⊞₂ n' = 0) : IsBoxCone {z | Orthogonal2 n n' z} :=
   ⟨compatible_zero n n', fun c _ hx => Orthogonal2.smul hx c, fun _ hx _ hy => Orthogonal2.box h hx hy⟩
 end Cone
 
@@ -116,17 +116,17 @@ theorem box_sum_orthogonal_opposites {σ : Type} (s : Finset σ) {n n' : σ → 
   | nil => exact ⟨fun _ _ => ⟨compatible_zero _ _, compatible_zero _ _⟩, box_zero _, fun q _ => (inner_zero_left2 q).le,
       fun q _ => (inner_zero_left2 q).le, fun z _ => by simp [Orthogonal2]⟩
   | cons a l ih =>
-    obtain ⟨admissibleMultiplicityFamilies, opposite_box_map_eq_zero, outputNode, hxPrime, eval_pairing_cancels⟩ := ih fun i hi => hl i (List.mem_cons_of_mem a hi)
+    obtain ⟨tailFamilies, hTailMapZero, tailOutput, hTailX, hTailCancellation⟩ := ih fun i hi => hl i (List.mem_cons_of_mem a hi)
     have ha := hl a List.mem_cons_self
-    obtain ⟨sum, both⟩ := box_opposite_pairs_compatible (of_equiv2 a ha) opposite_box_map_eq_zero (admissibleMultiplicityFamilies a ha).1 (admissibleMultiplicityFamilies a ha).2
+    obtain ⟨sum, both⟩ := box_opposite_pairs_compatible (of_equiv2 a ha) hTailMapZero (tailFamilies a ha).1 (tailFamilies a ha).2
     have shift := fun {x : W.M.F} (hx : InFixedPolar x) (k : Orthogonal2 (n a) (n' a) x) =>
       polar_box_smul_opposites (of_equiv2 a ha) (hn a ha) (hn' a ha) hx ((Filtration2.IsOpposite.compatible_iff_inner_add_eq_zero (of_equiv2 a ha) x).2 k) 1
     simp only [one_smul] at shift
     simp only [List.map_cons, List.foldr_cons]
-    refine ⟨fun i hi => ⟨Orthogonal2.box (of_equiv2 i hi) (comm i hi a ha).1 (admissibleMultiplicityFamilies i hi).1,
-      Orthogonal2.box (of_equiv2 i hi) (comm i hi a ha).2 (admissibleMultiplicityFamilies i hi).2⟩, ?_⟩
+    refine ⟨fun i hi => ⟨Orthogonal2.box (of_equiv2 i hi) (comm i hi a ha).1 (tailFamilies i hi).1,
+      Orthogonal2.box (of_equiv2 i hi) (comm i hi a ha).2 (tailFamilies i hi).2⟩, ?_⟩
     rw [box_comm (n a), box_comm (n' a)]
-    exact ⟨sum, (shift outputNode (admissibleMultiplicityFamilies a ha).1).1, (shift hxPrime (admissibleMultiplicityFamilies a ha).2).2, fun z hz => both z (hz a ha) (eval_pairing_cancels z hz)⟩
+    exact ⟨sum, (shift tailOutput (tailFamilies a ha).1).1, (shift hTailX (tailFamilies a ha).2).2, fun z hz => both z (hz a ha) (hTailCancellation z hz)⟩
 
 variable {Γ Δ : Type} {Z : SampleDomain → Γ} {Z' : SampleDomain → Δ}
 omit [W.IsDense] in
@@ -134,18 +134,18 @@ theorem zero_inFixedPolar : InFixedPolar (0 : W.M.F) := fun q _ => (inner_zero_l
 theorem gram_box_of_indep (h : Indep Z Z') {x y u : W.M.F} (hN : InFixedPolar x) (hx : Invariant2 Z x) (hy : Invariant2 Z' y) (hu : Invariant2 Z' u) :
     pairing2 (x ⊞₂ y) u = pairing2 y u := by
   simpa using (indep_product_formulas h hN zero_inFixedPolar (by simpa using hN) hx (stabilizer_fixed_closed_subcone Z).1.zero hy hu).2.1
-theorem ray_adapted_product_formulas (h : Indep Z Z') {x y y' : W.M.F} (hN : InFixedPolar x) (hx : Invariant2 Z x) (hy : Invariant2 Z' y) (hy' : Invariant2 Z' y')
+theorem gram_and_box_add_smul_of_indep (h : Indep Z Z') {x y y' : W.M.F} (hN : InFixedPolar x) (hx : Invariant2 Z x) (hy : Invariant2 Z' y) (hy' : Invariant2 Z' y')
     (a b : ℝ≥0) : pairing2 (a • x ⊞₂ y) (b • x ⊞₂ y') = a * b * norm2 x ^ 2 + pairing2 y y' ∧
       (a • x ⊞₂ y) ⊞₂ (b • x ⊞₂ y') = (a + b) • x ⊞₂ (y ⊞₂ y') := by
   have := (indep_product_formulas h (hN.smul a) (hN.smul b) (smul_box_smul_same a b x ▸ hN.smul _) ((stabilizer_fixed_closed_subcone Z).1.smul a _ hx)
     ((stabilizer_fixed_closed_subcone Z).1.smul b _ hx) hy hy').2
   rwa [inner_smul_smul, inner_self, smul_box_smul_same] at this
-theorem controlledApprox_box (h : Indep Z Z') {F Ξ x y : W.M.F} (hN : InFixedPolar F) (hF : Invariant2 Z F) (hXiSpec : Invariant2 Z' Ξ) (hx : Invariant2 Z' x)
+theorem controlled_approx_box_add_of_indep (h : Indep Z Z') {F Ξ x y : W.M.F} (hN : InFixedPolar F) (hF : Invariant2 Z F) (hXiSpec : Invariant2 Z' Ξ) (hx : Invariant2 Z' x)
     (hy : Invariant2 Z' y) (c : ℝ≥0) (hn : ControlledApprox Ξ x y) : ControlledApprox (c • F ⊞₂ Ξ) (F ⊞₂ x) (F ⊞₂ y) := by
   have cone := (stabilizer_fixed_closed_subcone (X := W.M.F) Z').1
   have split : ∀ (t : ℝ≥0) {z : W.M.F}, Invariant2 Z' z →
       (F ⊞₂ z) ⊞₂ t • (c • F ⊞₂ Ξ) = (1 + t * c) • F ⊞₂ (z ⊞₂ t • Ξ) := fun t z hz => by
-    rw [smul_box, ← mul_smul, ← (ray_adapted_product_formulas h hN hF hz (cone.smul t _ hXiSpec) 1 (t * c)).2, one_smul]
+    rw [smul_box, ← mul_smul, ← (gram_and_box_add_smul_of_indep h hN hF hz (cone.smul t _ hXiSpec) 1 (t * c)).2, one_smul]
   rw [ControlledApprox, asymptoticDist, ← hn, asymptoticDist]
   refine congrArg iInf (funext fun t => ?_)
   rw [split t hx, split t hy]

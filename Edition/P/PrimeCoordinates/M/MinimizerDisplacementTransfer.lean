@@ -24,10 +24,10 @@ section
 variable {K : Type} [Field K] [Infinite K] {W : EquivariantModel K} {ι Δ : Type} [Fintype ι]
 
 def IsSplitAlong (L : EvaluationTransfer W.M W.mass) (ν : ι → K) (ϑ R τ D : ℝ) (Z : SampleDomain → Δ) (z : ι → W.M.F) (u : W.M.F) : Prop :=
-  ∀ {Γ : Type} [Fintype Γ] (E : SampleDomain → Γ) (x xc : ι → W.M.F) (x₀ : W.M.F) (χ : Filtration2 L.S) (g : RenamingGroup) (δ : ℝ),
-    Uniform2 E → Indep E Z → (∀ i, InFixedPolar (x i) ∧ Invariant2 E (x i) ∧ IsBoundedBy (xc i) R ∧ dist (xc i) (x i) ≤ τ) → InFixedPolar x₀ →
+  ∀ {Γ : Type} [Fintype Γ] (E : SampleDomain → Γ) (x indexedWittVariables : ι → W.M.F) (x₀ : W.M.F) (χ : Filtration2 L.S) (g : RenamingGroup) (δ : ℝ),
+    Uniform2 E → Indep E Z → (∀ i, InFixedPolar (x i) ∧ Invariant2 E (x i) ∧ IsBoundedBy (indexedWittVariables i) R ∧ dist (indexedWittVariables i) (x i) ≤ τ) → InFixedPolar x₀ →
     Invariant2 E x₀ → IsBoundedBy χ R → L.totalDegree2 χ ≠ ∞ → ϑ * (L.totalDegree2 χ).toReal ≤ 1 → (∀ i, dist (L.evalAt (ν i) χ) (x i) ≤ 3) →
-    dist (L.evalAt 0 χ) x₀ ≤ 3 → (∀ i, dist (g • (xc i ⊞₂ z i)) (xc i ⊞₂ z i) ≤ δ) →
+    dist (L.evalAt 0 χ) x₀ ≤ 3 → (∀ i, dist (g • (indexedWittVariables i ⊞₂ z i)) (indexedWittVariables i ⊞₂ z i) ≤ δ) →
     dist (g • (x₀ ⊞₂ u)) (x₀ ⊞₂ u) ≤ δ + D
 end
 
@@ -44,11 +44,11 @@ theorem eventually_minimizer_transfer : ∀ᶠ s : Sc in scaleFilter, ∀ {K : T
     L.IsStrictMinimizer ν (s.invLambdaPow 16) z pZero → IsBoundedBy pZero (s.lam ^ 5) →
     IsSplitAlong L ν (s.invLambdaPow 16) (s.lam ^ 5) (s.invLambdaPow 17) (20 * √(m + 1)) Z z (L.evalAt 0 pZero) := by
   filter_upwards [split 16, eventually_exception_rate_dominates, eventually_le_lambda 1] with s hs ⟨hComparisonStep, hl, hπ⟩ hl₁ K _ _ W _ L ι Δ _ _ ν m Z z pZero hν hz h₀ r₀
-    Γ _ E x xc x₀ χ g δ hE hi hx n₀ f₀ hχ fin dg controlled_approx_of_same_point dist_le_of_le hg
+    Γ _ E x indexedWittVariables x₀ χ g δ hE hi hx n₀ f₀ hχ fin dg controlled_approx_of_same_point dist_le_of_le hg
   have hm : 0 ≤ m := (normOf_nonneg _).trans (hz (Classical.arbitrary ι)).2.2
-  have range : ∀ i, IsBoundedBy (xc i ⊞₂ z i) (2 * s.lam ^ 5) := fun i => two_mul (s.lam ^ 5) ▸ (hx i).2.2.1.box (hz i).2.1
-  obtain ⟨ξ, h, r⟩ := L.exists_constrained_minimizer hν hComparisonStep (by positivity) hπ _ range
-  have close := hs W L ν _ _ m E Z x xc z x₀ 0 χ pZero ξ hν le_rfl (pow_le_pow_right₀ hl₁ (by norm_num)) hm hE hi hx n₀ f₀
+  have range : ∀ i, IsBoundedBy (indexedWittVariables i ⊞₂ z i) (2 * s.lam ^ 5) := fun i => two_mul (s.lam ^ 5) ▸ (hx i).2.2.1.box (hz i).2.1
+  obtain ⟨ξ, h, r⟩ := L.exists_strict_minimizer hν hComparisonStep (by positivity) hπ _ range
+  have close := hs W L ν _ _ m E Z x indexedWittVariables z x₀ 0 χ pZero ξ hν le_rfl (pow_le_pow_right₀ hl₁ (by norm_num)) hm hE hi hx n₀ f₀
     hz hχ fin dg controlled_approx_of_same_point dist_le_of_le h₀ r₀ h r
   have close' : dist (L.evalAt 0 ξ) (x₀ ⊞₂ L.evalAt 0 pZero) ≤ 10 * √(m + 1) := by
     refine (abs_le_of_sq_le_sq' (close.trans_eq ?_) (by positivity)).2

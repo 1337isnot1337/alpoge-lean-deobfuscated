@@ -31,7 +31,7 @@ def pairConsistencyIndicator (x : J × ((Bool ⊕ CodeBit) ⊕ Kv) → F) : Laur
 def Deduction2 (x : J × (CodeBit ⊕ Kv) → F) : LaurentPoly :=
   indicator2 (∀ i j, (∀ k, x (i, .inl k) = x (j, .inl k)) → ∀ k, x (i, .inr k) = x (j, .inr k))
 end
-def maskedAgreement : Prop := ∃ c, ∀ (J Kv : Type) [Fintype J] [Fintype Kv] (i a k : ℕ), card J ≤ 2 ^ i * a → a ≤ 2 ^ k →
+def HasSparseInjectiveRouting : Prop := ∃ c, ∀ (J Kv : Type) [Fintype J] [Fintype Kv] (i a k : ℕ), card J ≤ 2 ^ i * a → a ≤ 2 ^ k →
   ∃ (J' : Type) (_ : Fintype J') (ν : (J → F) → J → J'), card J' ≤ c * (i + 1) * a ∧
   (∀ S, wt S ≤ a → Set.InjOn (ν S) {j | S j = 1}) ∧
   hasSizeBound (c * (i + 1) * (2 ^ i * a) * (card Kv + k + i + 1)) fun x : J ⊕ (J ⊕ J') × Kv → F =>
@@ -81,7 +81,7 @@ lemma pair_indicator_eq_prod_of_embedding {K : Type} [Fintype K] {I : K → Type
     obtain rfl := (h κ i a).2.2.1 _ _ m
     exact ⟨k, rfl, a, b, ((h κ i a).2.2.2 k b).2.1 m.2.2⟩
   simp only [pairConsistencyIndicator, prod_boolIndicator]
-  refine boolIndicator_congr ⟨fun H κ => ⟨fun i a => ?_, fun i j m k => ?_⟩, fun H => ⟨fun i b => ?_, fun i j n k => ?_⟩⟩
+  refine bool_indicator_congr ⟨fun H κ => ⟨fun i a => ?_, fun i j m k => ?_⟩, fun H => ⟨fun i b => ?_, fun i j n k => ?_⟩⟩
   · obtain ⟨j, n, r, u⟩ := H.1 (ν κ i) (((h κ i a).1 _).trans a)
     obtain ⟨j, rfl, m⟩ := k2 κ i j a n
     exact ⟨j, m, by simpa only [(h κ i a).1, (h κ j m.2.1).1] using r, fun k e => (u _ (k1_2 κ i k e)).imp
@@ -108,8 +108,8 @@ lemma branchSelector [Fintype V] (f : J → V → LaurentPoly) : ∑ u : J → V
   rw [← sum_prod_pi]
   refine (sum_of_injOn (fun (v : {j // R j} → V) j => if c : R j then v ⟨j, c⟩ else v ⟨π j, by grind⟩)
     (fun v _ v' _ e => funext fun j => by simpa [j.2] using congrFun e j) (by simp) (fun u _ n => ?_) fun v _ => ?_).symm
-  · exact mul_eq_zero_of_left (boolIndicator_of_false fun e => n ⟨fun j => u j, by simp, funext fun j => by grind⟩) _
-  · rw [prod_pair h, boolIndicator_congr (iff_true_intro (by grind)), boolIndicator_true, one_mul]
+  · exact mul_eq_zero_of_left (bool_indicator_of_false fun e => n ⟨fun j => u j, by simp, funext fun j => by grind⟩) _
+  · rw [prod_pair h, bool_indicator_congr (iff_true_intro (by grind)), boolIndicator_true, one_mul]
     exact prod_congr rfl fun j _ => by grind
 
 end

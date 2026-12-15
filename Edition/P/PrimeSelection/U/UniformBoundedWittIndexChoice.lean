@@ -16,7 +16,7 @@ open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate
 
 variable {B : Type} [Fintype B] [DecidableEq B] {p : ℕ} [Fact p.Prime]
 
-private theorem card_box2 (j s : B → ℕ) : Fintype.card (BoundedWittIndex p j s) =
+private theorem card_eq_ncard_bounded_multi_indices (j s : B → ℕ) : Fintype.card (BoundedWittIndex p j s) =
     {I : CoordinateModels.WittPolynomials.WittMultiIndex (slotLengths j) |
       ∀ β, CoordinateModels.WittPolynomials.slotDegree p I β ≤ s β}.ncard :=
   Nat.card_eq_fintype_card.symm.trans (Nat.card_coe_set_eq _)
@@ -24,7 +24,7 @@ private theorem card_box2 (j s : B → ℕ) : Fintype.card (BoundedWittIndex p j
 private theorem card_bounded_witt_index_pos (j s : B → ℕ) : 0 < Fintype.card (BoundedWittIndex p j s) :=
   Fintype.card_pos_iff.2 ⟨⟨0, fun β => by simp [CoordinateModels.WittPolynomials.slotDegree]⟩⟩
 
-private theorem proj_image_le_of_respects {K : Type} [Field K] {M : FiniteRankModel.{0} K} {ι : Type}
+private theorem map_base_change_le2 {K : Type} [Field K] {M : FiniteRankModel.{0} K} {ι : Type}
     (G : respectsWeights M ι) {S : M.Sub Unit} (hS : G.weightedCoeffBound S) (H : Set ι) : S.mapEnd (G.prob H) ≤ S := by
   classical
   unfold respectsWeights.prob Finsupp.sum
@@ -39,7 +39,7 @@ private theorem proj_image_le_of_respects {K : Type} [Field K] {M : FiniteRankMo
 theorem uniformLiftScale : approxLiftExists := by
   intro p _ B _ _ j c η hη
   obtain ⟨s, hSpec⟩ := exists_small_slotDegree_growth p (Fact.out : p.Prime).pos j (fun β => c * p ^ j β) hη
-  rw [← card_box2 j s, ← card_box2 j fun β => s β + c * p ^ j β] at hSpec
+  rw [← card_eq_ncard_bounded_multi_indices j s, ← card_eq_ncard_bounded_multi_indices j fun β => s β + c * p ^ j β] at hSpec
   refine ⟨Finset.univ.sup fun β => s β + c * p ^ j β, fun M w => ?_⟩
   have bound : ∀ β, s β + c * p ^ j β ≤ Finset.univ.sup fun β => s β + c * p ^ j β := fun β =>
     Finset.le_sup (f := fun β => s β + c * p ^ j β) (Finset.mem_univ β)
@@ -83,7 +83,7 @@ theorem uniformLiftScale : approxLiftExists := by
     have coeff := (Z.mem_lift S y).1 hy I
     change (fun _ : Unit => Z.rep ((a.G.π d).1 (y ())) I) ∈ S.1
     rw [ha.intervalGrading, EmbeddedRealization.degree_matrix_apply_fiber]
-    exact proj_image_le_of_respects w.G hS _ ⟨_, coeff, rfl⟩
+    exact map_base_change_le2 w.G hS _ ⟨_, coeff, rfl⟩
   · exact (ha.graded_piece_le_lift bound d).trans
       (mono (w.G.sub_mono_on_support fun h hh _ β => ⟨(hh β).1.trans (Nat.le_add_right _ _), (hh β).2⟩))
   · exact (ha.lift_graded_le bound H).trans (a.G.sub_mono_on_support fun d ⟨h, hH, hh⟩ _ =>

@@ -38,29 +38,29 @@ private theorem le_sqrt_two_mul_add_of_sq_eq {X r D δ : ℝ} (hX : 0 ≤ X) (hr
 
 private theorem norm_add_rename_sq_eq {A : ArithmeticModel} (g : finiteRenamingGroup) (y : A.M.F) :
     norm2 (y ⊞₂ g • y).center2 ^ 2 = 4 * norm2 y.center2 ^ 2 - dist y (g • y) ^ 2 := by
-  have hMass : AuxiliaryTheory.mass2 (A.M.Sub Unit) = 1 := A.mass
-  have hNormBound : norm2 (g • y).center2 = norm2 y.center2 := MidpointSplitting.norm_truncation_modular_action g y
-  have hIntegralZero : (g • y).mean2 = y.mean2 := EquivariantModel.degree_actOn A.toEquivariantModel g y
+  have hMassOne : AuxiliaryTheory.mass2 (A.M.Sub Unit) = 1 := A.mass
+  have hCenteredNormInvariant : norm2 (g • y).center2 = norm2 y.center2 := MidpointSplitting.norm_truncation_modular_action g y
+  have hSmulInvariant : (g • y).mean2 = y.mean2 := EquivariantModel.degree_actOn A.toEquivariantModel g y
   have hProduct3 := MetricCone.normOf_box_sq y.center2 (g • y).center2
   have hdist := MetricCone.dist_sq_eq_norm_sq_sub_inner y.center2 (g • y).center2
-  have hCenteredDist : dist y (g • y) ^ 2 = dist y.center2 (g • y).center2 ^ 2 := by
-    rw [Filtration2.dist_sq_eq_truncation_add_degree hMass y (g • y), hIntegralZero]
+  have hDistSqCentered : dist y (g • y) ^ 2 = dist y.center2 (g • y).center2 ^ 2 := by
+    rw [Filtration2.dist_sq_eq_truncation_add_degree hMassOne y (g • y), hSmulInvariant]
     ring
   rw [← ArithBounds.FiltrationCentering.centered_box_centered]
-  rw [hNormBound] at hProduct3 hdist
+  rw [hCenteredNormInvariant] at hProduct3 hdist
   linarith
 
 theorem doubling_step (hR : TowerApproximation2.generalApproximationStatements) : DoublingStep := by
   classical
   obtain ⟨-, -, -, hT, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -,
     -, -, -, -, -, hSmul, -⟩ := hR
-  intro A d n S I y e m hSetAux ⟨B₁, hB₁, hApproxDist⟩ he hApply
-  have hShortSet : ∀ g : finiteRenamingGroup, S.IsFiniteInf (g • y) := fun g => by
-    obtain ⟨truncatedSupportFiber, hInt, hD⟩ := hSetAux
-    obtain ⟨h₁, h₂, h₃⟩ := hSmul d y S.absSum g truncatedSupportFiber hInt
+  intro A d n S I y e m hSetAux ⟨B₁, hB₁, hBSpec⟩ he hAux
+  have hSmulFiniteInf : ∀ g : finiteRenamingGroup, S.IsBoundedFiniteIntegerStep (g • y) := fun g => by
+    obtain ⟨hSet, hInt, hD⟩ := hSetAux
+    obtain ⟨h₁, h₂, h₃⟩ := hSmul d y S.absSum g hSet hInt
     exact ⟨h₁, h₂, h₃.le.trans hD⟩
-  have hStepError : 0 ≤ S.stepApproximationError := Real.sqrt_nonneg _
-  have hReductionBound (P : Nat.Primes) (k : finiteRenamingGroup) : A.restrictValue P (k • y) = k • A.restrictValue P y := A.reduce_action P k y
+  have hStepErrorNonneg : 0 ≤ S.stepApproximationError := Real.sqrt_nonneg _
+  have hReduceSmul (P : Nat.Primes) (k : finiteRenamingGroup) : A.restrictValue P (k • y) = k • A.restrictValue P y := A.reduce_action P k y
   have hcard (B B' : Finset Nat.Primes) (h : (B.card : ℝ) ≤ m) (h' : (B'.card : ℝ) ≤ S.degreeErrorBudget) :
       ((B ∪ B').card : ℝ) ≤ m + S.degreeErrorBudget := by
     have : ((B ∪ B').card : ℝ) ≤ B.card + B'.card := by exact_mod_cast Finset.card_union_le B B'
@@ -74,62 +74,62 @@ theorem doubling_step (hR : TowerApproximation2.generalApproximationStatements) 
     (fun P hP => by
       by_cases hBControl : P ∈ B₁
       · exact ⟨∅, fun h => (h hBControl).elim⟩
-      obtain ⟨Γ, E, w, hIndependence, hfix, hdist⟩ := hApproxDist P hP hBControl
+      obtain ⟨Γ, E, w, hIndependence, hfix, hdist⟩ := hBSpec P hP hBControl
       obtain ⟨J, hIndexJ⟩ := hIndependence.1
       exact ⟨J, fun _ => ⟨Γ, E, w, hIndexJ.mono (Finset.coe_subset.2 Finset.subset_union_right), hIndependence,
         hfix, hdist⟩⟩)
   set K := N₀ \ I
   have hIK : I ∪ K = I ∪ N₀ := Finset.union_sdiff_self_eq_union
-  obtain ⟨g, K', hK', hExistsE⟩ := PrimeCoordinates.exists_involutive_swap_disjoint K I
+  obtain ⟨g, K', hK', hGSpec⟩ := PrimeCoordinates.exists_involutive_swap_disjoint K I
   have hKK' : Disjoint K' K := (Finset.disjoint_union_right.1 hK').1
   have hDisjointUnion : Disjoint I (K ∪ K') := Finset.disjoint_union_right.2
     ⟨Finset.disjoint_sdiff, (Finset.disjoint_union_right.1 hK').2.symm⟩
-  have hQBound6 {Γ : Type} {E : SampleDomain → Γ} (hE : DependsOn E ((I ∪ N₀ : Finset CoordSlot) : Set CoordSlot))
+  have hDependsOn {Γ : Type} {E : SampleDomain → Γ} (hE : DependsOn E ((I ∪ N₀ : Finset CoordSlot) : Set CoordSlot))
       (hIndependence : Indep E (PrimeCoordinates.restrictTo I)) :=
-    swap_indep_law E I K K' g hDisjointUnion hKK' (by rwa [hIK]) hExistsE hIndependence
-  obtain ⟨g', N', hNN', hIdentity, hDist8⟩ := exists_orthogonal_renaming y hSetAux.1 (I ∪ N₀)
-  obtain ⟨B₃, hBoundG, h₃⟩ := hT S y (g' • y) hSetAux (hShortSet g')
-  obtain ⟨P, hPBound2, hBControl⟩ := Finset.exists_mem_notMem_of_card_lt_card (s := B₁ ∪ B₃) (t := S.primeDivisors) <|
+    swap_indep_law E I K K' g hDisjointUnion hKK' (by rwa [hIK]) hGSpec hIndependence
+  obtain ⟨g', N', hNN', hMoveSpec, hRenamedSpec⟩ := exists_orthogonal_renaming y hSetAux.1 (I ∪ N₀)
+  obtain ⟨B₃, hThirdSetBound, h₃⟩ := hT S y (g' • y) hSetAux (hSmulFiniteInf g')
+  obtain ⟨P, hPMem, hBControl⟩ := Finset.exists_mem_notMem_of_card_lt_card (s := B₁ ∪ B₃) (t := S.primeDivisors) <|
       by
     have : ((B₁ ∪ B₃).card : ℝ) < S.primeDivisors.card := by
-      linarith [hcard B₁ B₃ hB₁ hBoundG, (Nat.cast_nonneg _ : (0 : ℝ) ≤ B₃.card).trans hBoundG]
+      linarith [hcard B₁ B₃ hB₁ hThirdSetBound, (Nat.cast_nonneg _ : (0 : ℝ) ≤ B₃.card).trans hThirdSetBound]
     exact_mod_cast this
   rw [Finset.mem_union, not_or] at hBControl
-  obtain ⟨Γ, E, w, hEBound2, hIndependence, hfix, hdist⟩ := hN₀ P hPBound2 hBControl.1
-  obtain ⟨-, -, hWitness6, -⟩ := h₃ P hPBound2 hBControl.2
-  rw [hReductionBound P g'] at hWitness6
-  have heq := indep_dist_equal E w g g' hfix (hQBound6 hEBound2 hIndependence).1
-    (PrimeCoordinates.indep_of_disjoint_supports (hDist8 E hEBound2) hEBound2 hNN'.symm)
+  obtain ⟨Γ, E, w, hEBound2, hIndependence, hfix, hdist⟩ := hN₀ P hPMem hBControl.1
+  obtain ⟨-, -, hReductionBound2, -⟩ := h₃ P hPMem hBControl.2
+  rw [hReduceSmul P g'] at hReductionBound2
+  have heq := indep_dist_equal E w g g' hfix (hDependsOn hEBound2 hIndependence).1
+    (PrimeCoordinates.indep_of_disjoint_supports (hRenamedSpec E hEBound2) hEBound2 hNN'.symm)
   have hlip : dist (A.restrictValue P y) (g • A.restrictValue P y) ≤ dist y (g • y) := by
-    simpa [hReductionBound] using (A.lipschitz_reduce P).dist_le_mul y (g • y)
+    simpa [hReduceSmul] using (A.lipschitz_reduce P).dist_le_mul y (g • y)
   have a₁ := dist_triangle4 w (A.restrictValue P y) (g • A.restrictValue P y) (g • w)
   have a₂ := dist_triangle4 (A.restrictValue P y) w (g' • w) (g' • A.restrictValue P y)
   have b₁ := dist_smul g (A.restrictValue P y) w
   have b₂ := dist_smul g' w (A.restrictValue P y)
   have b₃ := dist_comm w (A.restrictValue P y)
-  have hInnerBound : Real.sqrt 2 * norm2 y.center2 ≤ dist y (g' • y) := by
+  have hSqrtTwoNormLeDist : Real.sqrt 2 * norm2 y.center2 ≤ dist y (g' • y) := by
     have h₀ : 0 ≤ Real.sqrt 2 * norm2 y.center2 := mul_nonneg (Real.sqrt_nonneg _) (MetricCone.normOf_nonneg _)
     refine (pow_le_pow_iff_left₀ h₀ dist_nonneg two_ne_zero).1 ?_
-    rw [hIdentity, mul_pow, Real.sq_sqrt (by norm_num)]
+    rw [hMoveSpec, mul_pow, Real.sq_sqrt (by norm_num)]
   have hnorm : norm2 (y ⊞₂ g • y).center2 ≤ Real.sqrt 2 * norm2 y.center2 + (4 * e + S.stepApproximationError) :=
     le_sqrt_two_mul_add_of_sq_eq (MetricCone.normOf_nonneg _) (MetricCone.normOf_nonneg _) (by linarith)
       (norm_add_rename_sq_eq g y) (by linarith)
-  obtain ⟨B₂, hB₂, h₂⟩ := hT S y (g • y) hSetAux (hShortSet g)
-  refine ⟨g, ⟨K ∪ K', hDisjointUnion, (PrimeCoordinates.isInvolutiveSwap.renaming hExistsE).1⟩, hnorm, B₁ ∪ B₂, hcard B₁ B₂ hB₁ hB₂,
-    fun Q hQ hQRelation => ?_⟩
-  rw [Finset.mem_union, not_or] at hQRelation
-  obtain ⟨Γ, E, w, hEBound2, hIndependence, hfix, hdist⟩ := hN₀ Q hQ hQRelation.1
-  obtain ⟨-, hProduct3, -, -⟩ := h₂ Q hQ hQRelation.2
-  rw [hReductionBound Q g] at hProduct3
-  refine ⟨Γ × Γ, PrimeCoordinates.pair2 (rename2 g E) E, w ⊞₂ g • w, (hQBound6 hEBound2 hIndependence).2, fun h hh => ?_, ?_⟩
-  · have hg4 : rename2 h (rename2 g E) = rename2 g E := congrArg (fun F ω => (F ω).1) hh
+  obtain ⟨B₂, hB₂, h₂⟩ := hT S y (g • y) hSetAux (hSmulFiniteInf g)
+  refine ⟨g, ⟨K ∪ K', hDisjointUnion, (PrimeCoordinates.isInvolutiveSwap.renaming hGSpec).1⟩, hnorm, B₁ ∪ B₂, hcard B₁ B₂ hB₁ hB₂,
+    fun Q hQ hQNotMemUnion => ?_⟩
+  rw [Finset.mem_union, not_or] at hQNotMemUnion
+  obtain ⟨Γ, E, w, hEBound2, hIndependence, hfix, hdist⟩ := hN₀ Q hQ hQNotMemUnion.1
+  obtain ⟨-, hProduct3, -, -⟩ := h₂ Q hQ hQNotMemUnion.2
+  rw [hReduceSmul Q g] at hProduct3
+  refine ⟨Γ × Γ, PrimeCoordinates.pair2 (rename2 g E) E, w ⊞₂ g • w, (hDependsOn hEBound2 hIndependence).2, fun h hh => ?_, ?_⟩
+  · have hRenameFixed : rename2 h (rename2 g E) = rename2 g E := congrArg (fun F ω => (F ω).1) hh
     have hw : h • w = w := hfix h (congrArg (fun F ω => (F ω).2) hh)
-    have hMain : h • g • w = g • w := by
+    have hSmulFixed : h • g • w = g • w := by
       have hc := hfix (g⁻¹ * h * g) <| by
         change rename2 g⁻¹ (rename2 h (rename2 g E)) = E
-        rw [hg4]; exact funext fun ω => congrArg E (g.1.symm_apply_apply ω)
+        rw [hRenameFixed]; exact funext fun ω => congrArg E (g.1.symm_apply_apply ω)
       rwa [mul_smul, mul_smul, inv_smul_eq_iff] at hc
-    exact (EquivariantModel.actOn_add (A.res Q) h w (g • w)).trans (congrArg₂ (· ⊞₂ ·) hw hMain)
+    exact (EquivariantModel.actOn_add (A.res Q) h w (g • w)).trans (congrArg₂ (· ⊞₂ ·) hw hSmulFixed)
   · have := MetricCone.dist_box_eq_of_compatible (A.restrictValue Q y) (g • A.restrictValue Q y) w (g • w)
     have := dist_smul g (A.restrictValue Q y) w
     linarith [dist_triangle (A.restrictValue Q (y ⊞₂ g • y)) (A.restrictValue Q y ⊞₂ g • A.restrictValue Q y) (w ⊞₂ g • w)]

@@ -58,7 +58,7 @@ theorem dim_mul_of_basicGenerated {M : FiniteRankModel.{0} ℚ} (B B' : Set (M.S
     (hT : SubmoduleModel.Generated B' κ T) : FiniteRankModel.size2 (M := M) (S.vectorTimesRow T) = FiniteRankModel.size2 S * FiniteRankModel.size2 T := by
   have left : ∀ {ρ : Type} [Fintype ρ] (T : M.Sub ρ), BasicGenerated B' ρ T → TensorDimension.TensorDimMultiplicative S T := fun T hT => by
     have : TensorDimension.TensorDimMultiplicative T S := multiplicative_of_basicGenerated (fun A hA => h A T hA hT) hS
-    rw [TensorDimension.TensorDimMultiplicative, TensorDimension.val_tensor_comm, this, mul_comm]
-  rw [TensorDimension.val_tensor_comm, multiplicative_of_basicGenerated left hT, mul_comm]
+    rw [TensorDimension.TensorDimMultiplicative, TensorDimension.dim_tensor_comm, this, mul_comm]
+  rw [TensorDimension.dim_tensor_comm, multiplicative_of_basicGenerated left hT, mul_comm]
 
 end AuxiliaryTheory.PlanarValuation

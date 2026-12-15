@@ -28,26 +28,26 @@ namespace PrescribedPairingFiltration
 
 theorem eventual_base_mem (h : PrescribedPairingFiltration L G η) {s t u} (hst : s ≠ t) (hsu : s ≠ u) (htu : t ≠ u) :
     Frame η (embed2 p s) (embed2 p t) (embed2 p u) (L.coordinateSetoid s) (L.coordinateSetoid t) (G.coordinateSetoid u) where
-  exists_fourth_roots := (embed2 p).injective.ne hst
+  selectedCoordinates := (embed2 p).injective.ne hst
   ac := (embed2 p).injective.ne hsu
   quarterMin := (embed2 p).injective.ne htu
   of_equiv2 := L.opposite_projective_midpoints hst
   fin := h.fin
   dg := by rw [h.con, h.con, h.dg, add_halves]
-  full := by rw [coordinate_norm_sq_of_orthogonal, h.norm_sq_eq_weighted_step_sum, h.full, two_mul]
+  full := by rw [norm_coordinate_sq_eq_half, h.norm_sq_eq_weighted_step_sum, h.full, two_mul]
 
 theorem eval2 (h : PrescribedPairingFiltration L G η) (s) : η.eval2 (embed2 p s) = G.coordinateSetoid s :=
-  generic_fiber_eq_of_full_pairing (by rw [coordinate_norm_sq_of_orthogonal, h.norm_sq_eq_weighted_step_sum, h.full, two_mul])
+  generic_fiber_eq_of_full_pairing (by rw [norm_coordinate_sq_eq_half, h.norm_sq_eq_weighted_step_sum, h.full, two_mul])
 
-theorem local_pairing_root_chart (h : PrescribedPairingFiltration L G η) (hDataZ : Compatible3 Z L) (s) :
+theorem local_pairing_eq (h : PrescribedPairingFiltration L G η) (hDataZ : Compatible3 Z L) (s) :
     ProjectiveFiltration.localPairing (embed2 p s) (Z.coordinateSetoid s) η = pairing4 L G / 2 - crossPairing Z L G := by
   obtain ⟨t, u, hst, hsu, htu⟩ := exists_two_distinct_other_points s
-  rw [(h.eventual_base_mem hst hsu htu).local_pairing_root_chart (orthogonal_of_distinct_coordinates hDataZ hst), h.con, crossPairing_any_points Z L G hst hsu htu]
+  rw [(h.eventual_base_mem hst hsu htu).local_pairing_eq (orthogonal_of_distinct_coordinates hDataZ hst), h.con, crossPairing_any_points Z L G hst hsu htu]
   ring
 
 theorem compatible_pairing_sum_formula (h : PrescribedPairingFiltration L G η) (hDataZ : Compatible3 Z L) :
     indexWeight Z η = (p - 1) * pairing4 L G / 2 - (p + 1) * crossPairing Z L G := by
-  simp only [AbcCriteria.compatible_pairing_sum_formula, h.local_pairing_root_chart hDataZ, sum_image_univ_of_injective, h.dg]
+  simp only [AbcCriteria.compatible_pairing_sum_formula, h.local_pairing_eq hDataZ, sum_projective_points, h.dg]
   ring
 end PrescribedPairingFiltration
 
@@ -58,11 +58,11 @@ theorem eq_of_pair_bounds_and_sum {x : OnePoint (ZMod p) → ℝ} {n D : ℝ} (h
     obtain ⟨t, u, hst, hsu, htu⟩ := exists_two_distinct_other_points s
     have h₂ : ∑ v ∈ {s, t, u}, (n - x v) ≤ ∑ v, (n - x v) :=
       Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) fun v _ _ => sub_nonneg.2 (hx v)
-    rw [Finset.sum_insert (by simp [hst, hsu]), Finset.sum_pair htu, Finset.sum_sub_distrib, sum_image_univ_of_injective] at h₂
+    rw [Finset.sum_insert (by simp [hst, hsu]), Finset.sum_pair htu, Finset.sum_sub_distrib, sum_projective_points] at h₂
     linarith [hD t u htu, hx s]
   obtain ⟨t, u, hst, -, -⟩ := exists_two_distinct_other_points (OnePoint.infty : OnePoint (ZMod p))
   have h₃ := hD _ _ hst
-  simp only [h₁, sum_image_univ_of_injective] at h h₃
+  simp only [h₁, sum_projective_points] at h h₃
   exact ⟨h₁, by linarith⟩
 
 theorem exists_self_pairing_filtration (hL : L.IsExtremal) : ∃ w : FrobeniusProjectiveFiltration p M, PrescribedPairingFiltration L L w ∧ ((p : ℝ≥0) - 1) • w = saturated_of_lift_base L := by
@@ -74,22 +74,22 @@ theorem exists_self_pairing_filtration (hL : L.IsExtremal) : ∃ w : FrobeniusPr
   have hS : L.S = (p - 1) * norm2 (L.coordinateSetoid OnePoint.infty) := hL
   have hfin : w.HasFiniteDegree2 := (model_satisfies_limit_condition L).fin.smul _
   have hSquareEqHalfPairing : norm2 w ^ 2 = pairing4 L L / 2 := by
-    rw [hw, normOf_smul, interpolated_shift_norm_sq, hS, NNReal.coe_inv, hm', inv_mul_cancel_left₀ hp', coordinate_norm_sq_of_orthogonal]
+    rw [hw, normOf_smul, interpolated_shift_norm_sq, hS, NNReal.coe_inv, hm', inv_mul_cancel_left₀ hp', norm_coordinate_sq_eq_half]
   have hdeg : indexWeight L w = (p - 1) * (pairing4 L L / 2) := by
     have h₁ : indexWeight L w = (((p : ℝ≥0) - 1)⁻¹ : ℝ≥0) * indexWeight L (saturated_of_lift_base L) := ProjectiveFiltration.filtrationScore_smul _ _ _ _
-    rw [h₁, index_weight_model_eq_sq, hS, mul_pow, coordinate_norm_sq_of_orthogonal, NNReal.coe_inv, hm']
+    rw [h₁, index_weight_model_eq_sq, hS, mul_pow, norm_coordinate_sq_eq_half, NNReal.coe_inv, hm']
     field_simp
   rw [compatible_pairing_sum_formula] at hdeg
   obtain ⟨h₁, h₂⟩ := eq_of_pair_bounds_and_sum (x := fun s => ProjectiveFiltration.localPairing (embed2 p s) (L.coordinateSetoid s) w) (n := pairing4 L L / 2) (D := w.degree4)
     (fun s => by
       have := two_mul_local_pairing_le_norm_sq_add (embed2 p s) (L.coordinateSetoid s) w
-      rw [coordinate_norm_sq_of_orthogonal, hSquareEqHalfPairing] at this
+      rw [norm_coordinate_sq_eq_half, hSquareEqHalfPairing] at this
       linarith)
     (fun s t hst => opposite_local_pairings_le_degree ((embed2 p).injective.ne hst) (L.opposite_projective_midpoints hst) hfin) hdeg.ge
   exact ⟨w, ⟨hfin, hSquareEqHalfPairing, h₁, h₁, by linarith⟩, by rw [hw, ← mul_smul, mul_inv_cancel₀ hm, _root_.one_smul]⟩
 
 section
-variable (hw : PrescribedPairingFiltration L L w) (h : SumCertificate G B L)
+variable (hw : PrescribedPairingFiltration L L w) (h : IsCompatibleDecomposition G B L)
 include h
 
 omit [Infinite K] [CharP K p] [PerfectRing K p] [Algebra (ZMod p) K] in
@@ -127,10 +127,10 @@ theorem frame_box_constantLift {s e c} (hse : s ≠ e) (hFourK : s ≠ c) (hec :
   rw [← coordinate_eq_box_of_ne h hec.symm, hw.con, inner_comm, gram_constantLift_eq_neg_half hw h] at hcon
   have htwo := opposite_local_pairings_le_degree ((embed2 p).injective.ne hse) (L.opposite_projective_midpoints hse) hfin
   have hle := two_mul_local_pairing_le_norm_sq_add (embed2 p c) (G.coordinateSetoid c) (w ⊞₂ ProjectiveFiltration.constantLift _ (B.coordinateSetoid e))
-  rw [coordinate_norm_sq_of_orthogonal, norm_sq_box_constantLift hw h] at hle
+  rw [norm_coordinate_sq_eq_half, norm_sq_box_constantLift hw h] at hle
   refine ⟨(embed2 p).injective.ne hse, (embed2 p).injective.ne hFourK, (embed2 p).injective.ne hec, L.opposite_projective_midpoints hse, hfin, ?_, ?_⟩
   · linarith
-  · rw [coordinate_norm_sq_of_orthogonal, norm_sq_box_constantLift hw h]
+  · rw [norm_coordinate_sq_eq_half, norm_sq_box_constantLift hw h]
     linarith
 
 theorem half_pairing_le_gram_box (e) : pairing4 L G / 2 ≤ pairing2 w (w ⊞₂ ProjectiveFiltration.constantLift _ (B.coordinateSetoid e)) := by
@@ -161,13 +161,13 @@ theorem prescribed_pairing_box_constantLift (e) : PrescribedPairingFiltration L 
     obtain ⟨t, u, hst, hsu, htu⟩ := exists_two_distinct_other_points s
     have h₁ := (frame_box_constantLift hw h htu hst.symm hsu.symm).full
     have h₂ := two_mul_local_pairing_le_norm_sq_add (embed2 p s) (G.coordinateSetoid s) (w ⊞₂ ProjectiveFiltration.constantLift _ (B.coordinateSetoid u))
-    rw [coordinate_norm_sq_of_orthogonal, norm_sq_box_constantLift hw h, box_constantLift_independent hw h u e] at h₁ h₂
+    rw [norm_coordinate_sq_eq_half, norm_sq_box_constantLift hw h, box_constantLift_independent hw h u e] at h₁ h₂
     linarith
   have hcon : ∀ s, ProjectiveFiltration.localPairing (embed2 p s) (L.coordinateSetoid s) (w ⊞₂ ProjectiveFiltration.constantLift _ (B.coordinateSetoid e)) = pairing4 L G / 2 := fun s => by
     have h₁ := ProjectiveFiltration.local_pairing_le_fiber_gram (w ⊞₂ ProjectiveFiltration.constantLift _ (B.coordinateSetoid e)) (embed2 p s) (L.coordinateSetoid s)
-    rw [generic_fiber_eq_of_full_pairing (z := G.coordinateSetoid s) (by rw [coordinate_norm_sq_of_orthogonal, norm_sq_box_constantLift hw h, hPairingEqHalf, two_mul]), gram_same_coordinate hG] at h₁
+    rw [generic_fiber_eq_of_full_pairing (z := G.coordinateSetoid s) (by rw [norm_coordinate_sq_eq_half, norm_sq_box_constantLift hw h, hPairingEqHalf, two_mul]), gram_same_coordinate hG] at h₁
     have h₂ := ProjectiveFiltration.local_pairing_diff_lower_bound2 w (w ⊞₂ ProjectiveFiltration.constantLift _ (B.coordinateSetoid e)) (embed2 p s) 0 (L.coordinateSetoid s)
-    have h₃ : dist (0 : M.F) (L.coordinateSetoid s) ^ 2 = pairing4 L L / 2 := by rw [dist_comm]; exact coordinate_norm_sq_of_orthogonal L s
+    have h₃ : dist (0 : M.F) (L.coordinateSetoid s) ^ 2 = pairing4 L L / 2 := by rw [dist_comm]; exact norm_coordinate_sq_eq_half L s
     rw [h₃, hw.norm_sq_eq_weighted_step_sum, hw.con, ProjectiveFiltration.local_pairing_zero_left, ProjectiveFiltration.local_pairing_zero_left] at h₂
     rw [show pairing4 L L / 2 + pairing4 L L / 2 - 2 * (pairing4 L L / 2 - 0) = 0 by ring, Real.sqrt_zero] at h₂
     linarith [half_pairing_le_gram_box hw h e]

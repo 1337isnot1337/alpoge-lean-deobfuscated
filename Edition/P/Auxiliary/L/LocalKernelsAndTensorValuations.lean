@@ -14,11 +14,11 @@ noncomputable section
 namespace AuxiliaryTheory.PlanarValuation.GradedValuationTheory
 variable {P V V' V'' : Type} {X : V → Type} {X' : V' → Type} {X'' : V'' → Type}
 
-def DependsOnLabel (y' : V' → P) (y : V → P) (p : P) (k : (∀ v, X' v) → (∀ v, X v) → ℚ) : Prop :=
+def DependsOnlyOnLabel (y' : V' → P) (y : V → P) (p : P) (k : (∀ v, X' v) → (∀ v, X v) → ℚ) : Prop :=
   ∀ a a' b b', (∀ v, y' v = p → a v = a' v) → (∀ v, y v = p → b v = b' v) → k a b = k a' b'
 
 def Loc (y' : V' → P) (y : V → P) (K : (∀ v, X' v) → (∀ v, X v) → ℚ) : Prop :=
-  ∃ (s : Finset P) (k : P → (∀ v, X' v) → (∀ v, X v) → ℚ), (∀ p, DependsOnLabel y' y p (k p)) ∧
+  ∃ (s : Finset P) (k : P → (∀ v, X' v) → (∀ v, X v) → ℚ), (∀ p, DependsOnlyOnLabel y' y p (k p)) ∧
     ∀ a b, K a b = ∏ p ∈ s, k p a b
 
 def applyKernel [Fintype V] [DecidableEq V] [∀ v, Fintype (X v)] (K : (∀ v, X' v) → (∀ v, X v) → ℚ)
@@ -31,7 +31,7 @@ variable {y' : V' → P} {y : V → P} {K K' : (∀ v, X' v) → (∀ v, X v) �
 theorem Loc.one2 : Loc y' y (fun (_ : ∀ v, X' v) (_ : ∀ v, X v) => (1 : ℚ)) :=
   ⟨∅, fun _ _ _ => 1, fun _ _ _ _ _ _ _ => rfl, fun _ _ => by simp⟩
 
-theorem DependsOnLabel.compare_of_coordinate_dependence {p : P} (h : DependsOnLabel y' y p K) : Loc y' y K := by
+theorem DependsOnlyOnLabel.compare_of_coordinate_dependence {p : P} (h : DependsOnlyOnLabel y' y p K) : Loc y' y K := by
   classical
   refine ⟨{p}, fun q => if q = p then K else fun _ _ => 1, fun q a a' b b' ha hb => ?_, fun a b => by simp⟩
   by_cases hq : q = p
@@ -39,7 +39,7 @@ theorem DependsOnLabel.compare_of_coordinate_dependence {p : P} (h : DependsOnLa
   · simp [hq]
 
 theorem Loc.exists_extended_factorization (h : Loc y' y K) (t : Finset P) :
-    ∃ (s : Finset P) (k : P → (∀ v, X' v) → (∀ v, X v) → ℚ), t ⊆ s ∧ (∀ p, DependsOnLabel y' y p (k p)) ∧
+    ∃ (s : Finset P) (k : P → (∀ v, X' v) → (∀ v, X v) → ℚ), t ⊆ s ∧ (∀ p, DependsOnlyOnLabel y' y p (k p)) ∧
       ∀ u, s ⊆ u → ∀ a b, K a b = ∏ p ∈ u, k p a b := by
   classical
   obtain ⟨s, k, hk, hK⟩ := h
@@ -74,7 +74,7 @@ theorem Loc.congr (h : Loc y' y K) (e : ∀ a b, K' a b = K a b) : Loc y' y K' :
 
 theorem Loc.coordinate_product [Fintype V] {Y : V → Type} (y : V → P) (L : ∀ v, Y v → X v → ℚ) :
     Loc y y fun (a : ∀ v, Y v) (b : ∀ v, X v) => ∏ v, L v (a v) (b v) :=
-  Loc.abelianProd _ fun v _ => DependsOnLabel.compare_of_coordinate_dependence (p := y v) fun a a' b b' ha hb => by simp only [ha v rfl, hb v rfl]
+  Loc.abelianProd _ fun v _ => DependsOnlyOnLabel.compare_of_coordinate_dependence (p := y v) fun a a' b b' ha hb => by simp only [ha v rfl, hb v rfl]
 
 def IsLocalMap (y' : V' → P) (y : V → P) (g : (∀ v, X' v) → ∀ v, X v) : Prop :=
   ∀ v a a', (∀ u, y' u = y v → a u = a' u) → g a v = g a' v
@@ -83,7 +83,7 @@ open Classical in
 theorem Loc.subst [Fintype V] {g : (∀ v, X' v) → ∀ v, X v} (hg : IsLocalMap y' y g) :
     Loc y' y fun a b => if b = g a then (1 : ℚ) else 0 := by
   refine (Loc.abelianProd (univ : Finset V) (L := fun v a b => if b v = g a v then (1 : ℚ) else 0) fun v _ =>
-    DependsOnLabel.compare_of_coordinate_dependence (p := y v) fun a a' b b' ha hb => by simp only [hb v rfl, hg v a a' ha]).congr fun a b => ?_
+    DependsOnlyOnLabel.compare_of_coordinate_dependence (p := y v) fun a a' b b' ha hb => by simp only [hb v rfl, hg v a a' ha]).congr fun a b => ?_
   simp only [prod_ite_zero, prod_const_one, mem_univ, forall_const, funext_iff]
 
 theorem IsLocalMap.of_coordinate_maps {h : V → V'} (hy : ∀ v, y' (h v) = y v) (r : ∀ v, X' (h v) → X v) :
@@ -168,7 +168,7 @@ theorem applyKernel_comp [Fintype V'] [DecidableEq V'] [∀ v, Fintype (X' v)] (
   simp only [applyKernel, mul_sum, sum_mul, mul_assoc]
   exact sum_comm
 
-theorem Loc.exists_local_vertex_factors [Fintype V'] {y' : V' → P} {y : V → P} {K : (∀ v, X' v) → (∀ v, X v) → ℚ}
+theorem Loc.exists_finite_label_factorization [Fintype V'] {y' : V' → P} {y : V → P} {K : (∀ v, X' v) → (∀ v, X v) → ℚ}
     (h : Loc y' y K) (x₀ : ∀ v, X v) :
     ∃ (s : Finset P) (α : V' → s) (β : V → s) (L : s → (∀ v, X' v) → (∀ v, X v) → ℚ),
       Subtype.val ∘ α = y' ∧ Subtype.val ∘ β = y ∧ open Classical in
@@ -195,7 +195,7 @@ theorem val_applyKernel_le [Fintype V'] [DecidableEq V'] [∀ v, Fintype (X' v)]
   by_cases h0 : T = 0
   · rw [h0, applyKernel_zero, F.zero, F.zero]
   obtain ⟨x₀, -⟩ := Function.ne_iff.1 h0
-  obtain ⟨s, α, β, L, rfl, rfl, H⟩ := h.exists_local_vertex_factors x₀
+  obtain ⟨s, α, β, L, rfl, rfl, H⟩ := h.exists_finite_label_factorization x₀
   rw [← F.push', ← F.push']
   exact F.upper_companion ⟨L, H T⟩ _
 

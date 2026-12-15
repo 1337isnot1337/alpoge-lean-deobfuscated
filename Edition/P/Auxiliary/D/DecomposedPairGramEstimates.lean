@@ -40,7 +40,7 @@ theorem card_mul_triple_le_gram_combine (hNonzero : α ≠ γ) {b : σ × Λ × 
   rw [const s, ← const v, gram_comb_eq_triple_form 𝒥 (nondegenerate_shear hE hNonzero v), triple_form_comm]
 
 theorem decomposed_pair_estimate (hNonzero : α ≠ γ) (hK : 𝒥.SatisfiesFiberIdentity) (hη : 0 < η) (hHalf : η < 1 / 4) {L : ℝ}
-    (hl : ∀ x ∈ Λ, 0 < x ∧ hi2 η x ≤ L) {b w : σ × Λ × Fin n → ℝ≥0} (hb : ∀ l m, importedHeightGapProof α γ b l m = 0)
+    (hl : ∀ x ∈ Λ, 0 < x ∧ upperWindow η x ≤ L) {b w : σ × Λ × Fin n → ℝ≥0} (hb : ∀ l m, importedHeightGapProof α γ b l m = 0)
     {c : Fin n → ℝ≥0} (hc : ∀ j, c j ≤ 1)
     (hw : w = b + ∑ x : Λ × Fin n, c x.2 • (lo η x.1).toNNReal • squareInterp α γ x.1 x.2)
     {T : Finset (ZMod p)} (hT : 2 * T.card + 8 ≤ p) (s : ZMod p) :
@@ -55,12 +55,12 @@ theorem decomposed_pair_estimate (hNonzero : α ≠ γ) (hK : 𝒥.SatisfiesFibe
     intro x
     have split : P x + (b + ∑ y ∈ Finset.univ.erase x, P y) = w := by
       rw [hw, add_left_comm, Finset.add_sum_erase _ _ (Finset.mem_univ x)]
-    have combined_hypotheses : ∀ l m, importedHeightGapProof α γ (b + ∑ y ∈ Finset.univ.erase x, P y) l m = ∑ y ∈ Finset.univ.erase x,
+    have hEraseSumEq : ∀ l m, importedHeightGapProof α γ (b + ∑ y ∈ Finset.univ.erase x, P y) l m = ∑ y ∈ Finset.univ.erase x,
         (c y.2 : ℝ) * ((lo η y.1).toNNReal * if l = y.1 ∧ m = y.2 then 1 else 0) := fun l m => by
       simp only [tail_diff_add, hb, tail_diff_finset_sum, P, tail_diff_smul, tail_diff_pair_weight hNonzero, zero_add]
-    have := pair_step_lower_bound 𝒥 hE hNonzero hK hη hHalf x.1 x.2 (hl _ x.1.2) (hc x.2) (fun l m => by rw [combined_hypotheses]; positivity)
+    have := pair_step_lower_bound 𝒥 hE hNonzero hK hη hHalf x.1 x.2 (hl _ x.1.2) (hc x.2) (fun l m => by rw [hEraseSumEq]; positivity)
       (by
-        rw [combined_hypotheses]
+        rw [hEraseSumEq]
         refine Finset.sum_eq_zero fun y hy => ?_
         rw [ite_eq_right fun e => Finset.ne_of_mem_erase hy (Prod.ext e.1.symm (Fin.ext e.2.symm))]
         simp) hT s
@@ -76,15 +76,15 @@ theorem decomposed_pair_estimate (hNonzero : α ≠ γ) (hK : 𝒥.SatisfiesFibe
     simp only [Finset.mul_sum]
   rw [Finset.sum_sub_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum, deg, Finset.sum_const, Finset.card_univ,
     Fintype.card_prod, Fintype.card_coe, Fintype.card_fin, nsmul_eq_mul, Nat.cast_mul] at total
-  have pairedRowProduct := gram_comb_add_sum_le 𝒥 (nondegenerate_shear hE hNonzero s) Finset.univ b P h
-  rw [← hw] at pairedRowProduct
+  have hSumSpec := gram_comb_add_sum_le 𝒥 (nondegenerate_shear hE hNonzero s) Finset.univ b P h
+  rw [← hw] at hSumSpec
   have := card_mul_triple_le_gram_combine 𝒥 hE hNonzero hb w T s
   rw [norm, mul_add]
   linarith
 
-theorem norm_comb_patch_le (hη : 0 < η) (hHalf : η < 1 / 4) {L : ℝ} (hl : ∀ x ∈ Λ, 0 < x ∧ hi2 η x ≤ L)
+theorem norm_comb_patch_le (hη : 0 < η) (hHalf : η < 1 / 4) {L : ℝ} (hl : ∀ x ∈ Λ, 0 < x ∧ upperWindow η x ≤ L)
     (a : σ × Fin n → ℝ≥0) : MetricCone.norm2 (𝒥.comb E (patchState η Λ a)) ≤ n * ((∑ q, a q : ℝ) * (Λ.card * L)) := by
-  refine (norm_comb_le_total_weight 𝒥 hE (variance_nonneg2 hη hHalf) (variance_le_one hη hHalf) _).trans ?_
+  refine (norm_comb_le_total_weight 𝒥 hE (log_nonneg2 hη hHalf) (variance_le_one hη hHalf) _).trans ?_
   gcongr
   have exists_bounded_tagged_contractions : ∑ l : Λ, lo η l ≤ Λ.card * L := by
     rw [Finset.sum_coe_sort Λ, ← nsmul_eq_mul]
@@ -97,7 +97,7 @@ theorem norm_comb_patch_le (hη : 0 < η) (hHalf : η < 1 / 4) {L : ℝ} (hl : �
 
 omit hE
 
-theorem card_mul_bound_nonneg (hη : 0 < η) (hHalf : η < 1 / 4) {L : ℝ} (hl : ∀ x ∈ Λ, 0 < x ∧ hi2 η x ≤ L) :
+theorem card_mul_bound_nonneg (hη : 0 < η) (hHalf : η < 1 / 4) {L : ℝ} (hl : ∀ x ∈ Λ, 0 < x ∧ upperWindow η x ≤ L) :
     0 ≤ Λ.card * L := by
   rw [← nsmul_eq_mul]
   refine (Finset.sum_nonneg fun x hx => (lo_pos hHalf (hl x hx).1).le).trans ?_

@@ -17,7 +17,7 @@ theorem tuple_system_weight_bound : tupleSystemWeightBound := by
     unfold tupleWeight2
     refine div_le_one_of_le₀ ?_ (by positivity)
     exact_mod_cast max_le hR (x.1 m).isLt.le
-  show tupleExpWeight x l ≤ 1
+  show primeDefectWeight x l ≤ 1
   rcases l with m | c | ⟨j, f⟩ | ⟨j, m⟩ | u
   · exact hM m
   · exact le_rfl

@@ -38,14 +38,14 @@ theorem exists_induced_quotient_matrix_map (hBA : B ≤ A) (t : Matrix κ κ M.e
     Submodule.mapQ _ _ ((endMatrixAction t).restrict fun x hx => hA ⟨x, hx, rfl⟩) fun x hx => hB ⟨x.1, hx, rfl⟩
   obtain ⟨X, hX⟩ := exists_graph_sub t B
   have importedIteratedJumpAckermannBound : B.importedIteratedJumpAckermannBound (Unit ⊕ Unit) ≤ X := fun x hx =>
-    (hX x).2 (B.1.sub_mem (Sub.mem_replicate_iff.1 hx _) (hB ⟨_, Sub.mem_replicate_iff.1 hx _, rfl⟩))
+    (hX x).2 (B.1.sub_mem (Sub.mem_product_iff.1 hx _) (hB ⟨_, Sub.mem_product_iff.1 hx _, rfl⟩))
   have lift : quotientEmbed (quotientOf hBA X) = X ⊓ A.importedIteratedJumpAckermannBound _ := by
     rw [quotientEmbed_quotientOf, sup_eq_left.2 (le_inf importedIteratedJumpAckermannBound (DimensionConstructions.replicate_mono hBA))]
   refine ⟨⟨g, _, (quotientOf hBA X).2, fun y => ?_⟩, fun _ => rfl⟩
   obtain ⟨x, rfl⟩ := BlockSubquotient.exists_measurable_rep (hBA := hBA) y
   refine (BlockSubquotient.quotient_mk_mem_iff_mem_quotientEmbed (hBA := hBA) x).trans ?_
   rw [lift]
-  refine (and_iff_left (Sub.mem_replicate_iff.2 fun i => (x i).2)).trans ((hX _).trans ?_)
+  refine (and_iff_left (Sub.mem_product_iff.2 fun i => (x i).2)).trans ((hX _).trans ?_)
   exact (Submodule.Quotient.eq (B.1.comap A.1.subtype) (x := x (.inr ()))
     (y := ⟨endMatrixAction t (x (.inl ())).1, hA ⟨_, (x (.inl ())).2, rfl⟩⟩)).symm
 end System
@@ -54,7 +54,7 @@ variable {M : FiniteRankModel.{0} R} {b a : M.Sub Unit} (h : b ≤ a)
 
 abbrev weightLevelSet (x : a.1) : (M.interval b a h).toSubmoduleModel.W := Submodule.Quotient.mk x
 
-theorem quotientMap_eq_zero_iff {x : a.1} : weightLevelSet h x = 0 ↔ x.1 ∈ b.1 := Submodule.Quotient.mk_eq_zero _
+theorem quotient_map_eq_zero_iff {x : a.1} : weightLevelSet h x = 0 ↔ x.1 ∈ b.1 := Submodule.Quotient.mk_eq_zero _
 
 theorem mem_interval_map_iff {S : M.Sub Unit} (hS : S ≤ a) {y : Unit → (M.interval b a h).toSubmoduleModel.W} :
     y ∈ (intervalMap h Unit S).1 ↔ ∃ x : a.1, x.1 ∈ S.1 ∧ y = fun _ => weightLevelSet h x := by
@@ -124,8 +124,8 @@ theorem interval_map_map_of_descends (hg : descendsTo h f g) (ha : a.mapEnd f �
 theorem descends_eq_zero_iff (hg : descendsTo h f g) (ha : a.mapEnd f ≤ a) : g = 0 ↔ a.mapEnd f ≤ b := by
   constructor
   · rintro rfl _ ⟨x, hx, rfl⟩
-    exact (quotientMap_eq_zero_iff h).1 (hg.apply ha ⟨x, hx⟩).symm
-  · exact fun l => quotient_endo_ext h fun x => (hg.apply ha x).trans ((quotientMap_eq_zero_iff h).2 (l ⟨x.1, x.2, rfl⟩))
+    exact (quotient_map_eq_zero_iff h).1 (hg.apply ha ⟨x, hx⟩).symm
+  · exact fun l => quotient_endo_ext h fun x => (hg.apply ha x).trans ((quotient_map_eq_zero_iff h).2 (l ⟨x.1, x.2, rfl⟩))
 end descendsTo
 
 end AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate.QuotientDescent

@@ -34,7 +34,7 @@ theorem span_mem_and_volume_eq {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fin
   exact ⟨hL, tendsto_nhds_unique ((Closed2.tendsto_volume_joinShiftedUnit hL).congr e) (hf.tendsto_append_identity_height hQ h hWitness)⟩
 
 theorem U_mem_closed (l : LevelPoint Q) : W.U l ∈ W.C.L Unit := by
-  have := (span_mem_and_volume_eq W 1 (fun _ : Unit => l) (Scheme2.diag_preserves_predicate (fun _ => l.mem) _)).1
+  have := (span_mem_and_volume_eq W 1 (fun _ : Unit => l) (Scheme2.isStandard_diagonal (fun _ => l.mem) _)).1
   rwa [SubmoduleModel.Sub.span_one_unit] at this
 
 open Classical in
@@ -47,12 +47,12 @@ theorem baseSub_topPath : baseSub W PartitionPath.topPath = W.C.o := (baseSub_of
 theorem generalPosition_baseSub : W.C.toMeasuredLattice.GeneralPosition2 fun p : {x // Q x} × ℝ => W.C.scale2 p.2 (baseSub W p.1.1) := by
   refine ⟨fun p => Closed2.shift_mem_lattice _ (baseSub_of_mem W p.1.2 ▸ U_mem_closed W _), fun ι _ S hS ε hε => ?_⟩
   obtain ⟨e, he⟩ := W.gen.2 ι S hS ε hε
-  obtain ⟨e', heBound2⟩ := BlockExpr.exists_eval_of_generator_substitution (V := fun p : {x // Q x} × ℝ => W.C.scale2 p.2 (baseSub W p.1.1))
+  obtain ⟨e', heSpec⟩ := BlockExpr.exists_eval_of_generator_substitution (V := fun p : {x // Q x} × ℝ => W.C.scale2 p.2 (baseSub W p.1.1))
     (U := fun p : LevelPoint Q × ℝ => W.C.joinShiftedUnit p.2 (W.U p.1)) (fun p => by
       have := BlockExpr.exists_bounded_sup (fun p : {x // Q x} × ℝ => W.C.scale2 p.2 (baseSub W p.1.1)) (⟨p.1.x, p.1.mem⟩, -p.1.β)
         (⟨_, hQ.zero⟩, p.2)
       rwa [baseSub_topPath, baseSub_of_mem W p.1.mem, ← U_eq_shift_neg_beta, ← SubmoduleModel.Sub.pow_unit W.C.o] at this) e
-  exact ⟨e', heBound2 ▸ he⟩
+  exact ⟨e', heSpec ▸ he⟩
 
 def toNestedRealization : Realization Q f where
   T := W.C

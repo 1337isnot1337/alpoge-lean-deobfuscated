@@ -31,12 +31,12 @@ theorem intRestricts_sum_of_disjoint {ι : Type} [Fintype ι] [DecidableEq ι] {
     (IntRestricts.sub2 (fun v z => if z.1 = μ v z.2 then 1 else 0) (fun _ z => z.2) fun z => ?_)
   rw [sigmaTensor_eq_sum_components, Finset.sum_apply, Finset.sum_apply, mul_sum]
   refine sum_congr rfl fun i _ => ?_
-  have hPointwise : sigmaComponent (W := fun _ => Y) T i z = if ∀ v, (z v).1 = i then T i fun v => (z v).2 else 0 := by
+  have hTensorApply : sigmaComponent (W := fun _ => Y) T i z = if ∀ v, (z v).1 = i then T i fun v => (z v).2 else 0 := by
     unfold sigmaComponent
     split_ifs with hz
     · exact congrArg _ (funext fun v => eq_rec_constant ..)
     · rfl
-  rw [hPointwise]
+  rw [hTensorApply]
   by_cases h0 : T i (fun v => (z v).2) = 0
   · simp [h0]
   · simp [hμ i _ h0, apply_ite (Int.cast : ℤ → ℚ), Fintype.prod_boole]
@@ -46,18 +46,18 @@ theorem boundedExpansion_sum_mul {ι : Type} [Fintype ι] [Nonempty ι] {S : (�
     (m : ι → (∀ v, X' v) → ℚ) (hm : ∀ i, Integral (m i)) (hM1 : 1 ≤ M) (hM : ∀ x, ∑ i, |(m i x : ℝ)| ≤ M)
     (hres : ∀ Q : (∀ v, X v) → ℚ, IntRestricts Q T → IntRestricts (∑ i, fun x => Q (φ i x) * m i x) T') :
     BoundedExpansion θ (acc * M) J (H * M) (∑ i, fun x => S (φ i x) * m i x) T' := by
-  obtain ⟨κ, _, R, c, W, hIndexJ, hR, h⟩ := h
+  obtain ⟨κ, _, R, c, W, hW, hR, h⟩ := h
   choose w hw using hm
   have key : ∀ (f : (∀ v, X v) → ℝ) (b : ℝ) (x : ∀ v, X' v), 0 ≤ b → (∀ y, |f y| ≤ b) →
       |∑ i, f (φ i x) * m i x| ≤ b * M := fun f b x hb hf => by
     refine (abs_sum_le_sum_abs _ _).trans (le_trans ?_ (mul_le_mul_of_nonneg_left (hM x) hb))
     rw [mul_sum]
     exact sum_le_sum fun i _ => by rw [abs_mul]; exact mul_le_mul_of_nonneg_right (hf _) (abs_nonneg _)
-  refine ⟨κ, _, fun k => ∑ i, fun x => R k (φ i x) * m i x, c, fun x => ∑ i, W (φ i x) * w i x, hIndexJ,
+  refine ⟨κ, _, fun k => ∑ i, fun x => R k (φ i x) * m i x, c, fun x => ∑ i, W (φ i x) * w i x, hW,
     fun k => ⟨?_, fun x => ?_⟩, fun x => ?_⟩
-  · obtain ⟨q, hq, hCoeffAbs, hDataZ⟩ := (hR k).1
-    refine ⟨q, hq, hCoeffAbs.trans (le_mul_of_one_le_right ((Nat.cast_nonneg q).trans hCoeffAbs) hM1), ?_⟩
-    convert hres _ hDataZ using 1
+  · obtain ⟨q, hq, hqLe, hqAux⟩ := (hR k).1
+    refine ⟨q, hq, hqLe.trans (le_mul_of_one_le_right ((Nat.cast_nonneg q).trans hqLe) hM1), ?_⟩
+    convert hres _ hqAux using 1
     funext x
     simp [Finset.sum_apply, mul_sum, mul_assoc]
   · simpa [Finset.sum_apply] using key _ H x (zero_le_one.trans (hR k).1.one_le_height) (hR k).2
@@ -160,12 +160,12 @@ theorem DisjointSupport.boundedExpansion_binomTerm [Nonempty V] {S T R : (∀ v,
 theorem boundedExpansion_zero_acc_tensorPow [Nonempty V] (S : (∀ v, X v) → ℚ) {T : (∀ v, Y v) → ℚ} (hT : Integral T) (h0 : T ≠ 0)
     (k : ℕ) (θ : ℝ) : BoundedExpansion θ 0 (Fintype.card (∀ v, X v)) (coeffAbsSum2 T ^ k) S (scale2 k T) := by
   classical
-  have hBase4 : HeightRestricts (coeffAbsSum2 T ^ k) (scale2 0 T) (scale2 k T) := HeightRestricts.power_le_power hT h0 (abs_coeff_le_coeffAbsSum T) k.zero_le
+  have hHeightRestricts : HeightRestricts (coeffAbsSum2 T ^ k) (scale2 0 T) (scale2 k T) := HeightRestricts.power_le_power hT h0 (abs_coeff_le_coeffAbsSum T) k.zero_le
   refine ⟨∀ v, X v, inferInstance, fun x₀ x => if x = x₀ then 1 else 0, fun x₀ => θ * S x₀, 0, le_rfl,
-    fun x₀ => ⟨IntRestricts.intRestricts_trans ?_ hBase4, fun x => ?_⟩, fun x => ?_⟩
+    fun x₀ => ⟨IntRestricts.intRestricts_trans ?_ hHeightRestricts, fun x => ?_⟩, fun x => ?_⟩
   · refine IntRestricts.sub2 (fun v x => if x = x₀ v then 1 else 0) (fun _ _ => Fin.elim0) fun x => ?_
     simp [scale2, apply_ite (Int.cast : ℤ → ℚ), Fintype.prod_boole, funext_iff]
-  · have := hBase4.one_le_height
+  · have := hHeightRestricts.one_le_height
     by_cases hx : x = x₀ <;> simp [hx, this, zero_le_one.trans this]
   · simp [apply_ite (Rat.cast : ℚ → ℝ)]
 

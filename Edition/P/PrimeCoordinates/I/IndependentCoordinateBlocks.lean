@@ -88,14 +88,14 @@ end Locality
 theorem condIndep.exists_renaming_of_fiberCount_eq {Z : SampleDomain → Γ} {Z' : SampleDomain → Δ} {E : SampleDomain → Θ} (h : condIndep Z Z' E) (hE : determinedBy E Z)
     {I : Finset CoordSlot} (hI : DependsOn Z (I : Set CoordSlot)) : ∃ (g : RenamingGroup) (I₁ : Finset CoordSlot), Disjoint I I₁ ∧
       rename2 g Z = Z ∧ determinedBy (rename2 g Z') (pair2 E (restrictTo I₁)) := by
-  obtain ⟨hDataZ, hZ', hELocal, cond⟩ := h
+  obtain ⟨fibreInterpInt, hZ', hELocal, cond⟩ := h
   obtain ⟨φ, J, hd, dep, law⟩ := Locality.exists_fresh_conditional_samples hZ' hELocal I
   let Y : SampleDomain → Δ := fun ω => φ ⟨E ω, ω, rfl⟩ ω
   have hY : determinedBy Y (pair2 E (restrictTo J)) := fun ω ω' e => by
     have e₁ : (⟨E ω, ω, rfl⟩ : Set.range E) = ⟨E ω', ω', rfl⟩ := Subtype.ext (congrArg Prod.fst e)
     simp only [Y, e₁]
     exact dep _ (PartitionPathRenaming.agree_on_iff.1 (congrArg Prod.snd e))
-  have target_matches : ApproxEqualJointLaws (pair2 Z Z') (pair2 Z Y) := fun ⟨c, z⟩ => by
+  have hPairRelation : ApproxEqualJointLaws (pair2 Z Z') (pair2 Z Y) := fun ⟨c, z⟩ => by
     simp only [Prod.mk.injEq]
     by_cases hc : ∃ pt2, Z pt2 = c
     swap
@@ -111,7 +111,7 @@ theorem condIndep.exists_renaming_of_fiberCount_eq {Z : SampleDomain → Γ} {Z'
         simp only [Y, this]
     refine mul_right_cancel₀ (Locality.prob_pos_of_mem (A := fun ω => E ω = E pt2) (hELocal.comp (· = E pt2)) rfl).ne' ?_
     rw [e₁, cond, e₂, e₃, (indep_of_disjoint_supports hI (dep _) hd).2.2, mul_assoc, law]
-  obtain ⟨g, hg, hg'⟩ := Locality.conj_pair (hDataZ.pair2 hZ') (hDataZ.pair2 ((hELocal.pair2 (Locality.loc_restrict J)).of_determined hY)) target_matches
+  obtain ⟨g, hg, hg'⟩ := Locality.conj_pair (fibreInterpInt.pair2 hZ') (fibreInterpInt.pair2 ((hELocal.pair2 (Locality.loc_restrict J)).of_determined hY)) hPairRelation
   exact ⟨g, J, hd, hg, hg' ▸ hY⟩
 
 namespace Locality
@@ -138,27 +138,27 @@ theorem exists_move_disjoint_copies [Fintype Γ] {I J : Finset CoordSlot} (hd : 
     (hX : (SignedDigitExpansion.copySupport I).Is X) (hY : (SignedDigitExpansion.copySupport J).Is Y) (hNondegX : Uniform2 X) (hNondegY : Uniform2 Y) :
     ∃ g : RenamingGroup, rename2 g Y = X ∧ (agreeOff J).move g.1 = agreeOff I := by
   have dX := dependsOn_of_copySupport_is hX
-  have hDependsY := dependsOn_of_copySupport_is hY
-  have ind := indep_of_disjoint_supports dX hDependsY hd
-  obtain ⟨g, reindex2, hg⟩ := conj (Finset.union_comm J I ▸ pair_dependsOn_support hDependsY dX) (pair_dependsOn_support dX hDependsY)
+  have hYSupport := dependsOn_of_copySupport_is hY
+  have ind := indep_of_disjoint_supports dX hYSupport hd
+  obtain ⟨g, hgForward, hg⟩ := conj (Finset.union_comm J I ▸ pair_dependsOn_support hYSupport dX) (pair_dependsOn_support dX hYSupport)
     (same_law_pair_of_indep ind.symm ind (same_law_of_nondegenerate hNondegY hNondegX) (same_law_of_nondegenerate hNondegX hNondegY))
   have hXY : rename2 g X = Y := funext fun ω => congrArg Prod.snd (congrFun hg ω)
   refine ⟨g, funext fun ω => congrArg Prod.fst (congrFun hg ω), ?_⟩
-  rw [agreeOff_eq_inf_of_disjoint hd.symm, CoordIndex.move_inf, Finset.union_comm J I, reindex2.move_coordinate_relations.2, ← copySupport_is_iff_ker_eq_agreeOn.1 hX, ← ker_rename, hXY,
+  rw [agreeOff_eq_inf_of_disjoint hd.symm, CoordIndex.move_inf, Finset.union_comm J I, hgForward.move_coordinate_relations.2, ← copySupport_is_iff_ker_eq_agreeOn.1 hX, ← ker_rename, hXY,
     copySupport_is_iff_ker_eq_agreeOn.1 hY, ← agreeOff_eq_inf_of_disjoint hd]
 
 theorem exists_move_matching_blocks [Fintype Γ] {B B' : SignedDigitExpansion} {X Y : SampleDomain → Γ} (hX : B.Is X) (hY : B'.Is Y) (hNondegX : Uniform2 X)
     (hNondegY : Uniform2 Y) : ∃ g : RenamingGroup, rename2 g Y = X ∧ (B'.move g).cast_val_of_dvd = B.cast_val_of_dvd := by
   have : Nonempty Γ := ⟨X 0⟩
-  obtain ⟨E, J, hd, hENondegenerate2, hE⟩ := exists_disjoint_uniform_copy Γ (B.I ∪ B'.I)
+  obtain ⟨E, J, hd, hEDep, hE⟩ := exists_disjoint_uniform_copy Γ (B.I ∪ B'.I)
   rw [Finset.disjoint_union_left] at hd
-  obtain ⟨g, hg, cg⟩ := exists_move_disjoint_copies hd.1 (move_inv_eq_copySupport B ▸ is_move hX B.g⁻¹) hE (hNondegX.rename2 _) hENondegenerate2
-  obtain ⟨k, hk, replaceActivityBit⟩ := exists_move_disjoint_copies hd.2.symm hE (move_inv_eq_copySupport B' ▸ is_move hY B'.g⁻¹) hENondegenerate2 (hNondegY.rename2 _)
+  obtain ⟨g, hg, cg⟩ := exists_move_disjoint_copies hd.1 (move_inv_eq_copySupport B ▸ is_move hX B.g⁻¹) hE (hNondegX.rename2 _) hEDep
+  obtain ⟨k, hk, hkSpec⟩ := exists_move_disjoint_copies hd.2.symm hE (move_inv_eq_copySupport B' ▸ is_move hY B'.g⁻¹) hEDep (hNondegY.rename2 _)
   refine ⟨B.g * (g * (k * B'.g⁻¹)), ?_, ?_⟩
   · rw [rename_mul, rename_mul, rename_mul, hk, hg, rename_rename_inv]
   · change CoordIndex.move B.g.1 (CoordIndex.move g.1 (CoordIndex.move k.1 (B'.move B'.g⁻¹).cast_val_of_dvd)) = _
     rw [move_inv_eq_copySupport]
-    exact congrArg (CoordIndex.move B.g.1) ((congrArg (CoordIndex.move g.1) replaceActivityBit).trans cg)
+    exact congrArg (CoordIndex.move B.g.1) ((congrArg (CoordIndex.move g.1) hkSpec).trans cg)
 
 theorem agreeOn_union (I J : Finset CoordSlot) : agreeOn (I ∪ J) = agreeOn I ⊓ agreeOn J :=
   Setoid.ext fun _ _ => by
@@ -190,14 +190,14 @@ theorem SignedDigitExpansion.exists_splitting_of_ker_le_range [Fintype Γ] [Fint
   have : Nonempty Δ := ⟨E' 0⟩
   obtain ⟨Y, J, -, hNondegY, hY⟩ := exists_disjoint_uniform_copy Γ ∅
   obtain ⟨Y', J', hd, hDisjoint5, hY'⟩ := exists_disjoint_uniform_copy Δ J
-  have hIs2 : (SignedDigitExpansion.copySupport (J ∪ J')).Is (pair2 Y Y') := by
+  have hPairLocal : (SignedDigitExpansion.copySupport (J ∪ J')).Is (pair2 Y Y') := by
     rw [Locality.copySupport_is_iff_ker_eq_agreeOn, Locality.agreeOn_union, ← Locality.copySupport_is_iff_ker_eq_agreeOn.1 hY, ← Locality.copySupport_is_iff_ker_eq_agreeOn.1 hY']
     exact Setoid.ext fun _ _ => Prod.ext_iff
-  obtain ⟨g, hg, cast_val_of_dvd⟩ := Locality.exists_move_matching_blocks h hIs2 hu
+  obtain ⟨g, hg, cast_val_of_dvd⟩ := Locality.exists_move_matching_blocks h hPairLocal hu
     (nondegenerate_pair_iff.2 ⟨hNondegY, hDisjoint5, indep_of_disjoint_supports (Locality.dependsOn_of_copySupport_is hY) (Locality.dependsOn_of_copySupport_is hY') hd⟩)
   have e : rename2 g Y = E := funext fun ω => congrArg Prod.fst (congrFun hg ω)
   have e' : rename2 g Y' = E' := funext fun ω => congrArg Prod.snd (congrFun hg ω)
-  exact ⟨⟨g, J⟩, ⟨g, J'⟩, ⟨g, J, J', hd, rfl, rfl, rfl, rfl, h.symm.trans (hg ▸ Locality.is_move hIs2 g), cast_val_of_dvd.symm⟩,
+  exact ⟨⟨g, J⟩, ⟨g, J'⟩, ⟨g, J, J', hd, rfl, rfl, rfl, rfl, h.symm.trans (hg ▸ Locality.is_move hPairLocal g), cast_val_of_dvd.symm⟩,
     e ▸ Locality.is_move hY g, e' ▸ Locality.is_move hY' g⟩
 
 theorem SignedDigitExpansion.Is.compare_of_coordinate_dependence {B : SignedDigitExpansion} {Z : SampleDomain → Γ} (h : B.Is Z) : Loc Z :=
@@ -216,7 +216,7 @@ theorem nondegenerate_coord_family {q : ℕ} [NeZero q] (hq : 2 ≤ q) {σ : Typ
     Locality.joint_indep_of_disjoint_supports (fun α => Locality.dependsOn_of_copySupport_is (singleton_copySupport_is_coord hq (i α))) fun _ _ ne =>
       Finset.disjoint_singleton.2 fun e => ne (i.injective (congrArg Prod.snd e))⟩
 
-theorem SignedDigitExpansion.exists_extension_volume_zero {q : ℕ} [NeZero q] (hq : 2 ≤ q) {σ : Type} [Fintype σ] [DecidableEq σ] {B : SignedDigitExpansion}
+theorem SignedDigitExpansion.exists_coordinate_realization {q : ℕ} [NeZero q] (hq : 2 ≤ q) {σ : Type} [Fintype σ] [DecidableEq σ] {B : SignedDigitExpansion}
     {E : σ → SampleDomain → ZMod q} (hB : B.Is fun ω α => E α ω) (hE : Uniform2 fun ω α => E α ω) (i : σ ↪ ℕ) :
     ∃ g : RenamingGroup, (∀ α, rename2 g (coord2 q (i α)) = E α) ∧
       (SignedDigitExpansion.mk g (Finset.univ.image fun α => digitIndex q (i α))).cast_val_of_dvd = B.cast_val_of_dvd := by

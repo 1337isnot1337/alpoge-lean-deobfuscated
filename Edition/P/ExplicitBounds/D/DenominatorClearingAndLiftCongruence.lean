@@ -21,21 +21,21 @@ private theorem pow_dvd_eval_of_rational_zero {ι : Type} [Finite ι] (n q p : �
     (hP : aeval (fun l => (y l : ℚ) / (q : ℚ) ^ e l) P = 0)
     (hz : ∀ l, (q : ℤ) ^ e l * z l ≡ y l [ZMOD (p : ℤ) ^ n]) : (p : ℤ) ^ n ∣ eval z P := by
   have := Fintype.ofFinite ι
-  have hqPos2 : (q : ℚ) ≠ 0 := by
+  have hQNeZero : (q : ℚ) ≠ 0 := by
     exact_mod_cast fun h : q = 0 => hpq (by simp [h])
   set D : ℕ := P.support.sup fun d => ∑ i, e i * d i
   have hD : ∀ d ∈ P.support, ∑ i, e i * d i ≤ D :=
     fun d hd => Finset.le_sup (f := fun d : ι →₀ ℕ => ∑ i, e i * d i) hd
   set N : ℤ := ∑ d ∈ P.support, P.coeff d * ((q : ℤ) ^ (D - ∑ i, e i * d i) * ∏ i, y i ^ d i)
     with hN
-  have hNBound : N = 0 := by
+  have hNZero : N = 0 := by
     have h : (N : ℚ) = (q : ℚ) ^ D * aeval (fun l => (y l : ℚ) / (q : ℚ) ^ e l) P := by
       rw [aeval_def, eval₂_eq', Finset.mul_sum, hN]
       push_cast
       refine Finset.sum_congr rfl fun d hd => ?_
       rw [algebraMap_int_eq, eq_intCast, mul_left_comm ((q : ℚ) ^ D),
         pow_mul_prod_eq_scaled_prod (q : ℚ) e d _ D (hD d hd)]
-      simp only [mul_div_cancel₀ _ (pow_ne_zero _ hqPos2)]
+      simp only [mul_div_cancel₀ _ (pow_ne_zero _ hQNeZero)]
     have h0 : (N : ℚ) = 0 := by rw [h, hP, mul_zero]
     exact_mod_cast h0
   have hcong : (q : ℤ) ^ D * eval z P ≡ N [ZMOD (p : ℤ) ^ n] := by
@@ -47,7 +47,7 @@ private theorem pow_dvd_eval_of_rational_zero {ι : Type} [Finite ι] (n q p : �
     refine IsCoprime.pow ?_
     rw [Int.isCoprime_iff_gcd_eq_one, Int.gcd_natCast_natCast]
     exact (Nat.Prime.coprime_iff_not_dvd hp).mpr fun h => hpq (Int.natCast_dvd_natCast.mpr h)
-  rw [hNBound] at hcong
+  rw [hNZero] at hcong
   exact hcop.dvd_of_dvd_mul_left (Int.modEq_zero_iff_dvd.mp hcong)
 
 theorem liftCongr_lifted_point_data :

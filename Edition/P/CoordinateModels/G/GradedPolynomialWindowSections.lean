@@ -86,7 +86,7 @@ theorem affine_firstMoments_add_eq_zero : (affineLineGrading G).mean2 + (opposit
   ring
 
 theorem shifted_steps_isCompl (R : ℕ) (m : ℤ) : IsCompl ((normalizeTrunc R (affineLineGrading G)).step m) ((normalizeTrunc R (oppositeAffineGrading G)).step (1 - m)) := by
-  rw [show 1 - (m : ℝ) = (1 - m : ℤ) by push_cast; rfl, rounded_truncation_step, rounded_truncation_step]
+  rw [show 1 - (m : ℝ) = (1 - m : ℤ) by push_cast; rfl, normalize_trunc_step, normalize_trunc_step]
   rcases le_or_gt m (-R) with h | h
   · rw [ite_eq_left h, ite_eq_right (by omega), ite_eq_right (by omega)]
     exact isCompl_top_bot
@@ -97,11 +97,11 @@ theorem shifted_steps_isCompl (R : ℕ) (m : ℤ) : IsCompl ((normalizeTrunc R (
   · rw [ite_eq_right h.not_ge, ite_eq_right h'.not_ge, ite_eq_left (by omega)]
     exact isCompl_bot_top
 
-def component2 (b : M.F) (R : ℕ) : CycleLabelStep M :=
+def component2 (b : M.F) (R : ℕ) : FiltrationConfiguration M :=
   ⟨normalizeTrunc R (affineLineGrading G), normalizeTrunc R (oppositeAffineGrading G), normalizeTrunc R b, R, boundedBy_rounded_truncation _ _, boundedBy_rounded_truncation _ _, boundedBy_rounded_truncation _ _,
     shifted_steps_isCompl G R⟩
 
-theorem coefficientSpace_le_sections (T : CycleLabelStep M) (e : ℕ) : coefficientSpace T.A T.A' T.P e T.R ≤ T.exists_geometric_base_change.product_le_sections e := by
+theorem coefficientSpace_le_sections (T : FiltrationConfiguration M) (e : ℕ) : coefficientSpace T.A T.A' T.P e T.R ≤ T.exists_geometric_base_change.product_le_sections e := by
   intro f hf
   obtain ⟨h₀, h₁⟩ := mem_coefficientSpace_iff.1 hf
   refine FiniteRankModel.mem_iInf_of_finite.2 fun v => ?_
@@ -112,12 +112,12 @@ theorem coefficientSpace_le_sections (T : CycleLabelStep M) (e : ℕ) : coeffici
   · refine ⟨fun j => f j.rev, (mem_sigmaTensor_iff _ _).2 fun j => ?_, funext fun i => ?_⟩
     · have := (h₀ j.rev).2
       rwa [show e - 1 - j.rev = j by rw [Fin.val_rev]; omega] at this
-    · exact (CycleLabelStep.symPow_swap_action_eq_rev e _ i).trans (by rw [Fin.rev_rev])
+    · exact (FiltrationConfiguration.symPow_swap_action_eq_rev e _ i).trans (by rw [Fin.rev_rev])
   · refine ⟨act2 M.W (binomialMatrix K e) f, (mem_sigmaTensor_iff _ _).2 fun j => ?_, ?_⟩
     · have := h₁ j
-      rwa [CycleLabelStep.P, Int.cast_sub, Int.cast_natCast, Int.cast_natCast] at this
-    · change act2 M.W (symPowMatrix (CycleLabelStep.threeBranchMatrices K 2) e) _ = f
-      rw [arithmeticAction_comp_apply, mul_eq_one_comm.1 (CycleLabelStep.binomialMatrix_mul_symPow_sub_one e), arithmeticAction_one_apply]
+      rwa [FiltrationConfiguration.P, Int.cast_sub, Int.cast_natCast, Int.cast_natCast] at this
+    · change act2 M.W (symPowMatrix (FiltrationConfiguration.threeBranchMatrices K 2) e) _ = f
+      rw [arithmeticAction_comp_apply, mul_eq_one_comm.1 (FiltrationConfiguration.binomialMatrix_mul_symPow_sub_one e), arithmeticAction_one_apply]
 
 def right_base_of_compatible_forms (K : Type) [Field K] (R m : ℕ) (H : ℤ) : K[X] :=
   if H ∈ Set.Icc (-R : ℤ) R then (X - C 1) ^ m * X ^ (R - H).toNat else 0
@@ -207,9 +207,9 @@ theorem diagonal_mem_genericFiber_step [Infinite K] (low : ∀ n, HasShiftBound 
   obtain ⟨m, rfl⟩ : ∃ m : ℕ, l = R - m := ⟨(R - l).toNat, by omega⟩
   have off : (component2 G b R).exists_geometric_base_change.IsAdapted (t, 1) := by
     refine ⟨by simp, fun v => ?_⟩
-    fin_cases v <;> simp [Data2.ratio_scalar_descends, CycleLabelStep.exists_geometric_base_change, CycleLabelStep.threeBranchMatrices, h₀, ← sub_eq_add_neg, sub_eq_zero, h₁]
+    fin_cases v <;> simp [Data2.ratio_scalar_descends, FiltrationConfiguration.exists_geometric_base_change, FiltrationConfiguration.threeBranchMatrices, h₀, ← sub_eq_add_neg, sub_eq_zero, h₁]
   have idx : (component2 G b R).exists_geometric_base_change.stepIndex (R - m : ℤ) = 2 * R + m + 1 := by
-    rw [Data2.stepIndex, CycleLabelStep.totalRadius_eq_three_mul, Int.ceil_intCast, show (component2 G b R).R = R from rfl]
+    rw [Data2.stepIndex, FiltrationConfiguration.totalRadius_eq_three_mul, Int.ceil_intCast, show (component2 G b R).R = R from rfl]
     omega
   have unit : (t - 1) ^ m * t ^ R ≠ 0 := mul_ne_zero (pow_ne_zero _ (sub_ne_zero.2 h₁)) (pow_ne_zero _ h₀)
   rw [Data2.supportFiltration_eval_of_adapted _ off, Data2.eval_step_eq_map _ off, idx, ← Submodule.smul_mem_iff _ unit, ← eval_filteredWindow G hWitness h₀]

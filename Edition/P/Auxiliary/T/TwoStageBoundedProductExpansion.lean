@@ -46,7 +46,7 @@ lemma kernel_approx_two_stage_product {Frame2 : Frame} {h i c u m m' σ : ℕ} {
     refine (sum_le_card_nsmul _ _ 1 fun _ _ => norm_indicator_le_one _).trans ?_
     rw [card_univ, card_function_eq_pow, nsmul_one, mul_comm, pow_mul]
     exact_mod_cast Nat.pow_le_pow_left hA _
-  have R₂ := ((batchedBoxRep.abelianProd fun t : PortIndex => expansion_precomp E₂ fun x : PortIndex → X × A₁ => x t).nestedBound_self
+  have R₂ := ((batchedBoxRep.abelianProd fun t : PortIndex => expansion_precomp E₂ fun x : PortIndex → X × A₁ => x t).weighted_sum2
     (fun _ y₁ => indicator2 (boundedBranchTotals n₁ σ y₁)) (fun x y₁ t => (ρ x t, y₁ t)) (fun _ _ => (IsSign.indicator2 _).f670928) hn).rw
     (h := h) (c := c) hFlatRight hc' hp
   refine (R₁.trans R₂).congr (fun _ _ _ => rfl) fun z a b => ?_

@@ -30,10 +30,10 @@ theorem exists_small_step_val_increments (y : M.F) (G : Finset ℝ) {η : ℝ} (
   have one : ∀ t, Tendsto (fun δ => val (y.step (t - δ)) - val (y.step t)) (𝓝[>] 0) (𝓝 0) := fun t => by
     refine tendsto_order.2 ⟨fun a ha => eventually_mem_nhdsWithin.mono fun δ hδ => ha.trans_le
       (sub_nonneg.2 (ValuedLattice.val_mono (y.anti (sub_le_self t (le_of_lt hδ))))), fun ε hε => ?_⟩
-    have hGlb := CompleteValuedLattice.isGLB_val_iInf (a := fun b : Set.Iio t => y.step b)
+    have hStepFamily := CompleteValuedLattice.isGLB_val_iInf (a := fun b : Set.Iio t => y.step b)
       (Antitone.directed_ge fun _ _ h => y.anti h)
-    rw [iInf_subtype'', ← y.left] at hGlb
-    obtain ⟨_, ⟨b, rfl⟩, -, hb⟩ := hGlb.exists_between (lt_add_of_pos_right _ hε)
+    rw [iInf_subtype'', ← y.left] at hStepFamily
+    obtain ⟨_, ⟨b, rfl⟩, -, hb⟩ := hStepFamily.exists_between (lt_add_of_pos_right _ hε)
     filter_upwards [Ioo_mem_nhdsGT (sub_pos.2 b.2)] with δ hδ
     linarith [ValuedLattice.val_mono (y.anti (show b.1 ≤ t - δ by linarith [hδ.2]))]
   have := (tendsto_finsetSum G fun t _ => one t).eventually_le_const (by simpa using hη)
@@ -57,7 +57,7 @@ def GaussianRayAgreement.le_ack_five_factorial_add {e : LocalModels.CellDecompos
 theorem exists_range_eq_approxClosure (α α' : M.F) (ϱ : ℕ) {Γ₀ : Set ℝ} (h₀ : (Γ₀ ∩ Set.Icc (-ϱ : ℝ) (ϱ + 1)).Finite) {η : ℝ}
     (hη : 0 < η) : ∃ δ > 0, ∀ (e : LocalModels.CellDecomposition M) (Γ : Set ℝ) (I : Type) [Fintype I] (C : GaussianRayAgreement e α α' ϱ Γ I),
       Γ₀ ⊆ Γ → val (C.E (C.le_ack_five_factorial_add Γ₀ δ)) ≤ η := by
-  obtain ⟨δ, hδ, hDeltaPos, h⟩ := exists_small_step_val_increments (α.truncate2 ϱ) h₀.toFinset hη
+  obtain ⟨δ, hδ, hDeltaAux, h⟩ := exists_small_step_val_increments (α.truncate2 ϱ) h₀.toFinset hη
   refine ⟨δ, hδ, fun e Γ I _ C hΓ => le_trans ?_ h⟩
   refine le_trans (ValuedLattice.val_mono (ProjectionDecomposition.E_mono ?_)) ((C.val_E_finite_union_le h₀.toFinset
     fun t => {k | t - δ ≤ C.a k} ∩ {k | t ≤ C.a k}ᶜ).trans (Finset.sum_le_sum fun t ht => ?_))
@@ -105,34 +105,34 @@ theorem represents_of_piecewise_gradings {c : LocalModels.CellDecomposition M} {
       rw [C.gradedPiece_eq_image, (hc.eq _ a).2, (hf k a).2]⟩
 end GaussianRayAgreement
 
-def binaryDigit (r : ℕ) (θ b : ℝ) : ℤ := min ⌊r * Int.fract b + θ⌋ (r - 1)
+def cappedFractFloor (r : ℕ) (θ b : ℝ) : ℤ := min ⌊r * Int.fract b + θ⌋ (r - 1)
 theorem floor_mul_add_eq_floor_fract (r : ℕ) (θ b : ℝ) : ⌊r * b + θ⌋ = r * ⌊b⌋ + ⌊r * Int.fract b + θ⌋ := by
   rw [← Int.floor_intCast_add]
   congr 1
   push_cast
   rw [← add_assoc, ← mul_add, Int.floor_add_fract]
-theorem digit_nonneg_and_lt {r : ℕ} (hr : 0 < r) {θ : ℝ} (hθ : 0 ≤ θ) (b : ℝ) : 0 ≤ binaryDigit r θ b ∧ binaryDigit r θ b < r :=
+theorem digit_nonneg_and_lt {r : ℕ} (hr : 0 < r) {θ : ℝ} (hθ : 0 ≤ θ) (b : ℝ) : 0 ≤ cappedFractFloor r θ b ∧ cappedFractFloor r θ b < r :=
   ⟨le_min (Int.floor_nonneg.2 (add_nonneg (mul_nonneg r.cast_nonneg (Int.fract_nonneg b)) hθ)) (by omega),
     (min_le_right _ _).trans_lt (by omega)⟩
-theorem floor_eq_mul_add_digit_of_no_carry {r : ℕ} {θ b : ℝ} (h : r * Int.fract b + θ < r) : ⌊r * b + θ⌋ = r * ⌊b⌋ + binaryDigit r θ b := by
+theorem floor_eq_mul_add_digit_of_no_carry {r : ℕ} {θ b : ℝ} (h : r * Int.fract b + θ < r) : ⌊r * b + θ⌋ = r * ⌊b⌋ + cappedFractFloor r θ b := by
   have : ⌊r * Int.fract b + θ⌋ < r := Int.floor_lt.2 (by exact_mod_cast h)
-  rw [floor_mul_add_eq_floor_fract, binaryDigit, min_eq_left (by omega)]
-theorem floor_eq_mul_add_digit_zero_shift {r : ℕ} (hr : 0 < r) (b : ℝ) : ⌊r * b + 0⌋ = r * ⌊b⌋ + binaryDigit r 0 b :=
+  rw [floor_mul_add_eq_floor_fract, cappedFractFloor, min_eq_left (by omega)]
+theorem floor_eq_mul_add_digit_zero_shift {r : ℕ} (hr : 0 < r) (b : ℝ) : ⌊r * b + 0⌋ = r * ⌊b⌋ + cappedFractFloor r 0 b :=
   floor_eq_mul_add_digit_of_no_carry (by rw [add_zero]; exact mul_lt_of_lt_one_right (Nat.cast_pos.2 hr) (Int.fract_lt_one b))
-theorem exists_grid_point_of_digit_lt {r : ℕ} (hr : 0 < r) {θ b b' : ℝ} (h : binaryDigit r θ b < binaryDigit r θ b') :
+theorem exists_grid_point_of_digit_lt {r : ℕ} (hr : 0 < r) {θ b b' : ℝ} (h : cappedFractFloor r θ b < cappedFractFloor r θ b') :
     ∃ s, Int.fract b < s ∧ s ≤ Int.fract b' ∧ ∃ v : ℤ, r * s + θ = v := by
   have hr' : (0 : ℝ) < r := Nat.cast_pos.2 hr
-  have h₁ : ⌊r * Int.fract b + θ⌋ < binaryDigit r θ b' := by unfold binaryDigit at h ⊢; omega
-  have h₂ : binaryDigit r θ b' ≤ ⌊r * Int.fract b' + θ⌋ := min_le_left _ _
-  refine ⟨(binaryDigit r θ b' - θ) / r, ?_, ?_, binaryDigit r θ b', by field_simp; ring⟩
+  have h₁ : ⌊r * Int.fract b + θ⌋ < cappedFractFloor r θ b' := by unfold cappedFractFloor at h ⊢; omega
+  have h₂ : cappedFractFloor r θ b' ≤ ⌊r * Int.fract b' + θ⌋ := min_le_left _ _
+  refine ⟨(cappedFractFloor r θ b' - θ) / r, ?_, ?_, cappedFractFloor r θ b', by field_simp; ring⟩
   · rw [lt_div_iff₀' hr']; linarith [Int.floor_lt.1 h₁]
   · rw [div_le_iff₀' hr']; linarith [Int.le_floor.1 h₂]
 theorem fract_sub_le_of_digit_le {r : ℕ} (hr : 0 < r) {θ b b' : ℝ} (hθ : θ ∈ Set.Ico (0 : ℝ) 1)
-    (h : binaryDigit r θ b' ≤ binaryDigit r θ b) : Int.fract b' - 2 / r ≤ Int.fract b := by
+    (h : cappedFractFloor r θ b' ≤ cappedFractFloor r θ b) : Int.fract b' - 2 / r ≤ Int.fract b := by
   have hr' : (0 : ℝ) < r := Nat.cast_pos.2 hr
   have h₁ := Int.le_floor.1 (h.trans (min_le_left _ _))
-  have h₂ : r * Int.fract b' - 1 ≤ binaryDigit r θ b' := by
-    rw [binaryDigit, Int.cast_min]
+  have h₂ : r * Int.fract b' - 1 ≤ cappedFractFloor r θ b' := by
+    rw [cappedFractFloor, Int.cast_min]
     refine le_min (by linarith [Int.lt_floor_add_one (r * Int.fract b' + θ), hθ.1]) ?_
     push_cast
     nlinarith [Int.fract_lt_one b']
@@ -151,8 +151,8 @@ theorem mem_boundary_of_fract_close (hN : 1 ≤ N) (hδ : 0 ≤ δ) {k : I} {s :
 theorem digit_order_refines_off_boundary (hN : 1 ≤ N) {r r' : ℕ} (hr : 0 < r) (hr' : 0 < r') {θ θ' : ℤ → ℝ}
     (hInt2 : ∀ m, θ' m ∈ Set.Ico (0 : ℝ) 1) (hΓ : ∀ k, exists_bounded_coeffs_det_ne_zero (N * r) (θ (C.m k)) ⊆ Γ₀) (hδ : 2 / (r' : ℝ) ≤ δ) :
     ∀ k ∉ C.le_ack_five_factorial_add Γ₀ δ, ∀ l, C.m l = C.m k →
-      binaryDigit r' (θ' (C.m l)) (N * C.a l) ≤ binaryDigit r' (θ' (C.m k)) (N * C.a k) →
-      binaryDigit r (θ (C.m l)) (N * C.a l) ≤ binaryDigit r (θ (C.m k)) (N * C.a k) := by
+      cappedFractFloor r' (θ' (C.m l)) (N * C.a l) ≤ cappedFractFloor r' (θ' (C.m k)) (N * C.a k) →
+      cappedFractFloor r (θ (C.m l)) (N * C.a l) ≤ cappedFractFloor r (θ (C.m k)) (N * C.a k) := by
   intro k hk l e h
   rw [e] at h ⊢
   refine not_lt.1 fun lt => hk ?_
@@ -164,7 +164,7 @@ theorem digit_order_refines_off_boundary (hN : 1 ≤ N) {r r' : ℕ} (hr : 0 < r
   rw [← hWitness]; field_simp; ring
 theorem floor_eq_mul_add_digit_off_boundary (hN : 1 ≤ N) {r : ℕ} (hr : 0 < r) {θ : ℝ} (hθ : θ ∈ Set.Ico (0 : ℝ) 1) (hΓ : exists_bounded_coeffs_det_ne_zero N 0 ⊆ Γ₀)
     (hδ : 2 / (r : ℝ) ≤ δ) {k : I} (hk : k ∉ C.le_ack_five_factorial_add Γ₀ δ) :
-    ⌊r * (N * C.a k) + θ⌋ = r * ⌊N * C.a k⌋ + binaryDigit r θ (N * C.a k) := by
+    ⌊r * (N * C.a k) + θ⌋ = r * ⌊N * C.a k⌋ + cappedFractFloor r θ (N * C.a k) := by
   refine floor_eq_mul_add_digit_of_no_carry (not_le.1 fun h => hk ?_)
   have hr' : (0 : ℝ) < r := Nat.cast_pos.2 hr
   refine C.mem_boundary_of_fract_close hN (le_trans (by positivity) hδ) (Int.fract_lt_one _) ?_ (hΓ ⟨⌊N * C.a k⌋ + 1, ?_⟩)
@@ -178,7 +178,7 @@ theorem abs_floor_prime_pow_mul_le (f : ℕ) (k : I) : |⌊(p : ℝ) ^ f * C.a k
     nlinarith [(C.a_mem_Icc k).1, (C.a_mem_Icc k).2]
 theorem represents_prime_pow_digit_expansion (h₁ : Filtration2.CancelsOnSteps e.z e.z' α) (h₂ : Filtration2.CancelsOnSteps e.z e.z' α') (f i : ℕ)
     (hΓ : exists_bounded_coeffs_det_ne_zero (p ^ (f + i)) 0 ⊆ Γ) : C.DegreeCompatible (primePowerCell p h (f + i) 0 ϱ) fun k =>
-      (p ^ i : ℕ) * ⌊(p : ℝ) ^ f * C.a k⌋ + binaryDigit (p ^ i) 0 (p ^ f * C.a k) := by
+      (p ^ i : ℕ) * ⌊(p : ℝ) ^ f * C.a k⌋ + cappedFractFloor (p ^ i) 0 (p ^ f * C.a k) := by
   convert C.represents_shifted_floor h h₁ h₂ (f + i) ⟨le_rfl, one_pos⟩ hΓ using 2 with k
   rw [← floor_eq_mul_add_digit_zero_shift (pow_pos (Fact.out : p.Prime).pos i)]
   congr 1

@@ -37,7 +37,7 @@ variable (x y : Filtration2 L)
 
 theorem joint_step_antitone : Antitone (normalize_to_quadric x y) := fun _ _ h => inf_le_inf (x.anti h.1) (y.anti h.2)
 
-theorem measure_upper_rectangle_eq_val (p : ℝ × ℝ) : (jointMeasure x y).real (Ici p) = val (normalize_to_quadric x y p) := by
+theorem jointMeasure_Ici (p : ℝ × ℝ) : (jointMeasure x y).real (Ici p) = val (normalize_to_quadric x y p) := by
   rw [normalize_to_quadric, ← jointMeasure_Ici_prod_Ici, Ici_prod_Ici]
 
 theorem joint_step_inf_finset_sup {ι : Type*} (p : ℝ × ℝ) (s : Finset ι) (f : ι → ℝ × ℝ) :
@@ -58,7 +58,7 @@ theorem measure_biUnion_Ici_eq_val_sup {ι : Type*} (s : Finset ι) (f : ι → 
     have val_sup_add_val_inf2 := ValuedLattice.val_sup_add_val_inf2 (normalize_to_quadric x y (f j)) (s.sup fun i => normalize_to_quadric x y (f i))
     simp only [inter_iUnion, Ici_inter_Ici] at measurable_coe_real
     rw [joint_step_inf_finset_sup] at val_sup_add_val_inf2
-    rw [ih, ih, measure_upper_rectangle_eq_val] at measurable_coe_real
+    rw [ih, ih, jointMeasure_Ici] at measurable_coe_real
     rw [Finset.set_biUnion_insert, Finset.sup_insert]
     linarith
 

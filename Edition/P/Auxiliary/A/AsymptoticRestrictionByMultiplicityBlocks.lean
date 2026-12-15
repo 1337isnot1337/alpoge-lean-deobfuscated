@@ -16,7 +16,7 @@ namespace AuxiliaryTheory.TensorValuationBounds
 
 theorem eq_zero_of_asympRestricts_zero {V : Type} {X Y : V → Type} [Fintype V] [DecidableEq V] [∀ v, Fintype (Y v)] {O : GrowthClass}
     {S : (∀ v, X v) → ℚ} (h : AsympRestricts O S (0 : (∀ v, Y v) → ℚ)) : S = 0 :=
-  h.projector_eq_zero_of_radius_lt
+  h.eq_zero_of_restricts_zero
 
 theorem eventually_exp_growth_bounds (k H : ℝ) (hH : 1 ≤ H) {η : ℝ} (hη : 0 < η) : ∃ n₁ : ℝ, ∀ n : ℕ, n₁ ≤ n →
     0 < n ∧ k ≤ Real.exp (η / 2 * n) ∧ H ^ n ≤ Real.exp (Real.exp (η * n)) := by
@@ -52,22 +52,22 @@ theorem asympRestricts_eval_of_bounded_split {B' : (∀ v, A' v) → ℚ} {T : (
   obtain ⟨n₁, hn₁⟩ := eventually_exp_growth_bounds (Fintype.card β) ((∏ v, (Fintype.card (Y v) : ℝ) + 1) * H) (by nlinarith) hη
   obtain ⟨g, hg, hmax⟩ := O.max f hf _ (O.const n₁)
   refine ⟨g, hg, fun C hC n hn θ => ?_⟩
-  obtain ⟨hnNonneg, hβ, hH2⟩ := hn₁ n ((hmax C hC).2.trans hn)
-  obtain ⟨J, hIndexJ, M, k, hApprox14, hDataZ⟩ := happ C hC n ((hmax C hC).1.trans hn) θ
-  obtain ⟨Target3, hT, hb⟩ := split n hnNonneg
+  obtain ⟨beta, hβ, hBetaAux⟩ := hn₁ n ((hmax C hC).2.trans hn)
+  obtain ⟨J, hJBound, M, k, hMk, hApprox⟩ := happ C hC n ((hmax C hC).1.trans hn) θ
+  obtain ⟨Target3, hT, hb⟩ := split n beta
   let ε : (∀ p, Fin n → A p) → ∀ v, Fin n → A' v := ev (fun v _ => a₀ v) fun p a i => e p (a i)
   refine ⟨Fin J × β, inferInstance, fun t x => signedLocalApply (M t.1) (Target3 t.2) (ε x), fun t => 1 / 2 ^ k t.1,
-    fun x => hApprox14 (ε x), ?_, fun t => ⟨?_, fun x => ?_⟩, fun x => ?_⟩
+    fun x => hMk (ε x), ?_, fun t => ⟨?_, fun x => ?_⟩, fun x => ?_⟩
   · rw [Fintype.card_prod, Fintype.card_fin, Nat.cast_mul, show η * n = η / 2 * n + η / 2 * n by ring, Real.exp_add]
-    exact mul_le_mul hIndexJ hβ (Nat.cast_nonneg _) (Real.exp_pos _).le
+    exact mul_le_mul hJBound hβ (Nat.cast_nonneg _) (Real.exp_pos _).le
   · have := (hb t.2).2 (fun v a b => M t.1 v a b) (fun v _ => a₀ v) fun p a i => e p (a i)
     simp only [SignType.intCast_cast] at this
-    exact this.mono (le_trans (pow_le_pow_left₀ (by linarith) (by nlinarith) n) hH2)
-  · refine (abs_localApply_le (a := fun _ => 1) (fun v a b => ?_) (hb t.2).1 _).trans (le_trans ?_ hH2)
+    exact this.mono (le_trans (pow_le_pow_left₀ (by linarith) (by nlinarith) n) hBetaAux)
+  · refine (abs_localApply_le (a := fun _ => 1) (fun v a b => ?_) (hb t.2).1 _).trans (le_trans ?_ hBetaAux)
     · cases M t.1 v a b <;> simp
     · simp only [one_mul, Fintype.card_fun, Fintype.card_fin, Nat.cast_pow, prod_pow, ← mul_pow]
       exact pow_le_pow_left₀ (by positivity) (by nlinarith) n
-  · have hRealization : scale2 n (fun x => B' (ev a₀ e x)) x = scale2 n B' (ε x) :=
+  · have homogeneousEvaluation : scale2 n (fun x => B' (ev a₀ e x)) x = scale2 n B' (ε x) :=
       prod_congr rfl fun i _ => congrArg B' (funext fun v => by rcases v with p | z <;> rfl)
     have hsum : ∑ t : Fin J × β, 1 / 2 ^ k t.1 * (signedLocalApply (M t.1) (Target3 t.2) (ε x) : ℝ) =
         ∑ j, (signedLocalApply (M j) (scale2 n T) (ε x) : ℝ) / 2 ^ k j := by
@@ -75,8 +75,8 @@ theorem asympRestricts_eval_of_bounded_split {B' : (∀ v, A' v) → ℚ} {T : (
       refine sum_congr rfl fun j _ => ?_
       simp only [hT, signedLocalApply, localApply_sum, Finset.sum_apply, Rat.cast_sum, ← mul_sum]
       ring
-    rw [hRealization, hsum]
-    exact hDataZ (ε x)
+    rw [homogeneousEvaluation, hsum]
+    exact hApprox (ε x)
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι]
 
@@ -133,11 +133,11 @@ theorem asympRestricts_pow_profile_block_sum {X : P → Type} [∀ p, Fintype (X
   have hPos12 : ∀ j, t j ≠ 0 := fun j h0 => hy j (by rw [ht, h0]; rfl)
   obtain ⟨r, hr⟩ := Finite.exists_le fun p : ι × ∀ v, Y v => |(S p.1 p.2 : ℝ)|
   obtain ⟨r', hr'⟩ := Finite.exists_le fun b : ι → Fin (L + 1) => ((∏ m : Σ j, Fin (b j + 1), t m.1).natAbs : ℝ)
-  obtain ⟨H, hOneLeH, hHBound, hRLe4⟩ : ∃ H : ℝ, 1 ≤ H ∧ (Fintype.card ι * |r|) ^ L ≤ H ∧ r' ≤ H :=
+  obtain ⟨H, hOneLeH, hCardAbsPowLeH, hRLe4⟩ : ∃ H : ℝ, 1 ≤ H ∧ (Fintype.card ι * |r|) ^ L ≤ H ∧ r' ≤ H :=
     ⟨max 1 (max _ r'), by simp, le_max_of_le_right (le_max_left ..), by simp⟩
-  have hRealization : scale2 L B = fun x => scale2 L (push Sum.inl B) (ev (A' := fun _ : P ⊕ Z => Fin L → ∀ p, X p) (fun _ _ => x₀)
+  have homogeneousEvaluation : scale2 L B = fun x => scale2 L (push Sum.inl B) (ev (A' := fun _ : P ⊕ Z => Fin L → ∀ p, X p) (fun _ _ => x₀)
       (fun p a l => Function.update x₀ p (a l)) x) := funext fun x => by simp [scale2, push, ev]
-  rw [hRealization]
+  rw [homogeneousEvaluation]
   refine asympRestricts_eval_of_bounded_split (integral_profile_block_sum (fun j => (hS j).1) N s) (h.scale2 L) _ _ (β := ι → Fin (L + 1)) hOneLeH
     fun n hn => ⟨fun b => ∑ u : {u : Fin n × Fin L → ι // multiplicityProfile u = b}, term S u.1, ?_, fun b => ⟨fun z => ?_,
       evalHeightRestricts_profile_sum hn ht hPos12 s b (hN n hn b) ((hr' b).trans hRLe4)⟩⟩
@@ -152,6 +152,6 @@ theorem asympRestricts_pow_profile_block_sum {X : P → Type} [∀ p, Fintype (X
           exact mul_le_mul_of_nonneg_right (by exact_mod_cast hcard) (by positivity)
       _ ≤ H ^ n := by
           rw [← mul_pow, ← mul_pow]
-          exact pow_le_pow_left₀ (by positivity) hHBound n
+          exact pow_le_pow_left₀ (by positivity) hCardAbsPowLeH n
 
 end AuxiliaryTheory.TensorValuationBounds

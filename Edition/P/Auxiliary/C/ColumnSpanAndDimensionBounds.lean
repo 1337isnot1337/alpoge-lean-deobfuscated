@@ -109,8 +109,8 @@ end Rel
 section FiniteRankModel
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K} {ρ : Type} [Fintype ρ]
 
-theorem sigmaTensor_eq_columnSpan_one [DecidableEq ρ] (U : ρ → M.Sub Unit) : LocalModels.sigmaTensor U = span_bounded_elements_eq_top (1 : Matrix ρ ρ K) U := by
-  have e : LocalModels.sigmaTensor U = ⨅ j, (U j).comap2 (coordinateMatrix K fun _ : Unit => j) := rfl
+theorem sigmaTensor_eq_columnSpan_one [DecidableEq ρ] (U : ρ → M.Sub Unit) : LocalModels.productSub U = span_bounded_elements_eq_top (1 : Matrix ρ ρ K) U := by
+  have e : LocalModels.productSub U = ⨅ j, (U j).comap2 (coordinateMatrix K fun _ : Unit => j) := rfl
   rw [e]
   refine le_antisymm (fun x hx => mem_columnSpan_one.2 fun j => ?_) (le_iInf fun j x hx => ?_)
   · exact mem_comap_coordinateMatrix.1 (iInf_le (fun j => (U j).comap2 (coordinateMatrix K fun _ : Unit => j)) j hx)

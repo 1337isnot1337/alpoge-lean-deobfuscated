@@ -56,28 +56,28 @@ theorem tendsto_projective_star_norm {N : I → FiniteRankModel.{0} K} {Ω} (U :
     (z : OnePoint (ZMod p) → ∀ i, (N i).F) (hz : ∀ s, IsFlatAt 𝒰 (z s)) :
     Tendsto (fun i => projectiveStarNorm fun s => z s i) 𝒰 (𝓝 (projectiveStarNorm fun s => U.lim (z s))) := by
   obtain ⟨V, -, lim⟩ := U.exists_compatible_ultralimit h
-  have uniformly_approximable_translates : ∀ v ∈ Finset.univ.map (embed2 (K := K) p), Filtration2.uniformlyApproximableAlong 𝒰 (z (Function.invFun (embed2 p) v)) := fun _ _ => hz _
+  have hProjectedFiltration : ∀ v ∈ Finset.univ.map (embed2 (K := K) p), Filtration2.uniformlyApproximableAlong 𝒰 (z (Function.invFun (embed2 p) v)) := fun _ _ => hz _
   simp only [← fun s => lim (z s) (hz s), projectiveStarNorm, projectiveStar]
-  rw [support_fiber_limit_ultralimit p _ _ V (fun i => (h i).le) _ uniformly_approximable_translates]
-  exact (V.latticeUltraproduct Unit).tendsto_scaled_norm (uniformly_approx_support_fiber_limit p _ _ (fun i => (h i).le) _ uniformly_approximable_translates)
+  rw [support_fiber_limit_ultralimit p _ _ V (fun i => (h i).le) _ hProjectedFiltration]
+  exact (V.latticeUltraproduct Unit).tendsto_scaled_norm (uniformly_approx_support_fiber_limit p _ _ (fun i => (h i).le) _ hProjectedFiltration)
 variable {S T : admissibleDefect K (finitaryGL p)} (E : UltrapowerExtension 𝒰 S T) {X : EquivariantFiltrationPair S.src.a} {ε : I → ℝ}
 open EmbeddingTransfer
 omit [IsAlgClosed K] in
-private theorem StepFiber.H_law_eq_H_zero_law {M : FiniteRankModel.{0} K} {a : GroupAction2 (finitaryGL p) M} {X : EquivariantFiltrationPair a} {η : ℝ} (Φ : StepFiber X η) {j} (hj : j ≠ 0) :
+private theorem EquivariantFamilyData.H_law_eq_H_zero_law {M : FiniteRankModel.{0} K} {a : GroupAction2 (finitaryGL p) M} {X : EquivariantFiltrationPair a} {η : ℝ} (Φ : EquivariantFamilyData X η) {j} (hj : j ≠ 0) :
     (Φ.H j).extendedGroupLaw = Φ.H₀.extendedGroupLaw := by
   obtain ⟨g, rfl⟩ := ResidualDecomposition.exists_move_weighted_copies hj
   rw [← Φ.actionEq g _ (e_ne_zero2 0)]
   exact FiniteRankModel.isoTransfer_preserves_total _ _ _
 omit [IsAlgClosed K] in
-private theorem flat_H_of_ne_zero (hε : Tendsto ε 𝒰 (𝓝 0)) (Φ : ∀ n, StepFiber X (ε n)) {j} (hj : j ≠ 0) :
+private theorem flat_H_of_ne_zero (hε : Tendsto ε 𝒰 (𝓝 0)) (Φ : ∀ n, EquivariantFamilyData X (ε n)) {j} (hj : j ≠ 0) :
     IsFlatAt 𝒰 fun n => (Φ n).H j := by
   refine IsFlatAt.of_eventually_measure_eq (x := fun n => (Φ n).H₀) (fun δ hδ => ?_) fun n => (Φ n).H_law_eq_H_zero_law hj
   obtain ⟨A, hA⟩ := IsFlatAt.const (𝒰 := 𝒰) X.vectorStarAtInfinity (δ / 2) (half_pos hδ)
   refine ⟨A, ?_⟩
   filter_upwards [hA, hε.eventually (eventually_le_nhds (half_pos hδ))] with n h₁ h₂
   linarith [(Φ n).tail A]
-private theorem StepFiber.exists_zero_error_fiber_lim_H (hε : Tendsto ε 𝒰 (𝓝 0)) (Φ : ∀ n, StepFiber X (ε n)) :
-    ∃ Φ' : StepFiber (X.transfer3 E.i) 0, ∀ j, Φ'.H j = E.U.lim fun n => (Φ n).H j := by
+private theorem EquivariantFamilyData.exists_zero_error_fiber_lim_H (hε : Tendsto ε 𝒰 (𝓝 0)) (Φ : ∀ n, EquivariantFamilyData X (ε n)) :
+    ∃ Φ' : EquivariantFamilyData (X.transfer3 E.i) 0, ∀ j, Φ'.H j = E.U.lim fun n => (Φ n).H j := by
   have one : ∀ _ : I, S.src.M.mass2 = 1 := fun _ => S.src.one
   have h₀ := flat_H_of_ne_zero hε Φ (e_ne_zero2 0)
   refine ⟨{
@@ -102,31 +102,31 @@ private theorem StepFiber.exists_zero_error_fiber_lim_H (hε : Tendsto ε 𝒰 (
   simp only [fun s => (label s).2, toFiltration_smul2] at lim
   simp only [transfer_doubleLowerThreshold, transfer_F, normFromZero_toFiltration]
   exact ge_of_tendsto' ((lim.pow 2).add hε) fun n => (Φ n).importedPlaneHeightTheorem
-theorem StepFiber.exists_limit_of_cauchy (hε : Tendsto ε 𝒰 (𝓝 0)) (Φ : ∀ n, StepFiber X (ε n)) :
-    ∃ Φ' : StepFiber (X.transfer3 E.i) 0,
+theorem EquivariantFamilyData.exists_limit_of_cauchy (hε : Tendsto ε 𝒰 (𝓝 0)) (Φ : ∀ n, EquivariantFamilyData X (ε n)) :
+    ∃ Φ' : EquivariantFamilyData (X.transfer3 E.i) 0,
       (IsFlatAt 𝒰 (fun n => (Φ n).shiftedVertexProduct) ∧ Φ'.shiftedVertexProduct = E.U.lim fun n => (Φ n).shiftedVertexProduct) ∧
       (IsFlatAt 𝒰 (fun n => (Φ n).sig) ∧ Φ'.sig = E.U.lim fun n => (Φ n).sig) ∧
       (∀ G, (∀ n, (Φ n).HasDefectBound G (ε n)) → Φ'.HasDefectBound (G.transfer3 E.i) 0) ∧
       (∀ Z, (∀ n, (Φ n).SlotIndex (ε n) Z) → Φ'.SlotIndex 0 (E.i.toFiltration3 Z)) ∧
       ∀ Y, (∀ n, (Φ n).CoordIndex (ε n) Y) → Φ'.CoordIndex 0 (Y.transfer3 E.i) := by
-  obtain ⟨Φ', hH⟩ := StepFiber.exists_zero_error_fiber_lim_H E hε Φ
+  obtain ⟨Φ', hH⟩ := EquivariantFamilyData.exists_zero_error_fiber_lim_H E hε Φ
   have h₀ := flat_H_of_ne_zero hε Φ (e_ne_zero2 0)
-  have swapSupport : IsSwapSymmetric fun k => E.U.lim fun n => (Φ n).H (e p k) := by simpa only [hH] using Φ'.swapSupport
-  obtain ⟨hBasis, hLiftSpec⟩ := E.U.flat_and_lim_exchangeable_mean (fun _ => S.src.one) (x := fun k n => (Φ n).H (e p k)) h₀ (fun n => (Φ n).swapSupport)
-    (fun k n => (Φ n).H_law_eq_H_zero_law (e_ne_zero2 k)) swapSupport
-  have hb : Φ'.b = E.U.lim fun n => (Φ n).b := by simpa only [StepFiber.b, hH] using hLiftSpec.symm
-  obtain ⟨scaleLift, hScaleSpec3⟩ := E.flat_and_lim_box_const hBasis ((((p : ℝ≥0) + 1) / 2) • X.h 0)
+  have pairwise_H_basis : IsSwapSymmetric fun k => E.U.lim fun n => (Φ n).H (e p k) := by simpa only [hH] using Φ'.pairwise_H_basis
+  obtain ⟨witness, hLiftSpec⟩ := E.U.flat_and_lim_exchangeable_mean (fun _ => S.src.one) (x := fun k n => (Φ n).H (e p k)) h₀ (fun n => (Φ n).pairwise_H_basis)
+    (fun k n => (Φ n).H_law_eq_H_zero_law (e_ne_zero2 k)) pairwise_H_basis
+  have hb : Φ'.b = E.U.lim fun n => (Φ n).b := by simpa only [EquivariantFamilyData.b, hH] using hLiftSpec.symm
+  obtain ⟨scaleLift, hScaleSpec3⟩ := E.flat_and_lim_box_const witness ((((p : ℝ≥0) + 1) / 2) • X.h 0)
   obtain ⟨baseLift, hBaseSpec2⟩ := E.flat_and_lim_box_const h₀ ((((p : ℝ≥0) + 1) / 2) • X.V')
-  refine ⟨Φ', ⟨scaleLift, ?_⟩, ⟨baseLift, ?_⟩, fun G hG i hi => ?_, fun Z hDataZ hk => ?_, fun Y hY hk => ?_⟩
-  · rw [StepFiber.shiftedVertexProduct, hb, EquivariantFiltrationPair.h, transfer_H, ← toFiltration_smul2]
+  refine ⟨Φ', ⟨scaleLift, ?_⟩, ⟨baseLift, ?_⟩, fun G hG i hi => ?_, fun Z hZ hk => ?_, fun Y hY hk => ?_⟩
+  · rw [EquivariantFamilyData.shiftedVertexProduct, hb, EquivariantFiltrationPair.h, transfer_H, ← toFiltration_smul2]
     exact hScaleSpec3.symm
-  · rw [StepFiber.sig, StepFiber.H₀, hH, transfer_V_prime, ← toFiltration_smul2]
+  · rw [EquivariantFamilyData.sig, EquivariantFamilyData.H₀, hH, transfer_V_prime, ← toFiltration_smul2]
     exact hBaseSpec2.symm
-  · rw [StepFiber.H₀, hH]
+  · rw [EquivariantFamilyData.H₀, hH]
     exact le_of_tendsto_of_tendsto' (E.tendsto_defect_const h₀ _ _) hε fun n => hG n i hi
   · simp only [hH, transfer_F, gram_toFiltration2, normFromZero_toFiltration]
     exact le_of_tendsto_of_tendsto' ((hε.mul_const _).const_sub _) (E.tendsto_gram_const h₀ Z)
-      fun n => hDataZ n ((cancelsOnSteps_toFiltration_iff E.i).1 hk)
+      fun n => hZ n ((cancelsOnSteps_toFiltration_iff E.i).1 hk)
   · simp only [hH, transfer_doubleLowerThreshold, transfer_F, transfer_H, ← toFiltration_box, normFromZero_toFiltration]
     exact ge_of_tendsto' (((((E.tendsto_gram_const h₀ _).const_mul _).const_add _).add_const _).add (hε.mul_const _))
       fun n => hY n ((cancelsOnSteps_toFiltration_iff E.i).1 hk)

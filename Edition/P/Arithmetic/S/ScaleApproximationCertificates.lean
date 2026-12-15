@@ -44,16 +44,16 @@ abbrev linearBudget (t : ℝ) (Λ : Finset ℝ) : ℝ := ∑ l ∈ Λ, PrimeCoor
 
 structure ScaleHypotheses (b C : ℕ) (J t : ℝ) (Λ : Finset ℝ) (ζ : ∀ P : Nat.Primes, PrimePowerCombination (p := P) (A.res P) n) : Prop where
   exists_cubic_dominant : 3 ≤ t
-  mem : ∀ l ∈ Λ, 0 < l ∧ PrimeCoordinates.hi2 (etaOfScale t) l ≤ t ^ b
+  mem : ∀ l ∈ Λ, 0 < l ∧ PrimeCoordinates.upperWindow (etaOfScale t) l ≤ t ^ b
   card : (Λ.card : ℝ) ≤ 2 * t ^ 2
-  towerCombinationSystem : ∃ 𝒥 : PrimeSchemeFamily A n J t Λ, (∀ P h h', (𝒥 P h h').SatisfiesFiberIdentity ∧ @ζ P = @schemeTensor _ _ _ _ _ _ _ (𝒥 P h h')) ∧
+  spanningFamily : ∃ 𝒥 : PrimeSchemeFamily A n J t Λ, (∀ P h h', (𝒥 P h h').SatisfiesFiberIdentity ∧ @ζ P = @schemeTensor _ _ _ _ _ _ _ (𝒥 P h h')) ∧
     ∀ (l : Λ) (j : Fin n) (z : ℝ) (L : SampleDomain → ℤ), C * t ≤ z → z ≤ 2 * J → PrimeCoordinates.BoxLaw J z L →
       ∃ y badLocus, GoodApprox d 𝒥 C l j z L y badLocus
 
 structure ApproxCertificate (c : ℝ) (b C : ℕ) (J t κ : ℝ) (ζ : ∀ P : Nat.Primes, PrimePowerCombination (p := P) (A.res P) n) (j : Fin n) (z : ℝ)
     (L : SampleDomain → ℤ) (y : A.M.F) (badLocus : Finset ℕ) (err : Nat.Primes → ℝ) : Prop where
   mean : |y.mean2| ≤ 4 * t ^ 2
-  errNonneg : ∀ P, 0 ≤ err P
+  low_digit_sum_nonneg : ∀ P, 0 ≤ err P
   height : ∀ T : Finset Nat.Primes, d.D y + ∑ P ∈ T, err P * Real.log P ≤
     (1 + 3 / √t) * (j + 1) * κ * z +
       2 * t ^ 2 * (t ^ b * t ^ C + 2 * c * (t ^ (b + 5)) ^ 2)
@@ -103,12 +103,12 @@ theorem ScaleHypotheses.exists_certificate {c : ℝ} (hA : d.DegreeEstimates c) 
   have hSumLeCardBound : ∀ {f : Λ → ℝ} {m : ℝ}, 0 ≤ m → (∀ l, f l ≤ m) → ∑ l, f l ≤ 2 * t ^ 2 * m := fun hm hf =>
     (Finset.sum_le_card_nsmul _ _ _ fun l _ => hf l).trans
       ((nsmul_eq_mul _ _).trans_le (mul_le_mul_of_nonneg_right hCardLambdaLe hm))
-  have range := eventually_le_of_isBigO_rpow ht b hCardLambdaLe
+  have range := mul_ceil_le_floor_pow ht b hCardLambdaLe
   have floor : (⌊t ^ (b + 5)⌋₊ : ℝ) ≤ t ^ (b + 5) := Nat.floor_le (by positivity)
   obtain ⟨y, err, hErrSpec, sum⟩ := exists_sum_certificate d y₁ hA (r := ⌈t ^ b * (t + 2)⌉₊ + 1)
     (Nat.le_floor (by exact_mod_cast one_le_pow₀ (by linarith : 1 ≤ t))) fin
     (fun l => (component2 l).of_le2 (by gcongr; exact (hΛ l l.2).2)) Finset.univ range
-  refine ⟨y, Finset.univ.biUnion badFamily, err, ⟨sum.fin, hErrSpec.of_le2 range⟩, ?_, sum.errNonneg, fun T => ?_, ?_,
+  refine ⟨y, Finset.univ.biUnion badFamily, err, ⟨sum.fin, hErrSpec.of_le2 range⟩, ?_, sum.low_digit_sum_nonneg, fun T => ?_, ?_,
     fun P h₁ h₂ hP E hE hat => ?_⟩
   ·
     have one : ∀ l, |(y₁ l).mean2| ≤ 2 := fun l => by
@@ -152,7 +152,7 @@ theorem ScaleHypotheses.exists_certificate {c : ℝ} (hA : d.DegreeEstimates c) 
       exact mul_le_mul (hΛ l l.2).2 red dist_nonneg (by positivity)
     have hCardMulSqrtLe : (Finset.univ : Finset Λ).card * √(8 * (⌊t ^ (b + 5)⌋₊ : ℝ) * err P) ≤
         2 * t ^ 2 * √(8 * t ^ (b + 5) * err P) := by
-      have := sum.errNonneg P
+      have := sum.low_digit_sum_nonneg P
       gcongr
     rw [(hζ P h₁ h₂).2, schemeTensor, single_patch_eq_sum]
     linarith [hSumLeCardBound (by positivity) one]
@@ -160,16 +160,16 @@ theorem ScaleHypotheses.exists_certificate {c : ℝ} (hA : d.DegreeEstimates c) 
 open AuxiliaryTheory.CoordinateModels AuxiliaryTheory.CoordinateModels.FrameApproximation in
 theorem scale_estimates_of_approx_property {b : ℕ} {θ : ℝ} (h0 : 1 / 2 ≤ θ) (h1 : θ < 1) (hb : 3 ≤ b) (ht : 3 ≤ t)
     (small : 3 * etaOfScale t < 1 - θ) (range : t ^ b ≤ J) (hIndexJ : 2 ≤ J)
-    (towerCombinationSystem : ArithmeticCore.Scales.hasPrimeCombinationLifts d (fun p _ _ _ 𝒥 => HasFrameApproximation (p := p) 𝒥) n 10 2 b C J t) :
-    ∃ ζ ζ' : ∀ P : Nat.Primes, PrimePowerCombination (p := P) (A.res P) n, ScaleHypotheses d b C J t (exists_bounded_tagged_contractions θ (etaOfScale t) (t ^ b)) ζ ∧
+    (spanningFamily : ArithmeticCore.Scales.hasPrimeCombinationLifts d (fun p _ _ _ 𝒥 => HasFrameApproximation (p := p) 𝒥) n 10 2 b C J t) :
+    ∃ ζ ζ' : ∀ P : Nat.Primes, PrimePowerCombination (p := P) (A.res P) n, ScaleHypotheses d b C J t (geometricGrid θ (etaOfScale t) (t ^ b)) ζ ∧
       ∀ P : Nat.Primes, J ^ 10 ≤ (P : ℕ) → (P : ℕ) ≤ 2 * J ^ 10 →
-        FrameApproximationData (etaOfScale t) (exists_bounded_tagged_contractions θ (etaOfScale t) (t ^ b)) (ceilLogPow b t) (ζ' P) (ζ P) := by
+        FrameApproximationData (etaOfScale t) (geometricGrid θ (etaOfScale t) (t ^ b)) (ceilLogPow b t) (ζ' P) (ζ P) := by
   classical
   obtain ⟨hη, hHalf⟩ := eta_of_scale_bounds ht
   have hL : 0 < t ^ b := by positivity
   have mem := mem_scales_bounds h0 h1 hη hHalf hL
-  have pos : ∀ l ∈ exists_bounded_tagged_contractions θ (etaOfScale t) (t ^ b), 0 < l := fun l hl => (half_pos hL).trans_le (mem l hl).1
-  obtain ⟨𝒥, hKN, lifts⟩ := towerCombinationSystem (exists_bounded_tagged_contractions θ (etaOfScale t) (t ^ b)) (fun l hl => ⟨(mem l hl).1,
+  have pos : ∀ l ∈ geometricGrid θ (etaOfScale t) (t ^ b), 0 < l := fun l hl => (half_pos hL).trans_le (mem l hl).1
+  obtain ⟨𝒥, hKN, lifts⟩ := spanningFamily (geometricGrid θ (etaOfScale t) (t ^ b)) (fun l hl => ⟨(mem l hl).1,
     le_trans (le_mul_of_one_le_right (pos l hl).le (by linarith)) (mem l hl).2⟩) (scales_separated h0 hη hHalf hL)
   have low : 27 ≤ t ^ b :=
     le_trans (by norm_num) ((pow_le_pow_left₀ (by norm_num) ht 3).trans (pow_le_pow_right₀ (by linarith) hb))

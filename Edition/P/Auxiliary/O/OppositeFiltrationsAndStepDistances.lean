@@ -35,7 +35,7 @@ theorem IsOpposite.isCellSplit_sup_inf (h : IsOpposite x x') (hS : IsCellSplit x
 
 theorem isCellSplit_bot (x x' : Filtration2 L) : IsCellSplit x x' ⊥ := by simp [IsCellSplit, indicator_bot]
 
-theorem IsOpposite.degree_add_eq_zero (h : IsOpposite x x') : x.mean2 + x'.mean2 = 0 := by rw [← degree_box, h, degree_eq_zero]
+theorem IsOpposite.degree_add_eq_zero (h : IsOpposite x x') : x.mean2 + x'.mean2 = 0 := by rw [← degree_box, h, first_moment_eq_zero2]
 
 theorem IsOpposite.isCellSplit_top (h : IsOpposite x x') : IsCellSplit x x' ⊤ := by
   simpa [IsCellSplit, indicator_top, inner_const_left] using h.degree_add_eq_zero
@@ -55,7 +55,7 @@ theorem IsOpposite.step_inf (h : IsOpposite x x') {a b : ℝ} (hab : 0 < a + b) 
   rwa [h, zero_eq_mk2, step_const_of_lt hab, le_bot_iff] at this
 
 theorem opposite_of_disjoint_steps (h : ∀ a b, 0 < a + b → x.step a ⊓ x'.step b = ⊥) (hm : 0 ≤ x.mean2 + x'.mean2) : IsOpposite x x' := by
-  refine box_eq_of_step_and_firstMoment_le (fun a b => ?_) (by rwa [degree_eq_zero])
+  refine box_eq_of_step_and_firstMoment_le (fun a b => ?_) (by rwa [first_moment_eq_zero2])
   rcases le_or_gt (a + b) 0 with hab | hab
   · rw [zero_eq_mk2, step_const_of_le hab]; exact le_top
   · rw [h a b hab]; exact bot_le
@@ -82,14 +82,14 @@ theorem dist_le_of_bounded_step_dist {R η : ℝ} (hR : 0 ≤ R) (hx : Supported
     (h : ∀ a, dist2 (x.step a) (y.step a) ≤ η) : dist x y ≤ 2 * R * √η := by
   have hη : 0 ≤ η := (valDist_nonneg _ _).trans (h 0)
   have int : Integrable (fun p : ℝ × ℝ => p.1 - p.2) (jointMeasure x y) := (integrable_fst x y).sub (integrable_snd x y)
-  have boundedBy_dual : Integrable (fun p : ℝ × ℝ => p.2 - p.1) (jointMeasure x y) := (integrable_snd x y).sub (integrable_fst x y)
+  have hSubIntegrable : Integrable (fun p : ℝ × ℝ => p.2 - p.1) (jointMeasure x y) := (integrable_snd x y).sub (integrable_fst x y)
   have swap : ∫ p, max (p.2 - p.1) 0 ∂jointMeasure x y = ∫ a, rel (y.step a) (x.step a) := by
     rw [← integral_pos_sub_eq_integral_rel, jointMeasure_swap x y, integral_map measurable_swap.aemeasurable (by fun_prop)]
     rfl
   have abs : ∫ p, |p.1 - p.2| ∂jointMeasure x y = ∫ a, dist2 (x.step a) (y.step a) := by
     simp only [valDist_eq_rel_add_rel]
     rw [integral_add (integrable_rel_step x y) (integrable_rel_step y x), ← swap, ← integral_pos_sub_eq_integral_rel,
-      ← integral_add int.pos_part boundedBy_dual.pos_part]
+      ← integral_add int.pos_part hSubIntegrable.pos_part]
     congr 1
     ext p
     rw [← neg_sub p.1 p.2, max_zero_add_max_neg_zero_eq_abs_self]
@@ -113,7 +113,7 @@ theorem dist_le_of_bounded_step_dist {R η : ℝ} (hR : 0 ≤ R) (hx : Supported
 
 theorem dist_le_truncation_errors {η : ℝ} (h : ∀ a, dist2 (x.step a) (y.step a) ≤ η) (A : ℝ≥0) :
     dist x y ≤ dist x (x.truncate2 A) + dist y (y.truncate2 A) + 2 * A * √η := by
-  have controlled_approx_of_same_point : dist (x.truncate2 A) (y.truncate2 A) ≤ 2 * A * √η :=
+  have hTruncateDist : dist (x.truncate2 A) (y.truncate2 A) ≤ 2 * A * √η :=
     dist_le_of_bounded_step_dist A.2 (truncate_supportedIn x A) (truncate_supportedIn y A) fun a => by
       rw [step_truncate, step_truncate]
       split_ifs

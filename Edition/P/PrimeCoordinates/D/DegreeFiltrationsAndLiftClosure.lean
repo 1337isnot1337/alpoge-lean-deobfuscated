@@ -56,10 +56,10 @@ private theorem tendsto_of_dist_sq_tendsto_zero {r : ℕ → ℝ} (hr : Tendsto 
   rw [tendsto_iff_dist_tendsto_zero]
   simpa [← hx] using hr.sqrt
 variable [MetricCone X]
-private theorem tendsto_scaled_inner (hx : Tendsto x atTop (𝓝 a)) (b : X) :
+private theorem tendsto_gram (hx : Tendsto x atTop (𝓝 a)) (b : X) :
     Tendsto (fun n => pairing2 (x n) b) atTop (𝓝 (pairing2 a b)) := by
   simpa only [Function.comp_def] using (continuous_inner2.tendsto (a, b)).comp (hx.prodMk_nhds tendsto_const_nhds)
-private theorem tendsto_translated_box_error_zero [CompleteCATZeroSpace X] (hx : Tendsto x atTop (𝓝 a)) (hy : Tendsto y atTop (𝓝 b)) :
+private theorem tendsto_box [CompleteCATZeroSpace X] (hx : Tendsto x atTop (𝓝 a)) (hy : Tendsto y atTop (𝓝 b)) :
     Tendsto (fun n => x n ⊞₂ y n) atTop (𝓝 (a ⊞₂ b)) := by
   simpa only [Function.comp_def] using (continuous_box.tendsto (a, b)).comp (hx.prodMk_nhds hy)
 private theorem controlledApprox_of_tendsto {K : Type} [Field K] {M : FiniteRankModel.{0} K} {Ξ a b : M.F} {x y : ℕ → M.F}
@@ -149,7 +149,7 @@ theorem Lift.smul (hq : O.Lift ϱ γ q) (c : ℝ≥0) : O.Lift (c * ϱ) (c • �
   gramEq L hL := by rw [inner_smul_left2, hq.gramEq L hL, NNReal.coe_mul, mul_assoc]
   inducedMap := by rw [O.transfer_smul2, hq.inducedMap, smul_box, mul_smul, O.Z.F_smul_weight hq.weight3 c (by simp)]
   controlled_approx_of_same_point L hL := by rw [degree_smul2 hq.weight3 hL, ControlledApprox, asymptotic_dist_smul, hq.controlled_approx_of_same_point L hL, mul_zero]
-private theorem Lift.controlledApprox_box (hq : O.Lift ϱ γ q) (hq' : O.Lift rhoPrime γ' q') {L} (hL : Uniform2 L) :
+private theorem Lift.controlled_approx_box_add_lifts (hq : O.Lift ϱ γ q) (hq' : O.Lift rhoPrime γ' q') {L} (hL : Uniform2 L) :
     ControlledApprox (prefixPartitionSum W (j + 1) L) (q L ⊞₂ q' L) (degree4 D η l j (ϱ + rhoPrime) (γ + γ') L) := by
   obtain ⟨B, hB⟩ := hL.exists_representing_block
   obtain ⟨of_equiv2, -, -, admissibleMultiplicityFamilies, -⟩ := digit_sums_opposite_and_cancel (D := D) hL hB
@@ -160,7 +160,7 @@ theorem Lift.box (hq : O.Lift ϱ γ q) (hq' : O.Lift rhoPrime γ' q') : O.Lift (
   have weight3 := hq.weight3.add hq'.weight3
   have eqv := hq.symmetric2.eqv.box hq'.symmetric2.eqv
   have outputNode : ∀ L, Uniform2 L → InFixedPolar (q L ⊞₂ q' L) := fun L hL => by
-    simpa using (ControlledApprox.slotCompression hL (by have := h.hLarge; omega) (transition_weights_admissible weight3) (hq.controlledApprox_box h hG hq' hL)).1 0
+    simpa using (ControlledApprox.slotCompression hL (by have := h.hLarge; omega) (transition_weights_admissible weight3) (hq.controlled_approx_box_add_lifts h hG hq' hL)).1 0
   have d := reduce_basis_image_ne_zero (1 : LinearGroup p j) 0
   have inducedMap : O.inducedMap (q (evenLinearForm (survives 1 0)) ⊞₂ q' (evenLinearForm (survives 1 0))) =
       (ϱ + rhoPrime) • O.G' (survives 1 0) ⊞₂ O.Z.F (γ + γ') (reduceCoeffs (survives (1 : LinearGroup p j) 0)) := by
@@ -168,7 +168,7 @@ theorem Lift.box (hq : O.Lift ϱ γ q) (hq' : O.Lift rhoPrime γ' q') : O.Lift (
       (O.gram_and_box_one_generator h hG (O.transported_isOrtho h hG 1 hq.weight3 d) (O.transported_isOrtho h hG 1 hq'.weight3 d) _ _).2,
       O.Z.F_add_weight hq.weight3 hq'.weight3 d]
   refine ⟨weight3, ⟨eqv, outputNode⟩, fun E E' hE => ?_, fun L hL => ?_, reduce_coeffs_basis (p := p) (j := j) 0 ▸ inducedMap,
-    fun L hL => hq.controlledApprox_box h hG hq' hL⟩
+    fun L hL => hq.controlled_approx_box_add_lifts h hG hq' hL⟩
   ·
     have split : ∀ L, Uniform2 (pair2 L E') → (q L ⊞₂ q' L) ⊞₂ (ϱ + rhoPrime) • partitionValue W E' =
         (q L ⊞₂ ϱ • partitionValue W E') ⊞₂ (q' L ⊞₂ rhoPrime • partitionValue W E') := fun L hL => by
@@ -195,12 +195,12 @@ theorem exists_lift_of_l2_tendsto {gammaPrime : ℕ → ℝ → ℝ≥0} {qs : �
   · refine tendsto_nhds_unique ((lim E hE).const_smul g) ?_
     simpa only [fun n => (hq n).symmetric2.eqv g E hE] using lim _ (hE.rename2 g)
   · exact is_closed_fixed_polar.mem_of_tendsto (lim E hE) (.of_forall fun n => (hq n).symmetric2.outputNode E hE)
-  · refine tendsto_nhds_unique (tendsto_translated_box_error_zero (lim _ (hE.pair_add_function_of_snd id).toPaired) tendsto_const_nhds) ?_
-    exact (tendsto_translated_box_error_zero (lim E hE.toPaired) tendsto_const_nhds).congr fun n => ((hq n).le E E' hE).symm
-  · refine tendsto_nhds_unique (tendsto_scaled_inner (lim L hL) _) ?_
+  · refine tendsto_nhds_unique (tendsto_box (lim _ (hE.pair_add_function_of_snd id).toPaired) tendsto_const_nhds) ?_
+    exact (tendsto_box (lim E hE.toPaired) tendsto_const_nhds).congr fun n => ((hq n).le E E' hE).symm
+  · refine tendsto_nhds_unique (tendsto_gram (lim L hL) _) ?_
     exact tendsto_const_nhds.congr fun n => ((hq n).gramEq L hL).symm
   · refine tendsto_nhds_unique (((lipschitz_toFiltration O.T.inducedMap).continuous.tendsto _).comp (lim _ (nondegenerate_basis 0))) ?_
-    refine (tendsto_translated_box_error_zero tendsto_const_nhds (tendsto_of_dist_sq_tendsto_zero e fun n => ?_)).congr fun n => (hq n).inducedMap.symm
+    refine (tendsto_box tendsto_const_nhds (tendsto_of_dist_sq_tendsto_zero e fun n => ?_)).congr fun n => (hq n).inducedMap.symm
     rw [O.Z.dist_sq_F_eq_integral (hq n).weight3 hγ (by simp), O.extendedGroupLaw h hG]
   · exact controlledApprox_of_tendsto (lim L hL) (hTendsto4 L hL) fun n => (hq n).controlled_approx_of_same_point L hL
 theorem Lift.mass2 (hq : O.Lift ϱ γ q) {L} (hL : Uniform2 L) :

@@ -83,7 +83,7 @@ end Cells
 section Preliminaries2
 variable {α : Type} {T : Finset α} {f : α → ℝ} {V c : ℝ}
 
-theorem exists_le_weighted_average (hV : 0 < V) (hT : V ≤ T.card) (hc : 0 ≤ c) (h : ∑ t ∈ T, f t ≤ V * c) : ∃ t ∈ T, f t ≤ c := by
+theorem exists_le_of_sum_le_mul (hV : 0 < V) (hT : V ≤ T.card) (hc : 0 ≤ c) (h : ∑ t ∈ T, f t ≤ V * c) : ∃ t ∈ T, f t ≤ c := by
   have ne : T.Nonempty := Finset.card_pos.1 (Nat.cast_pos.1 (hV.trans_le hT))
   refine Finset.exists_le_of_sum_le ne (h.trans ?_)
   rw [Finset.sum_const, nsmul_eq_mul]
@@ -96,7 +96,7 @@ theorem exists_ge_of_sum_ge (ne : T.Nonempty) (hT : T.card ≤ V) (hc : 0 ≤ c)
   exact mul_le_mul_of_nonneg_right hT hc
 end Preliminaries2
 
-theorem exists_growth_data_of_samples {α : Type} {T₁ T₂ : Finset α} {m k : α → ℝ} {V r η ε : ℝ} (hV : 0 < V) (hr : 0 < r)
+theorem exists_close_with_small_error {α : Type} {T₁ T₂ : Finset α} {m k : α → ℝ} {V r η ε : ℝ} (hV : 0 < V) (hr : 0 < r)
     (hη : 0 ≤ η) (hHalf : η ≤ 1 / 3) (hε : 0 < ε) (hε' : ε ≤ 1 / 15) (hk : ∀ t, 0 ≤ k t)
     (ne : T₁.Nonempty) (liftExists : T₁.card ≤ (1 + η) * V) (hUpperBound5 : (1 - η) * V ≤ T₂.card)
     (hWeightedSumLower : (1 - η) * (V * r) ≤ ∑ t ∈ T₁, m t) (hUpperSum : ∑ t ∈ T₂, m t ≤ (1 + η) * (V * r))
@@ -104,7 +104,7 @@ theorem exists_growth_data_of_samples {α : Type} {T₁ T₂ : Finset α} {m k :
     ∃ t ∈ T₁, |m t - r| ≤ 5 * η * r ∧ k t ≤ 5 * η * r := by
   have hVr : 0 < V * r := mul_pos hV hr
   obtain ⟨t', ht', up⟩ : ∃ t' ∈ T₂, m t' ≤ (1 + 4 * η) * r := by
-    refine exists_le_weighted_average (mul_pos (by linarith) hV) hUpperBound5 (by positivity) (hUpperSum.trans ?_)
+    refine exists_le_of_sum_le_mul (mul_pos (by linarith) hV) hUpperBound5 (by positivity) (hUpperSum.trans ?_)
     have : 1 + η ≤ (1 - η) * (1 + 4 * η) := by nlinarith
     nlinarith
   obtain ⟨t, ht, low⟩ : ∃ t ∈ T₁, ε * ((1 - 3 * η) * r) ≤ ε * m t - k t := by
@@ -114,13 +114,13 @@ theorem exists_growth_data_of_samples {α : Type} {T₁ T₂ : Finset α} {m k :
     have h₂ : 0 ≤ η ^ 2 * (ε * (V * r)) := by positivity
     nlinarith
   have mid := (step t ht t' ht').trans up
-  have hScaleNorm : 0 ≤ η * r := mul_nonneg hη hr.le
+  have hEtaMulNonneg : 0 ≤ η * r := mul_nonneg hη hr.le
   have small : k t ≤ η * r := by
     have h₁ := mul_le_mul_of_nonneg_left mid hε.le
     have h₂ := mul_le_mul_of_nonneg_right hε' (hk t)
-    have h₃ := mul_le_mul_of_nonneg_right hε' hScaleNorm
+    have h₃ := mul_le_mul_of_nonneg_right hε' hEtaMulNonneg
     nlinarith
-  have hundred_le_lam : (1 - 3 * η) * r ≤ m t := le_of_mul_le_mul_left (by linarith [hk t]) hε
+  have hMLower : (1 - 3 * η) * r ≤ m t := le_of_mul_le_mul_left (by linarith [hk t]) hε
   exact ⟨t, ht, abs_le.2 ⟨by linarith, by linarith⟩, by linarith⟩
 
 end AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate.GradedAveraging

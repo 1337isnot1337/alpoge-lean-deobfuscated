@@ -23,7 +23,7 @@ theorem exists_nonzero_auxiliary_poly : ∃ s₀ : ℕ, ∀ l : ℕ, ∃ m : ℕ
   obtain ⟨m, hm⟩ := hc l
   refine ⟨m, fun p _ K _ _ _ r T hr hT => ?_⟩
   obtain ⟨P, hP⟩ := hm p (T * p ^ m) (Nat.mul_le_mul_right _ hT) K (SectorVanishing.sectorMatrix (WittVector p K))
-  obtain ⟨Q, rfl⟩ := SectorVanishing.exists_word_equiv_of_renaming hP.supp
+  obtain ⟨Q, rfl⟩ := SectorVanishing.exists_rename_eq_of_supported hP.supp
   have hq : (0 : ℝ) < (p : ℝ) ^ m := pow_pos (Nat.cast_pos.2 (Fact.out : p.Prime).pos) m
   have hTPowNonneg : (0 : ℝ) ≤ T * (p : ℝ) ^ m := by positivity
   refine ⟨Q, fun h => hP.ne (by rw [h, map_zero]), mem_auxiliary_space_iff.2 ⟨fun i => mem_weightAtMost_iff.2 fun a ha => ?_, ?_⟩⟩

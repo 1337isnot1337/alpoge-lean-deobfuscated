@@ -34,8 +34,8 @@ theorem EqualNormOppositeFamily.norm_limit_le (h : EqualNormOppositeFamily N z n
   have zero : supportFiberLimit p N u a = 0 := by
     rw [supportFiberLimit_subset_zero p u a sub fun v _ hWitness => ite_eq_right hWitness, supportFiberLimit_pair p u a hab]
     simpa [hu, Filtration2.IsOpposite] using h.of_equiv2 a ha b hb hab
-  have profile_le_add_abs := dist_supportFiberLimit_le p N z u a
-  rw [zero, ← Finset.sum_sdiff sub] at profile_le_add_abs
+  have hSumIdentity := dist_supportFiberLimit_le p N z u a
+  rw [zero, ← Finset.sum_sdiff sub] at hSumIdentity
   have h₁ : ∑ v ∈ N \ {a, b}, dist (z v) (u v) = (N.card - 2) * n := by
     rw [Finset.sum_congr rfl (g := fun _ => n) fun v hWitness => ?_, Finset.sum_const, Finset.card_sdiff_of_subset sub,
       Finset.card_pair hab, nsmul_eq_mul, Nat.cast_sub h2, Nat.cast_ofNat]
@@ -79,18 +79,18 @@ theorem SharpDegreeWitness.eval2 (h : SharpDegreeWitness N z n w) {v} (hWitness 
   rw [ProjectiveFiltration.normFromZero_genericFiber, hn, h.norm] at h₂
   exact (dist_le_zero.1 (by nlinarith [dist_nonneg (x := z v) (y := w.eval2 v)])).symm
 
-private theorem EqualNormOppositeFamily.local_pairing_root_chart (h : EqualNormOppositeFamily N z n) (h3 : 3 ≤ N.card) (hS : norm2 (projectiveLimit p N z) = (N.card - 2) * n)
+private theorem EqualNormOppositeFamily.ev_projective_limit (h : EqualNormOppositeFamily N z n) (h3 : 3 ≤ N.card) (hS : norm2 (projectiveLimit p N z) = (N.card - 2) * n)
     {v} (hWitness : v ∈ N) : ProjectiveFiltration.localPairing v (z v) (projectiveLimit p N z) = n * norm2 (projectiveLimit p N z) := by
   classical
   have H := projective_limit_condition p N z
   obtain ⟨a, ha, b, hb, hab⟩ := Finset.one_lt_card.1 (show 1 < (N.erase v).card by
     rw [Finset.card_erase_of_mem hWitness]; omega)
   have haN := Finset.mem_of_mem_erase ha
-  have hbAux := Finset.mem_of_mem_erase hb
-  have sub : ({a, b} : Finset (OnePoint K)) ⊆ N := by simp [Finset.insert_subset_iff, haN, hbAux]
+  have hbN := Finset.mem_of_mem_erase hb
+  have sub : ({a, b} : Finset (OnePoint K)) ⊆ N := by simp [Finset.insert_subset_iff, haN, hbN]
   have le : ∀ u ∈ N \ {a, b}, ProjectiveFiltration.localPairing u (z u) (projectiveLimit p N z) ≤ n * norm2 (projectiveLimit p N z) := fun u hu =>
     h.norm u (Finset.mem_sdiff.1 hu).1 ▸ localPairing_le_mul_norm u (z u) _
-  have pair := localPairing_add_le_degree hab (h.of_equiv2 a haN b hbAux hab) H.fin
+  have pair := localPairing_add_le_degree hab (h.of_equiv2 a haN b hbN hab) H.fin
   have eq := H.eq
   rw [ProjectiveFiltration.filtrationScore, ← Finset.sum_sdiff sub, Finset.sum_pair hab] at eq
   have card : ((N \ {a, b}).card : ℝ) = N.card - 2 := by
@@ -103,21 +103,21 @@ private theorem EqualNormOppositeFamily.local_pairing_root_chart (h : EqualNormO
 theorem EqualNormOppositeFamily.exists_witness_of_norm_ge (h : EqualNormOppositeFamily N z n) (h3 : 3 ≤ N.card) (hS : (N.card - 2) * n ≤ norm2 (projectiveLimit p N z)) :
     ∃ w : FrobeniusProjectiveFiltration p M, SharpDegreeWitness N z n w := by
   have H := projective_limit_condition p N z
-  have hEqS := le_antisymm (h.norm_limit_le (p := p) (by omega)) hS
+  have hSEq := le_antisymm (h.norm_limit_le (p := p) (by omega)) hS
   have pos : (0 : ℝ) < N.card - 2 := by
     have : (3 : ℝ) ≤ N.card := by exact_mod_cast h3
     linarith
-  have con := fun v hWitness => h.local_pairing_root_chart h3 hEqS (v := v) hWitness
+  have con := fun v hWitness => h.ev_projective_limit h3 hSEq (v := v) hWitness
   have dg : (projectiveLimit p N z).degree4 = 2 * n * norm2 (projectiveLimit p N z) := by
     have eq := H.eq
-    rw [ProjectiveFiltration.filtrationScore, Finset.sum_congr rfl con, Finset.sum_const, nsmul_eq_mul, hEqS] at eq
-    rw [hEqS]
+    rw [ProjectiveFiltration.filtrationScore, Finset.sum_congr rfl con, Finset.sum_const, nsmul_eq_mul, hSEq] at eq
+    rw [hSEq]
     linarith
   obtain ⟨c, hc⟩ : ∃ c : ℝ≥0, (c : ℝ) = ((N.card : ℝ) - 2)⁻¹ := ⟨⟨_, inv_nonneg.2 pos.le⟩, rfl⟩
   refine ⟨c • projectiveLimit p N z, H.fin.smul c, ?_, fun v hWitness => ?_, ?_⟩
-  · rw [normOf_smul, hEqS, hc]; field_simp
-  · rw [ProjectiveFiltration.local_pairing_smul_right, con v hWitness, hEqS, hc]; field_simp
-  · rw [degree_smul2, dg, hEqS, hc]; field_simp
+  · rw [normOf_smul, hSEq, hc]; field_simp
+  · rw [ProjectiveFiltration.local_pairing_smul_right, con v hWitness, hSEq, hc]; field_simp
+  · rw [degree_smul2, dg, hSEq, hc]; field_simp
 
 theorem sq_mul_le_norm_limit_sq_of_score {ξ : FrobeniusProjectiveFiltration p M} (hξ : ξ.HasFiniteDegree2) (c : ℝ≥0) {r : ℝ} (h₁ : norm2 ξ ^ 2 ≤ r)
     (h₂ : c * r ≤ ProjectiveFiltration.filtrationScore N z ξ) : c ^ 2 * r ≤ norm2 (projectiveLimit p N z) ^ 2 := by
@@ -129,13 +129,13 @@ theorem sq_mul_le_norm_limit_sq_of_score {ξ : FrobeniusProjectiveFiltration p M
 theorem SharpDegreeWitness.limit_eq_smul_witness (hw : SharpDegreeWitness N z n w) (h : EqualNormOppositeFamily N z n) (h2 : 2 ≤ N.card) :
     projectiveLimit p N z = ((N.card - 2 : ℕ) : ℝ≥0) • w := by
   have hc : (((N.card - 2 : ℕ) : ℝ≥0) : ℝ) = N.card - 2 := by rw [NNReal.coe_natCast, Nat.cast_sub h2, Nat.cast_ofNat]
-  refine ((projective_limit_condition p N z).eq_of_le_of_growth_rate_ge (hw.fin.smul _) ?_).symm
+  refine ((projective_limit_condition p N z).eq_of_norm_sq_le (hw.fin.smul _) ?_).symm
   rw [ProjectiveFiltration.filtrationScore_smul, normOf_smul, hc, hw.indexWeight, hw.norm]
   nlinarith [h.norm_limit_le (p := p) h2, normOf_nonneg (projectiveLimit p N z)]
 
 theorem SharpDegreeWitness.upperRay (hw : SharpDegreeWitness N z n w) {v} (hWitness : v ∈ N) (hn : norm2 (z v) = n) (h0 : 0 < n) {θ : ℝ≥0}
     (hθ : θ ≤ 1) (η : FrobeniusProjectiveFiltration p M) : (1 - θ) * pairing2 w η ≤ ProjectiveFiltration.localPairing v (z v) η - ProjectiveFiltration.localPairing v (θ • z v) η := by
-  have hInt2 : (θ : ℝ) ≤ 1 := hθ
+  have hThetaRealLeOne : (θ : ℝ) ≤ 1 := hθ
   have hd : dist (θ • z v) (z v) = (1 - θ) * n := by
     have := dist_scale θ 1 (z v)
     rwa [one_smul, NNReal.coe_one, abs_sub_comm, abs_of_nonneg (by linarith), ← norm2, hn] at this
@@ -164,12 +164,12 @@ theorem EqualNormOppositeFamily.norm_limit_eq_zero_at_critical_scale (h : EqualN
     refine (norm_supportFiberLimit_le p N _ a).trans (Finset.sum_eq_zero fun v hWitness => ?_).le
     rw [normOf_smul, h.norm v hWitness, ← h0, mul_zero]
   obtain ⟨w, hw⟩ := h.exists_witness_of_norm_ge h3 hS
-  have hThetaLe : θ ≤ 1 := by
+  have hThetaLeOne : θ ≤ 1 := by
     have : (3 : ℝ) ≤ N.card := by exact_mod_cast h3
     have : (θ : ℝ) ≤ 1 := by nlinarith [θ.2]
     exact_mod_cast this
   have H := projective_limit_condition p N fun v => θ • z v
-  have h₁ := hw.score_smul_le_gram h (by omega) h0 hThetaLe H.fin
+  have h₁ := hw.score_smul_le_gram h (by omega) h0 hThetaLeOne H.fin
   rw [H.eq, hθ, sub_self, zero_mul] at h₁
   exact pow_eq_zero_iff two_ne_zero |>.1 (le_antisymm h₁ (sq_nonneg _))
 

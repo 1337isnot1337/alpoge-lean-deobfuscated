@@ -95,8 +95,8 @@ theorem basic_subs_stable (𝒢 : ι → EquivariantFiltrationPair a) (g : finit
   · exact ⟨i, t, .inl ⟨g.1 v, g.1.map_ne_zero_iff.2 hWitness, by rw [← (𝒢 i).actionEqLeft g v hWitness]; rfl⟩⟩
   · exact ⟨i, t, .inr ⟨_, hφ.dualAction g, by rw [← (𝒢 i).actionEq g φ hφ]; rfl⟩⟩
 
-theorem exists_generated_equivariant_lift (O : LabeledGradedFamily K (finitaryGL p)) (𝒢 : ι → EquivariantFiltrationPair O.a) :
-    ∃ (valSub : LabeledGradedFamily K (finitaryGL p)) (j : EquivariantEmbedding valSub.a O.a) (pts : ι → EquivariantFiltrationPair valSub.a), (∀ i, Eqv ((pts i).transfer3 j) (𝒢 i)) ∧
+theorem exists_generated_equivariant_lift (O : AdmissibleData K (finitaryGL p)) (𝒢 : ι → EquivariantFiltrationPair O.a) :
+    ∃ (valSub : AdmissibleData K (finitaryGL p)) (j : EquivariantEmbedding valSub.a O.a) (pts : ι → EquivariantFiltrationPair valSub.a), (∀ i, Eqv ((pts i).transfer3 j) (𝒢 i)) ∧
       (∀ S, j.hom.app Unit S ∈ O.M.approxClosure (basicSubs 𝒢) Unit) ∧
       ∀ κ [Fintype κ], valSub.M.approxClosure {S | j.hom.app Unit S ∈ basicSubs 𝒢} κ = Set.univ := by
   obtain ⟨a₀, j, hj⟩ := exists_action_on_generated_system O.a (basicSubs 𝒢) (basic_subs_stable 𝒢)
@@ -140,13 +140,13 @@ theorem cell_split_of_fixed_in_approx_closure {S : M.Sub Unit} (hS : S ∈ M.app
   obtain ⟨B, hB, hd⟩ := hS (ε ^ 2) (by positivity)
   obtain ⟨n, hn⟩ :=
     (eventually_generated_of_eventually_mem (𝒱 := fun n => {U | Filtration2.IsCellSplit (Y.f n) (Y.h n) U}) (eventually_cell_split_basic_subs h) hB).exists
-  have hDimensionCondition : Filtration2.IsCellSplit (Y.f n) (Y.h n) B := FiniteRankModel.cell_split_of_mem_generated_closure (Y.opposite_box_map_eq_zero (admissible_coordForm n) (by simp))
+  have hDimensionCondition : Filtration2.IsCellSplit (Y.f n) (Y.h n) B := FiniteRankModel.cell_split_of_mem_generated_closure (Y.filtration_compatible (admissible_coordForm n) (by simp))
     (Y.degree_norm_embed (e_ne_zero2 n)) (fun _ hU => hU) (FiniteRankModel.generated_mem_closure hn)
   refine ⟨a.toFiltration3 (swapCoords p 0 n)⁻¹ (Filtration2.indicator2 B), ?_, ?_⟩
   · have back : a.toFiltration3 (swapCoords p 0 n) (a.toFiltration3 (swapCoords p 0 n)⁻¹ (Filtration2.indicator2 B)) = Filtration2.indicator2 B := by
       rw [← GroupAction2.act_mul, mul_inv_cancel, GroupAction2.act_one]
-    rwa [Set.mem_ofPred_eq, Orthogonal2, ← a.gram_toFiltration (swapCoords p 0 n), ← a.gram_toFiltration (swapCoords p 0 n) _ (Y.h 0), back, Y.swap_action_f,
-      Y.swap_action_h]
+    rwa [Set.mem_ofPred_eq, Orthogonal2, ← a.gram_toFiltration (swapCoords p 0 n), ← a.gram_toFiltration (swapCoords p 0 n) _ (Y.h 0), back, Y.toFiltration_f,
+      Y.toFiltration_h]
   · rw [← Filtration2.dist_indicator_sq] at hd
     rw [← fix' (swapCoords p 0 n)⁻¹]
     exact ((isometry_mapFiltration _ _).dist_eq _ _).trans_lt (lt_of_pow_lt_pow_left₀ 2 hε.le hd)

@@ -25,7 +25,7 @@ theorem dist_translate_one (x : M.F) : dist (x.translate2 1) x = √M.mass2 := b
   rw [show AuxiliaryTheory.mass2 (M.Sub Unit) = M.mass2 from rfl]
   ring
 
-theorem eventually_dist_normalizeTrunc_le (z : M.F) : ∀ᶠ R : ℕ in atTop, dist (normalizeTrunc R z) z ≤ √M.mass2 + 1 := by
+theorem eventually_dist_normalize_trunc_le (z : M.F) : ∀ᶠ R : ℕ in atTop, dist (normalizeTrunc R z) z ≤ √M.mass2 + 1 := by
   filter_upwards [(Filtration2.tendsto_dist_truncate z).eventually_le_const one_pos] with R hR
   refine (dist_triangle_left _ _ (z.truncate2 R)).trans (add_le_add ?_ (by rwa [dist_comm]))
   exact (Filtration2.dist_discretize_le one_pos _).trans_eq (one_mul _)
@@ -77,7 +77,7 @@ theorem eventually_dim_errorSubspace_le (hh : 0 < S.h) (ha : ∀ a, S.L₀.exten
 
 variable [Infinite K]
 
-def GenericFiberDistBound (v : K × K) (Λ : ℝ≥0) : Prop := ∀ T : CycleLabelStep M, dist (T.exists_geometric_base_change.supportFiltration.eval2 v) (Λ • S.L₁) ≤
+def GenericFiberDistBound (v : K × K) (Λ : ℝ≥0) : Prop := ∀ T : FiltrationConfiguration M, dist (T.exists_geometric_base_change.supportFiltration.eval2 v) (Λ • S.L₁) ≤
   dist T.x₀ (Λ • S.L₀) + dist T.x₁ (Λ • S.L₁) + dist T.x' (Λ • S.L')
 
 theorem eventually_half_norm_sq_loss_le (v : K × K) : ∃ E : ℝ, ∀ (Λ : ℝ≥0) (hΛ : Λ ≠ 0), 1 ≤ Λ → S.GenericFiberDistBound v Λ → ∀ᶠ R in atTop,
@@ -85,8 +85,8 @@ theorem eventually_half_norm_sq_loss_le (v : K × K) : ∃ E : ℝ, ∀ (Λ : �
   set c : ℝ := 2 * √M.mass2 + 1 with hc
   have μ := Real.sqrt_nonneg M.mass2
   refine ⟨4 * c * (norm2 S.L₁ + 2 * c), fun Λ hΛ h₁ hfix => ?_⟩
-  filter_upwards [eventually_dist_normalizeTrunc_le (Λ • S.L₀), eventually_dist_normalizeTrunc_le (Λ • S.L₁),
-    eventually_dist_normalizeTrunc_le ((Λ • S.L').translate2 1)] with R d₀ d₁ d'
+  filter_upwards [eventually_dist_normalize_trunc_le (Λ • S.L₀), eventually_dist_normalize_trunc_le (Λ • S.L₁),
+    eventually_dist_normalize_trunc_le ((Λ • S.L').translate2 1)] with R d₀ d₁ d'
   have d'' := dist_triangle (normalizeTrunc R ((Λ • S.L').translate2 1)) ((Λ • S.L').translate2 1) (Λ • S.L')
   rw [dist_translate_one] at d''
   have hx : dist (S.component2 hΛ R).x₁ (Λ • S.L₁) ≤ c := d₁.trans (by linarith)

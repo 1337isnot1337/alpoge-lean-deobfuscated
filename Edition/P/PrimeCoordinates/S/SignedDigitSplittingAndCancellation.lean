@@ -23,7 +23,7 @@ variable {I J : Finset CoordSlot}
 private theorem adapted_agreeOn (I : Finset CoordSlot) : (PartitionPath.F (agreeOn I)).Adapted2 I := PartitionPath.supported_F le_rfl
 private theorem adapted_negStep_top (I : Finset CoordSlot) : (PartitionPath.negStep ⊤ I).Adapted2 I := PartitionPath.supported_negative_step le_top
 
-private theorem F_add_weight (I J : Finset CoordSlot) :
+private theorem agreeOn_union2 (I J : Finset CoordSlot) :
     (PartitionPath.F (agreeOn I)).add (PartitionPath.F (agreeOn J)) = PartitionPath.F (agreeOn (I ∪ J)) := by
   funext t
   simp only [PartitionPath.add, PartitionPath.F, agreeOn_union]
@@ -35,7 +35,7 @@ private theorem negStep_top_add (I J : Finset CoordSlot) : (PartitionPath.negSte
   exacts [bot_sup_eq _, rfl, absurd (h₁.trans (by norm_num)) h₀, top_inf_eq _]
 
 theorem partitionElement_disjoint_union (hd : Disjoint I J) : partitionValue W (restrictTo (I ∪ J)) = partitionValue W (restrictTo I) ⊞₂ partitionValue W (restrictTo J) :=
-  (congrArg W.F (F_add_weight I J)).symm.trans (W.add I J _ _ (adapted_agreeOn I) (adapted_agreeOn J) hd)
+  (congrArg W.F (agreeOn_union2 I J)).symm.trans (W.add I J _ _ (adapted_agreeOn I) (adapted_agreeOn J) hd)
 theorem indexElement_disjoint_union (hd : Disjoint I J) : indexElement W (I ∪ J) = indexElement W I ⊞₂ indexElement W J :=
   (congrArg W.F (negStep_top_add I J)).symm.trans (W.add I J _ _ (adapted_negStep_top I) (adapted_negStep_top J) hd)
 theorem partition_index_opposite (I : Finset CoordSlot) : Filtration2.IsOpposite (partitionValue W (restrictTo I)) (indexElement W I) := W.embed_negPair I
@@ -49,16 +49,16 @@ theorem partition_element_eq (hd : Disjoint I J) : partitionValue W (restrictTo 
   rw [partitionElement_disjoint_union hd]
   exact (Orthogonal2.field_point_ext_of_base_change (partition_index_opposite J) (orthogonal_of_disjoint_support (adapted_agreeOn I) hd)).symm
 
-private theorem degree_top_eq_zero (I : Finset CoordSlot) : (partitionValue W (restrictTo I)).mean2 = 0 := (W.degree_norm_embed ⟨I, adapted_agreeOn I⟩).1
+private theorem firstMoment_eq_zero (I : Finset CoordSlot) : (partitionValue W (restrictTo I)).mean2 = 0 := (W.degree_norm_embed ⟨I, adapted_agreeOn I⟩).1
 
 theorem cellSplit_of_supported_approxClosure {S : W.M.Sub Unit} (h : S ∈ W.M.approxClosure (supportedSteps PartitionPath.IsAdapted2 W.F I) Unit) :
     Filtration2.IsCellSplit (partitionValue W (restrictTo I)) (indexElement W I) S := by
-  refine FiniteRankModel.cell_split_of_mem_generated_closure (partition_index_opposite I) (degree_top_eq_zero I) ?_ h
+  refine FiniteRankModel.cell_split_of_mem_generated_closure (partition_index_opposite I) (firstMoment_eq_zero I) ?_ h
   rintro _ ⟨x, a, -, on, rfl⟩
   have := W.embed_add_relation on (PartitionPath.supported_zero (I := ∅)) (Finset.disjoint_empty_right I) a
   rwa [PartitionPath.add_zero2] at this
 theorem cellSplit_of_disjointGenerated {S : W.M.Sub Unit} (h : IsDisjointGenerated W I S) : Filtration2.IsCellSplit (partitionValue W (restrictTo I)) (indexElement W I) S := by
-  refine FiniteRankModel.cell_split_of_mem_generated_closure (partition_index_opposite I) (degree_top_eq_zero I) ?_ h
+  refine FiniteRankModel.cell_split_of_mem_generated_closure (partition_index_opposite I) (firstMoment_eq_zero I) ?_ h
   rintro _ ⟨J, hd, x, a, -, on, rfl⟩
   have := W.embed_add_relation PartitionPath.supported_zero on hd a
   rwa [PartitionPath.add_comm', PartitionPath.add_zero2] at this
@@ -67,23 +67,23 @@ theorem SupportedOn.eval_pairing_cancels [W.IsDense] {y : W.M.F} (h : SupportedO
   obtain ⟨α, h₀, h₁⟩ := EquivariantModel.IsDense.hundred_le_lam (W := W)
   refine ((partition_index_opposite I).compatible_iff_inner_add_eq_zero y).2 ((isClosed_compatible _ _).closure_subset
     (Metric.mem_closure_iff.2 fun ε hε => ?_))
-  obtain ⟨J, z, controlled_approx_of_same_point, -, cmFieldPropertiesProof⟩ := exists_finite_generated_step_approx y (half_pos hε)
-  obtain ⟨D, hd, hIndexJ⟩ : ∃ D, Disjoint I D ∧ J ⊆ I ∪ D := ⟨J \ I, Finset.disjoint_sdiff, by grind⟩
+  obtain ⟨J, z, hzApprox, -, hzBound⟩ := exists_finite_generated_step_approx y (half_pos hε)
+  obtain ⟨D, hd, hJSubsetUnion⟩ : ∃ D, Disjoint I D ∧ J ⊆ I ∪ D := ⟨J \ I, Finset.disjoint_sdiff, by grind⟩
   have of_equiv2 := partition_index_opposite (W := W) (I ∪ D)
   have cc := isClosedCone_compatible of_equiv2
   have hz : Orthogonal2 (partitionValue W (restrictTo (I ∪ D))) (indexElement W (I ∪ D)) z := (of_equiv2.compatible_iff_inner_add_eq_zero z).1 fun t =>
-    cellSplit_of_supported_approxClosure (FiniteRankModel.generated_closure_mono (supported_steps_mono hIndexJ) (FiniteRankModel.generated_mem_closure (cmFieldPropertiesProof t)))
+    cellSplit_of_supported_approxClosure (FiniteRankModel.generated_closure_mono (supported_steps_mono hJSubsetUnion) (FiniteRankModel.generated_mem_closure (hzBound t)))
   have top : Filtration2.CancelsOnSteps (partitionValue W (restrictTo D)) (indexElement W D) (partitionValue W (restrictTo (I ∪ D))) := by
     have := W.embed_add_relation (adapted_agreeOn D) (adapted_agreeOn I) hd.symm
-    rwa [F_add_weight, Finset.union_comm] at this
+    rwa [agreeOn_union2, Finset.union_comm] at this
   have neg : Filtration2.CancelsOnSteps (partitionValue W (restrictTo D)) (indexElement W D) (indexElement W (I ∪ D)) := by
     have := W.embed_add_relation (adapted_negStep_top D) (adapted_negStep_top I) hd.symm
     rwa [negStep_top_add, Finset.union_comm] at this
-  have admissibleMultiplicityFamilies := FiniteRankModel.compatible_proj_of_opposite_pairs h₀ h₁ (partition_index_opposite D) (degree_top_eq_zero D) of_equiv2 top neg fun t => cellSplit_of_disjointGenerated (h.agreeOff hd.symm t)
-  rw [(partition_index_opposite D).compatible_iff_inner_add_eq_zero] at top neg admissibleMultiplicityFamilies
-  refine ⟨proj _ y, ?_, ((dist_proj_le cc y hz).trans controlled_approx_of_same_point).trans_lt (half_lt_self hε)⟩
+  have hDisjointEstimate := FiniteRankModel.compatible_proj_of_opposite_pairs h₀ h₁ (partition_index_opposite D) (firstMoment_eq_zero D) of_equiv2 top neg fun t => cellSplit_of_disjointGenerated (h.agreeOff hd.symm t)
+  rw [(partition_index_opposite D).compatible_iff_inner_add_eq_zero] at top neg hDisjointEstimate
+  refine ⟨proj _ y, ?_, ((dist_proj_le cc y hz).trans hzApprox).trans_lt (half_lt_self hε)⟩
   rw [Set.mem_ofPred_eq, partition_element_eq hd, indexElement_eq_box_union hd, box_comm (partitionValue W (restrictTo D))]
-  exact (box_opposite_pairs_compatible ((box_comm _ _).trans (partition_index_opposite D)) of_equiv2 (Orthogonal2.symm top) (Orthogonal2.symm neg)).2 _ (Orthogonal2.symm admissibleMultiplicityFamilies)
+  exact (box_opposite_pairs_compatible ((box_comm _ _).trans (partition_index_opposite D)) of_equiv2 (Orthogonal2.symm top) (Orthogonal2.symm neg)).2 _ (Orthogonal2.symm hDisjointEstimate)
     (proj_mem cc y)
 end EncodesPermutation
 
@@ -98,14 +98,14 @@ theorem of_equiv2 (B : SignedDigitExpansion) : Filtration2.IsOpposite (B.top W) 
 theorem move_top_neg (g : RenamingGroup) (B : SignedDigitExpansion) : (B.move g).top W = g • B.top W ∧ (B.move g).neg2 W = g • B.neg2 W := by
   rw [partition_element_eq, partition_element_eq]
   exact ⟨mul_smul _ _ _, mul_smul _ _ _⟩
-private theorem neg_eq_pred_nsmul (B : SignedDigitExpansion) :
+private theorem neg_eq_filtration (B : SignedDigitExpansion) :
     B.neg2 W = W.F fun t => if t ≤ -1 then ⊥ else if t ≤ 0 then B.cast_val_of_dvd else ⊤ := by
   rw [SignedDigitExpansion.neg2, indexElement, smul_F_of_adapted B.g ⟨_, adapted_negStep_top B.I⟩]
   refine congrArg W.F (funext fun t => ?_)
   rw [PartitionPath.move, PartitionPath.negStep, top_inf_eq]
   split_ifs
   exacts [Setoid.ext fun _ _ => B.g.1.symm.injective.eq_iff, rfl, rfl]
-theorem neg_eq_of_agreeOff_eq {B B' : SignedDigitExpansion} (h : B.cast_val_of_dvd = B'.cast_val_of_dvd) : B.neg2 W = B'.neg2 W := by rw [neg_eq_pred_nsmul, neg_eq_pred_nsmul, h]
+theorem neg_eq_of_agreeOff_eq {B B' : SignedDigitExpansion} (h : B.cast_val_of_dvd = B'.cast_val_of_dvd) : B.neg2 W = B'.neg2 W := by rw [neg_eq_filtration, neg_eq_filtration, h]
 private theorem IsAdapted.congr {B B' : SignedDigitExpansion} (h : B.coord3 = B'.coord3) (h' : B.cast_val_of_dvd = B'.cast_val_of_dvd) {y : W.M.F} (hy : B.IsAdapted W y) :
     B'.IsAdapted W y := by
   have back : ∀ {Y Y' : CoordIndex CoordSlot}, Y.move B.g.1 = Y'.move B'.g.1 → Y.move (B'.g⁻¹ * B.g).1 = Y' := fun e => by
@@ -125,7 +125,7 @@ private theorem le_ker_inv_of_move_le_ker {g : RenamingGroup} {Y : CoordIndex Co
 theorem Split2.symm {B B₁ B₂ : SignedDigitExpansion} (h : B.Split2 B₁ B₂) : B.Split2 B₂ B₁ := by
   obtain ⟨g, I₁, I₂, hd, v₁, c₁, v₂, c₂, v, c⟩ := h
   exact ⟨g, I₂, I₁, hd.symm, v₂, c₂, v₁, c₁, Finset.union_comm I₁ I₂ ▸ v, Finset.union_comm I₁ I₂ ▸ c⟩
-theorem Split2.booleanVertices {B B₁ B₂ : SignedDigitExpansion} (h : B.Split2 B₁ B₂) : B.top W = B₁.top W ⊞₂ B₂.top W ∧
+theorem Split2.top_and_neg_decomposition {B B₁ B₂ : SignedDigitExpansion} (h : B.Split2 B₁ B₂) : B.top W = B₁.top W ⊞₂ B₂.top W ∧
     B.neg2 W = B₁.neg2 W ⊞₂ B₂.neg2 W ∧ B₁.neg2 W = B₂.top W ⊞₂ B.neg2 W := by
   obtain ⟨g, I₁, I₂, hd, v₁, c₁, v₂, c₂, v, c⟩ := h
   have top : ∀ {B : SignedDigitExpansion} {I}, B.coord3 = (SignedDigitExpansion.mk g I).coord3 → B.top W = g • partitionValue W (restrictTo I) := fun {B I} e => by
@@ -140,7 +140,7 @@ theorem Split2.on {B B₁ B₂ : SignedDigitExpansion} (h : B.Split2 B₁ B₂) 
 theorem Split2.agreeOff {B B₁ B₂ : SignedDigitExpansion} (h : B.Split2 B₁ B₂) {y : W.M.F} (hy : B.IsAdapted W y) : B₁.IsAdapted W y := by
   obtain ⟨g, I₁, I₂, -, v₁, c₁, -, -, v, c⟩ := h
   exact (isAdapted_iff_of_relations_eq v₁ c₁ y).2 (StepsDisjointGenerated.mono ((isAdapted_iff_of_relations_eq v c y).1 hy) Finset.subset_union_left)
-theorem isCone_and_isClosed_adapted (B : SignedDigitExpansion) : TangentRealization {y | B.IsAdapted W y} ∧ IsClosed {y | B.IsAdapted W y} := by
+theorem isCone_and_isClosed_adapted (B : SignedDigitExpansion) : IsBoxCone {y | B.IsAdapted W y} ∧ IsClosed {y | B.IsAdapted W y} := by
   obtain ⟨cone, closed⟩ := steps_disjoint_generated_closed_cone (W := W) B.I
   refine ⟨⟨?_, fun c x hx => ?_, fun x hx y hy => ?_⟩, closed.preimage (continuous_const_smul B.g⁻¹)⟩
   · rw [Set.mem_ofPred_eq, SignedDigitExpansion.IsAdapted, action_zero]
@@ -162,7 +162,7 @@ theorem SignedDigitExpansion.Split2.adapted_left_of_on_right {B B₁ B₂ : Sign
   obtain ⟨g, I₁, I₂, hd, v₁, c₁, v₂, c₂, -, -⟩ := h
   exact (SignedDigitExpansion.isAdapted_iff_of_relations_eq v₁ c₁ y).2 (SupportedOn.agreeOff ((SignedDigitExpansion.on_iff_of_relations_eq v₂ c₂ y).1 hy) hd)
 theorem Invariant2.agreeOff {Z : SampleDomain → Γ} {y : W.M.F} (h : Invariant2 Z y) {B : SignedDigitExpansion} (hDataZ : B.isLocalOffBlock Z) : B.IsAdapted W y := by
-  obtain ⟨A, hA⟩ := (hDataZ.1.rename2 B.g⁻¹).exists_generating_set
+  obtain ⟨A, hA⟩ := (hDataZ.1.rename2 B.g⁻¹).exists_on
   have on : CoordIndex.On2 (Setoid.ker (rename2 B.g⁻¹ Z)) (A \ B.I) :=
     (agree_on_sdiff A B.I).le.trans (sup_le hA (SignedDigitExpansion.le_ker_inv_of_move_le_ker hDataZ.2))
   exact ((h.smul B.g⁻¹).supported_on_of_depends_on (dependsOn_iff_kerOn.2 on)).agreeOff Finset.disjoint_sdiff

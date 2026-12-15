@@ -32,50 +32,50 @@ theorem indep_coord_of_digit_index_ne {l l' : ℕ} (ne : digitIndex q l ≠ digi
 section Shift
 variable [NeZero q] (h : 2 ≤ q) (hXLoc : ℕ) (q' hYAux2 : ℕ)
 
-def shiftAux (v : ℤ) (ω : SampleDomain) : SampleDomain :=
+def shear (v : ℤ) (ω : SampleDomain) : SampleDomain :=
   Function.update ω (digitIndex q hXLoc) ((initialNodeLabel h hXLoc).symm (coord2 q hXLoc ω - (v * (coord2 q' hYAux2 ω).val : ℤ)))
 
 theorem coord_shear_target (v : ℤ) (ω : SampleDomain) :
-    coord2 q hXLoc (shiftAux h hXLoc q' hYAux2 v ω) = coord2 q hXLoc ω - (v * (coord2 q' hYAux2 ω).val : ℤ) := by
-  rw [coord_eq_digit_equiv h, shiftAux, Function.update_self, Equiv.apply_symm_apply]
-theorem shear_apply_of_ne (v : ℤ) (ω : SampleDomain) {n : CoordSlot} (hn : n ≠ digitIndex q hXLoc) : shiftAux h hXLoc q' hYAux2 v ω n = ω n :=
+    coord2 q hXLoc (shear h hXLoc q' hYAux2 v ω) = coord2 q hXLoc ω - (v * (coord2 q' hYAux2 ω).val : ℤ) := by
+  rw [coord_eq_digit_equiv h, shear, Function.update_self, Equiv.apply_symm_apply]
+theorem shear_apply_of_ne (v : ℤ) (ω : SampleDomain) {n : CoordSlot} (hn : n ≠ digitIndex q hXLoc) : shear h hXLoc q' hYAux2 v ω n = ω n :=
   Function.update_of_ne hn _ _
-theorem shiftAux_zero (ω : SampleDomain) : shiftAux h hXLoc q' hYAux2 0 ω = ω := by
-  simp [shiftAux, coord_eq_digit_equiv h]
+theorem shear_zero (ω : SampleDomain) : shear h hXLoc q' hYAux2 0 ω = ω := by
+  simp [shear, coord_eq_digit_equiv h]
 
 variable {hXLoc q' hYAux2} (ne : digitIndex q hXLoc ≠ digitIndex q' hYAux2)
 include ne
-theorem coord_shear_source (v : ℤ) (ω : SampleDomain) : coord2 q' hYAux2 (shiftAux h hXLoc q' hYAux2 v ω) = coord2 q' hYAux2 ω := by
+theorem coord_shear_source (v : ℤ) (ω : SampleDomain) : coord2 q' hYAux2 (shear h hXLoc q' hYAux2 v ω) = coord2 q' hYAux2 ω := by
   rw [coord2, shear_apply_of_ne _ _ _ _ _ _ ne.symm, coord2]
-theorem shiftAux_add (v v' : ℤ) (ω : SampleDomain) :
-    shiftAux h hXLoc q' hYAux2 v (shiftAux h hXLoc q' hYAux2 v' ω) = shiftAux h hXLoc q' hYAux2 (v + v') ω := by
-  rw [shiftAux, coord_shear_target, coord_shear_source h ne, shiftAux, Function.update_idem, shiftAux]
+theorem shear_shear (v v' : ℤ) (ω : SampleDomain) :
+    shear h hXLoc q' hYAux2 v (shear h hXLoc q' hYAux2 v' ω) = shear h hXLoc q' hYAux2 (v + v') ω := by
+  rw [shear, coord_shear_target, coord_shear_source h ne, shear, Function.update_idem, shear]
   congr 2
   push_cast
   ring
 
 def shearPerm (v : ℤ) : Equiv.Perm SampleDomain where
-  toFun := shiftAux h hXLoc q' hYAux2 v
-  invFun := shiftAux h hXLoc q' hYAux2 (-v)
-  left_inv ω := by rw [shiftAux_add h ne, neg_add_cancel, shiftAux_zero]
-  right_inv ω := by rw [shiftAux_add h ne, add_neg_cancel, shiftAux_zero]
+  toFun := shear h hXLoc q' hYAux2 v
+  invFun := shear h hXLoc q' hYAux2 (-v)
+  left_inv ω := by rw [shear_shear h ne, neg_add_cancel, shear_zero]
+  right_inv ω := by rw [shear_shear h ne, add_neg_cancel, shear_zero]
 
 theorem renaming_shear_perm (v : ℤ) : Renaming (shearPerm h ne v) {digitIndex q hXLoc, digitIndex q' hYAux2} := by
   refine ⟨fun ω => funext fun n => shear_apply_of_ne _ _ _ _ _ _ fun e => n.2 (by simp [e]),
     fun ω ω' e => funext fun n => ?_⟩
   have hOmegaX : ω (digitIndex q hXLoc) = ω' (digitIndex q hXLoc) := congrFun e ⟨digitIndex q hXLoc, by simp⟩
   have hOmegaY : ω (digitIndex q' hYAux2) = ω' (digitIndex q' hYAux2) := congrFun e ⟨digitIndex q' hYAux2, by simp⟩
-  change shiftAux h hXLoc q' hYAux2 v ω n = shiftAux h hXLoc q' hYAux2 v ω' n
+  change shear h hXLoc q' hYAux2 v ω n = shear h hXLoc q' hYAux2 v ω' n
   by_cases hn : n.1 = digitIndex q hXLoc
   · obtain ⟨n, hI⟩ := n
     subst hn
-    simp only [shiftAux, Function.update_self, coord2, hOmegaX, hOmegaY]
+    simp only [shear, Function.update_self, coord2, hOmegaX, hOmegaY]
   · rw [shear_apply_of_ne _ _ _ _ _ _ hn, shear_apply_of_ne _ _ _ _ _ _ hn]
     exact congrFun e n
 
 def shearRenaming (v : ℤ) : RenamingGroup := ⟨shearPerm h ne v, _, renaming_shear_perm h ne v⟩
 theorem shear_renaming_add (v v' : ℤ) : shearRenaming h ne (v + v') = shearRenaming h ne v * shearRenaming h ne v' :=
-  Subtype.ext (Equiv.ext fun ω => (shiftAux_add h ne v v' ω).symm)
+  Subtype.ext (Equiv.ext fun ω => (shear_shear h ne v v' ω).symm)
 theorem rename_shear_target (v : ℤ) :
     rename2 (shearRenaming h ne v) (coord2 q hXLoc) = fun ω => coord2 q hXLoc ω + (v * (coord2 q' hYAux2 ω).val : ℤ) :=
   funext fun ω => (coord_shear_target h hXLoc q' hYAux2 (-v) ω).trans (by push_cast; ring)

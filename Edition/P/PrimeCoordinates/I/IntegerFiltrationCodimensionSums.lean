@@ -37,7 +37,7 @@ theorem sum_range_cast_eq_half_product (s : ℕ) : ∑ j ∈ Finset.range s, (j 
 theorem step_eq_top_of_le_neg_radius {x : M.F} {R : ℕ} (h : IsIntegerStep x R) {a : ℝ} (ha : a ≤ -R) : x.step a = ⊤ :=
   top_unique (h.2.1 ▸ x.anti ha)
 
-theorem sum_codimProfile {x : M.F} {c : ℕ} (h : IsIntegerStep x c) :
+theorem sum_step_codim_eq {x : M.F} {c : ℕ} (h : IsIntegerStep x c) :
     ∑ j ∈ Finset.range (2 * c), (M.mass2 - size2 (x.step (c - j))) = linearMomentDeficit x c := by
   rw [Finset.sum_sub_distrib, ← h.state_comparison_of_same_subset, linearMomentDeficit]
   simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
@@ -58,7 +58,7 @@ theorem weighted_step_codim_sum_eq {x : M.F} {c : ℕ} (h : IsIntegerStep x c) :
 theorem triangular_step_codim_sum_eq {x : M.F} {c : ℕ} (h : IsIntegerStep x c) {q : ℕ} (hq : 2 * c ≤ q) :
     ∑ d ∈ Finset.range q, ∑ j ∈ Finset.range (d + 1), (M.mass2 - size2 (x.step (c - j))) =
       q * linearMomentDeficit x c - quadraticMomentDeficit x c := by
-  rw [sum_prefix_sums_eq_weighted_sum, ← sum_codimProfile h, ← weighted_step_codim_sum_eq h, Finset.mul_sum, ← Finset.sum_sub_distrib]
+  rw [sum_prefix_sums_eq_weighted_sum, ← sum_step_codim_eq h, ← weighted_step_codim_sum_eq h, Finset.mul_sum, ← Finset.sum_sub_distrib]
   symm
   refine (Finset.sum_congr rfl fun j _ => (sub_mul _ _ _).symm).trans
     (Finset.sum_subset (Finset.range_mono hq) fun j _ hj => ?_)

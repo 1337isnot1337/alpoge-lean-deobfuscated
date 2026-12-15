@@ -39,21 +39,21 @@ theorem origin_mem_L2 : T.o ∈ T.L Unit := SubmoduleModel.Sub.pow_unit T.o ▸ 
 
 theorem rank_nonneg (S : T.toSubmoduleModel.Sub ι) : 0 ≤ T.growthRate S := ENNReal.toReal_nonneg
 
-theorem growthRate_mono (hS' : T.isIntegralSaturated S') (h : S ≤ S') : T.growthRate S ≤ T.growthRate S' :=
+theorem growth_rate_mono_of_integral_saturated (hS' : T.isIntegralSaturated S') (h : S ≤ S') : T.growthRate S ≤ T.growthRate S' :=
   ENNReal.toReal_mono (rel_ne_top hS'.1 (shift_mem_lattice 1 (T.base_mem_closed ι))) (T.rel_mono_left h _)
 
-theorem saturate_eq_of_integralSaturated (hS : T.isIntegralSaturated S) : T.hom_isSaturated S = S :=
+theorem saturation_eq_self (hS : T.isIntegralSaturated S) : T.hom_isSaturated S = S :=
   le_antisymm (saturation_le_of_le_saturated hS.1 hS le_rfl) (saturation_and_growth_limit hS.1 hS.2.1).2.1
 
 theorem shift_inf_shift_origin (hS : T.isIntegralSaturated S) {r s : ℝ} (h : r ≤ s) : T.scale2 r S ⊓ T.scale2 s (T.o.pow ι) = T.scale2 s S := by
   have e : s = r + (s - r) := by ring
-  rw [e, tensorPow_add _ _ hS.1, tensorPow_add _ _ base_pow_mem_closed, ← shift_inf r hS.1 (T.tensorPow_mem _ _ base_pow_mem_closed), hS.2.2 _ (sub_nonneg.2 h)]
+  rw [e, shift_add5 _ _ hS.1, shift_add5 _ _ base_pow_mem_closed, ← shift_inf r hS.1 (T.tensorPow_mem _ _ base_pow_mem_closed), hS.2.2 _ (sub_nonneg.2 h)]
 
 theorem rel_shift_shift2 (hS : T.isIntegralSaturated S) (r s : ℝ) :
     T.rel (T.scale2 r S) (T.scale2 s S) = ENNReal.ofReal ((s - r) * T.growthRate S) := by
   rcases le_total r s with h | h
   · have e : s = r + (s - r) := by ring
-    rw [← hS.rel_tensor_self (sub_nonneg.2 h), ← rel_tensor_self r hS.1 (T.tensorPow_mem _ _ hS.1), ← tensorPow_add _ _ hS.1, ← e]
+    rw [← hS.rel_tensor_self (sub_nonneg.2 h), ← rel_tensor_self r hS.1 (T.tensorPow_mem _ _ hS.1), ← shift_add5 _ _ hS.1, ← e]
   · rw [T.rel_eq_zero_of_le (shift_antitone h hS.1), ENNReal.ofReal_of_nonpos
       (mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.2 h) (rank_nonneg S))]
 
@@ -71,14 +71,14 @@ theorem stepIndex_shift_neg (hS : T.isIntegralSaturated S) (φ : ℝ) : T.stepIn
 theorem rank_add_le {S'' : T.toSubmoduleModel.Sub ι} (hS : T.isIntegralSaturated S) (hS' : T.isIntegralSaturated S') (hS'' : T.isIntegralSaturated S'') (h : S ⊔ S' ≤ S'') :
     T.growthRate S + T.growthRate S' ≤ T.growthRate S'' + T.growthRate (S ⊓ S') := by
   have e := growth_rate_saturation_modular hS.1 hS.2.1 hS'.1 hS'.2.1
-  rw [saturate_eq_of_integralSaturated hS, saturate_eq_of_integralSaturated hS', saturate_eq_of_integralSaturated (hS.inf2 hS')] at e
-  linarith [growthRate_mono hS'' (saturation_le_of_le_saturated ((T.C ι).sup_mem hS.1 hS'.1) hS'' h)]
+  rw [saturation_eq_self hS, saturation_eq_self hS', saturation_eq_self (hS.inf2 hS')] at e
+  linarith [growth_rate_mono_of_integral_saturated hS'' (saturation_le_of_le_saturated ((T.C ι).sup_mem hS.1 hS'.1) hS'' h)]
 
 theorem growthRate_le_ker_add_image (t : Matrix κ ι ℤ) {B : T.toSubmoduleModel.Sub κ} (hS : T.isIntegralSaturated S) (hK : T.isIntegralSaturated (S ⊓ comap2 t ⊥))
     (hB : T.isIntegralSaturated B) (h : S.map t ≤ B) : T.growthRate S ≤ T.growthRate (S ⊓ comap2 t ⊥) + T.growthRate B := by
   have e := growth_rate_saturation_rank_nullity t hS.1 hS.2.1
-  rw [saturate_eq_of_integralSaturated hS, saturate_eq_of_integralSaturated hK] at e
-  linarith [growthRate_mono hB (saturation_le_of_le_saturated (T.mapMem t S hS.1) hB h)]
+  rw [saturation_eq_self hS, saturation_eq_self hK] at e
+  linarith [growth_rate_mono_of_integral_saturated hB (saturation_le_of_le_saturated (T.mapMem t S hS.1) hB h)]
 
 theorem rel_shift_pow_ne_top (hS : T.isIntegralSaturated S) (hn : n ∈ T.L Unit) (φ : ℝ) : T.rel (T.scale2 φ S) (n.pow ι) ≠ ∞ :=
   rel_ne_top (T.tensorPow_mem φ S hS.1) (pow_mem_lattice hn)
@@ -110,7 +110,7 @@ theorem stepIndex_inf_shift_le (hS : T.isIntegralSaturated S) (hn : n ∈ T.L Un
         T.rel_anti_right _ ((inf_le_inf_right _ inf_le_right).trans e.le)
     _ ≤ T.rel (n.pow ι) (T.o.pow ι) := (T.rel_refl _ _).trans_le (T.rel_mono_left inf_le_left _)
 
-theorem signed_tail_eq_indicator_sub (hS : T.isIntegralSaturated S) {φ ψ : ℝ} (h : n ≤ T.scale2 (-φ) T.o) (hψ : φ ≤ ψ) :
+theorem signedStep_eq (hS : T.isIntegralSaturated S) {φ ψ : ℝ} (h : n ≤ T.scale2 (-φ) T.o) (hψ : φ ≤ ψ) :
     n.pow ι ⊓ T.scale2 (-ψ) S = n.pow ι ⊓ T.scale2 (-φ) S := by
   have hn : n.pow ι ≤ T.scale2 (-φ) (T.o.pow ι) := by
     rw [shift_pow _ (T.baseLe _ origin_mem_L2)]
@@ -132,7 +132,7 @@ theorem rel_shift_pow_le_growth_diff (hS : T.isIntegralSaturated S) (hS' : T.isI
   refine (T.rel_triangle _ (T.scale2 (-φ) S ⊔ n.pow ι) _).trans (add_le_add ?_ (T.rel_sup_left _ _).le)
   have hw := hS'.rel_le_mul_growth_rate_sub_inf hS (by positivity : 0 ≤ 2 * φ)
   rw [inf_eq_right.2 h, joinShiftedUnit, ← rel_tensor_self (-φ) hS'.1 ((T.C ι).sup_mem hS.1 (T.tensorPow_mem _ _ base_pow_mem_closed)),
-    shift_sup _ hS.1 (T.tensorPow_mem _ _ base_pow_mem_closed), ← tensorPow_add _ _ base_pow_mem_closed, show -φ + 2 * φ = φ by ring] at hw
+    shift_sup _ hS.1 (T.tensorPow_mem _ _ base_pow_mem_closed), ← shift_add5 _ _ base_pow_mem_closed, show -φ + 2 * φ = φ by ring] at hw
   exact (T.rel_anti_right _ (sup_le_sup_left ho _)).trans hw
 
 end AuxiliaryTheory.LatticeMetric

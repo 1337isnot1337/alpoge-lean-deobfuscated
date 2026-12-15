@@ -38,7 +38,7 @@ theorem exp_spread_excess_le {Q : Type} [Fintype Q] (q : Q → EuclideanPlane) (
   linarith
 
 def collapsedTensor (P : Condition H K') (Z : Condition H K) (h s : ℝ) : WeightedTensor :=
-  ((canonicalLift H K ⊞ Z).toTensor3 h s).addWeightAt .o fun x => (branchSelector P h (component2 (canonicalLift H K) Z h s .o x)).eval3 F
+  ((rightBlankBlock H K ⊞ Z).toTensor3 h s).addWeightAt .o fun x => (branchSelector P h (component2 (rightBlankBlock H K) Z h s .o x)).eval3 F
 
 theorem selector_T_ne_zero {P : Condition H K'} (hP : (P.toTensor3 h h).T ≠ 0) : ∀ m, (branchSelector P h m).T ≠ 0 := by
   rintro (_ | _)
@@ -48,7 +48,7 @@ theorem ex_lift_le_collapsed {P : Condition H K'} (hP : (P.toTensor3 h h).T ≠ 
     (hd : ∀ l, ‖H.d l‖ ≤ R) : (P.liftIndex K ⊞ Z).ex F h s G ≤ (collapsedTensor F P Z h s).ex F G * spreadPenalty R G := by
   have h1 := ((WeightedTensor.forward_to_copy_label ((P.liftIndex K ⊞ Z).toTensor3 h s) .o (component2 (P.liftIndex K) Z h s .o) H.d).trans
     (lifted_attached_equivalent P Z h s).1).ex_le F hG
-  have h2 := WeightedTensor.ex_attach_le_ex_add_weight_mul F ((canonicalLift H K ⊞ Z).toTensor3 h s) (coreSides H.L) (component2 (canonicalLift H K) Z h s) (toTensor_add_separates _ _ h s) o_mem_coreSides
+  have h2 := WeightedTensor.ex_attach_le_ex_add_weight_mul F ((rightBlankBlock H K ⊞ Z).toTensor3 h s) (coreSides H.L) (component2 (rightBlankBlock H K) Z h s) (toTensor_add_separates _ _ h s) o_mem_coreSides
     (branchSelector P h) (selector_T_ne_zero hP) hG
   refine h1.trans (h2.trans (mul_le_mul_of_nonneg_left (exp_spread_excess_le _ hG hh hR ?_) (WeightedTensor.ex_nonneg F _ _)))
   rintro ⟨_ | _, v⟩
@@ -58,7 +58,7 @@ theorem ex_lift_le_collapsed {P : Condition H K'} (hP : (P.toTensor3 h h).T ≠ 
 
 theorem ex_collapsed_le_lift {P : Condition H K'} (hP : (P.toTensor3 h h).T ≠ 0) (Z : Condition H K) (hG : 0 < G) (hh : 0 ≤ h) (hR : 0 ≤ R)
     (hd : ∀ l, ‖H.d l‖ ≤ R) : (collapsedTensor F P Z h s).ex F G ≤ (P.liftIndex K ⊞ Z).ex F h s G * spreadPenalty R G := by
-  have h1 := WeightedTensor.ex_add_weight_le_ex_attach F ((canonicalLift H K ⊞ Z).toTensor3 h s) .o (component2 (canonicalLift H K) Z h s .o) (branchSelector P h) (selector_T_ne_zero hP) hG
+  have h1 := WeightedTensor.ex_add_weight_le_ex_attach F ((rightBlankBlock H K ⊞ Z).toTensor3 h s) .o (component2 (rightBlankBlock H K) Z h s .o) (branchSelector P h) (selector_T_ne_zero hP) hG
   have h2 := WeightedTensor.ex_copy_label_le F ((P.liftIndex K ⊞ Z).toTensor3 h s) (coreSides H.L) (component2 (P.liftIndex K) Z h s) (toTensor_add_separates _ _ h s) o_mem_coreSides H.d hG
   exact h1.trans (((lifted_attached_equivalent P Z h s).2.ex_le F hG).trans (h2.trans
     (mul_le_mul_of_nonneg_left (exp_spread_excess_le _ hG hh hR fun l => .inl (hd l)) (WeightedTensor.ex_nonneg F _ _))))
@@ -66,7 +66,7 @@ theorem ex_collapsed_le_lift {P : Condition H K'} (hP : (P.toTensor3 h h).T ≠ 
 theorem collapsed_degenerates {P : Condition H K'} {P' : Condition H K''} (hWitness : (P.toTensor3 h h).eval3 F ≤ (P'.toTensor3 h h).eval3 F) (Z : Condition H K) :
     (collapsedTensor F P Z h s).Reaches (collapsedTensor F P' Z h s) := by
   refine comparison_of_local_map id (fun v _ _ e => e v rfl) (fun _ => rfl) fun x _ => ?_
-  have e := fun g => weight_addVertexWeight ((canonicalLift H K ⊞ Z).toTensor3 h s) .o g x
+  have e := fun g => weight_addVertexWeight ((rightBlankBlock H K ⊞ Z).toTensor3 h s) .o g x
   refine (e _).trans_le (le_of_le_of_eq (add_le_add le_rfl ?_) (e _).symm)
   obtain ⟨a, b, k, x, rfl⟩ := CellSide.exists_assemble_eq x
   rcases a with a | a

@@ -18,7 +18,7 @@ open MetricCone Filtration2
 variable {L : Type*} [CompleteValuedLattice L] {n n' x y : Filtration2 L}
 
 theorem law_inf_eq_map_min (x y : Filtration2 L) : (x ⊓ y).extendedGroupLaw = (jointMeasure x y).map fun p => min p.1 p.2 :=
-  compatible_group_law_unique _ fun a => by
+  extendedGroupLaw_eq_of_tail _ fun a => by
     rw [map_measureReal_apply (by fun_prop) measurableSet_Ici, step_inf, ← jointMeasure_Ici_prod_Ici]
     congr 1
     ext p
@@ -40,11 +40,11 @@ theorem firstMoment_inf_box_eq_add (h : IsOpposite n n') (hx : CancelsOnSteps n 
   · have le : (x ⊞₂ n) ⊓ (y ⊞₂ n) ⊞₂ n' ≤ x ⊓ y :=
       le_inf ((box_mono inf_le_left le_rfl).trans_eq (h.box_opposite_cancel hx))
         ((box_mono inf_le_right le_rfl).trans_eq (h.box_opposite_cancel hy))
-    have := average_mono le
+    have := firstMoment_mono2 le
     rw [degree_box, h.mean2] at this
     linarith
   · rw [← degree_box]
-    exact average_mono (le_inf (box_mono inf_le_left le_rfl) (box_mono inf_le_right le_rfl))
+    exact firstMoment_mono2 (le_inf (box_mono inf_le_left le_rfl) (box_mono inf_le_right le_rfl))
 
 theorem cancelsOnSteps_translate (hx : CancelsOnSteps n n' x) (r : ℝ) : CancelsOnSteps n n' (x.translate2 r) := fun a => hx (a - r)
 

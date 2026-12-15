@@ -16,7 +16,7 @@ open Flat (halfSupportIntegral)
 variable {Ω V A C Γ : Type} [Fintype Ω] [Group Γ] [MulAction Γ Ω]
 
 theorem exists_quotient_complement [Nonempty Ω] {σ σ' : Setoid Ω} (hσ : IsInvariant2 Γ σ) (hσ' : IsInvariant2 Γ σ') (ht : IsTransitiveMod Γ σ')
-    (h : σ ≤ σ') : ∃ ρ : Setoid Ω, σ ≤ ρ ∧ σ' ⊓ ρ ≤ σ ∧ bitIndices ρ + bitIndices σ' ≤ bitIndices σ := by
+    (h : σ ≤ σ') : ∃ ρ : Setoid Ω, σ ≤ ρ ∧ σ' ⊓ ρ ≤ σ ∧ logQuotientCard ρ + logQuotientCard σ' ≤ logQuotientCard σ := by
   obtain ⟨x₀⟩ := ‹Nonempty Ω›
   let π : Quotient σ → Quotient σ' := Quotient.map id h
   have hπ : ∀ g a, π (hσ.perm_matrix g a) = hσ'.perm_matrix g (π a) := fun g a => Quotient.inductionOn a fun _ => rfl
@@ -44,21 +44,21 @@ theorem exists_quotient_complement [Nonempty Ω] {σ σ' : Setoid Ω} (hσ : IsI
       have : Nonempty (Quotient s) := ⟨Quotient.mk s x₀⟩
       Nat.card_pos
     rw [Nat.card_prod] at h1
-    rw [bitIndices, bitIndices, bitIndices, ← Real.log_mul (by exact_mod_cast (pos _).ne') (by exact_mod_cast (pos _).ne')]
+    rw [logQuotientCard, logQuotientCard, logQuotientCard, ← Real.log_mul (by exact_mod_cast (pos _).ne') (by exact_mod_cast (pos _).ne')]
     refine Real.log_le_log (by exact_mod_cast Nat.mul_pos (pos _) (pos _)) ?_
     exact_mod_cast (Nat.mul_le_mul_right _ h2).trans (by rwa [mul_comm])
 
 omit [Fintype Ω] in
-theorem log_card_quotient_top [Nonempty Ω] : bitIndices (⊤ : Setoid Ω) = 0 := by
+theorem log_card_quotient_top [Nonempty Ω] : logQuotientCard (⊤ : Setoid Ω) = 0 := by
   have : Subsingleton (Quotient (⊤ : Setoid Ω)) :=
     ⟨fun a b => Quotient.inductionOn₂ a b fun _ _ => Quotient.sound trivial⟩
   have : Nonempty (Quotient (⊤ : Setoid Ω)) := ⟨Quotient.mk _ (Classical.arbitrary Ω)⟩
-  rw [bitIndices, Nat.card_unique, Nat.cast_one, Real.log_one]
+  rw [logQuotientCard, Nat.card_unique, Nat.cast_one, Real.log_one]
 
 open Pointwise in
 theorem volume_product_add (y : V → EuclideanPlane) (k : A → EuclideanPlane) {D : Finset V} {M : Finset A} (hD : D.Nonempty) (hM : M.Nonempty) :
-    volume3 (fun p : V × A => y p.1 + k p.2) (D ×ˢ M) = volume3 y D + volume3 k M := by
-  rw [volume3, volume3, volume3, ← halfPerimeter_add (D.finite_toSet.image y).isBounded (M.finite_toSet.image k).isBounded
+    imageHalfSupportIntegral (fun p : V × A => y p.1 + k p.2) (D ×ˢ M) = imageHalfSupportIntegral y D + imageHalfSupportIntegral k M := by
+  rw [imageHalfSupportIntegral, imageHalfSupportIntegral, imageHalfSupportIntegral, ← halfPerimeter_add (D.finite_toSet.image y).isBounded (M.finite_toSet.image k).isBounded
     (hD.to_set.image y) (hM.to_set.image k), coe_product, ← Set.image2_add, Set.image2_image_left,
     Set.image2_image_right, ← Set.image_prod]
 
@@ -76,8 +76,8 @@ theorem half_support_integral_inl_le : halfSupportIntegral (k ∘ .inl) ≤ half
 
 private theorem extension_value_step_le [Nonempty Ω] [Nonempty A] {u : V} (hu : u ∈ B) {σ' : Setoid Ω} (hs : IsInvariant2 Γ (s u))
     (hσ' : IsInvariant2 Γ σ') (ht : IsTransitiveMod Γ σ') (h : s u ≤ σ') (hnext : ∀ v ∈ B, s v ≤ s u ∨ σ' ≤ s v) :
-    quotientValue G w (fun p => y p.1 + k p.2) (scaledGermValuation s B (s u)) + (halfSupportIntegral k - halfSupportIntegral (k ∘ .inl)) * bitIndices σ' ≤
-      quotientValue G w (fun p => y p.1 + k p.2) (scaledGermValuation s B σ') + (halfSupportIntegral k - halfSupportIntegral (k ∘ .inl)) * bitIndices (s u) := by
+    quotientValue G w (fun p => y p.1 + k p.2) (scaledGermValuation s B (s u)) + (halfSupportIntegral k - halfSupportIntegral (k ∘ .inl)) * logQuotientCard σ' ≤
+      quotientValue G w (fun p => y p.1 + k p.2) (scaledGermValuation s B σ') + (halfSupportIntegral k - halfSupportIntegral (k ∘ .inl)) * logQuotientCard (s u) := by
   classical
   obtain ⟨ρ, hρ, hRhoBound, hRhoComplement⟩ := exists_quotient_complement hs hσ' ht h
   let D := B.filter fun v => s v ≤ s u
@@ -86,10 +86,10 @@ private theorem extension_value_step_le [Nonempty Ω] [Nonempty A] {u : V} (hu :
   have hInlNonempty : inlFinset.Nonempty := univ_nonempty.map
   have tell := refine_value_le G w (fun p => y p.1 + k p.2) (κ := scaledGermValuation s B σ') (σ := ρ) (hD.product hInlNonempty)
     (fun p hp => ?_) (D ×ˢ univ)
-  · have hvol : volume3 k inlFinset = halfSupportIntegral (k ∘ .inl) := by
-      rw [halfSupport_eq_halfPerimeter, volume3, Set.range_comp]
+  · have hvol : imageHalfSupportIntegral k inlFinset = halfSupportIntegral (k ∘ .inl) := by
+      rw [halfSupport_eq_halfPerimeter, imageHalfSupportIntegral, Set.range_comp]
       simp [inlFinset]
-    have hVolumeUniv : volume3 k univ = halfSupportIntegral k := by rw [halfSupport_eq_halfPerimeter, volume3, coe_univ, Set.image_univ]
+    have hVolumeUniv : imageHalfSupportIntegral k univ = halfSupportIntegral k := by rw [halfSupport_eq_halfPerimeter, imageHalfSupportIntegral, coe_univ, Set.image_univ]
     rw [union_eq_left.2 (product_subset_product_right (subset_univ _)), volume_product_add y k hD hInlNonempty,
       volume_product_add y k hD (hInlNonempty.mono (subset_univ _)), hvol, hVolumeUniv] at tell
     have : Nonempty (V × (A ⊕ C)) := ⟨(u, .inl (Classical.arbitrary A))⟩
@@ -115,7 +115,7 @@ private theorem extension_value_step_le [Nonempty Ω] [Nonempty A] {u : V} (hu :
 theorem extension_value_le [Nonempty Ω] [Nonempty A] (hs : ∀ v, IsInvariant2 Γ (s v)) (ht : ∀ v ∈ B, IsTransitiveMod Γ (s v)) (ξ : V → ℝ)
     (hξ : ∀ v ∈ B, ∀ v' ∈ B, ξ v ≤ ξ v' → s v ≤ s v') {u : V} (hu : u ∈ B) :
     quotientValue G w (fun p => y p.1 + k p.2) (scaledGermValuation s B (s u)) ≤
-      quotientValue G w (fun p => y p.1 + k p.2) (scaledGermValuation s B ⊤) + (halfSupportIntegral k - halfSupportIntegral (k ∘ .inl)) * bitIndices (s u) := by
+      quotientValue G w (fun p => y p.1 + k p.2) (scaledGermValuation s B ⊤) + (halfSupportIntegral k - halfSupportIntegral (k ∘ .inl)) * logQuotientCard (s u) := by
   classical
   induction hn : #(B.filter fun v => ¬s v ≤ s u) using Nat.strong_induction_on generalizing u with | _ n ih => ?_
   rcases (B.filter fun v => ¬s v ≤ s u).eq_empty_or_nonempty with h0 | hNonzero

@@ -116,7 +116,7 @@ theorem gram_generator_self (g : LinearGroup p j) (i : ℕ) : pairing2 (O.G' (su
 theorem transported_isOrtho (g : LinearGroup p j) {γ} (hγ : isAdmissibleWeight p γ) {d} (hd : d ≠ 0) : O.isOrthoToGenerators g (O.Z.F γ d) := fun i =>
   ⟨((O.adapted_growth_cancellation_and_gram h hG g i).1.compatible_iff_inner_add_eq_zero _).1 (O.lowElement_cancels_and_orthogonal h hG hγ g i hd).1,
     ((O.cancelled_growth_of_reduce_ne_zero h hG (reduce_basis_image_ne_zero g i)).weight3 hγ).1 d hd⟩
-theorem ortho_set_closed (g : LinearGroup p j) : TangentRealization {y | O.isOrthoToGenerators g y} where
+theorem ortho_set_closed (g : LinearGroup p j) : IsBoxCone {y | O.isOrthoToGenerators g y} where
   zero i := ⟨compatible_zero _ _, inner_zero_right2 _⟩
   smul c y hy i := ⟨(hy i).1.smul c, by rw [inner_smul_right2, (hy i).2, mul_zero]⟩
   box x hx y hy i := ⟨MetricCone.Orthogonal2.box (O.adapted_growth_cancellation_and_gram h hG g i).1 (hx i).1 (hy i).1, by

@@ -54,13 +54,13 @@ private theorem dim_window_sub_add (h₀ : (c.R : ℤ) ≤ N) (D : ℕ) (h₁ : 
     rw [Nat.cast_succ, Nat.cast_succ, ← add_assoc]
     linarith [ih (by omega)]
 
-private theorem step_intersection_dim_drop_le (y : M.F) (h₀ : (c.R : ℤ) ≤ N) (h₁ : N + c.R < n) :
+private theorem dim_eq2 (y : M.F) (h₀ : (c.R : ℤ) ≤ N) (h₁ : N + c.R < n) :
     FiniteRankModel.size2 (M := M) (filteredWindow 𝔟 (intStep y) g n L ⊓ joinShiftedUnit (intStep c.z) n N) -
         FiniteRankModel.size2 (M := M) (filteredWindow 𝔟 (intStep y) g n L ⊓ joinShiftedUnit (intStep c.z) n (N + 1)) ≤
       FiniteRankModel.size2 (M := M) (𝔟.gradedJetSpace g c ⊓ intStep (c.pushforward2.toFiltration3 y ⊞₂ c.z') (L - N)) := by
-  have gradedPiece := dimension_lead (S := filteredWindow 𝔟 (intStep y) g n L ⊓ joinShiftedUnit (intStep c.z) n N) inf_le_right
-  rw [inf_assoc, inf_eq_right.2 (coefficient_window_succ_le (intStep_antitone _) _ _)] at gradedPiece
-  rw [← gradedPiece]
+  have hInfRight := dimension_lead (S := filteredWindow 𝔟 (intStep y) g n L ⊓ joinShiftedUnit (intStep c.z) n N) inf_le_right
+  rw [inf_assoc, inf_eq_right.2 (coefficient_window_succ_le (intStep_antitone _) _ _)] at hInfRight
+  rw [← hInfRight]
   refine (FiniteRankModel.dim_mono (le_inf ?_ ?_)).trans (dim_inf_split_le 𝔟 c (cancelsOnSteps_pushforward_add c y _))
   · exact (lead_mono (inf_le_inf_right _ inf_le_left)).trans (lead_eq_stable_lead 𝔟 hg h₀ h₁).le
   · refine le_of_toSubmodule_le fun w hw => ?_
@@ -94,7 +94,7 @@ theorem localPairing_sub_le_of_integer {y : M.F} {S : ℕ} (hy : IsIntegerStep y
     have := Finset.mem_range.1 hi
     rw [step_eq_intStep _ (m := L - (L - D + i)) (by push_cast; ring)]
     simp only [F, Nat.cast_succ, ← add_assoc]
-    exact step_intersection_dim_drop_le hg 𝔟 c y (by omega) (by omega)
+    exact dim_eq2 hg 𝔟 c y (by omega) (by omega)
   have steps := dim_window_sub_add hg 𝔟 c (n := 2 * L) (N := L) (by omega) D (by omega)
   have total := IsIntegerStep.inner_indicator_add_eq_step_sum (hD ▸ (isIntegerStep_pushforward c hy).box c.boundedBy_dual) (𝔟.gradedJetSpace g c)
   rw [dim_gradedJetSpace hg] at total
@@ -156,10 +156,10 @@ theorem localPairing_sub_le_inner_gradedJet (y : M.F) :
     𝔟.localPairing g y - 𝔟.localPairing g c.z ≤ pairing2 (Filtration2.indicator2 (𝔟.gradedJetSpace g c)) (c.pushforward2.toFiltration3 y ⊞₂ c.z') := by
   have lim : Tendsto (fun A : ℕ => y.truncate2 A) atTop (𝓝 y) :=
     tendsto_iff_dist_tendsto_zero.2 (by simpa only [dist_comm y] using Filtration2.tendsto_dist_truncate y)
-  have inducedMap : Continuous c.pushforward2.toFiltration3 :=
+  have hCont : Continuous c.pushforward2.toFiltration3 :=
     (Filtration2.lipschitz_map _ (c.pushforward2.rank_split_eq Unit) (c.pushforward2.split_top Unit)).continuous
   have right : Continuous fun y => pairing2 (Filtration2.indicator2 (𝔟.gradedJetSpace g c)) (c.pushforward2.toFiltration3 y ⊞₂ c.z') :=
-    continuous_inner2.comp (continuous_const.prodMk (continuous_box.comp (inducedMap.prodMk continuous_const)))
+    continuous_inner2.comp (continuous_const.prodMk (continuous_box.comp (hCont.prodMk continuous_const)))
   exact le_of_tendsto_of_tendsto' ((((continuous_localPairing hg 𝔟).tendsto y).comp lim).sub_const _)
     ((right.tendsto y).comp lim) (localPairing_truncate_sub_le hg 𝔟 c y)
 

@@ -22,16 +22,16 @@ namespace SignedCoordinate
 theorem two_le_prime_pow_succ : 2 ≤ p ^ (j + 1) :=
   (Fact.out : p.Prime).two_le.trans (Nat.le_self_pow (Nat.succ_ne_zero j) p)
 
-theorem digit_natCast (n : ℕ) (hn : n < p) : slotCompression p 0 ((n : ℕ) : ZMod (p ^ (j + 1))) = n := by
+theorem slot_compression_zero_nat_cast2 (n : ℕ) (hn : n < p) : slotCompression p 0 ((n : ℕ) : ZMod (p ^ (j + 1))) = n := by
   have : n < p ^ (j + 1) := hn.trans_le (Nat.le_self_pow (Nat.succ_ne_zero j) p)
   rw [slotCompression, ZMod.val_cast_of_lt this, pow_zero, Nat.div_one]
 
 theorem digit_zero_cast_val (c : ZMod p) : slotCompression p 0 ((c.val : ℕ) : ZMod (p ^ (j + 1))) = c := by
-  rw [digit_natCast _ (ZMod.val_lt c), ZMod.natCast_zmod_val]
+  rw [slot_compression_zero_nat_cast2 _ (ZMod.val_lt c), ZMod.natCast_zmod_val]
 
 theorem reduce_coeffs_basis (l : ℕ) : reduceCoeffs (basisVector l : LevelVector p j) = Finsupp.single l 1 := by
   have one : slotCompression p 0 (1 : ZMod (p ^ (j + 1))) = 1 := by
-    simpa using digit_natCast (j := j) 1 (Fact.out : p.Prime).one_lt
+    simpa using slot_compression_zero_nat_cast2 (j := j) 1 (Fact.out : p.Prime).one_lt
   rw [reduceCoeffs, Finsupp.mapRange_single, one]
 
 theorem reduce_coeffs_add (a b : LevelVector p j) : reduceCoeffs (a + b) = reduceCoeffs a + reduceCoeffs b :=
@@ -43,7 +43,7 @@ theorem reduce_coeffs_smul (c : ZMod (p ^ (j + 1))) (a : LevelVector p j) : redu
 theorem reduce_coeffs_surjective2 (d : CoordSpace p) : ∃ a : LevelVector p j, reduceCoeffs a = d :=
   ⟨d.mapRange (fun c => ((c.val : ℕ) : ZMod (p ^ (j + 1)))) (by simp), Finsupp.ext fun l => digit_zero_cast_val (d l)⟩
 
-theorem exists_point_of_approx (g : LinearGroup p j) : ∃ c : finitaryGL p, ∀ a, c.1 (reduceCoeffs a) = reduceCoeffs (g.1 a) :=
+theorem exists_finitary_gl_reduce_coeffs (g : LinearGroup p j) : ∃ c : finitaryGL p, ∀ a, c.1 (reduceCoeffs a) = reduceCoeffs (g.1 a) :=
   let ⟨b, _, hb, _⟩ := exists_surjective_group_reduction (p := p) (n := j)
   ⟨⟨(b g).1, (b g).2⟩, hb g⟩
 
@@ -51,7 +51,7 @@ omit [Fact p.Prime] in
 theorem basis_image_one (l : ℕ) : survives (1 : LinearGroup p j) l = basisVector l := rfl
 
 theorem reduce_basis_image_ne_zero (g : LinearGroup p j) (i : ℕ) : reduceCoeffs (survives g i) ≠ 0 := by
-  obtain ⟨c, hc⟩ := exists_point_of_approx g
+  obtain ⟨c, hc⟩ := exists_finitary_gl_reduce_coeffs g
   rw [← hc, reduce_coeffs_basis]
   simp
 

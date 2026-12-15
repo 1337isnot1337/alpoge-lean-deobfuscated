@@ -21,7 +21,7 @@ private theorem exists_nonzero_rename_mem_pair_ideal {ι K : Type} [Field K] (y 
   let Φ : MvPolynomial ι K →ₐ[K] Polynomial (MvPolynomial {v // v ≠ y} K) :=
     aeval fun v => if h : v = y then Polynomial.X else Polynomial.C (X ⟨v, h⟩)
   let ev : Polynomial (MvPolynomial {v // v ≠ y} K) →+* MvPolynomial ι K := Polynomial.eval₂RingHom ρ (X y)
-  have hRealization : ∀ x, ev (Φ x) = x := by
+  have hEvInverse : ∀ x, ev (Φ x) = x := by
     intro x
     induction x using MvPolynomial.induction_on with
     | C k => simp [Φ, ev, ρ, Polynomial.algebraMap_apply]
@@ -31,24 +31,24 @@ private theorem exists_nonzero_rename_mem_pair_ideal {ι K : Type} [Field K] (y 
       by_cases h : v = y
       · subst h; simp [Φ, ev]
       · simp [Φ, ev, ρ, h]
-  have hAuxBound6 : ∀ x, Polynomial.aeval (Ideal.Quotient.mk I (X y)) (Φ x) = Ideal.Quotient.mk I x := by
+  have hAevalEq : ∀ x, Polynomial.aeval (Ideal.Quotient.mk I (X y)) (Φ x) = Ideal.Quotient.mk I x := by
     intro x
     rw [Polynomial.aeval_def, RingHom.algebraMap_toAlgebra]
-    conv_rhs => rw [← hRealization x]
+    conv_rhs => rw [← hEvInverse x]
     exact (Polynomial.hom_eval₂ _ _ _ _).symm
   have hy : IsAlgebraic (MvPolynomial {v // v ≠ y} K) (Ideal.Quotient.mk I (X y)) := by
     refine ⟨Φ F, fun h => hF.ne_zero ?_, ?_⟩
-    · rw [← hRealization F, h, map_zero]
-    · rw [hAuxBound6, Ideal.Quotient.eq_zero_iff_mem]
+    · rw [← hEvInverse F, h, map_zero]
+    · rw [hAevalEq, Ideal.Quotient.eq_zero_iff_mem]
       exact Ideal.mem_span_singleton_self F
   have hG : IsAlgebraic (MvPolynomial {v // v ≠ y} K) (Ideal.Quotient.mk I G) :=
-    Algebra.isAlgebraic_adjoin_singleton_iff.mpr hy _ (hAuxBound6 G ▸ Polynomial.aeval_mem_adjoin_singleton _ _)
-  have hGNonneg : Ideal.Quotient.mk I G ≠ 0 := by
+    Algebra.isAlgebraic_adjoin_singleton_iff.mpr hy _ (hAevalEq G ▸ Polynomial.aeval_mem_adjoin_singleton _ _)
+  have hGNeZero : Ideal.Quotient.mk I G ≠ 0 := by
     rwa [Ne, Ideal.Quotient.eq_zero_iff_mem, Ideal.mem_span_singleton]
   obtain ⟨p, hp0, hp⟩ := hG
   rw [Polynomial.aeval_def, RingHom.algebraMap_toAlgebra] at hp
   obtain ⟨r, hr, hr0⟩ := Submodule.ne_bot_iff _ |>.1
-    (Ideal.comap_ne_bot_of_root_mem hGNonneg (Ideal.mem_span_singleton_self _) hp0 hp)
+    (Ideal.comap_ne_bot_of_root_mem hGNeZero (Ideal.mem_span_singleton_self _) hp0 hp)
   refine ⟨r, hr0, ?_⟩
   obtain ⟨a, ha⟩ := Ideal.mem_span_singleton'.1 (Ideal.mem_comap.1 hr)
   obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective a
@@ -57,7 +57,7 @@ private theorem exists_nonzero_rename_mem_pair_ideal {ι K : Type} [Field K] (y 
   exact Ideal.mem_span_pair.2 ⟨-c, a, by change _ = ρ r; linear_combination hc⟩
 
 theorem eliminateOneVariableFromPair : TwoPolynomialElimination := by
-  intro σ K _ _ S y F G hF hFAux hGAux3 hFG
+  intro σ K _ _ S y F G hF hGProp hGAux hFG
   classical
   by_cases hy : y ∉ S
   · refine ⟨G, Ideal.subset_span (by simp), ?_, by rwa [Set.sdiff_singleton_eq_self hy]⟩
@@ -67,8 +67,8 @@ theorem eliminateOneVariableFromPair : TwoPolynomialElimination := by
   have hsub : ∀ P : MvPolynomial σ K, P ∈ supported K S → ↑P.vars ⊆ Set.range ((↑) : S → σ) := fun P hP => by
     rw [Subtype.range_coe]
     exact MvPolynomial.mem_supported.1 hP
-  obtain ⟨F, rfl⟩ := exists_rename_eq_of_vars_subset_range F _ Subtype.val_injective (hsub F hFAux)
-  obtain ⟨G, rfl⟩ := exists_rename_eq_of_vars_subset_range G _ Subtype.val_injective (hsub G hGAux3)
+  obtain ⟨F, rfl⟩ := exists_rename_eq_of_vars_subset_range F _ Subtype.val_injective (hsub F hGProp)
+  obtain ⟨G, rfl⟩ := exists_rename_eq_of_vars_subset_range G _ Subtype.val_injective (hsub G hGAux)
   have hunit : ∀ a : MvPolynomial S K, IsUnit (rename Subtype.val a) → IsUnit a := fun a h => by
     have := h.map (killCompl (R := K) (Subtype.val_injective (p := (· ∈ S))))
     rwa [killCompl_rename_app] at this
@@ -82,8 +82,8 @@ theorem eliminateOneVariableFromPair : TwoPolynomialElimination := by
   · exact fun h => hr0 (rename_injective _ Subtype.val_injective (rename_injective _ Subtype.val_injective
       (by rw [h, map_zero, map_zero])))
   · rw [MvPolynomial.mem_supported, rename_rename]
-    intro v hWitness
-    obtain ⟨u, -, rfl⟩ := Finset.mem_image.1 (vars_rename _ _ hWitness)
+    intro v hVMem
+    obtain ⟨u, -, rfl⟩ := Finset.mem_image.1 (vars_rename _ _ hVMem)
     exact ⟨u.1.2, fun h => u.2 (Subtype.ext h)⟩
 
 end ArithmeticCore.PolynomialElimination

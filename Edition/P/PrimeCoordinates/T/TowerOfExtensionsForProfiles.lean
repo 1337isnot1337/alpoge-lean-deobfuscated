@@ -37,11 +37,11 @@ theorem IsDominated.dualValuation {σ : AffineWeightedSystem K p} {G} (h : σ.Is
   let ⟨γ, C, has_transfer, le⟩ := h
   ⟨γ, C, has_transfer.dualValuation, dual_smul C σ.X ▸ le.dualValuation⟩
 omit [IsAlgClosed K] in
-private theorem IsDominated.realizations_compatible {σ : AffineWeightedSystem K p} {G} (h : σ.IsDominated G) : Compatible3 σ.X G :=
+private theorem IsDominated.compatible2 {σ : AffineWeightedSystem K p} {G} (h : σ.IsDominated G) : Compatible3 σ.X G :=
   let ⟨_, _, has_transfer, _⟩ := h
   has_transfer.compat
 private theorem exists_step_fiber {l : ℝ≥0} (hl : IsRegularRoundingLevel p σ.B.m l) :
-    ∃ (T : admissibleDefect K (finitaryGL p)) (E : Ext σ.S T) (Φ : StepFiber (l • σ.X.transfer3 E.i) 0), Φ.Good E.i ∧
+    ∃ (T : admissibleDefect K (finitaryGL p)) (E : Ext σ.S T) (Φ : EquivariantFamilyData (l • σ.X.transfer3 E.i) 0), Φ.Good E.i ∧
       T.d.toFiltration3 Φ.shiftedVertexProduct = (σ.push E).B.level2 (BoundedProfile.const l).roundingDeficit (BoundedProfile.const l).roundingExcess 0 ∧
       ∀ G, σ.IsDominated G → Φ.HasDefectBound (G.transfer3 E.i) 0 := by
   obtain ⟨T, E, Φ, good, level2⟩ := σ.exists_regular_rounding_step_fiber hl
@@ -67,12 +67,12 @@ theorem exists_fixed_correction2 {l : ℝ≥0} (hl : IsRegularRoundingLevel p σ
     exact congrArg₂ _ (congrArg E.i'.toFiltration3 (dual_h _ 0)) (congrArg E.i'.toFiltration3 (dual_f _ 0))
   · exact (congrArg (T.src.a.toFiltration3 · Φ.shiftedVertexProduct) (tau_reindexHom succEmbedding g)).trans (Φ.action_shiftedVertexProduct_eq _)
   · have o := ResidualDecomposition.isOpposite_f_h (σ.X.dualValuation.transfer3 E.i) 0
-    have h := o.compatible_box (StepFiber.HasDefectBound.hasDefectBound_b_cancels Φ (admissibleMultiplicityFamilies _ σ.isDominated_base.dualValuation)).1
+    have h := o.compatible_box (EquivariantFamilyData.HasDefectBound.hasDefectBound_b_cancels Φ (admissibleMultiplicityFamilies _ σ.isDominated_base.dualValuation)).1
       (o.compatible_smul (o.compatible_smul o.compatible_right l) (((p : ℝ≥0) + 1) / 2))
     rw [cancelsAt, ← f_eq, ← h_eq]
     exact h.symm
   · have hc : Compatible3 (l • σ.X.dualValuation.transfer3 E.i) (G.dualValuation.transfer3 E.i) := by
-      simpa only [EquivariantFiltrationPair.one_smul3] using ((transfer_compatible_iff E.i).2 hG.dualValuation.realizations_compatible).smul l 1
+      simpa only [EquivariantFiltrationPair.one_smul3] using ((transfer_compatible_iff E.i).2 hG.dualValuation.compatible2).smul l 1
     rw [cancelsAt, ← f_eq, ← h_eq]
     exact (Φ.levels_succ_of_defect_nonpos hc (admissibleMultiplicityFamilies _ hG.dualValuation 2 le_rfl) 0).2.symm
   · have h := WeightedExtensions.gram_shifted_vertex_nonneg Φ good (z := Filtration2.indicator2 A) ?_ fun v hWitness h₂ => ?_
@@ -93,7 +93,7 @@ theorem exists_rounded_family {l : ℝ≥0} (hl : IsRegularRoundingLevel p σ.B.
   obtain ⟨T₁, E₁, u, hFiltrationEq2, fixed, kX, hCompat2, pos⟩ := (σ.push sh.E).exists_fixed_correction2 (l := l) (by rwa [ProfileRealization.map_measure])
   obtain ⟨T₂, E₂, Φ, good, shiftedVertexProduct, admissibleMultiplicityFamilies⟩ := ((σ.push sh.E).push E₁).exists_step_fiber (l := l)
     (by rwa [ProfileRealization.map_measure, ProfileRealization.map_measure])
-  have link : WeightedExtensions.SharedIntervalData (((σ.push sh.E).push E₁).push E₂) l Φ (E₂.i.toFiltration3 u) := by
+  have link : WeightedExtensions.WeightedStepFiberCompatibility (((σ.push sh.E).push E₁).push E₂) l Φ (E₂.i.toFiltration3 u) := by
     refine ⟨by rwa [ProfileRealization.map_measure, ProfileRealization.map_measure, ProfileRealization.map_measure], shiftedVertexProduct, ?_, fun g => ?_,
       (mapFiltration_cancelsOnSteps_iff _ _).2 kX⟩
     · refine (E₂.comm u).trans ((congrArg _ hFiltrationEq2).trans ((isoTransfer_add _ _ _ _).trans ?_))
@@ -107,7 +107,7 @@ theorem exists_rounded_family {l : ℝ≥0} (hl : IsRegularRoundingLevel p σ.B.
     simp only [ProfileRealization.map_realize]
     exact congrArg (fun x => E₃.i'.toFiltration3 (E₂.i'.toFiltration3 (E₁.i'.toFiltration3 x))) ((sh.tgt_transport_eqv _).F hWitness).symm
   · have hPush2 := (hExtension4.push sh.E).push E₁
-    have h := hG _ (hPush2.push E₂).realizations_compatible (admissibleMultiplicityFamilies _ hPush2) ((mapFiltration_cancelsOnSteps_iff _ _).2 (hCompat2 _ (hExtension4.push sh.E)))
+    have h := hG _ (hPush2.push E₂).compatible2 (admissibleMultiplicityFamilies _ hPush2) ((mapFiltration_cancelsOnSteps_iff _ _).2 (hCompat2 _ (hExtension4.push sh.E)))
     let j (x : T₀.src.M.F) : T.src.M.F := E₃.i.toFiltration3 (E₂.i.toFiltration3 (E₁.i.toFiltration3 x))
     have move (z) : Filtration2.CancelsOnSteps (j ((G.transfer3 sh.E'.i).f 0)) (j ((G.transfer3 sh.E'.i).h 0)) z =
         Filtration2.CancelsOnSteps (j (((G.transfer3 sh.E.i).upper_companion succEmbedding).f 0)) (j (((G.transfer3 sh.E.i).upper_companion succEmbedding).h 0)) z := by

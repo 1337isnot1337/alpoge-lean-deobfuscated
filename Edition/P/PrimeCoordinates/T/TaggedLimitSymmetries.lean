@@ -24,7 +24,7 @@ theorem coordinate_form_admissible (i : ℕ) : IsAdmissibleForm p (Finsupp.lappl
     (eventually_gt_atTop i).mono fun n hn => by simp [e, hn.ne']⟩
 theorem orthogonal_of_cancelled (hγ : isAdmissibleWeight p γ) (hy : B.isCancelledAll y) {i : ℕ} (hd : d i ≠ 0) :
     MetricCone.Orthogonal2 (B.F γ d) (B.H γ (Finsupp.lapply i)) y :=
-  orthogonal_of_cancelsOnSteps (B.of_equiv2 hγ (coordinate_form_admissible i) hd) ((hy.weight3 hγ).2.2 d _ (coordinate_form_admissible i) hd)
+  orthogonal_of_opposite_cancels_on_steps (B.of_equiv2 hγ (coordinate_form_admissible i) hd) ((hy.weight3 hγ).2.2 d _ (coordinate_form_admissible i) hd)
 theorem box_comm_of_cancelled (hγ : isAdmissibleWeight p γ) (hy : B.isCancelledAll y) (hy' : B.isCancelledAll y') (hd : d ≠ 0) :
     (y ⊞₂ B.F γ d) ⊞₂ y' = (y ⊞₂ y') ⊞₂ B.F γ d := by
   obtain ⟨i, hi⟩ := DFunLike.ne_iff.1 hd
@@ -52,7 +52,7 @@ theorem agreeOff_rename {γ : RenamingGroup} {I J : Finset CoordSlot} (hγ : Ren
 variable [W.IsDense] {O : GrowthActionCompatibility D η l G} (h : Orthogonal2 p η l) (hG : Good D η l j G) {u Φ : W.M.F}
 omit h hG in
 theorem HasTaggedMatrixLimit.outputNode (hΦ : HasTaggedMatrixLimit O u Φ) : InFixedPolar Φ := by
-  obtain ⟨Ξ, stepLevel, R⟩ := exists_pairing_box_lower_bound W j 2
+  obtain ⟨Ξ, hXi, R⟩ := exists_pairing_box_lower_bound W j 2
   have p₁ := transition_weights_admissible (η := η) (l := l) (j := j) (ϱ := upperThreshold η l) (energy_admissible (p := p) η l)
   have p₂ := transition_weights_admissible (η := η) (l := l) (j := j) (ϱ := upperThreshold η l) (isAdmissibleWeight.const (p := p) 0)
   have g₀ := generalPosition_pair (p := p) (j := j) zero_ne_one
@@ -64,9 +64,9 @@ theorem HasTaggedMatrixLimit.outputNode (hΦ : HasTaggedMatrixLimit O u Φ) : In
 include h hG
 theorem lowMap_generator_eq (g : LinearGroup p j) {a : LevelVector p j} (ha : reduceCoeffs a ≠ 0) : O.T.b.toFiltration3 g (O.G' a) = O.G' (g.1 a) := by
   rw [O.T.transfer_equivariant, even_coordinate_action_apply, (symmetric_up h hG).eqv _ _ (nondegenerate_of_nonzero_reduction ha), rename_evenLinearForm]
-theorem HasTaggedMatrixLimit.move (hΦ : HasTaggedMatrixLimit O u Φ) (g : LinearGroup p j) : rho2 _ evenEmbedding g • Φ ∈ routeSlots G g {0, 1} (upperThreshold η l) ∧
+theorem HasTaggedMatrixLimit.move (hΦ : HasTaggedMatrixLimit O u Φ) (g : LinearGroup p j) : rho2 _ evenEmbedding g • Φ ∈ closedLevelSet G g {0, 1} (upperThreshold η l) ∧
     O.inducedMap (rho2 _ evenEmbedding g • Φ) = limitPair O (survives g 0) (survives g 1) ∧ (pairExpansion g 0 1).On2 (rho2 _ evenEmbedding g • Φ) := by
-  refine ⟨by simpa using routeSlots.move h hG hΦ.hAdmissible4 g, ?_, by simpa [SignedDigitExpansion.On2, pairExpansion] using hΦ.on⟩
+  refine ⟨by simpa using closedLevelSet.move h hG hΦ.hAdmissible4 g, ?_, by simpa [SignedDigitExpansion.On2, pairExpansion] using hΦ.on⟩
   rw [GrowthActionCompatibility.inducedMap, ← even_coordinate_action_apply, ← O.T.transfer_equivariant, ← GrowthActionCompatibility.inducedMap, hΦ.inducedMap, limitPair, limitPair, ← lowMap_generator_eq h hG g (reduceCoeffs_basis_ne_zero 0),
     ← lowMap_generator_eq h hG g (reduceCoeffs_basis_ne_zero 1), ← O.act_filtration_step h hG (energy_admissible η l) g (reduceCoeffs_basis_ne_zero 0)]
   simp only [GroupAction2.toFiltration3, FiniteRankModel.isoTransfer_add, FiniteRankModel.isoTransfer_smul]
@@ -88,7 +88,7 @@ theorem limitPair_shear_box_eq (i : ℕ) :
   obtain ⟨b₀, b₁, b₂⟩ := survives_shearFromBase (p := p) (j := j) i
   have b₃ := b₂ (2 * i + 2) (by omega) (by omega)
   have b₄ := b₂ (2 * i + 3) (by omega) (by omega)
-  have admissibleMultiplicityFamilies : ∀ {a b : LevelVector p j}, reduceCoeffs a ≠ 0 → reduceCoeffs b ≠ 0 → O.Z.isCancelledAll (upperThreshold η l • (O.G' a ⊞₂ O.G' b)) :=
+  have hScaledPair : ∀ {a b : LevelVector p j}, reduceCoeffs a ≠ 0 → reduceCoeffs b ≠ 0 → O.Z.isCancelledAll (upperThreshold η l • (O.G' a ⊞₂ O.G' b)) :=
     fun ha hb => O.Z.isFibreClosedCone_cancelled.cone.smul _ _ (cancelled_generator_pair O h hG ha hb)
   have ind := generator_forms_independent (shearFromBase p j i) (a := 0) (b := 2 * i + 2) (by omega)
   have hReducedBasisIndependent : LinearIndependent (ZMod p) ![reduceCoeffs (basisVector 0 : LevelVector p j), reduceCoeffs (basisVector (2 * i + 2) : LevelVector p j)] :=
@@ -100,9 +100,9 @@ theorem limitPair_shear_box_eq (i : ℕ) :
     ((generalPosition_pair zero_ne_one).pair2 (generalPosition_pair (a := 2 * i + 2) (b := 2 * i + 3) (by omega)) (disjoint_pairIndexSet (by omega))).exists_uniform_multiplier_of_lifts
   rw [b₀, b₃] at ind
   rw [b₀, b₁, b₃, b₄, evenLinearForm, evenLinearForm, linear_form_add, linear_form_add] at V
-  rw [limitPair, limitPair, limitPair, box_interchange_of_cancelled hψ (admissibleMultiplicityFamilies (b₀ ▸ reduce_basis_image_ne_zero _ 0) (b₁ ▸ reduce_basis_image_ne_zero _ 1))
-      (admissibleMultiplicityFamilies (reduceCoeffs_basis_ne_zero _) (reduceCoeffs_basis_ne_zero _)) ind (i := 0) (by simp [reduce_coeffs_add, reduce_coeffs_basis]) (by simp [reduce_coeffs_basis]),
-    box_interchange_of_cancelled hψ (admissibleMultiplicityFamilies (reduceCoeffs_basis_ne_zero _) (reduceCoeffs_basis_ne_zero _)) (admissibleMultiplicityFamilies (reduceCoeffs_basis_ne_zero _) (reduceCoeffs_basis_ne_zero _)) hReducedBasisIndependent (i := 0)
+  rw [limitPair, limitPair, limitPair, box_interchange_of_cancelled hψ (hScaledPair (b₀ ▸ reduce_basis_image_ne_zero _ 0) (b₁ ▸ reduce_basis_image_ne_zero _ 1))
+      (hScaledPair (reduceCoeffs_basis_ne_zero _) (reduceCoeffs_basis_ne_zero _)) ind (i := 0) (by simp [reduce_coeffs_add, reduce_coeffs_basis]) (by simp [reduce_coeffs_basis]),
+    box_interchange_of_cancelled hψ (hScaledPair (reduceCoeffs_basis_ne_zero _) (reduceCoeffs_basis_ne_zero _)) (hScaledPair (reduceCoeffs_basis_ne_zero _) (reduceCoeffs_basis_ne_zero _)) hReducedBasisIndependent (i := 0)
       (by simp [reduce_coeffs_basis]) (by simp [reduce_coeffs_basis]), reduce_coeffs_add, O.Z.F_add_box_eq hψ hReducedBasisIndependent, ← smul_box, ← smul_box, V]
   exact congrArg₂ (fun x y => upperThreshold η l • x ⊞₂ y) ((congrArg O.inducedMap e).trans V'.symm) rfl
 
@@ -118,9 +118,9 @@ theorem HasTaggedMatrixLimit.flat (hΦ : HasTaggedMatrixLimit O u Φ) (i : ℕ) 
   obtain ⟨m₁, g₁, -⟩ := hΦ.move h hG (shearToBase p j i * swapBaseWithPair p j i)
   obtain ⟨m₂, g₂, -⟩ := hΦ.move h hG (swapBaseWithPair p j i)
   have hIndexPairsDisjoint : Disjoint ({0, 1} : Finset ℕ) {2 * i + 2, 2 * i + 3} := by simp
-  have m₃ := routeSlots.toFamily2 h hG (subFamily_pair_eq_of_survives (e₀.trans b₀.symm) (e₁.trans b₁.symm)) m₁
-  have m₄ := routeSlots.toFamily2 h hG (subFamily_pair_eq_of_survives (c₀.trans b₃.symm) (c₁.trans b₄.symm)) m₂
-  have hPairAtM := routeSlots.toFamily2 h hG (subFamily_pair_eq_of_survives (g' := 1) c₀ c₁) m₂
+  have m₃ := closedLevelSet.toFamily2 h hG (subFamily_pair_eq_of_survives (e₀.trans b₀.symm) (e₁.trans b₁.symm)) m₁
+  have m₄ := closedLevelSet.toFamily2 h hG (subFamily_pair_eq_of_survives (c₀.trans b₃.symm) (c₁.trans b₄.symm)) m₂
+  have hPairAtM := closedLevelSet.toFamily2 h hG (subFamily_pair_eq_of_survives (g' := 1) c₀ c₁) m₂
   have sp : SubFamily (shearFromBase p j i) ({0, 1} ∪ {2 * i + 2, 2 * i + 3}) = SubFamily 1 ({0, 1} ∪ {2 * i + 2, 2 * i + 3}) := by
     have one := fun l (hl : l ∈ ({0, 1} ∪ {2 * i + 2, 2 * i + 3} : Finset ℕ)) => survives_mem_subFamily (1 : LinearGroup p j) hl
     have hUnionIndex := fun l (hl : l ∈ ({0, 1} ∪ {2 * i + 2, 2 * i + 3} : Finset ℕ)) => survives_mem_subFamily (shearFromBase p j i) hl
@@ -131,13 +131,13 @@ theorem HasTaggedMatrixLimit.flat (hΦ : HasTaggedMatrixLimit O u Φ) (i : ℕ) 
     · rw [b₀, b₁, b₃, b₄] at hUnionIndex
       exact ⟨⟨(Submodule.add_mem_iff_left _ hUnionIndex.2.1).1 hUnionIndex.1.1,
         (Submodule.add_mem_iff_left _ hUnionIndex.2.2).1 hUnionIndex.1.2⟩, hUnionIndex.2⟩
-  rw [← dist_eq_zero, ← (map_preserves_cone_geometry h hG O.T (routeSlots.mem_growth_matching_closure (routeSlots.toFamily2 h hG sp (routeSlots.box h hG hIndexPairsDisjoint m₃ m₄)))
-      (routeSlots.mem_growth_matching_closure (routeSlots.box h hG hIndexPairsDisjoint hΦ.hAdmissible4 hPairAtM))).1, (map_preserves_cone_geometry h hG O.T (routeSlots.mem_growth_matching_closure m₃) (routeSlots.mem_growth_matching_closure m₄)).2.1,
-    (map_preserves_cone_geometry h hG O.T (routeSlots.mem_growth_matching_closure hΦ.hAdmissible4) (routeSlots.mem_growth_matching_closure hPairAtM)).2.1, dist_eq_zero]
+  rw [← dist_eq_zero, ← (map_preserves_cone_geometry h hG O.T (closedLevelSet.mem_growth_matching_closure (closedLevelSet.toFamily2 h hG sp (closedLevelSet.box h hG hIndexPairsDisjoint m₃ m₄)))
+      (closedLevelSet.mem_growth_matching_closure (closedLevelSet.box h hG hIndexPairsDisjoint hΦ.hAdmissible4 hPairAtM))).1, (map_preserves_cone_geometry h hG O.T (closedLevelSet.mem_growth_matching_closure m₃) (closedLevelSet.mem_growth_matching_closure m₄)).2.1,
+    (map_preserves_cone_geometry h hG O.T (closedLevelSet.mem_growth_matching_closure hΦ.hAdmissible4) (closedLevelSet.mem_growth_matching_closure hPairAtM)).2.1, dist_eq_zero]
   change O.inducedMap _ ⊞₂ O.inducedMap _ = O.inducedMap _ ⊞₂ O.inducedMap _
   rw [g₁, g₂, hΦ.inducedMap, e₀, e₁, c₀, c₁, limitPair_shear_box_eq h hG]
 
-theorem HasTaggedMatrixLimit.perm_apply_eq_of_fixes_torsion (hΦ : HasTaggedMatrixLimit O u Φ) : Invariant2 (inputVar p j 0 1) Φ := fun γ hγ => by
+theorem HasTaggedMatrixLimit.perm_apply_eq_of_fixes_torsion (hΦ : HasTaggedMatrixLimit O u Φ) : Invariant2 (digitCoordPair p j 0 1) Φ := fun γ hγ => by
   obtain ⟨I, hI⟩ := γ.2
   obtain ⟨i, hFromIndex⟩ := exists_doubling_element (p := p) (j := j) I
   replace hFromIndex := hFromIndex i le_rfl

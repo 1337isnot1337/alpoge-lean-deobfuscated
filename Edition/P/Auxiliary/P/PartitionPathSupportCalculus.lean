@@ -16,26 +16,26 @@ open PartitionPathRenaming PartitionPath
 set_option linter.unusedSectionVars false
 variable {N : Type} [SizedIndex N] [DecidableEq N] {I I' D : Finset N} {x x' : PartitionPath N} {Y Y' Z : CoordIndex N}
 
-private def mixRows (I : Finset N) (a b : Config N) : Config N := fun n => if n ∈ I then b n else a n
+private def splice (I : Finset N) (a b : Config N) : Config N := fun n => if n ∈ I then b n else a n
 
-private theorem agree_on_mix_rows (a b : Config N) : agreeOn I (mixRows I a b) b := agree_on_iff.2 fun _ hn => ite_eq_left hn
-private theorem agree_off_mix_rows (a b : Config N) : agreeOff I a (mixRows I a b) := agree_off_iff.2 fun _ hn => (ite_eq_right hn).symm
+private theorem agreeOn_splice (a b : Config N) : agreeOn I (splice I a b) b := agree_on_iff.2 fun _ hn => ite_eq_left hn
+private theorem agreeOff_splice (a b : Config N) : agreeOff I a (splice I a b) := agree_off_iff.2 fun _ hn => (ite_eq_right hn).symm
 
 theorem agree_off_le_agree_on_of_disjoint (hd : Disjoint I D) : agreeOff I ≤ agreeOn D :=
   fun _ _ e => agree_on_iff.2 fun n hn => agree_off_iff.1 e n (Finset.disjoint_right.1 hd hn)
 
-theorem agreeOn_inf_agreeOff_eq_bot : agreeOn I ⊓ agreeOff I = ⊥ := by
+theorem agreeOn_inf_agreeOff : agreeOn I ⊓ agreeOff I = ⊥ := by
   refine le_bot_iff.1 fun a b e => funext fun n => ?_
   by_cases hn : n ∈ I
   exacts [agree_on_iff.1 e.1 n hn, agree_off_iff.1 e.2 n hn]
 
 theorem inf_agree_off_sup_agree_on (h : Y.On2 I) : Y ⊓ agreeOff I ⊔ agreeOn I = Y := by
   refine le_antisymm (sup_le inf_le_left h) fun a b e => ?_
-  have h₁ : (Y ⊓ agreeOff I) a (mixRows I a b) := ⟨Y.trans e (Y.symm (h (agree_on_mix_rows a b))), agree_off_mix_rows a b⟩
-  exact (Y ⊓ agreeOff I ⊔ agreeOn I).trans (le_sup_left (a := Y ⊓ agreeOff I) h₁) (le_sup_right (b := agreeOn I) (agree_on_mix_rows a b))
+  have h₁ : (Y ⊓ agreeOff I) a (splice I a b) := ⟨Y.trans e (Y.symm (h (agreeOn_splice a b))), agreeOff_splice a b⟩
+  exact (Y ⊓ agreeOff I ⊔ agreeOn I).trans (le_sup_left (a := Y ⊓ agreeOff I) h₁) (le_sup_right (b := agreeOn I) (agreeOn_splice a b))
 
 theorem le_of_inf_agree_on_le_of_disjoint (hY : Y.On2 I) (hDataZ : Z.On2 I) (hd : Disjoint I D) (h : Y ⊓ agreeOn D ≤ Z) : Y ≤ Z :=
-  fun a b e => Z.trans (h ⟨Y.trans e (Y.symm (hY (agree_on_mix_rows a b))), agree_off_le_agree_on_of_disjoint hd (agree_off_mix_rows a b)⟩) (hDataZ (agree_on_mix_rows a b))
+  fun a b e => Z.trans (h ⟨Y.trans e (Y.symm (hY (agreeOn_splice a b))), agree_off_le_agree_on_of_disjoint hd (agreeOff_splice a b)⟩) (hDataZ (agreeOn_splice a b))
 
 theorem join_at_on (x : PartitionPath N) (I : Finset N) (t : ℝ) : (x.joinAt I t).On2 I := le_sup_right
 
@@ -83,13 +83,13 @@ theorem join_at_add_of_disjoint (h : x.Adapted2 I) (h' : x'.Adapted2 I') (hd : D
     · exact inf_le_right.trans ((agree_off_le_agree_on_of_disjoint hd).trans (join_at_on x' I' t))
     · exact inf_le_right.trans ((agree_off_le_agree_on_of_disjoint hd.symm).trans (join_at_on x I t))
     ·
-      have h₁ : (x.joinAt I t ⊓ agreeOff I) a (mixRows I a b) :=
-        ⟨(x.joinAt I t).trans e.1 ((x.joinAt I t).symm (join_at_on x I t (agree_on_mix_rows a b))), agree_off_mix_rows a b⟩
-      have h₂ : (x'.joinAt I' t ⊓ agreeOff I') (mixRows I a b) (mixRows I' (mixRows I a b) b) :=
-        ⟨(x'.joinAt I' t).trans ((x'.joinAt I' t).symm (join_at_on x' I' t (agree_off_le_agree_on_of_disjoint hd (agree_off_mix_rows a b))))
-          ((x'.joinAt I' t).trans e.2 ((x'.joinAt I' t).symm (join_at_on x' I' t (agree_on_mix_rows _ b)))), agree_off_mix_rows _ b⟩
-      have h₃ : agreeOn (I ∪ I') (mixRows I' (mixRows I a b) b) b := agree_on_iff.2 fun n hn => by
-        rcases Finset.mem_union.1 hn with hn | hn <;> simp [mixRows, hn]
+      have h₁ : (x.joinAt I t ⊓ agreeOff I) a (splice I a b) :=
+        ⟨(x.joinAt I t).trans e.1 ((x.joinAt I t).symm (join_at_on x I t (agreeOn_splice a b))), agreeOff_splice a b⟩
+      have h₂ : (x'.joinAt I' t ⊓ agreeOff I') (splice I a b) (splice I' (splice I a b) b) :=
+        ⟨(x'.joinAt I' t).trans ((x'.joinAt I' t).symm (join_at_on x' I' t (agree_off_le_agree_on_of_disjoint hd (agreeOff_splice a b))))
+          ((x'.joinAt I' t).trans e.2 ((x'.joinAt I' t).symm (join_at_on x' I' t (agreeOn_splice _ b)))), agreeOff_splice _ b⟩
+      have h₃ : agreeOn (I ∪ I') (splice I' (splice I a b) b) b := agree_on_iff.2 fun n hn => by
+        rcases Finset.mem_union.1 hn with hn | hn <;> simp [splice, hn]
       exact Setoid.trans' _ (le_sup_left (b := agreeOn (I ∪ I')) (Setoid.trans' _
         (le_sup_left (b := x'.joinAt I' t ⊓ agreeOff I') h₁) (le_sup_right (a := x.joinAt I t ⊓ agreeOff I) h₂)))
         (le_sup_right (b := agreeOn (I ∪ I')) h₃)

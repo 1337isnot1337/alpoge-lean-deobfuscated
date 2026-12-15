@@ -65,12 +65,12 @@ private theorem action_f (X : EquivariantFiltrationPair a) (g : finitaryGL p) (i
   X.actionEqLeft g _ (e_ne_zero2 i)
 private theorem action_h (X : EquivariantFiltrationPair a) (g : finitaryGL p) (i : ℕ) : a.toFiltration3 g (X.h i) = X.H (dualAction g (coordForm2 p i)) :=
   X.actionEq g _ (admissible_coordForm i)
-private structure HasLabelSymmetry (a : GroupAction2 (finitaryGL p) M) (g : finitaryGL p) (u v : CoordSpace p) (φ ψ : CoordDual p) : Prop where
+private structure IsTransportedPair (a : GroupAction2 (finitaryGL p) M) (g : finitaryGL p) (u v : CoordSpace p) (φ ψ : CoordDual p) : Prop where
   f₀ : ∀ X : EquivariantFiltrationPair a, X.F u = a.toFiltration3 g (X.f 0)
   f₁ : ∀ X : EquivariantFiltrationPair a, X.F v = a.toFiltration3 g (X.f 1)
   h₀ : ∀ X : EquivariantFiltrationPair a, X.H φ = a.toFiltration3 g (X.h 0)
   h₁ : ∀ X : EquivariantFiltrationPair a, X.H ψ = a.toFiltration3 g (X.h 1)
-private theorem exists_action_realizing_frame (a : GroupAction2 (finitaryGL p) M) (h : Frame2 u v φ ψ) : ∃ g, HasLabelSymmetry a g u v φ ψ := by
+private theorem exists_action_realizing_frame (a : GroupAction2 (finitaryGL p) M) (h : Frame2 u v φ ψ) : ∃ g, IsTransportedPair a g u v φ ψ := by
   have normed : Frame2 u v ((φ u)⁻¹ • φ) ((ψ v)⁻¹ • ψ) :=
     ⟨h.hClosed.smul (inv_ne_zero h.hLeftNe), h.hTrunc.smul (inv_ne_zero h.hRightNe), by simp [h.hLeftNe], by simp [h.hRightNe],
       by simp [h.eq₁], by simp [h.eq₂]⟩
@@ -101,7 +101,7 @@ theorem Eqv.F (h : Eqv X Y) {d} (hd : d ≠ 0) : X.F d = Y.F d := by
 theorem Eqv.H (h : Eqv X Y) {φ} (hφ : IsAdmissibleForm p φ) : X.H φ = Y.H φ := by
   obtain ⟨g, m⟩ := exists_action_realizing_form a hφ
   rw [m, m, h.2]
-theorem opposite_box_map_eq_zero (X : EquivariantFiltrationPair a) {d φ} (hφ : IsAdmissibleForm p φ) (h : φ d ≠ 0) : Filtration2.IsOpposite (X.F d) (X.H φ) := by
+theorem filtration_compatible (X : EquivariantFiltrationPair a) {d φ} (hφ : IsAdmissibleForm p φ) (h : φ d ≠ 0) : Filtration2.IsOpposite (X.F d) (X.H φ) := by
   obtain ⟨g, m⟩ := exists_action_realizing_pair a hφ h
   rw [(m X).1, (m X).2]
   exact (isoTransfer_equiv _ _).2 X.of_equiv2
@@ -111,16 +111,16 @@ theorem degree_norm_embed (X : EquivariantFiltrationPair a) {d} (hd : d ≠ 0) :
   exact (firstMoment_mapFiltration _ _ _).trans X.mean
 theorem firstMoment_H_eq_zero (X : EquivariantFiltrationPair a) {φ} (hφ : IsAdmissibleForm p φ) : (X.H φ).mean2 = 0 := by
   obtain ⟨d, hd⟩ := exists_eval_ne_zero_of_admissible hφ
-  rw [(X.opposite_box_map_eq_zero hφ hd).mean2, X.degree_norm_embed fun e => hd (by simp [e]), neg_zero]
+  rw [(X.filtration_compatible hφ hd).mean2, X.degree_norm_embed fun e => hd (by simp [e]), neg_zero]
 theorem norm_F_eq (X : EquivariantFiltrationPair a) {d} (hd : d ≠ 0) : norm2 (X.F d) = norm2 (X.f 0) := by
   obtain ⟨g, m⟩ := exists_action_realizing_vector a hd
   rw [m]
   exact norm_mapFiltration _ _ _
 theorem norm_H_eq (X : EquivariantFiltrationPair a) {φ} (hφ : IsAdmissibleForm p φ) : norm2 (X.H φ) = norm2 (X.f 0) := by
   obtain ⟨d, hd⟩ := exists_eval_ne_zero_of_admissible hφ
-  rw [(X.opposite_box_map_eq_zero hφ hd).norm_eq2, X.norm_F_eq fun e => hd (by simp [e])]
+  rw [(X.filtration_compatible hφ hd).norm_eq2, X.norm_F_eq fun e => hd (by simp [e])]
 
-private theorem exists_action_swapping_frame (a : GroupAction2 (finitaryGL p) M) : ∃ g, HasLabelSymmetry a g (e p 1) (e p 0) (coordForm2 p 1) (coordForm2 p 0) :=
+private theorem exists_action_swapping_frame (a : GroupAction2 (finitaryGL p) M) : ∃ g, IsTransportedPair a g (e p 1) (e p 0) (coordForm2 p 1) (coordForm2 p 0) :=
   exists_action_realizing_frame a (frameMatrix_coord one_ne_zero)
 private theorem gram_f_one_h_zero (X : EquivariantFiltrationPair a) : pairing2 (X.f 1) (X.h 0) = 0 := by
   obtain ⟨g, m⟩ := exists_action_swapping_frame a
@@ -138,7 +138,7 @@ private theorem Compatible3.cancelsOnSteps_frame (h : Compatible3 X Y) {u v φ �
 theorem Compatible3.symm (h : Compatible3 X Y) : Compatible3 Y X := by
   have hSwapCancels := cancelsOnSteps_swap_opposite_pairs X.of_equiv2 Y.of_equiv2 h.1 h.2.1
   have hFrameCancels := h.cancelsOnSteps_frame (frameMatrix_coord one_ne_zero)
-  have eventually_low_gap_top := cancelsOnSteps_swap_opposite_pairs X.of_equiv2 (Y.opposite_box_map_eq_zero (admissible_coordForm 1) (by simp)) hFrameCancels.2.2.1 hFrameCancels.2.2.2
+  have eventually_low_gap_top := cancelsOnSteps_swap_opposite_pairs X.of_equiv2 (Y.filtration_compatible (admissible_coordForm 1) (by simp)) hFrameCancels.2.2.1 hFrameCancels.2.2.2
   exact ⟨hSwapCancels.1, hSwapCancels.2, eventually_low_gap_top.1, eventually_low_gap_top.2⟩
 theorem Compatible3.congr {X' Y'} (h : Compatible3 X Y) (hX : Eqv X X') (hY : Eqv Y Y') : Compatible3 X' Y' := by
   have f₁ : X.f 1 = X'.f 1 := hX.F (e_ne_zero2 1)
@@ -164,7 +164,7 @@ theorem Compatible3.cancelsOnSteps_H (h : Compatible3 X Y) {d φ ψ} (hφ : IsAd
 theorem partialBoxSum_norm_sq (X : EquivariantFiltrationPair a) (ι : ℕ ↪ ℕ) (n) :
     norm2 (partialBoxSum (fun i => X.f (ι i)) n) ^ 2 = norm2 (X.f 0) ^ 2 * n ∧
       norm2 (partialBoxSum (fun i => X.h (ι i)) n) ^ 2 = norm2 (X.f 0) ^ 2 * n := by
-  have of_equiv2 : ∀ i, Filtration2.IsOpposite (X.f (ι i)) (X.h (ι i)) := fun i => X.opposite_box_map_eq_zero (admissible_coordForm _) (by simp)
+  have of_equiv2 : ∀ i, Filtration2.IsOpposite (X.f (ι i)) (X.h (ι i)) := fun i => X.filtration_compatible (admissible_coordForm _) (by simp)
   have fr : ∀ {i k}, i < k → Frame2 (e p (ι k)) (e p (ι i)) (coordForm2 p (ι k)) (coordForm2 p (ι i)) :=
     fun hik => frameMatrix_coord (ι.injective.ne hik.ne')
   refine ⟨norm_partialBoxSum_sq of_equiv2 (fun i => X.norm_F_eq (e_ne_zero2 _)) (fun i k hik => ?_) n,
@@ -194,7 +194,7 @@ private structure FrameGramIdentities (X Y : EquivariantFiltrationPair a) (u v :
   gramFH : pairing2 (X.F v) (Y.H φ) = 0
   gramHF : pairing2 (X.H ψ) (Y.F u) = 0
   gramHH : pairing2 (X.H ψ) (Y.H φ) = 0
-private theorem Compatible3.optionKernel (h : Compatible3 X Y) {u v φ ψ} (fr : Frame2 u v φ ψ) : FrameGramIdentities X Y u v φ ψ := by
+private theorem Compatible3.of_free2 (h : Compatible3 X Y) {u v φ ψ} (fr : Frame2 u v φ ψ) : FrameGramIdentities X Y u v φ ψ := by
   obtain ⟨g, m⟩ := exists_action_realizing_frame a fr
   obtain ⟨⟨n₁, n₂⟩, n₃, n₄⟩ := cross_gram_nonpos X Y
   have k₁ := (Y.of_equiv2.compatible_iff_inner_add_eq_zero _).1 h.1
@@ -206,26 +206,26 @@ private theorem Compatible3.optionKernel (h : Compatible3 X Y) {u v φ ψ} (fr :
   constructor <;> simp only [m.f₀, m.f₁, m.h₀, m.h₁, gram_action] <;> linarith
 theorem Compatible3.gram_F_F_same (h : Compatible3 X Y) {d} (hd : d ≠ 0) : pairing2 (X.F d) (Y.F d) = pairing4 X Y := by
   obtain ⟨_, _, _, fr⟩ := exists_frame_of_vector_ne_zero hd
-  exact (h.optionKernel fr).firstStageValue
+  exact (h.of_free2 fr).firstStageValue
 theorem Compatible3.gram_H_H_same (h : Compatible3 X Y) {φ} (hφ : IsAdmissibleForm p φ) : pairing2 (X.H φ) (Y.H φ) = pairing4 X Y := by
   obtain ⟨_, _, _, fr⟩ := exists_frame_of_admissible_form hφ
-  exact (h.optionKernel fr).HH
+  exact (h.of_free2 fr).HH
 theorem Compatible3.gram_F_H_of_ne_zero (h : Compatible3 X Y) {d φ} (hφ : IsAdmissibleForm p φ) (hd : d ≠ 0) :
     pairing2 (X.F d) (Y.H φ) = if φ d = 0 then 0 else -pairing4 X Y := by
   split_ifs with h₀
   · obtain ⟨_, _, fr⟩ := exists_frame_of_mem_ker hφ hd h₀
-    exact (h.optionKernel fr).gramFH
+    exact (h.of_free2 fr).gramFH
   · obtain ⟨_, _, fr⟩ := exists_frame_of_eval_ne_zero hφ h₀
-    exact (h.optionKernel fr).gramFH2
+    exact (h.of_free2 fr).gramFH2
 theorem Compatible3.gram_F_F_of_linearIndependent (h : Compatible3 X Y) {u v} (huv : LinearIndependent (ZMod p) ![u, v]) :
     pairing2 (X.F u) (Y.F v) = 0 := by
   obtain ⟨_, _, fr, -⟩ := exists_normalized_frame_forms huv
-  exact (h.optionKernel fr.symm).gramFF
+  exact (h.of_free2 fr.symm).gramFF
 theorem Compatible3.gram_H_H_of_linearIndependent (h : Compatible3 X Y) {φ ψ} (hφ : IsAdmissibleForm p φ) (hψ : IsAdmissibleForm p ψ)
     (huv : LinearIndependent (ZMod p) ![φ, ψ]) : pairing2 (X.H φ) (Y.H ψ) = 0 := by
   obtain ⟨_, _, fr, -⟩ := exists_normalized_frame_vectors hφ hψ huv
-  exact (h.optionKernel fr.symm).gramHH
-private theorem transfer_add_of_inner_eq (g : finitaryGL p) (x y : M.F) : a.toFiltration3 g (x ⊞₂ y) = a.toFiltration3 g x ⊞₂ a.toFiltration3 g y := isoTransfer_add _ _ x y
+  exact (h.of_free2 fr.symm).gramHH
+private theorem toFiltration_box2 (g : finitaryGL p) (x y : M.F) : a.toFiltration3 g (x ⊞₂ y) = a.toFiltration3 g x ⊞₂ a.toFiltration3 g y := isoTransfer_add _ _ x y
 theorem box_F_eq_of_span_eq (X : EquivariantFiltrationPair a) {u v u' v'} (h : LinearIndependent (ZMod p) ![u, v])
     (hs : Submodule.span (ZMod p) {u, v} = Submodule.span (ZMod p) {u', v'}) :
     X.F u ⊞₂ X.F v = X.F u' ⊞₂ X.F v' := by
@@ -234,7 +234,7 @@ theorem box_F_eq_of_span_eq (X : EquivariantFiltrationPair a) {u v u' v'} (h : L
   obtain ⟨φ, ψ, fr, h₁, h₂⟩ := exists_normalized_frame_forms huv
   obtain ⟨g, rfl, rfl, -⟩ := fr.exists_finitaryGL_of_normalized h₁ h₂
   have ne : e p 0 + e p 1 ≠ 0 := fun e => by simpa using congrArg (coordForm2 p 0) e
-  rw [← map_add, ← X.actionEqLeft g _ ne, ← action_f, ← action_f, ← transfer_add_of_inner_eq, ← transfer_add_of_inner_eq, X.F_add_box_eq]
+  rw [← map_add, ← X.actionEqLeft g _ ne, ← action_f, ← action_f, ← toFiltration_box2, ← toFiltration_box2, X.F_add_box_eq]
 theorem box_H_eq_of_span_eq (X : EquivariantFiltrationPair a) {u v u' v'} (hu : IsAdmissibleForm p u) (hWitness : IsAdmissibleForm p v)
     (h : LinearIndependent (ZMod p) ![u, v])
     (hs : Submodule.span (ZMod p) {u, v} = Submodule.span (ZMod p) {u', v'}) :
@@ -245,12 +245,12 @@ theorem box_H_eq_of_span_eq (X : EquivariantFiltrationPair a) {u v u' v'} (hu : 
   obtain ⟨g, -, -, rfl, rfl⟩ := fr.exists_finitaryGL_of_normalized h₁ h₂
   have fin : IsAdmissibleForm p (coordForm2 p 0 + coordForm2 p 1) := ⟨fun e => by simpa using LinearMap.congr_fun e (PrimeCoordinates.e p 0),
     (finitelySupportedDual p).add_mem (admissible_coordForm 0).2 (admissible_coordForm 1).2⟩
-  rw [← LinearMap.add_comp, ← X.actionEq g _ fin, ← action_h, ← action_h, ← transfer_add_of_inner_eq, ← transfer_add_of_inner_eq, X.hAddCompat]
+  rw [← LinearMap.add_comp, ← X.actionEq g _ fin, ← action_h, ← action_h, ← toFiltration_box2, ← toFiltration_box2, X.hAddCompat]
 private theorem frame_box_opposite_and_cancels (X : EquivariantFiltrationPair a) {u v φ ψ} (fr : Frame2 u v φ ψ) :
     Filtration2.IsOpposite (X.F u ⊞₂ X.F v) (X.H φ ⊞₂ X.H ψ) ∧ ∀ z, Filtration2.CancelsOnSteps (X.F u) (X.H φ) z → Filtration2.CancelsOnSteps (X.F v) (X.H ψ) z →
       Filtration2.CancelsOnSteps (X.F u ⊞₂ X.F v) (X.H φ ⊞₂ X.H ψ) z := by
-  have o₁ := X.opposite_box_map_eq_zero fr.hClosed fr.hLeftNe
-  have o₂ := X.opposite_box_map_eq_zero fr.hTrunc fr.hRightNe
+  have o₁ := X.filtration_compatible fr.hClosed fr.hLeftNe
+  have o₂ := X.filtration_compatible fr.hTrunc fr.hRightNe
   obtain ⟨k₁, k₂⟩ := (X.compatible_refl.cancelsOnSteps_frame fr.symm).2.2
   exact ⟨o₂.box o₁ k₁ k₂, fun z h₁ h₂ => o₂.cancels_on_steps_box o₁ k₁ k₂ h₂ h₁⟩
 theorem opposite_V (X : EquivariantFiltrationPair a) : Filtration2.IsOpposite X.V X.V' := (X.frame_box_opposite_and_cancels (frameMatrix_coord zero_ne_one)).1
@@ -275,28 +275,28 @@ theorem gram_indicator_zero_of_cellSplit (X : EquivariantFiltrationPair a) {χ :
 theorem opposite_projective_midpoints (X : EquivariantFiltrationPair a) {s t} (h : s ≠ t) : Filtration2.IsOpposite (X.coordinateSetoid s) (X.coordinateSetoid t) := by
   have fr := frameMatrix_projective h
   obtain ⟨k₁, k₂⟩ := (X.compatible_refl.cancelsOnSteps_frame fr.symm).2.2
-  have := (X.opposite_box_map_eq_zero fr.hTrunc fr.hRightNe).symm.box (X.opposite_box_map_eq_zero fr.hClosed fr.hLeftNe) k₁.symm k₂.symm
+  have := (X.filtration_compatible fr.hTrunc fr.hRightNe).symm.box (X.filtration_compatible fr.hClosed fr.hLeftNe) k₁.symm k₂.symm
   rw [box_comm (X.H _)] at this
   exact this.smul _
 private theorem Compatible3.gram_mixed_frame_boxes (h : Compatible3 X Y) {u v φ ψ} (fr : Frame2 u v φ ψ) :
     pairing2 (X.F u ⊞₂ X.H ψ) (Y.F u ⊞₂ Y.H ψ) = 2 * pairing4 X Y ∧ pairing2 (X.F u ⊞₂ X.H ψ) (Y.F v ⊞₂ Y.H φ) = -(2 * pairing4 X Y) := by
-  have hXOppositeZero := X.opposite_box_map_eq_zero fr.hTrunc fr.hRightNe
-  have hFrameLeft := Y.opposite_box_map_eq_zero fr.hClosed fr.hLeftNe
-  have hFrameRight := Y.opposite_box_map_eq_zero fr.hTrunc fr.hRightNe
+  have hXOppositeZero := X.filtration_compatible fr.hTrunc fr.hRightNe
+  have hFrameLeft := Y.filtration_compatible fr.hClosed fr.hLeftNe
+  have hFrameRight := Y.filtration_compatible fr.hTrunc fr.hRightNe
   have hSymmEq := (hXOppositeZero.admissible_of_choice (X.compatible_refl.cancelsOnSteps_frame fr.symm).2.2.1).symm
   obtain ⟨hFrame1, hFrame2, hFrame3, hFrame4⟩ := h.symm.cancelsOnSteps_frame fr.symm
-  have t := h.optionKernel fr
-  have t' := h.optionKernel fr.symm
+  have t := h.of_free2 fr
+  have t' := h.of_free2 fr.symm
   constructor
-  · rw [Orthogonal2.gram_sum_le_gram_box_box hXOppositeZero.symm hFrameRight.symm hSymmEq (hXOppositeZero.admissible_of_choice hFrame3).symm (hXOppositeZero.admissible_of_choice hFrame2).symm
+  · rw [Orthogonal2.gram_add_add hXOppositeZero.symm hFrameRight.symm hSymmEq (hXOppositeZero.admissible_of_choice hFrame3).symm (hXOppositeZero.admissible_of_choice hFrame2).symm
       (hFrameRight.admissible_of_choice (h.cancelsOnSteps_frame fr.symm).2.2.1).symm (hFrameRight.admissible_of_choice (Y.compatible_refl.cancelsOnSteps_frame fr.symm).2.2.1).symm
       (hFrameRight.admissible_of_choice (h.cancelsOnSteps_frame fr.symm).2.1).symm, t.firstStageValue, t.gramHF, t'.gramFH, t'.HH]
     ring
-  · rw [Orthogonal2.gram_sum_le_gram_box_box hXOppositeZero.symm hFrameLeft.symm hSymmEq (hXOppositeZero.admissible_of_choice hFrame1).symm (hXOppositeZero.admissible_of_choice hFrame4).symm
+  · rw [Orthogonal2.gram_add_add hXOppositeZero.symm hFrameLeft.symm hSymmEq (hXOppositeZero.admissible_of_choice hFrame1).symm (hXOppositeZero.admissible_of_choice hFrame4).symm
       (hFrameLeft.admissible_of_choice (h.cancelsOnSteps_frame fr).1).symm (hFrameLeft.admissible_of_choice (Y.compatible_refl.cancelsOnSteps_frame fr).2.2.1).symm
       (hFrameLeft.admissible_of_choice (h.cancelsOnSteps_frame fr).2.2.2).symm, t'.gramFF, t'.HF, t.gramFH2, t.gramHH]
     ring
-private theorem exists_chart_and_value (s : OnePoint (ZMod p)) : ∃ t, s ≠ t ∧ ∀ X : EquivariantFiltrationPair a,
+private theorem exists_box_decomposition (s : OnePoint (ZMod p)) : ∃ t, s ≠ t ∧ ∀ X : EquivariantFiltrationPair a,
     X.V = X.F (projectiveVector s) ⊞₂ X.F (projectiveVector t) ∧ X.V' = X.H (projectiveForm2 t) ⊞₂ X.H (projectiveForm2 s) := by
   have fr : Frame2 (e p 0) (e p 1) (coordForm2 p 0) (coordForm2 p 1) := frameMatrix_coord zero_ne_one
   have fin : ∀ (c : ZMod p) (X : EquivariantFiltrationPair a), X.V = X.F (projectiveVector c) ⊞₂ X.F (projectiveVector OnePoint.infty) ∧
@@ -310,7 +310,7 @@ theorem Compatible3.gram_projective_midpoints (h : Compatible3 X Y) (s t) [Decid
     pairing2 (X.coordinateSetoid s) (Y.coordinateSetoid t) = if s = t then pairing4 X Y / 2 else -pairing4 X Y / 2 := by
   rw [coordinateSetoid, coordinateSetoid, inner_smul_smul]
   split_ifs with hst
-  · obtain ⟨t', ht', -⟩ := exists_chart_and_value (a := a) s
+  · obtain ⟨t', ht', -⟩ := exists_box_decomposition (a := a) s
     rw [← hst, (h.gram_mixed_frame_boxes (frameMatrix_projective ht')).1]
     push_cast
     ring
@@ -324,7 +324,7 @@ theorem Compatible3.cancels_projective_midpoints (h : Compatible3 X Y) {s t} (hs
   constructor <;> ring
 theorem Compatible3.cancels_plane_projective_values (h : Compatible3 X Y) (s) : Filtration2.CancelsOnSteps Y.V Y.V' (X.coordinateSetoid s) ∧
     Filtration2.CancelsOnSteps Y.V Y.V' (X.F (projectiveVector s)) ∧ Filtration2.CancelsOnSteps Y.V Y.V' (X.H (projectiveForm2 s)) := by
-  obtain ⟨t, hst, hV⟩ := exists_chart_and_value (a := a) s
+  obtain ⟨t, hst, hV⟩ := exists_box_decomposition (a := a) s
   have fr := frameMatrix_projective hst
   have hYBoxCancelLeft := (Y.frame_box_opposite_and_cancels fr).2 _ (h.cancelsOnSteps_frame fr).1 (h.cancelsOnSteps_frame fr.symm).2.2.1
   have hYBoxCancelRight := (Y.frame_box_opposite_and_cancels fr).2 _ (h.cancelsOnSteps_frame fr).2.2.2 (h.cancelsOnSteps_frame fr.symm).2.1
@@ -334,10 +334,10 @@ private theorem half_smul_box_self (x : M.F) : (1 / 2 : ℝ≥0) • (x ⊞₂ x
   rw [smul_box, smul_box_smul_same, add_halves, one_smul]
 theorem midpoint_box_half_plane (X : EquivariantFiltrationPair a) (s) : X.coordinateSetoid s ⊞₂ (1 / 2 : ℝ≥0) • X.V = X.F (projectiveVector s) ∧
     X.coordinateSetoid s ⊞₂ (1 / 2 : ℝ≥0) • X.V' = X.H (projectiveForm2 s) := by
-  obtain ⟨t, hst, hV⟩ := exists_chart_and_value (a := a) s
+  obtain ⟨t, hst, hV⟩ := exists_box_decomposition (a := a) s
   have fr := frameMatrix_projective hst
-  have o₁ := X.opposite_box_map_eq_zero fr.hClosed fr.hLeftNe
-  have o₂ := X.opposite_box_map_eq_zero fr.hTrunc fr.hRightNe
+  have o₁ := X.filtration_compatible fr.hClosed fr.hLeftNe
+  have o₂ := X.filtration_compatible fr.hTrunc fr.hRightNe
   have k₁ := o₁.admissible_of_choice (X.compatible_refl.cancelsOnSteps_frame fr).2.2.2
   have k₂ := (o₂.admissible_of_choice (X.compatible_refl.cancelsOnSteps_frame fr.symm).2.2.1).symm
   constructor
@@ -346,7 +346,7 @@ theorem midpoint_box_half_plane (X : EquivariantFiltrationPair a) (s) : X.coordi
       half_smul_box_self]
 theorem Eqv.coordinateSetoid (h : Eqv X Y) (s) : X.coordinateSetoid s = Y.coordinateSetoid s := by
   rw [EquivariantFiltrationPair.coordinateSetoid, EquivariantFiltrationPair.coordinateSetoid, h.F (projectiveVector_ne_zero s), h.H (admissible_projectiveForm s)]
-private theorem transfer_smul (g : finitaryGL p) (t : ℝ≥0) (x : M.F) : a.toFiltration3 g (t • x) = t • a.toFiltration3 g x := isoTransfer_smul _ _ t x
+private theorem toFiltration_smul3 (g : finitaryGL p) (t : ℝ≥0) (x : M.F) : a.toFiltration3 g (t • x) = t • a.toFiltration3 g x := isoTransfer_smul _ _ t x
 private theorem swap_action_midpoints (X : EquivariantFiltrationPair a) {m : ℕ} (hm : m ≠ 0) :
     a.toFiltration3 (swapCoords p 1 m) (X.coordinateSetoid (0 : ZMod p)) = (1 / 2 : ℝ≥0) • (X.h m ⊞₂ X.f 0) ∧
       a.toFiltration3 (swapCoords p 1 m) (X.coordinateSetoid OnePoint.infty) = (1 / 2 : ℝ≥0) • (X.f m ⊞₂ X.h 0) := by
@@ -355,7 +355,7 @@ private theorem swap_action_midpoints (X : EquivariantFiltrationPair a) {m : ℕ
     rw [box_comm, zero_smul, zero_smul, add_zero, zero_sub, ← neg_one_smul (ZMod p),
       X.H_smul_weight _ _ (neg_ne_zero.2 one_ne_zero)]
   have infty : X.coordinateSetoid OnePoint.infty = (1 / 2 : ℝ≥0) • (X.f 1 ⊞₂ X.h 0) := rfl
-  simp only [zero, infty, transfer_smul, transfer_add_of_inner_eq, action_f, action_h, swapCoords, ofFinitaryPerm_e, dualAction_ofFinitaryPerm_coordForm, Equiv.swap_apply_left,
+  simp only [zero, infty, toFiltration_smul3, toFiltration_box2, action_f, action_h, swapCoords, ofFinitaryPerm_e, dualAction_ofFinitaryPerm_coordForm, Equiv.swap_apply_left,
     Equiv.swap_apply_of_ne_of_ne zero_ne_one hm.symm, and_self]
 theorem tendsto_swap_midpoint_averages (X : EquivariantFiltrationPair a) (n : ℕ) :
     Tendsto (runningMean fun l => a.toFiltration3 (swapCoords p 1 (l + n + 1)) (X.coordinateSetoid (0 : ZMod p))) atTop

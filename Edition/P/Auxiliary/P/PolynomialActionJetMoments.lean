@@ -22,9 +22,9 @@ namespace LocalModels
 namespace PolynomialAction
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K} {k : ℕ}
 
-theorem degree_coordinateFiltration {J : Type} [Fintype J] (x : J → M.F) : (coordinateFiltration x).mean2 = ∑ j, (x j).mean2 := by
+theorem firstMoment_sum {J : Type} [Fintype J] (x : J → M.F) : (coordinateFiltration x).mean2 = ∑ j, (x j).mean2 := by
   have one : coordinateFiltration (fun _ : J => (Filtration2.const 1 : M.F)) = Filtration2.const 1 := Filtration2.ext (funext fun a => by
-    change sigmaTensor (fun _ => (Filtration2.const 1 : M.F).step a) = _
+    change productSub (fun _ => (Filtration2.const 1 : M.F).step a) = _
     simp only [Filtration2.step_const]
     split_ifs
     exacts [sigmaTensor_top, sigmaTensor_bot])
@@ -34,15 +34,15 @@ theorem mass_sub_fin (q : ℕ) : mass2 (M.Sub (Fin q)) = q * M.mass2 :=
   (FiniteRankModel.dim_top (M := M) (ι := Fin q)).trans (by rw [Fintype.card_fin])
 
 theorem firstMoment_shiftedJet (z : M.F) (q : ℕ) : (shiftedJetFiltration z q).mean2 = (shiftedJetFiltration (0 : M.F) q).mean2 + q * z.mean2 := by
-  simp only [shiftedJetFiltration, degree_coordinateFiltration, Filtration2.degree_translate, Filtration2.degree_eq_zero, zero_add, Finset.sum_add_distrib, Finset.sum_const,
+  simp only [shiftedJetFiltration, firstMoment_sum, Filtration2.degree_translate, Filtration2.first_moment_eq_zero2, zero_add, Finset.sum_add_distrib, Finset.sum_const,
     Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, add_comm]
 
-theorem shiftedJetFiltration_step (z : M.F) (q : ℕ) (a : ℝ) : (shiftedJetFiltration z q).step a = sigmaTensor fun i : Fin q => z.step (a - (i : ℕ)) := rfl
+theorem shiftedJetFiltration_step (z : M.F) (q : ℕ) (a : ℝ) : (shiftedJetFiltration z q).step a = productSub fun i : Fin q => z.step (a - (i : ℕ)) := rfl
 
 theorem shiftedJet_translate (z : M.F) (c : ℝ) (q : ℕ) : shiftedJetFiltration (z.translate2 c) q = (shiftedJetFiltration z q).translate2 c :=
   Filtration2.ext (funext fun a => by simp only [shiftedJetFiltration_step, Filtration2.step_translate, sub_right_comm])
 
-theorem nat_smul_translate {L : Type*} [CompleteValuedLattice L] {t : ℝ≥0} (ht : t ≠ 0) (x : Filtration2 L) (c : ℝ) :
+theorem smul_translate2 {L : Type*} [CompleteValuedLattice L] {t : ℝ≥0} (ht : t ≠ 0) (x : Filtration2 L) (c : ℝ) :
     t • x.translate2 c = (t • x).translate2 (t * c) := Filtration2.ext (funext fun a => by
   rw [Filtration2.step_translate, Filtration2.smul_step_of_ne_zero ht, Filtration2.smul_step_of_ne_zero ht, Filtration2.step_translate, sub_div,
     mul_div_cancel_left₀ _ (NNReal.coe_ne_zero.2 ht)])
@@ -135,7 +135,7 @@ theorem localPairing_lower_bound (hM : M.mass2 = 1) (z : M.F) :
       (mul_nonneg q.cast_nonneg (mul_nonneg dist_nonneg (normOf_nonneg _)))).1 ?_
     rw [mul_pow, n0, dist_shiftedJetFiltration_sq, dist_comm]; ring
   have e₁ : pairing2 (H.translate2 (-h.mean2)) (shiftedJetFiltration (ξ⁻¹ • h.center2) q) = pairing2 (shiftedJetFiltration (ξ⁻¹ • h) q) (H.translate2 (-h.mean2)) := by
-    rw [Filtration2.center2, nat_smul_translate (inv_ne_zero h0), shiftedJet_translate, Filtration2.inner_translate_right, m0, mul_zero, add_zero,
+    rw [Filtration2.center2, smul_translate2 (inv_ne_zero h0), shiftedJet_translate, Filtration2.inner_translate_right, m0, mul_zero, add_zero,
       inner_comm]
   have e₂ : pairing2 (H.translate2 (-h.mean2)) (shiftedJetFiltration z.center2 q) = pairing2 (shiftedJetFiltration z q) H - h.mean2 * (shiftedJetFiltration z q).mean2 := by
     rw [Filtration2.center2, shiftedJet_translate, Filtration2.inner_translate_right, m0, mul_zero, add_zero, Filtration2.inner_translate_left, inner_comm]; ring

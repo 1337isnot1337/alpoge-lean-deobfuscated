@@ -44,7 +44,7 @@ theorem SecantLimit.le_of_normalized_limits {u v : ℕ → ℝ} {a b : ℝ} (hu 
     (hWitness : Tendsto (fun q : ℕ => v q / q) atTop (𝓝 b)) (h : ∀ q, u q ≤ v q) : a ≤ b :=
   le_of_tendsto_of_tendsto' hu hWitness fun q => div_le_div_of_nonneg_right (h q) q.cast_nonneg
 
-theorem SecantLimit.tendsto_of_secant_bounds (a : ℝ) : Tendsto (fun q : ℕ => q * a / q) atTop (𝓝 a) := by
+theorem SecantLimit.tendsto_mul_div (a : ℝ) : Tendsto (fun q : ℕ => q * a / q) atTop (𝓝 a) := by
   refine tendsto_const_nhds.congr' ?_
   filter_upwards [eventually_gt_atTop 0] with q hq
   rw [mul_div_cancel_left₀ _ (by positivity)]

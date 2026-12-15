@@ -55,9 +55,9 @@ theorem ElementaryConstraint.move (g : finiteRenamingGroup CoordSlot) {c : Equiv
     simpa only [map_sub, map_add, move_single, smul_class, SubmoduleModel.Hom.mapCompat, SubmoduleModel.Hom.comapComm, tau_act]
       using ElementaryConstraint.cut (generated_action g h)
 
-def HasBoundedSideFactorization (A : ArithmeticModel) : Type 1 := {r : (EquivariantBasisChanges A →₀ ℤ) × ℝ // ElementaryConstraint A r.1 r.2}
+def ExcessPairs (A : ArithmeticModel) : Type 1 := {r : (EquivariantBasisChanges A →₀ ℤ) × ℝ // ElementaryConstraint A r.1 r.2}
 
-instance : SMul (finiteRenamingGroup CoordSlot) (HasBoundedSideFactorization A) := ⟨fun g r => ⟨(move g r.1.1, r.1.2), r.2.move g⟩⟩
+instance : SMul (finiteRenamingGroup CoordSlot) (ExcessPairs A) := ⟨fun g r => ⟨(move g r.1.1, r.1.2), r.2.move g⟩⟩
 
 theorem move_one (c : EquivariantBasisChanges A →₀ ℤ) : move 1 c = c := by
   simp only [move, one_smul]
@@ -67,7 +67,7 @@ theorem move_mul (g h : finiteRenamingGroup CoordSlot) (c : EquivariantBasisChan
   simp only [move, mul_smul]
   exact Finsupp.mapDomain_comp (f := (h • ·)) (g := (g • ·))
 
-instance : MulAction (finiteRenamingGroup CoordSlot) (HasBoundedSideFactorization A) where
+instance : MulAction (finiteRenamingGroup CoordSlot) (ExcessPairs A) where
   one_smul _ := Subtype.ext (Prod.ext (move_one _) rfl)
   mul_smul g h _ := Subtype.ext (Prod.ext (move_mul g h _) rfl)
 
@@ -81,18 +81,18 @@ theorem ElementaryConstraint.to_ground_constraint {c : EquivariantBasisChanges A
   | step hU => simpa only [toGroundRelation_single] using HasExcessBound.remove_basic_tensor (.exists_power_series_correction hU)
   | add a b => simpa only [map_sub, map_add, toGroundRelation_single, sub_self] using HasExcessBound.topPath
   | sub a b => simpa only [map_sub, map_add, toGroundRelation_single, sub_self] using HasExcessBound.topPath
-  | commutant_bound_of_pow_sub hg h => simpa only [map_sub, toGroundRelation_single] using HasExcessBound.constraintOp (.commutant_bound_of_pow_sub hg h)
-  | cut h => simpa only [map_sub, map_add, toGroundRelation_single] using HasExcessBound.constraintOp (.cut2 h)
+  | commutant_bound_of_pow_sub hg h => simpa only [map_sub, toGroundRelation_single] using HasExcessBound.of_polynomialAction (.commutant_bound_of_pow_sub hg h)
+  | cut h => simpa only [map_sub, map_add, toGroundRelation_single] using HasExcessBound.of_polynomialAction (.cut2 h)
 
-def constraintCoeffs (r : HasBoundedSideFactorization A) : EquivariantBasisChanges A →₀ ℤ := r.1.1
+def constraintCoeffs (r : ExcessPairs A) : EquivariantBasisChanges A →₀ ℤ := r.1.1
 
-theorem weightedGeneratorSum_add (n n' : HasBoundedSideFactorization A →₀ ℕ) : AdditiveSeparation.trivial_of_quartic_vanish constraintCoeffs (n + n') = AdditiveSeparation.trivial_of_quartic_vanish constraintCoeffs n + AdditiveSeparation.trivial_of_quartic_vanish constraintCoeffs n' :=
+theorem weightedGeneratorSum_add (n n' : ExcessPairs A →₀ ℕ) : AdditiveSeparation.trivial_of_quartic_vanish constraintCoeffs (n + n') = AdditiveSeparation.trivial_of_quartic_vanish constraintCoeffs n + AdditiveSeparation.trivial_of_quartic_vanish constraintCoeffs n' :=
   Finsupp.sum_add_index' (fun _ => zero_smul _ _) fun _ _ _ => add_smul _ _ _
 
-theorem weightedGeneratorSum_single (r : HasBoundedSideFactorization A) (k : ℕ) : AdditiveSeparation.trivial_of_quartic_vanish constraintCoeffs (Finsupp.single r k) = k • constraintCoeffs r :=
+theorem weightedGeneratorSum_single (r : ExcessPairs A) (k : ℕ) : AdditiveSeparation.trivial_of_quartic_vanish constraintCoeffs (Finsupp.single r k) = k • constraintCoeffs r :=
   Finsupp.sum_single_index (zero_smul _ _)
 
-theorem weighted_sum_ground_constraint (n : HasBoundedSideFactorization A →₀ ℕ) : HasExcessBound (toGroundRelation (AdditiveSeparation.trivial_of_quartic_vanish constraintCoeffs n)) (n.sum fun r k => (k : ℝ) * r.1.2) := by
+theorem weighted_sum_ground_constraint (n : ExcessPairs A →₀ ℕ) : HasExcessBound (toGroundRelation (AdditiveSeparation.trivial_of_quartic_vanish constraintCoeffs n)) (n.sum fun r k => (k : ℝ) * r.1.2) := by
   induction n using Finsupp.induction_linear with
   | zero => simpa [AdditiveSeparation.trivial_of_quartic_vanish] using HasExcessBound.topPath
   | add n n' h h' =>
@@ -139,7 +139,7 @@ theorem exists_jacobian_solution (A : ArithmeticModel) : ∃ f : EquivariantBasi
   obtain ⟨f, hf, hg⟩ := AdditiveSeparation.exists_invariant_majorant (G := finiteRenamingGroup CoordSlot) finiteRenamingGroup.finite_closure_finset
     (constraintCoeffs (A := A)) (fun r => r.1.2)
     (fun g r b => Finsupp.mapDomain_apply_of_injective (MulAction.injective g) _ _) (fun _ _ => rfl)
-    (fun n hn => HasExcessBound.excess_nonpos (A := A) (by simpa only [hn, map_zero] using weighted_sum_ground_constraint n))
+    (fun n hn => HasExcessBound.nonpos_of_zero (A := A) (by simpa only [hn, map_zero] using weighted_sum_ground_constraint n))
     single_is_generated (fun b => (ElementaryConstraint.neg b).is_generated)
   refine ⟨f, hg, (Finsupp.linearCombination ℤ f).toAddMonoidHom, fun a => by simp, fun c γ h => ?_⟩
   simpa [Finsupp.linearCombination_apply, constraintCoeffs] using hf ⟨(c, γ), h⟩

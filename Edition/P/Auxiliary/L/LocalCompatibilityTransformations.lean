@@ -35,9 +35,9 @@ theorem Loc.of_weighted_pullback {e e' : Compatibility A} (ψ : (∀ l, e.X l) �
     (fun l _ _ _ _ h h' => by simp only [hψ l _ _ h, h' l rfl]) fun _ _ => funext_iff), fun ω x => ?_,
     fun ω x x' h h' => ?_⟩
   · simp only [hT, mul_assoc, ← mul_sum, sum_indicator_eq_mul2]
-  · obtain ⟨hfNeZero2, hx⟩ := mul_ne_zero_iff.1 h'
+  · obtain ⟨hLeftNeZero, hx⟩ := mul_ne_zero_iff.1 h'
     obtain rfl : x' = ψ x := rat_indicator_ne_zero_iff.1 hx
-    exact hw ω x (hT ω x ▸ mul_ne_zero hfNeZero2 h)
+    exact hw ω x (hT ω x ▸ mul_ne_zero hLeftNeZero h)
 
 theorem Loc.of_finite_expansion {e e' : Compatibility A} {P : A → Type} [∀ ω, Fintype (P ω)]
     (n : ∀ ω, P ω → ∀ l, e'.X l) (c : ∀ ω, P ω → ℚ) (hT' : ∀ ω x', e'.T ω x' = ∑ p, ratIndicator (x' = n ω p) * c ω p)

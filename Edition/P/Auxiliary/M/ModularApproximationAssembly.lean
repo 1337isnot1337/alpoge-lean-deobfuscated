@@ -59,12 +59,12 @@ theorem val_sigmaTensor_eq (a : Fin r → StackedTensor Wi2 Wo m ν) (hr : r ≤
     (mkLabeled (sigmaTensor (X := fun _ s => Fin ν → Wi2 s.1.2 × Wo s.1.2) a) p).supportLogLe
       (Fintype.card (GridBoundary V m) * (ν * logStateCount Wi2 Wo)) := by
   refine (LabeledTensor.bound_self _).mono ((sum_le_card_nsmul _ _ _ fun s _ => ?_).trans_eq (nsmul_eq_mul _ _))
-  have hWitness := single_le_sum (f := fun v => Real.log (Fintype.card (Wi2 v × Wo v)))
+  have hLogLeSum := single_le_sum (f := fun v => Real.log (Fintype.card (Wi2 v × Wo v)))
     (fun _ _ => Real.log_natCast_nonneg _) (mem_univ s.1.2)
   have hcard : Fintype.card (Σ _ : Fin r, Fin ν → Wi2 s.1.2 × Wo s.1.2) =
       r * Fintype.card (Wi2 s.1.2 × Wo s.1.2) ^ ν := by simp
-  have hlog : Real.log r ≤ ν := (Real.log_le_self r.cast_nonneg).trans (by exact_mod_cast hr)
-  have hmul := mul_le_mul_of_nonneg_left hWitness ν.cast_nonneg
+  have hLogRLeNu : Real.log r ≤ ν := (Real.log_le_self r.cast_nonneg).trans (by exact_mod_cast hr)
+  have hmul := mul_le_mul_of_nonneg_left hLogLeSum ν.cast_nonneg
   change Real.log (Fintype.card (Σ _ : Fin r, Fin ν → Wi2 s.1.2 × Wo s.1.2)) ≤ _
   rw [hcard, Nat.cast_mul, Nat.cast_pow, logStateCount]
   by_cases hz : (r : ℝ) * (Fintype.card (Wi2 s.1.2 × Wo s.1.2) : ℝ) ^ ν = 0
@@ -79,7 +79,7 @@ theorem exists_log_le_linear (A : ℝ) {ε : ℝ} (hε : 0 < ε) {originData : �
     (Real.isLittleO_log_id_atTop.comp_tendsto
       (tendsto_atTop_add_const_right _ 1 tendsto_natCast_atTop_atTop)).const_mul_left A
   obtain ⟨n₀, hn₀⟩ := eventually_atTop.1 (h1.def (half_pos hε))
-  have hControl4 : n₀ + r + 1 ≤ originData * (n₀ + r + 1) := Nat.le_mul_of_pos_left _ h0
+  have hLeMul : n₀ + r + 1 ≤ originData * (n₀ + r + 1) := Nat.le_mul_of_pos_left _ h0
   refine ⟨originData * (n₀ + r + 1), dvd_mul_right _ _, by omega, by omega, fun n hn => ?_⟩
   have h2 := (le_abs_self _).trans (hn₀ n (by omega))
   have h3 : (1 : ℝ) ≤ n := by exact_mod_cast (by omega : 1 ≤ n)
@@ -107,15 +107,15 @@ theorem exists_modularTensorApprox [Nonempty V] {F : Flat} (hF : F.PositivelyHom
     have := (le_abs_self _).trans (single_le_sum (f := fun ℓ => |H ℓ|) (fun _ _ => abs_nonneg _) hℓ)
     gcongr
   · refine (mul_le_mul_of_nonneg_right (abs_wordProduct_le_exp ha hh hR w z) (Real.exp_pos _).le).trans ?_
-    have hFloor := (Nat.lt_floor_add_one ((1 - κ) * ((n * ν : ℕ) * (m + 1) ^ Fintype.card V : ℝ))).le
-    generalize ⌊(_ : ℝ)⌋₊ = k at hFloor ⊢
+    have hLeFloorAddOne := (Nat.lt_floor_add_one ((1 - κ) * ((n * ν : ℕ) * (m + 1) ^ Fintype.card V : ℝ))).le
+    generalize ⌊(_ : ℝ)⌋₊ = k at hLeFloorAddOne ⊢
     have hsum : ∑ ℓ ∈ S, ((b ℓ * k : ℕ) : ℝ) * Real.log ℓ = k * ∑ ℓ ∈ S, b ℓ * Real.log ℓ := by
       rw [mul_sum]
       exact sum_congr rfl fun _ _ => by push_cast; ring
     rw [prod_prime_pow_eq_exp_sum_log hS, hsum, ← Real.exp_add, Real.exp_le_exp]
     have hpos : 0 ≤ ∑ ℓ ∈ S, b ℓ * Real.log ℓ :=
       sum_nonneg fun ℓ _ => mul_nonneg (b ℓ).cast_nonneg (Real.log_natCast_nonneg ℓ)
-    have h1 := mul_le_mul_of_nonneg_right hFloor hpos
+    have h1 := mul_le_mul_of_nonneg_right hLeFloorAddOne hpos
     have h2 := mul_le_mul_of_nonneg_left hc n.cast_nonneg
     have h3 := mul_le_mul_of_nonneg_right (show (1 : ℝ) ≤ n by exact_mod_cast hn) hpos
     push_cast at h1

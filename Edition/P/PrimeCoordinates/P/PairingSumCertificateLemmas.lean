@@ -29,15 +29,15 @@ theorem eqv_refl (A : EquivariantFiltrationPair a) : Eqv A A := ⟨rfl, rfl⟩
 theorem eqv_symm (h : Eqv A B) : Eqv B A := ⟨h.1.symm, h.2.symm⟩
 theorem eqv_trans (h : Eqv A B) (h' : Eqv B C) : Eqv A C := ⟨h.1.trans h'.1, h.2.trans h'.2⟩
 theorem eqv_smul (h : Eqv A B) (c : ℝ≥0) : Eqv (c • A) (c • B) := ⟨congrArg (c • ·) h.1, congrArg (c • ·) h.2⟩
-theorem sum_certificate_unique {Z' : EquivariantFiltrationPair a} (h : SumCertificate X Y Z) (h' : SumCertificate X Y Z') : Eqv Z Z' :=
+theorem sum_certificate_unique {Z' : EquivariantFiltrationPair a} (h : IsCompatibleDecomposition X Y Z) (h' : IsCompatibleDecomposition X Y Z') : Eqv Z Z' :=
   ⟨h.2.1.trans h'.2.1.symm, h.2.2.trans h'.2.2.symm⟩
 theorem compatible_smul_left (h : Compatible3 A B) (c : ℝ≥0) : Compatible3 (c • A) B := by
   simpa only [EquivariantFiltrationPair.one_smul3] using h.smul c 1
 theorem compatible_smul_right (h : Compatible3 A B) (c : ℝ≥0) : Compatible3 A (c • B) := (compatible_smul_left h.symm c).symm
-theorem pairing_sum_eq_add (h : SumCertificate X Y Z) (hX : Compatible3 X W) (hY : Compatible3 Y W) : pairing4 W Z = pairing4 W X + pairing4 W Y := by
+theorem pairing_sum_eq_add (h : IsCompatibleDecomposition X Y Z) (hX : Compatible3 X W) (hY : Compatible3 Y W) : pairing4 W Z = pairing4 W X + pairing4 W Y := by
   rw [pairing_comm2 W, pairing_comm2 W, pairing_comm2 W, h.pairing4 hX hY]
-theorem sum_certificate_compatible_left (h : SumCertificate X Y Z) : Compatible3 Z X := h.realizations_compatible (compatible_refl X) h.1.symm
-theorem sum_certificate_compatible_right (h : SumCertificate X Y Z) : Compatible3 Z Y := h.realizations_compatible h.1 (compatible_refl Y)
+theorem sum_certificate_compatible_left (h : IsCompatibleDecomposition X Y Z) : Compatible3 Z X := h.realizations_compatible (compatible_refl X) h.1.symm
+theorem sum_certificate_compatible_right (h : IsCompatibleDecomposition X Y Z) : Compatible3 Z Y := h.realizations_compatible h.1 (compatible_refl Y)
 
 theorem dist_sq_eq_pairing_expansion (A B : EquivariantFiltrationPair a) : dist (A.f 0) (B.f 0) ^ 2 = pairing4 A A + pairing4 B B - 2 * pairing4 A B := by
   rw [dist_sq_eq_norm_sq_sub_inner, pairing_self, pairing_self]
@@ -49,22 +49,22 @@ theorem eqv_of_pairing_expansion_nonpos (h : Compatible3 A B) (h0 : pairing4 A A
     rw [← dist_sq_eq_pairing_expansion] at h0
     exact pow_eq_zero_iff two_ne_zero |>.1 (le_antisymm h0 (sq_nonneg _))
   exact ⟨dist_eq_zero.1 hf, dist_eq_zero.1 ((dist_h_eq_dist_f_of_compatible h).trans hf)⟩
-theorem sum_certificate_congr_eqv {X' Y' Z' : EquivariantFiltrationPair a} (h : SumCertificate X Y Z) (hX : Eqv X X') (hY : Eqv Y Y') (hDataZ : Eqv Z Z') :
-    SumCertificate X' Y' Z' :=
+theorem sum_certificate_congr_eqv {X' Y' Z' : EquivariantFiltrationPair a} (h : IsCompatibleDecomposition X Y Z) (hX : Eqv X X') (hY : Eqv Y Y') (hDataZ : Eqv Z Z') :
+    IsCompatibleDecomposition X' Y' Z' :=
   ⟨h.1.congr hX hY, by rw [← hX.1, ← hY.1, ← hDataZ.1, h.2.1], by rw [← hX.2, ← hY.2, ← hDataZ.2, h.2.2]⟩
 theorem sum_certificate_of_pairings (hAB : Compatible3 A B) (hAC : Compatible3 A C) (hBC : Compatible3 B C) (h₁ : pairing4 C A = pairing4 A A + pairing4 B A)
-    (h₂ : pairing4 C B = pairing4 A B + pairing4 B B) (h₃ : pairing4 C C = pairing4 A C + pairing4 B C) : SumCertificate A B C := by
+    (h₂ : pairing4 C B = pairing4 A B + pairing4 B B) (h₃ : pairing4 C C = pairing4 A C + pairing4 B C) : IsCompatibleDecomposition A B C := by
   have hs := is_sum_box hAB
   refine sum_certificate_congr_eqv hs (eqv_refl _) (eqv_refl _) (eqv_of_pairing_expansion_nonpos (hs.realizations_compatible hAC hBC) ?_)
   rw [hs.pairing4 hAC hBC, hs.pairing4 (sum_certificate_compatible_left hs).symm (sum_certificate_compatible_right hs).symm,
     pairing_sum_eq_add hs (compatible_refl A) hAB.symm, pairing_sum_eq_add hs hAB (compatible_refl B)]
   linarith [pairing_comm2 A C, pairing_comm2 B C]
-theorem sum_certificate_zero_smul_right (h : Compatible3 A B) : SumCertificate A ((0 : ℝ≥0) • B) A :=
+theorem sum_certificate_zero_smul_right (h : Compatible3 A B) : IsCompatibleDecomposition A ((0 : ℝ≥0) • B) A :=
   ⟨compatible_smul_right h 0, by simp, by simp⟩
 theorem eqv_zero_of_pairing_self_nonpos (h : Compatible3 A B) (h0 : pairing4 A A ≤ 0) : Eqv A ((0 : ℝ≥0) • B) :=
   eqv_of_pairing_expansion_nonpos (compatible_smul_right h 0) (by simpa [pairing_smul_left, pairing_smul_right] using h0)
-theorem sum_certificate_difference {P D D' V R R' : EquivariantFiltrationPair a} (h : SumCertificate P D R) (h' : SumCertificate P D' R') (hV : SumCertificate R V R') :
-    SumCertificate D V D' := by
+theorem sum_certificate_difference {P D D' V R R' : EquivariantFiltrationPair a} (h : IsCompatibleDecomposition P D R) (h' : IsCompatibleDecomposition P D' R') (hV : IsCompatibleDecomposition R V R') :
+    IsCompatibleDecomposition D V D' := by
   have hVEqSymm := (sum_certificate_compatible_left hV).symm
   have hP : ∀ {W}, Compatible3 P W → Compatible3 R W → Compatible3 R' W → Compatible3 D W ∧ Compatible3 V W ∧ Compatible3 D' W ∧
       pairing4 D' W = pairing4 D W + pairing4 V W := fun {W} h₁ h₂ h₃ => by
@@ -81,11 +81,11 @@ theorem sum_certificate_difference {P D D' V R R' : EquivariantFiltrationPair a}
   have b₃ := hP a₁.2.2.1.symm a₂.2.2.1.symm a₃.2.2.1.symm
   exact sum_certificate_of_pairings b₂.1 b₃.1 b₃.2.1 b₁.2.2.2 b₂.2.2.2 b₃.2.2.2
 
-private theorem tendsto_scaled_inner {E : Type*} [MetricSpace E] [MetricCone E] {x y : ℕ → E} {x' y' : E}
+private theorem tendsto_gram2 {E : Type*} [MetricSpace E] [MetricCone E] {x y : ℕ → E} {x' y' : E}
     (hx : Tendsto x atTop (𝓝 x')) (hy : Tendsto y atTop (𝓝 y')) :
     Tendsto (fun n => pairing2 (x n) (y n)) atTop (𝓝 (pairing2 x' y')) := by
   simpa only [Function.comp_def] using (continuous_inner2.tendsto (x', y')).comp (hx.prodMk_nhds hy)
-private theorem tendsto_translated_box_error_zero {E : Type*} [MetricSpace E] [MetricCone E] [CompleteCATZeroSpace E] {x y : ℕ → E} {x' y' : E}
+private theorem tendsto_box_add {E : Type*} [MetricSpace E] [MetricCone E] [CompleteCATZeroSpace E] {x y : ℕ → E} {x' y' : E}
     (hx : Tendsto x atTop (𝓝 x')) (hy : Tendsto y atTop (𝓝 y')) :
     Tendsto (fun n => x n ⊞₂ y n) atTop (𝓝 (x' ⊞₂ y')) := by
   simpa only [Function.comp_def] using (continuous_box.tendsto (x', y')).comp (hx.prodMk_nhds hy)
@@ -94,23 +94,23 @@ def HasTaggedMatrixLimit (A : ℕ → EquivariantFiltrationPair a) (B : Equivari
 theorem ultraproduct_const (B : EquivariantFiltrationPair a) : HasTaggedMatrixLimit (fun _ => B) B := ⟨tendsto_const_nhds, tendsto_const_nhds⟩
 theorem HasTaggedMatrixLimit.pairing4 {A : ℕ → EquivariantFiltrationPair a} (h : HasTaggedMatrixLimit A B) (W : EquivariantFiltrationPair a) :
     Tendsto (fun n => pairing4 (A n) W) atTop (𝓝 (pairing4 B W)) :=
-  tendsto_scaled_inner h.1 tendsto_const_nhds
+  tendsto_gram2 h.1 tendsto_const_nhds
 theorem HasTaggedMatrixLimit.pairing_self {A : ℕ → EquivariantFiltrationPair a} (h : HasTaggedMatrixLimit A B) :
     Tendsto (fun n => EquivariantFiltrationPair.pairing4 (A n) (A n)) atTop (𝓝 (EquivariantFiltrationPair.pairing4 B B)) :=
-  tendsto_scaled_inner h.1 h.1
+  tendsto_gram2 h.1 h.1
 theorem HasTaggedMatrixLimit.shift {A : ℕ → EquivariantFiltrationPair a} (h : HasTaggedMatrixLimit A B) (k : ℕ) : HasTaggedMatrixLimit (fun n => A (n + k)) B :=
   ⟨h.1.comp (tendsto_add_atTop_nat k), h.2.comp (tendsto_add_atTop_nat k)⟩
 theorem ultraproduct_smul {c : ℕ → ℝ≥0} {c' : ℝ≥0} {A : ℕ → EquivariantFiltrationPair a} (hc : Tendsto c atTop (𝓝 c')) (h : HasTaggedMatrixLimit A B) :
     HasTaggedMatrixLimit (fun n => c n • A n) (c' • B) :=
   ⟨(MetricCone.continuous_smul2.tendsto (c', B.f 0)).comp (hc.prodMk_nhds h.1),
     (MetricCone.continuous_smul2.tendsto (c', B.h 0)).comp (hc.prodMk_nhds h.2)⟩
-theorem limit_of_sum_certificates {X Y Z : ℕ → EquivariantFiltrationPair a} {X' Y' Z' : EquivariantFiltrationPair a} (h : ∀ n, SumCertificate (X n) (Y n) (Z n))
-    (h' : SumCertificate X' Y' Z') (hX : HasTaggedMatrixLimit X X') (hY : HasTaggedMatrixLimit Y Y') : HasTaggedMatrixLimit Z Z' := by
+theorem limit_of_sum_certificates {X Y Z : ℕ → EquivariantFiltrationPair a} {X' Y' Z' : EquivariantFiltrationPair a} (h : ∀ n, IsCompatibleDecomposition (X n) (Y n) (Z n))
+    (h' : IsCompatibleDecomposition X' Y' Z') (hX : HasTaggedMatrixLimit X X') (hY : HasTaggedMatrixLimit Y Y') : HasTaggedMatrixLimit Z Z' := by
   constructor
   · simp only [(h _).2.1, h'.2.1]
-    exact tendsto_translated_box_error_zero hX.1 hY.1
+    exact tendsto_box_add hX.1 hY.1
   · simp only [(h _).2.2, h'.2.2]
-    exact tendsto_translated_box_error_zero hX.2 hY.2
+    exact tendsto_box_add hX.2 hY.2
 theorem le_of_limits {X Y : ℕ → EquivariantFiltrationPair a} {X' Y' : EquivariantFiltrationPair a} (h : ∀ᶠ n in atTop, Le (X n) (Y n))
     (hSqLe : ∀ m n, Compatible3 (X m) (X n)) (hXY : ∀ m n, Compatible3 (X m) (Y n)) (hBoxLeft : ∀ m n, Compatible3 (Y m) (Y n))
     (hX : HasTaggedMatrixLimit X X') (hY : HasTaggedMatrixLimit Y Y') : Le X' Y' := by
@@ -119,7 +119,7 @@ theorem le_of_limits {X Y : ℕ → EquivariantFiltrationPair a} {X' Y' : Equiva
     (fun _ _ => hBoxLeft _ _) (hX.shift k) (hY.shift k)
 
 variable [Infinite K] [CharP K p] [PerfectRing K p] [Algebra (ZMod p) K]
-theorem crossPairing_le_half_diff_add {R D π : EquivariantFiltrationPair a} (hX : SumCertificate R D X) (hA : SumCertificate R C A) (hXRange : Compatible3 X A) (hR : Compatible3 R π)
+theorem crossPairing_le_half_diff_add {R D π : EquivariantFiltrationPair a} (hX : IsCompatibleDecomposition R D X) (hA : IsCompatibleDecomposition R C A) (hXRange : Compatible3 X A) (hR : Compatible3 R π)
     (hXDvd : Compatible3 X π) (hA5 : Compatible3 A π) : crossPairing X A π ≤ (pairing4 X π - pairing4 A π) / 2 + pairing4 C π := by
   have hD := hX.compatible_right_of_sum hR hXDvd
   have hC := hA.compatible_right_of_sum hR hA5

@@ -40,7 +40,7 @@ structure admissibleDefect.BoxEstimates {A : ArithmeticModel} (T : admissibleDef
   pairing_base : ∀ y, T.b y T.o = 0
   busemann_smul_shift : ∀ (t : ℝ≥0) y p, T.b (t • y) p = t * T.b y p
   pairing3 : ∀ (g : finiteRenamingGroup) y p, T.b (g • y) (g • p) = T.b y p
-  pairing_sub_sub_le : ∀ y y' p q, (T.b y p - T.b y' p) - (T.b y q - T.b y' q) ≤ dist y y' * dist p q
+  abs_pairing_sub_le_of_volume_zero : ∀ y y' p q, (T.b y p - T.b y' p) - (T.b y q - T.b y' q) ≤ dist y y' * dist p q
   inner_le_pairing_proj : ∀ y z, MetricCone.pairing2 y.center2 z.center2 ≤ T.b y (T.ν z)
   dist_sq_le : ∀ y p, dist p (T.ν y) ^ 2 ≤ dist p T.o ^ 2 + MetricCone.norm2 y ^ 2 - 2 * T.b y p
 
@@ -54,10 +54,10 @@ theorem busemann_zero_left (p : T.P) : T.b 0 p = 0 := by simpa using h.busemann_
 
 theorem abs_pairing_sub_le (y y' : A.M.F) (p q : T.P) :
     |T.b y p - T.b y' q| ≤ dist y y' * dist p T.o + dist y' 0 * dist p q := by
-  have h₁ := h.pairing_sub_sub_le y y' p T.o
-  have h₂ := h.pairing_sub_sub_le y' y p T.o
-  have h₃ := h.pairing_sub_sub_le y' 0 p q
-  have h₄ := h.pairing_sub_sub_le y' 0 q p
+  have h₁ := h.abs_pairing_sub_le_of_volume_zero y y' p T.o
+  have h₂ := h.abs_pairing_sub_le_of_volume_zero y' y p T.o
+  have h₃ := h.abs_pairing_sub_le_of_volume_zero y' 0 p q
+  have h₄ := h.abs_pairing_sub_le_of_volume_zero y' 0 q p
   simp only [h.pairing_base, h.busemann_zero_left] at h₁ h₂ h₃ h₄
   rw [dist_comm y'] at h₂
   rw [dist_comm q] at h₄

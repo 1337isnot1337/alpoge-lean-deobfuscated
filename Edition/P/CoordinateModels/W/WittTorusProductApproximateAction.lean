@@ -17,7 +17,7 @@ namespace AuxiliaryTheory.CoordinateModels
 open MetricCone AuxiliaryTheory.PrimeCoordinates
 variable {p m : ℕ} [Fact p.Prime] {Ω : FiniteRankModel.{0} (PrimeFieldClosure p)} {κ : ℝ} (X : TorusOrbits m Ω κ) {ι : Type}
 
-private theorem exists_rounded_family (hp : p ≠ 2) (n : ℕ) : ∃ h : ℤ, 2 * h ≡ 1 [ZMOD (p : ℤ) ^ n] := by
+private theorem exists_two_mul_mod_eq_one (hp : p ≠ 2) (n : ℕ) : ∃ h : ℤ, 2 * h ≡ 1 [ZMOD (p : ℤ) ^ n] := by
   obtain ⟨k, hk⟩ : Odd ((p : ℤ) ^ n) := ((Fact.out : p.Prime).odd_of_ne_two hp).natCast.pow
   refine ⟨k + 1, (Int.modEq_iff_dvd.2 ⟨-1, ?_⟩)⟩
   rw [hk]; ring
@@ -41,7 +41,7 @@ private theorem witt_coeff_eq_of_cast_eq {n : ℕ} {z r : ℤ} (h : (z : ZMod (p
   exact fun j hj => WittVector.mul_pow_charP_coeff_zero _ hj
 
 omit [Fact p.Prime] in
-private theorem act_shear_hyp (a : ℕ) (u : LevelVector p m) : modularAction (transvectionElem a u) (hyp 1 a) = hyp 1 a := by
+private theorem shear_preserves_hyp (a : ℕ) (u : LevelVector p m) : modularAction (transvectionElem a u) (hyp 1 a) = hyp 1 a := by
   have fix : ∀ v ∈ hyp (1 : LinearGroup p m) a, (transvectionElem a u).1 v = v := fun v hWitness => by
     rw [transvectionElem_apply, mem_hyp_one_iff.1 hWitness, zero_smul, add_zero]
   refine le_antisymm ?_ fun v hWitness => ⟨v, hWitness, fix v hWitness⟩
@@ -82,8 +82,8 @@ private theorem pencil_zero_eq_coordinate_grading : X.importedPlaneHeightTheorem
 
 private theorem shear_conjugate_torus (u : LevelVector p m) (D : ℕ) (t : (PrimeFieldClosure p)ˣ) :
     X.a (transvectionElem 0 u) * unitAction2 ((X.coordGrading 0).tor p D t) * X.a (transvectionElem 0 (-u)) = unitAction2 ((X.affineLineGrading u).tor p D t) := by
-  have lv : X.limitSmul (transvectionElem 0 u) (X.affineLineGrading 0) = X.affineLineGrading u := by
-    rw [X.limitSmul_baseGrading (act_shear_hyp 0 u) (u := u) (by rw [transvectionElem_apply]; simp)]
+  have lv : X.actGrading (transvectionElem 0 u) (X.affineLineGrading 0) = X.affineLineGrading u := by
+    rw [X.limitSmul_baseGrading (shear_preserves_hyp 0 u) (u := u) (by rw [transvectionElem_apply]; simp)]
     simp
   rw [action_mul_torus, ← base_grading_zero, lv, mul_assoc, ← map_mul, ← transvectionElem_add, add_neg_cancel, transvectionElem_zero, map_one, mul_one]
 
@@ -107,21 +107,21 @@ theorem torusPair_eq_signed_shears (D : ℕ) (w : ZMod (p ^ (m + 1))) (τ : Prim
   rw [← mul_assoc (unitAction2 ((X.coordGrading 0).tor p D (Units.mk0 τ h))), quot]
 
 private theorem signedShearPair_action {c : ℤ} {w : ZMod (p ^ (m + 1))} (hc : w * 2⁻¹ = c) (τ : ι → PrimeFieldClosure p) (D : ℕ) (i : ι) :
-    X.restrictToGenericFiber (signedShearPair p m c τ) D i = unitAction2 (conjugatedTorusPair X.importedPlaneHeightTheorem D w (τ i)) := by
+    X.orbitAt (signedShearPair p m c τ) D i = unitAction2 (conjugatedTorusPair X.importedPlaneHeightTheorem D w (τ i)) := by
   rw [torusPair_eq_signed_shears, hc, Int.cast_smul_eq_zsmul]
-  simp [restrictToGenericFiber, levelProduct, IndexedLevelList.at, signedShearPair]
+  simp [orbitAt, levelProduct, IndexedLevelList.at, signedShearPair]
 
 private theorem flatten_action_eq_prod (l : List (IndexedLevelList p m ι)) (D : ℕ) (i : ι) :
-    X.restrictToGenericFiber l.flatten D i = (l.map fun 𝔴 => X.restrictToGenericFiber 𝔴 D i).prod := by
+    X.orbitAt l.flatten D i = (l.map fun 𝔴 => X.orbitAt 𝔴 D i).prod := by
   induction l with
-  | nil => simp [restrictToGenericFiber, levelProduct, IndexedLevelList.at]
+  | nil => simp [orbitAt, levelProduct, IndexedLevelList.at]
   | cons 𝔴 l ih => rw [List.flatten_cons, genericFiber_append, ih, List.map_cons, List.prod_cons]
 
 variable {h : ℤ} (hh : 2 * h ≡ 1 [ZMOD (p : ℤ) ^ (m + 1)])
 
 include hh in
 private theorem wittShearWord_action (ξ : WittVector p (ι → PrimeFieldClosure p)) (D : ℕ) (i : ι) :
-    X.restrictToGenericFiber (wittShearWord m h ξ) D i = unitAction2 (wittTorusProduct X.importedPlaneHeightTheorem D (evalWittVector ξ i)) := by
+    X.orbitAt (wittShearWord m h ξ) D i = unitAction2 (wittTorusProduct X.importedPlaneHeightTheorem D (evalWittVector ξ i)) := by
   rw [wittShearWord, flatten_action_eq_prod, wittTorusProduct, map_list_prod, List.map_ofFn, List.map_ofFn]
   refine congrArg (fun f => (List.ofFn f).prod) (funext fun j => ?_)
   exact X.signedShearPair_action (w := (p : ZMod (p ^ (m + 1))) ^ (j : ℕ)) (by rw [inv_two_eq_cast_of_modEq hh]; push_cast; rfl) _ D i
@@ -131,16 +131,16 @@ variable [CharP (ι → PrimeFieldClosure p) p] [PerfectRing (ι → PrimeFieldC
 include hh
 
 private theorem witt_action_add_coeff_approx (ξ : WittVector p (ι → PrimeFieldClosure p)) (χ : MulGroupRing (ι → PrimeFieldClosure p)) :
-    PackedStages p (fun D i => unitAction2 (wittTorusProduct X.importedPlaneHeightTheorem D (evalWittVector ξ i)) • X.projectiveNumerator (scaleChain χ (basisVector 1)) D i)
+    UniformGeometricApprox p (fun D i => unitAction2 (wittTorusProduct X.importedPlaneHeightTheorem D (evalWittVector ξ i)) • X.projectiveNumerator (scaleChain χ (basisVector 1)) D i)
       (X.projectiveNumerator (scaleChain (wittLift (m + 1) h ξ + χ) (basisVector 1))) := by
   simpa only [X.wittShearWord_action hh, toFinsupp_wittShearWord, scaleChain_add] using X.stable_action_add (wittShearWord m h ξ) (scaleChain χ (basisVector 1))
 
 private theorem witt_action_up_approx (ξ : WittVector p (ι → PrimeFieldClosure p)) :
-    PackedStages p (fun D i => unitAction2 (wittTorusProduct X.importedPlaneHeightTheorem D (evalWittVector ξ i)) • (X.importedPlaneHeightTheorem 0).up) (X.projectiveNumerator (scaleChain (wittLift (m + 1) h ξ) (basisVector 1))) := by
+    UniformGeometricApprox p (fun D i => unitAction2 (wittTorusProduct X.importedPlaneHeightTheorem D (evalWittVector ξ i)) • (X.importedPlaneHeightTheorem 0).up) (X.projectiveNumerator (scaleChain (wittLift (m + 1) h ξ) (basisVector 1))) := by
   simpa only [scaleChain_zero, projectiveNumerator_zero, add_zero, pencil_zero_eq_coordinate_grading, coordGrading_up] using X.witt_action_add_coeff_approx hh ξ 0
 
 private theorem witt_sum_action_approx (hp : p ≠ 2) (ξ ε : WittVector p (ι → PrimeFieldClosure p)) :
-    PackedStages p (fun D i => unitAction2 (wittTorusProduct X.importedPlaneHeightTheorem D (evalWittVector (ξ + ε) i)) • (X.importedPlaneHeightTheorem 0).up)
+    UniformGeometricApprox p (fun D i => unitAction2 (wittTorusProduct X.importedPlaneHeightTheorem D (evalWittVector (ξ + ε) i)) • (X.importedPlaneHeightTheorem 0).up)
       fun D i => unitAction2 (wittTorusProduct X.importedPlaneHeightTheorem D (evalWittVector ξ i)) • unitAction2 (wittTorusProduct X.importedPlaneHeightTheorem D (evalWittVector ε i)) • (X.importedPlaneHeightTheorem 0).up :=
   ((X.witt_action_up_approx hh (ξ + ε)).trans (X.packed_of_sub_mem_pow (wittLift_add_mem_pow hp hh ξ ε))).trans
     ((((X.witt_action_up_approx hh ε).smul _).trans (X.witt_action_add_coeff_approx hh ξ _)).symm)
@@ -148,34 +148,34 @@ end Consequences2
 
 variable (hp : p ≠ 2)
 include hp
-theorem witt_add_defect_approx : PackedStages p (ι := WittVector p (PrimeFieldClosure p) × WittVector p (PrimeFieldClosure p))
+theorem witt_add_defect_approx : UniformGeometricApprox p (ι := WittVector p (PrimeFieldClosure p) × WittVector p (PrimeFieldClosure p))
     (fun D q => unitAction2 ((wittTorusProduct X.importedPlaneHeightTheorem D q.2)⁻¹ * (wittTorusProduct X.importedPlaneHeightTheorem D q.1)⁻¹ * wittTorusProduct X.importedPlaneHeightTheorem D (q.1 + q.2)) • (X.importedPlaneHeightTheorem 0).up)
     fun _ _ => (X.importedPlaneHeightTheorem 0).up := by
-  obtain ⟨h, hh⟩ := exists_rounded_family hp (m + 1)
+  obtain ⟨h, hh⟩ := exists_two_mul_mod_eq_one hp (m + 1)
   have := perfectRingFunctionResidueClosure (p := p) (WittVector p (PrimeFieldClosure p) × WittVector p (PrimeFieldClosure p))
   let ξ : WittVector p (WittVector p (PrimeFieldClosure p) × WittVector p (PrimeFieldClosure p) → PrimeFieldClosure p) := WittVector.mk p fun j q => q.1.coeff j
   let ε : WittVector p (WittVector p (PrimeFieldClosure p) × WittVector p (PrimeFieldClosure p) → PrimeFieldClosure p) := WittVector.mk p fun j q => q.2.coeff j
   have hξ : ∀ q, evalWittVector ξ q = q.1 := fun q => WittVector.ext fun _ => rfl
   have hε : ∀ q, evalWittVector ε q = q.2 := fun q => WittVector.ext fun _ => rfl
-  have hAdd2 : ∀ q, evalWittVector (ξ + ε) q = q.1 + q.2 := fun q => by rw [← hξ, ← hε]; exact map_add _ _ _
+  have hMapAdd : ∀ q, evalWittVector (ξ + ε) q = q.1 + q.2 := fun q => by rw [← hξ, ← hε]; exact map_add _ _ _
   have key := (X.witt_sum_action_approx hh hp ξ ε).smul fun D q => unitAction2 ((wittTorusProduct X.importedPlaneHeightTheorem D q.2)⁻¹ * (wittTorusProduct X.importedPlaneHeightTheorem D q.1)⁻¹)
-  simp only [hξ, hε, hAdd2, ← mul_smul, ← map_mul] at key
+  simp only [hξ, hε, hMapAdd, ← mul_smul, ← map_mul] at key
   simpa only [mul_assoc, inv_mul_cancel_left, inv_mul_cancel, map_one, one_smul] using key
 
 private theorem witt_int_action_approx_single (r : ℤ) :
-    PackedStages p (ι := Unit) (fun D _ => unitAction2 (wittTorusProduct X.importedPlaneHeightTheorem D r) • (X.importedPlaneHeightTheorem 0).up) fun _ _ => (X.importedPlaneHeightTheorem r).up := by
-  obtain ⟨h, hh⟩ := exists_rounded_family hp (m + 1)
+    UniformGeometricApprox p (ι := Unit) (fun D _ => unitAction2 (wittTorusProduct X.importedPlaneHeightTheorem D r) • (X.importedPlaneHeightTheorem 0).up) fun _ _ => (X.importedPlaneHeightTheorem r).up := by
+  obtain ⟨h, hh⟩ := exists_two_mul_mod_eq_one hp (m + 1)
   have := perfectRingFunctionResidueClosure (p := p) Unit
   have key := (X.witt_action_up_approx hh (r : WittVector p (Unit → PrimeFieldClosure p))).trans (X.packed_of_sub_mem_pow (wittLift_intCast_mem_pow hp hh r))
   rw [scaleChain_single] at key
   simpa only [map_intCast, importedPlaneHeightTheorem, Int.cast_smul_eq_zsmul] using key.trans (X.stable_projectiveNumerator_single _)
 
-theorem witt_int_action_approx_uniform : PackedStages p (ι := ℤ) (fun D z => unitAction2 (wittTorusProduct X.importedPlaneHeightTheorem D z) • (X.importedPlaneHeightTheorem 0).up) fun _ z => (X.importedPlaneHeightTheorem z).up := by
+theorem witt_int_action_approx_uniform : UniformGeometricApprox p (ι := ℤ) (fun D z => unitAction2 (wittTorusProduct X.importedPlaneHeightTheorem D z) • (X.importedPlaneHeightTheorem 0).up) fun _ z => (X.importedPlaneHeightTheorem z).up := by
   have : NeZero (p ^ (m + 1)) := ⟨pow_ne_zero _ (Fact.out : p.Prime).ne_zero⟩
-  refine PackedStages.of_predicate_reindex (fun z : ℤ => (z : ZMod (p ^ (m + 1)))) fun j => ?_
+  refine UniformGeometricApprox.of_finite_fibers2 (fun z : ℤ => (z : ZMod (p ^ (m + 1)))) fun j => ?_
   have res : ∀ z : {z : ℤ // (z : ZMod (p ^ (m + 1))) = j},
       ((z : ℤ) : ZMod (p ^ (m + 1))) = ((j.val : ℤ) : ZMod (p ^ (m + 1))) := fun z => by simp [z.2]
-  refine (PackedStages.of_eq2 fun D z => ?_).trans (((X.witt_int_action_approx_single hp j.val).comp fun _ _ => ()).trans (PackedStages.of_eq2 fun D z => ?_))
+  refine (UniformGeometricApprox.of_eq2 fun D z => ?_).trans (((X.witt_int_action_approx_single hp j.val).comp fun _ _ => ()).trans (UniformGeometricApprox.of_eq2 fun D z => ?_))
   · rw [wittTorusProduct_eq_of_coeff_eq X.importedPlaneHeightTheorem D (witt_coeff_eq_of_cast_eq (res z))]
   · rw [res z]
 end TorusOrbits

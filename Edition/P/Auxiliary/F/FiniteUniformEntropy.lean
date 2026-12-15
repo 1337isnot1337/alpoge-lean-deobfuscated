@@ -121,17 +121,17 @@ private theorem entropy_le_cross_entropy (Y : Ω → α) (q : α → ℝ) (hq : 
     H Y ≤ (∑ ω, -Real.log (q (Y ω))) / Fintype.card Ω := by
   rcases isEmpty_or_nonempty Ω with hOmegaPos | hOmegaPos
   · simp [entropy_of_isEmpty]
-  have hPoint4 : ∀ ω, -Real.log (prob fun ω' => Y ω' = Y ω) ≤
+  have hNegLogBound : ∀ ω, -Real.log (prob fun ω' => Y ω' = Y ω) ≤
       -Real.log (q (Y ω)) + q (Y ω) / (prob fun ω' => Y ω' = Y ω) - 1 := fun ω => by
     have h := Real.log_le_sub_one_of_pos (div_pos (hq ω) (fiber_prob_pos Y ω))
     rw [Real.log_div (hq ω).ne' (fiber_prob_pos Y ω).ne'] at h
     linarith
-  have hDivBound : (∑ ω, q (Y ω) / prob fun ω' => Y ω' = Y ω) / Fintype.card Ω ≤ 1 := by
+  have hAvgRatioLeOne : (∑ ω, q (Y ω) / prob fun ω' => Y ω' = Y ω) / Fintype.card Ω ≤ 1 := by
     rw [average_eq_sum_fiber_prob_mul Y (fun a => q a / prob fun ω' => Y ω' = a) hs]
     refine le_trans (Finset.sum_le_sum fun a ha => ?_) h1
     rw [mul_div_assoc', mul_comm, mul_div_assoc]
     exact mul_le_of_le_one_right (h0 a ha) (div_self_le_one _)
-  have h := average_mono hPoint4
+  have h := average_mono hNegLogBound
   rw [← entropy_eq_average_neg_log_aux, Finset.sum_sub_distrib, Finset.sum_add_distrib, sub_div, add_div, average_const] at h
   linarith
 
@@ -139,14 +139,14 @@ private theorem conditionalEntropy_le_cross_entropy (Y : Ω → α) (Z : Ω → 
     (s : β → Finset α) (hs : ∀ ω, Y ω ∈ s (Z ω)) (h0 : ∀ a b, 0 ≤ r a b) (h1 : ∀ b, ∑ a ∈ s b, r a b ≤ 1) :
     conditionalEntropy Y Z ≤ (∑ ω, -Real.log (r (Y ω) (Z ω))) / Fintype.card Ω := by
   classical
-  have hDataZ : ∀ ω, Z ω ∈ Finset.univ.image Z := fun ω => Finset.mem_image_of_mem Z (Finset.mem_univ ω)
+  have hZMemImage : ∀ ω, Z ω ∈ Finset.univ.image Z := fun ω => Finset.mem_image_of_mem Z (Finset.mem_univ ω)
   let e : (Σ _ : β, α) ↪ α × β := ⟨fun x => (x.2, x.1), by rintro ⟨b, a⟩ ⟨b', a'⟩ ⟨⟩; rfl⟩
   have h := entropy_le_cross_entropy (fun ω => (Y ω, Z ω)) (fun x => prob (fun ω => Z ω = x.2) * r x.1 x.2)
     (fun ω => mul_pos (fiber_prob_pos Z ω) (hr ω)) (((Finset.univ.image Z).sigma s).map e)
-    (fun ω => Finset.mem_map.2 ⟨⟨Z ω, Y ω⟩, Finset.mem_sigma.2 ⟨hDataZ ω, hs ω⟩, rfl⟩)
+    (fun ω => Finset.mem_map.2 ⟨⟨Z ω, Y ω⟩, Finset.mem_sigma.2 ⟨hZMemImage ω, hs ω⟩, rfl⟩)
     (fun x _ => mul_nonneg (prob_nonneg_aux _) (h0 _ _)) (by
       rw [Finset.sum_map, Finset.sum_sigma]
-      refine le_trans (Finset.sum_le_sum fun b _ => ?_) (sum_fiber_prob_le_one Z hDataZ)
+      refine le_trans (Finset.sum_le_sum fun b _ => ?_) (sum_fiber_prob_le_one Z hZMemImage)
       change ∑ a ∈ s b, prob (fun ω => Z ω = b) * r a b ≤ _
       rw [← Finset.mul_sum]
       exact mul_le_of_le_one_right (prob_nonneg_aux _) (h1 b))
@@ -167,14 +167,14 @@ private theorem prediction_error_bound_aux (Y : Ω → α) (Z : Ω → β) (f : 
   have hk : (0 : ℝ) < s.card := Nat.cast_pos.2 (Finset.card_pos.2 ⟨_, hs (Classical.arbitrary Ω)⟩)
   set ε := prob fun ω => Y ω ≠ f (Z ω) with hε
   have hε0 : 0 ≤ ε := prob_nonneg_aux _
-  have hLeOne : ε ≤ 1 := prob_le_one_aux _
+  have hEpsilonLeOne : ε ≤ 1 := prob_le_one_aux _
   have hright : prob (fun ω => ¬ Y ω ≠ f (Z ω)) = 1 - ε := prob_compl _
   have h := conditionalEntropy_le_cross_entropy Y Z (fun a b => if a ≠ f b then ε / s.card else 1 - ε)
     (fun ω => by
       split_ifs with hω
       · exact div_pos (prob_pos_of_mem (ω := ω) hω) hk
       · exact hright ▸ prob_pos_of_mem (ω := ω) hω)
-    (fun _ => s) hs (fun a b => by split_ifs; exacts [div_nonneg hε0 hk.le, sub_nonneg.2 hLeOne])
+    (fun _ => s) hs (fun a b => by split_ifs; exacts [div_nonneg hε0 hk.le, sub_nonneg.2 hEpsilonLeOne])
     (fun b => by
       rw [Finset.sum_ite, Finset.sum_const, Finset.sum_const, nsmul_eq_mul, nsmul_eq_mul]
       have hFilterNeCard : ((s.filter fun a => a ≠ f b).card : ℝ) ≤ s.card :=
@@ -183,12 +183,12 @@ private theorem prediction_error_bound_aux (Y : Ω → α) (Z : Ω → β) (f : 
         refine Nat.cast_le_one.2 (Finset.card_le_one.2 fun a ha a' ha' => ?_)
         rw [not_not.1 (Finset.mem_filter.1 ha).2, not_not.1 (Finset.mem_filter.1 ha').2]
       have h₁ := mul_le_mul_of_nonneg_right hFilterNeCard (div_nonneg hε0 hk.le)
-      have h₂ := mul_le_mul_of_nonneg_right hFilterEqCard (sub_nonneg.2 hLeOne)
+      have h₂ := mul_le_mul_of_nonneg_right hFilterEqCard (sub_nonneg.2 hEpsilonLeOne)
       rw [mul_div_cancel₀ _ hk.ne'] at h₁
       linarith)
   simp only [apply_ite fun x => -Real.log x] at h
   rw [average_ite, hright, ← hε] at h
-  have hlog : ε * -Real.log (ε / s.card) = ε * -Real.log ε + ε * Real.log s.card := by
+  have hLogDivExpand : ε * -Real.log (ε / s.card) = ε * -Real.log ε + ε * Real.log s.card := by
     rcases hε0.eq_or_lt with h0 | h0
     · simp [← h0]
     · rw [Real.log_div h0.ne' hk.ne']; ring

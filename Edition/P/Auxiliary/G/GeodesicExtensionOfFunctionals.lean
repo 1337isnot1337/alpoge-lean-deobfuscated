@@ -61,21 +61,21 @@ private theorem exists_rounded_average {N : ℕ} (hN : 0 < N) {r : ℝ} (hr : r 
     field_simp
     ring
 
-private def base_proof : P ⊕ P × P × ℝ → P := Sum.elim id Prod.fst
+private def leftEndpoint : P ⊕ P × P × ℝ → P := Sum.elim id Prod.fst
 
 private noncomputable def offset : P ⊕ P × P × ℝ → ℝ := Sum.elim 0 fun z => F.d z.1 z.2.1
 
 private theorem d_base_choice_le (N : ℕ) (ω : Fin N) (a : P ⊕ P × P × ℝ) :
-    F.d (base_proof a) (Sum.elim id (roundedChoice N ω) a) ≤ F.offset a := by
+    F.d (leftEndpoint a) (Sum.elim id (roundedChoice N ω) a) ≤ F.offset a := by
   rcases a with p | ⟨p, q, r⟩
-  · simp [base_proof, offset, F.d_self]
-  · simp only [base_proof, offset, roundedChoice, Sum.elim_inr]
+  · simp [leftEndpoint, offset, F.d_self]
+  · simp only [leftEndpoint, offset, roundedChoice, Sum.elim_inr]
     split_ifs
     exacts [le_rfl, (F.d_self p).trans_le (F.d_nonneg p q)]
 
 private theorem exists_approx_interpolation {O : Option GrowthClass} (hF : F.satisfiesOpt O) {N : ℕ} (hN : 0 < N) :
     ∃ G : TensorValuation (P ⊕ P × P × ℝ), G.satisfiesOpt O ∧ G.comap2 Sum.inl = F ∧
-      (∀ a b, G.d a b ≤ F.offset a + F.d (base_proof a) (base_proof b) + F.offset b) ∧ ∀ p q, ∀ r ∈ Set.Icc (0 : ℝ) 1,
+      (∀ a b, G.d a b ≤ F.offset a + F.d (leftEndpoint a) (leftEndpoint b) + F.offset b) ∧ ∀ p q, ∀ r ∈ Set.Icc (0 : ℝ) 1,
         G.d (.inl p) (.inr (p, q, r)) ≤ (r + 1 / N) * F.d p q ∧ G.d (.inr (p, q, r)) (.inl q) ≤ (1 - r) * F.d p q := by
   have hN' : (0 : ℝ) < N := by exact_mod_cast hN
   have hw1 : ∑ _ω : Fin N, (1 / N : ℝ) = 1 := by simp [hN'.ne']
@@ -85,8 +85,8 @@ private theorem exists_approx_interpolation {O : Option GrowthClass} (hF : F.sat
       (by rw [← sum_mul, hw1, one_mul])
     have ha := F.d_base_choice_le N ω a
     have hb := F.d_base_choice_le N ω b
-    have t₁ := F.d_triangle (Sum.elim id (roundedChoice N ω) a) (base_proof a) (Sum.elim id (roundedChoice N ω) b)
-    have t₂ := F.d_triangle (base_proof a) (base_proof b) (Sum.elim id (roundedChoice N ω) b)
+    have t₁ := F.d_triangle (Sum.elim id (roundedChoice N ω) a) (leftEndpoint a) (Sum.elim id (roundedChoice N ω) b)
+    have t₂ := F.d_triangle (leftEndpoint a) (leftEndpoint b) (Sum.elim id (roundedChoice N ω) b)
     rw [F.d_comm] at ha
     linarith
   · obtain ⟨s, hs₁, hs₂, hs⟩ := exists_rounded_average hN hr
@@ -99,7 +99,7 @@ private theorem exists_approx_interpolation {O : Option GrowthClass} (hF : F.sat
 theorem exists_interpolation_extension (O : Option GrowthClass) (hF : F.satisfiesOpt O) :
     ∃ G : TensorValuation (P ⊕ P × P × ℝ), G.satisfiesOpt O ∧ G.comap2 Sum.inl = F ∧ ∀ p q, ∀ r ∈ Set.Icc (0 : ℝ) 1,
       G.d (.inl p) (.inr (p, q, r)) = r * F.d p q ∧ G.d (.inr (p, q, r)) (.inl q) = (1 - r) * F.d p q := by
-  choose G hG fiberSumTensor hBounded3 hDivEq2 using fun n : ℕ => F.exists_approx_interpolation hF n.succ_pos
+  choose G hG fiberSumTensor hBounded3 log_house_one_div_le using fun n : ℕ => F.exists_approx_interpolation hF n.succ_pos
   obtain ⟨H, hH, hCongr3⟩ := exists_ultralimit (hyperfilter ℕ) G fun a b => ⟨_, .of_forall fun n => hBounded3 n a b⟩
   have hComap : H.comap2 Sum.inl = F := by
     ext x
@@ -110,8 +110,8 @@ theorem exists_interpolation_extension (O : Option GrowthClass) (hF : F.satisfie
   have hSumLe : Tendsto (fun n : ℕ => (r + 1 / (n.succ : ℝ)) * F.d p q) (hyperfilter ℕ) (𝓝 ((r + 0) * F.d p q)) := by
     refine ((tendsto_const_nhds.add ?_).mul_const _).mono_left Nat.hyperfilter_le_atTop
     simpa using tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)
-  have h₁ := le_of_tendsto_of_tendsto' (tendsto_d hH _ _) hSumLe fun n => (hDivEq2 n p q r hr).1
-  have h₂ := le_of_tendsto' (tendsto_d hH _ _) fun n => (hDivEq2 n p q r hr).2
+  have h₁ := le_of_tendsto_of_tendsto' (tendsto_d hH _ _) hSumLe fun n => (log_house_one_div_le n p q r hr).1
+  have h₂ := le_of_tendsto' (tendsto_d hH _ _) fun n => (log_house_one_div_le n p q r hr).2
   have degree_blockSum_ge := H.d_triangle (.inl p) (.inr (p, q, r)) (.inl q)
   rw [← H.comap_d, hComap] at degree_blockSum_ge
   constructor <;> linarith
@@ -128,41 +128,41 @@ private def InterpTree.leftLeaf : InterpTree P → P
   | .of p => p
   | .interp a _ _ => a.leftLeaf
 
-private def InterpTree.discretize (n : ℕ) : InterpTree P → InterpTree P ⊕ InterpTree P × InterpTree P × ℝ
+private def InterpTree.splitAtDepth (n : ℕ) : InterpTree P → InterpTree P ⊕ InterpTree P × InterpTree P × ℝ
   | .of p => .inl (.of p)
   | .interp a b r => if max a.depth b.depth + 1 ≤ n then .inl (.interp a b r) else .inr (a, b, r)
 
-private theorem InterpTree.truncate_of_depth_le {n : ℕ} {t : InterpTree P} (h : t.depth ≤ n) : t.discretize n = .inl t := by
+private theorem InterpTree.truncate_of_depth_le {n : ℕ} {t : InterpTree P} (h : t.depth ≤ n) : t.splitAtDepth n = .inl t := by
   cases t with
   | of p => rfl
   | interp a b r => exact ite_eq_left h
 
-private def agreeThrough (n : ℕ) (H K : TensorValuation (InterpTree P)) : Prop :=
+private def AgreeThroughDepth (n : ℕ) (H K : TensorValuation (InterpTree P)) : Prop :=
   ∀ x : LabeledTensor (InterpTree P), (∀ v, (x.y v).depth ≤ n) → H.val x = K.val x
 
-private theorem agreeThrough.d_eq2 {n : ℕ} {H K : TensorValuation (InterpTree P)} (h : agreeThrough n H K) {a b : InterpTree P} (ha : a.depth ≤ n)
+private theorem AgreeThroughDepth.d_eq2 {n : ℕ} {H K : TensorValuation (InterpTree P)} (h : AgreeThroughDepth n H K) {a b : InterpTree P} (ha : a.depth ≤ n)
     (hb : b.depth ≤ n) : H.d a b = K.d a b :=
   congrArg (· / Real.log 2) (h (mkLabeled _ ![a, b]) fun v => by fin_cases v <;> assumption)
 
-private theorem exists_dyadic_approx {O : Option GrowthClass} (n : ℕ) (H : {H : TensorValuation (InterpTree P) // H.satisfiesOpt O}) :
-    ∃ K : {H : TensorValuation (InterpTree P) // H.satisfiesOpt O}, agreeThrough n K.1 H.1 ∧
+private theorem exists_extension_interpolating_next_depth {O : Option GrowthClass} (n : ℕ) (H : {H : TensorValuation (InterpTree P) // H.satisfiesOpt O}) :
+    ∃ K : {H : TensorValuation (InterpTree P) // H.satisfiesOpt O}, AgreeThroughDepth n K.1 H.1 ∧
       ∀ a b : InterpTree P, max a.depth b.depth = n → ∀ r ∈ Set.Icc (0 : ℝ) 1,
         K.1.d a (.interp a b r) = r * H.1.d a b ∧ K.1.d (.interp a b r) b = (1 - r) * H.1.d a b := by
-  obtain ⟨G, hG, fiberSumTensor, hDivEq2⟩ := H.1.exists_interpolation_extension O H.2
-  refine ⟨⟨G.comap2 (InterpTree.discretize n), hG.comap2 _⟩, fun x hx => ?_, fun a b hn r hr => ?_⟩
-  · have hy : InterpTree.discretize n ∘ x.y = Sum.inl ∘ x.y := funext fun v => InterpTree.truncate_of_depth_le (hx v)
+  obtain ⟨G, hG, fiberSumTensor, log_house_one_div_le⟩ := H.1.exists_interpolation_extension O H.2
+  refine ⟨⟨G.comap2 (InterpTree.splitAtDepth n), hG.comap2 _⟩, fun x hx => ?_, fun a b hn r hr => ?_⟩
+  · have hy : InterpTree.splitAtDepth n ∘ x.y = Sum.inl ∘ x.y := funext fun v => InterpTree.truncate_of_depth_le (hx v)
     rw [← fiberSumTensor]
     exact congrArg (fun y => G.val { x with y := y }) hy
-  · have hnew : (InterpTree.interp a b r).discretize n = .inr (a, b, r) := ite_eq_right (by omega)
+  · have hnew : (InterpTree.interp a b r).splitAtDepth n = .inr (a, b, r) := ite_eq_right (by omega)
     simp only [comap_d, hnew, InterpTree.truncate_of_depth_le (show a.depth ≤ n by omega),
       InterpTree.truncate_of_depth_le (show b.depth ≤ n by omega)]
-    exact hDivEq2 a b r hr
+    exact log_house_one_div_le a b r hr
 
 theorem exists_geodesic_embedding (O : Option GrowthClass) (hF : F.satisfiesOpt O) :
     ∃ (Q : Type) (G : GeodesicValuation Q) (i : P → Q), G.toTensorValuation.comap2 i = F ∧ G.toTensorValuation.satisfiesOpt O := by
-  choose next hAgree hDivEq2 using exists_dyadic_approx (P := P) (O := O)
+  choose next hAgree log_house_one_div_le using exists_extension_interpolating_next_depth (P := P) (O := O)
   let S : ℕ → {H : TensorValuation (InterpTree P) // H.satisfiesOpt O} := Nat.rec ⟨F.comap2 InterpTree.leftLeaf, hF.comap2 _⟩ next
-  have bounded_images_form_sublattice : ∀ n m, n ≤ m → agreeThrough n (S m).1 (S n).1 := fun n m h x hx => by
+  have bounded_images_form_sublattice : ∀ n m, n ≤ m → AgreeThroughDepth n (S m).1 (S n).1 := fun n m h x hx => by
     induction m, h using Nat.le_induction with
     | base => rfl
     | succ m h ih => exact (hAgree m (S m) x fun v => (hx v).trans h).trans ih
@@ -170,7 +170,7 @@ theorem exists_geodesic_embedding (O : Option GrowthClass) (hF : F.satisfiesOpt 
     (fun x => (S (univ.sup fun v => (x.y v).depth)).1.val x) fun x => tendsto_const_nhds.congr' <|
       (eventually_ge_atTop _).mono fun m hm =>
         (bounded_images_form_sublattice _ m hm x fun v => le_sup (f := fun v => (x.y v).depth) (mem_univ v)).symm
-  have hG : ∀ n, agreeThrough n G (S n).1 := fun n x hx => by
+  have hG : ∀ n, AgreeThroughDepth n G (S n).1 := fun n x hx => by
     rw [hVal2]
     exact (bounded_images_form_sublattice _ n (Finset.sup_le fun v _ => hx v) x fun v =>
       le_sup (f := fun v => (x.y v).depth) (mem_univ v)).symm
@@ -180,7 +180,7 @@ theorem exists_geodesic_embedding (O : Option GrowthClass) (hF : F.satisfiesOpt 
     have hb := le_max_right a.depth b.depth
     rw [(hG _).d_eq2 ha hb, (hG _).d_eq2 (b := .interp a b r) (Nat.le_succ_of_le ha) le_rfl,
       (hG _).d_eq2 (a := .interp a b r) le_rfl (Nat.le_succ_of_le hb)]
-    exact hDivEq2 _ (S _) a b rfl r hr
+    exact log_house_one_div_le _ (S _) a b rfl r hr
   · ext x
     exact hG 0 { x with y := InterpTree.of ∘ x.y } fun _ => le_rfl
 

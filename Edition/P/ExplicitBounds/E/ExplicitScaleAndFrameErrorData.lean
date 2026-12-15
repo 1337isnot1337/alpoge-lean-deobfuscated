@@ -29,14 +29,14 @@ structure ScaleFrameData {A : ArithmeticModel} (d : DegreeTheory A) (n : ℕ) wh
   scale : ℝ
   hA8 : d.DegreeEstimates scaleParameter2
   exists_cubic_dominant : LargeScaleConditions n exponent3 logExponent scaleParameter2 scale (Real.log scale)
-  towerCombinationSystem : ∀ P : Nat.Primes, PrimePowerCombination (p := P) (A.res P) n
+  spanningFamily : ∀ P : Nat.Primes, PrimePowerCombination (p := P) (A.res P) n
   frame2 : ∀ P : Nat.Primes, PrimePowerCombination (p := P) (A.res P) n
   hValid4 : ScaleHypotheses d exponent3 logExponent scale
-    (exists_bounded_tagged_contractions (1 / 2) (etaOfScale scale) (Real.log scale ^ exponent3)) towerCombinationSystem
+    (geometricGrid (1 / 2) (etaOfScale scale) (Real.log scale ^ exponent3)) spanningFamily
   extendByTensor : ∀ P : Nat.Primes, scale ^ 10 ≤ (P : ℕ) → (P : ℕ) ≤ 2 * scale ^ 10 →
     CoordinateModels.FrameApproximation.FrameApproximationData (etaOfScale scale)
-      (exists_bounded_tagged_contractions (1 / 2) (etaOfScale scale) (Real.log scale ^ exponent3))
-      (ceilLogPow exponent3 scale) (frame2 P) (towerCombinationSystem P)
+      (geometricGrid (1 / 2) (etaOfScale scale) (Real.log scale ^ exponent3))
+      (ceilLogPow exponent3 scale) (frame2 P) (spanningFamily P)
 
 namespace ScaleFrameData
 variable {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ}
@@ -44,7 +44,7 @@ variable {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ}
 def logScale (W : ScaleFrameData d n) : ℝ := Real.log W.scale
 
 def sizeSet (W : ScaleFrameData d n) : Finset ℝ :=
-  exists_bounded_tagged_contractions (1 / 2) (etaOfScale W.scale) (Real.log W.scale ^ W.exponent3)
+  geometricGrid (1 / 2) (etaOfScale W.scale) (Real.log W.scale ^ W.exponent3)
 
 end ScaleFrameData
 

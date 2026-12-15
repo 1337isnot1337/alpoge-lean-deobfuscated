@@ -70,18 +70,18 @@ theorem box_of_coprime_linear_form {Z : σ → IntegerProcess} {z : σ → ℕ �
     at this
 
 theorem mod_error_isBigO_inv_J_of_budget {z : ℕ → ℝ} {t : ℝ} (hz : Tendsto (fun i => z i / R.J i) (R.U : Filter ℕ) (𝓝 t)) {Q : ℕ → ℕ}
-    (h1 : ∀ i, 1 ≤ Q i) (hE : R.batchedBoxRep (constantLift Q)) (hQ : Q = 1 ∨ R.budget (fun i => Real.log (Q i)) < t) :
+    (h1 : ∀ i, 1 ≤ Q i) (hE : R.ExpBounded (constantLift Q)) (hQ : Q = 1 ∨ R.budget (fun i => Real.log (Q i)) < t) :
     R.IsInverseScaleError fun i => totalVariationDistance ((box_estimate_of_components (z i)).map fun x => x % (Q i : ℤ)) (uniformMod (Q i)) := by
   rcases hQ with hQ | hQ
   · simp only [hQ, Pi.one_apply, Nat.cast_one, map_mod_one_eq_uniformMod_one, total_variation_self]
     exact zero_is_small
   refine (small_of_J_mul_le_exp ?_).mono (fun _ => total_variation_nonneg _ _) fun i => tvDist_box_mod_le _ (h1 i)
-  have h₁ := tendsto_log_J_div_J.add hE.tendsto_scaled_log_increment.1
+  have h₁ := tendsto_log_J_div_J.add hE.tendsto_log_div.1
   rw [zero_add] at h₁
   filter_upwards [h₁.eventually_lt hz hQ, eventually_J_pos] with i hi hIndexJ
-  have hQNonneg : (0 : ℝ) < Q i := by exact_mod_cast h1 i
-  rw [← add_div, div_lt_div_iff_of_pos_right hIndexJ, ← Real.log_mul hIndexJ.ne' hQNonneg.ne'] at hi
-  exact ((Real.log_lt_iff_lt_exp (mul_pos hIndexJ hQNonneg)).1 hi).le
+  have hQiPos : (0 : ℝ) < Q i := by exact_mod_cast h1 i
+  rw [← add_div, div_lt_div_iff_of_pos_right hIndexJ, ← Real.log_mul hIndexJ.ne' hQiPos.ne'] at hi
+  exact ((Real.log_lt_iff_lt_exp (mul_pos hIndexJ hQiPos)).1 hi).le
 
 theorem paired_linear_form_mod_estimate {X Y : κ → IntegerProcess} {W : τ → IntegerProcess} {x y : ℕ → ℝ} {w : τ → ℕ → ℝ} {u : ℕ → ℕ}
     (h : R.JointBoxLaw (Sum.elim X (Sum.elim Y W)) (Sum.elim (fun _ => x) (Sum.elim (fun _ => y) w)))
@@ -92,26 +92,26 @@ theorem paired_linear_form_mod_estimate {X Y : κ → IntegerProcess} {W : τ �
     R.UniformResiduesBelowDepth (Sum.elim (fun k => constantLift u • X k + Y k) (Sum.elim X W))
       (Sum.elim (fun _ => t) (Sum.elim (fun _ => t') fun β => R.budget (w β))) := by
   intro Q h1 hE hQ
-  have hFirst : ∀ s i, (1 : ℤ) ≤ Q s i := fun s i => by exact_mod_cast h1 s i
+  have hOneLeQ : ∀ s i, (1 : ℤ) ≤ Q s i := fun s i => by exact_mod_cast h1 s i
   let φ : ℕ → κ → ℤ × ℤ → ℤ × ℤ := fun i k v => ((u i * v.1 + v.2) % Q (.inl k) i, v.1 % Q (.inr (.inl k)) i)
   let ψ : ℕ → τ → ℤ → ℤ := fun i β v => v % Q (.inr (.inr β)) i
-  have hNondeg : ∀ k, R.IsInverseScaleError fun i => totalVariationDistance (((box_estimate_of_components (x i)).prod (box_estimate_of_components (y i))).map (φ i k))
+  have hBoxProd : ∀ k, R.IsInverseScaleError fun i => totalVariationDistance (((box_estimate_of_components (x i)).prod (box_estimate_of_components (y i))).map (φ i k))
       ((uniformMod (Q (.inl k) i)).prod (uniformMod (Q (.inr (.inl k)) i))) := fun k => by
     have hx : R.AdmissibleLogWidth x := h.2.1 (.inl k)
     refine ((linear_form_error_isBigO_inv_J (a := fun _ => 1) hx hu).add ((mod_error_isBigO_inv_J_of_budget ht (h1 (.inl k)) (hE _) (hQ _)).add
       (mod_error_isBigO_inv_J_of_budget ht' (h1 (.inr (.inl k))) (hE _) (hQ _)))).mono' (Eventually.of_forall fun _ => total_variation_nonneg _ _) ?_
-    filter_upwards [hu] with i hu using linear_form_pair_mod_error_le _ _ hu.1 (hFirst _ _) (hFirst _ _)
+    filter_upwards [hu] with i hu using linear_form_pair_mod_error_le _ _ hu.1 (hOneLeQ _ _) (hOneLeQ _ _)
   have hW : ∀ β, R.IsInverseScaleError fun i => totalVariationDistance ((box_estimate_of_components (w β i)).map (ψ i β)) (uniformMod (Q (.inr (.inr β)) i)) := fun β =>
     have hw : R.AdmissibleLogWidth (w β) := h.2.1 (.inr (.inr β))
     mod_error_isBigO_inv_J_of_budget hw.tendsto_pairing (h1 _) (hE _) (hQ (.inr (.inr β)))
-  have hMapEq12 := h.map_total_variation_is_small fun i v =>
+  have hProdSpec := h.map_total_variation_is_small fun i v =>
     exists_pow_eval_lower_bound (fun k => φ i k (v (.inl k), v (.inr (.inl k))), fun β => ψ i β (v (.inr (.inr β))))
-  refine (hMapEq12.add ((IsInverseScaleError.sum2 hNondeg).add (IsInverseScaleError.sum2 hW))).mono (fun _ => total_variation_nonneg _ _) fun i => ?_
-  have := fun s => isProbabilityMeasure_uniformMod (hFirst s i)
-  have hGlue := pi_block_map_error_le_sum (fun s => box_estimate_of_components (Sum.elim (fun _ => x) (Sum.elim (fun _ => y) w) s i))
+  refine (hProdSpec.add ((IsInverseScaleError.sum2 hBoxProd).add (IsInverseScaleError.sum2 hW))).mono (fun _ => total_variation_nonneg _ _) fun i => ?_
+  have := fun s => isProbabilityMeasure_uniformMod (hOneLeQ s i)
+  have hBoxComp := pi_block_map_error_le_sum (fun s => box_estimate_of_components (Sum.elim (fun _ => x) (Sum.elim (fun _ => y) w) s i))
     (fun s => uniformMod (Q s i)) (φ i) (ψ i)
-  simp only [Sum.elim_inl, Sum.elim_inr] at hGlue
-  refine (total_variation_triangle _ _ _).trans (add_le_add (le_of_eq ?_) hGlue)
+  simp only [Sum.elim_inl, Sum.elim_inr] at hBoxComp
+  refine (total_variation_triangle _ _ _).trans (add_le_add (le_of_eq ?_) hBoxComp)
   refine congrArg (fun F => totalVariationDistance (pairConsistencyIndicator.map F) _) (funext fun ω => funext fun s => ?_)
   rcases s with k | k | β <;> rfl
 

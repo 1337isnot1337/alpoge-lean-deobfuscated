@@ -108,17 +108,17 @@ private theorem prod_mem_null_one [Fact p.Prime] {d r s l m κ k : ℕ} (τ : Ar
     Finset.univ).2
   rw [Finset.card_univ, Fintype.card_fin] at hP
   refine mem_null_succ_of_bounds (rr := relationFamilyProd p _ d r m) (j := 0) ?_ ?_ fun _ => ?_
-  · refine mem_weightAtMost_of_le (prod_mem_weightAtMost _ g _ fun i _ => (hg i).1) ?_
+  · refine mem_weight_at_most_of_le (prod_mem_weightAtMost _ g _ fun i _ => (hg i).1) ?_
     simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
     nlinarith [mul_nonneg hdNonneg hG]
-  · refine mem_weightAtMost_of_le (prod_mem_weightAtMost _ g _ fun i _ => (hg i).2.1) (le_of_eq ?_)
+  · refine mem_weight_at_most_of_le (prod_mem_weightAtMost _ g _ fun i _ => (hg i).2.1) (le_of_eq ?_)
     simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, ArithmeticCore.HeightElimination.indicatorWeight,
       weightedBudget]
     push_cast; ring
   · obtain ⟨u, hu, v, hWitness, huv⟩ := Submodule.mem_sup.1 hP
     rw [← huv]
-    refine add_mem (mem_mul_of_le_le ?_ (mem_weight_le_of_le (by nlinarith [mul_nonneg hdNonneg hG])) hu)
-      (mem_mul_of_le_le (le_sup_right.trans le_sup_left) (mem_weight_le_of_le (by linarith)) hWitness)
+    refine add_mem (mem_mul_of_le_le ?_ (weight_at_most_mono3 (by nlinarith [mul_nonneg hdNonneg hG])) hu)
+      (mem_mul_of_le_le (le_sup_right.trans le_sup_left) (weight_at_most_mono3 (by linarith)) hWitness)
     rw [Submodule.prod_span_singleton, Finset.prod_pow]
     exact le_sup_left.trans le_sup_left
 
@@ -176,8 +176,8 @@ theorem interpolatedProduct_zero_mem (s l m κ d r k : ℕ) (hd : 1 ≤ d) (hr :
       embedCopy_mem_mul i (map_span_frobenius_le d r m k _ i) hQ.1⟩
   obtain ⟨u, hu, v, hWitness, huv⟩ := Submodule.mem_sup.1 hP
   rw [← huv]
-  refine add_mem (mem_mul_of_le_le (hSpanProdLe.trans le_sup_left) (mem_weight_le_of_le ?_) hu)
-    (mem_mul_of_le_le le_sup_right (mem_weight_le_of_le ?_) hWitness)
+  refine add_mem (mem_mul_of_le_le (hSpanProdLe.trans le_sup_left) (weight_at_most_mono3 ?_) hu)
+    (mem_mul_of_le_le le_sup_right (weight_at_most_mono3 ?_) hWitness)
   · nlinarith [mul_nonneg hdNonneg hK0]
   · nlinarith
 

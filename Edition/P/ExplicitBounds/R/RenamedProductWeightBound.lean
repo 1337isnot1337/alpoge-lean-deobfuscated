@@ -17,12 +17,12 @@ variable [Size2]
 
 section arith
 
-private theorem centered_modulus_ge_two (k : ℕ) : 2 ≤ Size2.sz k := by have := Size2.hundred_le_lam k; omega
+private theorem two_le_size (k : ℕ) : 2 ≤ Size2.sz k := by have := Size2.hundred_le_lam k; omega
 
 private theorem thirty_six_mul_cube_le_size (k : ℕ) : 36 * k ^ 3 ≤ Size2.sz k := by have := Size2.hundred_le_lam k; omega
 
 private theorem size_cast_pos (k : ℕ) : (0 : ℝ) < Size2.sz k := by
-  have := centered_modulus_ge_two k
+  have := two_le_size k
   exact_mod_cast (show 0 < Size2.sz k by omega)
 
 private theorem three_mul_div_size_le_epsilon {k : ℕ} (hk : 0 < k) : (3 * k : ℝ) / Size2.sz k ≤ PrimeDefectBounds.errorScale
@@ -52,21 +52,21 @@ variable {ι κ φ : Type} [Fintype ι] [Fintype κ] [Fintype φ] {n s k : ℕ} 
 
 private theorem tupleWeight_le_one (x : ParameterTuple ι φ s k) (l : ι) : (tupleWeight2 x l : ℝ) ≤ 1 :=
     by
-  have h2 := centered_modulus_ge_two k
+  have h2 := two_le_size k
   have hx : (x.1 l : ℕ) < Size2.sz k := (x.1 l).isLt
   have hle : (max 2 (x.1 l : ℕ) : ℕ) ≤ Size2.sz k := max_le h2 hx.le
   simp only [tupleWeight2, NNReal.coe_div, NNReal.coe_natCast]
   rw [div_le_one (size_cast_pos k)]
   exact_mod_cast hle
 
-private theorem tupleExpWeight_le_one (x : ParameterTuple ι φ s k) (l : PrimeDefectBounds.PrimeDefects ι κ φ s) :
-    (tupleExpWeight x l : ℝ) ≤ 1 := by
+private theorem prime_defect_weight_le_one (x : ParameterTuple ι φ s k) (l : PrimeDefectBounds.PrimeDefects ι κ φ s) :
+    (primeDefectWeight x l : ℝ) ≤ 1 := by
   rcases l with l | c | pf | ⟨j, l⟩ | u
   · exact tupleWeight_le_one x l
-  · simp [tupleExpWeight]
-  · simp [tupleExpWeight]
+  · simp [primeDefectWeight]
+  · simp [primeDefectWeight]
   · exact tupleWeight_le_one x l
-  · simp [tupleExpWeight]
+  · simp [primeDefectWeight]
 
 private theorem stageWeight_inl (x : ParameterTuple ι φ s k) (i : Fin s) (l : ι) : (stageWeight2 κ x i
     (.inl l) : ℝ) = tupleWeight2 x l := by
@@ -79,7 +79,7 @@ private theorem stageWeight_le_indicator (x : ParameterTuple ι φ s k) (i : Fin
     (stageWeight2 κ x i l : ℝ) ≤ indicatorWeight2 (PrimeDefectBounds.stageSlots κ i) l := by
   by_cases h : l ∈ PrimeDefectBounds.stageSlots κ i
   · simp only [stageWeight2, indicatorWeight2, h, ↓reduceIte]
-    exact tupleExpWeight_le_one x l
+    exact prime_defect_weight_le_one x l
   · simp [stageWeight2, indicatorWeight2, h]
 
 private theorem index_weight_add_const {ι' : Type} {dep : ι' → ℕ} (τ : ι' → ℝ) (c : ℝ) (b : WittMultiIndex dep) :
@@ -125,7 +125,7 @@ private theorem rename_mem_weightAtMost {ω : PrimeDefectBounds.PrimeDefects ι 
   rw [indexWeight_mapDomain_inclusion]
   exact mem_weightAtMost_iff.1 h b hb
 
-private theorem prod_mem_weightAtMost {K : Type} [CommRing K] {ι' : Type} {dep : ι' → ℕ} {ω : ι' → ℝ}
+private theorem prod_mem_weight_at_most {K : Type} [CommRing K] {ι' : Type} {dep : ι' → ℕ} {ω : ι' → ℝ}
     {γ : ℝ} :
     ∀ (m : ℕ) (Q : Fin m → CoordPolynomial K dep), (∀ a, Q a ∈ weightAtMost p dep K ω γ) → ∏ a, Q a ∈ weightAtMost p dep K ω (m * γ)
   | 0, Q, _ => by
@@ -133,7 +133,7 @@ private theorem prod_mem_weightAtMost {K : Type} [CommRing K] {ι' : Type} {dep 
     simpa using pow_mem_weight_le (Submodule.zero_mem (weightAtMost p dep K ω γ)) 0
   | m + 1, Q, h => by
     rw [Fin.prod_univ_succ]
-    have hh := mul_mem_weightAtMost (h 0) (prod_mem_weightAtMost m (fun a => Q a.succ) fun a => h a.succ)
+    have hh := mul_mem_weightAtMost (h 0) (prod_mem_weight_at_most m (fun a => Q a.succ) fun a => h a.succ)
     have e : ((m + 1 : ℕ) : ℝ) * γ = γ + m * γ := by push_cast; ring
     rw [e]
     exact hh
@@ -174,7 +174,7 @@ theorem renamed_product_weight_bound : renamedProductWeightBound := by
     show (stageWeight2 κ x i (.inl l) : ℝ) ≤ _
     rw [stageWeight_inl]
     linarith [(hfτ l).2]
-  have hProdBound := prod_mem_weightAtMost m
+  have hProdBound := prod_mem_weight_at_most m
       (fun a => PrimeDefectBounds.embedBase (κ := κ) (φ := φ) (s := s) p n (P a)) hfac
   have hR' := WeightBounds.relax_weight_bound (stageWeight_le_indicator (κ := κ) x i) le_rfl hR
   have hmul := mul_mem_weightAtMost hProdBound hR'

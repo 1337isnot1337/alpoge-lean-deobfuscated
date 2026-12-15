@@ -137,7 +137,7 @@ end fac
 theorem is_witt_character_branch_selector {c : ℕ → ℕ} (hc : IsWittCharacterSequence p c) {A : Type} [CommRing A] (hp : (p : A) = 0) (l : ι) (i : ℕ) {ν : A}
     (hν : ν ^ p ^ dep l = 0) : IsWittExponential p (branchSelector p dep c l i ν) := by
   refine ⟨?_, fun S _ _ x y => ?_⟩
-  · rw [← eval_zero_length_eq_bot (p := p), ev_branch_selector hp]
+  · rw [← ev_zero_eq_constant_coeff (p := p), ev_branch_selector hp]
     refine witt_series_eq_one_of_terms_zero hc.zero fun k => ?_
     rw [GradedExponentials.iterateFrobenius_coeff hp, Pi.zero_apply, WittVector.zero_coeff,
       zero_pow (Nat.pow_pos (Fact.out : p.Prime).pos).ne', zero_mul]

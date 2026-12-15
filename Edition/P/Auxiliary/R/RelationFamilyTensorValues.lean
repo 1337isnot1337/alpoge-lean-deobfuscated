@@ -64,7 +64,7 @@ def indeterminateValues2 (R : RelationFamily κ E Ω) : (ρ × κ × Ω) ⊕ C.P
 theorem matrix_labels_eq_iff (R : RelationFamily κ E Ω) (r r' : ρ) (i i' : κ) (ω ω' : Ω) (p : SchemeVertex E) :
     C.indeterminateValues2 R (.inl (r, i, ω)) p = C.indeterminateValues2 R (.inl (r', i', ω')) p ↔
       stepIndex r i p = stepIndex r' i' p ∧ vertexSetoid R i p ω ω' := by
-  have hRel (Y : Setoid Ω) : {a | Y ω a} = {a | Y ω' a} ↔ Y ω ω' :=
+  have hClassEqIff (Y : Setoid Ω) : {a | Y ω a} = {a | Y ω' a} ↔ Y ω ω' :=
     ⟨fun h => (Set.ext_iff.1 h ω').2 (Y.refl' _),
       fun h => Set.ext fun _ => ⟨fun h' => Y.trans' (Y.symm' h) h', fun h' => Y.trans' h h'⟩⟩
   simp only [indeterminateValues2, Sum.inl.injEq, Prod.mk.injEq]
@@ -74,7 +74,7 @@ theorem matrix_labels_eq_iff (R : RelationFamily κ E Ω) (r r' : ρ) (i i' : κ
     · rfl
     · rfl
     · rw [show i = i' from Sum.inl.inj h]
-  rw [hs, hRel]
+  rw [hs, hClassEqIff]
 
 theorem labels_injective (R : RelationFamily κ E Ω) : Function.Injective (C.indeterminateValues2 R) := by
   rintro (⟨r, i, ω⟩ | u) (⟨r', i', ω'⟩ | u') h

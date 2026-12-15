@@ -26,8 +26,8 @@ theorem projectiveVanishingOrder_map (b : OnePoint k) (D : ℕ) (q : k[X]) : pro
 
 theorem satisfiesJetConstraints_map {n : ι → ℕ} {N : Finset ι} {b l : ι → OnePoint k} {D : ℕ} {x y : k[X]} (h : SatisfiesJetConstraints n N b l D x y) :
     SatisfiesJetConstraints n N (fun v => (b v).map φ) (fun v => (l v).map φ) D (x.map φ) (y.map φ) := by
-  refine ⟨natDegree_map_le.trans h.1, natDegree_map_le.trans h.2.1, fun v hWitness => ?_⟩
-  simpa only [targetPolynomial_map, projectiveVanishingOrder_map, Polynomial.map_eq_zero] using h.2.2 v hWitness
+  refine ⟨natDegree_map_le.trans h.1, natDegree_map_le.trans h.2.1, fun v hV => ?_⟩
+  simpa only [targetPolynomial_map, projectiveVanishingOrder_map, Polynomial.map_eq_zero] using h.2.2 v hV
 
 theorem finiteVanishingProduct_map (n : ι → ℕ) (N : Finset ι) (b : ι → OnePoint k) :
     finiteVanishingProduct n N (fun v => (b v).map φ) = (finiteVanishingProduct n N b).map φ := by
@@ -45,8 +45,8 @@ theorem pairScore_le_max_after_baseChange {n : OnePoint k → ℕ} {N : Finset (
     by_cases growthLabelVertex : f' * y.map φ = g' * x.map φ
     · exact (importedHeightGapProof.1 growthLabelVertex).le
     · exact (importedHeightGapProof.2 growthLabelVertex).trans (by omega)
-  obtain ⟨f₀, g₀, hWeighted3, nonneg⟩ := exists_maximizing_nonneg (fun v => 2 * n v) (fun v => even_two_mul _) N
-  have := h.2 f₀ g₀ hWeighted3.1
+  obtain ⟨f₀, g₀, hPairSpec, nonneg⟩ := exists_maximizing_nonneg (fun v => 2 * n v) (fun v => even_two_mul _) N
+  have := h.2 f₀ g₀ hPairSpec.1
   have importedHeightGapProof := pairScore_dichotomy (Set.injOn_id _) hG s s' hd h.1
   rw [← diagonalPairScore] at importedHeightGapProof
   by_cases growthLabelVertex : f * y = g * x
@@ -83,13 +83,13 @@ theorem exists_maximizing_pair_in_chart {n : OnePoint k → ℕ} {N : Finset (On
       ∀ F' G', IsCoprime F' G' →
         pairScore (fun v => 2 * n v) N b (fun v => v.map φ) F' G' ≤ diagonalPairScore (fun v => 2 * n v) N f g := by
   obtain ⟨co, importedHeightGapProof, val⟩ := pairScore_mobius_points γ (fun v => 2 * n v) N b (fun v => v.map φ) ((isCoprime_map φ).2 h.1)
-  obtain ⟨hBalance2, val'⟩ := pairScore_map_field φ (fun v => 2 * n v) N id id f g
+  obtain ⟨hMapSpec, val'⟩ := pairScore_map_field φ (fun v => 2 * n v) N id id f g
   refine ⟨_, _, co, ?_, fun s => by rw [val, hb, val'], fun F' G' h' => ?_⟩
   · simp only [importedHeightGapProof, hb]
-    exact hBalance2
-  · obtain ⟨coeffLift, back, -⟩ := pairScore_mobius_points γ⁻¹ (fun v => 2 * n v) N (fun v => v.map φ) (fun v => v.map φ) h'
+    exact hMapSpec
+  · obtain ⟨hInverseMapSpec, back, -⟩ := pairScore_mobius_points γ⁻¹ (fun v => 2 * n v) N (fun v => v.map φ) (fun v => v.map φ) h'
     have move : (fun v : OnePoint k => γ⁻¹ • v.map φ) = b := funext fun v => by rw [← hb, inv_smul_smul]
     rw [← move, ← back]
-    exact pairScore_le_max_after_baseChange φ h coeffLift
+    exact pairScore_le_max_after_baseChange φ h hInverseMapSpec
 
 end AuxiliaryTheory.PrimeCoordinates.ProjectiveSupportFibers

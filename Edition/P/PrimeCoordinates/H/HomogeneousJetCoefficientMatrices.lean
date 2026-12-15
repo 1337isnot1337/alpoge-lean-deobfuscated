@@ -63,8 +63,8 @@ theorem mem_jet_blocks_iff {q : ℕ} {A : ∀ e, M.Sub (Fin e)} {x} :
     x ∈ (blockOfSubmodules q A).1 ↔ ∀ d : Fin q, (fun i => x ⟨d, i⟩) ∈ (A (d + 1)).1 := PolynomialTruncation.mem_blockProduct _
 
 theorem jet_blocks_value_eq_sum (q : ℕ) (A : ∀ e, M.Sub (Fin e)) :
-    codimProfile (blockOfSubmodules q A) = ∑ d ∈ Finset.range q, codimProfile (A (d + 1)) := by
-  rw [blockOfSubmodules, codim_block_product Function.bijective_id, Finset.sum_range fun d => codimProfile (A (d + 1))]
+    codim2 (blockOfSubmodules q A) = ∑ d ∈ Finset.range q, codim2 (A (d + 1)) := by
+  rw [blockOfSubmodules, codim_block_product Function.bijective_id, Finset.sum_range fun d => codim2 (A (d + 1))]
 
 theorem iInf_jet_blocks {V : Type} [Fintype V] (q : ℕ) (A : V → ∀ e, M.Sub (Fin e)) :
     ⨅ v, blockOfSubmodules q (A v) = blockOfSubmodules q fun e => ⨅ v, A v e :=

@@ -43,12 +43,12 @@ theorem inf_rel_eq_gaussian_quadrant (ξ η : E) {p q s : ℝ} (hp : p ^ 2 = ‖
   rw [CoordinateFiltrations.joint_measure_eq_gaussian_pair h W ξ η hp hq hs, CoordinateFiltrations.step_inf_eq_read_inf, CoordinateFiltrations.val_read_eq_rel W
       (le_inf (CoordinateFiltrations.base_le_coordinate ρ _ _ _) (CoordinateFiltrations.base_le_coordinate ρ _ _ _)) (inf_le_left.trans (CoordinateFiltrations.coordinate_le_const_sup_base ρ _ _ _)),
     gaussianPair, map_measureReal_apply (by fun_prop) (measurableSet_Ici.prod measurableSet_Ici)] at corner
-  rw [← ENNReal.ofReal_toReal (ne_top_of_le_ne_top (CoordinateFiltrations.rel_cuts_ne_top h ρ ξ a 0)
+  rw [← ENNReal.ofReal_toReal (ne_top_of_le_ne_top (CoordinateFiltrations.rel_coordinate_submodule_ne_top h ρ ξ a 0)
     (ρ.M.rel_mono_left inf_le_left _)), ← corner]
   rfl
 
 theorem pairEval_col (ξ : E) (β β' : ℝ) :
-    r.sumRow (fun _ : Unit => ⟨0, 0⟩) (fun o : Bool => if o then ⟨ξ, β⟩ else ⟨0, β'⟩) = gaussianExpMax ‖ξ‖ β β' := by
+    r.onesRank (fun _ : Unit => ⟨0, 0⟩) (fun o : Bool => if o then ⟨ξ, β⟩ else ⟨0, β'⟩) = gaussianExpMax ‖ξ‖ β β' := by
   obtain ⟨ρ⟩ := r.nonempty_associated_structure
   obtain ⟨W⟩ := CoordinateFiltrations.nonempty_unit_interval_model h ρ
   have len := ρ.rel_high_low_eq_ofReal (fun o : Bool => if o then ⟨ξ, β⟩ else ⟨0, β'⟩) fun _ : Unit => ⟨0, 0⟩
@@ -60,7 +60,7 @@ theorem pairEval_col (ξ : E) (β β' : ℝ) :
   exact (ENNReal.toReal_ofReal (NNReal.coe_nonneg _)).symm
 
 theorem pairEval_row (ζ : E) (β β' : ℝ) :
-    r.sumRow (fun o : Bool => if o then ⟨ζ, -β⟩ else ⟨0, -β'⟩) (fun _ : Unit => ⟨0, 0⟩) = gaussianExpMax ‖ζ‖ β β' := by
+    r.onesRank (fun o : Bool => if o then ⟨ζ, -β⟩ else ⟨0, -β'⟩) (fun _ : Unit => ⟨0, 0⟩) = gaussianExpMax ‖ζ‖ β β' := by
   rw [← h.reflect2.pairEval_col]
   refine congrArg NNReal.toReal (Eq.trans ?_ (r.dual_rank_apply _ _ _).symm)
   congr 1

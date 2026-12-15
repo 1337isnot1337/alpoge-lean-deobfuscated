@@ -55,12 +55,12 @@ lemma dependsOnOneCoord_liftedPairData (q p) : DependsOnOneCoord fun x : LiftedI
 
 variable [Fintype CodeBit] [Fintype Kv]
 
-def LocalLiftPair (G : GeometricPoint2 T η) (y : BinaryVector T × LiftedIndex η CodeBit Kv → F) : Prop := ∀ (s : Bool) (n : F × BinaryVector η),
+def IsShiftConsistent (G : GeometricPoint2 T η) (y : BinaryVector T × LiftedIndex η CodeBit Kv → F) : Prop := ∀ (s : Bool) (n : F × BinaryVector η),
   (∀ k, y (0, .inr ((s, false, n), .inl none)) ≠ 1 → y (0, .inr ((s, false, n), .inr k)) = 0) ∧
-    ∀ r, y (0, .inr ((s, true, n), r)) = y (G.shift2 s n.2, .inr ((s, false, n), r))
+    ∀ r, y (0, .inr ((s, true, n), r)) = y (G.embedSide s n.2, .inr ((s, false, n), r))
 
 lemma auxSpace_localLiftPair_bound (G : GeometricPoint2 T η) :
-    hasSizeBound (4 * 2 ^ η * (2 * card Kv + 2 * η + 1)) fun y : BinaryVector T × LiftedIndex η CodeBit Kv → F => indicator2 (LocalLiftPair G y) := by
+    hasSizeBound (4 * 2 ^ η * (2 * card Kv + 2 * η + 1)) fun y : BinaryVector T × LiftedIndex η CodeBit Kv → F => indicator2 (IsShiftConsistent G y) := by
   refine of_size_le (indicator_forall fun s => indicator_forall fun n => indicator_and
     (indicator_forall fun k => atom_relation (.coord3 _) (.coord3 _) (.coord3 (0, .inr ((s, false, n), .inl none))) fun a b _ => a ≠ 1 → b = 0)
     (indicator_forall fun r => atom_relation (.coord3 _) (.coord3 _) (.coord3 (0, .inr ((s, false, n), .inl none))) fun a b _ => a = b)) ?_
@@ -71,24 +71,24 @@ lemma auxSpace_localLiftPair_bound (G : GeometricPoint2 T η) :
 lemma pairProduct_eq_sum_localLift (G : GeometricPoint2 T η) (m : (NodeSpace T η → Bool ⊕ CodeBit → F) → Bool → NodeSpace T η → BinaryVector η) (ok : ∀ c, hasOppositePairs c → G.withinBounds c (m c))
     (x : BinaryVector T → BinaryVector η × ((Bool ⊕ CodeBit) ⊕ Kv) → F) : globalFlaggedConsistency x = ∑ u : BinaryVector T → LiftIndex η Kv → F,
       (indicator2 ((fun s (p : PureShimura2 T η) t => u p.1 ((s, false, p.2), .inl t)) =
-          G.layerGateVars (fun j t => x j.1 (j.2, .inl t)) (m fun j t => x j.1 (j.2, .inl t)) ∧
+          G.boxRowCode2 (fun j t => x j.1 (j.2, .inl t)) (m fun j t => x j.1 (j.2, .inl t)) ∧
           hasOppositePairs fun (j : NodeSpace T η) t => x j.1 (j.2, .inl t)) *
-        ∏ g, indicator2 (LocalLiftPair G fun p => Sum.elim (x (g + p.1)) (u (g + p.1)) p.2)) *
+        ∏ g, indicator2 (IsShiftConsistent G fun p => Sum.elim (x (g + p.1)) (u (g + p.1)) p.2)) *
       flaggedConsistencyProduct fun g p => liftedPairData (Sum.elim (x g) (u g)) p.1 p.2 := by
   simp only [globalFlaggedConsistency, flaggedConsistencyProduct, pair_consistency_indicator_eq fun p : NodeSpace T η × _ => x p.1.1 (p.1.2, p.2), Fin.prod_univ_three, liftedPairData, Matrix.cons_val,
-    pairConsistency_packPairData, prod_boolIndicator, indicator_mul, LocalLiftPair, Sum.elim_inl, Sum.elim_inr, add_zero, forall_and]
+    pairConsistency_packPairData, prod_boolIndicator, indicator_mul, IsShiftConsistent, Sum.elim_inl, Sum.elim_inr, add_zero, forall_and]
   generalize hc : (fun (j : NodeSpace T η) t => x j.1 (j.2, .inl t)) = c
   have hc' : ∀ g j t, x g (j, .inl t) = c (g, j) t := fun g j t => congrFun₂ hc (g, j) t
   simp only [hc']
   let v : NodeSpace T η → Kv → F := fun i k => x i.1 (i.2, .inr k)
   let full : Bool → PureShimura2 T η → Option (Bool × Fin η) ⊕ Kv → F := fun s p =>
-    Sum.elim (G.layerGateVars c (m c) s p) (modularAction (GroupAction2 c) (G.boxCoord c (m c) s) v p)
+    Sum.elim (G.boxRowCode2 c (m c) s p) (activeFiberValue (GroupAction2 c) (G.boxCoord c (m c) s) v p)
   refine (Carry2.sum_indicator_eq_mul (fun g p => cond p.1.2.1 (G.evalShifted p.1.1 (full p.1.1) g p.1.2.2) (full p.1.1 (g, p.1.2.2)) p.2)
     fun u => ?_).symm
   have key := fun h : hasOppositePairs c => GeometricPoint2.two_layer_pairing_iff h (ok c h) v fun s p k => u p.1 ((s, false, p.2), .inr k)
   constructor
   · rintro ⟨⟨⟨e, h⟩, z, w⟩, H⟩
-    have e' : ∀ s g n t, u g ((s, false, n), .inl t) = G.layerGateVars c (m c) s (g, n) t := fun s g n => congrFun₃ e s (g, n)
+    have e' : ∀ s g n t, u g ((s, false, n), .inl t) = G.boxRowCode2 c (m c) s (g, n) t := fun s g n => congrFun₃ e s (g, n)
     simp only [w, e'] at z H
     obtain ⟨e1, e2⟩ := (key h).1 ⟨fun s p n => funext fun k => z p.1 s p.2 k n, H.1.1, H.1.2, H.2⟩
     have e3 : ∀ s g n r, u g ((s, false, n), r) = full s (g, n) r := by

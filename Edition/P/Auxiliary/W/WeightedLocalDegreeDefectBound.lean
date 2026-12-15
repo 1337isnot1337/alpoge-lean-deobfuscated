@@ -19,21 +19,21 @@ open MetricCone
 
 theorem DegreeTheory.boxDegreeDefect_le_sub_local_sums {A : ArithmeticModel} (d : DegreeTheory A) {ι : Type} [Fintype ι] {s : ι → Finset Nat.Primes}
     (hs : Pairwise fun a a' => Disjoint (s a) (s a')) (n : ι → ∀ ℓ, A.X ℓ) (hn : ∀ a ℓ, (A.pl ℓ).volume3 (n a ℓ) = 0)
-    {y z : A.M.F} {ρ : ℕ} (hFixE : A.isFiniteBasic y) (hFixedPair : A.isFiniteBasic z) (hy : LocalModels.IsIntegerStep y ρ) (hz : LocalModels.IsIntegerStep z ρ) :
+    {y z : A.M.F} {ρ : ℕ} (compatibility_of_successive_data : A.isFiniteBasic y) (hFixedPair : A.isFiniteBasic z) (hy : LocalModels.IsIntegerStep y ρ) (hz : LocalModels.IsIntegerStep z ρ) :
     d.boxDegreeDefect y z ≤ d.D y + d.D z - d.D (y ⊞₂ z) - ∑ a,
       (∑ ℓ ∈ s a, Real.log ℓ * (A.pl ℓ).b y (n a ℓ) + ∑ ℓ ∈ s a, Real.log ℓ * (A.pl ℓ).b z (n a ℓ) -
         ∑ ℓ ∈ s a, Real.log ℓ * (A.pl ℓ).b (y ⊞₂ z) (n a ℓ)) := by
   classical
   have my := grid_bounded_one_iff_integer_step.2 hy
   have hZAux := grid_bounded_one_iff_integer_step.2 hz
-  have part := (d.summable_log_mul_map_vector one_pos hFixE hFixedPair my hZAux).sum_le_tsum (Finset.univ.biUnion s) fun ℓ _ =>
+  have part := (d.summable_log_mul_map_vector one_pos compatibility_of_successive_data hFixedPair my hZAux).sum_le_tsum (Finset.univ.biUnion s) fun ℓ _ =>
     mul_nonneg (Real.log_natCast_nonneg _) (ArithmeticModel.map_vector_nonneg ℓ y z)
   rw [Finset.sum_biUnion fun a _ a' _ ne => hs ne] at part
   refine sub_le_sub_left (le_trans (Finset.sum_le_sum fun a _ => ?_) part) _
   rw [← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
   refine Finset.sum_le_sum fun ℓ _ => ?_
   rw [← mul_add, ← mul_sub]
-  exact mul_le_mul_of_nonneg_left (by linarith [d.local_b_add_sub_defect_le one_pos hFixE hFixedPair my hZAux ℓ (n a ℓ) (hn a ℓ)])
+  exact mul_le_mul_of_nonneg_left (by linarith [d.local_b_add_sub_defect_le one_pos compatibility_of_successive_data hFixedPair my hZAux ℓ (n a ℓ) (hn a ℓ)])
     (Real.log_natCast_nonneg _)
 
 namespace EffectiveMixedShimuraModelForm
@@ -56,7 +56,7 @@ theorem Place2.IsCoprime2.disjoint_primeDivisors {R : GrowthScale} : ∀ {𝔭 �
 namespace FinitePlace2
 variable {R : GrowthScale} (S : FinitePlace2 R)
 
-theorem exists_zero_volume_local_limit : ∀ {𝔭 : Place2}, 𝔭.withinBounds R → ∀ p : (S.stageFactor 𝔭).B, ∃ n : S.AffineChartFieldMaps,
+theorem exists_zero_volume_local_limit : ∀ {𝔭 : Place2}, 𝔭.withinBounds R → ∀ p : (S.stageFactor 𝔭).B, ∃ n : S.LocalSequence,
     (∀ i ℓ, (S.A.pl ℓ).volume3 (n i ℓ) = 0) ∧ ∀ (x : S.X) y, S.DegreeCompatible y x.1 → Tendsto (fun i =>
       (∑ ℓ ∈ 𝔭.primeDivisors i, Real.log ℓ * (S.A.pl ℓ).b (y i) (n i ℓ)) / ((S.lam i : ℝ) ^ 2 * R.J i))
       (R.U : Filter ℕ) (𝓝 (𝔭.finiteWeight * (𝔭.depth R * (S.stageFactor 𝔭).busemannSlope x p)))

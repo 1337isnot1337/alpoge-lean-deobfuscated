@@ -96,7 +96,7 @@ theorem hasBound_replicate_succ {X : A.M.Sub (ι ⊕ κ)} (hX : A.Generated X) (
   ring
 
 theorem hasBound_sub_binEntropy {θ : Type} [Fintype θ] {I : A.M.Sub ι} {K : A.M.Sub κ} {U : μ → A.M.Sub Unit}
-    {S : A.M.Sub ν} {T : A.M.Sub θ} (hU : ∀ j, U j ∈ A.basicSubs) (hc : EquivariantBasisChanges (blockSum2 (blockSum2 I K) (LocalModels.sigmaTensor U)) (blockSum2 S T))
+    {S : A.M.Sub ν} {T : A.M.Sub θ} (hU : ∀ j, U j ∈ A.basicSubs) (hc : EquivariantBasisChanges (blockSum2 (blockSum2 I K) (LocalModels.productSub U)) (blockSum2 S T))
     (hl : FiniteRankModel.size2 K + FiniteRankModel.size2 I = FiniteRankModel.size2 S) (n : ℕ) (h : A.HasConeLowerBound (replicate2 n S) α s) :
     A.HasConeLowerBound (blockSum2 (replicate2 n K) (replicate2 n I)) α (s - n * ∑ j, Real.binEntropy (FiniteRankModel.size2 (U j))) := by
   have hT : FiniteRankModel.size2 T = ∑ j, FiniteRankModel.size2 (U j) := by
@@ -104,10 +104,10 @@ theorem hasBound_sub_binEntropy {θ : Type} [Fintype θ] {I : A.M.Sub ι} {K : A
     simp only [FiniteRankModel.dim_sum, rank_sigmaTensor] at this
     linarith
   have e : EquivariantBasisChanges (blockSum2 (replicate2 n S) (replicate2 n T))
-      (blockSum2 (blockSum2 (replicate2 n K) (replicate2 n I)) (LocalModels.sigmaTensor fun p : μ × Fin n => U p.1)) := by
+      (blockSum2 (blockSum2 (replicate2 n K) (replicate2 n I)) (LocalModels.productSub fun p : μ × Fin n => U p.1)) := by
     rw [← copies_sigmaTensor]
     exact (copies_blockSum_reindex n S T).symm.trans <| (hc.symm.replicate2 n).trans <|
-      (copies_blockSum_reindex n (blockSum2 I K) (LocalModels.sigmaTensor U)).trans <|
+      (copies_blockSum_reindex n (blockSum2 I K) (LocalModels.productSub U)).trans <|
         ((copies_blockSum_reindex n I K).trans (blockSum_comm_reindex _ _)).blockSum2 (.refl2 _)
   have h' := HasConeLowerBound.remove_basic_tensor (U := fun p : μ × Fin n => U p.1) (fun p => hU p.1)
     (e.has_bound (hasBound_sum h (HasConeLowerBound.self2 (replicate2 n T) α)))

@@ -18,7 +18,7 @@ variable {p : ℕ} [Fact p.Prime] {ι : Type} [DecidableEq ι] {dep : ι → ℕ
 variable [Fintype ι]
 
 omit [DecidableEq ι] [Fintype ι] in
-private theorem weight_neg_eq_neg {V : Type} [AddCommGroup V] (wt : CoordIndex dep → V) (a : WittMultiIndex dep) :
+private theorem weight_neg2 {V : Type} [AddCommGroup V] (wt : CoordIndex dep → V) (a : WittMultiIndex dep) :
     Finsupp.weight (fun β => -wt β) a = -Finsupp.weight wt a := by
   simp [Finsupp.weight_apply, Finsupp.sum]
 
@@ -29,40 +29,40 @@ private theorem remaining_weight_neg {V : Type} [AddCommGroup V] (wt : CoordInde
 
 omit [Fact p.Prime] [Fintype ι] in
 private theorem tuple_weight_apply_eq_dual_weight (a : WittMultiIndex dep) (l : ι) :
-    Finsupp.weight (tupleExpWeight p) a l = dualIndexWeight p (indicatorWeight2 {l}) a := by
-  simp [Finsupp.weight_apply, Finsupp.sum, tupleExpWeight, dualIndexWeight, Finset.sum_apply]
+    Finsupp.weight (coordinateWeight3 p) a l = dualIndexWeight p (indicatorWeight2 {l}) a := by
+  simp [Finsupp.weight_apply, Finsupp.sum, coordinateWeight3, dualIndexWeight, Finset.sum_apply]
 
 omit [Fact p.Prime] in
 private theorem remaining_tuple_weight_empty_apply (t : CoordIndex dep → ℕ) (l : ι) :
-    remainingWeight (tupleExpWeight p) ∅ t l = ∑ β ∈ four_point_height_bound dep {l}, scaledCoord2 p t β := by
-  simp only [remainingWeight, Finset.compl_empty, Finset.sum_apply, Pi.smul_apply, tupleExpWeight, four_point_height_bound,
+    remainingWeight (coordinateWeight3 p) ∅ t l = ∑ β ∈ four_point_height_bound dep {l}, scaledCoord2 p t β := by
+  simp only [remainingWeight, Finset.compl_empty, Finset.sum_apply, Pi.smul_apply, coordinateWeight3, four_point_height_bound,
     Finset.sum_filter, scaledCoord2, indicatorWeight2]
   refine Finset.sum_congr rfl fun β _ => ?_
   split_ifs <;> simp [div_eq_mul_inv]
 
 omit [Fintype ι] in
 private theorem remainder_tuple_weight_eq {β : CoordIndex dep} {s : WittMultiIndex dep} (hs : s ∈ (Z.r β).support) :
-    Finsupp.weight (tupleExpWeight p) s = tupleExpWeight p β := by
+    Finsupp.weight (coordinateWeight3 p) s = coordinateWeight3 p β := by
   funext l
   rw [tuple_weight_apply_eq_dual_weight]
   have hb := (Z.hChain3 β s hs).2
   simp only [dualIndexWeight, Finsupp.weight_apply, Finsupp.sum, Pi.one_apply] at hb ⊢
-  rw [tupleExpWeight, div_eq_mul_one_div, ← hb, Finset.mul_sum]
+  rw [coordinateWeight3, div_eq_mul_one_div, ← hb, Finset.mul_sum]
   refine Finset.sum_congr rfl fun γ hγ => ?_
   rw [((Z.hChain3 β s hs).1 γ hγ).1, nsmul_eq_mul, nsmul_eq_mul]
   ring
 
 omit [Fact p.Prime] [Fintype ι] in
-private theorem tuple_exp_weight_nonneg (β : CoordIndex dep) : 0 ≤ tupleExpWeight p β := fun l =>
+private theorem tuple_exp_weight_nonneg (β : CoordIndex dep) : 0 ≤ coordinateWeight3 p β := fun l =>
   div_nonneg (by unfold indicatorWeight2; split_ifs <;> norm_num) (by positivity)
 
 omit [Fact p.Prime] [Fintype ι] in
-private theorem multiindex_tuple_weight_nonneg (a : WittMultiIndex dep) : 0 ≤ Finsupp.weight (tupleExpWeight p) a :=
+private theorem multiindex_tuple_weight_nonneg (a : WittMultiIndex dep) : 0 ≤ Finsupp.weight (coordinateWeight3 p) a :=
   Finset.sum_nonneg fun β _ => nsmul_nonneg (tuple_exp_weight_nonneg β) _
 
 omit [Fact p.Prime] in
 private theorem remaining_tuple_weight_nonneg (S : Finset (CoordIndex dep)) (t : CoordIndex dep → ℕ) :
-    0 ≤ remainingWeight (tupleExpWeight p) S t :=
+    0 ≤ remainingWeight (coordinateWeight3 p) S t :=
   Finset.sum_nonneg fun β _ => nsmul_nonneg (tuple_exp_weight_nonneg β) _
 
 omit [Fact p.Prime] [Fintype ι] in
@@ -73,45 +73,45 @@ private theorem singleton_dual_weight_le_total (a : WittMultiIndex dep) (l : ι)
   unfold indicatorWeight2; split_ifs <;> simp
 
 private theorem coeff_proj_ne_zero_degree (a : WittMultiIndex dep) (t : CoordIndex dep → ℕ)
-    (hNonzero : (coeffPolynomial Z h).coeff a * Z.G.π t ≠ 0) (l : ι) :
+    (hNonzero : (flattenedGradedOperator Z h).coeff a * Z.G.π t ≠ 0) (l : ι) :
     dualIndexWeight p (indicatorWeight2 {l}) a = ∑ β ∈ four_point_height_bound dep {l}, scaledCoord2 p t β := by
-  obtain ⟨t', ht'⟩ : ∃ t', Z.G.π t' * (coeffPolynomial Z h).coeff a * Z.G.π t ≠ 0 := by
+  obtain ⟨t', ht'⟩ : ∃ t', Z.G.π t' * (flattenedGradedOperator Z h).coeff a * Z.G.π t ≠ 0 := by
     by_contra imported_bound_spec
     exact hNonzero (mul_proj_eq_zero_of_blocks_zero Z.G fun t' => not_not.1 fun h' => imported_bound_spec ⟨t', h'⟩)
-  have h₁ := corrected_product_weight_bound Z h (tupleExpWeight p)
+  have h₁ := corrected_product_weight_bound Z h (coordinateWeight3 p)
     (fun β s hs => (remainder_tuple_weight_eq Z hs).ge) a t t' ht'
-  have h₂ := corrected_product_weight_bound Z h (fun β => -tupleExpWeight p β)
-    (fun β s hs => by rw [weight_neg_eq_neg, remainder_tuple_weight_eq Z hs]) a t t' ht'
+  have h₂ := corrected_product_weight_bound Z h (fun β => -coordinateWeight3 p β)
+    (fun β s hs => by rw [weight_neg2, remainder_tuple_weight_eq Z hs]) a t t' ht'
   rw [remaining_weight_univ, add_zero, add_zero] at h₁ h₂
-  rw [remaining_weight_neg, weight_neg_eq_neg, neg_le_neg_iff] at h₂
+  rw [remaining_weight_neg, weight_neg2, neg_le_neg_iff] at h₂
   rw [← tuple_weight_apply_eq_dual_weight, ← remaining_tuple_weight_empty_apply]
   exact congrFun (le_antisymm h₂ h₁) l
 
 private theorem coeff_mul_generator (β : CoordIndex dep) (a : WittMultiIndex dep) (ha : dualIndexWeight p 1 a ≤ h) :
-    (coeffPolynomial Z h).coeff a * Z.ϱ (MvPolynomial.X β) =
-      if a β = 0 then 0 else (coeffPolynomial Z h).coeff (a - Finsupp.single β 1) := by
+    (flattenedGradedOperator Z h).coeff a * Z.ϱ (MvPolynomial.X β) =
+      if a β = 0 then 0 else (flattenedGradedOperator Z h).coeff (a - Finsupp.single β 1) := by
   classical
   obtain ⟨l₁, l₂, hL⟩ := List.append_of_mem (mem_level_order β)
   have hnd : (l₁ ++ β :: l₂).Nodup := hL ▸ level_order_nodup
-  have hProd2 : (l₁ ++ β :: l₂).Pairwise fun a b => a.1.2 ≤ b.1.2 := hL ▸ level_order_pairwise
+  have hSorted : (l₁ ++ β :: l₂).Pairwise fun a b => a.1.2 ≤ b.1.2 := hL ▸ level_order_pairwise
   have hNodup := (List.perm_middle.nodup_iff).1 hnd
   rw [List.nodup_cons, List.mem_append, not_or] at hNodup
   have hdisj := List.disjoint_of_nodup_append hNodup.2
   have hl₂ : l₂.Nodup := hNodup.2.sublist (List.sublist_append_right l₁ l₂)
-  rw [List.pairwise_append, List.pairwise_cons] at hProd2
-  have hHeightLe2 : ∀ j ∈ l₁, j.1.2 ≤ β.1.2 := fun j hj => hProd2.2.2 j hj β (by simp)
+  rw [List.pairwise_append, List.pairwise_cons] at hSorted
+  have hLeBeta : ∀ j ∈ l₁, j.1.2 ≤ β.1.2 := fun j hj => hSorted.2.2 j hj β (by simp)
   set T := exponentCutoff p h β
   set F := correctedFactor Z h
   have hcomm : Commute (reverseProduct Z F l₁) (constantEmbedding Z (Z.ϱ (MvPolynomial.X β))) :=
     reverse_product_commute Z _ _ l₁ fun j hj =>
-      corrected_factor_commute_generator Z h (fun e => hNodup.1.1 (e ▸ hj)) (hHeightLe2 j hj)
-  have hMainBound : coeffPolynomial Z h * constantEmbedding Z (Z.ϱ (MvPolynomial.X β)) =
-      operatorVariable Z β * coeffPolynomial Z h - reverseProduct Z F l₂ *
+      corrected_factor_commute_generator Z h (fun e => hNodup.1.1 (e ▸ hj)) (hLeBeta j hj)
+  have hCoeffMul : flattenedGradedOperator Z h * constantEmbedding Z (Z.ϱ (MvPolynomial.X β)) =
+      operatorVariable Z β * flattenedGradedOperator Z h - reverseProduct Z F l₂ *
         ((operatorVariable Z β - constantEmbedding Z (remainderOperator Z β)) ^ (T + 1) *
           (constantEmbedding Z (slice Z β T) * reverseProduct Z F l₁)) := by
-    have hProdBound : coeffPolynomial Z h = reverseProduct Z F l₂ * F β * reverseProduct Z F l₁ := by
-      rw [coeffPolynomial, hL, reverse_product_append]; rfl
-    rw [hProdBound, mul_assoc, hcomm.eq, ← mul_assoc, mul_assoc (reverseProduct Z F l₂), corrected_factor_mul_generator,
+    have hCoeffSplit : flattenedGradedOperator Z h = reverseProduct Z F l₂ * F β * reverseProduct Z F l₁ := by
+      rw [flattenedGradedOperator, hL, reverse_product_append]; rfl
+    rw [hCoeffSplit, mul_assoc, hcomm.eq, ← mul_assoc, mul_assoc (reverseProduct Z F l₂), corrected_factor_mul_generator,
       mul_sub, sub_mul, ← mul_assoc (reverseProduct Z F l₂) (operatorVariable Z β),
       ← (operator_variable_commute Z β _).eq]
     simp only [mul_assoc]
@@ -120,21 +120,21 @@ private theorem coeff_mul_generator (β : CoordIndex dep) (a : WittMultiIndex de
       (constantEmbedding Z (slice Z β T) * reverseProduct Z F l₁))).coeff a = 0 := by
     refine eq_zero_of_blocks_zero Z.G fun t t' => not_not.1 fun hNonzero => ?_
     set S' := insert β l₁.toFinset
-    have hHeightLeAll : ∀ γ ∈ l₁.toFinset, γ.1.2 ≤ β.1.2 := fun γ hγ => hHeightLe2 γ (by simpa using hγ)
+    have hHeightLeAll : ∀ γ ∈ l₁.toFinset, γ.1.2 ≤ β.1.2 := fun γ hγ => hLeBeta γ (by simpa using hγ)
     have hd := fun s hs => remainder_support_avoids_insert Z hHeightLeAll (β := β) (s := s) hs
-    have hA := (variable_remaining_weight_bound Z (tupleExpWeight p) β S').sub2
-      (remainder_weight_bound Z (tupleExpWeight p) hd fun s hs => (remainder_tuple_weight_eq Z hs).ge)
+    have hA := (variable_remaining_weight_bound Z (coordinateWeight3 p) β S').sub2
+      (remainder_weight_bound Z (coordinateWeight3 p) hd fun s hs => (remainder_tuple_weight_eq Z hs).ge)
     have hG := weight_lower_bound_of_nonneg (G := Z.G) (multiindex_tuple_weight_nonneg (p := p))
       (remaining_tuple_weight_nonneg (p := p) S') (constantEmbedding Z (slice Z β T) * reverseProduct Z F l₁)
-    have hL₂ := reverse_product_weight_bound Z (tupleExpWeight p) F
+    have hL₂ := reverse_product_weight_bound Z (coordinateWeight3 p) F
       (fun γ _ hγ hS => corrected_factor_weight_bound Z h _ (fun s hs => (remainder_tuple_weight_eq Z hs).ge)
         hγ hS) l₂ S' hl₂
       (fun γ hγ hmem => by
         rcases Finset.mem_insert.1 hmem with rfl | hmem
         exacts [hNodup.1.2 hγ, hdisj (by simpa using hmem) hγ])
-      hProd2.2.1.2 (fun γ hγ b hb => by
+      hSorted.2.1.2 (fun γ hγ b hb => by
         rcases Finset.mem_insert.1 hγ with rfl | hγ
-        exacts [hProd2.2.1.1 b hb, hProd2.2.2 γ (by simpa using hγ) b (by simp [hb])])
+        exacts [hSorted.2.1.1 b hb, hSorted.2.2 γ (by simpa using hγ) b (by simp [hb])])
     have key := (hL₂.mul ((hA.pow (T + 1)).mul hG)) a t t' hNonzero
     have hU : S' ∪ l₂.toFinset = Finset.univ := by
       ext γ
@@ -147,19 +147,19 @@ private theorem coeff_mul_generator (β : CoordIndex dep) (a : WittMultiIndex de
     rw [hU, remaining_weight_univ] at key
     simp only [zero_add, add_zero] at key
     have hl := key β.1.1
-    rw [Pi.smul_apply, tuple_weight_apply_eq_dual_weight, tupleExpWeight] at hl
+    rw [Pi.smul_apply, tuple_weight_apply_eq_dual_weight, coordinateWeight3] at hl
     have hk : (0 : ℝ) < (p : ℝ) ^ β.1.2 :=
       pow_pos (Nat.cast_pos.2 (Fact.out : p.Prime).pos) _
-    have hVal2 : ((T + 1) • (indicatorWeight2 {β.1.1} β.1.1 / (p : ℝ) ^ β.1.2) : ℝ) =
+    have hScaledEq : ((T + 1) • (indicatorWeight2 {β.1.1} β.1.1 / (p : ℝ) ^ β.1.2) : ℝ) =
         h + 1 / (p : ℝ) ^ β.1.2 := by
       simp only [T, exponentCutoff, indicatorWeight2, Finset.mem_singleton, ite_true, nsmul_eq_mul]
       push_cast
       field_simp
-    rw [hVal2] at hl
+    rw [hScaledEq] at hl
     have := (singleton_dual_weight_le_total a β.1.1).trans ha
     have : (0 : ℝ) < 1 / (p : ℝ) ^ β.1.2 := by positivity
     linarith
-  have hc := congrArg (fun F => AddMonoidAlgebra.coeff F a) hMainBound
+  have hc := congrArg (fun F => AddMonoidAlgebra.coeff F a) hCoeffMul
   simp only [AddMonoidAlgebra.coeff_sub, Finsupp.sub_apply, hE, sub_zero] at hc
   rw [constant_embedding_eq_single, AddMonoidAlgebra.coeff_mul_single_zero] at hc
   rw [hc, operatorVariable]
@@ -185,7 +185,7 @@ private theorem remainder_total_degree_ge_two {β : CoordIndex dep} {s : WittMul
     refine Finset.sum_le_sum fun γ hγ => ?_
     rw [mul_one_div]
     exact div_le_div_of_nonneg_left (Nat.cast_nonneg _) (by positivity)
-      (pow_le_pow_right₀ (by linarith) (grid_weight_lt_of_collision Z hs hγ))
+      (pow_le_pow_right₀ (by linarith) (level_lt_of_mem_remainder_support Z hs hγ))
   rw [(Z.hChain3 β s hs).2, pow_succ, div_le_div_iff₀ hk (by positivity)] at hle
   nlinarith [mul_le_mul_of_nonneg_right hp hk.le]
 
@@ -196,7 +196,7 @@ private theorem remaining_unit_weight_empty (t : CoordIndex dep → ℕ) :
 private theorem product_difference_weight_ge_one :
     HasWeightLowerBound Z.G (fun _ : CoordIndex dep => (1 : ℝ)) (remainingWeight (fun _ => (1 : ℝ)) ∅)
       (remainingWeight (fun _ => (1 : ℝ)) Finset.univ)
-      (coeffPolynomial Z h - reverseProduct Z (plainFactor Z h) (flattenFinEquiv dep)) 1 := by
+      (flattenedGradedOperator Z h - reverseProduct Z (plainFactor Z h) (flattenFinEquiv dep)) 1 := by
   have h₁ : ∀ β, ∀ s ∈ (Z.r β).support,
       (1 : ℝ) ≤ Finsupp.weight (fun _ : CoordIndex dep => (1 : ℝ)) s :=
     fun β s hs => le_trans (by norm_num) (remainder_total_degree_ge_two Z hs)
@@ -217,11 +217,11 @@ private theorem ordered_index_eq_finsupp (u : CoordIndex dep → ℕ) :
 
 private theorem coeff_proj_of_sum_le {a u : CoordIndex dep → ℕ} (hu : ∀ β, u β ≤ exponentCutoff p h β)
     (hau : ∑ β, a β ≤ ∑ β, u β) :
-    (coeffPolynomial Z h).coeff (Finsupp.equivFunOnFinite.symm a) * Z.G.π u =
+    (flattenedGradedOperator Z h).coeff (Finsupp.equivFunOnFinite.symm a) * Z.G.π u =
       if a = u then nuProduct Z (flattenFinEquiv dep) (fun β => exponentCutoff p h β - u β) * Z.G.π u
       else 0 := by
   classical
-  have hD : (coeffPolynomial Z h - reverseProduct Z (plainFactor Z h) (flattenFinEquiv dep)).coeff
+  have hD : (flattenedGradedOperator Z h - reverseProduct Z (plainFactor Z h) (flattenFinEquiv dep)).coeff
       (Finsupp.equivFunOnFinite.symm a) * Z.G.π u = 0 := by
     refine mul_proj_eq_zero_of_blocks_zero Z.G fun t' => not_not.1 fun hNonzero => ?_
     have key := product_difference_weight_ge_one Z h _ u t' hNonzero
@@ -229,7 +229,7 @@ private theorem coeff_proj_of_sum_le {a u : CoordIndex dep → ℕ} (hu : ∀ β
     simp only [Finsupp.coe_equivFunOnFinite_symm, nsmul_eq_mul, mul_one] at key
     have : (∑ β, (a β : ℝ)) ≤ ∑ β, (u β : ℝ) := by exact_mod_cast hau
     linarith
-  rw [← add_sub_cancel (reverseProduct Z (plainFactor Z h) (flattenFinEquiv dep)) (coeffPolynomial Z h),
+  rw [← add_sub_cancel (reverseProduct Z (plainFactor Z h) (flattenFinEquiv dep)) (flattenedGradedOperator Z h),
     AddMonoidAlgebra.coeff_add, Finsupp.add_apply, add_mul, hD, add_zero,
     ← AddMonoidAlgebra.coeff_mul_single_zero, ← constant_embedding_eq_single,
     plain_product_mul_proj Z h u _ level_order_nodup, ite_eq_left (fun β _ => hu β),
@@ -240,13 +240,13 @@ private theorem coeff_proj_of_sum_le {a u : CoordIndex dep → ℕ} (hu : ∀ β
   · rw [ite_eq_right (fun e => hua (Finsupp.equivFunOnFinite.symm.injective e).symm),
       ite_eq_right hua]
 
-private theorem defect_eq_scaled :
+private theorem kernel_eq_comap_bot :
     Z.kernel h = Sub.comapEnd (nuProduct Z (flattenFinEquiv dep) (exponentCutoff p h)) ⊥ := by
   rw [nu_product_perm Z level_order_perm_univ]; rfl
 
 private theorem kernel_graded : Z.G.weightedCoeffBound (Z.kernel h) := by
   obtain ⟨δ, hδ⟩ := nu_product_shifts_grade Z (flattenFinEquiv dep) (exponentCutoff p h)
-  rw [defect_eq_scaled]
+  rw [kernel_eq_comap_bot]
   exact Z.G.kernel_graded_of_intertwining (φ := fun i => i + δ) hδ
 
 omit [DecidableEq ι] [Fintype ι] in
@@ -260,21 +260,21 @@ private theorem exponent_le_cutoff_of_weight_le {t : CoordIndex dep → ℕ} (ht
 
 private theorem dim_le_sum_kernel_components (F : Finset (CoordIndex dep → ℕ)) :
     (∀ t ∈ F, ∀ β, t β ≤ exponentCutoff p h β) → ∀ S : Z.N.Sub Unit, S ≤ Z.G.sub2 ↑F →
-    (∀ t ∈ F, S.mapEnd ((coeffPolynomial Z h).coeff (Finsupp.equivFunOnFinite.symm t)) = ⊥) →
+    (∀ t ∈ F, S.mapEnd ((flattenedGradedOperator Z h).coeff (Finsupp.equivFunOnFinite.symm t)) = ⊥) →
     size2 S ≤ ∑ t ∈ F, size2 (Z.kernel h ⊓ Z.G.sub2 {t}) := by
   classical
   refine Finset.induction_on_min_value (fun t => ∑ β, t β) F ?_ ?_
   · intro _ S hS _
     rw [Finset.coe_empty, Z.G.sub_empty, le_bot_iff] at hS
     rw [hS, dim_bot, Finset.sum_empty]
-  intro a s ha hMin2 ih hProduct3 S hS hVanish2
-  set x := (coeffPolynomial Z h).coeff (Finsupp.equivFunOnFinite.symm a)
-  have hInsert : Z.G.prob ↑(insert a s) = Z.G.π a + Z.G.prob ↑s := by
+  intro a s ha hsProp ih hProduct3 S hS hVanish2
+  set x := (flattenedGradedOperator Z h).coeff (Finsupp.equivFunOnFinite.symm a)
+  have hInsertEq : Z.G.prob ↑(insert a s) = Z.G.π a + Z.G.prob ↑s := by
     rw [Finset.coe_insert, Set.insert_eq, Z.G.setProj_union_of_disjoint (by simpa using ha), Z.G.setProj_singleton]
   have hxs : x * Z.G.prob ↑s = 0 := by
     rw [set_proj_finset_eq_sum, Finset.mul_sum]
     refine Finset.sum_eq_zero fun u hu => ?_
-    rw [coeff_proj_of_sum_le Z h (hProduct3 u (Finset.mem_insert_of_mem hu)) (hMin2 u hu),
+    rw [coeff_proj_of_sum_le Z h (hProduct3 u (Finset.mem_insert_of_mem hu)) (hsProp u hu),
       ite_eq_right fun (e : a = u) => ha (e ▸ hu)]
   have hxa : x * Z.G.π a =
       nuProduct Z (flattenFinEquiv dep) (fun β => exponentCutoff p h β - a β) * Z.G.π a := by
@@ -285,12 +285,12 @@ private theorem dim_le_sum_kernel_components (F : Finset (CoordIndex dep → ℕ
     congr 1
     funext β
     simp [Nat.add_sub_cancel' (hProduct3 a (Finset.mem_insert_self a s) β)]
-  have hab2 : nuProduct Z (flattenFinEquiv dep) (exponentCutoff p h) * Z.G.π a =
+  have hMulPi : nuProduct Z (flattenFinEquiv dep) (exponentCutoff p h) * Z.G.π a =
       nuProduct Z (flattenFinEquiv dep) a * (x * Z.G.prob ↑(insert a s)) := by
-    rw [hInsert, mul_add, hxs, add_zero, hxa, hsplit, mul_assoc]
+    rw [hInsertEq, mul_add, hxs, add_zero, hxa, hsplit, mul_assoc]
   have hfix : ∀ y ∈ S.1, ∀ i, (Z.G.prob ↑(insert a s)).1 (y i) = y i :=
     fun y hy => (mem_sub_iff_set_proj_fixed Z.G).1 (hS hy)
-  have hZeroTerm : ∀ y ∈ S.1, ∀ i, x.1 (y i) = 0 := fun y hy i => by
+  have hZeroOn : ∀ y ∈ S.1, ∀ i, x.1 (y i) = 0 := fun y hy i => by
     have hmem : (fun i => x.1 (y i)) ∈ (S.mapEnd x).1 := ⟨y, hy, rfl⟩
     rw [hVanish2 a (Finset.mem_insert_self a s), mem_bot_iff_eq_zero] at hmem
     exact congrFun hmem i
@@ -298,10 +298,10 @@ private theorem dim_le_sum_kernel_components (F : Finset (CoordIndex dep → ℕ
   refine add_le_add (dim_strictMono.monotone (le_inf ?_ ?_))
     (ih (fun t ht => hProduct3 t (Finset.mem_insert_of_mem ht)) _ ?_ ?_)
   · rintro _ ⟨y, hy, rfl⟩
-    rw [defect_eq_scaled, Sub.mem_comapEnd, mem_bot_iff_eq_zero]
+    rw [kernel_eq_comap_bot, Sub.mem_comapEnd, mem_bot_iff_eq_zero]
     funext i
     change (nuProduct Z (flattenFinEquiv dep) (exponentCutoff p h)).1 ((Z.G.π a).1 (y i)) = 0
-    rw [← mul_apply3, hab2, mul_apply3, mul_apply3, hfix y hy i, hZeroTerm y hy i, map_zero]
+    rw [← mul_apply3, hMulPi, mul_apply3, mul_apply3, hfix y hy i, hZeroOn y hy i, map_zero]
   · rw [respectsWeights.sub2, Z.G.setProj_singleton]
     exact (Sub.gc_mapEnd_comapEnd _).monotone_l le_top
   · rintro y ⟨hyS, hyk⟩
@@ -309,7 +309,7 @@ private theorem dim_le_sum_kernel_components (F : Finset (CoordIndex dep → ℕ
     intro i
     have h₁ := hfix y hyS i
     have h₂ : (Z.G.π a).1 (y i) = 0 := congrFun (mem_bot_iff_eq_zero.1 (Sub.mem_comapEnd.1 hyk)) i
-    rw [hInsert] at h₁
+    rw [hInsertEq] at h₁
     change (Z.G.π a).1 (y i) + (Z.G.prob ↑s).1 (y i) = y i at h₁
     rwa [h₂, zero_add] at h₁
   · intro t ht
@@ -318,7 +318,7 @@ private theorem dim_le_sum_kernel_components (F : Finset (CoordIndex dep → ℕ
 
 private theorem dim_le_graded_kernel_inter (H : Set (CoordIndex dep → ℕ)) (S : Z.N.Sub Unit)
     (hH : ∀ t ∈ H, ∀ β, scaledCoord2 p t β ≤ h) (hS : S ≤ Z.G.sub2 H)
-    (hVanish2 : ∀ t ∈ H, S.mapEnd ((coeffPolynomial Z h).coeff (Finsupp.equivFunOnFinite.symm t)) = ⊥) :
+    (hVanish2 : ∀ t ∈ H, S.mapEnd ((flattenedGradedOperator Z h).coeff (Finsupp.equivFunOnFinite.symm t)) = ⊥) :
     size2 S ≤ size2 (Z.G.sub2 H ⊓ Z.kernel h) := by
   classical
   set F := (Fintype.piFinset fun β => Finset.range (exponentCutoff p h β + 1)).filter (· ∈ H)
@@ -338,7 +338,7 @@ private theorem dim_le_graded_kernel_inter (H : Set (CoordIndex dep → ℕ)) (S
 end Reduction2
 
 theorem constructCoefficientProjections : reductionExists := fun _ _ _ _ _ _ Z h =>
-  ⟨{ π := (coeffPolynomial Z h).coeff
+  ⟨{ π := (flattenedGradedOperator Z h).coeff
      degree := coeff_proj_ne_zero_degree Z h
      linear := coeff_mul_generator Z h
      short := dim_le_graded_kernel_inter Z h }⟩

@@ -95,7 +95,7 @@ theorem lift_top3 : lift C (⊤ : C.inducedMap.Sub ι) = matrixBlock fun j : Fin
 theorem lift_bot2 : lift C (⊥ : C.inducedMap.Sub ι) = matrixBlock fun j : Fin C.n => (C.c j.succ).pow ι :=
   StrictMeasuredSystem.lift_bot2.trans (stack_power_eq_matrix_block _)
 
-theorem lift_graded_map (S : M.Sub ι) : lift C (C.gradedMap ι S) = matrixBlock (gradedPiece C S) :=
+theorem lift_eq_graded_piece_image (S : M.Sub ι) : lift C (C.gradedMap ι S) = matrixBlock (gradedPiece C S) :=
   ext2 fun x => (C.mem_lift_graded_map_iff S x).trans mem_matrix_block_iff.symm
 
 theorem dimension_of_lift_eq_block {X : C.inducedMap.Sub ι} {Y : Fin C.n → M.Sub ι} (h : lift C X = matrixBlock Y) :
@@ -105,7 +105,7 @@ theorem dimension_of_lift_eq_block {X : C.inducedMap.Sub ι} {Y : Fin C.n → M.
 
 theorem dimension_inf_graded_map_blocks (S T : M.Sub ι) : size2 (C.gradedMap ι S ⊓ C.gradedMap ι T) =
     ∑ j, (size2 (gradedPiece C S j ⊓ gradedPiece C T j) - size2 (M := M) ((C.c j.succ).pow ι)) :=
-  dimension_of_lift_eq_block C (by rw [lift_inf3, lift_graded_map, lift_graded_map, matrix_block_inf])
+  dimension_of_lift_eq_block C (by rw [lift_inf3, lift_eq_graded_piece_image, lift_eq_graded_piece_image, matrix_block_inf])
 
 theorem rank_chain_inf_eq_sum (S T : M.Sub ι) : size2 (C.gradedMap ι S ⊓ C.gradedMap ι T) =
     ∑ j, size2 (intervalMap (combined_span_mono C j) ι S ⊓ intervalMap (combined_span_mono C j) ι T) := by
@@ -120,9 +120,9 @@ theorem exists_lifted_group_action {G : Type} [Group G] (a : FiniteRankModel.Gro
     (fun g => by simp only [Hom.app_pi, h])
   refine ⟨⟨b, fun g => of_rel_eq fun ι _ S T =>
     (congrArg₂ M.rel (hb g ι S) (hb g ι T)).trans ((a.hom_preserves_rank g).rel _ _)⟩, fun g ι _ S => ?_, hb⟩
-  refine lift_injective3 ((lift_graded_map C _).trans (Eq.trans ?_ (hb g ι (C.gradedMap ι S)).symm))
+  refine lift_injective3 ((lift_eq_graded_piece_image C _).trans (Eq.trans ?_ (hb g ι (C.gradedMap ι S)).symm))
   change _ = (a.hom g).app _ (lift C (C.gradedMap ι S))
-  rw [lift_graded_map, app_matrix_block]
+  rw [lift_eq_graded_piece_image, app_matrix_block]
   simp only [gradedPiece, Hom.app_sup, Hom.app_inf, Hom.app_pow, h]
   rfl
 
@@ -132,7 +132,7 @@ theorem is_compl_graded_map_of_split {X Y : M.Sub Unit} (h : IsCompl X Y) (hc : 
     IsCompl (C.gradedMap Unit X) (C.gradedMap Unit Y) := by
   have sup : C.gradedMap Unit X ⊔ C.gradedMap Unit Y = ⊤ := by
     refine top_unique (lift_le_lift_iff.1 ?_)
-    rw [lift_top3, lift_sup2, lift_graded_map, lift_graded_map, ← matrix_block_sup]
+    rw [lift_top3, lift_sup2, lift_eq_graded_piece_image, lift_eq_graded_piece_image, ← matrix_block_sup]
     refine matrix_block_mono fun j => ?_
     simp only [gradedPiece, pow_unit]
     exact (hc _).le.trans (sup_le_sup ((inf_comm _ _).le.trans le_sup_left) ((inf_comm _ _).le.trans le_sup_left))

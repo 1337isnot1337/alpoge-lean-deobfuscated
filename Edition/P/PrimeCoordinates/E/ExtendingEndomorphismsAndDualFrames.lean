@@ -53,7 +53,7 @@ end Extend
 section Frames
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-theorem exists_map_orthogonal_dual_frames (v w : ι → V) (φ ψ : ι → Module.Dual K V)
+theorem exists_linear_equiv_swap_dual_families (v w : ι → V) (φ ψ : ι → Module.Dual K V)
     (hPhiEq2 : ∀ i j, φ i (v j) = if i = j then 1 else 0) (hPowerIdentity : ∀ i j, ψ i (w j) = if i = j then 1 else 0)
     (hφw : ∀ i j, φ i (w j) = 0) (hSumCoord : ∀ i j, ψ i (v j) = 0) :
     ∃ g : V ≃ₗ[K] V, (∀ i, g (v i) = w i) ∧ (∀ i x, φ i (g.symm x) = ψ i x) ∧
@@ -90,7 +90,7 @@ theorem exists_vectors_dual_of_linearIndependent (φ : ι → Module.Dual K V) (
     ∃ v : ι → V, ∀ i j, φ i (v j) = if i = j then 1 else 0 := by
   have hsurj : LinearMap.range (LinearMap.pi φ) = ⊤ := by
     by_contra hNonzero
-    obtain ⟨f, hfNeZero2, hf⟩ := Submodule.exists_le_ker_of_lt_top _ (lt_top_iff_ne_top.2 hNonzero)
+    obtain ⟨f, hLeKer, hf⟩ := Submodule.exists_le_ker_of_lt_top _ (lt_top_iff_ne_top.2 hNonzero)
     have hsum : ∑ i, f (Pi.single i 1) • φ i = 0 := by
       ext x
       have hx : f (LinearMap.pi φ x) = 0 := hf ⟨x, rfl⟩
@@ -99,7 +99,7 @@ theorem exists_vectors_dual_of_linearIndependent (φ : ι → Module.Dual K V) (
       refine Finset.sum_congr rfl fun i _ => ?_
       rw [LinearMap.smul_apply, smul_eq_mul, mul_comm, ← smul_eq_mul, ← map_smul, ← Pi.single_smul]
       simp
-    refine hfNeZero2 (LinearMap.pi_ext' fun i => LinearMap.ext_ring ?_)
+    refine hLeKer (LinearMap.pi_ext' fun i => LinearMap.ext_ring ?_)
     simpa using Fintype.linearIndependent_iff.1 hφ _ hsum i
   choose v hWitness using fun j => LinearMap.range_eq_top.1 hsurj (Pi.single j 1)
   exact ⟨v, fun i j => by simpa [Pi.single_apply] using congrFun (hWitness j) i⟩

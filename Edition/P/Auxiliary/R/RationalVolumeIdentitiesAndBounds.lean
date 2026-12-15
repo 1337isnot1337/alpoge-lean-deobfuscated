@@ -37,7 +37,7 @@ variable {A : ArithmeticModel} (d : DegreeTheory A) {ι κ μ : Type} [Fintype �
 
 theorem deg_bot : d.deg (⊥ : A.M.Sub ι) = 0 := MatrixAndDegreeTheory.deg_bot d
 theorem deg_top : d.deg (⊤ : A.M.Sub ι) = 0 := MatrixAndDegreeTheory.deg_top d
-theorem deg_sigmaTensor {U : ι → A.M.Sub Unit} (h : ∀ j, A.Generated (U j)) : d.deg (LocalModels.sigmaTensor U) = ∑ j, d.deg (U j) :=
+theorem deg_sigmaTensor {U : ι → A.M.Sub Unit} (h : ∀ j, A.Generated (U j)) : d.deg (LocalModels.productSub U) = ∑ j, d.deg (U j) :=
   MatrixAndDegreeTheory.deg_sigmaTensor d h
 theorem deg_stack {J : Type} [Fintype J] {S : J → A.M.Sub ι} (h : ∀ j, A.Generated (S j)) :
     d.deg (SubmoduleModel.Sub.stack S : A.M.Sub (ι × J)) = ∑ j, d.deg (S j) := MatrixAndDegreeTheory.deg_stack d J S h
@@ -105,11 +105,11 @@ theorem rationalVolume_mul_of_surjective [DecidableEq κ] (hS : A.Generated S) {
   obtain ⟨q, u, v, hq, hu, hWitness⟩ := exists_common_int_matrix_multiple t p
   have hq' : (q : ℝ) ≠ 0 := Int.cast_ne_zero.2 hq
   have h : intMatrixCast ℚ (v * u) = ((q * q : ℤ) : ℚ) • (p * t) := by
-    rw [of_real_int_matrix_mul, hu, hWitness, Matrix.smul_mul, Matrix.mul_smul, smul_smul, Int.cast_mul]
-  have hDetAux4 : (v.det : ℚ) = q ^ Fintype.card κ * p.det := by rw [Int.cast_det, ← intMatrixCast, hWitness, Matrix.det_smul]
-  have hv₀ : v.det ≠ 0 := Int.cast_ne_zero.1 (hDetAux4 ▸ mul_ne_zero (pow_ne_zero _ (Int.cast_ne_zero.2 hq)) hp)
+    rw [intMatrixCast_mul, hu, hWitness, Matrix.smul_mul, Matrix.mul_smul, smul_smul, Int.cast_mul]
+  have hDetCast : (v.det : ℚ) = q ^ Fintype.card κ * p.det := by rw [Int.cast_det, ← intMatrixCast, hWitness, Matrix.det_smul]
+  have hv₀ : v.det ≠ 0 := Int.cast_ne_zero.1 (hDetCast ▸ mul_ne_zero (pow_ne_zero _ (Int.cast_ne_zero.2 hq)) hp)
   have hdet' : (v.det : ℝ) = q ^ Fintype.card κ * p.det := by
-    simpa only [Rat.cast_intCast, Rat.cast_mul, Rat.cast_pow] using congrArg (Rat.cast : ℚ → ℝ) hDetAux4
+    simpa only [Rat.cast_intCast, Rat.cast_mul, Rat.cast_pow] using congrArg (Rat.cast : ℚ → ℝ) hDetCast
   have htop : (S.map (p * t) : A.M.Sub κ) = ⊤ := by
     rw [← SubmoduleModel.Sub.map_map2, ht]
     exact SubmoduleModel.Sub.map_top_of_rightInverse (Matrix.mul_nonsing_inv _ hp.isUnit)
@@ -124,7 +124,7 @@ theorem rationalVolume_mul_add_kernel (hS : A.Generated S) (s : Matrix μ κ ℚ
   obtain ⟨q, u, v, hq, hu, hWitness⟩ := exists_common_int_matrix_multiple t s
   have hq' : (q : ℚ) ≠ 0 := Int.cast_ne_zero.2 hq
   have h : intMatrixCast ℚ (v * u) = ((q * q : ℤ) : ℚ) • (s * t) := by
-    rw [of_real_int_matrix_mul, hu, hWitness, Matrix.smul_mul, Matrix.mul_smul, smul_smul, Int.cast_mul]
+    rw [intMatrixCast_mul, hu, hWitness, Matrix.smul_mul, Matrix.mul_smul, smul_smul, Int.cast_mul]
   have hmul := volume_mul_add_volume_kernel d hS v u
   rw [int_kernel_eq_inf_ker_of_smul (Int.cast_ne_zero.2 (mul_ne_zero hq hq)) h, int_image_eq_map_of_smul hq' hu] at hmul
   have hlg := FiniteRankModel.dim_eq_map_add_ker s (S.map t : A.M.Sub κ)
@@ -156,22 +156,22 @@ theorem rationalVolume_le_of_entriesBoundedBy (hS : A.Generated S) {t : Matrix �
   have entry : ∀ k i, (u k i).natAbs ≤ matrixHeight u := fun k i =>
     Finset.le_sup (f := fun p : κ × ι => (u p.1 p.2).natAbs) (Finset.mem_univ (k, i))
   by_cases h₀ : matrixHeight u = 0
-  · have hAux4 : u = 0 := by
+  · have huZero : u = 0 := by
       ext k i
       exact Int.natAbs_eq_zero.1 (Nat.le_zero.1 (h₀ ▸ entry k i))
     have hbot : (S.map t : A.M.Sub κ) = ⊥ := by
-      rw [← int_image_eq_map_of_smul hq' hu, hAux4, ArithmeticModel.commutant_bound_of_pow_sub, intMatrixCast_zero, SubmoduleModel.Sub.map_zero2]
+      rw [← int_image_eq_map_of_smul hq' hu, huZero, ArithmeticModel.commutant_bound_of_pow_sub, intMatrixCast_zero, SubmoduleModel.Sub.map_zero2]
     rw [d.rationalVolume_eq_zero_of_map_bot hS hbot, hbot, FiniteRankModel.dim_bot, zero_mul, zero_add]
     exact mul_nonneg two_pos.le (sizeLogCost_nonneg _)
-  have hQPos2 : 0 < |(q : ℝ)| := abs_pos.2 (Int.cast_ne_zero.2 hq)
+  have hAbsQPos : 0 < |(q : ℝ)| := abs_pos.2 (Int.cast_ne_zero.2 hq)
   have norm : (matrixHeight u : ℝ) ≤ |(q : ℝ)| * N := by
     rw [← Nat.le_floor_iff (by positivity)]
     refine Finset.sup_le fun p _ => Nat.le_floor ?_
     have e : (u p.1 p.2 : ℝ) = q * t p.1 p.2 := by exact_mod_cast congrFun (congrFun hu p.1) p.2
     rw [Nat.cast_natAbs, Int.cast_abs, e, abs_mul]
-    exact mul_le_mul_of_nonneg_left (ht _ _) hQPos2.le
+    exact mul_le_mul_of_nonneg_left (ht _ _) hAbsQPos.le
   have hlog := Real.log_le_log (Nat.cast_pos.2 (Nat.pos_of_ne_zero h₀)) norm
-  rw [Real.log_mul hQPos2.ne' hN.ne'] at hlog
+  rw [Real.log_mul hAbsQPos.ne' hN.ne'] at hlog
   have hK := volume_le_image_dim_log_add_cost d hS h₀ entry
   rw [int_image_eq_map_of_smul hq' hu] at hK
   have := mul_le_mul_of_nonneg_left hlog (FiniteRankModel.dim_nonneg (M := A.M) (S.map t))

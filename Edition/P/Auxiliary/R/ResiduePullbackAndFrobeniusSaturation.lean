@@ -166,10 +166,10 @@ theorem linear_pow_eq_expand_frobenius (Λ : FrobeniusData K) (α β : K) :
     (C α * X + C β) ^ Λ.q = expand K Λ.q (C (Λ.φ α) * X + C (Λ.φ β)) := by
   rw [map_add, map_mul, expand_C, expand_C, expand_X]
   rcases eq_or_ne α 0 with rfl | hα
-  · simp [Λ.apply_eq_pow, Λ.q_pos.ne']
+  · simp [Λ.action_eq_iff_eventually, Λ.q_pos.ne']
   · have : C α * X + C β = C α * (X - C (-β / α)) := by
       rw [mul_sub, ← C_mul, mul_div_cancel₀ _ hα, C_neg, sub_neg_eq_add]
-    rw [this, mul_pow, Λ.poly, ← C_pow, ← Λ.apply_eq_pow, mul_sub, ← C_mul, ← map_mul, mul_div_cancel₀ _ hα, map_neg, C_neg,
+    rw [this, mul_pow, Λ.poly, ← C_pow, ← Λ.action_eq_iff_eventually, mul_sub, ← C_mul, ← map_mul, mul_div_cancel₀ _ hα, map_neg, C_neg,
       sub_neg_eq_add]
 
 theorem frobenius_pair_ne_zero (Λ : FrobeniusData K) {α β : K} (h : (α, β) ≠ 0) : (Λ.φ α, Λ.φ β) ≠ 0 := by

@@ -22,7 +22,7 @@ def pairing5 (x y : Filtration2 L) : ℝ := ∫ p, p.1 * p.2 ∂jointMeasure x y
 private theorem integrable_fst (x y : Filtration2 L) : Integrable (fun p : ℝ × ℝ => p.1) (jointMeasure x y) :=
   (memLp_fst_jointMeasure x y).integrable one_le_two
 
-private theorem integrable_mul_comp (x y : Filtration2 L) : Integrable (fun p : ℝ × ℝ => p.1 * p.2) (jointMeasure x y) :=
+private theorem integrable_mul3 (x y : Filtration2 L) : Integrable (fun p : ℝ × ℝ => p.1 * p.2) (jointMeasure x y) :=
   (memLp_fst_jointMeasure x y).integrable_mul (memLp_snd_jointMeasure x y)
 
 theorem pairing_indicator_iSup_upper (z x : Filtration2 L) {U : Set ℝ} (hU : IsUpperSet U) :
@@ -44,8 +44,8 @@ theorem pairing_indicator_top (z x : Filtration2 L) : pairing5 z (indicator2 ⊤
 
 theorem pairing_eq_integrated_degree (z x : Filtration2 L) : pairing5 z x = integratedDegree (fun S => pairing5 z (indicator2 S)) x := by
   simp only [integratedDegree, pairing_indicator_step, pairing_indicator_top z x]
-  rw [integral_split_centered_at_zero (integrable_centered_inner_step measurable_snd measurable_fst (integrable_fst z x) (integrable_mul_comp z x)),
-    integral_centered_inner_step measurable_snd measurable_fst (integrable_fst z x) (integrable_mul_comp z x), pairing5]
+  rw [integral_split_centered_at_zero (integrable_centered_inner_step measurable_snd measurable_fst (integrable_fst z x) (integrable_mul3 z x)),
+    integral_centered_inner_step measurable_snd measurable_fst (integrable_fst z x) (integrable_mul3 z x), pairing5]
 
 private theorem centered_indicator_integral_eq_val (z : Filtration2 L) (S : L) (a : ℝ) :
     ((∫ p, (if 1 ≤ p.2 then 1 else 0) * (if a ≤ p.1 then 1 else 0) ∂jointMeasure z (indicator2 S)) -

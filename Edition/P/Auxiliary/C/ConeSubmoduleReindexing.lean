@@ -20,7 +20,7 @@ omit [Fintype ι] in
 theorem sub_ext {S T : A.M.Sub ι} (h : ∀ x, x ∈ S.1 ↔ x ∈ T.1) : S = T := Subtype.ext (Submodule.ext h)
 
 omit [Fintype κ] in
-theorem arithmeticAction_permMatrix (e : ι ≃ κ) (x : ι → A.M.W) : AuxiliaryTheory.act2 A.M.W (equivMatrix ℚ e) x = x ∘ e.symm := by
+theorem arithmeticAction_equivMatrix2 (e : ι ≃ κ) (x : ι → A.M.W) : AuxiliaryTheory.act2 A.M.W (equivMatrix ℚ e) x = x ∘ e.symm := by
   funext k
   classical
   simp [AuxiliaryTheory.act2, equivMatrix, ← Equiv.eq_symm_apply]
@@ -43,10 +43,10 @@ theorem mem_blockSum {S : A.M.Sub ι} {T : A.M.Sub κ} {x : ι ⊕ κ → A.M.W}
 theorem mem_reindex {e : ι ≃ κ} {S : A.M.Sub ι} {x : κ → A.M.W} : x ∈ (perm_matrix e S).1 ↔ x ∘ e ∈ S.1 := by
   constructor
   · rintro ⟨z, hz, rfl⟩
-    rw [arithmeticAction_permMatrix]
+    rw [arithmeticAction_equivMatrix2]
     simpa [Function.comp_def] using hz
   · intro h
-    exact ⟨x ∘ e, h, by rw [arithmeticAction_permMatrix]; funext k; simp⟩
+    exact ⟨x ∘ e, h, by rw [arithmeticAction_equivMatrix2]; funext k; simp⟩
 
 theorem mem_flat {S : A.M.Sub (ι ⊕ κ)} {x : κ → A.M.W} : x ∈ (flat S).1 ↔ Sum.elim (0 : ι → A.M.W) x ∈ S.1 := by
   rw [← arithmeticAction_sndInclusion]
@@ -73,8 +73,8 @@ theorem mem_iInf_iff {B : κ → A.M.Sub ι} {x : ι → A.M.W} : x ∈ (⨅ j, 
   simp
 
 theorem mem_sigmaTensor_iff {U : ι → A.M.Sub Unit} {x : ι → A.M.W} :
-    x ∈ (LocalModels.sigmaTensor U).1 ↔ ∀ j, (fun _ : Unit => x j) ∈ (U j).1 := by
-  rw [LocalModels.sigmaTensor, mem_iInf_iff]
+    x ∈ (LocalModels.productSub U).1 ↔ ∀ j, (fun _ : Unit => x j) ∈ (U j).1 := by
+  rw [LocalModels.productSub, mem_iInf_iff]
   refine forall_congr' fun j => ?_
   change AuxiliaryTheory.act2 A.M.W _ x ∈ (U j).1 ↔ _
   congr! 1
@@ -128,19 +128,19 @@ theorem eq_of_isEmpty [IsEmpty ι] (S S' : A.M.Sub ι) : S = S' := by
   exact iff_of_true S.1.zero_mem S'.1.zero_mem
 
 theorem sigmaTensor_sum_elim (U : ι → A.M.Sub Unit) (U' : κ → A.M.Sub Unit) :
-    LocalModels.sigmaTensor (Sum.elim U U') = blockSum2 (LocalModels.sigmaTensor U) (LocalModels.sigmaTensor U') :=
+    LocalModels.productSub (Sum.elim U U') = blockSum2 (LocalModels.productSub U) (LocalModels.productSub U') :=
   sub_ext fun _ => by simp only [mem_blockSum, mem_sigmaTensor_iff, Sum.forall]; rfl
 
-theorem perm_matrix_sigmaTensor (e : ι ≃ κ) (U : ι → A.M.Sub Unit) : perm_matrix e (LocalModels.sigmaTensor U) = LocalModels.sigmaTensor (U ∘ e.symm) := by
+theorem perm_matrix_sigmaTensor (e : ι ≃ κ) (U : ι → A.M.Sub Unit) : perm_matrix e (LocalModels.productSub U) = LocalModels.productSub (U ∘ e.symm) := by
   refine sub_ext fun x => ?_
   simp only [mem_reindex, mem_sigmaTensor_iff]
   exact ⟨fun h k => by simpa using h (e.symm k), fun h i => by simpa using h (e i)⟩
 
-theorem constPow_unit_eq (U : A.M.Sub Unit) : LocalModels.sigmaTensor (fun _ : Unit => U) = U := by
+theorem constPow_unit_eq (U : A.M.Sub Unit) : LocalModels.productSub (fun _ : Unit => U) = U := by
   refine sub_ext fun x => ?_
   rw [mem_sigmaTensor_iff, Unique.forall_iff]
 
-theorem sigmaTensor_bot : LocalModels.sigmaTensor (fun _ : ι => (⊥ : A.M.Sub Unit)) = ⊥ := by
+theorem sigmaTensor_bot : LocalModels.productSub (fun _ : ι => (⊥ : A.M.Sub Unit)) = ⊥ := by
   refine sub_ext fun x => ?_
   simp only [mem_sigmaTensor_iff, mem_bot2, funext_iff, Pi.zero_apply, forall_const]
 

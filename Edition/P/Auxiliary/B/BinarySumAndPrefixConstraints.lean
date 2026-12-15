@@ -21,7 +21,7 @@ namespace Size2
 
 lemma auxiliary_binary_encode_eq {ι : Type} [Nonempty ι] {m n : ℕ} {a : (ι → F) → Fin m → F} {b : (ι → F) → Fin n → F}
     (ha : ∀ i, DependsOnOneCoord (a · i)) (hb : ∀ i, DependsOnOneCoord (b · i)) : hasSizeBound (m + n) fun x => indicator2 (binaryEncode (a x) = binaryEncode (b x)) := by
-  refine (circuit_indicator_eq (dependsOnOneCoord_padTo (w := m + n) ha) (dependsOnOneCoord_padTo (w := m + n) hb)).mono (by simp) fun x => boolIndicator_congr ?_
+  refine (circuit_indicator_eq (dependsOnOneCoord_padTo (w := m + n) ha) (dependsOnOneCoord_padTo (w := m + n) hb)).mono (by simp) fun x => bool_indicator_congr ?_
   rw [← binaryEncode_injective.eq_iff, binaryEncode_padTo (Nat.le_add_right m n), binaryEncode_padTo (Nat.le_add_left n m)]
 
 omit V in

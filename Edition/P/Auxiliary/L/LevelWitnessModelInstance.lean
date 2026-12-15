@@ -55,7 +55,7 @@ variable {R : GrowthScale} (S : FinitePlace2 R)
   pairing_base _ x h := (S.additionLawsExistIff h).pairing_base x
   busemann_smul_shift _ t x p h := (S.additionLawsExistIff h).busemann_smul_shift t x p
   pairing3 _ g x p h := (S.additionLawsExistIff h).pairing3 g x p
-  pairing_sub_sub_le _ x y p q h := (S.additionLawsExistIff h).pairing_sub_sub_le x y p q
+  abs_pairing_sub_le_of_volume_zero _ x y p q h := (S.additionLawsExistIff h).abs_pairing_sub_le_of_volume_zero x y p q
   inner_le_pairing_proj _ x z h := (S.additionLawsExistIff h).inner_le_pairing_proj x z
   dist_sq_le _ x p h := (S.additionLawsExistIff h).dist_sq_le x p
   col := S.neg_D_add_sum_pairing_superadd

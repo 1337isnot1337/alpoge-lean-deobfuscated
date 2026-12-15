@@ -19,7 +19,7 @@ open SubmoduleModel SubmoduleModel.Sub
 namespace FiniteRankModel
 variable {R : Type} [CommRing R] {M : FiniteRankModel.{u} R} {ι κ : Type} [Fintype ι] [Fintype κ]
 
-theorem val_comap_permutation (e : κ ≃ ι) (X : M.Sub κ) : size2 (M := M) (X.comap2 (selectionMatrix R e)) = size2 X := by
+theorem dim_comap_selection_matrix (e : κ ≃ ι) (X : M.Sub κ) : size2 (M := M) (X.comap2 (selectionMatrix R e)) = size2 X := by
   rw [dim_eq_map_add_ker (selectionMatrix R e)]
   have h₁ : (X.comap2 (selectionMatrix R e)).map (selectionMatrix R e) = X := ext2 fun y => by
     simp only [mem_map_reindex, mem_comap_reindex]

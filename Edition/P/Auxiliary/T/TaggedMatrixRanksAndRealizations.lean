@@ -58,7 +58,7 @@ def pull [Preorder C] [Preorder R] [Preorder C'] [Preorder R'] (r : OrderedMatri
 def one2 [Preorder C] [Preorder R] (r : OrderedMatrixRank C R) (b : R) (a : C) : ℝ :=
   r.N (fun _ : Unit => b) (fun _ : Unit => a) 1
 
-def sumRow [Preorder C] [Preorder R] (r : OrderedMatrixRank C R) {ι κ : Type} [Fintype ι] [Fintype κ] (b : κ → R) (a : ι → C) :
+def onesRank [Preorder C] [Preorder R] (r : OrderedMatrixRank C R) {ι κ : Type} [Fintype ι] [Fintype κ] (b : κ → R) (a : ι → C) :
     ℝ := r.N b a fun _ _ => 1
 
 private theorem swapped_upper_block_le_lower [Preorder C] [Preorder R] (r : OrderedMatrixRank C R) {ι ι' κ κ' : Type} [Fintype ι] [Fintype ι']
@@ -118,7 +118,7 @@ end OrderedMatrixRank
 
 section Comparison3
 variable {M : SubmoduleModel.{0} ℚ} {ι κ μ : Type} [Fintype ι] [Fintype κ] [Fintype μ]
-def sigmaMatrices (q : Matrix μ ι ℚ) (U : ι → M.Sub Unit) : M.Sub μ := univ.sup fun i => SubmoduleModel.Sub.mapVector (fun m => q m i) (U i)
+def span2 (q : Matrix μ ι ℚ) (U : ι → M.Sub Unit) : M.Sub μ := univ.sup fun i => SubmoduleModel.Sub.mapVector (fun m => q m i) (U i)
 def importedIteratedJumpAckermannBound (p : Matrix κ μ ℚ) (K : κ → M.Sub Unit) : M.Sub μ := univ.inf fun k => (K k).comap2 fun _ m => p k m
 end Comparison3
 
@@ -129,7 +129,7 @@ structure RankRealization {C R : Type} [Preorder C] [Preorder R] (r : OrderedMat
   monoLeft : Monotone U
   monoRight : Monotone K
   rel_eq : ∀ {ι κ μ : Type} [Fintype ι] [Fintype κ] [Fintype μ] (a : ι → C) (b : κ → R)
-    (p : Matrix κ μ ℚ) (q : Matrix μ ι ℚ), M.rel (sigmaMatrices q (U ∘ a)) (importedIteratedJumpAckermannBound p (K ∘ b)) = r.N b a (p * q)
+    (p : Matrix κ μ ℚ) (q : Matrix μ ι ℚ), M.rel (span2 q (U ∘ a)) (importedIteratedJumpAckermannBound p (K ∘ b)) = r.N b a (p * q)
 
 namespace RankRealization
 variable {C R C' R' : Type} [Preorder C] [Preorder R] [Preorder C'] [Preorder R'] {r r' : OrderedMatrixRank C R}
@@ -151,8 +151,8 @@ inductive CorrespondingSubmodules (ρ : RankRealization r) (ρ' : RankRealizatio
     ∀ (ι : Type) [Fintype ι], ρ.Sub ι → ρ'.Sub ι → Prop
   | basic {ι κ ν μ : Type} [Fintype ι] [Fintype κ] [Fintype ν] [Fintype μ] (a : ι → C) (b : κ → R)
       (q : Matrix ν ι ℚ) (p : Matrix κ ν ℚ) (m : Matrix μ ν ℚ) :
-      CorrespondingSubmodules ρ ρ' b₀ μ ((sigmaMatrices q (ρ.U ∘ a) ⊓ importedIteratedJumpAckermannBound p (ρ.K ∘ b)).map m ⊔ (ρ.low b₀).pow μ)
-        ((sigmaMatrices q (ρ'.U ∘ a) ⊓ importedIteratedJumpAckermannBound p (ρ'.K ∘ b)).map m ⊔ (ρ'.low b₀).pow μ)
+      CorrespondingSubmodules ρ ρ' b₀ μ ((span2 q (ρ.U ∘ a) ⊓ importedIteratedJumpAckermannBound p (ρ.K ∘ b)).map m ⊔ (ρ.low b₀).pow μ)
+        ((span2 q (ρ'.U ∘ a) ⊓ importedIteratedJumpAckermannBound p (ρ'.K ∘ b)).map m ⊔ (ρ'.low b₀).pow μ)
   | sup {ι : Type} [Fintype ι] {A B A' B'} : CorrespondingSubmodules ρ ρ' b₀ ι A A' → CorrespondingSubmodules ρ ρ' b₀ ι B B' →
       CorrespondingSubmodules ρ ρ' b₀ ι (A ⊔ B) (A' ⊔ B')
   | inf {ι : Type} [Fintype ι] {A B A' B'} : CorrespondingSubmodules ρ ρ' b₀ ι A A' → CorrespondingSubmodules ρ ρ' b₀ ι B B' →

@@ -15,7 +15,7 @@ open AuxiliaryTheory AuxiliaryTheory.ArithmeticModel AuxiliaryTheory.LocalModels
 theorem sections_le_translated_fiber_tensor {A : ArithmeticModel} {k : ℕ} (E : IntegralSupportData A k) (s : ℤ) (j : ℕ) (hk : 2 ≤ k)
     (hs : E.IsAdapted ((s : ℚ), 1)) :
     E.product_le_sections (j + 1) ≤ commutant_bound_of_pow_sub (LocalModels.symPowMatrix !![1, -s; 0, 1] (j + 1))
-      (LocalModels.sigmaTensor fun i : Fin (j + 1) => (E.eval2 ((s : ℚ),
+      (LocalModels.productSub fun i : Fin (j + 1) => (E.eval2 ((s : ℚ),
         1)).step ((E.degree2 : ℝ) - j - (i : ℕ) * k)) := by
   set g : Matrix (Fin 2) (Fin 2) ℚ := intMatrixCast ℚ !![1, -s; 0, 1] with hg
   have det : g.det ≠ 0 := by simp [hg, intMatrixCast, Matrix.det_fin_two]
@@ -58,11 +58,11 @@ theorem shifted_rel_le_evaluation_bound {A : ArithmeticModel} {k : ℕ} (E : Int
   set Z := T.joinShiftedUnit ((G : ℝ) * padicValInt ℓ u)
     (A.transferMap ℓ ((E.eval2 ((s : ℚ), 1)).step ((E.degree2 : ℝ) - j - G * k)))
   have e0 : commutant_bound_of_pow_sub (EvaluationDefects.ev 0 (j + 1)) (E.product_le_sections (j + 1)) = (E.eval2 (0, 1)).step ((E.degree2 : ℝ) - j) := by
-    have q : discriminantSecondFactor ((0 : ℤ), (1 : ℤ)) = ((0 : ℚ), 1) := by simp [discriminantSecondFactor]
+    have q : intPairToRat ((0 : ℤ), (1 : ℤ)) = ((0 : ℚ), 1) := by simp [intPairToRat]
     have := IntegralEvaluation.eval_image_eq_step E (p := ((0 : ℤ), (1 : ℤ))) (q ▸ h₀) j
     rw [q] at this
     simpa using this
-  have hPadicValLe : (padicValInt ℓ u : ℝ) ≤ padicValInt ℓ s := by
+  have hValULeValS : (padicValInt ℓ u : ℝ) ≤ padicValInt ℓ s := by
     have h := (padicValInt_dvd_iff (p := ℓ) (padicValInt ℓ u) s).1 ((padicValInt_dvd u).trans hu)
     exact_mod_cast h.resolve_left hs
   have term : ∀ i : Fin (j + 1), T.scale2 ((i : ℕ) * padicValInt ℓ s) (A.transferMap ℓ (V i)) ≤ Z := by
@@ -76,7 +76,7 @@ theorem shifted_rel_le_evaluation_bound {A : ArithmeticModel} {k : ℕ} (E : Int
         rwa [shift_zero hC.1] at this
       refine h1.trans ((A.transferMap ℓ).mono (Filtration2.anti _ ?_))
       have : ((i : ℕ) : ℝ) ≤ G := by exact_mod_cast hi.le
-      have hkReal : (0 : ℝ) ≤ k := Nat.cast_nonneg _
+      have hKNonneg : (0 : ℝ) ≤ k := Nat.cast_nonneg _
       nlinarith
     · refine le_trans ?_ le_sup_right
       refine ((shift_le_shift_iff _ hC.1 base_pow_mem_closed).2 hC.2.1).trans (shift_antitone ?_ base_pow_mem_closed)

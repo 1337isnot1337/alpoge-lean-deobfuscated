@@ -36,7 +36,7 @@ theorem HasCommonFlatCone.eq_box_pair_erase [DecidableEq σ] {a b : σ} (h : Has
     coneSum s u = (u a ⊞₂ u b) ⊞₂ coneSum ((s.erase a).erase b) u := by
   rw [h.erase ha, (h.mono (Finset.erase_subset a s)).erase (Finset.mem_erase.2 ⟨hab.symm, hb⟩)]
   obtain ⟨𝒦, flat, mem⟩ := h
-  exact (flat.box_assoc2 (mem a ha) (mem b hb) (TangentRealization.coneSum ⟨flat.zero, flat.smul, flat.box⟩ fun i hi =>
+  exact (flat.box_assoc2 (mem a ha) (mem b hb) (IsBoxCone.coneSum ⟨flat.zero, flat.smul, flat.box⟩ fun i hi =>
     mem i (Finset.mem_of_mem_erase (Finset.mem_of_mem_erase hi)))).symm
 theorem HasCommonFlatCone.map {s : Finset τ} (e : τ ↪ σ) (h : HasCommonFlatCone (s.map e) u) : coneSum (s.map e) u = coneSum s (u ∘ e) := by
   classical
@@ -51,7 +51,7 @@ theorem HasCommonFlatCone.coe (h : HasCommonFlatCone s u) : coneSum s u = coneSu
   have e : (Finset.univ : Finset s).map (Function.Embedding.subtype _) = s := Finset.attach_map_val
   conv_lhs => rw [← e]
   exact HasCommonFlatCone.map _ (e.symm ▸ h)
-theorem box_sum_eq_single [DecidableEq σ] {a : σ} (ha : a ∈ s) (y : X) : coneSum s (fun i => if i = a then y else 0) = y := by
+theorem finsetBoxSum_eq_single [DecidableEq σ] {a : σ} (ha : a ∈ s) (y : X) : coneSum s (fun i => if i = a then y else 0) = y := by
   have zero : ∀ l : List σ, a ∉ l → (l.map fun i => if i = a then y else 0).foldr (· ⊞₂ ·) 0 = 0 := fun l hl => by
     induction l with
     | nil => rfl
@@ -117,7 +117,7 @@ theorem finsetBoxSum_box_single_of_indep [DecidableEq σ] (hDataZ : mutuallyInde
   obtain ⟨-, h₁, h₂⟩ := finsetBoxSum_polarFixed_of_indep hDataZ (x := x) (x' := fun i => if i = a then y else 0) fun i hi => by
     split_ifs with e
     exacts [e ▸ hy, polarFixedPair_zero (hx i hi).1 (hx i hi).2]
-  rw [box_sum_eq_single ha] at h₁ h₂
+  rw [finsetBoxSum_eq_single ha] at h₁ h₂
   refine ⟨h₁.trans ?_, h₂.trans (finsetBoxSum_congr fun i _ => ?_)⟩
   · rw [Finset.sum_eq_single_of_mem a ha fun i _ hi => by rw [ite_eq_right hi, inner_zero_right2], ite_eq_left rfl]
   · split_ifs with e

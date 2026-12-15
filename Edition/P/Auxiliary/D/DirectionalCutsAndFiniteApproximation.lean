@@ -197,7 +197,7 @@ theorem rel_cut_base_scale (e : E) (b c : ℝ) : ρ.M.rel (ρ.coordinateSubmodul
     exact (ρ'.isGLB_ray_cut _ _ _ _).unique hCut
   have hBasic := RankRealization.CorrespondingSubmodules.basic (ρ := ρ) (ρ' := ρ') (b₀ := fun _ : Unit => ⟨0, 0⟩) (μ := Unit)
     (Empty.elim : Empty → Tag E) (Empty.elim : Empty → Tag E) (0 : Matrix Unit Empty ℚ) 0 0
-  simp only [sigmaMatrices, univ_eq_empty, sup_empty, bot_inf_eq, SubmoduleModel.Sub.map_bot2, bot_sup_eq, SubmoduleModel.Sub.pow_unit,
+  simp only [span2, univ_eq_empty, sup_empty, bot_inf_eq, SubmoduleModel.Sub.map_bot2, bot_sup_eq, SubmoduleModel.Sub.pow_unit,
     RankRealization.low_unit_eq_K] at hBasic
   have hrel := RankRealization.CorrespondingSubmodules.rel_eq_of_mem_graphClosure (c := ⟨Real.exp c, (Real.exp_pos c).le⟩)
     (fun b a m => NNReal.eq (h.stackedShiftMatrix.col b a m c)) (ρ.ray_cuts_correspond ρ' ⟨0, 0⟩ (upperRay 0 e) 0 b) hBasic

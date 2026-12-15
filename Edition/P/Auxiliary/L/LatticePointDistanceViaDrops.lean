@@ -51,7 +51,7 @@ theorem drop_eq_zero_of_bounds (hB : B ∈ T.L Unit) {a b r : ℝ} (h : A ≤ T.
   have : A ≤ T.scale2 (-r) B :=
     calc A ≤ T.scale2 (-r + b) T.o := h.trans (shift_antitone (by linarith) ho)
       _ ≤ T.scale2 (-r) B := by
-        rw [tensorPow_add _ _ ho]
+        rw [shift_add5 _ _ ho]
         exact (shift_le_shift_iff _ (T.tensorPow_mem _ _ ho) (T.baseLe _ hB)).2 h'
   rw [drop, T.rel_eq_zero_of_le this, ENNReal.toReal_zero]
 
@@ -110,9 +110,9 @@ theorem reduction_dist_sq_le_step_error_sum (x x' : T.toMeasuredLattice.X) {φ :
       by_cases hr' : r ≤ 2 * φ
       · rw [indicator_of_mem (mem_Iic.2 hr'), hc, ← drop_zero2 x'.pt.2, ← drop_zero2 x.pt.2]
         exact add_le_add (antitone_drop x.pt.2 x'.pt.2 (le_of_lt hr)) (antitone_drop x'.pt.2 x.pt.2 (le_of_lt hr))
-      · have hChain : φ + φ ≤ r := by linarith [not_le.1 hr']
-        simp only [indicator_of_notMem  (show r ∉ Iic (2 * φ) from hr'), drop_eq_zero_of_bounds x'.pt.2 h₂ h₁' hChain,
-          drop_eq_zero_of_bounds x.pt.2 h₂' h₁         hChain, add_zero, le_refl]
+      · have hDoublePhiLeR : φ + φ ≤ r := by linarith [not_le.1 hr']
+        simp only [indicator_of_notMem  (show r ∉ Iic (2 * φ) from hr'), drop_eq_zero_of_bounds x'.pt.2 h₂ h₁' hDoublePhiLeR,
+          drop_eq_zero_of_bounds x.pt.2 h₂' h₁         hDoublePhiLeR, add_zero, le_refl]
   rw [integral_indicator measurableSet_Iic, Measure.restrict_restrict measurableSet_Iic, Iic_inter_Ioi,
     setIntegral_const, Real.volume_real_Ioc_of_le (by positivity), smul_eq_mul] at hle
   rw [dist_eq2, Real.sq_sqrt (mul_nonneg zero_le_two (integral_nonneg hpos))]
@@ -142,11 +142,11 @@ theorem drop_trunc_le (x : T.toMeasuredLattice.X) (φ : ℕ) {r : ℝ} (hr : 0 �
   refine add_le_add (ENNReal.toReal_mono (rel_ne_top ho (shift_mem_lattice _ x.pt.2)) ?_)
     (ENNReal.toReal_mono (rel_ne_top hx (shift_mem_lattice _ origin_mem_L2)) ?_)
   · rw [trunc_val, T.rel_sup_eq_right_of_le (inf_le_left.trans hxr)]
-    exact T.rel_mono_left (T.tensorPow_le _ φ.cast_nonneg _ ho) _
+    exact T.rel_mono_left (T.pow_le_pow_of_le _ φ.cast_nonneg _ ho) _
   · rw [← T.rel_refl x.pt.1 (T.scale2 (-r) T.o)]
     refine T.rel_anti_right _ ?_
     rw [trunc_val, shift_sup _ ((T.C _).inf_mem hx (T.tensorPow_mem _ _ ho)) (T.tensorPow_mem _ _ ho), shift_inf _ hx (T.tensorPow_mem _ _ ho),
-      ← tensorPow_add _ _ ho]
+      ← shift_add5 _ _ ho]
     exact le_sup_of_le_left (inf_le_inf hxr (shift_antitone (add_le_of_nonpos_right (neg_nonpos.2 φ.cast_nonneg)) ho))
 
 theorem tendsto_trunc (x : T.toMeasuredLattice.X) : Tendsto (trunc x) atTop (𝓝 x) := by
@@ -159,7 +159,7 @@ theorem tendsto_trunc (x : T.toMeasuredLattice.X) : Tendsto (trunc x) atTop (�
     (antitone_drop (trunc x φ).pt.2 x.pt.2).add (antitone_drop x.pt.2 (trunc x φ).pt.2)
   have hpos : ∀ φ r, 0 ≤ drop (trunc x φ).pt.1 x.pt.1 r + drop x.pt.1 (trunc x φ).pt.1 r := fun φ r =>
     add_nonneg (drop_nonneg _ _ r) (drop_nonneg _ _ r)
-  have hZeroTerm : Tendsto (fun φ => drop (trunc x φ).pt.1 x.pt.1 0 + drop x.pt.1 (trunc x φ).pt.1 0) atTop (𝓝 0) := by
+  have hDropSumTendstoZero : Tendsto (fun φ => drop (trunc x φ).pt.1 x.pt.1 0 + drop x.pt.1 (trunc x φ).pt.1 0) atTop (𝓝 0) := by
     refine ((ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp (tendsto_rel_trunc x)).congr fun φ => ?_
     rw [drop_zero2 x.pt.2, drop_zero2 (trunc x φ).pt.2, Function.comp, ENNReal.toReal_add
       (rel_ne_top (T.baseLe _ (trunc x φ).pt.2) x.pt.2) (rel_ne_top (T.baseLe _ x.pt.2) (trunc x φ).pt.2)]
@@ -169,7 +169,7 @@ theorem tendsto_trunc (x : T.toMeasuredLattice.X) : Tendsto (trunc x) atTop (�
       rw [Real.norm_of_nonneg (hpos φ r)]
       exact drop_trunc_le x φ (le_of_lt hr)))
     ((ae_restrict_iff' measurableSet_Ioi).2 (.of_forall fun r hr =>
-      squeeze_zero (hpos · r) (fun φ => hanti φ (le_of_lt hr)) hZeroTerm))
+      squeeze_zero (hpos · r) (fun φ => hanti φ (le_of_lt hr)) hDropSumTendstoZero))
   rw [tendsto_iff_dist_tendsto_zero]
   simpa only [dist_eq2, integral_zero, mul_zero, Real.sqrt_zero] using (hint.const_mul 2).sqrt
 

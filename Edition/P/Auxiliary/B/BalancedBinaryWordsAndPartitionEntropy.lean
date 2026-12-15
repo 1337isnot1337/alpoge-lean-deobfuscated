@@ -78,13 +78,13 @@ private theorem extend_apply_subtype (a : BinaryAssignment I) (n : I) : extend2 
 private theorem extend_injective2 : Function.Injective (extend2 I : BinaryAssignment I → Config BinaryIndex) := fun a b e =>
   funext fun n => by rw [← extend_apply_subtype a, e, extend_apply_subtype]
 
-private theorem quotient_eq_iff_block_sub_mem_low {Y : CoordIndex BinaryIndex} {a b : BinaryAssignment I} : weightLevelSet Y a = weightLevelSet Y b ↔ Y (extend2 I a) (extend2 I b) := by
+private theorem class_eq_iff_extend_rel {Y : CoordIndex BinaryIndex} {a b : BinaryAssignment I} : weightLevelSet Y a = weightLevelSet Y b ↔ Y (extend2 I a) (extend2 I b) := by
   simp only [weightLevelSet, Finset.ext_iff, mem_filter, mem_univ, true_and]
   exact ⟨fun h => (h b).2 (Y.refl _), fun h c => ⟨Y.trans (Y.symm h), Y.trans h⟩⟩
 
 private theorem CMFieldProperties2.class_word_eq_iff {Y : CoordIndex BinaryIndex} {ω ω' : CMFieldProperties2 I j} :
     ω.component2 Y = ω'.component2 Y ↔ ∀ i, Y (extend2 I (ω.1 i)) (extend2 I (ω'.1 i)) := by
-  simp only [funext_iff, CMFieldProperties2.component2, quotient_eq_iff_block_sub_mem_low]
+  simp only [funext_iff, CMFieldProperties2.component2, class_eq_iff_extend_rel]
 
 theorem CMFieldProperties2.nonempty_of_card_le2 (h : #I ≤ j) : Nonempty (CMFieldProperties2 I j) := by
   obtain ⟨ω, hω⟩ := BalancedWords.exists_balanced_word (card_positions_eq_mul h)
@@ -101,12 +101,12 @@ theorem exists_breakpoint_set {x : PartitionPath BinaryIndex} (hx : x.IsAdapted2
   refine ⟨(hx.finite.toFinset.image b).filter (0 < ·), fun e he => (mem_filter.1 he).2, fun s t hs hst hE => ?_⟩
   by_contra hNonzero
   obtain ⟨ε, hε, hleft⟩ := hx.left t
-  have hUpperBound7 : t - ε ∈ upperBounds {u | x u = x s} := fun u hu => le_of_not_gt fun hlt => hNonzero <| by
+  have hSubMemUpperBounds : t - ε ∈ upperBounds {u | x u = x s} := fun u hu => le_of_not_gt fun hlt => hNonzero <| by
     rcases le_total u t with hut | hut
     · exact hu.symm.trans (hleft u ⟨hlt, hut⟩)
     · exact le_antisymm (hx.mono hst) ((hx.mono hut).trans_eq hu)
-  have h₁ : s ≤ b (x s) := le_csSup ⟨_, hUpperBound7⟩ rfl
-  have h₂ : b (x s) ≤ t - ε := csSup_le ⟨s, rfl⟩ hUpperBound7
+  have h₁ : s ≤ b (x s) := le_csSup ⟨_, hSubMemUpperBounds⟩ rfl
+  have h₂ : b (x s) ≤ t - ε := csSup_le ⟨s, rfl⟩ hSubMemUpperBounds
   rcases hE (b (x s)) (mem_filter.2 ⟨mem_image_of_mem _ (by simp), hs.trans_le h₁⟩) with h | h <;> linarith
 
 theorem IsBreakpointSet.mono {x : PartitionPath BinaryIndex} {E E' : Finset ℝ} (h : IsBreakpointSet x E) (hE : E ⊆ E') (h' : ∀ e ∈ E', 0 < e) :
@@ -140,21 +140,21 @@ theorem log_count_entropy_error_bound (I : Finset BinaryIndex) : ∃ C : ℝ, �
     |logClassWordCount Y I j - 2 ^ j * partitionEntropy I Y| ≤ C * (j + 1) := by
   refine ⟨Fintype.card (BinaryAssignment I), fun Y j hj => ?_⟩
   have h := BalancedWords.abs_log_card_image_sub_entropy_le (by positivity) (card_positions_eq_mul hj) (weightLevelSet Y : BinaryAssignment I → Finset (BinaryAssignment I))
-  have hPointEq : (BalancedWords.cmFieldPropertiesProof (Fin (2 ^ j)) (BinaryAssignment I) (2 ^ j)).image (weightLevelSet Y ∘ ·) =
+  have hLevelSetImage : (BalancedWords.cmFieldPropertiesProof (Fin (2 ^ j)) (BinaryAssignment I) (2 ^ j)).image (weightLevelSet Y ∘ ·) =
       univ.image (CMFieldProperties2.component2 Y : CMFieldProperties2 I j → ClassWord I j) := by
     ext z
     simp only [mem_image, BalancedWords.mem_balanced_words, mem_univ, true_and]
     exact ⟨fun ⟨ω, hω, e⟩ => ⟨⟨ω, hω⟩, e⟩, fun ⟨ω, e⟩ => ⟨ω.1, ω.2, e⟩⟩
-  have hRel (a : BinaryAssignment I) : ({b | weightLevelSet Y b = weightLevelSet Y a} : Finset (BinaryAssignment I)) = weightLevelSet Y a := by
+  have hLevelSetFiber (a : BinaryAssignment I) : ({b | weightLevelSet Y b = weightLevelSet Y a} : Finset (BinaryAssignment I)) = weightLevelSet Y a := by
     ext b
-    rw [mem_filter_univ, eq_comm, quotient_eq_iff_block_sub_mem_low]
+    rw [mem_filter_univ, eq_comm, class_eq_iff_extend_rel]
     simp only [weightLevelSet, mem_filter, mem_univ, true_and]
-  have hlog : Real.log (2 ^ (j - #I) : ℕ) ≤ j := by
+  have hLogPowTwoLeJ : Real.log (2 ^ (j - #I) : ℕ) ≤ j := by
     rw [Nat.cast_pow, Real.log_pow]
     have h₂ : Real.log (2 : ℕ) ≤ 1 := (Real.log_le_sub_one_of_pos (by positivity)).trans_eq (by norm_num)
     exact (mul_le_of_le_one_right (Nat.cast_nonneg _) h₂).trans (Nat.cast_le.2 (Nat.sub_le _ _))
-  rw [Fintype.card_fin, hPointEq] at h
-  simp only [hRel, Nat.cast_pow (α := ℝ) 2 j, Nat.cast_ofNat] at h
+  rw [Fintype.card_fin, hLevelSetImage] at h
+  simp only [hLevelSetFiber, Nat.cast_pow (α := ℝ) 2 j, Nat.cast_ofNat] at h
   exact h.trans (mul_le_mul_of_nonneg_left (by linarith) (Nat.cast_nonneg _))
 
 theorem scaled_path_log_count_eq_sum {x : PartitionPath BinaryIndex} (hx : x.IsAdapted2) {n : ℕ} (e : Fin (n + 1) → ℝ) (he : StrictMono e) (h0 : e 0 = 0)
@@ -162,7 +162,7 @@ theorem scaled_path_log_count_eq_sum {x : PartitionPath BinaryIndex} (hx : x.IsA
     scaledPathLogCount x I j = dyadicScale j / 2 * ∑ α : Fin n, (e α.succ - e α.castSucc) * logClassWordCount (x (e α.succ)) I j := by
   obtain ⟨I', hx⟩ := hx
   have hpos (α) : 0 ≤ e α := h0 ▸ he.monotone (Fin.zero_le α)
-  have hStep17 (α : Fin n) (t) (ht : t ∈ Set.Ioc (e α.castSucc) (e α.succ)) : x t = x (e α.succ) := by
+  have hConstOnIoc (α : Fin n) (t) (ht : t ∈ Set.Ioc (e α.castSucc) (e α.succ)) : x t = x (e α.succ) := by
     refine hE.2 _ _ ((hpos _).trans_lt ht.1) ht.2 fun _ hβ => ?_
     obtain ⟨β, -, rfl⟩ := mem_image.1 hβ
     rcases lt_or_ge β α with h | h
@@ -176,7 +176,7 @@ theorem scaled_path_log_count_eq_sum {x : PartitionPath BinaryIndex} (hx : x.IsA
       obtain ⟨β, -, rfl⟩ := mem_image.1 hβ
       exact .inl ((he.monotone (Fin.le_last _)).trans_lt ht)
   rw [scaledPathLogCount, ← h0, (BalancedWords.integral_Ioi_of_step_function e he.monotone (fun α => logClassWordCount (x (e α.succ)) I j)
-    (fun α t ht => by rw [hStep17 α t ht]) fun t ht => by rw [htop t ht, log_class_word_count_top]).2]
+    (fun α t ht => by rw [hConstOnIoc α t ht]) fun t ht => by rw [htop t ht, log_class_word_count_top]).2]
 
 theorem exists_partition_chain_coordinates (hj : #I ≤ j) {q : ℕ} (Y : Fin (q + 1) → CoordIndex BinaryIndex) (hY : Monotone Y) (h0 : Y 0 ≤ agreeOn I)
     (hq : Y (Fin.last q) = ⊤) :
@@ -197,8 +197,8 @@ theorem exists_partition_chain_coordinates (hj : #I ≤ j) {q : ℕ} (Y : Fin (q
   refine ⟨n, e, fun i => ?_, he⟩
   have hpos (m) : #(univ.image (CMFieldProperties2.component2 (Y m) : CMFieldProperties2 I j → ClassWord I j)) ≠ 0 :=
     card_ne_zero.2 (univ_nonempty.image _)
-  have hnNonneg : n i ≠ 0 := left_ne_zero_of_mul (hn i ▸ hpos i.castSucc)
-  rw [logClassWordCount, logClassWordCount, hn i, Nat.cast_mul, Real.log_mul (Nat.cast_ne_zero.2 hnNonneg) (Nat.cast_ne_zero.2 (hpos _)),
+  have hNiNeZero : n i ≠ 0 := left_ne_zero_of_mul (hn i ▸ hpos i.castSucc)
+  rw [logClassWordCount, logClassWordCount, hn i, Nat.cast_mul, Real.log_mul (Nat.cast_ne_zero.2 hNiNeZero) (Nat.cast_ne_zero.2 (hpos _)),
     add_sub_cancel_right]
 
 private theorem exists_assignment_perm_of_renaming {g : Equiv.Perm (Config BinaryIndex)} (hg : Renaming g I) :

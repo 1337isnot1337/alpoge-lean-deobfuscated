@@ -17,20 +17,20 @@ variable {B Z W V Z₀ W₀ : Type} {X X₀ : V → Type} [Fintype B] [Decidable
   [DecidableEq V] [∀ v, Fintype (X v)] [∀ v, Fintype (X₀ v)] [Fintype Z₀] [DecidableEq Z₀] [Fintype W₀]
   {D : PlanarGrowthData B} (t : Decoration D Z W) (T : StructuralData B Z W V X) (T₀ : StructuralData B Z₀ W₀ V X₀)
 
-def intervalModel : (∀ p, sumFamily (fun v => X v × X₀ v) (fun _ : Q D => SampleDomain Z₀ W₀ t) p) → ℚ :=
+def fullySelectedTensor : (∀ p, sumFamily (fun v => X v × X₀ v) (fun _ : Q D => SampleDomain Z₀ W₀ t) p) → ℚ :=
   weightedProductSum (wt t T T₀ fun _ => univ) (growthFactor t (fun _ => True) (IsSelected univ) fun q z => z (auxNode D q))
 
-def splitPowerCoordinates : (((∀ v, X₀ v) × (B → Z₀) × (B → W₀)) × (∀ v, X v) × FiniteEntropy t) × (Z₀ → FiniteEntropy t) ≃
-    LabelSpace Z₀ W₀ X X₀ t × FiniteEntropy t where
+def splitPowerCoordinates : (((∀ v, X₀ v) × (B → Z₀) × (B → W₀)) × (∀ v, X v) × LabelAssignment t) × (Z₀ → LabelAssignment t) ≃
+    CombinedTensorIndex Z₀ W₀ X X₀ t × LabelAssignment t where
   toFun h := (((fun v => (h.1.2.1 v, h.1.1.1 v), h.1.1.2), h.2), h.1.2.2)
   invFun h := (((fun v => (h.1.1.1 v).2, h.1.1.2), fun v => (h.1.1.1 v).1, h.2), h.1.2)
   left_inv _ := rfl
   right_inv _ := rfl
 
-theorem grid_family_rat_restriction :
-    RatRestricts (tensor2 (tensor2 (copyFiltration T₀ fun _ => True) (act2 t T)) (bigTensor (X := fun (_ : Z₀) _ => CoordinatePair t × SegmentOutputs t) fun _ => int_matrix_ext_of_mod_mul_vec t V ∅))
-      (tensor2 (int_matrix_ext_of_mod_mul_vec t V ∅) (intervalModel t T T₀)) := by
-  simp only [copyFiltration, act2, int_matrix_ext_of_mod_mul_vec, intervalModel, bigTensor_unweightedProductSum, tensor_weightedProductSum]
+theorem rat_restricts_tensor_product :
+    RatRestricts (tensor2 (tensor2 (maskedGradedTensor T₀ fun _ => True) (act2 t T)) (bigTensor (X := fun (_ : Z₀) _ => CoordinatePair t × SegmentOutputs t) fun _ => int_matrix_ext_of_mod_mul_vec t V ∅))
+      (tensor2 (int_matrix_ext_of_mod_mul_vec t V ∅) (fullySelectedTensor t T T₀)) := by
+  simp only [maskedGradedTensor, act2, int_matrix_ext_of_mod_mul_vec, fullySelectedTensor, bigTensor_unweightedProductSum, tensor_weightedProductSum]
   refine weightedProductSum_ratRestricts ((splitPowerCoordinates t).trans (swapAssignmentsEquiv t fun g b => some (g.2.1 b))) (fun h => ?_) ?_
   · simp [wt, swapAssignmentsEquiv, swapNodeAssignments, splitPowerCoordinates]
   rintro (v | q)
@@ -38,7 +38,7 @@ theorem grid_family_rat_restriction :
     simp [gradeCopyFactor, fullBoxFactor, selectedBoxFactor, growthFactor, swapAssignmentsEquiv, splitPowerCoordinates, boolIndicator_and, mul_comm]
   refine Loc.reindex4 (fun x : ((Z₀ × W₀) × CoordinatePair t × SegmentOutputs t) × (Z₀ → CoordinatePair t × SegmentOutputs t) => (x.2 x.1.1.1, x.1.1,
     Function.update (fun ι => (x.2 ι).1) x.1.1.1 x.1.2.1, x.1.2.2)) fun h _ x => ?_
-  simp only [gradeCopyFactor, fullBoxFactor, selectedBoxFactor, growthFactor, gen, selectiveStack, Sum.elim_inr, Equiv.trans_apply, swapAssignmentsEquiv, splitPowerCoordinates,
+  simp only [gradeCopyFactor, fullBoxFactor, selectedBoxFactor, growthFactor, gen, singleCoordinateWeight, Sum.elim_inr, Equiv.trans_apply, swapAssignmentsEquiv, splitPowerCoordinates,
     Equiv.coe_fn_mk, read_coordinate_swap_fst, Option.elim_some, box_coord_of_inactive t (not_selected_empty q), prod_boolIndicator, forall_true_left]
   by_cases e : x.1.1.1 = h.1.1.2.1 (auxNode D q)
   · have hk := read_swap_family_eq_update t (fun b => some (h.1.1.2.1 b)) (h.1.2.2, h.2) q rfl
@@ -58,10 +58,10 @@ def coordinateGrade {Y : V → Type} (ι : Z₀) : ∀ p : V ⊕ Q D, sumFamily 
   | .inl _, _ => ι
   | .inr _, x => x.1.1
 
-theorem intervalModel_eq_agreement_sum (z₀ : B → Z₀) : intervalModel t T T₀ = weightedProductSum (wt t T T₀ fun _ => univ) fun p h x =>
+theorem intervalModel_eq_agreement_sum (z₀ : B → Z₀) : fullySelectedTensor t T T₀ = weightedProductSum (wt t T T₀ fun _ => univ) fun p h x =>
     growthFactor t (IsGradeExposed univ) (IsSelected univ) (fun q z => z (auxNode D q)) p h x *
       indicator2 (∀ b, p ∈ indexSet V (fun q => auxNode D q = b) → coordinateGrade t (z₀ b) p x = h.1.2.1 b) := by
-  rw [intervalModel]
+  rw [fullySelectedTensor]
   congr 1
   funext p h x
   rcases p with v | q
@@ -87,12 +87,12 @@ theorem node_halfPerimeter_loss_le (b : B) : halfSupportIntegral2 (indexPosition
     exact ⟨.inl a, ⟨retained_implies_grade_active_univ ha.2, ha.1⟩, rfl⟩
   linarith [(hD.scheme_base_of_smooth_curve_inputs b).2, halfPerimeter_node_subset_le (r := fun q => auxNode D q = b) hD fun _ h => h]
 
-theorem intervalModel_le_full_with_error (z₀ : B → Z₀) (h0 : intervalModel t T T₀ ≠ 0) : growthTensor t T T₀ (fun _ => univ) univ ≠ 0 ∧
-    F.val (mkLabeled (intervalModel t T T₀) (D.extendedPositions y)) ≤ F.val (mkLabeled (growthTensor t T T₀ (fun _ => univ) univ) (D.extendedPositions y)) +
+theorem intervalModel_le_full_with_error (z₀ : B → Z₀) (h0 : fullySelectedTensor t T T₀ ≠ 0) : growthTensor t T T₀ (fun _ => univ) univ ≠ 0 ∧
+    F.val (mkLabeled (fullySelectedTensor t T T₀) (D.extendedPositions y)) ≤ F.val (mkLabeled (growthTensor t T T₀ (fun _ => univ) univ) (D.extendedPositions y)) +
       Fintype.card B * ε * Real.log (Fintype.card Z₀) := by
   have hsub : ∀ b, (indexSet V fun q : Q D => IsGradeExposed univ q ∧ auxNode D q = b) ⊆ indexSet V fun q => auxNode D q = b :=
     fun b => indexSet_mono fun _ h => h.2
-  have hGood2 : ∀ b, ∀ u ∈ indexSet V fun q : Q D => IsGradeExposed univ q ∧ auxNode D q = b, ∀ (h : LabelSpace Z₀ W₀ X X₀ t) x,
+  have hGood2 : ∀ b, ∀ u ∈ indexSet V fun q : Q D => IsGradeExposed univ q ∧ auxNode D q = b, ∀ (h : CombinedTensorIndex Z₀ W₀ X X₀ t) x,
       growthFactor t (IsGradeExposed univ) (IsSelected univ) (fun q z => z (auxNode D q)) u h x ≠ 0 → coordinateGrade t (z₀ b) u x = h.1.2.1 b := by
     rintro b (v | q) hu h x hx
     · exact absurd hu (inl_not_mem_indexSet v)
@@ -107,16 +107,16 @@ theorem intervalModel_le_full_with_error (z₀ : B → Z₀) (h0 : intervalModel
   rw [card_univ, nsmul_eq_mul] at v2
   exact ⟨ne_zero_of_agreement_sum_ne_zero (full_grade_positions_nonempty hD) hsub hGood2 (intervalModel_eq_agreement_sum t T T₀ z₀ ▸ h0), by linarith⟩
 
-theorem exposeGrades_add_action_le_full (h0 : T₀ ≠ 0) (hact : t.embedBranch T ≠ 0) : growthTensor t T T₀ (fun _ => univ) univ ≠ 0 ∧
-    F.val (mkLabeled (T₀.exposeGrades D.node) (Sum.elim y D.pos)) + F.val (mkLabeled (t.embedBranch T) (D.extendedPositions y)) ≤
+theorem exposeGrades_add_action_le_full (h0 : T₀ ≠ 0) (hact : t.weightedLabelSum T ≠ 0) : growthTensor t T T₀ (fun _ => univ) univ ≠ 0 ∧
+    F.val (mkLabeled (T₀.exposeGrades D.node) (Sum.elim y D.pos)) + F.val (mkLabeled (t.weightedLabelSum T) (D.extendedPositions y)) ≤
       F.val (mkLabeled (growthTensor t T T₀ (fun _ => univ) univ) (D.extendedPositions y)) +
         Fintype.card B * ε * Real.log (Fintype.card Z₀) + (1 - Fintype.card Z₀) * ∑ b, t.nodeEntropy b := by
   have hc := (pushed_grades_restrict_copy_all T₀).ne_zero_of_ne_zero (push_ne_zero (expose_grades_ne_zero T₀ hD.jet_block_map_eq_top h0) _)
   have ha := (aux_tensor_restrict_full_box t T).ne_zero_of_ne_zero hact
   have he := empty_component_tensor_ne_zero (V := V) t
   have hp : bigTensor (X := fun (_ : Z₀) _ => CoordinatePair t × SegmentOutputs t) (fun _ => int_matrix_ext_of_mod_mul_vec t V ∅) ≠ 0 := bigTensor_ne_zero fun _ => he
-  have hres := grid_family_rat_restriction t T T₀
-  have hDistBound : intervalModel t T T₀ ≠ 0 := fun h => hres.ne_zero_of_ne_zero (tensor_ne_zero (tensor_ne_zero hc ha) hp)
+  have hres := rat_restricts_tensor_product t T T₀
+  have hDistBound : fullySelectedTensor t T T₀ ≠ 0 := fun h => hres.ne_zero_of_ne_zero (tensor_ne_zero (tensor_ne_zero hc ha) hp)
     (by rw [h]; exact funext fun _ => mul_zero _)
   obtain ⟨hN, v1⟩ := intervalModel_le_full_with_error t T T₀ hD F y (Function.ne_iff.1 h0).choose hDistBound
   refine ⟨hN, ?_⟩

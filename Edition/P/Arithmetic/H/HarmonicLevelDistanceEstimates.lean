@@ -133,16 +133,16 @@ theorem normalized_error_sum_bound {t u L K A B : ℝ} (ht : 0 < t) (hu : u = t�
   nlinarith
 
 theorem scale_transfer_props {p n j : ℕ} {t η l : ℝ} (hR : HarmonicBalance p n t η l) (hj : j < n) :
-    0 < t⁻¹ ∧ t⁻¹ ≤ 1 / 2 ∧ 1 ≤ (exists_balanced_address_split t : ℝ) * t⁻¹ ^ 7 ∧ 10 ^ 6 ≤ (exists_balanced_address_split t : ℝ) ∧
-    44 * (exists_balanced_address_split t : ℝ) ≤ lo η l * t⁻¹ ^ 3 ∧ 44 * (exists_balanced_address_split t : ℝ) ≤ lo η l * t⁻¹ ∧ 0 ≤ lo η l ∧
+    0 < t⁻¹ ∧ t⁻¹ ≤ 1 / 2 ∧ 1 ≤ (ceilSeventhPower t : ℝ) * t⁻¹ ^ 7 ∧ 10 ^ 6 ≤ (ceilSeventhPower t : ℝ) ∧
+    44 * (ceilSeventhPower t : ℝ) ≤ lo η l * t⁻¹ ^ 3 ∧ 44 * (ceilSeventhPower t : ℝ) ≤ lo η l * t⁻¹ ∧ 0 ≤ lo η l ∧
     lo η l * t⁻¹ / 2 ≤ lineNorm η l j ∧ lineNorm η l j ≤ lo η l ∧ 0 ≤ scaleGapProduct η l ∧
     scaleGapProduct η l ≤ lo η l ^ 2 * dyadicScale η + lo η l ^ 2 * t⁻¹ ^ 4 ∧ scaleGapProduct η l ≤ 2 * (lo η l * t⁻¹) ^ 2 ∧
-    dyadicScale η ≤ t⁻¹ ^ 2 ∧ exists_balanced_address_split t + 2 ≤ p := by
+    dyadicScale η ≤ t⁻¹ ^ 2 ∧ ceilSeventhPower t + 2 ≤ p := by
   have joinShiftedUnit : LevelStepLifting.UnitIntervalModel η l := LevelStepLifting.joinShiftedUnit hR.par.hEtaPos hR.par.hEtaLt (by linarith [hR.par.routing_lower_bound])
   have htPos : (0 : ℝ) < t := by linarith [hR.hundred_le_lam]
   have htu : t * t⁻¹ = 1 := mul_inv_cancel₀ htPos.ne'
-  have hPowLeCeil : t ^ 7 ≤ (exists_balanced_address_split t : ℝ) := Nat.le_ceil _
-  have hCeilLePowAddOne : (exists_balanced_address_split t : ℝ) ≤ t ^ 7 + 1 := (Nat.ceil_lt_add_one (by positivity)).le
+  have hPowLeCeil : t ^ 7 ≤ (ceilSeventhPower t : ℝ) := Nat.le_ceil _
+  have hCeilLePowAddOne : (ceilSeventhPower t : ℝ) ≤ t ^ 7 + 1 := (Nat.ceil_lt_add_one (by positivity)).le
   have hHalfPowLeLo : t ^ 20 / 2 ≤ lo η l := le_trans (by linarith [hR.pow]) joinShiftedUnit.lower_scale_ge_fifteen_sixteenths
   obtain ⟨hu0, hu1, hKu, hK, hM3, hM⟩ := intermediate_bounds_of_final_bound hR.hundred_le_lam htu hPowLeCeil hCeilLePowAddOne hHalfPowLeLo
   have hu2 : t⁻¹ ≤ 1 / 2 := by nlinarith [hR.hundred_le_lam]
@@ -169,7 +169,7 @@ theorem scale_transfer_props {p n j : ℕ} {t η l : ℝ} (hR : HarmonicBalance 
     rw [lineNorm]
     linarith
   have hD0 : 0 ≤ scaleGapProduct η l := by
-    have : 0 ≤ hi2 η l - lo η l := by unfold hi2 lo; nlinarith [hR.par.hEtaPos, hR.par.routing_lower_bound]
+    have : 0 ≤ upperWindow η l - lo η l := by unfold upperWindow lo; nlinarith [hR.par.hEtaPos, hR.par.routing_lower_bound]
     exact mul_nonneg hLBound this
   have hDiffAux : scaleGapProduct η l ≤ lo η l ^ 2 * dyadicScale η + lo η l ^ 2 * t⁻¹ ^ 4 := by
     have h₁ := mul_le_mul_of_nonneg_left joinShiftedUnit.len hLBound
@@ -185,10 +185,10 @@ theorem scale_transfer_props {p n j : ℕ} {t η l : ℝ} (hR : HarmonicBalance 
     have : lo η l ^ 2 * t⁻¹ ^ 4 ≤ lo η l ^ 2 * t⁻¹ ^ 2 :=
       mul_le_mul_of_nonneg_left (by nlinarith [pow_pos hu0 2]) (sq_nonneg _)
     nlinarith
-  have hIndexLeZ : exists_balanced_address_split t + 2 ≤ p := by
+  have hIndexLeZ : ceilSeventhPower t + 2 ≤ p := by
     have hPowSevenLePowTwenty : t ^ 7 ≤ t ^ 20 := pow_le_pow_right₀ (by linarith [hR.hundred_le_lam]) (by norm_num)
     have h3 : (3 : ℝ) ≤ t ^ 7 := by linarith
-    have : (exists_balanced_address_split t : ℝ) + 2 ≤ p := by linarith [hR.pow, hR.par.lp]
+    have : (ceilSeventhPower t : ℝ) + 2 ≤ p := by linarith [hR.pow, hR.par.lp]
     exact_mod_cast this
   exact ⟨hu0, hu2, hKu, hK, hM3, hM, hLBound, hRadiusLower, hRadiusUpper, hD0, hDiffAux, hD, hw1, hIndexLeZ⟩
 
@@ -210,11 +210,11 @@ theorem normalized_average_distance : harmonicLevelEstimate := by
     have := norm_le_norm_add_dist (q σ) (γ σ)
     rw [(hSection σ).1, (hγ σ).1, dist_comm] at this
     linarith [(hγ σ).2.1]
-  set a : Fin (exists_balanced_address_split t + 2) → S.W.M.F := fun v => exists_rounded_average v • q (branchSpace _ v) with ha
+  set a : Fin (ceilSeventhPower t + 2) → S.W.M.F := fun v => exists_rounded_average v • q (branchSpace _ v) with ha
   have hCoordZero : ∀ v, (a v).mean2 = 0 := fun v => by
     simp only [ha]
     rw [Filtration2.degree_smul, (hSection _).2.1, mul_zero]
-  have hMarginLower : ∀ v : Fin (exists_balanced_address_split t + 2),
+  have hMarginLower : ∀ v : Fin (ceilSeventhPower t + 2),
       (if (v : ℕ) < 2 then ν - 6 * t⁻¹ else ν / 2 - 6 * t⁻¹) ≤ μ - dist (a v) (γ (branchSpace _ v)) := by
     intro v
     have hGammaAtBranch := hγ (branchSpace _ v)
@@ -230,7 +230,7 @@ theorem normalized_average_distance : harmonicLevelEstimate := by
         rw [div_le_iff₀ (by linarith), hThreeDiv]
         nlinarith
       linarith
-  have hsum : (2 + (exists_balanced_address_split t : ℝ) / 2) * ν - ((exists_balanced_address_split t : ℝ) + 2) * (6 * t⁻¹) ≤
+  have hsum : (2 + (ceilSeventhPower t : ℝ) / 2) * ν - ((ceilSeventhPower t : ℝ) + 2) * (6 * t⁻¹) ≤
       ∑ v, (μ - dist (a v) (γ (branchSpace _ v))) := by
     refine le_trans (le_of_eq ?_) (Finset.sum_le_sum fun v _ => hMarginLower v)
     rw [Fin.sum_univ_succ, Fin.sum_univ_succ]
@@ -247,10 +247,10 @@ theorem normalized_average_distance : harmonicLevelEstimate := by
   set V := q 0 ⊞₂ q (-1) with hVDef
   obtain ⟨hPairingLeft, hPairingRight⟩ := hPairing S σ hR.par hF hj hE
   have hNormBound : norm2 V ≤ 2 * ν := norm_box_le_add _ _ (by linarith) (hSection 0).1 (hSection (-1)).1
-  obtain ⟨h, hh⟩ : ∃ h, h = hDataZ p (branchSpace (exists_balanced_address_split t + 2)) a σ := ⟨_, rfl⟩
+  obtain ⟨h, hh⟩ : ∃ h, h = hDataZ p (branchSpace (ceilSeventhPower t + 2)) a σ := ⟨_, rfl⟩
   rw [← hh] at two
   rw [← hh]
-  have hNormStep : norm2 h ≤ (2 + (exists_balanced_address_split t : ℝ) / 2) * ν := by
+  have hNormStep : norm2 h ≤ (2 + (ceilSeventhPower t : ℝ) / 2) * ν := by
     have := norm_le_norm_add_dist h V
     linarith
   have hIq : pairing2 h (γ σ) - pairing2 h (q σ) ≤ norm2 h * (3 * t⁻¹) :=
@@ -258,22 +258,22 @@ theorem normalized_average_distance : harmonicLevelEstimate := by
   have hGammaAtA := (hγ σ).2.2 a hCoordZero
   rw [← hh] at hGammaAtA
   have hip := weighted_pairing_lower_bound hu0 hu1 hK hM3 hM hRadiusLower hRadiusUpper hD0 hD hμ hsum hGammaAtA hIq hNormStep
-  obtain ⟨W, hW⟩ : ∃ W : ℝ≥0, W = (exists_balanced_address_split t : ℝ≥0) / 2 := ⟨_, rfl⟩
-  have hWr : (W : ℝ) = (exists_balanced_address_split t : ℝ) / 2 := by rw [hW]; push_cast; ring
+  obtain ⟨W, hW⟩ : ∃ W : ℝ≥0, W = (ceilSeventhPower t : ℝ≥0) / 2 := ⟨_, rfl⟩
+  have hWr : (W : ℝ) = (ceilSeventhPower t : ℝ) / 2 := by rw [hW]; push_cast; ring
   have hLayoutSizeEq : total_layout_size_le t = W + 2 := by rw [hW, total_layout_size_le, add_comm]
   have hA := dist_sq_smul_box_le h (q σ) V W
   rw [(hSection σ).1, hPairingLeft, hWr] at hA
-  have hA' : dist h (W • q σ ⊞₂ V) ^ 2 ≤ 2 * ((exists_balanced_address_split t : ℝ) / 2) * (2 * lo η l ^ 2 * t⁻¹ ^ 4) := by
-    have e1 := mul_le_mul_of_nonneg_left hip (show 0 ≤ (exists_balanced_address_split t : ℝ) / 2 by positivity)
-    have e2 : dist h V ^ 2 ≤ ((exists_balanced_address_split t : ℝ) / 2 * ν) ^ 2 :=
+  have hA' : dist h (W • q σ ⊞₂ V) ^ 2 ≤ 2 * ((ceilSeventhPower t : ℝ) / 2) * (2 * lo η l ^ 2 * t⁻¹ ^ 4) := by
+    have e1 := mul_le_mul_of_nonneg_left hip (show 0 ≤ (ceilSeventhPower t : ℝ) / 2 by positivity)
+    have e2 : dist h V ^ 2 ≤ ((ceilSeventhPower t : ℝ) / 2 * ν) ^ 2 :=
       pow_le_pow_left₀ dist_nonneg (by linarith) 2
-    have e3 := mul_le_mul_of_nonneg_left hDiffAux (show 0 ≤ (exists_balanced_address_split t : ℝ) / 2 by positivity)
+    have e3 := mul_le_mul_of_nonneg_left hDiffAux (show 0 ≤ (ceilSeventhPower t : ℝ) / 2 by positivity)
     linarith
   have hB : dist V ((2 : ℝ≥0) • q σ) ^ 2 ≤ 2 * lo η l ^ 2 * t⁻¹ ^ 2 := by
     rw [hPairingRight]
     linarith [mul_le_mul_of_nonneg_left hw1 (sq_nonneg (lo η l))]
   have hLayoutSizePos : (0 : ℝ) < total_layout_size_le t := by rw [hLayoutSizeEq]; push_cast; positivity
-  have hLayoutSizeCastEq : ((total_layout_size_le t : ℝ≥0) : ℝ) = 2 + (exists_balanced_address_split t : ℝ) / 2 := by rw [hLayoutSizeEq]; push_cast; rw [hWr]; ring
+  have hLayoutSizeCastEq : ((total_layout_size_le t : ℝ≥0) : ℝ) = 2 + (ceilSeventhPower t : ℝ) / 2 := by rw [hLayoutSizeEq]; push_cast; rw [hWr]; ring
   have hdist : dist h (total_layout_size_le t • q σ) ≤ dist h (W • q σ ⊞₂ V) + dist V ((2 : ℝ≥0) • q σ) := by
     rw [hLayoutSizeEq, ← smul_box_smul_same]
     refine (dist_triangle _ (W • q σ ⊞₂ V) _).trans (add_le_add le_rfl ?_)

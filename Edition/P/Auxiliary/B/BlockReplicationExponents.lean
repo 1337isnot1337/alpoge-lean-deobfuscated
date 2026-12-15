@@ -125,21 +125,21 @@ theorem ex_lift_le [Nonempty K] (P : Condition H K') (hG : 0 < G) (hs : h ≤ s)
   rw [WeightedTensor.ex_mul, diagonal_ex_eq_exp_dist, dist_vertical hs]
 
 open Classical in
-@[reducible] def intervalModel (H : LabelSpace) (K : Type) [Fintype K] : Condition H K where
+@[reducible] def leftBlankBlock (H : LabelSpace) (K : Type) [Fintype K] : Condition H K where
   O := K
   Z := Unit
   T a _ k x := if a = k ∧ x = H.blank then 1 else 0
   w _ := 0
 
 theorem exp_le_ex_intervalModel [Nonempty K] (hG : 0 < G) (hs : 0 ≤ s) :
-    Real.exp (s * Real.log (Fintype.card K) / G) ≤ (intervalModel H K).ex F h s G := by
+    Real.exp (s * Real.log (Fintype.card K) / G) ≤ (leftBlankBlock H K).ex F h s G := by
   classical
-  have key : (WeightedTensor.scaleParameter K ![0, !₂[0, s]]).Reaches ((intervalModel H K).toTensor3 h s) := by
+  have key : (WeightedTensor.scaleParameter K ![0, !₂[0, s]]).Reaches ((leftBlankBlock H K).toTensor3 h s) := by
     refine comparison_of_local_map (fun x : Fin 2 → K => CellSide.assemble2 (x 0) () (x 1) H.blank) ?_ (fun x => ?_) fun x _ => ?_
     · rintro (_ | _ | _ | l) x₁ x₂ e
       exacts [e (0 : Fin 2) rfl, rfl, e (1 : Fin 2) rfl, rfl]
     · exact (diagonal_T_fin_two _ _).trans (ite_congr (propext (and_iff_left rfl).symm) (fun _ => rfl) fun _ => rfl)
-    · exact (diagonal_weight_eq_zero _ _).trans_le (weight_toTensor_blank (intervalModel H K) h s _ _ _).ge
+    · exact (diagonal_weight_eq_zero _ _).trans_le (weight_toTensor_blank (leftBlankBlock H K) h s _ _ _).ge
   refine le_of_eq_of_le ?_ (key.ex_le F hG)
   rw [diagonal_ex_eq_exp_dist, dist_zero_vertical hs]
 

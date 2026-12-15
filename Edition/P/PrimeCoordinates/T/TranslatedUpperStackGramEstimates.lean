@@ -33,11 +33,11 @@ theorem gram_translated_images (x y : M.F) :
   ring
 theorem opposite_and_cancels_translated {n n' x : M.F} (ho : Filtration2.IsOpposite n n') (hV : Filtration2.CancelsOnSteps n n' V) (hx : Filtration2.CancelsOnSteps n n' x) :
     Filtration2.IsOpposite (c.toFiltration3 n) (c.toFiltration3 n') ∧ Filtration2.CancelsOnSteps (c.toFiltration3 n) (c.toFiltration3 n') (c.toFiltration3 x ⊞₂ V') := by
-  obtain ⟨of_equiv2, -, admissibleMultiplicityFamilies⟩ := opposite_cancels_map h ho hV
-  exact ⟨of_equiv2, of_equiv2.compatible_box (map_cancellation_and_gram c of_equiv2 hx).1 admissibleMultiplicityFamilies⟩
+  obtain ⟨of_equiv2, -, hMemSet⟩ := opposite_cancels_map h ho hV
+  exact ⟨of_equiv2, of_equiv2.compatible_box (map_cancellation_and_gram c of_equiv2 hx).1 hMemSet⟩
 end Shift
 
-variable {p : ℕ} [Fact p.Prime] {a : GroupAction2 (finitaryGL p) M} {Q : VectorFiltrationSystem a} (hQ : Q.IsSupportPoint) {E B B' C : SubFamily p}
+variable {p : ℕ} [Fact p.Prime] {a : GroupAction2 (finitaryGL p) M} {Q : VectorFiltrationSystem a} (hQ : Q.AvoidsZeroDirection) {E B B' C : SubFamily p}
   [FiniteDimensional (ZMod p) E] (h : FiniteRankModel.AsymptoticCompatibility c (UpperStack Q E) V') {u v : CoordSpace p} {φ ψ : CoordDual p}
 include hQ h
 
@@ -62,7 +62,7 @@ theorem eventually_opposite_low (hu : u ∈ E) (hφ : φ u ≠ 0) :
     Filtration2.IsOpposite (c.toFiltration3 (Q.F u)) (c.toFiltration3 (UpperStack Q (E ⊓ LinearMap.ker φ)) ⊞₂ V') := by
   have out : u ∉ E ⊓ LinearMap.ker φ := fun h => hφ h.2
   have sum : Q.F u ⊞₂ UpperStack Q (E ⊓ LinearMap.ker φ) = UpperStack Q E := by rw [← upperStack_sup_line hQ out, line_sup_inf_ker_eq hu hφ]
-  have action_entry_compatible : c.toFiltration3 (UpperStack Q E) = c.toFiltration3 (Q.F u) ⊞₂ c.toFiltration3 (UpperStack Q (E ⊓ LinearMap.ker φ)) := by
+  have hFiltSplit : c.toFiltration3 (UpperStack Q E) = c.toFiltration3 (Q.F u) ⊞₂ c.toFiltration3 (UpperStack Q (E ⊓ LinearMap.ker φ)) := by
     have u0 := ne_zero_of_notMem out
     have sub : joinedRays u ≤ E := (span_singleton_le_iff_mem _ _).2 hu
     rw [← sum]
@@ -71,7 +71,7 @@ theorem eventually_opposite_low (hu : u ∈ E) (hφ : φ u ≠ 0) :
       gram_upperStack_of_le hQ sub, gram_upperStack_of_le hQ inf_le_left, finrank_span_singleton u0, finrank_eq_finrank_inf_ker_add_one hu hφ]
     push_cast
     ring
-  rw [Filtration2.IsOpposite, ← h.of_equiv2.symm.box_assoc_of_compatible (h.eval_pairing_cancels _).symm (h.eval_pairing_cancels _).symm, ← action_entry_compatible]
+  rw [Filtration2.IsOpposite, ← h.of_equiv2.symm.box_assoc_of_compatible (h.eval_pairing_cancels _).symm (h.eval_pairing_cancels _).symm, ← hFiltSplit]
   exact h.of_equiv2
 theorem gram_vector_vector_and_dual_zero (hu : u ∈ E) (hWitness : v ∈ E) (u0 : u ≠ 0) (h₀ : ψ u = 0) (h₁ : ψ v ≠ 0) :
     pairing2 (c.toFiltration3 (Q.F u)) (c.toFiltration3 (Q.F v)) = 0 ∧
@@ -105,6 +105,6 @@ theorem dual_gram_zero_and_box_eq (hu : u ∈ E) (hWitness : v ∈ E) (hφ : φ 
   obtain rfl : m₁ = m₂ := by linarith
   subst d₁ d₃
   have zero := le_antisymm le (by linarith)
-  refine ⟨zero, (box_of_box (le_of_sq_le_sq ?_ (normOf_nonneg _)) ?_).symm⟩ <;> rw [normOf_box_sq (_ ⊞₂ V'), zero] <;> linarith
+  refine ⟨zero, (eq_add_of_norm_le (le_of_sq_le_sq ?_ (normOf_nonneg _)) ?_).symm⟩ <;> rw [normOf_box_sq (_ ⊞₂ V'), zero] <;> linarith
 
 end AuxiliaryTheory.PrimeCoordinates.Top

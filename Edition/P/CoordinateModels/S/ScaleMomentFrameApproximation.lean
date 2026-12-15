@@ -22,14 +22,14 @@ include hη hHalf
 
 theorem variance_le_two : dyadicScale η ≤ η := by linarith [Real.add_one_le_exp (dyadicScale η), ElementaryShear.exp_variance_le hη hHalf]
 
-theorem lo_mul_variance_le_width (hx : 0 < x) : lo η x * dyadicScale η ≤ hi2 η x - lo η x := by
+theorem lo_mul_variance_le_width (hx : 0 < x) : lo η x * dyadicScale η ≤ upperWindow η x - lo η x := by
   have pos : 0 < 1 - η / 4 := by linarith
   have log := Real.log_le_sub_one_of_pos (div_pos (by linarith : 0 < 1 + η / 2) pos)
   refine (mul_le_mul_of_nonneg_left log (ElementaryShear.lo_pos hHalf hx).le).trans_eq ?_
-  rw [lo, hi2, mul_sub, mul_assoc, mul_div_cancel₀ _ pos.ne', mul_one]
+  rw [lo, upperWindow, mul_sub, mul_assoc, mul_div_cancel₀ _ pos.ne', mul_one]
 
-theorem upper_scale_le_nine_eighths (hx : 0 < x) : hi2 η x ≤ (1 + η) * lo η x := by
-  rw [lo, hi2, mul_left_comm]
+theorem upper_scale_le (hx : 0 < x) : upperWindow η x ≤ (1 + η) * lo η x := by
+  rw [lo, upperWindow, mul_left_comm]
   exact mul_le_mul_of_nonneg_left (by nlinarith) hx.le
 
 theorem first_window_moment_bounds (hΛ : ∀ l ∈ Λ, 0 < l) :
@@ -45,11 +45,11 @@ theorem second_window_moment_bounds (hΛ : ∀ l ∈ Λ, 0 < l) :
   all_goals
     have pos := ElementaryShear.lo_pos hHalf (hΛ l hl)
     have le := ElementaryShear.lo_le_upper hη (hΛ l hl)
-    rw [show (hi2 η l ^ 2 - lo η l ^ 2) / 2 = (hi2 η l + lo η l) / 2 * (hi2 η l - lo η l) by ring]
+    rw [show (upperWindow η l ^ 2 - lo η l ^ 2) / 2 = (upperWindow η l + lo η l) / 2 * (upperWindow η l - lo η l) by ring]
   · rw [sq, mul_assoc]
-    exact mul_le_mul (by linarith) (lo_mul_variance_le_width hη hHalf (hΛ l hl)) (mul_nonneg pos.le (ElementaryShear.variance_nonneg2 hη hHalf))
+    exact mul_le_mul (by linarith) (lo_mul_variance_le_width hη hHalf (hΛ l hl)) (mul_nonneg pos.le (ElementaryShear.log_nonneg2 hη hHalf))
       (by linarith)
-  · refine (mul_le_mul (show _ ≤ (1 + η) * lo η l by linarith [upper_scale_le_nine_eighths hη hHalf (hΛ l hl)])
+  · refine (mul_le_mul (show _ ≤ (1 + η) * lo η l by linarith [upper_scale_le hη hHalf (hΛ l hl)])
       (ElementaryShear.upper_sub_lo_le hη hHalf (hΛ l hl)) (by linarith) (by positivity)).trans_eq (by ring)
 end Windows
 
@@ -66,22 +66,22 @@ section Side
 variable {θ η L : ℝ} (h0 : 1 / 2 ≤ θ) (h1 : θ < 1) (hη : 0 < η) (hHalf : η < 1 / 4)
 include h0 h1 hη hHalf
 
-theorem scales_nonempty (hL : 0 < L) (small : 3 * η < 1 - θ) : (exists_bounded_tagged_contractions θ η L).Nonempty := by
+theorem scales_nonempty (hL : 0 < L) (small : 3 * η < 1 - θ) : (geometricGrid θ η L).Nonempty := by
   rw [Finset.nonempty_iff_ne_empty]
   intro empty
   have sum := linear_scale_sum_approx h0 h1 hη hHalf hL
   rw [empty, Finset.sum_empty, zero_sub, abs_neg] at sum
   exact absurd ((le_abs_self _).trans sum) (not_le.2 (mul_lt_mul_of_pos_right small hL))
 
-theorem scale_windows_subset_interior (hL : 27 ≤ L) {p : ℕ} (hp : 2 * L ≤ p) : ∀ l ∈ exists_bounded_tagged_contractions θ η L, joinShiftedUnit η l ⊆ admissibleWindow p := by
+theorem scale_windows_subset_interior (hL : 27 ≤ L) {p : ℕ} (hp : 2 * L ≤ p) : ∀ l ∈ geometricGrid θ η L, joinShiftedUnit η l ⊆ admissibleWindow p := by
   intro l hl
   obtain ⟨low, high⟩ := mem_scales_bounds h0 h1 hη hHalf (by linarith) l hl
   refine Set.Ioo_subset_Ioo ?_ (by linarith)
   rw [lo]
   nlinarith
 
-theorem scales_card_mul_variance_le_two : (exists_bounded_tagged_contractions θ η L).card * dyadicScale η ≤ 2 :=
-  (mul_le_mul (scales_card_le h0 h1 hη hHalf) (variance_le_two hη hHalf) (ElementaryShear.variance_nonneg2 hη hHalf) (by positivity)).trans_eq
+theorem scales_card_mul_variance_le_two : (geometricGrid θ η L).card * dyadicScale η ≤ 2 :=
+  (mul_le_mul (scales_card_le h0 h1 hη hHalf) (variance_le_two hη hHalf) (ElementaryShear.log_nonneg2 hη hHalf) (by positivity)).trans_eq
     (div_mul_cancel₀ _ hη.ne')
 end Side
 
@@ -99,7 +99,7 @@ theorem FrameApproximationData.congr {p : ℕ} [Fact p.Prime] [NeZero p] {W : Re
 
 theorem exists_frame_approx_of_density {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} {n : ℕ} {η : ℝ} {Λ : Finset ℝ}
     {𝒥 : CombinationSystem W n η Λ} (h : HasFrameApproximation 𝒥) (hη : 0 ≤ η) (ne : Λ.Nonempty) (sub : ∀ l ∈ Λ, joinShiftedUnit η l ⊆ admissibleWindow p)
-    (card : Λ.card * dyadicScale η ≤ 2) {lam : ℝ≥0} (hl : ∀ l ∈ Λ, hi2 η l ≤ lam) : ∃ ζ', FrameApproximationData η Λ lam ζ' (schemeTensor 𝒥) := by
+    (card : Λ.card * dyadicScale η ≤ 2) {lam : ℝ≥0} (hl : ∀ l ∈ Λ, upperWindow η l ≤ lam) : ∃ ζ', FrameApproximationData η Λ lam ζ' (schemeTensor 𝒥) := by
   obtain ⟨ζ', scheme_tensor_admissible, exact, controlled_approx_of_same_point⟩ := h ne sub lam hl
   refine ⟨ζ', scheme_tensor_admissible, exact, fun E a hE => le_of_sq_le_sq ((controlled_approx_of_same_point E a hE).trans ?_) (by positivity)⟩
   calc _ ≤ n * (∑ q, (a q : ℝ)) ^ 2 * ((η * lam) ^ 2 * 2) := by gcongr
@@ -119,7 +119,7 @@ theorem exists_scale_frame_approximations {A : ArithmeticModel} {d : DegreeTheor
   obtain ⟨C, hC⟩ := hb₀ (max b₀ 3) (le_max_left _ _)
   have hb : 3 ≤ max b₀ 3 := le_max_right _ _
   set b := max b₀ 3
-  set Λ : ℝ → Finset ℝ := fun J => exists_bounded_tagged_contractions θ (etaOfScale J) (Real.log J ^ b)
+  set Λ : ℝ → Finset ℝ := fun J => geometricGrid θ (etaOfScale J) (Real.log J ^ b)
   have hEventuallyLogGeThree := Real.tendsto_log_atTop.eventually_ge_atTop 3
   have small : ∀ᶠ J in atTop, 3 * etaOfScale J < 1 - θ :=
     (tendsto_eta_of_scale.const_mul 3).eventually_lt_const (by linarith)
@@ -128,12 +128,12 @@ theorem exists_scale_frame_approximations {A : ArithmeticModel} {d : DegreeTheor
       ∀ P : Nat.Primes, J ^ 10 ≤ (P : ℕ) → (P : ℕ) ≤ 2 * J ^ 10 →
         FrameApproximationData (etaOfScale J) (Λ J) (ceilLogPow b J) (ζ.2 P) (ζ.1 P) := by
     filter_upwards [hC, hEventuallyLogGeThree, small, log_pow_le_rpow_eventually b one_pos, eventually_ge_atTop 2]
-      with J towerCombinationSystem ht small range hIndexJ
+      with J spanningFamily ht small range hIndexJ
     obtain ⟨hη, hHalf⟩ := eta_of_scale_bounds ht
     have hL : 0 < Real.log J ^ b := by positivity
     have mem := mem_scales_bounds h0 h1 hη hHalf hL
     have pos : ∀ l ∈ Λ J, 0 < l := fun l hl => (half_pos hL).trans_le (mem l hl).1
-    obtain ⟨𝒥, hKN, lifts⟩ := towerCombinationSystem (Λ J) (fun l hl => ⟨(mem l hl).1,
+    obtain ⟨𝒥, hKN, lifts⟩ := spanningFamily (Λ J) (fun l hl => ⟨(mem l hl).1,
       le_trans (le_mul_of_one_le_right (pos l hl).le (by linarith)) (mem l hl).2⟩) (scales_separated h0 hη hHalf hL)
     have low : 27 ≤ Real.log J ^ b :=
       le_trans (by norm_num) ((pow_le_pow_left₀ (by norm_num) ht 3).trans (pow_le_pow_right₀ (by linarith) hb))

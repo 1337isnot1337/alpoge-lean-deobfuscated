@@ -64,15 +64,15 @@ variable {𝓛 : LayeredLayout} {V : Val} {Frame2 : Frame} {p : BoxBudget} {y k�
 include n
 
 private lemma CellContradictionBounds.exists_universal_diagonal_correction (hψ : 𝓛.IsGoodHash) (hn : 𝓛.HasRoutingCircuit hPsi)
-    {BoundedWittIndex : Fin (𝓛.H + 1) → (BinaryVector 𝓛.T → 𝓛.ApproximableFamily ⊕ Bool × 𝓛.RestIndex → F) → LaurentPoly}
+    {BoundedWittIndex : Fin (𝓛.H + 1) → (BinaryVector 𝓛.T → 𝓛.LayerInputIndex ⊕ Bool × 𝓛.RestIndex → F) → LaurentPoly}
     (hB : ∀ j, hasSizeWithAdvice (p.s + card 𝓛.RestIndex) p.α (BoundedWittIndex j)) :
     ∃ U : (BinaryVector 𝓛.T → 𝓛.Place2 → F) → LaurentPoly, @hasTranslationInvariantSize Val.empty2 _ _ y U ∧ ∀ pairConsistencyIndicator : WiringFamily 𝓛 x, ∃ δ : LineDelta 𝓛, ∀ xl xr,
-      admissibleMultiplicityFamilies Frame2.H 1 (extensionSup h * U (assembleLine δ xl xr)) = indicator2 (xl = xr) / 2 +
-        admissibleMultiplicityFamilies Frame2.H r (extensionSup h * pairConsistencyIndicator.tripleForm (cmFieldPropertiesProof δ) (fun j z a b => BoundedWittIndex j (join2 z a b)) xl xr) := by
+      frameEval Frame2.H 1 (zeroVarMonomial h * U (assembleLine δ xl xr)) = indicator2 (xl = xr) / 2 +
+        frameEval Frame2.H r (zeroVarMonomial h * pairConsistencyIndicator.tripleForm (cmFieldPropertiesProof δ) (fun j z a b => BoundedWittIndex j (join2 z a b)) xl xr) := by
   have hCellsBound := (triple_form_family_size hψ hn n.cells n.ten_pow_eight_le_T n.b_le_T2 n.x1 n.scaled_C_zero_add_beta_le_C_zero_aux BoundedWittIndex hB).mono n.size le_rfl fun _ _ => rfl
   obtain ⟨Ψ, hΨ, hPsiSpec⟩ := exists_scaled_integer_representation (by rw [n.hr]; omega) (n.H0.trans n.hh) (n.H2.trans n.H0.symm) n.Hw n.hWidthBound
     (by have := n.b2; omega) (representable_by_binary_valuation n.ok n.b1 n.b2 hCellsBound)
-  obtain ⟨U, hU, hδ⟩ := exists_discretization_bound (h₀ := h₀) (y := y) hΨ n.hParam2 (by
+  obtain ⟨U, hU, hδ⟩ := exists_uniform_diagonal_perturbation (h₀ := h₀) (y := y) hΨ n.hParam2 (by
     have h1 := n.combinedTensor
     have h2 := n.ten_pow_eight_le_T
     rw [mul_assoc _ _ (b + 1), ← pow_succ, show 3 + 1 = 4 from rfl]
@@ -82,19 +82,19 @@ private lemma CellContradictionBounds.exists_universal_diagonal_correction (hψ 
   have h1 := hPsiSpec pairConsistencyIndicator (assembleLine δ xl xr)
   simp only [wireValue_assembleLine, half_assembleLine, ite_true, one_ne_zero, ite_false] at h1
   rw [n.H0] at h0 h1
-  rw [H, extensionSup, h0, Int.cast_add, h1, n.hh, pow_succ]
+  rw [H, zeroVarMonomial, h0, Int.cast_add, h1, n.hh, pow_succ]
   by_cases q : xl = xr
   · simp [q]; field_simp
   · simp [q]
 
 private lemma CellContradictionBounds.split {E : (𝓛.GateInput → F) → LaurentPoly} (hψ : 𝓛.IsGoodHash) {U : (BinaryVector 𝓛.T → 𝓛.Place2 → F) → LaurentPoly} {pairConsistencyIndicator : WiringFamily 𝓛 x}
     (H : ∀ L : (BinaryVector 𝓛.T → 𝓛.Place2 → F) → LaurentPoly, (∀ z, VarsInRange 0 1 (L z)) → ∑ z, norm2 Frame2.D (L z) ≤ 2 ^ c₁ →
-      IsNearInteger (2 * k₀ / 2 ^ Frame2.s) (admissibleMultiplicityFamilies Frame2.H 1 (∑ z, L z * U z))
-        (admissibleMultiplicityFamilies Frame2.H (1 + k₀) (∑ z, L z * ∑ κ, indicator2 (pairConsistencyIndicator.good κ) * (pairConsistencyIndicator.exists_routing κ).val E (𝓛.wireValue z))))
+      IsNearInteger (2 * k₀ / 2 ^ Frame2.s) (frameEval Frame2.H 1 (∑ z, L z * U z))
+        (frameEval Frame2.H (1 + k₀) (∑ z, L z * ∑ κ, indicator2 (pairConsistencyIndicator.good κ) * (pairConsistencyIndicator.exists_routing κ).val E (𝓛.wireValue z))))
     (δ : LineDelta 𝓛) (xl xr : 𝓛.CellAssignment) :
-    IsNearInteger (2 * k₀ / 2 ^ Frame2.s) (admissibleMultiplicityFamilies Frame2.H 1 (extensionSup h * U (assembleLine δ xl xr))) (admissibleMultiplicityFamilies Frame2.H (1 + k₀)
-      (extensionSup h * pairConsistencyIndicator.tripleForm (cmFieldPropertiesProof δ) (fun _ z a b => 𝓛.leadingCoefficientSpace (prodGates E) z * indicator2 (a = b)) xl xr)) := by
-  have h1 := H (fun z => indicator2 (z = assembleLine δ xl xr) * extensionSup h) (fun z => (IsSign.indicator2 _).f670928.mul (vars_in_range_zero_monomial h)) (by
+    IsNearInteger (2 * k₀ / 2 ^ Frame2.s) (frameEval Frame2.H 1 (zeroVarMonomial h * U (assembleLine δ xl xr))) (frameEval Frame2.H (1 + k₀)
+      (zeroVarMonomial h * pairConsistencyIndicator.tripleForm (cmFieldPropertiesProof δ) (fun _ z a b => 𝓛.leadingCoefficientSpace (prodGates E) z * indicator2 (a = b)) xl xr)) := by
+  have h1 := H (fun z => indicator2 (z = assembleLine δ xl xr) * zeroVarMonomial h) (fun z => (IsSign.indicator2 _).f670928.mul (vars_in_range_zero_monomial h)) (by
     rw [Fintype.sum_eq_single (assembleLine δ xl xr) fun z hz => by simp [hz]]
     simpa using norm_pow_two_mono (norm_zero_monomial_le Frame2.D_pos h) n.c1)
   simp only [mul_assoc, sum_indicator_eq_mul_right] at h1
@@ -102,7 +102,7 @@ private lemma CellContradictionBounds.split {E : (𝓛.GateInput → F) → Laur
   have hr := half_assembleLine δ xl xr 1
   simp only [ite_true, one_ne_zero, ite_false] at hl hr
   rw [sum_good_val_eq_triple_form pairConsistencyIndicator hψ n.cells, wireValue_assembleLine] at h1
-  change IsNearInteger _ _ (admissibleMultiplicityFamilies _ _ (_ * pairConsistencyIndicator.tripleForm _ _ (𝓛.cellsFromWires 0 _) (𝓛.cellsFromWires 1 _))) at h1
+  change IsNearInteger _ _ (frameEval _ _ (_ * pairConsistencyIndicator.tripleForm _ _ (𝓛.cellsFromWires 0 _) (𝓛.cellsFromWires 1 _))) at h1
   rwa [hl, hr] at h1
 end
 
@@ -112,8 +112,8 @@ theorem false_of_approximation_and_cells {𝓛 : LayeredLayout} {V : Val} {Frame
     (hn : 𝓛.HasRoutingCircuit hPsi) (hE : ∀ z, norm2 Frame2.D (E z) ≤ 2 ^ expo ∧ VarsInRange 0 (1 + k₀) (E z))
     (levelUltrafilter : ∀ f : (BinaryVector 𝓛.T → 𝓛.Place2 → F) → LaurentPoly, @hasTranslationInvariantSize Val.empty2 _ _ y f →
       ∃ pairConsistencyIndicator : WiringFamily 𝓛 x, ∀ L : (BinaryVector 𝓛.T → 𝓛.Place2 → F) → LaurentPoly, (∀ z, VarsInRange 0 1 (L z)) → ∑ z, norm2 Frame2.D (L z) ≤ 2 ^ c₁ →
-        IsNearInteger (2 * k₀ / 2 ^ Frame2.s) (admissibleMultiplicityFamilies Frame2.H 1 (∑ z, L z * f z))
-          (admissibleMultiplicityFamilies Frame2.H (1 + k₀) (∑ z, L z * ∑ κ, indicator2 (pairConsistencyIndicator.good κ) * (pairConsistencyIndicator.exists_routing κ).val E (𝓛.wireValue z))))
+        IsNearInteger (2 * k₀ / 2 ^ Frame2.s) (frameEval Frame2.H 1 (∑ z, L z * f z))
+          (frameEval Frame2.H (1 + k₀) (∑ z, L z * ∑ κ, indicator2 (pairConsistencyIndicator.good κ) * (pairConsistencyIndicator.exists_routing κ).val E (𝓛.wireValue z))))
     (cells : ∀ j : Fin (𝓛.H + 1),
       IntermediateBoxBound Frame2 𝓛 E h (1 + k₀ + j * k₁) k₁ c m (1 + k₀ + (𝓛.H + 1) * k₁ + 1) r p) : False := by
   choose mid hRAux5 hmid hMainApp using cells

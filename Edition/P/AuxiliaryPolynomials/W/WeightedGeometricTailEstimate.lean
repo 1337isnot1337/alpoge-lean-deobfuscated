@@ -81,8 +81,8 @@ private theorem scaled_geometric_factor_le_succ {y : ℝ≥0∞} (hy : y < 1) {p
   have hc : 0 < (j + 1) * p ^ (j + 2) := by positivity
   have hle : (j + 1) * p ^ (j + 2) ≤ (j + 2) * p ^ (j + 2) := Nat.mul_le_mul_right _ (by omega)
   have h := WittAuxiliary.mul_inv_one_sub_pow_mono hy hc hle
-  have hqPos2 : ((p ^ (j + 2) : ℕ) : ℝ≥0∞) ≠ 0 := Nat.cast_ne_zero.2 (by positivity)
-  refine (ENNReal.mul_le_mul_iff_right hqPos2 (ENNReal.natCast_ne_top _)).mp ?_
+  have hPowNeZero : ((p ^ (j + 2) : ℕ) : ℝ≥0∞) ≠ 0 := Nat.cast_ne_zero.2 (by positivity)
+  refine (ENNReal.mul_le_mul_iff_right hPowNeZero (ENNReal.natCast_ne_top _)).mp ?_
   calc ((p ^ (j + 2) : ℕ) : ℝ≥0∞) * (((j + 1 : ℕ) : ℝ≥0∞) * (1 - y ^ ((j + 1) * p ^ (j + 2)))⁻¹)
         = (((j + 1) * p ^ (j + 2) : ℕ) : ℝ≥0∞) * (1 - y ^ ((j + 1) * p ^ (j + 2)))⁻¹ := by
           push_cast; ring
@@ -94,7 +94,7 @@ private theorem scaled_geometric_factor_le_succ {y : ℝ≥0∞} (hy : y < 1) {p
 private theorem multiindex_geometric_tail_le {p : ℕ} (hp : 0 < p) {y : ℝ≥0∞} (hy : y < 1) (n g : ℕ) :
     ∑' α : Fin (n + 1) → ℕ, (if g < model_integral_le_pow p α then y ^ residueRatio p α else 0) ≤
       ((n + 1 : ℕ) : ℝ≥0∞) * y ^ g * ∑' α : Fin (n + 1) → ℕ, y ^ residueRatio p α := by
-  have hTotalWeight : ∑' α : Fin (n + 1) → ℕ, y ^ residueRatio p α =
+  have hTsumEq : ∑' α : Fin (n + 1) → ℕ, y ^ residueRatio p α =
       (1 - y ^ p)⁻¹ * ∏ j : Fin n, (1 - y ^ (((j : ℕ) + 2) * p ^ ((j : ℕ) + 2)))⁻¹ := by
     rw [tsum_fin_succ_cons]
     simp_rw [log_factor_cons, pow_add, ENNReal.tsum_mul_right, tsum_pow_mul_eq_inv_one_sub, ENNReal.tsum_mul_left]
@@ -115,7 +115,7 @@ private theorem multiindex_geometric_tail_le {p : ℕ} (hp : 0 < p) {y : ℝ≥0
         mul_le_mul_right (prod_le_of_succ_ratio (fun j => (1 - y ^ ((j + 1) * p ^ (j + 2)))⁻¹)
           (fun j => (1 - y ^ ((j + 2) * p ^ (j + 2)))⁻¹) (scaled_geometric_factor_le_succ hy hp) n) _
     _ = ((n + 1 : ℕ) : ℝ≥0∞) * y ^ g * ∑' α : Fin (n + 1) → ℕ, y ^ residueRatio p α := by
-        rw [hTotalWeight]; ring
+        rw [hTsumEq]; ring
 
 theorem tailEstimate : tailWeightEstimate := by
   intro p m g T hp hT hm

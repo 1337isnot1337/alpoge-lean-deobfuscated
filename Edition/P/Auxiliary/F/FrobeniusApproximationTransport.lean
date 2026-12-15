@@ -127,8 +127,8 @@ theorem mul_degree_le_of_approx {x : ApproximableFamily Λ M} {y : ApproximableF
   simp only [ApproximableFamily.degree4, ENNReal.mul_iSup, ENNReal.mul_iInf_of_ne (Nat.cast_ne_zero.2 ha) (ENNReal.natCast_ne_top a),
     ENNReal.mul_iInf_of_ne (Nat.cast_ne_zero.2 hb) (ENNReal.natCast_ne_top b)]
   refine iSup₂_mono fun ε _ => le_iInf₂ fun f 𝔟 => le_iInf fun controlled_approx_of_same_point => ?_
-  obtain ⟨g, 𝔠, hApproxBound2, le⟩ := h ε f 𝔟 controlled_approx_of_same_point
-  refine iInf₂_le_of_le g 𝔠 (iInf_le_of_le hApproxBound2 ?_)
+  obtain ⟨g, 𝔠, hAdmissible, le⟩ := h ε f 𝔟 controlled_approx_of_same_point
+  refine iInf₂_le_of_le g 𝔠 (iInf_le_of_le hAdmissible ?_)
   rw [← ENNReal.ofReal_natCast, ← ENNReal.ofReal_natCast, ← ENNReal.ofReal_mul a.cast_nonneg,
     ← ENNReal.ofReal_mul b.cast_nonneg]
   exact ENNReal.ofReal_le_ofReal le

@@ -23,23 +23,23 @@ variable {K : Type} [Field K] {M N : FiniteRankModel.{0} K} {ι : Type} [Fintype
 
 def IsCellProjection2 (a b : M.F) (e : M.toSubmoduleModel.endomorphismAlgebra) : Prop := e * e = e ∧ ∀ U, Filtration2.IsCellSplit a b U → U.mapEnd e ≤ U
 
-def SplitData (a b : M.F) (S : M.Sub ι) : Prop := ∀ e, IsCellProjection2 a b e → S.mapEnd e ≤ S
+def IsInvariantUnderPair (a b : M.F) (S : M.Sub ι) : Prop := ∀ e, IsCellProjection2 a b e → S.mapEnd e ≤ S
 
-theorem splitData_bot : SplitData a b (⊥ : M.Sub ι) := fun e _ => (endoMap_bot e).le
+theorem splitData_bot : IsInvariantUnderPair a b (⊥ : M.Sub ι) := fun e _ => (endoMap_bot e).le
 
-theorem SplitData.sup2 {S T : M.Sub ι} (hS : SplitData a b S) (hT : SplitData a b T) : SplitData a b (S ⊔ T) := fun e he =>
+theorem IsInvariantUnderPair.sup2 {S T : M.Sub ι} (hS : IsInvariantUnderPair a b S) (hT : IsInvariantUnderPair a b T) : IsInvariantUnderPair a b (S ⊔ T) := fun e he =>
   (endoMap_sup e S T).trans_le (sup_le_sup (hS e he) (hT e he))
 
-theorem splitData_mapVector (v : ι → K) {U : M.Sub Unit} (hU : Filtration2.IsCellSplit a b U) : SplitData a b (U.mapVector v) := fun e he =>
+theorem splitData_mapVector (v : ι → K) {U : M.Sub Unit} (hU : Filtration2.IsCellSplit a b U) : IsInvariantUnderPair a b (U.mapVector v) := fun e he =>
   (mapEnd_map e _ U).trans_le (map_mono2 _ (he.2 U hU))
 
 theorem exists_cellProjection_step (h : Filtration2.IsOpposite a b) (t : ℝ) : ∃ e, IsCellProjection2 a b e ∧ mapEnd e ⊤ = a.step t := by
   have comm : Filtration2.CompatibleOppositePairs (fun _ : Unit => a) fun _ => b := ⟨fun _ => h, fun _ _ => ⟨h.compatible_left, h.compatible_right⟩⟩
   obtain ⟨C, cell, eval_pairing_cancels⟩ := comm.exists_cellDecomposition
-  obtain ⟨e, -, inter, -, image, bounded_images_form_sublattice⟩ := exists_cell_projections C
-  have measurable_coe_real : MeasurableSet {p : Unit → ℝ | t ≤ p ()} := measurableSet_le measurable_const (measurable_pi_apply ())
-  refine ⟨e _, ⟨?_, fun U hU => (bounded_images_form_sublattice U).1 (eval_pairing_cancels U fun _ => hU) _ measurable_coe_real⟩, (image _ measurable_coe_real).trans (cell () t).1⟩
-  rw [← inter _ _ measurable_coe_real measurable_coe_real, Set.inter_self]
+  obtain ⟨e, -, inter, -, image, hMeasure⟩ := exists_cell_projections C
+  have hMeasurableUpper : MeasurableSet {p : Unit → ℝ | t ≤ p ()} := measurableSet_le measurable_const (measurable_pi_apply ())
+  refine ⟨e _, ⟨?_, fun U hU => (hMeasure U).1 (eval_pairing_cancels U fun _ => hU) _ hMeasurableUpper⟩, (image _ hMeasurableUpper).trans (cell () t).1⟩
+  rw [← inter _ _ hMeasurableUpper hMeasurableUpper, Set.inter_self]
 
 theorem intervalMap_inf_of_projection {c c' : M.Sub Unit} (h : c' ≤ c) {e : M.toSubmoduleModel.endomorphismAlgebra} (he : e * e = e)
     (image : mapEnd e ⊤ = c') {S T : M.Sub ι} (hS : S.mapEnd e ≤ S) (hT : T.mapEnd e ≤ T) :
@@ -52,19 +52,19 @@ theorem intervalMap_inf_of_projection {c c' : M.Sub Unit} (h : c' ≤ c) {e : M.
     (quotient_le_iff h).2 (le_sup_of_le_left (le_inf le_sup_left inf_le_right))
   refine le_antisymm ((inf_le_inf_left _ of_radius_le).trans ?_) ((intervalMap h ι).mono.map_inf_le S T)
   rw [← quotient_inf_of_le h le_sup_right, quotient_le_iff]
-  rintro x ⟨⟨hxS, hxScale⟩, hxc⟩
-  obtain ⟨t, ⟨ht, -⟩, β, hβ, rfl⟩ := Submodule.mem_sup.1 hxScale
+  rintro x ⟨⟨hxS, hxSup⟩, hxc⟩
+  obtain ⟨t, ⟨ht, -⟩, β, hβ, rfl⟩ := Submodule.mem_sup.1 hxSup
   have low : (fun i => e.1 ((t + β) i)) ∈ (c'.pow ι).1 := mem.2 fun i => idem _
-  have target_matches : (t + β - fun i => e.1 ((t + β) i)) = t - fun i => e.1 (t i) := by
+  have hSubProjEq : (t + β - fun i => e.1 ((t + β) i)) = t - fun i => e.1 (t i) := by
     funext i
     simp only [Pi.sub_apply, Pi.add_apply, map_add, mem.1 hβ i, add_sub_add_right_eq_sub]
   refine Submodule.mem_sup.2 ⟨_, ⟨⟨sub_mem hxS (endoMap_le_iff.1 hS _ hxS), ?_⟩,
     sub_mem hxc (pow_mono h low)⟩, _, low, sub_add_cancel _ _⟩
-  rw [target_matches]
+  rw [hSubProjEq]
   exact sub_mem ht (endoMap_le_iff.1 hT _ ht)
 
 theorem rank_chain_inf_eq_sum (h : Filtration2.IsOpposite a b) (C : M.DescendingFlag) (hC : ∀ j, C.c j = ⊤ ∨ C.c j = ⊥ ∨ ∃ t, C.c j = a.step t)
-    {S T : M.Sub ι} (hS : SplitData a b S) (hT : SplitData a b T) : size2 (C.gradedMap ι S ⊓ C.gradedMap ι T) = size2 (S ⊓ T) := by
+    {S T : M.Sub ι} (hS : IsInvariantUnderPair a b S) (hT : IsInvariantUnderPair a b T) : size2 (C.gradedMap ι S ⊓ C.gradedMap ι T) = size2 (S ⊓ T) := by
   have hExistsColumn : ∀ j, ∃ e, IsCellProjection2 a b e ∧ mapEnd e ⊤ = C.c j := fun j => by
     rcases hC j with e | e | ⟨t, e⟩ <;> rw [e]
     · exact ⟨1, ⟨mul_one 1, fun U _ => (mapEnd_one U).le⟩, mapEnd_one ⊤⟩
@@ -77,7 +77,7 @@ theorem rank_chain_inf_eq_sum (h : Filtration2.IsOpposite a b) (C : M.Descending
   rw [inf_idem, intervalMap_inf_of_projection _ he.1 image (hS e he) (hT e he)]
 
 theorem exists_asymptotic_map_preserving_sup (a : M.F) : ∃ (N : FiniteRankModel.{0} K) (d : DimensionPreservingMap M N) (a' : N.F), AsymptoticCompatibility d a a' ∧
-    ∀ b, Filtration2.IsOpposite a b → ∀ (ι : Type) [Fintype ι] (S T : M.Sub ι), SplitData a b S → SplitData a b T →
+    ∀ b, Filtration2.IsOpposite a b → ∀ (ι : Type) [Fintype ι] (S T : M.Sub ι), IsInvariantUnderPair a b S → IsInvariantUnderPair a b T →
       d.inducedMap ι (S ⊔ T) = d.inducedMap ι S ⊔ d.inducedMap ι T := by
   obtain ⟨C, 𝒰, N, U, a', -, hC, -, inducedMap, -⟩ := exists_equivariant_flag_ultralimit M a (GroupAction2.triv Unit M) fun _ => rfl
   refine ⟨N, _, a', inducedMap, fun b h ι _ S T hS hT => ?_⟩
@@ -105,11 +105,11 @@ theorem graphSubgroup_mapVector (d : DimensionPreservingMap M N) (v : ι → K) 
   · exact ((d.rank_split_eq ι _).trans ((dim_mapVector_of_ne_zero hWitness U).trans ((d.rank_split_eq Unit U).symm.trans (dim_mapVector_of_ne_zero hWitness _).symm))).le
 
 section Sum
-variable {d : DimensionPreservingMap M N} (sup : ∀ S T : M.Sub ι, SplitData a b S → SplitData a b T → d.inducedMap ι (S ⊔ T) = d.inducedMap ι S ⊔ d.inducedMap ι T)
+variable {d : DimensionPreservingMap M N} (sup : ∀ S T : M.Sub ι, IsInvariantUnderPair a b S → IsInvariantUnderPair a b T → d.inducedMap ι (S ⊔ T) = d.inducedMap ι S ⊔ d.inducedMap ι T)
 include sup
 
 theorem split_and_map_iSup_mapVector {κ : Type} [Fintype κ] (v : κ → ι → K) {U : κ → M.Sub Unit} (hU : ∀ i, Filtration2.IsCellSplit a b (U i)) :
-    SplitData a b (⨆ i, (U i).mapVector (v i) : M.Sub ι) ∧
+    IsInvariantUnderPair a b (⨆ i, (U i).mapVector (v i) : M.Sub ι) ∧
       d.inducedMap ι (⨆ i, (U i).mapVector (v i)) = ⨆ i, ((d.inducedMap Unit (U i)).mapVector (v i) : N.Sub ι) := by
   classical
   rw [← Finset.sup_univ_eq_iSup, ← Finset.sup_univ_eq_iSup]
@@ -144,11 +144,11 @@ theorem dim_matrix_steps_of_common_opposites {a b b' : M.F} (h : Filtration2.IsO
   have read : ∀ c, Filtration2.IsOpposite a c → (∀ i, Filtration2.CancelsOnSteps a c (x i)) → (∀ k, Filtration2.CancelsOnSteps a c (y k)) →
       size2 (M := M) ((⨆ i, mapVector (v i) ((x i).step (α i))) ⊔ (⨆ k, mapVector (v' k) ((y k ⊞₂ c).step (β k)))) =
       size2 (M := N) ((⨆ i, mapVector (v i) ((d.toFiltration3 (x i)).step (α i))) ⊔
-        (⨆ k, mapVector (v' k) ((d.toFiltration3 (y k) ⊞₂ a').step (β k)))) := fun c hc hRatio5 equivC => by
-    obtain ⟨hCutEq, e₁⟩ := split_and_map_iSup_mapVector (sup c hc ρ) v fun i => hRatio5 i (α i)
-    obtain ⟨hCompatBox, e₂⟩ := split_and_map_iSup_mapVector (sup c hc ρ) v' fun k => hc.compatible_box (equivC k) hc.compatible_right (β k)
-    rw [← d.rank_split_eq, sup c hc ρ _ _ hCutEq hCompatBox, e₁, e₂]
-    simp only [← d.toFiltration_step, toFiltration_box_opposite inducedMap hc (equivC _)]
+        (⨆ k, mapVector (v' k) ((d.toFiltration3 (y k) ⊞₂ a').step (β k)))) := fun c hc hAlpha hBeta => by
+    obtain ⟨decomposition, e₁⟩ := split_and_map_iSup_mapVector (sup c hc ρ) v fun i => hAlpha i (α i)
+    obtain ⟨hCompatBox, e₂⟩ := split_and_map_iSup_mapVector (sup c hc ρ) v' fun k => hc.compatible_box (hBeta k) hc.compatible_right (β k)
+    rw [← d.rank_split_eq, sup c hc ρ _ _ decomposition hCompatBox, e₁, e₂]
+    simp only [← d.toFiltration_step, toFiltration_box_opposite inducedMap hc (hBeta _)]
   rw [read b h (fun i => (hx i).1) fun k => (hy k).1, read b' h' (fun i => (hx i).2) fun k => (hy k).2]
 
 end AuxiliaryTheory.PrimeCoordinates.FiltrationGeometry2

@@ -21,10 +21,10 @@ noncomputable section
 
 namespace FourVertex
 
-lemma mono_of_same_span (i : ℕ) (σ : SignType) (h : ℤ) : mono i (σ, h) = (σ : LaurentPoly) * mono i (1, h) := by
+lemma mono_eq_sign_mul_mono_one (i : ℕ) (σ : SignType) (h : ℤ) : mono i (σ, h) = (σ : LaurentPoly) * mono i (1, h) := by
   rcases σ with _ | _ | _ <;> simp [mono]
 lemma mono_zero_exponent (i : ℕ) (σ : SignType) : mono i (σ, 0) = (σ : LaurentPoly) := by
-  rw [mono_of_same_span, mono, Finsupp.single_zero]; exact mul_one _
+  rw [mono_eq_sign_mul_mono_one, mono, Finsupp.single_zero]; exact mul_one _
 lemma mono_zero_sign (i : ℕ) (h : ℤ) : mono i (0, h) = 0 := by simp [mono]
 lemma mono_if_eq_indicator_mul (i : ℕ) (p : Prop) {_ : Decidable p} (a : SignType × ℤ) :
     mono i (if p then a else (0, 0)) = indicator2 p * mono i a := by
@@ -105,21 +105,21 @@ lemma auxiliary_weight_predicate [Nonempty ι] [Fintype J] {a : (ι → F) → J
 lemma auxiliary_pack_active_values [Fintype J] {O : Type} {N σ : ℕ} (ε : O ≃ Fin N) {act val : (ι → F) → J → F}
     {out : (ι → F) → O → F} (h : card J + N ≤ 2 ^ σ) (ha : ∀ j, DependsOnOneCoord (act · j)) (hWitness : ∀ j, DependsOnOneCoord (val · j))
     (ho : ∀ j, DependsOnOneCoord (out · j)) : hasSizeBound (10 ^ 5 * (card J + N) * (σ + 2) ^ 3) fun x =>
-      indicator2 (∀ o, out x o = exists_bounded_two_variety_data (act x · = 1) (val x) (ε o)) := by
+      indicator2 (∀ o, out x o = valueAtRank (act x · = 1) (val x) (ε o)) := by
   refine congr_fun2 (of_size_le (compaction_rule ι J Unit σ N act (fun x j _ => val x j) (fun x k _ => out x (ε.symm k)) h ha
-    (fun j _ => hWitness j) fun j _ => ho _) ?_) fun x => boolIndicator_congr ?_
+    (fun j _ => hWitness j) fun j _ => ho _) ?_) fun x => bool_indicator_congr ?_
   · rw [pow_succ' (σ + 2) 2]
     rw [mul_assoc (10 ^ 5 * (card J + N)), Fintype.card_unit]
     exact Nat.mul_le_mul_left _ (Nat.mul_le_mul (by omega) (Nat.pow_le_pow_left (by omega) 2))
   · simp only [funext_iff, compact_apply_comm, ε.surjective.forall, Equiv.symm_apply_apply, forall_const]
 
 omit V in
-lemma packed_value_zero_of_weight_le [Fintype J] {a : J → F} {n : ℕ} (h : wt a ≤ n) (v : J → F) : exists_bounded_two_variety_data (a · = 1) v n = 0 :=
+lemma packed_value_zero_of_weight_le [Fintype J] {a : J → F} {n : ℕ} (h : wt a ≤ n) (v : J → F) : valueAtRank (a · = 1) v n = 0 :=
   @compact_of_card_le Val.empty2 _ _ _ _ _ _ _ (by unfold wt at h; convert h)
 
 omit V in
 lemma packed_eq_iff_active_eq [Fintype J] {O : Type} {N : ℕ} (ε : O ≃ Fin N) {a : J → F} (hS : wt a ≤ N) (v v' : J → F) :
-    (∀ o, exists_bounded_two_variety_data (a · = 1) v (ε o) = exists_bounded_two_variety_data (a · = 1) v' (ε o)) ↔ ∀ j, a j = 1 → v j = v' j := by
+    (∀ o, valueAtRank (a · = 1) v (ε o) = valueAtRank (a · = 1) v' (ε o)) ↔ ∀ j, a j = 1 → v j = v' j := by
   refine ⟨fun h j hj => ?_, fun h o => by rw [@compact_congr Val.empty2 _ _ (a · = 1) _ _ h]⟩
   have := h (ε.symm ⟨growthRate (a · = 1) j, (@rank_lt_card Val.empty2 _ _ (a · = 1) _ hj).trans_le (by unfold wt at hS; convert hS)⟩)
   simpa only [Equiv.apply_symm_apply, @compact_at_rank Val.empty2 _ _ _ _ (a · = 1) _ _ hj] using this

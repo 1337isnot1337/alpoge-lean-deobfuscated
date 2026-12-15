@@ -137,7 +137,7 @@ private def bruhatMap {F G : Type} [Field F] [Group G] (u v : F → G) (g : Spec
 namespace UnipotentRelations
 variable {F G : Type} [Field F] [Group G] {u v : F → G}
 
-private theorem eval_zero_eq_one (R : UnipotentRelations u v) : u 0 = 1 := by
+private theorem first_eq_one (R : UnipotentRelations u v) : u 0 = 1 := by
   have h := R.uAdd 0 0
   rwa [add_zero, left_eq_mul] at h
 
@@ -146,7 +146,7 @@ private theorem v_zero (R : UnipotentRelations u v) : v 0 = 1 := by
   rwa [add_zero, left_eq_mul] at h
 
 private theorem u_neg (R : UnipotentRelations u v) (a : F) : u (-a) = (u a)⁻¹ := by
-  rw [eq_inv_iff_mul_eq_one, ← R.uAdd, neg_add_cancel, R.eval_zero_eq_one]
+  rw [eq_inv_iff_mul_eq_one, ← R.uAdd, neg_add_cancel, R.first_eq_one]
 
 private theorem v_neg (R : UnipotentRelations u v) (a : F) : v (-a) = (v a)⁻¹ := by
   rw [eq_inv_iff_mul_eq_one, ← R.vAdd, neg_add_cancel, R.v_zero]

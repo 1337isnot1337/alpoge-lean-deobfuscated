@@ -52,8 +52,8 @@ theorem left_node_image_eq_nodePoints (b : B) : indexPosition D '' {q | q.isLeft
   · rintro ⟨a, ha, rfl⟩
     exact ⟨.inl a, ⟨rfl, ha⟩, rfl⟩
 
-theorem halfPerimeter_segment_endpoints (j : D.J) : halfSupportIntegral2 (indexPosition D '' {q | q = .inr (.inl j) ∨ q = .inr (.inr j)}) = D.residueCount j := by
-  rw [PlanarGrowthData.residueCount, ← halfSupport_pair, halfSupport_eq_halfPerimeter]
+theorem halfPerimeter_segment_endpoints (j : D.J) : halfSupportIntegral2 (indexPosition D '' {q | q = .inr (.inl j) ∨ q = .inr (.inr j)}) = D.segmentLength j := by
+  rw [PlanarGrowthData.segmentLength, ← halfSupport_pair, halfSupport_eq_halfPerimeter]
   congr 1
   rw [show {q : Q D | q = .inr (.inl j) ∨ q = .inr (.inr j)} = {.inr (.inl j), .inr (.inr j)} from rfl,
     Set.image_pair, Matrix.range_cons, Matrix.range_cons, Matrix.range_empty, Set.union_empty]

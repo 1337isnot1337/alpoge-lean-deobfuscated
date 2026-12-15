@@ -12,13 +12,13 @@ noncomputable section
 
 namespace ArithmeticCore.PrimeBounds
 
-open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (exists_gl_conj_of_reindex)
+open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (coordinateFamily)
 
 variable {B : Type} [Fintype B]
 
 private theorem has_law_first_coordinate (j : B → ℕ) (κ : ℝ) (β : B) :
     HasLaw (fun ω : AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate.logT B => (ω β).1)
-      (gaussianReal 0 ((j β + 1) * κ).toNNReal) (exists_gl_conj_of_reindex j κ) := by
+      (gaussianReal 0 ((j β + 1) * κ).toNNReal) (coordinateFamily j κ) := by
   refine ⟨(measurable_pi_apply β).fst.aemeasurable, ?_⟩
   have hmp := measurePreserving_eval
     (fun β : B => (gaussianReal 0 ((j β + 1) * κ).toNNReal).prod
@@ -26,17 +26,17 @@ private theorem has_law_first_coordinate (j : B → ℕ) (κ : ℝ) (β : B) :
   have hcomp : (fun ω : AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate.logT B => (ω β).1) =
       Prod.fst ∘ fun ω : AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate.logT B => ω β := rfl
   rw [hcomp, ← Measure.map_map measurable_fst (measurable_pi_apply β)]
-  unfold exists_gl_conj_of_reindex
+  unfold coordinateFamily
   rw [hmp.map_eq, Measure.map_fst_prod]
   simp
 
 private theorem has_law_sum_first_coordinates (j : B → ℕ) (κ : ℝ) (T : Finset B) :
     HasLaw (fun ω : AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate.logT B => ∑ β ∈ T, (ω β).1)
-      (gaussianReal 0 (∑ β ∈ T, ((j β + 1) * κ).toNNReal)) (exists_gl_conj_of_reindex j κ) := by
+      (gaussianReal 0 (∑ β ∈ T, ((j β + 1) * κ).toNNReal)) (coordinateFamily j κ) := by
   classical
-  have hProb : IsProbabilityMeasure (exists_gl_conj_of_reindex j κ) := by unfold exists_gl_conj_of_reindex; infer_instance
-  have hind : iIndepFun (fun β (ω : AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate.logT B) => (ω β).1) (exists_gl_conj_of_reindex j κ) := by
-    unfold exists_gl_conj_of_reindex
+  have hProb : IsProbabilityMeasure (coordinateFamily j κ) := by unfold coordinateFamily; infer_instance
+  have hind : iIndepFun (fun β (ω : AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate.logT B) => (ω β).1) (coordinateFamily j κ) := by
+    unfold coordinateFamily
     exact iIndepFun_pi (X := fun _ (u : ℝ × ℝ) => u.1) fun _ => measurable_fst.aemeasurable
   induction T using Finset.induction_on with
   | empty =>
@@ -49,7 +49,7 @@ private theorem has_law_sum_first_coordinates (j : B → ℕ) (κ : ℝ) (T : Fi
       funext ω
       simp [Finset.sum_insert hβ]
     have hindep : IndepFun (fun ω : AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate.logT B => (ω β).1)
-        (fun ω : AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate.logT B => ∑ γ ∈ T, (ω γ).1) (exists_gl_conj_of_reindex j κ) := by
+        (fun ω : AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate.logT B => ∑ γ ∈ T, (ω γ).1) (coordinateFamily j κ) := by
       have h := (hind.indepFun_finsetSum_of_notMem
         (fun γ => (measurable_pi_apply γ).fst) hβ).symm
       convert h using 1

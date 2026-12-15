@@ -67,8 +67,8 @@ theorem count2 (n q : ℕ) : ∃ c : ℕ, ∀ l : ℕ, ∃ m : ℕ, ∀ p : ℕ,
   refine ⟨4 ^ h - 1, fun p hp T hT => ?_⟩
   set m := 4 ^ h - 1 with hm
   have h4 : m + 1 = 4 ^ h := by have := Nat.one_le_pow h 4 (by norm_num); omega
-  have hFour2 : (4 : ℕ) ^ h = 2 ^ (2 * h) := by rw [pow_mul]; norm_num
-  have hT0 : 0 < T := lt_of_lt_of_le
+  have hFourPowEq : (4 : ℕ) ^ h = 2 ^ (2 * h) := by rw [pow_mul]; norm_num
+  have hTPos : 0 < T := lt_of_lt_of_le
     (Nat.mul_pos (Nat.mul_pos (by omega) (by omega)) (pow_pos hp _)) hT
   set z : ℝ≥0∞ := (2⁻¹ : ℝ≥0∞) ^ ((1 : ℝ) / ((2 * T : ℕ) : ℝ)) with hzDef
   have hz : z ^ (2 * T) = 2⁻¹ := by
@@ -76,24 +76,24 @@ theorem count2 (n q : ℕ) : ∃ c : ℕ, ∀ l : ℕ, ∃ m : ℕ, ∀ p : ℕ,
     have : (1 : ℝ) / ((2 * T : ℕ) : ℝ) * ((2 * T : ℕ) : ℝ) = 1 := by
       rw [div_mul_cancel₀]; exact_mod_cast (by omega : 2 * T ≠ 0)
     rw [this, ENNReal.rpow_one]
-  have hZero : 0 < z := ENNReal.rpow_pos (by simp) (by simp)
-  have hLt : z < 1 := ENNReal.rpow_lt_one (ENNReal.inv_lt_one.2 (by norm_num))
+  have hzPos : 0 < z := ENNReal.rpow_pos (by simp) (by simp)
+  have hzLtOne : z < 1 := ENNReal.rpow_lt_one (ENNReal.inv_lt_one.2 (by norm_num))
     (div_pos one_pos (by exact_mod_cast (by omega : 0 < 2 * T)))
-  have hx0 : 0 < z ^ 2 := pos_iff_ne_zero.2 (pow_ne_zero 2 hZero.ne')
-  have hx1 : z ^ 2 < 1 := pow_lt_one₀ (by positivity) hLt two_ne_zero
-  have hxScale : (z ^ 2) ^ T = 2⁻¹ := by rw [← pow_mul]; exact hz
-  obtain ⟨hF0, hFBound2⟩ := mass_ne_zero_ne_top (n := n) (m := m) hp hx1
+  have hx0 : 0 < z ^ 2 := pos_iff_ne_zero.2 (pow_ne_zero 2 hzPos.ne')
+  have hx1 : z ^ 2 < 1 := pow_lt_one₀ (by positivity) hzLtOne two_ne_zero
+  have hSqPowEqHalf : (z ^ 2) ^ T = 2⁻¹ := by rw [← pow_mul]; exact hz
+  obtain ⟨hF0, hFNeTop⟩ := mass_ne_zero_ne_top (n := n) (m := m) hp hx1
   set F := mass2 (n := n) (m := m) (z ^ 2) (linearSlotWeight p) (fun _ => True) with hFDef
   refine ⟨z ^ 2, hx0, hx1, ?_⟩
   have t1 : ∀ i : Fin n, 2 ^ b * mass2 (m := m) (z ^ 2) (linearSlotWeight p)
       (fun a => a.wt (copyWeight p i) < l * T) ≤ 2 * F := by
     intro i
-    have hl := scaled_mass_bound_of_pow_eq_half (l := l) hp hxScale hT i
+    have hl := scaled_mass_bound_of_pow_eq_half (l := l) hp hSqPowEqHalf hT i
     apply field_point_ext_of_base_change l
     have hc : (2 : ℝ≥0∞) ^ (l + b) ≤ ((m + 2 : ℕ) : ℝ≥0∞) := by
       have : 2 ^ (l + b) ≤ m + 2 := by
         calc 2 ^ (l + b) ≤ 2 ^ (2 * h) := Nat.pow_le_pow_right (by norm_num) h1
-          _ = m + 1 := by rw [h4, hFour2]
+          _ = m + 1 := by rw [h4, hFourPowEq]
           _ ≤ m + 2 := by omega
       exact_mod_cast this
     calc 2 ^ l * (2 ^ b * mass2 (m := m) (z ^ 2) (linearSlotWeight p) (fun a => a.wt (copyWeight p i) < l * T))
@@ -106,7 +106,7 @@ theorem count2 (n q : ℕ) : ∃ c : ℕ, ∀ l : ℕ, ∃ m : ℕ, ∀ p : ℕ,
   have t2 : ∀ i : Fin n, 2 ^ c' * mass2 (m := m) (z ^ 2) (linearSlotWeight p)
       (fun a => (l + (b + 1 + 2 * c')) * T < a.wt (copyWeight p i)) ≤ 2 * F := by
     intro i
-    have hu := gram_partition_eq_of_fixed_reduction (u := h + c') hp hz h4.le i
+    have hu := two_pow_mul_mass_bound (u := h + c') hp hz h4.le i
     apply field_point_ext_of_base_change h
     have hmono := mass_mono (m := m) (z ^ 2) (linearSlotWeight p)
       (A := fun a => (l + (b + 1 + 2 * c')) * T < a.wt (copyWeight p i))
@@ -124,11 +124,11 @@ theorem count2 (n q : ℕ) : ∃ c : ℕ, ∀ l : ℕ, ∃ m : ℕ, ∀ p : ℕ,
       _ = 2 ^ h * (2 * F) := by ring
   have hcast : ((m + 1 : ℕ) : ℝ≥0∞) ^ n ≤ 2 ^ (l * n) * 2 ^ ((b + 1) * n) := by
     have : (m + 1) ^ n ≤ 2 ^ (l * n) * 2 ^ ((b + 1) * n) := by
-      rw [h4, hFour2, ← pow_mul, ← pow_add]
+      rw [h4, hFourPowEq, ← pow_mul, ← pow_add]
       exact Nat.pow_le_pow_right (by norm_num)
         (le_of_le_of_eq (Nat.mul_le_mul_right n h2) (by ring))
     exact_mod_cast this
-  have hEstimate13 : ∀ (e : Fin n → ℕ) (i0 : Fin n), 2 ^ c' * mass2 (m := m) (z ^ 2) (tailSlotWeight p)
+  have hMassTermBound : ∀ (e : Fin n → ℕ) (i0 : Fin n), 2 ^ c' * mass2 (m := m) (z ^ 2) (tailSlotWeight p)
       (fun a => (∀ i, l * T ≤ a (i, 0)) ∧
         (l + (b + 1 + 2 * c')) * T + 2 * T * ∑ i, e i < a.wt (copyTailWeight p i0))
       ≤ (2⁻¹) ^ (∑ i, e i) * (2 * 2 ^ ((b + 1) * n) * F) := by
@@ -146,7 +146,7 @@ theorem count2 (n q : ℕ) : ∃ c : ℕ, ∀ l : ℕ, ∃ m : ℕ, ∀ p : ℕ,
     set S := mass2 (m := m) (z ^ 2) (tailSlotWeight p)
       (fun a => (∀ i, l * T ≤ a (i, 0)) ∧
         (l + (b + 1 + 2 * c')) * T + 2 * T * E < a.wt (copyTailWeight p i0)) with hS
-    have hTwoLeE : 2 ^ E * (2 ^ c' * S) ≤ 2 * 2 ^ ((b + 1) * n) * F := by
+    have hScaledSumLeMass : 2 ^ E * (2 ^ c' * S) ≤ 2 * 2 ^ ((b + 1) * n) * F := by
       apply field_point_ext_of_base_change (h + l * n)
       calc 2 ^ (h + l * n) * (2 ^ E * (2 ^ c' * S)) = 2 ^ (h + c' + E) * 2 ^ (l * n) * S := by ring
         _ ≤ 2 ^ (h + c' + E) * 2 ^ (l * n) * mass2 (m := m) (z ^ 2) (tailSlotWeight p)
@@ -187,7 +187,7 @@ theorem count2 (n q : ℕ) : ∃ c : ℕ, ∀ l : ℕ, ∃ m : ℕ, ∀ p : ℕ,
           gcongr
           exact_mod_cast le_trans (le_trans (Nat.le_mul_of_pos_right _ (by positivity))
             (Nat.le_mul_of_pos_right _ (by positivity))) hc'
-  have hSumEstimate3 : 4 * ((q : ℝ≥0∞) * ∑' e : Fin n → ℕ, ∑ i0 : Fin n, mass2 (m := m) (z ^ 2) (tailSlotWeight p)
+  have hMassSumBound : 4 * ((q : ℝ≥0∞) * ∑' e : Fin n → ℕ, ∑ i0 : Fin n, mass2 (m := m) (z ^ 2) (tailSlotWeight p)
       (fun a => (∀ i, l * T ≤ a (i, 0)) ∧
         (l + (b + 1 + 2 * c')) * T + 2 * T * ∑ i, e i < a.wt (copyTailWeight p i0))) ≤ F := by
     apply field_point_ext_of_base_change c'
@@ -201,7 +201,7 @@ theorem count2 (n q : ℕ) : ∃ c : ℕ, ∀ l : ℕ, ∃ m : ℕ, ∀ p : ℕ,
       _ ≤ 4 * q * ∑' e : Fin n → ℕ, ∑ i0 : Fin n,
           (2⁻¹) ^ (∑ i, e i) * (2 * 2 ^ ((b + 1) * n) * F) := by
           gcongr 4 * q * ?_
-          exact ENNReal.tsum_le_tsum fun e => Finset.sum_le_sum fun i0 _ => hEstimate13 e i0
+          exact ENNReal.tsum_le_tsum fun e => Finset.sum_le_sum fun i0 _ => hMassTermBound e i0
       _ = 4 * q * (n * (2 * 2 ^ ((b + 1) * n) * F) *
           ∑' e : Fin n → ℕ, (2⁻¹ : ℝ≥0∞) ^ (∑ i, e i)) := by
           simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
@@ -210,9 +210,9 @@ theorem count2 (n q : ℕ) : ∃ c : ℕ, ∀ l : ℕ, ∃ m : ℕ, ∀ p : ℕ,
       _ = ((8 * q * n * 2 ^ n * 2 ^ ((b + 1) * n) : ℕ) : ℝ≥0∞) * F := by
           rw [tsum_half_pow_sum]; push_cast; ring
       _ ≤ 2 ^ c' * F := by gcongr; exact_mod_cast hc'
-  have key := add_le_add (add_le_add s1 s2) hSumEstimate3
-  have hThreeLtFour : 3 * F < 4 * F := by
-    rw [mul_comm 3, mul_comm 4]; exact ENNReal.mul_lt_mul_right hF0 hFBound2 (by norm_num)
+  have key := add_le_add (add_le_add s1 s2) hMassSumBound
+  have hThreeMulLtFourMul : 3 * F < 4 * F := by
+    rw [mul_comm 3, mul_comm 4]; exact ENNReal.mul_lt_mul_right hF0 hFNeTop (by norm_num)
   by_contra hNonzero
   push Not at hNonzero
   have : 4 * F ≤ 3 * F := by
@@ -227,6 +227,6 @@ theorem count2 (n q : ℕ) : ∃ c : ℕ, ∀ l : ℕ, ∃ m : ℕ, ∀ p : ℕ,
       _ = _ := by ring
       _ ≤ F + F + F := key
       _ = 3 * F := by ring
-  exact absurd hThreeLtFour (not_lt.2 this)
+  exact absurd hThreeMulLtFourMul (not_lt.2 this)
 
 end WittAuxiliary

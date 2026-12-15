@@ -101,12 +101,12 @@ theorem proj_range_le_graded_span {s : Set ℤ} {l : ℤ} (h : l ∈ s) : endoRa
   le_iSup₂ (f := fun l (_ : l ∈ s) => endoRange (G.π l)) l h
 
 theorem range_le_graded_span_iff {s : Set ℤ} : endoRange f ≤ G.leadingCoefficientSpace s ↔ ∀ a ∉ s, G.π a * f = 0 := by
-  have matrixBlock : ∀ a, G.π a * (G.prob s * f) = s.indicator (1 : ℤ → K) a • (G.π a * f) := fun a => by
+  have hPiIndicatorMul : ∀ a, G.π a * (G.prob s * f) = s.indicator (1 : ℤ → K) a • (G.π a * f) := fun a => by
     rw [← mul_assoc, prob, G.proj_mul_diagonal, smul_mul_assoc]
   rw [leadingCoefficientSpace, ← G.endoRange_setProj, endoRange_le_iff_mul_eq (G.setProj_idempotent s)]
   refine ⟨fun h a ha => ?_, fun h => G.ext_proj_mul fun a => ?_⟩
-  · rw [← h, matrixBlock, Set.indicator_of_notMem ha, zero_smul]
-  · by_cases ha : a ∈ s <;> simp [matrixBlock, ha, h a]
+  · rw [← h, hPiIndicatorMul, Set.indicator_of_notMem ha, zero_smul]
+  · by_cases ha : a ∈ s <;> simp [hPiIndicatorMul, ha, h a]
 
 theorem map_graded_span_le_iff {s t : Set ℤ} :
     (G.leadingCoefficientSpace s).mapEnd f ≤ G.leadingCoefficientSpace t ↔ ∀ a ∉ t, ∀ b ∈ s, G.π a * f * G.π b = 0 := by
@@ -143,7 +143,7 @@ theorem IsLowerUnitriangular.mul (hf : G.IsLowerUnitriangular f) (hg : G.IsLower
   rw [Sub.mapEnd_mul]
   exact (Sub.map_end_mono _ (hg.diagonal_equalizer_stable i)).trans (unitriangular_iff_raises_tail.1 hf i)
 
-theorem IsLowerUnitriangular.projector_eq_one_of_le_neg_radius (h : G.IsLowerUnitriangular g) (h' : ∀ i, Stab g (G.lowerTail i)) : g = 1 := by
+theorem IsLowerUnitriangular.eq_one_of_stabilizes_grading (h : G.IsLowerUnitriangular g) (h' : ∀ i, Stab g (G.lowerTail i)) : g = 1 := by
   refine G.ext_blocks fun a b => ?_
   rw [mul_one]
   rcases le_or_gt a b with hab | hab

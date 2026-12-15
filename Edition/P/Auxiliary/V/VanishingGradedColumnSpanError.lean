@@ -35,7 +35,7 @@ theorem box_step_le_step_sub_of_bounded (hy : y.SupportedIn ξ) (b : ℝ) : (Z �
 
 def patchState (z : Filtration2 L) (g r : ℝ) : ℝ := val (z.step (g - r)) - val (z.step (g + r))
 
-theorem fiber_bound_nonneg (z : Filtration2 L) (g : ℝ) {r : ℝ} (hr : 0 ≤ r) : 0 ≤ patchState z g r :=
+theorem step_difference_nonneg (z : Filtration2 L) (g : ℝ) {r : ℝ} (hr : 0 ≤ r) : 0 ≤ patchState z g r :=
   sub_nonneg.2 (Filtration2.val_mono (z.anti (by linarith)))
 
 theorem tendsto_window_mass_of_no_atom {z : Filtration2 L} {g : ℝ} (hAtom : z.extendedGroupLaw {g} = 0) : Tendsto (patchState z g) (𝓝 0) (𝓝 0) := by
@@ -72,7 +72,7 @@ theorem columnSpan_dim_loss_le_window_sum (hWitness : HasStandardBasisColumns v)
   have pos : (0 : ℝ) < ϱ := NNReal.coe_pos.2 hRhoBound.bot_lt
   have nonneg : ∀ j, 0 ≤ (Ioo (ϱ * g j - ξ) (ϱ * g j + ξ)).indicator
       (fun _ => Fintype.card κ * patchState z (g j) (2 * ξ / ϱ)) b := fun j =>
-    indicator_nonneg (fun _ _ => mul_nonneg (Nat.cast_nonneg _) (fiber_bound_nonneg z _ (by positivity))) b
+    indicator_nonneg (fun _ _ => mul_nonneg (Nat.cast_nonneg _) (step_difference_nonneg z _ (by positivity))) b
   by_cases controlled_approx_of_same_point : ∃ j, b ∈ Ioo (ϱ * g j - ξ) (ϱ * g j + ξ)
   · obtain ⟨j, hj⟩ := controlled_approx_of_same_point
     refine le_trans ?_ (Finset.single_le_sum (fun j _ => nonneg j) (Finset.mem_univ j))

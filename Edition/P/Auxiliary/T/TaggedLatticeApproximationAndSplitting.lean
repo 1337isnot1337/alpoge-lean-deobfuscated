@@ -85,13 +85,13 @@ theorem deep (hS : IsFiniteSup F.U S) (hB : IsFiniteInf F.K B) :
   have h : ∀ k, Tendsto (fun R : ℝ => F.rel (S ⊓ F.K ⟨0, -R⟩) (F.K (b k))) atTop (𝓝 0) := fun k => by
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
       (F.rel_kernel_shift_up_tendsto_zero hS ((2 : ℝ) • (b k).c) (2 * (b k).h)) (fun _ => zero_le) fun R => ?_
-    have hAction4 := F.inf_le_K_interpolate 0 ((2 : ℝ) • (b k).c) (-R) (2 * (b k).h + R) (1 / 2) (by norm_num) S hS
+    have hMidpointAux := F.inf_le_K_interpolate 0 ((2 : ℝ) • (b k).c) (-R) (2 * (b k).h + R) (1 / 2) (by norm_num) S hS
     have e : (⟨(1 - 1 / 2 : ℝ) • (0 : E) + (1 / 2 : ℝ) • (2 : ℝ) • (b k).c,
         (1 - 1 / 2) * -R + 1 / 2 * (2 * (b k).h + R)⟩ : Tag E) = b k :=
       Tag.ext (by simp [smul_smul]) (by ring)
-    rw [e] at hAction4
+    rw [e] at hMidpointAux
     calc _ ≤ F.rel (S ⊓ F.K ⟨0, -R⟩) (S ⊓ F.K ⟨(2 : ℝ) • (b k).c, 2 * (b k).h + R⟩ ⊓ F.K ⟨0, -R⟩) :=
-          F.antitone_right _ (le_of_eq_of_le (by ac_rfl) hAction4)
+          F.antitone_right _ (le_of_eq_of_le (by ac_rfl) hMidpointAux)
       _ ≤ _ := (F.rel_inf_right_le _ _ _).trans_eq (F.inf _ _)
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds ?_ (fun _ => zero_le)
     fun R => F.rel_finset_inf_le_sum _ _ _
@@ -141,7 +141,7 @@ theorem exists_finite_inf_small_rel (ξ combined ζ : E) (c c' d : ℝ) {θ : �
   refine ⟨_, ⟨_, _, _, rfl⟩, hs.trans_le ?_⟩
   rwa [(by ring : d - 1 + (a + 1) = d + a)] at ha
 
-theorem meet2 (ξ combined : E) (c c' : ℝ) {θ : ℝ} (hθ : θ ∈ Set.Icc (0 : ℝ) 1) (hB : IsFiniteInf F.K B) {ε : ℝ≥0∞}
+theorem exists_finite_inf_convex_rel_le (ξ combined : E) (c c' : ℝ) {θ : ℝ} (hθ : θ ∈ Set.Icc (0 : ℝ) 1) (hB : IsFiniteInf F.K B) {ε : ℝ≥0∞}
     (hε : 0 < ε) : ∃ B', IsFiniteInf F.K B' ∧ B' ≤ B ∧ F.rel ((F.U ⟨ξ, c⟩ ⊔ B') ⊓ (F.U ⟨combined, c'⟩ ⊔ B'))
       (F.U ⟨(1 - θ) • ξ + θ • combined, (1 - θ) * c + θ * c'⟩ ⊔ B) ≤ ε := by
   rcases hθ.1.eq_or_lt with rfl | h₀
@@ -163,8 +163,8 @@ theorem meet2 (ξ combined : E) (c c' : ℝ) {θ : ℝ} (hθ : θ ∈ Set.Icc (0
   rw [F.rel_sup_restrict_to_inf hA le_sup_right (inf_le_left.trans inf_le_right)] at h'
   rw [← ENNReal.add_halves ε]
   refine (F.triangle3 _ _ _).trans (add_le_add (h'.trans hDeltaPos.le) (le_trans ?_ hR))
-  have hBPrimeLe : B' ≤ F.U u ⊔ B := le_sup_of_le_right inf_le_right
-  rw [sup_comm, F.sup_left_eq_of_le _ (sup_le le_sup_left hBPrimeLe), F.sup_left_eq_of_le _ hBPrimeLe]
+  have hBLeSup : B' ≤ F.U u ⊔ B := le_sup_of_le_right inf_le_right
+  rw [sup_comm, F.sup_left_eq_of_le _ (sup_le le_sup_left hBLeSup), F.sup_left_eq_of_le _ hBLeSup]
   exact F.antitone_right _ le_sup_right
 
 theorem interpolation_rel_tendsto_zero (ξ combined : E) (c c' : ℝ) {θ : ℝ} (hθ : θ ∈ Set.Icc (0 : ℝ) 1) (hB : IsFiniteInf F.K B) :
@@ -173,7 +173,7 @@ theorem interpolation_rel_tendsto_zero (ξ combined : E) (c c' : ℝ) {θ : ℝ}
       (F.U ⟨(1 - θ) • ξ + θ • combined, (1 - θ) * c + θ * c'⟩ ⊔ B)) atTop (𝓝 0) := by
   refine ENNReal.tendsto_nhds_zero.2 fun ε hε => ?_
   have hε' : 0 < ε / 2 := ENNReal.half_pos hε.ne'
-  obtain ⟨B', hB', -, h⟩ := F.meet2 ξ combined c c' hθ hB hε'
+  obtain ⟨B', hB', -, h⟩ := F.exists_finite_inf_convex_rel_le ξ combined c c' hθ hB hε'
   have hS : IsFiniteSup F.U (F.U ⟨ξ, c⟩ ⊔ F.U ⟨combined, c'⟩) := (IsFiniteSup.one2 _ _).sup2 (.one2 _ _)
   filter_upwards [ENNReal.tendsto_nhds_zero.1 (F.deep hS hB') _ (ENNReal.half_pos hε'.ne')] with R hR
   rw [← ENNReal.add_halves ε, ← ENNReal.add_halves (ε / 2)]
@@ -185,20 +185,20 @@ theorem interpolation_rel_tendsto_zero (ξ combined : E) (c c' : ℝ) {θ : ℝ}
   rw [inf_inf_distrib_right]
   exact (F.rel_inf_le_add2 _ _ _ _).trans (add_le_add (trace le_sup_left) (trace le_sup_right))
 
-theorem rowSupportSize (ξ e : E) (c : ℝ) (β : ℕ → ℝ) (hB : IsFiniteInf F.K B) {ε : ℝ≥0∞} (hε : 0 < ε) (n : ℕ) :
+theorem exists_finite_inf_midpoint_rel_le (ξ e : E) (c : ℝ) (β : ℕ → ℝ) (hB : IsFiniteInf F.K B) {ε : ℝ≥0∞} (hε : 0 < ε) (n : ℕ) :
     ∃ B', IsFiniteInf F.K B' ∧ B' ≤ B ∧ ∀ i < n,
       F.rel ((F.U ⟨ξ + e, c - β i⟩ ⊔ B') ⊓ (F.U ⟨ξ - e, c + β i⟩ ⊔ B')) (F.U ⟨ξ, c⟩ ⊔ B) ≤ ε := by
   induction n with
   | zero => exact ⟨B, hB, le_rfl, by simp⟩
   | succ n ih =>
-    obtain ⟨B₁, h₁, h₁', hWitness5⟩ := ih
-    obtain ⟨B₂, h₂, -, hMulLe9⟩ := F.meet2 (ξ + e) (ξ - e) (c - β n) (c + β n) (θ := 1 / 2) (by norm_num) hB hε
+    obtain ⟨B₁, h₁, h₁', hInductiveBound⟩ := ih
+    obtain ⟨B₂, h₂, -, hMeetBound⟩ := F.exists_finite_inf_convex_rel_le (ξ + e) (ξ - e) (c - β n) (c + β n) (θ := 1 / 2) (by norm_num) hB hε
     rw [(by module : (1 - 1 / 2 : ℝ) • (ξ + e) + (1 / 2 : ℝ) • (ξ - e) = ξ),
-      (by ring : (1 - 1 / 2) * (c - β n) + 1 / 2 * (c + β n) = c)] at hMulLe9
+      (by ring : (1 - 1 / 2) * (c - β n) + 1 / 2 * (c + β n) = c)] at hMeetBound
     refine ⟨B₁ ⊓ B₂, h₁.inf2 h₂, inf_le_left.trans h₁', fun i hi => ?_⟩
     rcases (Nat.lt_succ_iff.1 hi).eq_or_lt with rfl | hi
-    · exact (F.mono_left2 (by gcongr <;> exact inf_le_right) _).trans hMulLe9
-    · exact (F.mono_left2 (by gcongr <;> exact inf_le_left) _).trans (hWitness5 i hi)
+    · exact (F.mono_left2 (by gcongr <;> exact inf_le_right) _).trans hMeetBound
+    · exact (F.mono_left2 (by gcongr <;> exact inf_le_left) _).trans (hInductiveBound i hi)
 
 theorem shift_down_le_split (ξ e : E) (c β : ℝ) (hB : IsFiniteInf F.K B) {η : ℝ} (hη : 0 < η) :
     F.U ⟨ξ, c + -η⟩ ≤ (F.U ⟨ξ, c⟩ ⊔ B) ⊓ (F.U ⟨ξ + e, c - β⟩ ⊔ B) ⊔ (F.U ⟨ξ, c⟩ ⊔ B) ⊓ (F.U ⟨ξ - e, c + β⟩ ⊔ B) := by
@@ -214,13 +214,13 @@ theorem shift_down_le_split (ξ e : E) (c β : ℝ) (hB : IsFiniteInf F.K B) {η
   obtain ⟨δ, hδ, hDeltaPos⟩ : ∃ δ : ℝ≥0∞, 0 < δ ∧ (2 * k + 1) • δ ≤ ε / 2 :=
     ⟨ε / 2 / (2 * k + 1 : ℕ), ENNReal.div_pos hε₂.ne' (ENNReal.natCast_ne_top _), by
       rw [nsmul_eq_mul]; exact ENNReal.mul_div_le⟩
-  obtain ⟨B', hB', hle, hm⟩ := F.rowSupportSize ξ e c (fun i => β + (k - i) * η) hB hδ (2 * k + 1)
+  obtain ⟨B', hB', hle, hm⟩ := F.exists_finite_inf_midpoint_rel_le ξ e c (fun i => β + (k - i) * η) hB hδ (2 * k + 1)
   let a : ℕ → L := fun i => F.U ⟨ξ + e, c - (β + (k - i) * η)⟩ ⊔ B'
   let b : ℕ → L := fun i => F.U ⟨ξ - e, c + (β + (k - i) * η)⟩ ⊔ B'
   have cast : ∀ {i j : ℕ}, i ≤ j → (i : ℝ) * η ≤ j * η := fun h => by gcongr
   have ha : Monotone a := fun i j h => sup_le_sup_right (F.upper_mono_height _ (by linarith [cast h])) _
   have hb : Antitone b := fun i j h => sup_le_sup_right (F.upper_mono_height _ (by linarith [cast h])) _
-  have hSupBound : F.U ⟨ξ, c + -η⟩ ≤ a 0 ⊔ (range (2 * k + 1)).sup (fun i => a i ⊓ b i) ⊔ b (2 * k + 1) := by
+  have hULeSup : F.U ⟨ξ, c + -η⟩ ≤ a 0 ⊔ (range (2 * k + 1)).sup (fun i => a i ⊓ b i) ⊔ b (2 * k + 1) := by
     refine le_sup_of_crossing_chains ha hb (2 * k) (fun i _ => ?_) le_sup_left
       fun i hi => le_sup_of_le_right (Finset.le_sup (f := fun i => a i ⊓ b i) (mem_range.2 (by omega)))
     have h := F.U_interpolate_le_sup (ξ + e) (ξ - e) (c - (β + (k - i) * η)) (c + (β + (k - (i + 1 : ℕ)) * η)) (1 / 2)
@@ -245,7 +245,7 @@ theorem shift_down_le_split (ξ e : E) (c β : ℝ) (hB : IsFiniteInf F.K B) {η
     exact (F.mono (F.upper_mono_height _ (by push_cast; linarith)) hW).trans hk₁
   have mid : F.rel ((range (2 * k + 1)).sup fun i => a i ⊓ b i) W ≤ ε / 2 :=
     (F.rel_finset_sup_le_sum _ _ _).trans ((sum_le_card_nsmul _ _ _ corner).trans (by rwa [card_range]))
-  calc _ ≤ ε / 2 / 2 + ε / 2 + ε / 2 / 2 := (F.mono_left2 hSupBound W).trans <| (F.rel_sup_left_le _ _ _).trans <|
+  calc _ ≤ ε / 2 / 2 + ε / 2 + ε / 2 / 2 := (F.mono_left2 hULeSup W).trans <| (F.rel_sup_left_le _ _ _).trans <|
         add_le_add ((F.rel_sup_left_le _ _ _).trans (add_le_add hRelAZeroLe mid)) hRelBOddLe
     _ = ε := by rw [add_right_comm, ENNReal.add_halves, ENNReal.add_halves]
 

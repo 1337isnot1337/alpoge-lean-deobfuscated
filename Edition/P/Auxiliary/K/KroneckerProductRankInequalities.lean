@@ -78,8 +78,8 @@ variable {c₀ : C} {r₀ : R} {baseY : C'} {r₀' : R'} {a : ι → C} {a' : ι
 
 omit [DecidableEq μ] in
 theorem sigma_kron_le_sup_of_right_dominated (hb' : ∀ u j, r.ColumnDominatedBy (u, a' j) (u, baseY)) (h : ℝ) (k₀ : Tag (R × R')) :
-    sigmaMatrices (v ⊗ₖ v') (ρ.U ∘ level2 h fun i => (a i.1, a' i.2)) ≤
-      sigmaMatrices (v ⊗ₖ (1 : Matrix μ' μ' ℚ)) (ρ.U ∘ level2 h fun i => (a i.1, baseY)) ⊔ pow _ (ρ.K k₀) := by
+    span2 (v ⊗ₖ v') (ρ.U ∘ level2 h fun i => (a i.1, a' i.2)) ≤
+      span2 (v ⊗ₖ (1 : Matrix μ' μ' ℚ)) (ρ.U ∘ level2 h fun i => (a i.1, baseY)) ⊔ pow _ (ρ.K k₀) := by
   classical
   refine column_sum_le_sup_pow_of_expansion _ _ fun i => ⟨fun j => if j.1 = i.1 then v' j.2 i.2 else 0, fun m => ?_, fun j hj => ?_⟩
   · simp [Fintype.sum_prod_type, Matrix.one_apply]
@@ -88,8 +88,8 @@ theorem sigma_kron_le_sup_of_right_dominated (hb' : ∀ u j, r.ColumnDominatedBy
 
 omit [DecidableEq μ'] in
 theorem sigma_kron_le_sup_of_left_dominated (hb : ∀ i u', r.ColumnDominatedBy (a i, u') (c₀, u')) (h : ℝ) (k₀ : Tag (R × R')) :
-    sigmaMatrices (v ⊗ₖ v') (ρ.U ∘ level2 h fun i => (a i.1, a' i.2)) ≤
-      sigmaMatrices ((1 : Matrix μ μ ℚ) ⊗ₖ v') (ρ.U ∘ level2 h fun i => (c₀, a' i.2)) ⊔ pow _ (ρ.K k₀) := by
+    span2 (v ⊗ₖ v') (ρ.U ∘ level2 h fun i => (a i.1, a' i.2)) ≤
+      span2 ((1 : Matrix μ μ ℚ) ⊗ₖ v') (ρ.U ∘ level2 h fun i => (c₀, a' i.2)) ⊔ pow _ (ρ.K k₀) := by
   classical
   refine column_sum_le_sup_pow_of_expansion _ _ fun i => ⟨fun j => if j.2 = i.2 then v j.1 i.1 else 0, fun m => ?_, fun j hj => ?_⟩
   · simp [Fintype.sum_prod_type, Matrix.one_apply, mul_comm]
@@ -100,32 +100,32 @@ def kronPaddingCols (c₀ : C) (baseY : C') (a : ι → C) (a' : ι' → C') (μ
   Sum.elim (fun i => (a i.1, baseY)) fun i => (c₀, a' i.2)
 
 theorem sigma_from_cols_eq_sup (h : ℝ) :
-    sigmaMatrices (Matrix.fromCols (v ⊗ₖ (1 : Matrix μ' μ' ℚ)) ((1 : Matrix μ μ ℚ) ⊗ₖ v'))
+    span2 (Matrix.fromCols (v ⊗ₖ (1 : Matrix μ' μ' ℚ)) ((1 : Matrix μ μ ℚ) ⊗ₖ v'))
         (ρ.U ∘ level2 h (kronPaddingCols c₀ baseY a a' μ μ')) =
-      sigmaMatrices (v ⊗ₖ (1 : Matrix μ' μ' ℚ)) (ρ.U ∘ level2 h fun i => (a i.1, baseY)) ⊔
-        sigmaMatrices ((1 : Matrix μ μ ℚ) ⊗ₖ v') (ρ.U ∘ level2 h fun i => (c₀, a' i.2)) := by
+      span2 (v ⊗ₖ (1 : Matrix μ' μ' ℚ)) (ρ.U ∘ level2 h fun i => (a i.1, baseY)) ⊔
+        span2 ((1 : Matrix μ μ ℚ) ⊗ₖ v') (ρ.U ∘ level2 h fun i => (c₀, a' i.2)) := by
   rw [← span_fromCols]
   congr 1
   funext i
   cases i <;> rfl
 
 theorem sigma_padded_kron_le_sup (h : ℝ) :
-    sigmaMatrices (Matrix.fromCols v 1 ⊗ₖ Matrix.fromCols v' 1) (ρ.U ∘ fun i =>
+    span2 (Matrix.fromCols v 1 ⊗ₖ Matrix.fromCols v' 1) (ρ.U ∘ fun i =>
         (Sum.elim (level2 h a) (level2 0 fun _ : μ => c₀) i.1).mul (Sum.elim (level2 h a') (level2 0 fun _ : μ' => baseY) i.2)) ≤
-      (sigmaMatrices (v ⊗ₖ v') (ρ.U ∘ level2 (h + h) fun i => (a i.1, a' i.2)) ⊔
-        sigmaMatrices (Matrix.fromCols (v ⊗ₖ (1 : Matrix μ' μ' ℚ)) ((1 : Matrix μ μ ℚ) ⊗ₖ v'))
+      (span2 (v ⊗ₖ v') (ρ.U ∘ level2 (h + h) fun i => (a i.1, a' i.2)) ⊔
+        span2 (Matrix.fromCols (v ⊗ₖ (1 : Matrix μ' μ' ℚ)) ((1 : Matrix μ μ ℚ) ⊗ₖ v'))
           (ρ.U ∘ level2 h (kronPaddingCols c₀ baseY a a' μ μ'))) ⊔
-        sigmaMatrices ((1 : Matrix μ μ ℚ) ⊗ₖ (1 : Matrix μ' μ' ℚ)) (ρ.U ∘ level2 0 fun _ => (c₀, baseY)) := by
+        span2 ((1 : Matrix μ μ ℚ) ⊗ₖ (1 : Matrix μ' μ' ℚ)) (ρ.U ∘ level2 0 fun _ => (c₀, baseY)) := by
   rw [sigma_from_cols_eq_sup]
   refine column_sum_le ?_
   rintro ⟨i | i, j | j⟩ <;> simp only [Function.comp, Sum.elim_inl, Sum.elim_inr, level2, Tag.mul, add_zero, zero_add]
-  · refine le_sup_of_le_left (le_sup_of_le_left (le_trans ?_ (column_le_span _ _ (i, j))))
+  · refine le_sup_of_le_left (le_sup_of_le_left (le_trans ?_ (map_vector_le_column_span2 _ _ (i, j))))
     exact le_rfl
-  · refine le_sup_of_le_left (le_sup_of_le_right (le_sup_of_le_left (le_trans ?_ (column_le_span _ _ (i, j)))))
+  · refine le_sup_of_le_left (le_sup_of_le_right (le_sup_of_le_left (le_trans ?_ (map_vector_le_column_span2 _ _ (i, j)))))
     exact le_rfl
-  · refine le_sup_of_le_left (le_sup_of_le_right (le_sup_of_le_right (le_trans ?_ (column_le_span _ _ (i, j)))))
+  · refine le_sup_of_le_left (le_sup_of_le_right (le_sup_of_le_right (le_trans ?_ (map_vector_le_column_span2 _ _ (i, j)))))
     exact le_rfl
-  · refine le_sup_of_le_right (le_trans ?_ (column_le_span _ _ (i, j)))
+  · refine le_sup_of_le_right (le_trans ?_ (map_vector_le_column_span2 _ _ (i, j)))
     exact le_rfl
 
 variable {v v'}
@@ -140,8 +140,8 @@ theorem kron_padded_col_rank_bound (hs : r.IsEigen) (hm : IsKroneckerMultiplicat
         r₁.N (level2 0 fun _ => r₀) (level2 0 a) v * r₂.N (level2 0 fun _ => r₀') (level2 0 a') v' := by
   obtain ⟨ρ⟩ := r.nonempty_associated_structure
   have hl : ∀ {ν : Type} [Fintype ν] (t : ν → Tag (C × C')) (q : Matrix (μ × μ') ν ℚ),
-      ρ.M.rel (sigmaMatrices q (ρ.U ∘ t)) (pow _ (ρ.K ⟨(r₀, r₀'), 0⟩)) = r.N (level2 0 fun _ => (r₀, r₀')) t q :=
-    fun t q => rel_sigma_sup_pow_kernel ρ t _ q
+      ρ.M.rel (span2 q (ρ.U ∘ t)) (pow _ (ρ.K ⟨(r₀, r₀'), 0⟩)) = r.N (level2 0 fun _ => (r₀, r₀')) t q :=
+    fun t q => rel_column_span_pow_eq_rank ρ t _ q
   have hD := hm.level2 (fun _ : μ => r₀) a v (fun _ : μ' => r₀') a' v'
   have hA := hm.level2 (fun _ : μ => r₀) a v (fun _ : μ' => r₀') (fun _ : μ' => baseY) 1
   have hB := hm.level2 (fun _ : μ => r₀) (fun _ : μ => c₀) 1 (fun _ : μ' => r₀') a' v'
@@ -157,8 +157,8 @@ theorem kron_padded_col_rank_bound (hs : r.IsEigen) (hm : IsKroneckerMultiplicat
   · refine le_of_exp_mul_le_add (c := Fintype.card μ * Fintype.card μ' -
       (Fintype.card μ - r₁.N (level2 0 fun _ => r₀) (level2 0 a) v) *
         (Fintype.card μ' - r₂.N (level2 0 fun _ => r₀') (level2 0 a') v')) fun c hc => ?_
-    have h₁ : sigmaMatrices (v ⊗ₖ v') (ρ.U ∘ level2 c fun i => (a i.1, a' i.2)) ≤
-        sigmaMatrices (v ⊗ₖ v') (ρ.U ∘ level2 (c + c) fun i => (a i.1, a' i.2)) ⊔ pow _ (ρ.K ⟨(r₀, r₀'), 0⟩) :=
+    have h₁ : span2 (v ⊗ₖ v') (ρ.U ∘ level2 c fun i => (a i.1, a' i.2)) ≤
+        span2 (v ⊗ₖ v') (ρ.U ∘ level2 (c + c) fun i => (a i.1, a' i.2)) ⊔ pow _ (ρ.K ⟨(r₀, r₀'), 0⟩) :=
       le_sup_of_le_left (Finset.sup_mono_fun fun i _ => map_mono2 _ (ρ.monoLeft ⟨rfl, le_add_of_nonneg_right hc⟩))
     have h₂ := (sigma_kron_le_sup_of_right_dominated (a := a) v v' ρ hb' c ⟨(r₀, r₀'), 0⟩).trans
       (sup_le_sup_right (le_sup_left.trans (sigma_from_cols_eq_sup (c₀ := c₀) (a' := a') v v' ρ c).ge) _)

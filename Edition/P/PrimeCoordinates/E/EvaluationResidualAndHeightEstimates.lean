@@ -29,7 +29,7 @@ abbrev importedHeightGapProof (L : EvaluationTransfer M hM) (ν : ι → K) (z :
   rootMeanSquare fun i => dist (z i) (L.evalAt (ν i) ξ)
 
 omit [Nonempty ι] in
-theorem penalizedEnergy_eq (z : ι → M.F) (ξ : Filtration2 L.S) : L.penalizedEnergy ν ϑ z ξ = importedHeightGapProof L ν z ξ ^ 2 / 2 + ϑ * (L.totalDegree2 ξ).toReal := by
+theorem objective_eq_sq_div_two_add_penalty (z : ι → M.F) (ξ : Filtration2 L.S) : L.penalizedEnergy ν ϑ z ξ = importedHeightGapProof L ν z ξ ^ 2 / 2 + ϑ * (L.totalDegree2 ξ).toReal := by
   rw [root_mean_square_sq, EvaluationTransfer.penalizedEnergy]
 
 theorem minimizer_residual_and_height_le (h : L.IsStrictMinimizer ν ϑ z ξ) (hComparisonStep : 0 ≤ ϑ) (hz : ∀ i, norm2 (z i) ≤ m) :
@@ -38,7 +38,7 @@ theorem minimizer_residual_and_height_le (h : L.IsStrictMinimizer ν ϑ z ξ) (h
   have mean : (𝔼 i, norm2 (z i) ^ 2) ≤ m ^ 2 :=
     Finset.expect_le Finset.univ_nonempty fun i _ => pow_le_pow_left₀ (normOf_nonneg _) (hz i) 2
   have en := h.energy_le_mean_norm_sq
-  rw [penalizedEnergy_eq] at en
+  rw [objective_eq_sq_div_two_add_penalty] at en
   have dg : 0 ≤ ϑ * (L.totalDegree2 ξ).toReal := by positivity
   exact ⟨(abs_le_of_sq_le_sq' (by linarith) hm).2, by linarith [sq_nonneg (importedHeightGapProof L ν z ξ)]⟩
 
@@ -81,7 +81,7 @@ theorem four_point_height_bound {x : ι → M.F} {χ pZero : Filtration2 L.S} {�
   have sq := pow_le_pow_left₀ (root_mean_square_nonneg _) hSumGapLe 2
   have cross := mul_le_mul_of_nonneg_right (minimizer_residual_and_height_le h₀ hComparisonStep hz).1 (add_nonneg hβ hε₀)
   have dg := mul_le_mul_of_nonneg_left (height_box_finite_and_subadditive hχ hGen2 fin h₀.1).2 hComparisonStep
-  rw [penalizedEnergy_eq, penalizedEnergy_eq]
+  rw [objective_eq_sq_div_two_add_penalty, objective_eq_sq_div_two_add_penalty]
   linarith
 
 theorem eval_box_error_sq_le_of_orthogonal {x : ι → M.F} {x₀ : M.F} {c₀ : K} {χ pZero : Filtration2 L.S} {β : ℝ} (hν : HasBoundedFibers ν π) (hR : 0 ≤ R)

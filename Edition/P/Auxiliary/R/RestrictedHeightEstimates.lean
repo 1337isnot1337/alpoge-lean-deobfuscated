@@ -67,7 +67,7 @@ theorem restrictedHeight_deg_sup_inf_bound (h₀ : A.Generated S₀) (ht : (S₀
       4 * Fintype.card ι ≤ (d.restrictedVolume S₀ t (U ⊔ U') + d.deg (U ⊔ U')) + (d.restrictedVolume S₀ t (U ⊓ U') + d.deg (U ⊓ U')) :=
   DegreeEstimates2.restrictedHeight_deg_sup_inf_bound d h₀ ht hU hU'
 theorem _root_.AuxiliaryTheory.ArithmeticModel.generated_of_integral_steps {z : A.M.F} (hz : A.isFiniteBasic z) (R : ℕ) : A.Generated (stepTensor z R) :=
-  word_of_coordinate_words fun _ => hz.2 _
+  generated_sigma_tensor fun _ => hz.2 _
 theorem _root_.AuxiliaryTheory.ArithmeticModel.map_tower_eq_top {z : A.M.F} {R : ℕ} (hz : LocalModels.IsIntegerStep z R) {x : ℚ} (hx : x ≠ 0) :
     ((stepTensor z R).map (laurentEvaluation x R) : A.M.Sub Unit) = ⊤ :=
   DegreeEstimates2.map_tower_eq_top hz hx

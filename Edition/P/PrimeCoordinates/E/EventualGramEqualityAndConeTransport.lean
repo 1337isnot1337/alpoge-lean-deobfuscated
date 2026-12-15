@@ -31,33 +31,33 @@ include h hG
 theorem generatorSum_eq_of_span_eq (g g' : LinearGroup p j) (s s' : Finset ℕ)
     (e : Submodule.span (ZMod (p ^ (j + 1))) (survives g '' s) = Submodule.span (ZMod (p ^ (j + 1))) (survives g' '' s')) :
     transformedGrowthSum G g s = transformedGrowthSum G g' s' := columnBox_eq_of_span_eq (growth_up_massNormalized h hG) e
-theorem eventually_fixed_and_eq_generatorSum (g : LinearGroup p j) : ∀ᶠ d in atTop, (evenCoordinateAction W j).toFiltration3 g (hasOppositePairs G d) = hasOppositePairs G d ∧ hasOppositePairs G d = transformedGrowthSum G g (Finset.range d) :=
+theorem eventually_fixed_and_eq_generatorSum (g : LinearGroup p j) : ∀ᶠ d in atTop, (evenCoordinateAction W j).toFiltration3 g (truncatedSum G d) = truncatedSum G d ∧ truncatedSum G d = transformedGrowthSum G g (Finset.range d) :=
   (finitaryLinearGroup.eventually_supportedOn g).mono fun d hd => have range := columnBox_one_eq (ι := evenEmbedding) (growth_up_massNormalized h hG) hd
     ⟨(even_coordinate_action_apply g _).trans ((rho_smul_columnBox (growth_up_massNormalized h hG).symmetric2.eqv g).trans (by rw [mul_one]; exact range.symm)), range⟩
 private theorem gram_weightedSum_of_supported {d : ℕ} {g : LinearGroup p j} (hg : finitaryLinearGroup.Support2 g d) {β : ℕ →₀ ℝ} (hβ : β.support ⊆ Finset.range d) :
-    pairing2 (hasOppositePairs G d) (signedCoordinateSum W evenEmbedding g β) = (β.sum fun _ b => b) * (j * dyadicScale η) :=
+    pairing2 (truncatedSum G d) (signedCoordinateSum W evenEmbedding g β) = (β.sum fun _ b => b) * (j * dyadicScale η) :=
   (congrArg (pairing2 · _) (columnBox_one_eq (growth_up_massNormalized h hG) hg)).trans (gram_columnBox_signedSum (growth_up_massNormalized h hG) hβ)
 theorem eventually_gram_weightedSum (g : LinearGroup p j) (β : ℕ →₀ ℝ) :
-    ∀ᶠ d in atTop, pairing2 (hasOppositePairs G d) (signedCoordinateSum W evenEmbedding g β) = (β.sum fun _ b => b) * (j * dyadicScale η) :=
+    ∀ᶠ d in atTop, pairing2 (truncatedSum G d) (signedCoordinateSum W evenEmbedding g β) = (β.sum fun _ b => b) * (j * dyadicScale η) :=
   (eventually_supported_range g β).mono fun _ hd => gram_weightedSum_of_supported h hG hd.1 hd.2
 theorem gram_le_gram_weightedSum {d : ℕ} {g : LinearGroup p j} (hg : finitaryLinearGroup.Support2 g d) {β : ℕ →₀ ℝ} (hβ : β.support ⊆ Finset.range d) {u : W.M.F}
-    (hu : IsShearCompatible d g β u) : pairing2 (hasOppositePairs G d) u ≤ pairing2 (hasOppositePairs G d) (signedCoordinateSum W evenEmbedding g β) :=
+    (hu : IsShearCompatible d g β u) : pairing2 (truncatedSum G d) u ≤ pairing2 (truncatedSum G d) (signedCoordinateSum W evenEmbedding g β) :=
   (gram_columnBox_le_of_shearCompatible (growth_up_massNormalized h hG) hg hβ hu).trans_eq (gram_weightedSum_of_supported h hG hg hβ).symm
 private theorem gram_weightedSum_sum {d : ℕ} {g : LinearGroup p j} (hg : finitaryLinearGroup.Support2 g d) {τ : Type} (C : Finset τ) (β : τ → ℕ →₀ ℝ) :
-    pairing2 (hasOppositePairs G d) (signedCoordinateSum W evenEmbedding g (∑ v ∈ C, β v)) = ∑ v ∈ C, pairing2 (hasOppositePairs G d) (signedCoordinateSum W evenEmbedding g (β v)) := by
-  have admissibleMultiplicityFamilies : hasOppositePairs G d ∈ IsFiberStable W evenEmbedding g :=
+    pairing2 (truncatedSum G d) (signedCoordinateSum W evenEmbedding g (∑ v ∈ C, β v)) = ∑ v ∈ C, pairing2 (truncatedSum G d) (signedCoordinateSum W evenEmbedding g (β v)) := by
+  have hGrowthMem : truncatedSum G d ∈ IsFiberStable W evenEmbedding g :=
     Set.mem_of_eq_of_mem (columnBox_one_eq (growth_up_massNormalized h hG) hg) (columnBox_mem_polar (growth_up_massNormalized h hG).symmetric2.eqv)
-  rw [(represents_signedCoordinateSum_finset_sum evenEmbedding g C β).inner_eq_integral_mul _ admissibleMultiplicityFamilies]
-  exact Finset.sum_congr rfl fun v _ => ((represents_signedCoordinateSum evenEmbedding g (β v)).inner_eq_integral_mul _ admissibleMultiplicityFamilies).symm
+  rw [(represents_signedCoordinateSum_finset_sum evenEmbedding g C β).inner_eq_integral_mul _ hGrowthMem]
+  exact Finset.sum_congr rfl fun v _ => ((represents_signedCoordinateSum evenEmbedding g (β v)).inner_eq_integral_mul _ hGrowthMem).symm
 theorem box_preserves_gram_equality {d : ℕ} {g : LinearGroup p j} (hg : finitaryLinearGroup.Support2 g d) {β β' : ℕ →₀ ℝ} (hβ : β.support ⊆ Finset.range d)
     (hβ' : β'.support ⊆ Finset.range d) {u u' : W.M.F} (hu : IsShearCompatible d g β u) (hu' : IsShearCompatible d g β' u')
-    (e : pairing2 (hasOppositePairs G d) u = pairing2 (hasOppositePairs G d) (signedCoordinateSum W evenEmbedding g β)) (e' : pairing2 (hasOppositePairs G d) u' = pairing2 (hasOppositePairs G d) (signedCoordinateSum W evenEmbedding g β')) :
-    IsShearCompatible d g (β + β') (u ⊞₂ u') ∧ pairing2 (hasOppositePairs G d) (u ⊞₂ u') = pairing2 (hasOppositePairs G d) (signedCoordinateSum W evenEmbedding g (β + β')) ∧
-      pairing2 (hasOppositePairs G d) (u ⊞₂ u') = pairing2 (hasOppositePairs G d) u + pairing2 (hasOppositePairs G d) u' := by
+    (e : pairing2 (truncatedSum G d) u = pairing2 (truncatedSum G d) (signedCoordinateSum W evenEmbedding g β)) (e' : pairing2 (truncatedSum G d) u' = pairing2 (truncatedSum G d) (signedCoordinateSum W evenEmbedding g β')) :
+    IsShearCompatible d g (β + β') (u ⊞₂ u') ∧ pairing2 (truncatedSum G d) (u ⊞₂ u') = pairing2 (truncatedSum G d) (signedCoordinateSum W evenEmbedding g (β + β')) ∧
+      pairing2 (truncatedSum G d) (u ⊞₂ u') = pairing2 (truncatedSum G d) u + pairing2 (truncatedSum G d) u' := by
   have supp : (β + β').support ⊆ Finset.range d := Finsupp.support_add.trans (Finset.union_subset hβ hβ')
   have upper := gram_le_gram_weightedSum h hG hg supp (ShearSymmetry.box_preserves_gram_equality hu hu')
-  have lower := inner_box_left_of_compatible (hasOppositePairs G d) u u'
-  have add : pairing2 (hasOppositePairs G d) (signedCoordinateSum W evenEmbedding g (β + β')) = pairing2 (hasOppositePairs G d) u + pairing2 (hasOppositePairs G d) u' := by
+  have lower := inner_box_left_of_compatible (truncatedSum G d) u u'
+  have add : pairing2 (truncatedSum G d) (signedCoordinateSum W evenEmbedding g (β + β')) = pairing2 (truncatedSum G d) u + pairing2 (truncatedSum G d) u' := by
     rw [e, e', gram_weightedSum_of_supported h hG hg supp, gram_weightedSum_of_supported h hG hg hβ, gram_weightedSum_of_supported h hG hg hβ',
       Finsupp.sum_add_index' (fun _ => rfl) fun _ _ _ => rfl, add_mul]
   exact ⟨ShearSymmetry.box_preserves_gram_equality hu hu', by linarith, by linarith⟩
@@ -85,12 +85,12 @@ theorem EventuallyMatchesGrowth.box {g : LinearGroup p j} {β β'} {u u' : W.M.F
   exact (box_preserves_gram_equality h hG b.1 b.2 b'.2 a.1 a'.1 a.2 a'.2).imp_right And.left
 theorem EventuallyMatchesGrowth.smul {g : LinearGroup p j} {β} {u : W.M.F} (hu : EventuallyMatchesGrowth G g β u) (c : ℝ≥0) : EventuallyMatchesGrowth G g ((c : ℝ) • β) (c • u) :=
   hu.mono fun _ hd => ⟨isShearCompatible_smul hd.1 c, by rw [signedCoordinateSum_smul, inner_smul_right2, inner_smul_right2, hd.2]⟩
-theorem EventuallyMatchesGrowth.lift_mem_C {g : LinearGroup p j} {β} {u : ℕ → W.M.F} (hu : ∀ i, EventuallyMatchesGrowth G g β (u i)) (N : ℕ) : EventuallyMatchesGrowth G g β (transferMap u N) := by
+theorem EventuallyMatchesGrowth.average2 {g : LinearGroup p j} {β} {u : ℕ → W.M.F} (hu : ∀ i, EventuallyMatchesGrowth G g β (u i)) (N : ℕ) : EventuallyMatchesGrowth G g β (transferMap u N) := by
   filter_upwards [(eventually_all_finset (Finset.range (N + 1))).2 fun i _ => hu i, eventually_supported_range g β] with d a b
   have prec := isShearCompatible_frobeniusLift (fun i => (hu i).exists.choose_spec.1.1)
     fun i hi => (a i (Finset.mem_range_succ_iff.2 hi)).1
   refine ⟨prec, le_antisymm (gram_le_gram_weightedSum h hG b.1 b.2 prec) ?_⟩
-  have lower := (uniform_barycenter_properties u N).1 (hasOppositePairs G d)
+  have lower := (uniform_barycenter_properties u N).1 (truncatedSum G d)
   rw [Finset.sum_congr rfl fun i hi => (inner_comm _ _).trans (a i hi).2, Finset.sum_const, Finset.card_range,
     nsmul_eq_mul, Nat.cast_succ, mul_div_cancel_left₀ _ (by positivity)] at lower
   exact lower.trans_eq (inner_comm _ _)
@@ -124,20 +124,20 @@ theorem weightedSum_eq_of_span_eq (g g' : LinearGroup p j) (s s' : Finset ℕ)
   refine congrArg _ (partitionElement_eq_of_refines (fun _ _ target_matches => funext fun i => determinedBy_coord_forms_of_mem_span ?_ _ _ target_matches)
     fun _ _ target_matches => funext fun i => determinedBy_coord_forms_of_mem_span ?_ _ _ target_matches)
   exacts [e ▸ Submodule.subset_span ⟨i, i.2, rfl⟩, e ▸ Submodule.subset_span ⟨i, i.2, rfl⟩]
-theorem isSubcone_and_isClosed (g : LinearGroup p j) : TangentRealization (growthMatchingClosure G g) ∧ IsClosed (growthMatchingClosure G g) :=
-  ⟨TangentRealization.closure2 ⟨⟨0, signedCoordinateSum_zero (W := W) ▸ eventualEquality_weightedSum h hG g 0⟩, fun c _ ⟨_, hu⟩ => ⟨_, hu.smul h hG c⟩,
+theorem isSubcone_and_isClosed (g : LinearGroup p j) : IsBoxCone (growthMatchingClosure G g) ∧ IsClosed (growthMatchingClosure G g) :=
+  ⟨IsBoxCone.closure2 ⟨⟨0, signedCoordinateSum_zero (W := W) ▸ eventualEquality_weightedSum h hG g 0⟩, fun c _ ⟨_, hu⟩ => ⟨_, hu.smul h hG c⟩,
     fun _ ⟨_, hu⟩ _ ⟨_, hu'⟩ => ⟨_, hu.box h hG hu'⟩⟩, isClosed_closure⟩
-variable (T : EquivariantAsymptoticLimit (evenCoordinateAction W j) (hasOppositePairs G))
+variable (T : EquivariantAsymptoticLimit (evenCoordinateAction W j) (truncatedSum G))
 theorem map_preserves_cone_geometry {g : LinearGroup p j} {u u' : W.M.F} (hu : u ∈ growthMatchingClosure G g) (hu' : u' ∈ growthMatchingClosure G g) :
     dist (T.inducedMap.toFiltration3 u) (T.inducedMap.toFiltration3 u') = dist u u' ∧ T.inducedMap.toFiltration3 (u ⊞₂ u') = T.inducedMap.toFiltration3 u ⊞₂ T.inducedMap.toFiltration3 u' ∧
       pairing2 (T.inducedMap.toFiltration3 u) (T.inducedMap.toFiltration3 u') = pairing2 u u' := by
   have norm : ∀ x, norm2 (T.inducedMap.toFiltration3 x) = norm2 x := fun x => (Filtration2.inner_le_map_and_norm_map _ _ _ x x).2
-  have profile_le_add_abs : LipschitzWith 1 T.inducedMap.toFiltration3 := LipschitzWith.mk_one fun x y =>
+  have hFiltrationLipschitz : LipschitzWith 1 T.inducedMap.toFiltration3 := LipschitzWith.mk_one fun x y =>
     (sq_le_sq₀ dist_nonneg dist_nonneg).1 (by
       have : pairing2 x y ≤ pairing2 (T.inducedMap.toFiltration3 x) (T.inducedMap.toFiltration3 y) := (Filtration2.inner_le_map_and_norm_map _ _ _ x y).1
       rw [dist_sq_eq_norm_sq_sub_inner, dist_sq_eq_norm_sq_sub_inner, norm, norm]
       linarith)
-  have cont := profile_le_add_abs.continuous
+  have cont := hFiltrationLipschitz.continuous
   have iso : dist (T.inducedMap.toFiltration3 u) (T.inducedMap.toFiltration3 u') = dist u u' := by
     have closed : IsClosed {q : W.M.F × W.M.F | dist (T.inducedMap.toFiltration3 q.1) (T.inducedMap.toFiltration3 q.2) = dist q.1 q.2} :=
       isClosed_eq (by fun_prop) (by fun_prop)
@@ -146,7 +146,7 @@ theorem map_preserves_cone_geometry {g : LinearGroup p j} {u u' : W.M.F} (hu : u
     refine (T.transfer_dist_box_of_additivity ?_).1
     filter_upwards [hx, hx', eventually_supported_range g β, eventually_supported_range g β'] with d a a' b b'
     exact (box_preserves_gram_equality h hG b.1 b.2 b'.2 a.1 a'.1 a.2 a'.2).2.2
-  exact ⟨iso, map_box_of_dist_eq profile_le_add_abs T.transfer_smul2 iso, by rw [pairing2, pairing2, norm, norm, iso]⟩
+  exact ⟨iso, map_box_of_dist_eq hFiltrationLipschitz T.transfer_smul2 iso, by rw [pairing2, pairing2, norm, norm, iso]⟩
 theorem map_finite_average {g : LinearGroup p j} {u : ℕ → W.M.F} (hu : ∀ i, u i ∈ growthMatchingClosure G g) (N : ℕ) :
     T.inducedMap.toFiltration3 (transferMap u N) = transferMap (fun i => T.inducedMap.toFiltration3 (u i)) N :=
   map_barycenter_of_isometry_on ((isSubcone_and_isClosed h hG g).1.closed_convex_nonempty isClosed_closure) (fun _ hx _ hy => (map_preserves_cone_geometry h hG T hx hy).1) hu N

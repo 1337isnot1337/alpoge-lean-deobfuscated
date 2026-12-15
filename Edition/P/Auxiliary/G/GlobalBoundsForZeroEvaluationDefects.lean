@@ -75,8 +75,8 @@ theorem one_le_height_of_totalRadius_pos (hR : 1 ≤ E.degree2) : 1 ≤ E.H := b
 theorem tower_error_le {R H : ℕ} (hR : 1 ≤ R) (hH : 1 ≤ H) :
     2 * R * (4 * sizeLogCost (4 * R)) ≤ 96 * R ^ 2 * Real.log (2 * H * R) := by
   have hR' : (1 : ℝ) ≤ R := Nat.one_le_cast.2 hR
-  have hHReal : (1 : ℝ) ≤ H := Nat.one_le_cast.2 hH
-  have h₁ : (R : ℝ) ≤ H * R := le_mul_of_one_le_left (by linarith) hHReal
+  have hOneLeH : (1 : ℝ) ≤ H := Nat.one_le_cast.2 hH
+  have h₁ : (R : ℝ) ≤ H * R := le_mul_of_one_le_left (by linarith) hOneLeH
   have h₂ : (H * R : ℝ) ≤ (H * R) ^ 3 := le_self_pow₀ (hR'.trans h₁) three_ne_zero
   have log : Real.log (2 * (4 * R : ℕ)) ≤ 3 * Real.log (2 * H * R) := by
     rw [show (3 : ℝ) = (3 : ℕ) by norm_num, ← Real.log_pow]
@@ -115,10 +115,10 @@ theorem sum_defect_log_le_global_bound {C₀ C : ℝ} (hC₀ : d.SectionDegreeAn
     ∑ ℓ ∈ s, totalLocalDefect E ℓ * Real.log ℓ ≤ ∑ v, d.D (E.z v) + C * E.degree2 ^ 2 * Real.log (2 * E.H * E.degree2) := by
   rcases Nat.eq_zero_or_pos E.degree2 with hR | hR
   · simpa [totalLocalDefect, hR] using Finset.sum_nonneg fun v _ => d.D_nonneg (E.fin v)
-  have indicatorWeight := (hC₀ E (2 * E.degree2) (Nat.le_succ _) hR).1
+  have hRadiusBound := (hC₀ E (2 * E.degree2) (Nat.le_succ _) hR).1
   have log : 0 ≤ Real.log (2 * E.H * E.degree2) := by exact_mod_cast Real.log_natCast_nonneg (2 * E.H * E.degree2)
   have := mul_le_mul_of_nonneg_right hC (mul_nonneg (sq_nonneg (E.degree2 : ℝ)) log)
-  rw [Finset.sum_neg_distrib] at indicatorWeight
+  rw [Finset.sum_neg_distrib] at hRadiusBound
   linarith [sum_defect_log_le_neg_degree d E h₀ s, tower_error_le hR (one_le_height_of_totalRadius_pos E hR)]
 
 end AuxiliaryTheory.EvaluationDefects

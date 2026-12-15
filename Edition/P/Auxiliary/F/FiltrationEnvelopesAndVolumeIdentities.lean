@@ -43,53 +43,53 @@ end Closed2
 namespace PlaceEmbedding
 variable {M : FiniteRankModel.{0} ℚ} {T : Closed2} (b : PlaceEmbedding M T)
 
-def IsEnvelope (y : M.F) (n : T.Sub Unit) : Prop := T.isClosedLUB (Set.range fun β => T.scale2 (-β) (b.transferMap (y.step β))) n
+def IsFiltrationLift (y : M.F) (n : T.Sub Unit) : Prop := T.isClosedLUB (Set.range fun β => T.scale2 (-β) (b.transferMap (y.step β))) n
 
 variable {b} {y y' : M.F} {n n' : T.Sub Unit}
 
-private theorem lift_mem_C (S : M.Sub Unit) : b.transferMap S ∈ T.C Unit := (b.pure S).1.1
+private theorem frobenius_lift_unit_mem (S : M.Sub Unit) : b.transferMap S ∈ T.C Unit := (b.pure S).1.1
 
-theorem IsEnvelope.le (h : b.IsEnvelope y n) (β : ℝ) : T.scale2 (-β) (b.transferMap (y.step β)) ≤ n := h.2.1 _ ⟨β, rfl⟩
+theorem IsFiltrationLift.le (h : b.IsFiltrationLift y n) (β : ℝ) : T.scale2 (-β) (b.transferMap (y.step β)) ≤ n := h.2.1 _ ⟨β, rfl⟩
 
-theorem IsEnvelope.lift_step_zero_le (h : b.IsEnvelope y n) : b.transferMap (y.step 0) ≤ n := by
-  simpa only [neg_zero, Closed2.shift_zero (lift_mem_C _)] using h.le 0
+theorem IsFiltrationLift.lift_step_zero_le (h : b.IsFiltrationLift y n) : b.transferMap (y.step 0) ≤ n := by
+  simpa only [neg_zero, Closed2.shift_zero (frobenius_lift_unit_mem _)] using h.le 0
 
-theorem IsEnvelope.mono (h : b.IsEnvelope y n) (h' : b.IsEnvelope y' n') (le : y ≤ y') : n ≤ n' :=
+theorem IsFiltrationLift.mono (h : b.IsFiltrationLift y n) (h' : b.IsFiltrationLift y' n') (le : y ≤ y') : n ≤ n' :=
   h.2.2 _ h'.1 <| Set.forall_mem_range.2 fun β =>
-    ((Closed2.shift_le_shift_iff _ (lift_mem_C _) (lift_mem_C _)).2 (b.transferMap.mono (le β))).trans (h'.le β)
+    ((Closed2.shift_le_shift_iff _ (frobenius_lift_unit_mem _) (frobenius_lift_unit_mem _)).2 (b.transferMap.mono (le β))).trans (h'.le β)
 
-theorem IsEnvelope.translate2 (h : b.IsEnvelope y n) (c : ℝ) : b.IsEnvelope (y.translate2 c) (T.scale2 (-c) n) := by
+theorem IsFiltrationLift.translate2 (h : b.IsFiltrationLift y n) (c : ℝ) : b.IsFiltrationLift (y.translate2 c) (T.scale2 (-c) n) := by
   have term : ∀ β, T.scale2 (-(β + c)) (b.transferMap ((y.translate2 c).step (β + c))) =
       T.scale2 (-c) (T.scale2 (-β) (b.transferMap (y.step β))) := fun β => by
-    rw [Filtration2.step_translate, add_sub_cancel_right, ← Closed2.tensorPow_add _ _ (lift_mem_C _), neg_add, add_comm]
+    rw [Filtration2.step_translate, add_sub_cancel_right, ← Closed2.shift_add5 _ _ (frobenius_lift_unit_mem _), neg_add, add_comm]
   refine ⟨T.tensorPow_mem _ _ h.1, ?_, fun B hB up => ?_⟩
   · refine Set.forall_mem_range.2 ((add_right_surjective c).forall.2 fun β => ?_)
     rw [term]
-    exact (Closed2.shift_le_shift_iff _ (T.tensorPow_mem _ _ (lift_mem_C _)) h.1).2 (h.le β)
-  · have back : B = T.scale2 (-c) (T.scale2 c B) := by rw [← Closed2.tensorPow_add _ _ hB, neg_add_cancel, Closed2.shift_zero hB]
+    exact (Closed2.shift_le_shift_iff _ (T.tensorPow_mem _ _ (frobenius_lift_unit_mem _)) h.1).2 (h.le β)
+  · have back : B = T.scale2 (-c) (T.scale2 c B) := by rw [← Closed2.shift_add5 _ _ hB, neg_add_cancel, Closed2.shift_zero hB]
     have hBSpec := T.tensorPow_mem c B hB
     rw [back, Closed2.shift_le_shift_iff _ h.1 hBSpec]
     refine h.2.2 _ hBSpec (Set.forall_mem_range.2 fun    β => ?_)
-    rw [← Closed2.shift_le_shift_iff (-c) (T.tensorPow_mem _ _ (lift_mem_C    _)) hBSpec, ← back, ← term]
+    rw [← Closed2.shift_le_shift_iff (-c) (T.tensorPow_mem _ _ (frobenius_lift_unit_mem    _)) hBSpec, ← back, ← term]
     exact up _ ⟨β + c, rfl⟩
 
 variable (hm : M.mass2 = 1)
 include hm
 
-theorem envelope_zero : b.IsEnvelope 0 T.o := by
+theorem zero_has_lift : b.IsFiltrationLift 0 T.o := by
   have ho : T.o ∈ T.C Unit := SubmoduleModel.Sub.pow_unit T.o ▸ Closed2.base_pow_mem_closed
   have top : b.transferMap (⊤ : M.Sub Unit) = T.o := (b.lift_top2 hm).trans (SubmoduleModel.Sub.pow_unit _)
   refine ⟨ho, Set.forall_mem_range.2 fun β => ?_, fun B _ up => ?_⟩
   · rw [Filtration2.zero_step]
     split_ifs with hβ
     · rw [top]
-      exact T.tensorPow_le _ (neg_nonneg.2 hβ) _ ho
+      exact T.pow_le_pow_of_le _ (neg_nonneg.2 hβ) _ ho
     · rw [b.lift_bot, Closed2.shift_bot]
       exact bot_le
   · simpa only [Filtration2.zero_step, le_refl, ite_true, top, neg_zero, Closed2.shift_zero ho] using up _ ⟨0, rfl⟩
 
 variable (b) in
-theorem exists_envelope_volume_eq_degree (y : M.F) : ∃ n ∈ T.L Unit, b.IsEnvelope y n ∧ T.toMeasuredLattice.volume3 n = y.mean2 := by
+theorem exists_envelope_volume_eq_degree (y : M.F) : ∃ n ∈ T.L Unit, b.IsFiltrationLift y n ∧ T.toMeasuredLattice.volume3 n = y.mean2 := by
   have mass : mass2 (M.Sub Unit) = 1 := hm
   have e : (fun β => T.growthRate (b.transferMap (y.step β)) - if β < 0 then (Fintype.card Unit : ℝ) else 0) =
       fun β => val (y.step β) - if β < 0 then AuxiliaryTheory.mass2 (M.Sub Unit) else 0 := by
@@ -98,16 +98,16 @@ theorem exists_envelope_volume_eq_degree (y : M.F) : ∃ n ∈ T.L Unit, b.IsEnv
   exact Closed2.exists_lub_volume_eq_integral (fun β => (b.pure _).1) (fun _ _ le => b.transferMap.mono (y.anti le))
     (e ▸ Filtration2.integrable_val_step_sub y)
 
-theorem IsEnvelope.mem_hom_iff_intertwines (h : b.IsEnvelope y n) : n ∈ T.L Unit :=
+theorem IsFiltrationLift.mem_hom_iff_intertwines (h : b.IsFiltrationLift y n) : n ∈ T.L Unit :=
   let ⟨_, mem, h', _⟩ := b.exists_envelope_volume_eq_degree hm y
   Closed2.isClosedLUB.unique2 h' h ▸ mem
 
-theorem IsEnvelope.volume3 (h : b.IsEnvelope y n) : T.toMeasuredLattice.volume3 n = y.mean2 :=
+theorem IsFiltrationLift.volume3 (h : b.IsFiltrationLift y n) : T.toMeasuredLattice.volume3 n = y.mean2 :=
   let ⟨_, _, h', volume3⟩ := b.exists_envelope_volume_eq_degree hm y
   Closed2.isClosedLUB.unique2 h' h ▸ volume3
 
-theorem IsEnvelope.sup_zero (h : b.IsEnvelope y n) : b.IsEnvelope (y ⊔ 0) (n ⊔ T.o) := by
-  have zero := envelope_zero (b := b) hm
+theorem IsFiltrationLift.sup_zero (h : b.IsFiltrationLift y n) : b.IsFiltrationLift (y ⊔ 0) (n ⊔ T.o) := by
+  have zero := zero_has_lift (b := b) hm
   obtain ⟨N, -, hN, -⟩ := b.exists_envelope_volume_eq_degree hm (y ⊔ 0)
   suffices e : N = n ⊔ T.o from e ▸ hN
   refine le_antisymm (hN.2.2 _ ((T.C _).sup_mem h.1 zero.1) (Set.forall_mem_range.2 fun β => ?_))
@@ -119,14 +119,14 @@ theorem IsEnvelope.sup_zero (h : b.IsEnvelope y n) : b.IsEnvelope (y ⊔ 0) (n �
   · exact le_sup_of_le_right (by rwa [sup_top_eq])
   · exact le_sup_of_le_left (by simpa only [sup_bot_eq] using h.le β)
 
-theorem IsEnvelope.volume_inf_origin_eq_degree_inf_zero (h : b.IsEnvelope y n) : T.toMeasuredLattice.volume3 (n ⊓ T.o) = (y ⊓ 0).mean2 := by
-  have zero := envelope_zero (b := b) hm
+theorem IsFiltrationLift.volume_inf_origin_eq_degree_inf_zero (h : b.IsFiltrationLift y n) : T.toMeasuredLattice.volume3 (n ⊓ T.o) = (y ⊓ 0).mean2 := by
+  have zero := zero_has_lift (b := b) hm
   have e := Closed2.volume_sup_add_volume_inf (h.mem_hom_iff_intertwines hm) (zero.mem_hom_iff_intertwines hm)
   rw [(h.sup_zero hm).volume3 hm, h.volume3 hm, zero.volume3 hm] at e
   linarith [Filtration2.degree_sup_add_degree_inf y 0]
 
-theorem IsEnvelope.inf2 (h : b.IsEnvelope y n) (h' : b.IsEnvelope y' n') (e : (y ⊔ y').mean2 ≤ T.toMeasuredLattice.volume3 (n ⊔ n')) :
-    b.IsEnvelope (y ⊓ y') (n ⊓ n') := by
+theorem IsFiltrationLift.inf2 (h : b.IsFiltrationLift y n) (h' : b.IsFiltrationLift y' n') (e : (y ⊔ y').mean2 ≤ T.toMeasuredLattice.volume3 (n ⊔ n')) :
+    b.IsFiltrationLift (y ⊓ y') (n ⊓ n') := by
   obtain ⟨m, mem, hm', volume3⟩ := b.exists_envelope_volume_eq_degree hm (y ⊓ y')
   refine Closed2.eq_of_le_of_volume_ge mem ((T.L _).inf_mem (h.mem_hom_iff_intertwines hm) (h'.mem_hom_iff_intertwines hm))
     (le_inf (hm'.mono h inf_le_left) (hm'.mono h' inf_le_right)) ?_ ▸ hm'
@@ -134,9 +134,9 @@ theorem IsEnvelope.inf2 (h : b.IsEnvelope y n) (h' : b.IsEnvelope y' n') (e : (y
   rw [h.volume3 hm, h'.volume3 hm] at val_sup_add_val_inf2
   linarith [Filtration2.degree_sup_add_degree_inf y y']
 
-theorem IsEnvelope.lift_sup_steps_zero_le_sup_inf_origin (h : b.IsEnvelope y n) (h' : b.IsEnvelope y' n')
+theorem IsFiltrationLift.lift_sup_steps_zero_le_sup_inf_origin (h : b.IsFiltrationLift y n) (h' : b.IsFiltrationLift y' n')
     (e : (y ⊔ y').mean2 ≤ T.toMeasuredLattice.volume3 (n ⊔ n')) : b.transferMap (y.step 0 ⊔ y'.step 0) ≤ n ⊓ T.o ⊔ n' ⊓ T.o := by
-  have ho := (envelope_zero (b := b) hm).mem_hom_iff_intertwines hm
+  have ho := (zero_has_lift (b := b) hm).mem_hom_iff_intertwines hm
   have hn := (T.L _).inf_mem (h.mem_hom_iff_intertwines hm) ho
   have hn' := (T.L _).inf_mem (h'.mem_hom_iff_intertwines hm) ho
   obtain ⟨N, mem, hN, -⟩ := b.exists_envelope_volume_eq_degree hm (y ⊔ y')

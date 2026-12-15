@@ -51,10 +51,10 @@ theorem Bounded2.scale2 {φ : ℝ} (h : T.Bounded2 n φ) (hn : n ∈ T.C Unit) (
   have ho := fun s => T.tensorPow_mem s _ (origin_mem_C (T := T))
   constructor
   · refine (shift_antitone (show t + φ ≤ _ by linarith [le_abs_self t]) origin_mem_C).trans ?_
-    rw [tensorPow_add _ _ origin_mem_C]
+    rw [shift_add5 _ _ origin_mem_C]
     exact (shift_le_shift_iff t (ho _) hn).2 h.1
   · refine le_trans ?_ (shift_antitone (show _ ≤ t + -φ by linarith [neg_abs_le t]) origin_mem_C)
-    rw [tensorPow_add _ _ origin_mem_C]
+    rw [shift_add5 _ _ origin_mem_C]
     exact (shift_le_shift_iff t hn (ho _)).2 h.2
 end Closed2
 

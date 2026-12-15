@@ -55,13 +55,13 @@ theorem continuous_box : Continuous fun p : X × X => p.1 ⊞₂ p.2 := by
   rw [NNReal.coe_ofNat]
   linarith
 
-theorem box_of_box {w x y : X} (h : norm2 w ≤ norm2 (x ⊞₂ y)) (h' : norm2 (x ⊞₂ y) ^ 2 ≤ pairing2 w x + pairing2 w y) : w = x ⊞₂ y := by
+theorem eq_add_of_norm_le {w x y : X} (h : norm2 w ≤ norm2 (x ⊞₂ y)) (h' : norm2 (x ⊞₂ y) ^ 2 ≤ pairing2 w x + pairing2 w y) : w = x ⊞₂ y := by
   have h₁ := pow_le_pow_left₀ (normOf_nonneg w) h 2
   have h₂ := inner_box_left_of_compatible w x y
   exact eq_of_norm_le_and_sq_le_gram (by linarith)
 
 theorem eq_box_of_norm_sq_le_and_gram_le {w x y : X} (h : norm2 w ^ 2 ≤ norm2 (x ⊞₂ y) ^ 2) (h' : norm2 (x ⊞₂ y) ^ 2 ≤ pairing2 w x + pairing2 w y) :
-    w = x ⊞₂ y := box_of_box (le_of_sq_le_sq h (normOf_nonneg _)) h'
+    w = x ⊞₂ y := eq_add_of_norm_le (le_of_sq_le_sq h (normOf_nonneg _)) h'
 
 theorem smul_box (a : ℝ≥0) (x y : X) : a • (x ⊞₂ y) = a • x ⊞₂ a • y := by
   rw [box, box, mid, mid, ← smul_geodesic a x y half_mem_Icc, ← mul_smul, ← mul_smul, mul_comm]

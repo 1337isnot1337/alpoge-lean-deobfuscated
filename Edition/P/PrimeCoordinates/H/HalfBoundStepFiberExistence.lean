@@ -32,23 +32,23 @@ private theorem norm_sq_add_le_of_obtuse {X : Type*} [MetricSpace X] [MetricCone
   have h₃ := normOf_box_sq u w
   nlinarith [sq_nonneg (norm2 σ - norm2 (u ⊞₂ w))]
 open EmbeddingTransfer in
-theorem exists_stepFiber_halfBound {valSub O₁ : LabeledGradedFamily K (finitaryGL p)} (j : EquivariantEmbedding valSub.a O₁.a) (hc : HasUniversalOppositesForFixedPoints valSub.a) {ι : Type} [Fintype ι]
+theorem exists_stepFiber_halfBound {valSub O₁ : AdmissibleData K (finitaryGL p)} (j : EquivariantEmbedding valSub.a O₁.a) (hc : HasUniversalOppositesForFixedPoints valSub.a) {ι : Type} [Fintype ι]
     (𝒢 : ι → EquivariantFiltrationPair valSub.a) (h : ∀ i k, Compatible3 (𝒢 i) (𝒢 k)) (i₀ : ι) :
-    ∃ (O₂ : LabeledGradedFamily K (finitaryGL p)) (i : EquivariantEmbedding O₁.a O₂.a) (Φ : StepFiber (((𝒢 i₀).transfer3 j).transfer3 i) 0),
+    ∃ (O₂ : AdmissibleData K (finitaryGL p)) (i : EquivariantEmbedding O₁.a O₂.a) (Φ : EquivariantFamilyData (((𝒢 i₀).transfer3 j).transfer3 i) 0),
       (∀ k, Φ.HasDefectBound (((𝒢 k).transfer3 j).transfer3 i) 0) ∧
       norm2 Φ.shiftedVertexProduct ^ 2 ≤ (((𝒢 i₀).transfer3 j).transfer3 i).S ^ 2 / 2 := by
   let ε : ℕ → ℝ := fun n => 1 / ((n : ℝ) + 1)
   have hε : Tendsto ε (hyperfilter ℕ) (𝓝 0) :=
     tendsto_one_div_add_atTop_nhds_zero_nat.mono_left (Nat.hyperfilter_le_atTop)
   choose Φ Ψ bounded_images_form_sublattice admissibleMultiplicityFamilies cut using fun n => exists_step_fibers_with_defect_bounds valSub.one 𝒢 h i₀ (ε := ε n) Nat.one_div_pos_of_nat
-  have indep := fun n => StepFiber.gram_shifted_vertex_products_le valSub.one hc (Φ n) (bounded_images_form_sublattice n) (Ψ n)
+  have indep := fun n => EquivariantFamilyData.gram_shifted_vertex_products_le valSub.one hc (Φ n) (bounded_images_form_sublattice n) (Ψ n)
   obtain ⟨T, ⟨E⟩⟩ := exists_ultrapower_extension (hyperfilter ℕ) O₁.scaledGermValuation
   have one : ∀ _ : ℕ, O₁.M.mass2 = 1 := fun _ => O₁.one
-  obtain ⟨Φ', ⟨hLimitLeft, hbl⟩, ⟨hLim, hSum3⟩, hK, -⟩ := StepFiber.exists_limit_of_cauchy E hε fun n => (Φ n).map valSub.one j
+  obtain ⟨Φ', ⟨hLimitLeft, hbl⟩, ⟨hLim, hSum3⟩, hK, -⟩ := EquivariantFamilyData.exists_limit_of_cauchy E hε fun n => (Φ n).map valSub.one j
   obtain ⟨auxMap, ⟨hBddQ, hbq⟩, ⟨hLimQ, hPsiLow⟩, -⟩ :=
-    StepFiber.exists_limit_of_cauchy (E.upper_companion (tau2 p)) hε fun n => (Ψ n).map valSub.one (j.upper_companion (tau2 p))
+    EquivariantFamilyData.exists_limit_of_cauchy (E.upper_companion (tau2 p)) hε fun n => (Ψ n).map valSub.one (j.upper_companion (tau2 p))
   refine ⟨T.src, E.i, Φ', fun k => hK _ fun n => (Φ n).map_defect_bound valSub.one j (admissibleMultiplicityFamilies n k), ?_⟩
-  simp only [StepFiber.map_shiftedVertexProduct, StepFiber.map_sig, EquivariantEmbedding.toFiltration_restrict] at hLimitLeft hbl hLim hSum3 hBddQ hbq hLimQ hPsiLow
+  simp only [EquivariantFamilyData.map_shiftedVertexProduct, EquivariantFamilyData.map_sig, EquivariantEmbedding.toFiltration_restrict] at hLimitLeft hbl hLim hSum3 hBddQ hbq hLimQ hPsiLow
   replace hbq : auxMap.shiftedVertexProduct = E.U.lim fun n => j.toFiltration3 (Ψ n).shiftedVertexProduct := hbq
   replace hPsiLow : auxMap.sig = E.U.lim fun n => j.toFiltration3 (Ψ n).sig := hPsiLow
   obtain ⟨w, hw⟩ : ∃ w, w = T.src.a.toFiltration3 (swapCoords p 0 1) auxMap.shiftedVertexProduct := ⟨_, rfl⟩
@@ -76,8 +76,8 @@ theorem exists_stepFiber_halfBound {valSub O₁ : LabeledGradedFamily K (finitar
   rw [Φ'.norm_sig_sq T.src.one, width3] at sum
   rw [transfer_S O₁.one, transfer_S valSub.one] at sum ⊢
   linarith
-theorem extendByUnit (O : LabeledGradedFamily K (finitaryGL p)) {ι : Type} [Fintype ι] (𝒢 : ι → EquivariantFiltrationPair O.a) (h : ∀ i k, Compatible3 (𝒢 i) (𝒢 k))
-    (i₀ : ι) : ∃ (O' : LabeledGradedFamily K (finitaryGL p)) (d : EquivariantDimensionMap O.a O'.a) (𝒢' : ι → EquivariantFiltrationPair O'.a) (P : EquivariantFiltrationPair O'.a),
+theorem exists_compatible_extension2 (O : AdmissibleData K (finitaryGL p)) {ι : Type} [Fintype ι] (𝒢 : ι → EquivariantFiltrationPair O.a) (h : ∀ i k, Compatible3 (𝒢 i) (𝒢 k))
+    (i₀ : ι) : ∃ (O' : AdmissibleData K (finitaryGL p)) (d : EquivariantDimensionMap O.a O'.a) (𝒢' : ι → EquivariantFiltrationPair O'.a) (P : EquivariantFiltrationPair O'.a),
       (∀ i, d.AffineCompatible (𝒢 i) (𝒢' i)) ∧ (∀ i, Compatible3 (𝒢' i) P) ∧ IsExtremalWitness (𝒢' i₀) P := by
   obtain ⟨T, ⟨σ⟩⟩ := exists_shift_weighted_dist_le succEmbedding O.scaledGermValuation
   obtain ⟨O₁, valSub, d₁, j, pts, hc, h₁⟩ := exists_universal_opposites_transfer T.src (fun i => (𝒢 i).transfer3 σ.E.i)

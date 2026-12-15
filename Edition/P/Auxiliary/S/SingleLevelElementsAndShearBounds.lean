@@ -74,7 +74,7 @@ theorem combination_split_singleLevel [DecidableEq σ] {Z : σ → IntegerProces
   refine ⟨rfl, Finset.sum_eq_zero fun β _ => ?_⟩
   by_cases hβ : β = α <;> simp [hβ]
 
-private theorem dist_pairWeights_zeta_le {X Y : IntegerProcess} {x y} (h : R.JointBoxLaw ![X, Y] ![x, y]) (r : ℕ) :
+private theorem dist_K_pair_le {X Y : IntegerProcess} {x y} (h : R.JointBoxLaw ![X, Y] ![x, y]) (r : ℕ) :
     dist (W.K ![X, Y] (pairWeights (prefixWeight o) r)) (W.levelPoint o r X) ≤ (o : ℕ) * √W.topGram := by
   have hF := StructuralData.of_joint_box_law h
   have hζ : W.levelPoint o r X = W.K ![X, Y] fun p => levelWeight o (![r, 0] p.1 : ℕ) p.2 := by
@@ -91,9 +91,9 @@ private theorem dist_pairWeights_zeta_le {X Y : IntegerProcess} {x y} (h : R.Joi
 theorem dist_proj_shear_le {𝔭 : Place2} (hPrime : 𝔭.withinBounds R) {𝔖} (hc : W.DefectFreeFamilies 𝔭 𝔖) {r z} (hr : 0 < r) (hl : W.ForwardChain 𝔭 𝔖 r z)
     {Z Y : IntegerProcess} (h : R.JointBoxLaw ![Z, Y] ![z 0, z r]) :
     dist (W.ν 𝔭 (W.levelPoint o r Z)) (W.ν 𝔭 (W.levelPoint o r (Z + (𝔭.convolveMatrix ^ r) • Y))) ≤ 2 * (o : ℕ) * √W.topGram := by
-  obtain ⟨h', e⟩ := map_pairWeights_shift_eq (staircase_succ_dominated o) hPrime hc hr hl h
-  have d := (W.dist_le3 𝔭 _ _ hPrime).trans (W.dist_pairWeights_zeta_le (o := o) h r)
-  have d' := (W.dist_le3 𝔭 _ _ hPrime).trans (W.dist_pairWeights_zeta_le (o := o) h' r)
+  obtain ⟨h', e⟩ := jointBoxLaw_shear_invariant (staircase_succ_dominated o) hPrime hc hr hl h
+  have d := (W.dist_le3 𝔭 _ _ hPrime).trans (W.dist_K_pair_le (o := o) h r)
+  have d' := (W.dist_le3 𝔭 _ _ hPrime).trans (W.dist_K_pair_le (o := o) h' r)
   rw [← e] at d'
   linarith [dist_triangle_left (W.ν 𝔭 (W.levelPoint o r Z)) (W.ν 𝔭 (W.levelPoint o r (Z + (𝔭.convolveMatrix ^ r) • Y)))
     (W.ν 𝔭 (W.K ![Z, Y] (pairWeights (prefixWeight o) r)))]
@@ -109,7 +109,7 @@ theorem dist_proj_shear_indep_le {𝔭 : Place2} (hPrime : 𝔭.withinBounds R) 
     rw [Pi.pow_apply, abs_of_nonneg (by exact_mod_cast pow_nonneg (TransvectionCancel.rank_multiplier_nonneg 𝔭 i) r), one_mul, ← mul_div_assoc]
     exact div_le_div_of_nonneg_right (by exact_mod_cast h) hIndexJ.le
   have hZ' : R.BoxLaw (Z + (𝔭.convolveMatrix ^ r) • Y) (z 0) :=
-    (box_indep_add_small_shift hDataZ (fun _ => hY) (indep_of_tv_bound (hDataZ.1 ()) hY hi) (fun i y => (𝔭.convolveMatrix ^ r) i * y ()) ⟨1, small⟩).1
+    (box_indep_add_small_shift hDataZ (fun _ => hY) (approxIndependent_of_tv (hDataZ.1 ()) hY hi) (fun i y => (𝔭.convolveMatrix ^ r) i * y ()) ⟨1, small⟩).1
   rcases r.eq_zero_or_pos with rfl | hr
   · rw [Nat.cast_zero, ← zero_mul 0, W.singleLevel_mul hDataZ, W.singleLevel_mul hZ', GramCone.zero_smul', GramCone.zero_smul', dist_self]
     positivity
@@ -122,9 +122,9 @@ theorem dist_proj_shear_indep_le {𝔭 : Place2} (hPrime : 𝔭.withinBounds R) 
     simp only [one_mul]
     exact hb⟩
   have c₁ : R.JointBoxLaw ![Z, T + Y] ![z 0, z r] :=
-    joint_law_of_indep hDataZ hT' (hTAux.comp (hT'.1 ()) l fun _ _ x => x 0)
+    jointBoxLaw_pair_of_independent hDataZ hT' (hTAux.comp (hT'.1 ()) l fun _ _ x => x 0)
   have c₂ : R.JointBoxLaw ![Z + (𝔭.convolveMatrix ^ r) • Y, T] ![z 0, z r] :=
-    joint_law_of_indep hZ' hT (hTi.comp (hT.1 ()) l fun _ i x => x 0 + (𝔭.convolveMatrix ^ r) i * x 1)
+    jointBoxLaw_pair_of_independent hZ' hT (hTi.comp (hT.1 ()) l fun _ i x => x 0 + (𝔭.convolveMatrix ^ r) i * x 1)
   have d₁ := W.dist_proj_shear_le (o := o) hPrime hc hr hl c₁
   have d₂ := W.dist_proj_shear_le (o := o) hPrime hc hr hl c₂
   rw [smul_add, ← add_assoc, add_right_comm] at d₁

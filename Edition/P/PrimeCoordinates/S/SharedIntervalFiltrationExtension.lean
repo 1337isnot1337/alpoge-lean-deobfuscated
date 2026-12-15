@@ -27,7 +27,7 @@ theorem map_box_smul_of_cancels_on_steps {M N : FiniteRankModel.{0} K} {a : Grou
   rw [toFiltration_smul, inner_smul_right2, inner_smul_right2, (map_cancellation_and_gram d.toDimensionPreservingMap h hz).2.1]
 
 variable [Infinite K] [CharP K p] [PerfectRing K p] [Algebra (ZMod p) K] [IsAlgClosed K]
-structure SharedIntervalData (σ : AffineWeightedSystem K p) (l : ℝ≥0) (Φ : StepFiber (l • σ.X) 0) (u : σ.S.src.M.F) : Prop where
+structure WeightedStepFiberCompatibility (σ : AffineWeightedSystem K p) (l : ℝ≥0) (Φ : EquivariantFamilyData (l • σ.X) 0) (u : σ.S.src.M.F) : Prop where
   hLevel2 : IsRegularRoundingLevel p σ.B.m l
   shiftedVertexProduct : σ.S.d.toFiltration3 Φ.shiftedVertexProduct = σ.B.level2 (BoundedProfile.const l).roundingDeficit (BoundedProfile.const l).roundingExcess 0
   hFiltrationEq2 : σ.S.d.toFiltration3 u = σ.B.level2 (BoundedProfile.const l).roundingExcess (BoundedProfile.const l).roundingDeficit 0
@@ -36,34 +36,34 @@ structure SharedIntervalData (σ : AffineWeightedSystem K p) (l : ℝ≥0) (Φ :
 def oppositeCandidate {σ : AffineWeightedSystem K p} (l : ℝ≥0) (u : σ.S.src.M.F) : σ.S.src.M.F := u ⊞₂ (((p : ℝ≥0) + 1) / 2) • (l • σ.X).h 0
 
 set_option linter.unusedSectionVars false
-namespace SharedIntervalData
-variable {σ : AffineWeightedSystem K p} {l : ℝ≥0} {Φ : StepFiber (l • σ.X) 0} {u : σ.S.src.M.F} (h : SharedIntervalData σ l Φ u)
+namespace WeightedStepFiberCompatibility
+variable {σ : AffineWeightedSystem K p} {l : ℝ≥0} {Φ : EquivariantFamilyData (l • σ.X) 0} {u : σ.S.src.M.F} (h : WeightedStepFiberCompatibility σ l Φ u)
 include h
 theorem mapped_vertex_opposite_mapped_input : Filtration2.IsOpposite (σ.S.d.toFiltration3 Φ.shiftedVertexProduct) (σ.S.d.toFiltration3 u) := by
   rw [h.shiftedVertexProduct, h.hFiltrationEq2]
   exact σ.B.profile_difference_opposite_swap _ _ 0
 theorem scaled_pair_cancels_input : (l • σ.X).cancelsAt 0 u := (isOpposite_f_h σ.X 0).compatible_smul_pair h.admissibleMultiplicityFamilies l
 omit h in
-theorem scaled_pair_cancels_shifted_vertex (Φ : StepFiber (l • σ.X) 0) : (l • σ.X).cancelsAt 0 Φ.shiftedVertexProduct :=
-  (isOpposite_f_h _ 0).compatible_box (StepFiber.HasDefectBound.hasDefectBound_b_cancels Φ Φ.admissibleMultiplicityFamilies).1 ((isOpposite_f_h _ 0).compatible_smul (isOpposite_f_h _ 0).compatible_right _)
+theorem scaled_pair_cancels_shifted_vertex (Φ : EquivariantFamilyData (l • σ.X) 0) : (l • σ.X).cancelsAt 0 Φ.shiftedVertexProduct :=
+  (isOpposite_f_h _ 0).compatible_box (EquivariantFamilyData.HasDefectBound.hasDefectBound_b_cancels Φ Φ.admissibleMultiplicityFamilies).1 ((isOpposite_f_h _ 0).compatible_smul (isOpposite_f_h _ 0).compatible_right _)
 theorem opposite_candidate_fixed (g : finitaryGL p) : σ.S.src.a.toFiltration3 (reindexHom p succEmbedding g) (oppositeCandidate l u) = oppositeCandidate l u := by
   rw [oppositeCandidate, action_box, ResidualDecomposition.arithmeticAction_smul_apply, h.fixed, action_reindexSucc_h_zero]
 theorem mapped_base_opposite_candidate : Filtration2.IsOpposite (σ.S.d.toFiltration3 Φ.b) (σ.S.d.toFiltration3 (oppositeCandidate l u)) := by
-  have o : Filtration2.IsOpposite (σ.S.d.toFiltration3 ((l • σ.X).f 0)) (σ.S.d.toFiltration3 ((l • σ.X).h 0)) := (σ.has_const_smul l).isActiveSlot.eval_pairing_cancels
+  have o : Filtration2.IsOpposite (σ.S.d.toFiltration3 ((l • σ.X).f 0)) (σ.S.d.toFiltration3 ((l • σ.X).h 0)) := (σ.has_const_smul l).exists_nonzero_common_multiplier.eval_pairing_cancels
   rw [← Φ.shifted_add_half_f0_eq_b, oppositeCandidate, map_box_smul_of_cancels_on_steps _ o (scaled_pair_cancels_shifted_vertex Φ), map_box_smul_of_cancels_on_steps _ o.symm h.scaled_pair_cancels_input.symm]
   exact (o.smul _).box h.mapped_vertex_opposite_mapped_input (o.compatible_smul_pair (map_cancellation_and_gram _ o (scaled_pair_cancels_shifted_vertex Φ)).1 _)
     (o.compatible_smul_pair (map_cancellation_and_gram _ o h.scaled_pair_cancels_input).1 _)
 theorem base_opposite_candidate : Filtration2.IsOpposite Φ.b (oppositeCandidate l u) := opposite_of_toFiltration_opposite σ.S.d.toDimensionPreservingMap h.mapped_base_opposite_candidate
 theorem mapped_pair_cancels_weight (δ : BoundedProfile) : Filtration2.CancelsOnSteps (σ.S.d.toFiltration3 Φ.b) (σ.S.d.toFiltration3 (oppositeCandidate l u)) ((σ.B.weight3 δ).f 1) := by
   have o := isOpposite_f_h (σ.B.weight3 δ) 1
-  have isActiveSlot := (σ.has_const_smul l).isActiveSlot
+  have exists_nonzero_common_multiplier := (σ.has_const_smul l).exists_nonzero_common_multiplier
   have kf : ∀ γ, (σ.B.weight3 δ).cancelsAt 1 ((σ.B.weight3 γ).f 0) := fun γ =>
     (σ.B.realizations_compatible γ δ).cancelsOnSteps_F (admissible_coordForm 1) (by simp) (e_ne_zero2 0) (.inl (by simp))
   have kTwo : ∀ γ, (σ.B.weight3 δ).cancelsAt 1 ((σ.B.weight3 γ).h 0) := fun γ => (σ.B.realizations_compatible γ δ).cancelsAt_h_of_ne _ zero_ne_one
   refine (cancelsOnSteps_swap_opposite_pairs h.mapped_base_opposite_candidate o ?_ ?_).1
-  · rw [← Φ.shifted_add_half_f0_eq_b, map_box_smul_of_cancels_on_steps _ isActiveSlot.eval_pairing_cancels (scaled_pair_cancels_shifted_vertex Φ), h.shiftedVertexProduct, ← isActiveSlot.1]
+  · rw [← Φ.shifted_add_half_f0_eq_b, map_box_smul_of_cancels_on_steps _ exists_nonzero_common_multiplier.eval_pairing_cancels (scaled_pair_cancels_shifted_vertex Φ), h.shiftedVertexProduct, ← exists_nonzero_common_multiplier.1]
     exact o.compatible_box (o.compatible_box (kf _) (kTwo _)) (o.compatible_smul (kf _) _)
-  · rw [oppositeCandidate, map_box_smul_of_cancels_on_steps _ isActiveSlot.eval_pairing_cancels.symm h.scaled_pair_cancels_input.symm, h.hFiltrationEq2, ← isActiveSlot.2]
+  · rw [oppositeCandidate, map_box_smul_of_cancels_on_steps _ exists_nonzero_common_multiplier.eval_pairing_cancels.symm h.scaled_pair_cancels_input.symm, h.hFiltrationEq2, ← exists_nonzero_common_multiplier.2]
     exact o.compatible_box (o.compatible_box (kf _) (kTwo _)) (o.compatible_smul (kTwo _) _)
 theorem base_pair_cancels_compatible_steps {G : EquivariantFiltrationPair σ.S.src.a} (hc : Compatible3 σ.X G) (hG : Φ.HasDefectBound G 0) (hu : G.cancelsAt 1 u) :
     Filtration2.CancelsOnSteps Φ.b (oppositeCandidate l u) (G.f 1) ∧ Filtration2.CancelsOnSteps Φ.b (oppositeCandidate l u) (G.h 1) := by
@@ -79,7 +79,7 @@ theorem cancellation_and_gram_nonneg {z : σ.S.src.M.F} (hf : pairing2 z ((l •
   rw [inner_smul_right2, hh, mul_zero, add_zero] at h₄
   exact ⟨h.base_opposite_candidate.cancels_of_le_either (add_nonneg (h₁.trans h₃) (h₂.trans h₄)), h₂.trans h₄⟩
 
-theorem dist_joinedRays {T : admissibleDefect K (finitaryGL p)} (E : Ext (σ.S.upper_companion (reindexHom p succEmbedding)) T)
+theorem map_H_zero_box_add_eq_weight_f_one {T : admissibleDefect K (finitaryGL p)} (E : Ext (σ.S.upper_companion (reindexHom p succEmbedding)) T)
     {c : EquivariantDimensionMap (σ.S.src.a.comp (reindexHom p succEmbedding)) T.src.a} (hc : FiniteRankModel.AsymptoticCompatibility c.toDimensionPreservingMap Φ.b (E.i.toFiltration3 (oppositeCandidate l u)))
     (hd : ∀ x, pairing2 (σ.S.d.toFiltration3 x) (σ.S.d.toFiltration3 Φ.b) ≤ pairing2 x Φ.b →
       Filtration2.CancelsOnSteps (σ.S.d.toFiltration3 Φ.b) (σ.S.d.toFiltration3 (oppositeCandidate l u)) (σ.S.d.toFiltration3 x) → T.d.toFiltration3 (c.toFiltration3 x) = E.i'.toFiltration3 (σ.S.d.toFiltration3 x)) :
@@ -111,18 +111,18 @@ theorem exists_rounded_family : ∃ (T : admissibleDefect K (finitaryGL p)) (E :
     rw [← E.i.toFiltration_equivariant, GroupAction2.induced_comp, h.opposite_candidate_fixed]
   refine ⟨T, E, Q, fun v hv => ?_, star, fun G hc' hK hu => ?_, fun z hf hh h₀ h₁ h₂ => ?_⟩
   · obtain ⟨g, rfl⟩ := exists_move_weighted_copies hv
-    rw [← Q.actionEqLeft g _ (e_ne_zero2 0), T.d.toFiltration_equivariant, hQ, h.dist_joinedRays E hc hd, ← E.i'.toFiltration_equivariant, GroupAction2.induced_comp, action_reindexSucc_f_succ _ g 0]
-  · obtain ⟨G', isActiveSlot, admissibleMultiplicityFamilies⟩ := hG G hK
+    rw [← Q.actionEqLeft g _ (e_ne_zero2 0), T.d.toFiltration_equivariant, hQ, h.map_H_zero_box_add_eq_weight_f_one E hc hd, ← E.i'.toFiltration_equivariant, GroupAction2.induced_comp, action_reindexSucc_f_succ _ g 0]
+  · obtain ⟨G', exists_nonzero_common_multiplier, admissibleMultiplicityFamilies⟩ := hG G hK
     obtain ⟨kf, kTwo⟩ := h.base_pair_cancels_compatible_steps hc' hK hu
     have hAgreeF : c.toFiltration3 ((G.upper_companion succEmbedding).f 0) = E.i.toFiltration3 ((G.upper_companion succEmbedding).f 0) := hTargetEq _ (by rwa [reindex_f])
     have hAgreeH : c.toFiltration3 ((G.upper_companion succEmbedding).h 0) = E.i.toFiltration3 ((G.upper_companion succEmbedding).h 0) := hTargetEq _ (by rwa [reindex_h])
-    rwa [VectorFiltrationSystem.HasDefectBound, cancelsAt, cancelsAt, isActiveSlot.1, isActiveSlot.2, hAgreeF, hAgreeH] at admissibleMultiplicityFamilies
+    rwa [VectorFiltrationSystem.HasDefectBound, cancelsAt, cancelsAt, exists_nonzero_common_multiplier.1, exists_nonzero_common_multiplier.2, hAgreeF, hAgreeH] at admissibleMultiplicityFamilies
   · obtain ⟨hSpec, h₃⟩ := h.cancellation_and_gram_nonneg hf hh h₁ h₂
     rw [hQ]
     refine le_trans (add_nonneg ?_ ?_) (inner_box_left_of_compatible _ _ _)
     · rw [← hTargetEq z hSpec]
       exact h₀.trans (gram_le_gram_toFiltration c.toDimensionPreservingMap _ _)
     · rwa [EquivariantEmbedding.toFiltration3, EquivariantEmbedding.toFiltration3, gram_mapFiltration]
-end SharedIntervalData
+end WeightedStepFiberCompatibility
 
 end AuxiliaryTheory.PrimeCoordinates.WeightedExtensions

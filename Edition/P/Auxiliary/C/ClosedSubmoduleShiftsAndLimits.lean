@@ -25,19 +25,19 @@ theorem base_pow_mem_closed : T.o.pow ι ∈ T.C ι := T.baseLe ι (T.base_mem_c
 theorem le_of_le_joinShiftedUnit (hS : S ∈ T.C ι) (hS' : S' ∈ T.C ι) (h : ∀ φ : ℕ, S ≤ T.joinShiftedUnit φ S') : S ≤ S' :=
   ClosedSubmoduleTheory.le_of_le_joinShiftedUnit hS hS' h
 theorem shift_zero (hS : S ∈ T.C ι) : T.scale2 0 S = S :=
-  ClosedSubmoduleTheory.eq_of_join_shifted_unit_nat_eq (T.tensorPow_mem 0 S hS) hS fun φ => by
-    rw [ClosedSubmoduleTheory.join_shifted_unit_shift 0 φ hS, ClosedSubmoduleTheory.shift_zero3 (ClosedSubmoduleTheory.lowSup_mem _ hS), sub_zero]
-theorem tensorPow_add (s t : ℝ) (hS : S ∈ T.C ι) : T.scale2 (s + t) S = T.scale2 s (T.scale2 t S) :=
-  ClosedSubmoduleTheory.eq_of_join_shifted_unit_nat_eq (T.tensorPow_mem _ S hS) (T.tensorPow_mem s _ (T.tensorPow_mem t S hS)) fun φ => by
-    rw [ClosedSubmoduleTheory.join_shifted_unit_shift _ φ hS, ClosedSubmoduleTheory.join_shifted_unit_shift s φ (T.tensorPow_mem t S hS), ClosedSubmoduleTheory.join_shifted_unit_shift t _ hS,
+  ClosedSubmoduleTheory.eq_of_joinShiftedUnit_eq (T.tensorPow_mem 0 S hS) hS fun φ => by
+    rw [ClosedSubmoduleTheory.joinShiftedUnit_tensorPow 0 φ hS, ClosedSubmoduleTheory.shift_zero3 (ClosedSubmoduleTheory.lowSup_mem _ hS), sub_zero]
+theorem shift_add5 (s t : ℝ) (hS : S ∈ T.C ι) : T.scale2 (s + t) S = T.scale2 s (T.scale2 t S) :=
+  ClosedSubmoduleTheory.eq_of_joinShiftedUnit_eq (T.tensorPow_mem _ S hS) (T.tensorPow_mem s _ (T.tensorPow_mem t S hS)) fun φ => by
+    rw [ClosedSubmoduleTheory.joinShiftedUnit_tensorPow _ φ hS, ClosedSubmoduleTheory.joinShiftedUnit_tensorPow s φ (T.tensorPow_mem t S hS), ClosedSubmoduleTheory.joinShiftedUnit_tensorPow t _ hS,
       ClosedSubmoduleTheory.shift_add4 s t (ClosedSubmoduleTheory.lowSup_mem _ hS), sub_sub]
 private theorem shift_neg_shift (t : ℝ) (hS : S ∈ T.C ι) : T.scale2 (-t) (T.scale2 t S) = S := by
-  rw [← tensorPow_add _ _ hS, neg_add_cancel, shift_zero hS]
+  rw [← shift_add5 _ _ hS, neg_add_cancel, shift_zero hS]
 private theorem shift_shift_neg (t : ℝ) (hS : S ∈ T.C ι) : T.scale2 t (T.scale2 (-t) S) = S := by
-  rw [← tensorPow_add _ _ hS, add_neg_cancel, shift_zero hS]
+  rw [← shift_add5 _ _ hS, add_neg_cancel, shift_zero hS]
 private theorem shift_mono (t : ℝ) (hS : S ∈ T.C ι) (hS' : S' ∈ T.C ι) (h : S ≤ S') : T.scale2 t S ≤ T.scale2 t S' :=
   le_of_le_joinShiftedUnit (T.tensorPow_mem t S hS) (T.tensorPow_mem t S' hS') fun n => (ClosedSubmoduleTheory.height_le_append_identity n _).trans <| by
-    rw [ClosedSubmoduleTheory.join_shifted_unit_shift t _ hS, ClosedSubmoduleTheory.join_shifted_unit_shift t _ hS']
+    rw [ClosedSubmoduleTheory.joinShiftedUnit_tensorPow t _ hS, ClosedSubmoduleTheory.joinShiftedUnit_tensorPow t _ hS']
     exact ClosedSubmoduleTheory.shift_mono3 t (ClosedSubmoduleTheory.lowSup_mem _ hS) (ClosedSubmoduleTheory.lowSup_mem _ hS') (ClosedSubmoduleTheory.joinShiftedUnit_mono _ h)
 theorem shift_le_shift_iff (t : ℝ) (hS : S ∈ T.C ι) (hS' : S' ∈ T.C ι) : T.scale2 t S ≤ T.scale2 t S' ↔ S ≤ S' := by
   refine ⟨fun h => ?_, shift_mono t hS hS'⟩
@@ -47,11 +47,11 @@ private theorem shift_le_iff_le_neg_shift (t : ℝ) (hS : S ∈ T.C ι) (hS' : S
 private theorem le_shift_iff_neg_shift_le (t : ℝ) (hS : S ∈ T.C ι) (hS' : S' ∈ T.C ι) : S ≤ T.scale2 t S' ↔ T.scale2 (-t) S ≤ S' := by
   rw [← shift_le_shift_iff t (T.tensorPow_mem _ S hS) hS', shift_shift_neg t hS]
 theorem shift_antitone {s t : ℝ} (h : s ≤ t) (hS : S ∈ T.C ι) : T.scale2 t S ≤ T.scale2 s S := by
-  rw [← sub_add_cancel t s, tensorPow_add _ _ hS]
-  exact T.tensorPow_le _ (sub_nonneg.2 h) _ (T.tensorPow_mem s S hS)
+  rw [← sub_add_cancel t s, shift_add5 _ _ hS]
+  exact T.pow_le_pow_of_le _ (sub_nonneg.2 h) _ (T.tensorPow_mem s S hS)
 theorem shift_bot (t : ℝ) : T.scale2 t (⊥ : T.Sub ι) = ⊥ :=
-  ClosedSubmoduleTheory.eq_of_join_shifted_unit_nat_eq (T.tensorPow_mem t _ (T.bot_mem' ι)) (T.bot_mem' ι) fun φ => by
-    rw [ClosedSubmoduleTheory.join_shifted_unit_shift t φ (T.bot_mem' ι), joinShiftedUnit, joinShiftedUnit, bot_sup_eq, bot_sup_eq, ClosedSubmoduleTheory.shift_shift_unit]
+  ClosedSubmoduleTheory.eq_of_joinShiftedUnit_eq (T.tensorPow_mem t _ (T.bot_mem' ι)) (T.bot_mem' ι) fun φ => by
+    rw [ClosedSubmoduleTheory.joinShiftedUnit_tensorPow t φ (T.bot_mem' ι), joinShiftedUnit, joinShiftedUnit, bot_sup_eq, bot_sup_eq, ClosedSubmoduleTheory.shift_shift_unit]
 theorem shift_sup (t : ℝ) (hS : S ∈ T.C ι) (hS' : S' ∈ T.C ι) : T.scale2 t (S ⊔ S') = T.scale2 t S ⊔ T.scale2 t S' := by
   have hs := (T.C ι).sup_mem hS hS'
   have ht := (T.C ι).sup_mem (T.tensorPow_mem t S hS) (T.tensorPow_mem t S' hS')
@@ -65,9 +65,9 @@ theorem shift_inf (t : ℝ) (hS : S ∈ T.C ι) (hS' : S' ∈ T.C ι) : T.scale2
     ((le_shift_iff_neg_shift_le t ht hs).2 (le_inf ((le_shift_iff_neg_shift_le t ht hS).1 inf_le_left) ((le_shift_iff_neg_shift_le t ht hS').1 inf_le_right)))
 theorem shift_map (t : ℝ) (g : Matrix κ ι ℤ) (hS : S ∈ T.C ι) : T.scale2 t (S.map g) = (T.scale2 t S).map g := by
   have hg := T.mapMem g S hS
-  refine ClosedSubmoduleTheory.eq_of_join_shifted_unit_nat_eq (T.tensorPow_mem t _ hg) (T.mapMem g _ (T.tensorPow_mem t S hS)) fun φ => ?_
-  rw [ClosedSubmoduleTheory.join_shifted_unit_shift t φ hg, ClosedSubmoduleTheory.joinShiftedUnit_map, ClosedSubmoduleTheory.shift_map_sup t g (ClosedSubmoduleTheory.lowSup_mem _ hS) (ClosedSubmoduleTheory.shifted_unit_mem _), ClosedSubmoduleTheory.shift_shift_unit,
-    ClosedSubmoduleTheory.joinShiftedUnit_map, ClosedSubmoduleTheory.join_shifted_unit_shift t φ hS]
+  refine ClosedSubmoduleTheory.eq_of_joinShiftedUnit_eq (T.tensorPow_mem t _ hg) (T.mapMem g _ (T.tensorPow_mem t S hS)) fun φ => ?_
+  rw [ClosedSubmoduleTheory.joinShiftedUnit_tensorPow t φ hg, ClosedSubmoduleTheory.joinShiftedUnit_map, ClosedSubmoduleTheory.shift_map_sup t g (ClosedSubmoduleTheory.lowSup_mem _ hS) (ClosedSubmoduleTheory.shifted_unit_mem _), ClosedSubmoduleTheory.shift_shift_unit,
+    ClosedSubmoduleTheory.joinShiftedUnit_map, ClosedSubmoduleTheory.joinShiftedUnit_tensorPow t φ hS]
 theorem shift_inf_comap (t : ℝ) (g : Matrix κ ι ℤ) (hS : S ∈ T.C ι) {B : T.Sub κ} (hB : B ∈ T.C κ) :
     T.scale2 t (S ⊓ B.comap2 g) = T.scale2 t S ⊓ (T.scale2 t B).comap2 g := by
   have hs := T.inf_comap g S hS B hB
@@ -123,7 +123,7 @@ private theorem tendsto_rel_joinShiftedUnit_aux (hS : S ∈ T.C ι) (hS' : S' �
 theorem rel_tensor_self (t : ℝ) (hS : S ∈ T.C ι) (hS' : S' ∈ T.C ι) : T.rel (T.scale2 t S) (T.scale2 t S') = T.rel S S' := by
   refine tendsto_nhds_unique (tendsto_rel_joinShiftedUnit_aux (T.tensorPow_mem t S hS) (T.tensorPow_mem t S' hS'))
     (((tendsto_rel_joinShiftedUnit_aux hS hS').comp (tendsto_atTop_add_const_right _ (-t) tendsto_id)).congr fun φ => ?_)
-  rw [ClosedSubmoduleTheory.join_shifted_unit_shift t φ hS, ClosedSubmoduleTheory.join_shifted_unit_shift t φ hS', ClosedSubmoduleTheory.rel_shift_shift3 t (ClosedSubmoduleTheory.lowSup_mem _ hS) (ClosedSubmoduleTheory.lowSup_mem _ hS'), sub_eq_add_neg]
+  rw [ClosedSubmoduleTheory.joinShiftedUnit_tensorPow t φ hS, ClosedSubmoduleTheory.joinShiftedUnit_tensorPow t φ hS', ClosedSubmoduleTheory.rel_shift_shift3 t (ClosedSubmoduleTheory.lowSup_mem _ hS) (ClosedSubmoduleTheory.lowSup_mem _ hS'), sub_eq_add_neg]
   rfl
 theorem volume_shift (t : ℝ) (hS : S ∈ T.L ι) :
     T.toMeasuredLattice.volume3 (T.scale2 t S) = T.toMeasuredLattice.volume3 S - t * Fintype.card ι := by

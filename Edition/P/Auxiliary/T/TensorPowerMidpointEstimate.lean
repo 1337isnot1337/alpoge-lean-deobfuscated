@@ -30,9 +30,9 @@ theorem midpoint_val_bound_with_error (hG : HasLabelSymmetry G T u c) (h0 : T �
   have hN : 0 < Fintype.card I := Fintype.card_pos
   have m0 : 0 < m := by omega
   have : Nonempty (Fin m) := ⟨⟨0, m0⟩⟩
-  have start := (val_twisted_copy_le_of_outer_label F.toTensorValuation w T u c y a p).trans (add_le_add_left (twice_last_radius_le_twice_total T u c F ha) _)
+  have start := (val_twisted_copy_le_of_outer_label F.toTensorValuation w T u c y a p).trans (add_le_add_left (val_extend_twice_le_of_mem_segment T u c F ha) _)
   have stop := (val_twisted_copy_le_of_symmetry F.toTensorValuation w T u c y b p hG).trans
-    (add_le_add_left ((weighted_pair_comm T u c F.toTensorValuation y b p).trans (twice_last_radius_le_twice_total T u c F hp)) _)
+    (add_le_add_left ((val_extend_twice_swap_le T u c F.toTensorValuation y b p).trans (val_extend_twice_le_of_mem_segment T u c F hp)) _)
   have middle := le_val_twisted_copy_of_injective F.toTensorValuation w u c y p A hinj fun j => copy_label_large_subset_bound F.toTensorValuation u c hG h0 (hA j) hR (extendLabels p y)
   have conv := (convexOn_val_extend_labels F (frobeniusRootMatrix w T u c) (extendLabels p y)).2 (Set.mem_univ a) (Set.mem_univ b)
     one_half_pos.le one_half_pos.le (add_halves 1)

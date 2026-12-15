@@ -42,13 +42,13 @@ theorem dimension_satisfies_rank_nullity : IsAdmissibleZeta (M := rankStructure 
   mono {_ _ A B} h := RankPresentation.rank_difference_mono r (A.2.choose_spec.le.trans (le_trans h B.2.choose_spec.ge))
   mapMatrix2 t A := by
     obtain ⟨w, hw⟩ := A.2
-    have hKer : RankPresentation.val (universalSubmodule R) ⟨w.a, fromRows w.k (t * w.p), w.p⟩ = (A ⊓ SubmoduleModel.Sub.comap2 t ⊥).1 := by
+    have hFromRowsMeetEq : RankPresentation.val (universalSubmodule R) ⟨w.a, fromRows w.k (t * w.p), w.p⟩ = (A ⊓ SubmoduleModel.Sub.comap2 t ⊥).1 := by
       rw [SubmoduleModel.Sub.val_inf, SubmoduleModel.Sub.val_comap, SubmoduleModel.Sub.val_bot2, ← hw]
       exact (presented_inf_comap_bot w.a w.k w.p t).symm
-    have hMapAux4 : RankPresentation.val (universalSubmodule R) ⟨w.a, w.k, t * w.p⟩ = (A.map t).1 := by
+    have hMapValEq : RankPresentation.val (universalSubmodule R) ⟨w.a, w.k, t * w.p⟩ = (A.map t).1 := by
       rw [SubmoduleModel.Sub.val_map, ← hw]
       exact (map_presented_submodule w.a w.k w.p t).symm
-    rw [dimension_eq_rank_difference r A w hw, dimension_eq_rank_difference r _ _ hKer, dimension_eq_rank_difference r _ _ hMapAux4]
+    rw [dimension_eq_rank_difference r A w hw, dimension_eq_rank_difference r _ _ hFromRowsMeetEq, dimension_eq_rank_difference r _ _ hMapValEq]
     simp only [RankPresentation.residueCount, r.rank_from_rows_insert_multiple]
     ring
 

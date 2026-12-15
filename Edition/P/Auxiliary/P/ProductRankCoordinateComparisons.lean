@@ -38,7 +38,7 @@ theorem product_row_le_right (τ : w.A.R) {τ' : w.B.R} (hτ : IsCoordinateRow w
 
 theorem top_unit_rank_eq_one {I : Finset BinaryIndex} (F : CoordinateExtension r₀ I) :
     F.r.N (level2 0 fun _ => F.pr PartitionPath.topPath) (level2 0 fun _ => F.pc PartitionPath.topPath) (1 : Matrix Unit Unit ℚ) = 1 :=
-  NNReal.eq (by simpa using unit_rank_bound F Unit)
+  NNReal.eq (by simpa using rank_one_top_path_eq_card F Unit)
 
 theorem left_coordinate_embedding : CoordinateRankEmbedding w.A w.r (fun u => (u, w.B.pc PartitionPath.topPath)) fun τ => (τ, w.B.pr PartitionPath.topPath) where
   stackedShiftMatrix := w.stackedShiftMatrix
@@ -75,9 +75,9 @@ variable {w} {ρ : RankRealization w.r}
   (q : Matrix μ ι ℚ) (q' : Matrix μ' ι' ℚ) (p : Matrix κ μ ℚ) (p' : Matrix κ' μ' ℚ)
 
 include ha hb' in
-theorem dim_column_sum_times_row_preimage : FiniteRankModel.size2 (M := W.N) ((sigmaMatrices q fun i => commutant_bound_of_pow_sub W (a i, w.B.pc PartitionPath.topPath)).vectorTimesRow
+theorem dim_column_sum_times_row_preimage : FiniteRankModel.size2 (M := W.N) ((span2 q fun i => commutant_bound_of_pow_sub W (a i, w.B.pc PartitionPath.topPath)).vectorTimesRow
       (importedIteratedJumpAckermannBound p' fun k => nsmul_eq_zero_of_mem_kernel W (w.A.pr PartitionPath.topPath, b' k))) =
-    FiniteRankModel.size2 (M := W.N) (sigmaMatrices q fun i => commutant_bound_of_pow_sub W (a i, w.B.pc PartitionPath.topPath)) *
+    FiniteRankModel.size2 (M := W.N) (span2 q fun i => commutant_bound_of_pow_sub W (a i, w.B.pc PartitionPath.topPath)) *
       FiniteRankModel.size2 (M := W.N) (importedIteratedJumpAckermannBound p' fun k => nsmul_eq_zero_of_mem_kernel W (w.A.pr PartitionPath.topPath, b' k)) := by
   classical
   rw [(left_coordinate_embedding w).dim_sigma_col_read_eq_rank W ha, (right_coordinate_embedding w).dim_jump_row_read_eq_rank W hb', product_eq_left_inf_right, left_column_sum, right_row_preimage,
@@ -85,13 +85,13 @@ theorem dim_column_sum_times_row_preimage : FiniteRankModel.size2 (M := W.N) ((s
       (b := fun k : μ × κ' => (w.A.pr PartitionPath.topPath, b' k.2)) (fun i => product_column_le_left w (ha i.1) _)
       (fun k => product_row_le_right w _ (hb' k.2)), ← Matrix.mul_kronecker_mul, Matrix.one_mul, Matrix.mul_one,
     IsKroneckerMultiplicative.level2 (product_rank_multiplicative w) (fun _ => w.A.pr PartitionPath.topPath) a q (fun _ => w.B.pr PartitionPath.topPath) (fun _ => w.B.pc PartitionPath.topPath) 1,
-    IsKroneckerMultiplicative.level2 (product_rank_multiplicative w) (fun _ => w.A.pr PartitionPath.topPath) a q b' (fun _ => w.B.pc PartitionPath.topPath) p', unit_rank_bound, mul_sub]
+    IsKroneckerMultiplicative.level2 (product_rank_multiplicative w) (fun _ => w.A.pr PartitionPath.topPath) a q b' (fun _ => w.B.pc PartitionPath.topPath) p', rank_one_top_path_eq_card, mul_sub]
 
 include hb ha' in
 theorem dim_row_preimage_times_column_sum : FiniteRankModel.size2 (M := W.N) ((importedIteratedJumpAckermannBound p fun k => nsmul_eq_zero_of_mem_kernel W (b k, w.B.pr PartitionPath.topPath)).vectorTimesRow
-      (sigmaMatrices q' fun i => commutant_bound_of_pow_sub W (w.A.pc PartitionPath.topPath, a' i))) =
+      (span2 q' fun i => commutant_bound_of_pow_sub W (w.A.pc PartitionPath.topPath, a' i))) =
     FiniteRankModel.size2 (M := W.N) (importedIteratedJumpAckermannBound p fun k => nsmul_eq_zero_of_mem_kernel W (b k, w.B.pr PartitionPath.topPath)) *
-      FiniteRankModel.size2 (M := W.N) (sigmaMatrices q' fun i => commutant_bound_of_pow_sub W (w.A.pc PartitionPath.topPath, a' i)) := by
+      FiniteRankModel.size2 (M := W.N) (span2 q' fun i => commutant_bound_of_pow_sub W (w.A.pc PartitionPath.topPath, a' i)) := by
   classical
   rw [(left_coordinate_embedding w).dim_jump_row_read_eq_rank W hb, (right_coordinate_embedding w).dim_sigma_col_read_eq_rank W ha', product_eq_left_inf_right, left_row_preimage, right_column_sum, inf_comm,
     dim_sigma_inf_jump_eq_rank (a := fun i : μ × ι' => (w.A.pc PartitionPath.topPath, a' i.2))
@@ -99,31 +99,31 @@ theorem dim_row_preimage_times_column_sum : FiniteRankModel.size2 (M := W.N) ((i
       (fun k => product_row_le_left w (hb k.1) _), ← Matrix.mul_kronecker_mul, Matrix.one_mul, Matrix.mul_one,
     IsKroneckerMultiplicative.level2 (product_rank_multiplicative w) (fun _ => w.A.pr PartitionPath.topPath) (fun _ => w.A.pc PartitionPath.topPath) 1
       (fun _ => w.B.pr PartitionPath.topPath) a' q',
-    IsKroneckerMultiplicative.level2 (product_rank_multiplicative w) b (fun _ => w.A.pc PartitionPath.topPath) p (fun _ => w.B.pr PartitionPath.topPath) a' q', unit_rank_bound, sub_mul]
+    IsKroneckerMultiplicative.level2 (product_rank_multiplicative w) b (fun _ => w.A.pc PartitionPath.topPath) p (fun _ => w.B.pr PartitionPath.topPath) a' q', rank_one_top_path_eq_card, sub_mul]
 
 include ha ha' in
-theorem dim_column_sum_times_column_sum : FiniteRankModel.size2 (M := W.N) ((sigmaMatrices q fun i => commutant_bound_of_pow_sub W (a i, w.B.pc PartitionPath.topPath)).vectorTimesRow
-      (sigmaMatrices q' fun i => commutant_bound_of_pow_sub W (w.A.pc PartitionPath.topPath, a' i))) =
-    FiniteRankModel.size2 (M := W.N) (sigmaMatrices q fun i => commutant_bound_of_pow_sub W (a i, w.B.pc PartitionPath.topPath)) *
-      FiniteRankModel.size2 (M := W.N) (sigmaMatrices q' fun i => commutant_bound_of_pow_sub W (w.A.pc PartitionPath.topPath, a' i)) := by
+theorem dim_column_sum_times_column_sum : FiniteRankModel.size2 (M := W.N) ((span2 q fun i => commutant_bound_of_pow_sub W (a i, w.B.pc PartitionPath.topPath)).vectorTimesRow
+      (span2 q' fun i => commutant_bound_of_pow_sub W (w.A.pc PartitionPath.topPath, a' i))) =
+    FiniteRankModel.size2 (M := W.N) (span2 q fun i => commutant_bound_of_pow_sub W (a i, w.B.pc PartitionPath.topPath)) *
+      FiniteRankModel.size2 (M := W.N) (span2 q' fun i => commutant_bound_of_pow_sub W (w.A.pc PartitionPath.topPath, a' i)) := by
   classical
   rw [(left_coordinate_embedding w).dim_sigma_col_read_eq_rank W ha, (right_coordinate_embedding w).dim_sigma_col_read_eq_rank W ha', product_eq_left_inf_right, left_column_sum, right_column_sum]
   have h := FiniteRankModel.dim_sup_add_dim_inf (M := W.N)
-    (sigmaMatrices (q ⊗ₖ (1 : Matrix μ' μ' ℚ)) fun i => commutant_bound_of_pow_sub W (a i.1, w.B.pc PartitionPath.topPath))
-    (sigmaMatrices ((1 : Matrix μ μ ℚ) ⊗ₖ q') fun i => commutant_bound_of_pow_sub W (w.A.pc PartitionPath.topPath, a' i.2))
+    (span2 (q ⊗ₖ (1 : Matrix μ' μ' ℚ)) fun i => commutant_bound_of_pow_sub W (a i.1, w.B.pc PartitionPath.topPath))
+    (span2 ((1 : Matrix μ μ ℚ) ⊗ₖ q') fun i => commutant_bound_of_pow_sub W (w.A.pc PartitionPath.topPath, a' i.2))
   have e : (Sum.elim (fun i : ι × μ' => commutant_bound_of_pow_sub W (a i.1, w.B.pc PartitionPath.topPath))
       fun i : μ × ι' => commutant_bound_of_pow_sub W (w.A.pc PartitionPath.topPath, a' i.2)) =
       fun i => commutant_bound_of_pow_sub W (kronPaddingCols (w.A.pc PartitionPath.topPath) (w.B.pc PartitionPath.topPath) a a' μ μ' i) := by
     funext i; cases i <;> rfl
   rw [← span_fromCols, e, dim_sigma_col_read_eq_rank (by rintro (i | i); exacts [product_column_le_left w (ha i.1) _, product_column_le_right w _ (ha' i.2)]),
-    kron_padded_col_rank_bound w.stackedShiftMatrix (product_rank_multiplicative w) (identity_columns_formula _ ha q) (identity_columns_formula _ ha' q') (unit_rank_bound _ μ) (unit_rank_bound _ μ')
+    kron_padded_col_rank_bound w.stackedShiftMatrix (product_rank_multiplicative w) (identity_columns_formula _ ha q) (identity_columns_formula _ ha' q') (rank_one_top_path_eq_card _ μ) (rank_one_top_path_eq_card _ μ')
       (fun i => product_column_le_left w (ha i)) fun u j => product_column_le_right w u (ha' j),
     dim_sigma_col_read_eq_rank (a := fun i : ι × μ' => (a i.1, w.B.pc PartitionPath.topPath)) fun i => product_column_le_left w (ha i.1) _,
     dim_sigma_col_read_eq_rank (a := fun i : μ × ι' => (w.A.pc PartitionPath.topPath, a' i.2)) fun i => product_column_le_right w _ (ha' i.2),
     IsKroneckerMultiplicative.level2 (product_rank_multiplicative w) (fun _ => w.A.pr PartitionPath.topPath) a q (fun _ => w.B.pr PartitionPath.topPath) (fun _ => w.B.pc PartitionPath.topPath) 1,
     IsKroneckerMultiplicative.level2 (product_rank_multiplicative w) (fun _ => w.A.pr PartitionPath.topPath) (fun _ => w.A.pc PartitionPath.topPath) 1
       (fun _ => w.B.pr PartitionPath.topPath) a' q',
-    unit_rank_bound, unit_rank_bound] at h
+    rank_one_top_path_eq_card, rank_one_top_path_eq_card] at h
   linarith
 
 include hb hb' in
@@ -138,17 +138,17 @@ theorem dim_row_preimage_times_row_preimage : FiniteRankModel.size2 (M := W.N) (
     funext k; cases k <;> rfl
   rw [(left_coordinate_embedding w).dim_jump_row_read_eq_rank W hb, (right_coordinate_embedding w).dim_jump_row_read_eq_rank W hb', product_eq_left_inf_right, left_row_preimage, right_row_preimage, ← cutOut_fromRows, e,
     dim_jump_row_read_eq_rank (by rintro (k | k); exacts [product_row_le_left w (hb k.1) _, product_row_le_right w _ (hb' k.2)]),
-    kron_padded_row_rank_bound w.stackedShiftMatrix (product_rank_multiplicative w) (coordinate_rows_rank_bound _ hb p) (coordinate_rows_rank_bound _ hb' p') (unit_rank_bound _ μ) (unit_rank_bound _ μ')
+    kron_padded_row_rank_bound w.stackedShiftMatrix (product_rank_multiplicative w) (coordinate_rows_rank_bound _ hb p) (coordinate_rows_rank_bound _ hb' p') (rank_one_top_path_eq_card _ μ) (rank_one_top_path_eq_card _ μ')
       (fun k => product_row_le_left w (hb k)) fun τ k => product_row_le_right w τ (hb' k), ← Matrix.one_kronecker_one,
     IsKroneckerMultiplicative.level2 (product_rank_multiplicative w) (fun _ => w.A.pr PartitionPath.topPath) (fun _ => w.A.pc PartitionPath.topPath) 1 (fun _ => w.B.pr PartitionPath.topPath)
-      (fun _ => w.B.pc PartitionPath.topPath) 1, unit_rank_bound, unit_rank_bound]
+      (fun _ => w.B.pc PartitionPath.topPath) 1, rank_one_top_path_eq_card, rank_one_top_path_eq_card]
   ring
 
 theorem dim_product_of_coordinate_families {U : ι → W.N.Sub Unit} {U' : ι' → W.N.Sub Unit}
     (hU : ∀ i, IsCoordinateSubspace (F := w.A) (fun u => (u, w.B.pc PartitionPath.topPath)) (fun τ => (τ, w.B.pr PartitionPath.topPath)) W (U i))
     (hU' : ∀ i, IsCoordinateSubspace (F := w.B) (fun u => (w.A.pc PartitionPath.topPath, u)) (fun τ => (w.A.pr PartitionPath.topPath, τ)) W (U' i))
-    {S : W.N.Sub μ} {T : W.N.Sub μ'} (hS : (∃ q, S = sigmaMatrices q U) ∨ ∃ p, S = importedIteratedJumpAckermannBound p U)
-    (hT : (∃ q, T = sigmaMatrices q U') ∨ ∃ p, T = importedIteratedJumpAckermannBound p U') : FiniteRankModel.size2 (M := W.N) (S.vectorTimesRow T) = FiniteRankModel.size2 S * FiniteRankModel.size2 T := by
+    {S : W.N.Sub μ} {T : W.N.Sub μ'} (hS : (∃ q, S = span2 q U) ∨ ∃ p, S = importedIteratedJumpAckermannBound p U)
+    (hT : (∃ q, T = span2 q U') ∨ ∃ p, T = importedIteratedJumpAckermannBound p U') : FiniteRankModel.size2 (M := W.N) (S.vectorTimesRow T) = FiniteRankModel.size2 S * FiniteRankModel.size2 T := by
   rcases hS with ⟨q, rfl⟩ | ⟨p, rfl⟩ <;> rcases hT with ⟨q', rfl⟩ | ⟨p', rfl⟩
   · obtain ⟨a, q, ha, e⟩ := exists_column_sum_representation hU q
     obtain ⟨a', q', ha', e'⟩ := exists_column_sum_representation hU' q'
@@ -178,7 +178,7 @@ def productCoordinatePullback (ρ : RankRealization w.r) :=
 
 def AdmissiblePathPair.topPath (I I' : Finset BinaryIndex) : AdmissiblePathPair I I' := ⟨(PartitionPath.topPath, PartitionPath.topPath), adapted_chain_top_path I, adapted_chain_top_path I'⟩
 
-theorem contract2 (ρ₀ : RankRealization r₀) (ρ : RankRealization w.r) :
+theorem shared_interval_data_top_path (ρ₀ : RankRealization r₀) (ρ : RankRealization w.r) :
     SharedIntervalData (ρ := pathSumPullback I I' ρ₀) (ρ' := productCoordinatePullback ρ) ⟨AdmissiblePathPair.topPath I I', 0⟩ ⟨AdmissiblePathPair.topPath I I', 0⟩
       (ρ₀.U ⟨PartitionPath.topPath, 0⟩ ⊔ ρ₀.K ⟨PartitionPath.topPath, 0⟩) (ρ₀.K ⟨PartitionPath.topPath, 0⟩)
       (ρ.U ⟨(w.A.pc PartitionPath.topPath, w.B.pc PartitionPath.topPath), 0⟩ ⊔ ρ.K ⟨(w.A.pr PartitionPath.topPath, w.B.pr PartitionPath.topPath), 0⟩)
@@ -196,7 +196,7 @@ theorem comparable_of_shift_decomposition {x : PartitionPath BinaryIndex} (hx : 
     MutuallyComparable (ρ := pathSumPullback I I' ρ₀) (ρ' := productCoordinatePullback ρ) ⟨AdmissiblePathPair.topPath I I', 0⟩ m.W W Unit ((m.F x).step b)
       (W.read Unit (ρ.cut2 ⟨(w.A.pr PartitionPath.topPath, w.B.pr PartitionPath.topPath), 0⟩
         (fun y => (w.A.pc (γ y).1.1, w.B.pc (γ y).1.2)) 0 b)) := by
-  have L := contract2 ρ₀ ρ
+  have L := shared_interval_data_top_path ρ₀ ρ
   rw [← h₀] at L
   have e : (pathSumPullback I I' ρ₀).cut2 ⟨γ 0, 0⟩ γ 0 b = cutSubspace ρ₀ x 0 b := by
     rw [cutSubspace, ← funext hγ, ← (add_zero2 PartitionPath.topPath).1, h₀]
@@ -210,8 +210,8 @@ theorem exists_comparable_left_generated (h : PartitionFiltrationModel r₀) {S 
     ∃ S' : W.N.Sub μ, MutuallyComparable (ρ := pathSumPullback I I' ρ₀) (ρ' := productCoordinatePullback ρ) ⟨AdmissiblePathPair.topPath I I', 0⟩ m.W W μ S S' ∧
       ∃ (κ : Type) (_ : Fintype κ) (U : κ → W.N.Sub Unit),
         (∀ k, IsCoordinateSubspace (F := w.A) (fun u => (u, w.B.pc PartitionPath.topPath)) (fun τ => (τ, w.B.pr PartitionPath.topPath)) W (U k)) ∧
-        ((∃ q, S' = sigmaMatrices q U) ∨ ∃ p, S' = importedIteratedJumpAckermannBound p U) := by
-  refine SharedIntervalData.exists_generated_comparable (ρ := pathSumPullback I I' ρ₀) (ρ' := productCoordinatePullback ρ) (contract2 ρ₀ ρ) (Or.inr (Or.inl rfl)) (Or.inl rfl) ?_ hS
+        ((∃ q, S' = span2 q U) ∨ ∃ p, S' = importedIteratedJumpAckermannBound p U) := by
+  refine SharedIntervalData.exists_generated_comparable (ρ := pathSumPullback I I' ρ₀) (ρ' := productCoordinatePullback ρ) (shared_interval_data_top_path ρ₀ ρ) (Or.inr (Or.inl rfl)) (Or.inl rfl) ?_ hS
   rintro _ ⟨x, b, hx, hI, rfl⟩
   have hx' : IsAdmissible I x := ⟨hx, hI⟩
   exact ⟨_, comparable_of_shift_decomposition W m hx (fun y => ⟨(shift3 x y, PartitionPath.topPath), hx'.shift3 y, adapted_chain_top_path I'⟩)
@@ -221,8 +221,8 @@ theorem exists_comparable_right_generated (h : PartitionFiltrationModel r₀) {T
     ∃ T' : W.N.Sub μ, MutuallyComparable (ρ := pathSumPullback I I' ρ₀) (ρ' := productCoordinatePullback ρ) ⟨AdmissiblePathPair.topPath I I', 0⟩ m.W W μ T T' ∧
       ∃ (κ : Type) (_ : Fintype κ) (U : κ → W.N.Sub Unit),
         (∀ k, IsCoordinateSubspace (F := w.B) (fun u => (w.A.pc PartitionPath.topPath, u)) (fun τ => (w.A.pr PartitionPath.topPath, τ)) W (U k)) ∧
-        ((∃ q, T' = sigmaMatrices q U) ∨ ∃ p, T' = importedIteratedJumpAckermannBound p U) := by
-  refine SharedIntervalData.exists_generated_comparable (ρ := pathSumPullback I I' ρ₀) (ρ' := productCoordinatePullback ρ) (contract2 ρ₀ ρ) (Or.inr (Or.inl rfl)) (Or.inl rfl) ?_ hT
+        ((∃ q, T' = span2 q U) ∨ ∃ p, T' = importedIteratedJumpAckermannBound p U) := by
+  refine SharedIntervalData.exists_generated_comparable (ρ := pathSumPullback I I' ρ₀) (ρ' := productCoordinatePullback ρ) (shared_interval_data_top_path ρ₀ ρ) (Or.inr (Or.inl rfl)) (Or.inl rfl) ?_ hT
   rintro _ ⟨x, b, hx, hI, rfl⟩
   have hx' : IsAdmissible I' x := ⟨hx, hI⟩
   exact ⟨_, comparable_of_shift_decomposition W m hx (fun y => ⟨(PartitionPath.topPath, shift3 x y), adapted_chain_top_path I, hx'.shift3 y⟩)

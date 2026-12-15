@@ -33,7 +33,7 @@ theorem scaled_step_lift_le_scaled_point (hz : (Set.range z.step).Finite) (q : �
     v.T.scale2 (i * q) (v.transferMap (z.step (R - i))) ≤ v.T.scale2 (R * q) (v.lubMap (q • z)).pt.1 := by
   have mem : ∀ S, v.transferMap S ∈ v.T.C Unit := fun S => (v.pure S).1
   have h := (v.lubMapSpec _ (Filtration2.finite_range_smul hz q)).1 ⟨q * (R - i), rfl⟩
-  rw [show i * q = R * q + -(q * (R - i)) by ring, tensorPow_add _ _ (mem _),
+  rw [show i * q = R * q + -(q * (R - i)) by ring, shift_add5 _ _ (mem _),
     shift_le_shift_iff _ (v.T.tensorPow_mem _ _ (mem _)) (v.T.baseLe _ (v.lubMap (q • z)).pt.2)]
   exact ((shift_le_shift_iff _ (mem _) (mem _)).2 (v.transferMap.mono (step_le_smul_step z q _))).trans h
 
@@ -41,13 +41,13 @@ theorem first_moment_rel_le_height {S : v.T.Sub Unit} (hS : v.T.isIntegralSatura
     (R - z.mean2) * q * v.T.growthRate S - (v.T.rel S (v.T.scale2 (R * q) (v.lubMap (q • z)).pt.1)).toReal ≤
       v.T.heightAt S (v.nu2 (q • z)).pt.1 := by
   have hL := (v.lubMap (q • z)).pt.2
-  have hNe2 := shift_mem_lattice (R * q) hL
-  have h := le_heightAt hS hNe2 (φ := 0) (X := S ⊓ v.T.scale2 (R * q) (v.lubMap (q • z)).pt.1)
+  have hScaledRadius := shift_mem_lattice (R * q) hL
+  have h := le_heightAt hS hScaledRadius (φ := 0) (X := S ⊓ v.T.scale2 (R * q) (v.lubMap (q • z)).pt.1)
     (inf_le_right.trans_eq (Closed2.pow_unit _).symm) (by rw [neg_zero, shift_zero hS.1]; exact inf_le_left)
-    (by rw [v.T.rel_refl]; exact LatticeMetric.rel_ne_top hS.1 hNe2)
+    (by rw [v.T.rel_refl]; exact LatticeMetric.rel_ne_top hS.1 hScaledRadius)
   rw [LatticeMetric.stepIndex_of_le inf_le_left, v.T.rel_refl] at h
-  rw [v.center_pt, Filtration2.degree_smul, show q * z.mean2 = -((R - z.mean2) * q) + R * q by ring, tensorPow_add _ _ (v.T.baseLe _ hL),
-    heightAt_shift hS hNe2]
+  rw [v.center_pt, Filtration2.degree_smul, show q * z.mean2 = -((R - z.mean2) * q) + R * q by ring, shift_add5 _ _ (v.T.baseLe _ hL),
+    heightAt_shift hS hScaledRadius]
   linarith
 end IndexSet
 
@@ -75,20 +75,20 @@ theorem truncated_pairing_le_local_height (h₀ : E.IsAdapted (0, 1)) (hu : u �
     (fun i => by rw [A.embeddingEq]; exact scaled_step_lift_le_scaled_point (A.pl ℓ) fin.1 (padicValInt ℓ u) R i)
     (Γ := E.product_le_sections e) (by rw [dim_eval_eq_dimensionIncrement E hoff, dim_eval_eq_dimensionIncrement E (by exact_mod_cast h₀)]) (trunc_sections_le_jets E e _)
     (by rw [commutant_bound_of_pow_sub, cast_shift]; exact (E.generatedFamily e).map_poly_jets_le det _ _)
-  have hSummable2 := extendedLocalDefect_ne_top ℓ (d.summable (ev 0 e) _ (generated_sections_of_finite_basic E.toData2 E.fin e))
+  have hSummableEstimate := extendedLocalDefect_ne_top ℓ (d.summable (ev 0 e) _ (generated_sections_of_finite_basic E.toData2 E.fin e))
   have pos : ∀ {n : ℕ} (S : A.M.Sub (Fin n)), 0 ≤ padicValInt ℓ u * FiniteRankModel.size2 S := fun S =>
     mul_nonneg (Nat.cast_nonneg _) (FiniteRankModel.dim_nonneg S)
-  have hNeTop := ENNReal.add_ne_top.2 ⟨ENNReal.mul_ne_top (ENNReal.natCast_ne_top (2 * R)) hSummable2,
+  have hSumNeTop := ENNReal.add_ne_top.2 ⟨ENNReal.mul_ne_top (ENNReal.natCast_ne_top (2 * R)) hSummableEstimate,
     ENNReal.ofReal_ne_top (r := padicValInt ℓ u * FiniteRankModel.size2 ((E.generatedFamily e).jets 1 (2 * R)))⟩
-  have hKey7 := ENNReal.toReal_mono hNeTop key
-  rw [ENNReal.toReal_add (ne_top_of_le_ne_top hNeTop (le_self_add.trans key)) ENNReal.ofReal_ne_top,
-    ENNReal.toReal_add (ENNReal.add_ne_top.1 hNeTop).1 ENNReal.ofReal_ne_top, ENNReal.toReal_ofReal (pos _),
+  have hToRealLe := ENNReal.toReal_mono hSumNeTop key
+  rw [ENNReal.toReal_add (ne_top_of_le_ne_top hSumNeTop (le_self_add.trans key)) ENNReal.ofReal_ne_top,
+    ENNReal.toReal_add (ENNReal.add_ne_top.1 hSumNeTop).1 ENNReal.ofReal_ne_top, ENNReal.toReal_ofReal (pos _),
     ENNReal.toReal_ofReal (pos _), ENNReal.toReal_mul, ENNReal.toReal_natCast, ← localDefect_eq_toReal, SaturatedFamily.val_jet _ det,
-    E.growthRate_generatedFamily] at hKey7
+    E.growthRate_generatedFamily] at hToRealLe
   have low := first_moment_rel_le_height (A.pl ℓ) (A.pure2 ℓ (commutant_bound_of_pow_sub (ev u e) (E.product_le_sections e))).1 z (padicValInt ℓ u) R
   rw [(A.pure2 ℓ _).2, dim_eval_eq_dimensionIncrement E hoff] at low
   rw [SaturatedFamily.truncatedLocalPairing, jetStepSpace, E.growthRate_generatedFamily, localHeight]
-  push_cast at hKey7 low
+  push_cast at hToRealLe low
   linarith
 
 theorem sum_step_index_eq_sum_range (f : ℕ → ℝ) : ∑ i ∈ Finset.Ioc (-(E.degree2 : ℤ)) E.degree2, f (E.stepIndex i) =
@@ -98,11 +98,11 @@ theorem sum_step_index_eq_sum_range (f : ℕ → ℝ) : ∑ i ∈ Finset.Ioc (-(
   all_goals first | (intros; omega) | (congr 1; omega)
 
 theorem sum_rho_eq_radius_add_first_moments : ∑ e ∈ Finset.range (2 * E.degree2), E.rho2 (e + 1) = E.degree2 + ∑ v, (E.z v).mean2 := by
-  have exists_cubic_dominant := E.dim_sections_shift 0
+  have hAtZero := E.dim_sections_shift 0
   have zero : FiniteRankModel.size2 (E.product_le_sections 0) = 0 := by rw [eq_of_isEmpty (E.product_le_sections 0) ⊥, FiniteRankModel.dim_bot]
-  rw [zero_add (2 * E.degree2)] at exists_cubic_dominant
+  rw [zero_add (2 * E.degree2)] at hAtZero
   refine (Finset.sum_range_sub (fun e => FiniteRankModel.size2 (E.product_le_sections e)) _).trans ?_
-  rw [zero, exists_cubic_dominant, A.mass, Finset.sum_add_distrib]
+  rw [zero, hAtZero, A.mass, Finset.sum_add_distrib]
   simp [Data2.degree2, add_comm]
 
 theorem truncated_pairing_generated_zero (z : A.M.F) (R : ℕ) : (E.generatedFamily 0).truncatedLocalPairing 1 z R = 0 := by
@@ -144,11 +144,11 @@ theorem generic_fiber_pairing_lower_bound (h₀ : E.IsAdapted (0, 1)) (hu : u �
     padicValInt ℓ u * ((E.h A.mass).truncatedLocalPairing 1 z R - z.mean2 * ∑ v, (E.z v).mean2) -
       2 * R * ∑ e ∈ Finset.range (2 * E.degree2), A.localDefect ℓ (ev 0 (e + 1)) (E.product_le_sections (e + 1)) ≤
       (A.pl ℓ).b (E.eval2 (u, 1)) ((A.pl ℓ).nu2 ((padicValInt ℓ u : ℝ≥0) • z)) := by
-  have component2 := E.supportFiltration_eval_boundedBy hoff.1
-  rw [E.supportFiltration_eval_of_adapted hoff] at component2
+  have hOffEstimate := E.supportFiltration_eval_boundedBy hoff.1
+  rw [E.supportFiltration_eval_of_adapted hoff] at hOffEstimate
   have steps := Finset.sum_le_sum fun e (_ : e ∈ Finset.range (2 * E.degree2)) =>
     truncated_pairing_le_local_height d E ℓ h₀ hu hoff fin hz (e + 1)
-  rw [local_b_eq_sum_height ℓ component2 _ ((A.pl ℓ).center_properties _ 0).2.1]
+  rw [local_b_eq_sum_height ℓ hOffEstimate _ ((A.pl ℓ).center_properties _ 0).2.1]
   simp only [E.eval_step_eq_map hoff, ← cast_ev]
   rw [sum_step_index_eq_sum_range E fun e => A.localHeight ℓ (commutant_bound_of_pow_sub (ev u e) (E.product_le_sections e)) _, truncated_pairing_eq_sum_sub_moment E hz]
   refine le_trans (le_of_eq ?_) steps

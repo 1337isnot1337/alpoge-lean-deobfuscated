@@ -73,25 +73,25 @@ private lemma transfer_layout_cost_bounds {L : Type} [Fintype L] {x k τ a C w s
         card (HeightTransfer2.BoxAuxIndex (Bool ⊕ Fin (2 * x + 1)) k w L) + 1) ≤ C * (s + w) ∧
     card (HeightTransfer2.BoxAuxIndex (Bool ⊕ Fin (2 * x + 1)) k w L) + 4 * s ≤ C * (s + w) := by
   have C1 : 10 ^ 5 * (x + 1) ≤ C := hC ▸ Nat.le_mul_of_pos_right _ a1
-  have b1 : card (HeightTransfer2.BoxAuxIndex (Bool ⊕ Fin (2 * x + 1)) k w L) ≤ 20 * ((x + 1) * w) := by
+  have hIndexCardLe : card (HeightTransfer2.BoxAuxIndex (Bool ⊕ Fin (2 * x + 1)) k w L) ≤ 20 * ((x + 1) * w) := by
     have := Nat.mul_le_mul_left x (by omega : 1 ≤ w)
     simp; ring_nf; omega
-  have b2 : card (TransferRowIndex x × ((Bool ⊕ Fin (τ + C)) ⊕ Fin w)) ≤ 10 * (x + 1) * (3 * w) := by
+  have hSumProductCardLe : card (TransferRowIndex x × ((Bool ⊕ Fin (τ + C)) ⊕ Fin w)) ≤ 10 * (x + 1) * (3 * w) := by
     rw [Fintype.card_prod]; gcongr <;> simp <;> omega
-  have first_index_card_le_two_pow_T : card (HeightTransfer2.BoxRow (Bool ⊕ Fin (2 * x + 1)) × HeightTransfer2.BoxColumn (Bool ⊕ Fin (2 * x + 1)) (τ + 1 + 1) w) ≤
+  have hBoxProductCardLe : card (HeightTransfer2.BoxRow (Bool ⊕ Fin (2 * x + 1)) × HeightTransfer2.BoxColumn (Bool ⊕ Fin (2 * x + 1)) (τ + 1 + 1) w) ≤
       10 * (x + 1) * (3 * w) := by
     rw [Fintype.card_prod]; gcongr <;> simp <;> omega
-  have first_construction_cost_le_size : k + 1 + card (HeightTransfer2.BoxInputIndex (τ + 1 + 1) L) + 1 ≤ 2 * ((x + 1) * w) := by
+  have hTotalSizeLe : k + 1 + card (HeightTransfer2.BoxInputIndex (τ + 1 + 1) L) + 1 ≤ 2 * ((x + 1) * w) := by
     simp; ring_nf; omega
-  have first_size_le_two_pow_T : 1 ≤ (x + 1) * w := Nat.mul_pos x.succ_pos (by omega)
-  have hFirstBound := Nat.mul_le_mul_left (50 * a) first_construction_cost_le_size
-  have hSecondBound := Nat.mul_le_mul_right ((x + 1) * w) a1
-  have hBBound3 := Nat.mul_le_mul_right s (by omega : 1000 ≤ C)
-  have hCw : C * w = 10 ^ 5 * (a * ((x + 1) * w)) := by rw [hC]; ring
-  rw [mul_add C, hCw]
+  have hOneLeProduct : 1 ≤ (x + 1) * w := Nat.mul_pos x.succ_pos (by omega)
+  have hScaledSizeLe := Nat.mul_le_mul_left (50 * a) hTotalSizeLe
+  have hMulProductLe := Nat.mul_le_mul_right ((x + 1) * w) a1
+  have hThousandMulLe := Nat.mul_le_mul_right s (by omega : 1000 ≤ C)
+  have hCMulWEq : C * w = 10 ^ 5 * (a * ((x + 1) * w)) := by rw [hC]; ring
+  rw [mul_add C, hCMulWEq]
   constructor <;> linarith
 
-private lemma spreadPenalty {U n f N x x' w q : ℕ} (hq : 0 < q) (hx : x' ≤ x) (h1 : 2 * U ≤ n + 2 * f)
+private lemma weighted_width_le {U n f N x x' w q : ℕ} (hq : 0 < q) (hx : x' ≤ x) (h1 : 2 * U ≤ n + 2 * f)
     (h2 : q * (x + 3) * f ≤ N) : (U * (x' * w + 3 * w) : ℝ) ≤ n * (x' * w / 2 + 2 * w) + N * w / q := by
   rify at h1 h2 hx
   have a : (f * ((x + 3) * w) : ℝ) ≤ N * w / q := by
@@ -107,7 +107,7 @@ theorem transfer (x q : ℕ) (hq : 0 < q) : ∃ C, ∀ (V : Val) (D i : ℕ) (p 
   obtain ⟨a, ha⟩ : ∃ a, a = 2 ^ HeightTransfer2.matchingDependencyBound M := ⟨_, rfl⟩
   have a1 : 1 ≤ a := ha ▸ Nat.one_le_two_pow
   obtain ⟨C, hC⟩ : ∃ C, C = 10 ^ 5 * (x + 1) * a := ⟨_, rfl⟩
-  refine ⟨C, fun V D i p x' w s hx ⟨A, A1, A2, hHost, hFamily7, hFamilyBound2⟩ J CodeBit _ _ N k τ h1 h2 h3 h4 h5 => ?_⟩
+  refine ⟨C, fun V D i p x' w s hx ⟨A, A1, A2, hACondition, hAConstraint, hASpec⟩ J CodeBit _ _ N k τ h1 h2 h3 h4 h5 => ?_⟩
   have C1 : 10 ^ 5 * (x + 1) ≤ C := hC ▸ Nat.le_mul_of_pos_right _ a1
   have hWidthBound : C + 99 * τ ≤ w := by nlinarith
   have hk := h1.trans h2
@@ -119,18 +119,18 @@ theorem transfer (x q : ℕ) (hq : 0 < q) : ∃ C, ∀ (V : Val) (D i : ℕ) (p 
   have hg : ∀ A B : Finset J, card J < Q * #A → card J < Q * #B → ∃ r < M, ∃ a ∈ A, g r a ∈ B := fun A B hA hB =>
     let ⟨r, hr⟩ := hg₀ A B hA hB
     ⟨r, r.2, by simpa [g] using hr⟩
-  have host : HeightTransfer2.LocalExpansionData D i p ((x + 1) * w) A := ⟨fun b a θ y h => (hHost b a θ y h).1, fun b a θ y h => (hHost b a θ y h).2,
-    hFamily7, fun a => (hFamilyBound2 a).mono (le_of_eq (by
+  have host : HeightTransfer2.LocalExpansionData D i p ((x + 1) * w) A := ⟨fun b a θ y h => (hACondition b a θ y h).1, fun b a θ y h => (hACondition b a θ y h).2,
+    hAConstraint, fun a => (hASpec a).mono (le_of_eq (by
       simp only [Fintype.card_prod, Fintype.card_fin, Nat.cast_mul]; ring))⟩
   have size : ∀ m, m ≤ C * (s + w) → card J * m ≤ C * N * (s + w) := fun m hm =>
     (Nat.mul_le_mul h1 hm).trans_eq (by ring)
   obtain ⟨s1, s2⟩ := transfer_layout_cost_bounds (s := s) hL h4 a1 hC hWidthBound
   refine ⟨E.paddedTensor g M A, of_size_le (HeightTransfer2.paddedTensor_size_bound E g M A1 hk hn) (size _ (ha ▸ s1)), fun z =>
-    (HeightTransfer2.paddedTensor_bounds E g M A2 z).imp_right fun h => h.trans (pow_le_pow_right₀ one_le_two (size _ s2)), fun c hWitness => ?_⟩
-  obtain ⟨μ, hμ⟩ := HeightTransfer2.exists_opposite_key_pairing hWitness
+    (HeightTransfer2.paddedTensor_bounds E g M A2 z).imp_right fun h => h.trans (pow_le_pow_right₀ one_le_two (size _ s2)), fun c hCoeff => ?_⟩
+  obtain ⟨μ, hμ⟩ := HeightTransfer2.exists_opposite_key_pairing hCoeff
   refine ⟨(HeightTransfer2.active_key_equality_expansion E g M hk hn host hμ).mono (by omega) (Nat.mul_le_mul h1 hL), HeightTransfer2.padded_flag_weight_le_twice_count E g M hk hn host hμ,
     HeightTransfer2.exists_fixed_padded_orientation E g M hk hn host hμ, fun α => (HeightTransfer2.restricted_paddedTensor_cut_bound E g M hk hn host hμ (by positivity) α).mono ?_⟩
-  have := spreadPenalty hq hx (hμ.twice_tag_weight_le (g := g) (D := M) E.e₄ E.e₅ (HeightTransfer2.unmatchedRankBits g M c (k + 1))) (w := w)
+  have := weighted_width_le hq hx (hμ.twice_tag_weight_le (g := g) (D := M) E.e₄ E.e₅ (HeightTransfer2.unmatchedRankBits g M c (k + 1))) (w := w)
     (hQ ▸ (hμ.unmatched_card_bound_of_mixing hg).trans h1)
   simp only [Fintype.card_prod, Fintype.card_fin, Nat.cast_mul]
   linarith

@@ -70,28 +70,28 @@ theorem _root_.ArithmeticCore.Scales.eventually_approx_of_small_change (h₀ : 1
     with s conditionalEntropy_le_error_bound card hIndexJ hl ⟨_, _, _, anti⟩ 𝒮 ς e y x V V' hx eventually_sizeParams_of_large_radius hElim h
   clear hOffNe
   refine ForMostGoodPrimes.mono h le_rfl fun p H E hE => ?_
-  obtain ⟨E₀, exists_uniform_multiplier_of_lifts, controlled_approx_of_same_point⟩ := eventually_sizeParams_of_large_radius.2 p
+  obtain ⟨E₀, hBaseEvent, controlled_approx_of_same_point⟩ := eventually_sizeParams_of_large_radius.2 p
   have hInvJNonneg : 0 ≤ s.J⁻¹ := by positivity
-  have hEstimate3 : s.J⁻¹ ≤ 1 / 4 := by rw [one_div]; gcongr
+  have hInvJLeQuarter : s.J⁻¹ ≤ 1 / 4 := by rw [one_div]; gcongr
   have hat : PrimePowerApproximation s E₀ V := by
-    refine ⟨exists_uniform_multiplier_of_lifts, (TowerApproximation.event_measure_le_add_of_imp_or controlled_approx_of_same_point hElim fun ω h₁ h₂ => ?_).trans ?_⟩
+    refine ⟨hBaseEvent, (TowerApproximation.event_measure_le_add_of_imp_or controlled_approx_of_same_point hElim fun ω h₁ h₂ => ?_).trans ?_⟩
     · rw [not_not] at h₁ h₂ ⊢
       rw [h₁, project2, project2, h₂]
-    · nlinarith [mul_le_mul_of_nonneg_left hEstimate3 (pow_nonneg hInvJNonneg 4)]
-  have pairwise_first_rows_independent : prob (fun ω => E₀ ω ≠ E ω) ≤ s.J⁻¹ ^ 3 := by
+    · nlinarith [mul_le_mul_of_nonneg_left hInvJLeQuarter (pow_nonneg hInvJNonneg 4)]
+  have hMismatchLe : prob (fun ω => E₀ ω ≠ E ω) ≤ s.J⁻¹ ^ 3 := by
     refine (TowerApproximation.event_measure_le_add_of_imp_or controlled_approx_of_same_point hE.2 fun ω h₁ h₂ => ?_).trans ?_
     · rw [not_not] at h₁ h₂ ⊢
       rw [h₁, h₂]
-    · nlinarith [mul_le_mul_of_nonneg_left hEstimate3 (pow_nonneg hInvJNonneg 4), mul_le_mul_of_nonneg_left hEstimate3 (pow_nonneg hInvJNonneg 3),
+    · nlinarith [mul_le_mul_of_nonneg_left hInvJLeQuarter (pow_nonneg hInvJNonneg 4), mul_le_mul_of_nonneg_left hInvJLeQuarter (pow_nonneg hInvJNonneg 3),
         pow_nonneg hInvJNonneg 3]
-  have cellsFromWires : s.J⁻¹ ^ 3 ≤ 1 / 2 := (pow_le_pow_left₀ hInvJNonneg hEstimate3 3).trans (by norm_num)
+  have cellsFromWires : s.J⁻¹ ^ 3 ≤ 1 / 2 := (pow_le_pow_left₀ hInvJNonneg hInvJLeQuarter 3).trans (by norm_num)
   have le : ApproxLe 0 (x p) fun E => (1 : ℝ≥0) • partitionValue (𝒮 p).W E := by simpa only [one_smul] using app_le_app_iff.1 (hx p).2
-  have move := dist_le_of_close_partitions (hx p).1 le exists_uniform_multiplier_of_lifts hE.1 pairwise_first_rows_independent cellsFromWires
-  have endpointCutWeight := (conditionalEntropy_le_error_bound _ _ (pow_nonneg hInvJNonneg 3) le_rfl (card p)).trans (anti (Nat.le_succ c))
+  have move := dist_le_of_close_partitions (hx p).1 le hBaseEvent hE.1 hMismatchLe cellsFromWires
+  have hSuccBound := (conditionalEntropy_le_error_bound _ _ (pow_nonneg hInvJNonneg 3) le_rfl (card p)).trans (anti (Nat.le_succ c))
   have four : 4 ≤ s.lam ^ (c + 1) := hl.trans (le_self_pow₀ (by linarith) (Nat.succ_ne_zero c))
   refine (dist_triangle _ _ _).trans (add_le_add (H E₀ hat) ?_)
   rw [ImportedHeightTransferSite.dist_pushforward]
-  refine move.trans (le_trans ?_ endpointCutWeight)
+  refine move.trans (le_trans ?_ hSuccBound)
   rw [mul_zero, zero_add, NNReal.coe_one, mul_one]
   gcongr
 variable (hA : DegreeEstimates d C) (h₀ : 10 ≤ C₀)
@@ -129,7 +129,7 @@ theorem _root_.ArithmeticCore.Scales.eventually_approx_bounded_radius (c : ℕ)
       (((𝒮 p).pushforward_firstMoment_and_norm _).1.trans mean)
     rw [ArithmeticModel.degree_reduce] at h₄
     exact ⟨h₄.1.trans h₃, h₄.2.trans h₃⟩
-  obtain ⟨p, hp⟩ := ForMostGoodPrimes.exists_growth_data_of_samples h hSigmaLe hn
+  obtain ⟨p, hp⟩ := ForMostGoodPrimes.exists_of_lt_one h hSigmaLe hn
   obtain ⟨E, hE⟩ := hat eventually_sizeParams_of_large_radius p
   have mean := (controlled_approx_of_same_point p E hE.1 (hp E hE)).2
   have cellsFromWires : s.invLambdaPow (c + 1) ≤ 1 / 2 := by
@@ -155,9 +155,9 @@ theorem _root_.ArithmeticCore.Scales.exists_rational_projection_approx (c : ℕ)
     with s mean small hl ⟨_, _, pos, _⟩ 𝒮 Γ Z v R B localVectors hDataZ hWitness hR hB
   clear hOffNe hConstPos
   rw [pow_zero, mul_one, add_zero] at small
-  have hTauNeZero := pos (c + 1)
-  obtain ⟨I, hI, hIP⟩ := ((Lift.eventually_dist_stabilizerProj_le hDataZ v hTauNeZero).and
-    (eventually_all.2 fun p => Lift.eventually_dist_stabilizerProj_le hDataZ (localVectors p) hTauNeZero)).exists
+  have hSuccPos := pos (c + 1)
+  obtain ⟨I, hI, hIP⟩ := ((Lift.eventually_dist_stabilizerProj_le hDataZ v hSuccPos).and
+    (eventually_all.2 fun p => Lift.eventually_dist_stabilizerProj_le hDataZ (localVectors p) hSuccPos)).exists
   have := Lift.finite_finiteStabilizer Z I
   obtain ⟨w, hw, controlled_approx_of_same_point, hMeanBound2⟩ := mean (Lift.finiteStabilizer Z I) v R B hWitness (hR.trans (pow_le_pow_right₀ hl c.le_succ)) hB
   refine ⟨w, hw, (dist_triangle _ _ _).trans ((add_le_add controlled_approx_of_same_point hI).trans (by linarith)),

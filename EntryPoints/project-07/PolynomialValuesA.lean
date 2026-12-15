@@ -2,7 +2,7 @@ import Statements.PolynomialValues
 import P.M03983
 
 /-!
-The public assertion uses the integer-valued evaluation of a binary polynomial and the imported sparsity bound.
+The binary polynomial is evaluated at integer pairs. Its values can be rational. The proof applies the imported sparsity bound.
 
 Source · project-07 · Statements.PolynomialValuesProvedA · lines 1–19
 -/

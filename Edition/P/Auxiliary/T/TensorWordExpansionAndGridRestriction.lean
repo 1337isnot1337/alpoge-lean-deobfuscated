@@ -22,18 +22,18 @@ namespace AuxiliaryTheory
 
 namespace TensorWordExpansion
 
-def IsShortOffDiagonal (u J : ℕ) (D : (CellSide → Fin (2 ^ u)) → ℚ) : Prop :=
+def HasSplitDecomposition (u J : ℕ) (D : (CellSide → Fin (2 ^ u)) → ℚ) : Prop :=
   ∃ R : Fin J → (CellSide → Fin (2 ^ u)) → ℚ, D = ∑ j, R j ∧ ∀ j, ∃ p ≤ u,
     RatRestricts (R j) (edgeDiagonal pairedCellSide fun i => Fin (2 ^ ![p, p, u - p, u - p] i))
 
 theorem eventually_split_of_not_hardFineApprox (h : ¬ hardFineApprox) {δ : ℝ} (hδ : δ ∈ Set.Ioc (0 : ℝ) 1) (C₀ : ℕ) :
     ∀ᶠ u : ℕ in atTop, ∃ (L : Fin 3 → (CellSide → Fin (2 ^ u)) → ℚ) (J : ℕ), 0 < J ∧ (J : ℝ) ≤ 2 ^ (δ * u) ∧
-      IsShortOffDiagonal u J (L 0) ∧ Split2 L (1 / 2 ^ (C₀ * u)) (2 ^ (8 * u)) := by
-  have hRealization : ∀ᶠ u : ℕ in atTop, ∃ J : ℕ, (J : ℝ) ≤ 2 ^ (δ * u) ∧ approxBySignTables u J (1 / 2) (1 / 2 ^ ((C₀ + 5) * u)) := by
+      HasSplitDecomposition u J (L 0) ∧ Split2 L (1 / 2 ^ (C₀ * u)) (2 ^ (8 * u)) := by
+  have hEventuallyExistsJ : ∀ᶠ u : ℕ in atTop, ∃ J : ℕ, (J : ℝ) ≤ 2 ^ (δ * u) ∧ approxBySignTables u J (1 / 2) (1 / 2 ^ ((C₀ + 5) * u)) := by
     by_contra hc
     refine h (hardHalfApprox.implies_hardFineApprox ⟨δ, C₀ + 5, hδ.1, (not_eventually.1 hc).mono fun u hu J hIndexJ hI => ?_⟩)
     exact hu ⟨J, hIndexJ, hI⟩
-  filter_upwards [hRealization, eventually_ge_atTop 2]
+  filter_upwards [hEventuallyExistsJ, eventually_ge_atTop 2]
   rintro u ⟨J, hIndexJ, hI⟩ hu
   have hJ' : (J : ℝ) ≤ 2 ^ u := by
     rw [← Real.rpow_natCast]
@@ -50,7 +50,7 @@ private theorem intRestricts_smul_of_dvd {Q : Type} [Fintype Q] {a q : ℕ} (h :
   obtain ⟨c, rfl⟩ := h
   simpa [smul_smul, mul_comm] using IntRestricts.intSmul_self c ((a : ℚ) • T)
 
-theorem fixedMultiplicityTensor_expansion {u J : ℕ} (hIndexJ : 0 < J) (L : Fin 3 → (CellSide → Fin (2 ^ u)) → ℚ) (hL : IsShortOffDiagonal u J (L 0)) :
+theorem fixedMultiplicityTensor_expansion {u J : ℕ} (hIndexJ : 0 < J) (L : Fin 3 → (CellSide → Fin (2 ^ u)) → ℚ) (hL : HasSplitDecomposition u J (L 0)) :
     ∃ H : ℝ, 1 ≤ H ∧ ∀ (k : ℕ) (τ : Fin 3 → ℕ), τ 0 ≤ k →
       ∃ (R : Fin (u * k + 1) → (CellSide → Fin k → Fin (2 ^ u)) → ℚ) (sz : Fin (u * k + 1) → Fin 4 → ℕ),
         fixedMultiplicityTensor L k τ = ∑ P, R P ∧ ∀ P, (∀ i, 0 < sz P i) ∧ HeightRestricts (H ^ k) (R P) (edgeDiagonal pairedCellSide fun i => Fin (sz P i)) ∧
@@ -61,8 +61,8 @@ theorem fixedMultiplicityTensor_expansion {u J : ℕ} (hIndexJ : 0 < J) (L : Fin
   choose a ha hres using fun j => (hres j).exists_height.choose_spec.imp fun _ h => And.intro h.1 h.2.2
   choose b hb hint using fun c => exists_integral_scaling (L c)
   set q := (∏ j, a j) * ∏ c, b c with hq
-  have hqPos2 : 0 < q := Nat.mul_pos (prod_pos fun j _ => ha j) (prod_pos fun c _ => hb c)
-  have hqLower : (1 : ℝ) ≤ q := Nat.one_le_cast.2 hqPos2
+  have hqPos : 0 < q := Nat.mul_pos (prod_pos fun j _ => ha j) (prod_pos fun c _ => hb c)
+  have hOneLeQ : (1 : ℝ) ≤ q := Nat.one_le_cast.2 hqPos
   have hL' : ∀ c, Integral (((q : ℚ) • L) c) := fun c =>
     (intRestricts_smul_of_dvd ((dvd_prod_of_mem b (mem_univ c)).mul_left _) _).curve_coordinates_integral_over_x (hint c)
   have hR' : ∀ j, EdgeDimensionBound pairedCellSide (((q : ℚ) • R) j) fun e => 2 ^ ![p j, p j, u - p j, u - p j] e := fun j =>
@@ -70,7 +70,7 @@ theorem fixedMultiplicityTensor_expansion {u J : ℕ} (hIndexJ : 0 < J) (L : Fin
   set B : ℝ := ∑ o, ∑ c, ∑ z, |(coordinateSubmodule L R c o z : ℝ)| with hB
   have hB0 : 0 ≤ B := by positivity
   refine ⟨q + B, by linarith, fun k τ hτ => ⟨fun P => ∑ ν, if ∑ i, (ν i).elim 0 p = P.1 then explicit_inequalities_hold L R τ ν else 0,
-    fun P e => _, ?_, fun P => ⟨fun _ => ?_, ⟨q ^ k, pow_pos hqPos2 k, ?_, ?_⟩, ?_, factor_log_sum_le hIndexJ hτ P⟩⟩⟩
+    fun P e => _, ?_, fun P => ⟨fun _ => ?_, ⟨q ^ k, pow_pos hqPos k, ?_, ?_⟩, ?_, sum_log_le hIndexJ hτ P⟩⟩⟩
   · rw [tensor_sum_eq_sum_refinements hR, sum_comm]
     refine sum_congr rfl fun ν _ => ?_
     have : ∑ i, (ν i).elim 0 p ≤ u * k := by

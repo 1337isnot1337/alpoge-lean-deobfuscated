@@ -106,7 +106,7 @@ variable {σ τ : Type} [Fintype σ] [Fintype τ] {Z : σ → IntegerProcess}
 theorem StructuralData.of_joint_box_law {z} (h : R.JointBoxLaw Z z) : StructuralData R Z := ⟨fun α => ⟨_, h.coordinate2 α⟩, h.prime_power_equidistribution⟩
 theorem StructuralData.compare_of_coordinate_dependence (h : StructuralData R Z) (α i) : Loc (Z α i) := (h.1 α).elim fun _ hz => hz.1 () i
 theorem StructuralData.comp (h : StructuralData R Z) (e : τ ↪ σ) : StructuralData R (Z ∘ e) := ⟨fun β => h.1 (e β), h.2.comp h.compare_of_coordinate_dependence e⟩
-theorem StructuralData.shearMatrix [DecidableEq σ] (h : StructuralData R Z) {α γ : σ} (hNonzero : α ≠ γ) {β χ : IntegerSequence} (hβ : R.batchedBoxRep β)
+theorem StructuralData.shearMatrix [DecidableEq σ] (h : StructuralData R Z) {α γ : σ} (hNonzero : α ≠ γ) {β χ : IntegerSequence} (hβ : R.ExpBounded β)
     (h0 : ∀ᶠ i in (R.U : Filter ℕ), β i ≠ 0) (hs : ∃ z, R.BoxLaw (β • Z α + χ • Z γ) z) :
     StructuralData R (Function.update Z α (β • Z α + χ • Z γ)) := by
   refine ⟨fun δ => ?_, h.2.shearMatrix h.compare_of_coordinate_dependence hNonzero hβ h0⟩
@@ -192,17 +192,17 @@ theorem D_zero : W.D 0 = 0 := by
 theorem height_combination_le_sum {z : σ → ℕ → ℝ} (h : ∀ α, R.BoxLaw (Z α) (z α)) (hi : R.UniformPrimePowerResidues Z) (a) :
     W.D (W.K Z a) ≤ ∑ α, mass2 R.n W.κ (fun j => a (α, j)) * R.budget (z α) := by
   classical
-  have hDataZ : StructuralData R Z := ⟨fun α => ⟨_, h α⟩, hi⟩
+  have hRZ : StructuralData R Z := ⟨fun α => ⟨_, h α⟩, hi⟩
   have part : ∀ s : Finset σ, W.D (W.K Z fun p => if p.1 ∈ s then a p else 0) ≤
       ∑ α ∈ s, mass2 R.n W.κ (fun j => a (α, j)) * R.budget (z α) := fun s => by
     induction s using Finset.induction_on with
-    | empty => exact ((congrArg W.D (W.combination_zero hDataZ)).trans W.D_zero).le
+    | empty => exact ((congrArg W.D (W.combination_zero hRZ)).trans W.D_zero).le
     | insert α s hα ih =>
       have split : (fun p : σ × Fin R.n => if p.1 ∈ insert α s then a p else 0) =
           (fun p => if p.1 = α then a (α, p.2) else 0) + fun p => if p.1 ∈ s then a p else 0 := by
         funext ⟨β, j⟩
         by_cases hβ : β = α <;> simp [hβ, hα]
-      rw [split, W.combination_add hDataZ, W.combination_single_block hDataZ α fun j => a (α, j), Finset.sum_insert hα]
+      rw [split, W.combination_add hRZ, W.combination_single_block hRZ α fun j => a (α, j), Finset.sum_insert hα]
       exact (W.height_box_le_add _ _).trans (add_le_add (W.height_combination_single_le _ _ (fun j => a (α, j)) (h α)) ih)
   simpa using part Finset.univ
 theorem inv2 {Z' : σ → IntegerProcess} (l : ∀ α i, Loc (Z α i)) (l' : ∀ α i, Loc (Z' α i)) (hl : R.ApproxEqualJointLaws Z Z') :

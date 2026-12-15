@@ -20,14 +20,14 @@ namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
 open MetricCone
 
 variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ} {η : ℝ} {Λ : Finset ℝ}
-theorem schemeTensor_bound (𝒥 : PrimeCoordinates.CombinationSystem W n η Λ) (l : ℝ≥0) (hη : 0 < η ∧ η < 1 / 4) (hl : ∀ x ∈ Λ, 0 < x ∧ PrimeCoordinates.hi2 η x ≤ l) :
+theorem schemeTensor_bound (𝒥 : PrimeCoordinates.CombinationSystem W n η Λ) (l : ℝ≥0) (hη : 0 < η ∧ η < 1 / 4) (hl : ∀ x ∈ Λ, 0 < x ∧ PrimeCoordinates.upperWindow η x ≤ l) :
     PrimePowerCombinationLaws (schemeTensor 𝒥) (∑ x ∈ Λ, PrimeCoordinates.lo η x ^ 2 * PrimeCoordinates.dyadicScale η) (∑ x ∈ Λ, PrimeCoordinates.lo η x * PrimeCoordinates.dyadicScale η) l :=
   ElementaryShear.scheme_tensor_admissible 𝒥 l hη hl
 omit [Fact p.Prime] [NeZero p] in
 theorem exists_shear_error_bound {σ : Type} [Fintype σ] [DecidableEq σ] {α γ : σ} (hNonzero : α ≠ γ) (a : σ × Fin n → ℝ≥0)
     (ha : InterlacingTails (fun j => a (α, j)) fun j => a (γ, j)) (k : ℕ) : ∃ c : ℝ,
     ∀ (p : ℕ) [Fact p.Prime] [NeZero p] (W : PrimeCoordinates.ResidueClosureModel p) (η : ℝ) (Λ : Finset ℝ) (𝒥 : PrimeCoordinates.CombinationSystem W n η Λ) (l : ℝ),
-      𝒥.SatisfiesFiberIdentity → 0 < η → η < 1 / 4 → (∀ x ∈ Λ, 0 < x ∧ PrimeCoordinates.hi2 η x ≤ l) → 2 * k + 8 ≤ p →
+      𝒥.SatisfiesFiberIdentity → 0 < η → η < 1 / 4 → (∀ x ∈ Λ, 0 < x ∧ PrimeCoordinates.upperWindow η x ≤ l) → 2 * k + 8 ≤ p →
       CoordinateUpdateGramBound (schemeTensor 𝒥) (∑ x ∈ Λ, PrimeCoordinates.lo η x ^ 2 * PrimeCoordinates.dyadicScale η) α γ a k
         (η * (n * ∑ x ∈ Λ, PrimeCoordinates.lo η x ^ 2 * PrimeCoordinates.dyadicScale η) + c * (Λ.card + 1) ^ 2 * l ^ 2 / p) := by
   obtain ⟨b, c, hc, hb, hbc, parts⟩ := ElementaryShear.exists_pair_decomposition_of_interlace hNonzero ha
@@ -52,7 +52,7 @@ theorem exists_shear_error_bound {σ : Type} [Fintype σ] [DecidableEq σ] {α �
   rw [card] at main size
   refine le_trans ?_ main
   have hκ : 0 ≤ ∑ x ∈ Λ, PrimeCoordinates.lo η x ^ 2 * PrimeCoordinates.dyadicScale η :=
-    Finset.sum_nonneg fun x _ => mul_nonneg (sq_nonneg _) (ElementaryShear.variance_nonneg2 hη hLam)
+    Finset.sum_nonneg fun x _ => mul_nonneg (sq_nonneg _) (ElementaryShear.log_nonneg2 hη hLam)
   have hsum : (∑ j, c j : ℝ) ≤ n := by
     simpa using Finset.sum_le_card_nsmul Finset.univ (fun j => (c j : ℝ)) 1 fun j _ => hc j
   have err := ElementaryShear.combined_error_le_geometric (n := n) (k := k) (S := ∑ q, a q) (p := p) (by positivity)

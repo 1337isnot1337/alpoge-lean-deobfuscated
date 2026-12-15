@@ -30,7 +30,7 @@ variable {n m : ℕ}
 theorem copy_index_injective : Function.Injective (copyIndex (n := n) (m := m)) := fun _ _ h =>
   Finsupp.equivFunOnFinite.symm.injective (Finsupp.embDomain_injective _ h)
 
-theorem polyTensor_apply (a : WittMultiIndex n m) (v : Fin n × Fin (m + 1)) : copyIndex a (v.1, v.2.val) = a v :=
+theorem copy_index_apply (a : WittMultiIndex n m) (v : Fin n × Fin (m + 1)) : copyIndex a (v.1, v.2.val) = a v :=
   (Finsupp.embDomain_apply_self (grading_rep n m) _ v).trans (by simp)
 
 theorem weight_copyIndex (w : V n → ℕ) (a : WittMultiIndex n m) : Finsupp.weight w (copyIndex a) = a.wt w := by
@@ -38,11 +38,11 @@ theorem weight_copyIndex (w : V n → ℕ) (a : WittMultiIndex n m) : Finsupp.we
   simp [WittMultiIndex.wt, smul_eq_mul]
   rfl
 
-theorem exists_copy_index_of_tensor_ne_zero {d : V n →₀ ℕ} (hd : ∀ v ∈ d.support, v.2 ≤ m) : ∃ a : WittMultiIndex n m, copyIndex a = d := by
+theorem exists_copy_index_of_support_le {d : V n →₀ ℕ} (hd : ∀ v ∈ d.support, v.2 ≤ m) : ∃ a : WittMultiIndex n m, copyIndex a = d := by
   refine ⟨fun v => d (v.1, v.2.val), ?_⟩
   ext ⟨i, j⟩
   by_cases hj : j ≤ m
-  · exact polyTensor_apply (fun v => d (v.1, v.2.val)) (i, ⟨j, Nat.lt_succ_of_le hj⟩)
+  · exact copy_index_apply (fun v => d (v.1, v.2.val)) (i, ⟨j, Nat.lt_succ_of_le hj⟩)
   · rw [copyIndex, Finsupp.embDomain_of_notMem_range]
     · by_contra h
       exact hj (hd _ (Finsupp.mem_support_iff.2 (Ne.symm h)))
@@ -54,7 +54,7 @@ theorem exists_copy_index_of_tensor_ne_zero {d : V n →₀ ℕ} (hd : ∀ v ∈
 theorem exists_copyIndex_of_supported {k : Type*} [CommRing k] {Q : MvPolynomial (V n) k}
     (hQ : Q ∈ supported k {v : V n | v.2 ≤ m}) {d : V n →₀ ℕ} (hd : d ∈ Q.support) :
     ∃ a : WittMultiIndex n m, copyIndex a = d :=
-  exists_copy_index_of_tensor_ne_zero fun v hWitness => by
+  exists_copy_index_of_support_le fun v hWitness => by
     rw [mem_supported] at hQ
     exact hQ (Finset.mem_coe.2 ((mem_vars_iff_mem_support v).2 ⟨d, hd, hWitness⟩))
 
@@ -198,7 +198,7 @@ theorem upper_bound_of_constraints (hu : ∀ cc, (u.sum fun a t => t * constrain
   rw [coeff_algHom_doubleCoverPoly]
   exact hu (.inr (.inl ⟨i, a, h⟩))
 
-theorem lower_of_chain_transfer (hu : ∀ cc, (u.sum fun a t => t * constraintMatrix p n m l c T wittMat cc a) = 0) (i : Fin n) :
+theorem weighted_order_of_constraints_eq_zero (hu : ∀ cc, (u.sum fun a t => t * constraintMatrix p n m l c T wittMat cc a) = 0) (i : Fin n) :
     WeightedOrderAtLeast (copyWeight p i) (l * T) (ev k (act2 wittMat (wittVariables p k)) (doubleCoverPoly u)) := by
   intro d hd
   obtain ⟨a, rfl⟩ := exists_copyIndex_of_supported (arithmeticAction_eval_supported (wittVariables_coeff_supported m) wittMat (doubleCoverPoly_supported u)) hd
@@ -217,7 +217,7 @@ theorem pole_bound_of_constraints (hu : ∀ cc, (u.sum fun a t => t * constraint
   obtain ⟨a, rfl⟩ :=
     exists_copyIndex_of_supported (arithmeticAction_eval_supported (chart_coeff_supported m e i0) wittMat (doubleCoverPoly_supported u)) hd
   have hlo : ∀ i, l * T ≤ a (i, 0) := fun i => by
-    have := chart_eval_slot_weight_ge wittMat e i0 i (lower_of_chain_transfer hu i) _ hd
+    have := chart_eval_slot_weight_ge wittMat e i0 i (weighted_order_of_constraints_eq_zero hu i) _ hd
     rwa [weight_copyIndex, wt_baseIndicator] at this
   rw [weight_copyIndex]
   by_contra h
@@ -251,15 +251,15 @@ theorem exists_nonzero_auxiliary_poly (n q : ℕ) : ∃ c : ℕ, ∀ l : ℕ, �
   have hsome : ∀ b cc, (u.sum fun a t => t * constraintMatrix p n m l c T (B' b) cc a) = 0 :=
     fun b cc => hu (some b, cc)
   refine ⟨doubleCoverPoly u, doubleCoverPoly_ne_zero hu0, doubleCoverPoly_supported u, ?_, fun b i => upper_bound_of_constraints (hsome b) i,
-    fun b e i0 i => chart_eval_slot_weight_ge (B' b) e i0 i (lower_of_chain_transfer (hsome b) i),
+    fun b e i0 i => chart_eval_slot_weight_ge (B' b) e i0 i (weighted_order_of_constraints_eq_zero (hsome b) i),
     fun b e i0 => pole_bound_of_constraints (hsome b) e i0⟩
   intro d hd
   obtain ⟨a, rfl⟩ := exists_copyIndex_of_supported (doubleCoverPoly_supported u) hd
-  have hInd2 : ∀ i, a.wt (copyWeight p i) ≤ (l + c) * T := fun i => by
+  have hWtBound : ∀ i, a.wt (copyWeight p i) ≤ (l + c) * T := fun i => by
     have := upper_bound_of_constraints hnone i (copyIndex a) (by rwa [arithmeticAction_one_apply, ev_witt_variables])
     rwa [weight_copyIndex] at this
   rw [weight_copyIndex, wt_slotVectorWeight_eq_sum]
-  calc ∑ i, a.wt (copyWeight p i) ≤ ∑ _i : Fin n, (l + c) * T := Finset.sum_le_sum fun i _ => hInd2 i
+  calc ∑ i, a.wt (copyWeight p i) ≤ ∑ _i : Fin n, (l + c) * T := Finset.sum_le_sum fun i _ => hWtBound i
     _ = n * ((l + c) * T) := by simp
 
 end WittAuxiliary

@@ -99,22 +99,22 @@ theorem block_element_fixed_initial (h : N ≤ low p m d) : Invariant2 (restrict
 theorem block_element_supported_initial (h : N ≤ low p m d) : SupportedOn (initialCoordSet (p ^ (m + 1)) ι d) (S.finiteBlockFiltration γ ι N) :=
   (block_element_fixed_initial S hγ h).supported_on_of_depends_on (restrict_dependsOn _)
 
-theorem generator_mem_cone {n : ℕ} {E : SampleDomain → ZMod (p ^ n)} (hE : Uniform2 E) : InFixedPolar (S.G γ n n E) ∧ Invariant2 E (S.G γ n n E) :=
+theorem cone_generators_stepLevel {n : ℕ} {E : SampleDomain → ZMod (p ^ n)} (hE : Uniform2 E) : InFixedPolar (S.G γ n n E) ∧ Invariant2 E (S.G γ n n E) :=
   ⟨(S.up_symmetric hγ le_rfl).outputNode E hE, (S.up_symmetric hγ le_rfl).eqv.perm_apply_eq_of_fixes_torsion hE⟩
 
-theorem coeff_mem_of_mem_real_span {n : ℕ} {E : SampleDomain → ZMod (p ^ n)} (hE : Uniform2 E) (lam : ℝ≥0) :
+theorem co_mem {n : ℕ} {E : SampleDomain → ZMod (p ^ n)} (hE : Uniform2 E) (lam : ℝ≥0) :
     InFixedPolar (S.co γ lam n E) ∧ Invariant2 E (S.co γ lam n E) :=
   ⟨(S.co_symmetric hγ lam n).outputNode E hE, (S.co_symmetric hγ lam n).eqv.perm_apply_eq_of_fixes_torsion hE⟩
 
 theorem polar_fixed_pair_generator_complement (le : ∀ μ, γ μ ≤ lam) {n : ℕ} {E : SampleDomain → ZMod (p ^ n)} (hE : Uniform2 E) :
     PolarFixedPair E (S.G γ n n E) (S.co γ lam n E) :=
-  ⟨(generator_mem_cone S hγ hE).1, (coeff_mem_of_mem_real_span S hγ hE lam).1, S.generator_box_co_eq_smul_partition hγ le hE ▸ (polar_partitionElement hE.1).smul lam, (generator_mem_cone S hγ hE).2,
-    (coeff_mem_of_mem_real_span S hγ hE lam).2⟩
+  ⟨(cone_generators_stepLevel S hγ hE).1, (co_mem S hγ hE lam).1, S.generator_box_co_eq_smul_partition hγ le hE ▸ (polar_partitionElement hE.1).smul lam, (cone_generators_stepLevel S hγ hE).2,
+    (co_mem S hγ hE lam).2⟩
 
 theorem block_element_low_eq_box_sum (d : ℕ) : S.finiteBlockFiltration γ ι (low p m d) =
     coneSum (Finset.range d) fun l => S.G γ (m + 1) (m + 1) (coordForm ι (basisVector l : LevelVector p m)) := by
   have flat : HasCommonFlatCone (Finset.range d) fun l => S.G γ (m + 1) (m + 1) (coordForm ι (basisVector l : LevelVector p m)) :=
-    hasCommonFlatCone_of_indep (Z := fun l => coordForm ι (basisVector l : LevelVector p m)) (mutually_indep_basis_forms _) fun l _ => generator_mem_cone S hγ (nondegenerate_basis l)
+    hasCommonFlatCone_of_indep (Z := fun l => coordForm ι (basisVector l : LevelVector p m)) (mutually_indep_basis_forms _) fun l _ => cone_generators_stepLevel S hγ (nondegenerate_basis l)
   rw [← Nat.Iio_eq_range, ← Fin.map_valEmbedding_univ] at flat ⊢
   rw [flat.map, low_eq_diagonal, S.finiteBlockFiltration_diagonal hγ fun _ => le_rfl]
   rfl
@@ -128,7 +128,7 @@ theorem block_element_span_basis_sup (h : N ≤ low p m d) :
 theorem low_box_complement_eq_partition (le : ∀ μ, γ μ ≤ lam) (d : ℕ) :
     S.finiteBlockFiltration γ ι (low p m d) ⊞₂ coneSum (Finset.range d) (fun l => S.co γ lam (m + 1) (coordForm ι (basisVector l : LevelVector p m))) =
       lam • partitionValue W (restrictTo (initialCoordSet (p ^ (m + 1)) ι d)) := by
-  rw [block_element_low_eq_box_sum S hγ, initialCoordSet_partition_eq_boxSum ι (exists_pair_consistency_factorization d : finitaryLinearGroup.Support2 (1 : LinearGroup p m) d), smul_box_sum,
+  rw [block_element_low_eq_box_sum S hγ, initialCoordSet_partition_eq_boxSum ι (one_supported_in_range d : finitaryLinearGroup.Support2 (1 : LinearGroup p m) d), smul_finset_box_sum2,
     (finsetBoxSum_polarFixed_of_indep (Z := fun l => coordForm ι (basisVector l : LevelVector p m)) (mutually_indep_basis_forms _) fun l _ => polar_fixed_pair_generator_complement S hγ le (nondegenerate_basis l)).2.2]
   exact MixedLift.finsetBoxSum_congr fun l _ => S.generator_box_co_eq_smul_partition hγ le (nondegenerate_basis l)
 
@@ -142,8 +142,8 @@ theorem log_index_mul_pairing_le_gram (h : N ≤ low p m d) : logInner p γ (lam
   have hExpansion7 : ∀ E, S.G (lam • windowOne p - γ) (m + 1) (m + 1) E ⊞₂ lam • combined_hypotheses D (m + 1) E = S.co γ lam (m + 1) E :=
     fun E => by rw [S.generator_full_eq_scheme]; rfl
   have split := (finsetBoxSum_polarFixed_of_indep (s := Finset.range d) (Z := fun l => coordForm ι (basisVector l : LevelVector p m)) (mutually_indep_basis_forms _) fun l _ =>
-    ⟨(generator_mem_cone S hγ' (nondegenerate_basis l)).1, (hPolarFamily l).1, hExpansion7 _ ▸ (coeff_mem_of_mem_real_span S hγ (nondegenerate_basis l) lam).1,
-      (generator_mem_cone S hγ' (nondegenerate_basis l)).2, (hPolarFamily l).2⟩).2.2
+    ⟨(cone_generators_stepLevel S hγ' (nondegenerate_basis l)).1, (hPolarFamily l).1, hExpansion7 _ ▸ (co_mem S hγ (nondegenerate_basis l) lam).1,
+      (cone_generators_stepLevel S hγ' (nondegenerate_basis l)).2, (hPolarFamily l).2⟩).2.2
   simp only [hExpansion7] at split
   rw [← split, ← block_element_low_eq_box_sum S hγ', ← S.gram_finiteBlockFiltration_low hγ hγ' h]
   exact (le_add_of_nonneg_right

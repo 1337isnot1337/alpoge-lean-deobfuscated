@@ -19,15 +19,15 @@ set_option linter.unusedSectionVars false
 noncomputable section
 variable [Val] {D i x w s : ℕ} {p : GadgetParams}
 
-abbrev ControlTemplate (x w : ℕ) := (c : Fin (x + 1)) → Fin 4 → (Fin w → F) → (BlockCoordinate x w → F) → (BlockCoordinate c w → F) →
+abbrev SplitVertexFamily (x w : ℕ) := (c : Fin (x + 1)) → Fin 4 → (Fin w → F) → (BlockCoordinate x w → F) → (BlockCoordinate c w → F) →
   (BlockCoordinate (x + 1 - c) w → F) → LaurentPoly
 
-def hat (P : ControlTemplate x w) (c : Fin (x + 1)) (X : Fin 4 → BlockCoordinate x w → F) : LaurentPoly :=
+def hat (P : SplitVertexFamily x w) (c : Fin (x + 1)) (X : Fin 4 → BlockCoordinate x w → F) : LaurentPoly :=
   ∑ θ, ∑ f₀, ∑ f₁, ∑ t₀, ∑ t₁,
     P c 0 θ (X 0) f₀ t₀ * P c 1 θ (X 1) f₀ t₁ * P c 2 θ (X 2) f₁ t₁ * P c 3 θ (X 3) f₁ t₀
 
 structure ReducedFourVertexData (D i : ℕ) (p : GadgetParams) (x w s : ℕ) where
-  P : ControlTemplate x w
+  P : SplitVertexFamily x w
   G : Bool → (Fin 4 → BlockCoordinate x w → F) → LaurentPoly
   auxiliaryComp : ∀ {ι : Type} [Nonempty ι] (c : Fin (x + 1)) v {θ : (ι → F) → Fin w → F} {X : (ι → F) → BlockCoordinate x w → F}
     {f : (ι → F) → BlockCoordinate c w → F} {t : (ι → F) → BlockCoordinate (x + 1 - c) w → F},
@@ -47,7 +47,7 @@ lemma sum_eq_sum_extend_zero {A B : Type} [Fintype A] [Fintype B] (e : A ↪ B) 
   refine sum_congr rfl fun y _ => ?_
   by_cases q : H y = 0
   · simp [q]
-  · rw [boolIndicator_of_true (h y q), one_mul]
+  · rw [bool_indicator_of_true (h y q), one_mul]
 
 lemma sum_four_eq_sum_extend_zero {A A' B : Type} [Fintype A] [Fintype A'] [Fintype B] (e : A ↪ B) (e' : A' ↪ B)
     (H : (B → F) → (B → F) → (B → F) → (B → F) → LaurentPoly) (h : ∀ a b c d, H a b c d ≠ 0 →

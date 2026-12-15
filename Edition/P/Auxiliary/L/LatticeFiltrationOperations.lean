@@ -88,8 +88,8 @@ def intervalProjection (b a : L) [h : Fact (b ≤ a)] : L →o Set.Icc b a where
   monotone' _ _ l := sup_le_sup_right (inf_le_inf_right a l) b
 theorem interval_projection_val_sub_le (b a : L) [Fact (b ≤ a)] (S T : L) (h : T ≤ S) :
     val (intervalProjection b a S) - val (intervalProjection b a T) ≤ 1 * (val S - val T) := by
-  have profile_le_add_abs := (ValuedLattice.valDist_sup_le (T ⊓ a) (S ⊓ a) b).trans (ValuedLattice.valDist_inf_le T S a)
-  rw [ValuedLattice.valDist_of_le h, ValuedLattice.valDist_of_le (sup_le_sup_right (inf_le_inf_right a h) b)] at profile_le_add_abs
+  have hInfComparison := (ValuedLattice.valDist_sup_le (T ⊓ a) (S ⊓ a) b).trans (ValuedLattice.valDist_inf_le T S a)
+  rw [ValuedLattice.valDist_of_le h, ValuedLattice.valDist_of_le (sup_le_sup_right (inf_le_inf_right a h) b)] at hInfComparison
   change val (S ⊓ a ⊔ b) - val b - (val (T ⊓ a ⊔ b) - val b) ≤ _
   linarith
 def upper_companion (b a : L) [h : Fact (b ≤ a)] (x : Filtration2 L) : Filtration2 (Set.Icc b a) :=

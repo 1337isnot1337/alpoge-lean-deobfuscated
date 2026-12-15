@@ -107,7 +107,7 @@ theorem models_form_submodule_system (M : FiniteRankModel.{u} K) : IsSubmoduleSy
 variable (K') in
 def extendedSubmoduleSystem2 (M : FiniteRankModel.{u} K) : SubmoduleModel.{u} K' := SubmoduleModel.of_dist_le2 (K' ⊗[K] M.W) (fun _ => {S | HasFiniteFieldModel M.toSubmoduleModel S}) (models_form_submodule_system M)
 
-theorem rank_difference_mono {S T : (extendedSubmoduleSystem2 K' M).Sub ι} (h : S ≤ T) : residueCount (M := M) S.1 ≤ residueCount (M := M) T.1 := by
+theorem residueCount_mono {S T : (extendedSubmoduleSystem2 K' M).Sub ι} (h : S ≤ T) : residueCount (M := M) S.1 ≤ residueCount (M := M) T.1 := by
   obtain ⟨F, n, _, _, b, X, Y, -, hX, hY, -⟩ := exists_common_support S.2 T.2 0
   have := dim_mono ((hX.app_le_app_iff hY).1 h)
   rw [hX.mass_eq, hY.mass_eq] at this
@@ -127,7 +127,7 @@ theorem normalized_dim_is_measured_system (M : FiniteRankModel.{u} K) : IsMeasur
   rel_refl A B := by rw [← inf_assoc, inf_idem]
   rel_add h h' := by
     rw [inf_eq_right.2 h, inf_eq_right.2 h', inf_eq_right.2 (h.trans h'),
-      ← ENNReal.ofReal_add (sub_nonneg.2 (rank_difference_mono h')) (sub_nonneg.2 (rank_difference_mono h)), sub_add_sub_cancel]
+      ← ENNReal.ofReal_add (sub_nonneg.2 (residueCount_mono h')) (sub_nonneg.2 (residueCount_mono h)), sub_add_sub_cancel]
   rel_map t A B := by rw [inf_eq_right.2 le_sup_right, normalized_dim_map_sup_sub]
 
 variable (K') in
@@ -153,7 +153,7 @@ theorem card_mul_rel_bot_eq_model_dim {F : IntermediateField K K'} {n : Type} [F
     Fintype.card n * ((extendedMeasuredSystem K' M).rel S ⊥).toReal = size2 X := by
   have h₀ : residueCount (M := M) (⊥ : (extendedSubmoduleSystem2 K' M).Sub ι).1 = 0 :=
     (mul_eq_zero.1 ((EvalHeightRestricts.map_const_bot b).mass_eq.symm.trans dim_bot)).resolve_left (card_slotIndex b).ne'
-  have h₁ : residueCount (M := M) (⊥ : (extendedSubmoduleSystem2 K' M).Sub ι).1 ≤ residueCount (M := M) S.1 := rank_difference_mono (bot_le (a := S))
+  have h₁ : residueCount (M := M) (⊥ : (extendedSubmoduleSystem2 K' M).Sub ι).1 ≤ residueCount (M := M) S.1 := residueCount_mono (bot_le (a := S))
   rw [h.mass_eq]
   change _ * (ENNReal.ofReal (residueCount (M := M) S.1 - residueCount (M := M) (S ⊓ ⊥).1)).toReal = _
   rw [inf_bot_eq]

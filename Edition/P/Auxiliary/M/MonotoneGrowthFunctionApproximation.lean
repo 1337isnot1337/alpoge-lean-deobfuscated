@@ -71,8 +71,8 @@ theorem reduction_baseChange {x y : ApproximableFamily Λ M} (le : y ≤ x) (hx 
   refine ⟨_, hδ, (eventually_exists_growth_function hy hδ).mono fun f ⟨𝔟, hFiniteDegree⟩ 𝔠 hSpec => ?_⟩
   have both := dist_sup_inf_le_add y (ApproximableFamily.gen Λ f 𝔟 hFiniteDegree.fin) x (ApproximableFamily.gen Λ f 𝔠 hSpec.fin)
   rw [sup_eq_right.2 le, inf_eq_left.2 le, ← ApproximableFamily.gen_inf, ← ApproximableFamily.gen_sup] at both
-  have graded_piece_le_lift := hFiniteDegree.controlled_approx_of_same_point
-  have lift_graded_le := hSpec.controlled_approx_of_same_point
+  have hFiniteDegreeApprox := hFiniteDegree.controlled_approx_of_same_point
+  have hSpecApprox := hSpec.controlled_approx_of_same_point
   refine ⟨𝔟.inf2 𝔠, fun _ => inf_le_right, hFiniteDegree.fin.inf2 hSpec.fin, ?_, ?_⟩
   · linarith [valDist_nonneg x (ApproximableFamily.gen Λ f (𝔟.join2 𝔠) (hFiniteDegree.fin.join2 hSpec.fin))]
   · have join := env f _ (hFiniteDegree.fin.join2 hSpec.fin)
@@ -88,7 +88,7 @@ theorem eventually_monotone_approximation (s : Finset (ApproximableFamily Λ M))
   | empty => exact .of_forall fun f => ⟨fun _ => SaturatedFamily.const ⊤, monotoneOn_const, by simp⟩
   | insert y s hy low ih =>
     have hs' : ∀ x ∈ s, x.degree4 ≠ ∞ := fun x hx => hs x (Finset.mem_insert_of_mem hx)
-    have hChain4 : IsChain (· ≤ ·) (s : Set (ApproximableFamily Λ M)) := chain.mono (by simp)
+    have hChain : IsChain (· ≤ ·) (s : Set (ApproximableFamily Λ M)) := chain.mono (by simp)
     have cmp : ∀ x ∈ insert y s, ∀ x' ∈ insert y s, val x ≤ val x' → x ≤ x' := fun x hx x' hx' h =>
       (chain.total hx hx').elim id fun h' => (eq_of_le_of_val_le h' h).ge
     obtain ⟨x, hx, le, least⟩ : ∃ x : ApproximableFamily Λ M, x.degree4 ≠ ∞ ∧ y ≤ x ∧ ∀ f δ (F : ApproximableFamily Λ M → SaturatedFamily M), 0 ≤ δ →
@@ -100,20 +100,20 @@ theorem eventually_monotone_approximation (s : Finset (ApproximableFamily Λ M))
         exact ⟨x, hs' x hx, cmp _ (by simp) _ (by simp [hx]) (low x hx), fun f δ F _ mono good =>
           ⟨F x, good x hx, fun x' hx' => mono hx hx' (cmp _ (by simp [hx]) _ (by simp [hx']) (min x' hx'))⟩⟩
     obtain ⟨δ, hδ, ext⟩ := reduction_baseChange le hx (hs y (by simp)) hε
-    filter_upwards [ext, ih hChain4 hs' (lt_min hδ hε)] with f ext ⟨F, mono, good⟩
+    filter_upwards [ext, ih hChain hs' (lt_min hδ hε)] with f ext ⟨F, mono, good⟩
     obtain ⟨𝔠, hSpec, below⟩ := least f δ F hδ.le mono fun x hx => (good x hx).mono (min_le_left _ _)
     obtain ⟨𝔟, hExt, hFiniteDegree⟩ := ext 𝔠 hSpec
-    have to_combined_input : ∀ x ∈ s, Function.update F y 𝔟 x = F x := fun x hx =>
+    have hUpdateEq : ∀ x ∈ s, Function.update F y 𝔟 x = F x := fun x hx =>
       Function.update_of_ne (ne_of_mem_of_not_mem hx hy) _ _
     refine ⟨Function.update F y 𝔟, fun a ha b hb hab => ?_, fun a ha => ?_⟩
     · rcases Finset.mem_insert.1 ha with rfl | ha' <;> rcases Finset.mem_insert.1 hb with rfl | hb'
       · exact le_rfl
-      · rw [to_combined_input b hb', Function.update_self]; exact hExt.trans (below b hb')
+      · rw [hUpdateEq b hb', Function.update_self]; exact hExt.trans (below b hb')
       · rw [hab.antisymm (cmp _ hb _ ha (low a ha'))]
-      · rw [to_combined_input a ha', to_combined_input b hb']; exact mono ha' hb' hab
+      · rw [hUpdateEq a ha', hUpdateEq b hb']; exact mono ha' hb' hab
     · rcases Finset.mem_insert.1 ha with rfl | ha'
       · rwa [Function.update_self]
-      · rw [to_combined_input a ha']; exact (good a ha').mono (min_le_right _ _)
+      · rw [hUpdateEq a ha']; exact (good a ha').mono (min_le_right _ _)
 
 omit [Infinite K] in
 theorem le_const_top (𝔟 : SaturatedFamily M) : 𝔟 ≤ SaturatedFamily.const ⊤ := fun e => le_top.trans (SaturatedFamily.const_top_apply e).ge

@@ -29,7 +29,7 @@ def HasUniformBoxBound (e x C C' : ℕ) : Prop := ∀ (V : Val) (Frame2 : Frame)
 
 open StageRecursion in
 theorem exists_uniform_box_bound {e x c c₂ C C' : ℕ} (h0 : 1 ≤ e) (h1 : 2 ≤ c) (h2 : c ^ e ≤ x) (h3 : c₂ ^ 2 ≤ 2 ^ C) (h4 : x ≤ C)
-    (h5 : 2 ≤ c₂) (H : HasThreeStepBoxReduction x c c₂ C) (H' : HasUniformSpreadGain x C C') : ∃ C'', HasUniformBoxBound e x C C'' := by
+    (h5 : 2 ≤ c₂) (H : HasThreeStepBoxReduction x c c₂ C) (H' : HasIteratedBoxBound x C C') : ∃ C'', HasUniformBoxBound e x C C'' := by
   have hcLeX : c ≤ x := (Nat.le_self_pow (by omega) c).trans h2
   have hSixtyLeWidthFactor : 60 ≤ widthFactor C := Nat.le_add_left _ _
   obtain ⟨r, μ, hScaleParam, μ2, hX, hA⟩ := exists_power_scale_parameters (32 * (2 * widthFactor C + 1)) (4 * widthFactor C + 2) (by omega) (by omega)
@@ -58,7 +58,7 @@ theorem exists_uniform_box_bound {e x c c₂ C C' : ℕ} (h0 : 1 ≤ e) (h1 : 2 
   have hNDvdProduct : n ∣ n * ((C' + 1) * (7 * T) ^ 5) := dvd_mul_right _ _
   generalize n * ((C' + 1) * (7 * T) ^ 5) = w₀ at *
   have hΛ : size2 (x ^ (l + 1) * w₀ * (x ^ r * (widthFactor C * T))) ≤ (growthParam + (x ^ r * widthFactor C + 1) + 1) ^ 3 * l ^ 3 := by
-    refine dim_le_mul_growthRate (by omega) ?_
+    refine dim_le_cube_mul_cube (by omega) ?_
     rw [add_mul, add_one_mul, pow_add 2, pow_add 2, ← mul_assoc (x ^ r)]
     gcongr
     exact le_two_pow_mul (by omega) _
@@ -76,7 +76,7 @@ theorem exists_uniform_box_bound {e x c c₂ C C' : ℕ} (h0 : 1 ≤ e) (h1 : 2 
     (le_trans (by rw [mul_right_comm]; gcongr) hk₀) (by omega) (by omega) hProductLeTwoPow
     (Nat.pow_le_pow_right two_pos (by omega)) (Nat.pow_le_pow_right two_pos (by omega)) le_rfl
   rw [← eA, ← hDOne] at Lv
-  have hWidthProduct := one_le_logCube (x ^ (l + 1) * w₀ * (x ^ r * (widthFactor C * T)))
+  have hWidthProduct := one_le_dim (x ^ (l + 1) * w₀ * (x ^ r * (widthFactor C * T)))
   generalize size2 (x ^ (l + 1) * w₀ * (x ^ r * (widthFactor C * T))) = Λ at *
   obtain ⟨D, hDEq⟩ : ∃ D, D = (r * C + 2 + 2 * C' * (l + 1) + 3 * 10 ^ 8) * Λ * D₁ := ⟨_, rfl⟩
   rw [← hDEq] at Lv
@@ -94,7 +94,7 @@ theorem exists_uniform_box_bound {e x c c₂ C C' : ℕ} (h0 : 1 ≤ e) (h1 : 2 
           have a2 : C' * (l + 1) ≤ C' * (2 * l) := Nat.mul_le_mul_left _ (by omega)
           linarith
       _ = δ * l ^ 4 := by rw [hDeltaEq]; ring
-      _ ≤ l ^ δ * l ^ 4 := Nat.mul_le_mul_right _ (polynomial_count_factor_le_pow (by omega) δ)
+      _ ≤ l ^ δ * l ^ 4 := Nat.mul_le_mul_right _ (le_pow_bound (by omega) δ)
       _ ≤ lam := by rw [← pow_add]; exact hLPowLeLam _ hDeltaAddFourLe
   have hj : (Nat.log μ k + 1) * (3 * r + 3 * (l + 1)) ≤ lam :=
     calc _ ≤ l * ((3 * r + 6) * l) := by
@@ -102,7 +102,7 @@ theorem exists_uniform_box_bound {e x c c₂ C C' : ℕ} (h0 : 1 ≤ e) (h1 : 2 
           have a2 : r ≤ r * l := Nat.le_mul_of_pos_right _ (by omega)
           exact Nat.mul_le_mul (by omega) (by linarith)
       _ = (3 * r + 6) * l ^ 2 := by ring
-      _ ≤ l ^ (3 * r + 6) * l ^ 2 := Nat.mul_le_mul_right _ (polynomial_count_factor_le_pow (by omega) _)
+      _ ≤ l ^ (3 * r + 6) * l ^ 2 := Nat.mul_le_mul_right _ (le_pow_bound (by omega) _)
       _ ≤ lam := by rw [← pow_add]; exact hLPowLeLam _ hThreeMulRAddEightLe
   have hg := pow_log_succ_le_sq (μ := μ) h0 (eA ▸ hA) hz (by omega) (hALeBound.trans hzAux)
   have P0 : 0 < 2 ^ (2 * k) * (k + 1) := by positivity
@@ -120,10 +120,10 @@ theorem exists_uniform_box_bound {e x c c₂ C C' : ℕ} (h0 : 1 ≤ e) (h1 : 2 
     Nat.le_mul_of_pos_left _ (lt_of_lt_of_le (by positivity) hTwoPowLeQuotient)
   rw [mul_add_one, mul_comm _ W'] at hVLtMulDivSucc
   rw [← mul_assoc W'] at hDivMulLeV hVLtMulDivSucc hPowLe11
-  change volume3 W' k ≤ v at hDivMulLeV
-  have hVLe2 : v ≤ 2 * volume3 W' k := by rw [volume3]; omega
-  have y : A ^ (Nat.log μ k + 1) * D * volume3 W' k ≤ z ^ 2 * lam * v := by gcongr
-  have hVolumeProductBound : K * (A ^ (Nat.log μ k + 1) * D * volume3 W' k) ≤ z ^ 2 * lam * K * v :=
+  change stageWidth W' k ≤ v at hDivMulLeV
+  have hVLe2 : v ≤ 2 * stageWidth W' k := by rw [stageWidth]; omega
+  have y : A ^ (Nat.log μ k + 1) * D * stageWidth W' k ≤ z ^ 2 * lam * v := by gcongr
+  have hVolumeProductBound : K * (A ^ (Nat.log μ k + 1) * D * stageWidth W' k) ≤ z ^ 2 * lam * K * v :=
     (Nat.mul_le_mul_left K y).trans (le_of_eq (by ring))
   have B := basic_companion Lv E.1 E.2.2.2.2.2.1 (by omega) (by omega) A2 D1 (Nat.log μ k + 1) i W' k hi (by omega)
     (Nat.lt_pow_succ_log_self μ2 k) hk hTwoPowLeQuotient (by have := Nat.mul_le_mul_right v₀ hAuxUpperBound; linarith) (y.trans hFourth)

@@ -119,6 +119,6 @@ def entropyBoundSubmonoid (hAdd2 : IsSumAdditive I E J) (hdiag : IsDiagonalNorma
     simpa [empty2] using imported_below_diagonal (W := W) hdiag (x := Empty.elim) (fun j => j.elim) Empty.elim⟩
   add_mem' := by
     rintro x y ⟨a, ha, h⟩ ⟨b, hb, h'⟩
-    exact ⟨⟨sum_preserves_predicate a.valid b.valid⟩, by rw [Prod.fst_add, ha, hb, class_add_class], h.sum2 hAdd2 a.valid b.valid h'⟩
+    exact ⟨⟨is_standard_sum4 a.valid b.valid⟩, by rw [Prod.fst_add, ha, hb, class_add_class], h.sum2 hAdd2 a.valid b.valid h'⟩
 
 end AuxiliaryTheory.PlanarValuation.SchemeFunctionalExtension

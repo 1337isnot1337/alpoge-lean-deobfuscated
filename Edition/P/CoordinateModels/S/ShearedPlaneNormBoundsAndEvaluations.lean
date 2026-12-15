@@ -17,7 +17,7 @@ namespace AuxiliaryTheory.CoordinateModels
 open MetricCone PrimeCoordinates
 variable {p m : ℕ} [Fact p.Prime]
 
-theorem IsModularEmbedding.eventually_shear_eval_norm_le {M : FiniteRankModel.{0} (PrimeFieldClosure p)} {κ : ℝ} {ζ : Condition p m → M.F} (h : IsModularEmbedding m κ ζ) (g : LinearGroup p m) :
+theorem IsModularEmbedding.norm_from_zero_sq_bound {M : FiniteRankModel.{0} (PrimeFieldClosure p)} {κ : ℝ} {ζ : Condition p m → M.F} (h : IsModularEmbedding m κ ζ) (g : LinearGroup p m) :
     norm2 (projectiveLimit p (threePoints p) (threePointFun (ζ (.span _ {PrimeCoordinates.survives g 0})) (ζ (skewLattice g 1)) (ζ (.span _ {PrimeCoordinates.survives g 1})))) ^ 2 ≤
       (8 * m + 5) * κ ∧
     norm2 (projectiveLimit p (threePoints p) (threePointFun (ζ (skewLattice g 0)) (ζ (.span _ {PrimeCoordinates.survives g 0 + PrimeCoordinates.survives g 1})) (ζ (.span _ {PrimeCoordinates.survives g 1})))) ^ 2 ≤
@@ -76,9 +76,9 @@ theorem Scheme2.base_proof {lam : ℝ≥0} {ι : ℕ ↪ ℕ} (ok : withinBounds
       supportFiberLimit p (threePoints p) (threePointFun (ζ (.span _ {PrimeCoordinates.survives g 0})) (ζ (skewLattice g 1)) (ζ (.span _ {PrimeCoordinates.survives g 1}))) (embed2 p s) =
         ζ (.span _ {PrimeCoordinates.survives g 0, PrimeCoordinates.survives g 1}) ⊞₂ ζ (skewLattice g s.val) := by
   intro ζ
-  obtain ⟨first, second, norm⟩ := (S.extendedRep_valid (m := m) (ι := ι) ok).eventually_shear_eval_norm_le g
+  obtain ⟨first, second, norm⟩ := (S.extendedRep_valid (m := m) (ι := ι) ok).norm_from_zero_sq_bound g
   have hE : Uniform2 (pair2 (coordForm ι (PrimeCoordinates.survives g 0)) (coordForm ι (PrimeCoordinates.survives g 1))) :=
-    (nondegenerate_of_basis_images g 2).comp (uniform_fibers_equiv (finTwoArrowEquiv _))
+    (coord_forms_nondegenerate g 2).comp (uniform_fibers_equiv (finTwoArrowEquiv _))
   have test := S.nondegenerate_pair_shear_result hU hI hE
   have one := S.block_filtration_shear_and_line ok.pf lam ι g 1
   have zero := (S.block_filtration_shear_and_line ok.pf lam ι g 0).1
@@ -90,7 +90,7 @@ theorem Scheme2.base_proof {lam : ℝ≥0} {ι : ℕ ↪ ℕ} (ok : withinBounds
   have eB : threePointFun (ζ (skewLattice g 0)) (ζ (.span _ {PrimeCoordinates.survives g 0 + PrimeCoordinates.survives g 1})) (ζ (.span _ {PrimeCoordinates.survives g 1})) =
       WeightedProjectiveGeometry.subspaceLiftSum S (indicatorWeight U) (coordForm ι (PrimeCoordinates.survives g 0)) (coordForm ι (PrimeCoordinates.survives g 1)) := by
     simp only [ζ, S.block_filtration_span_singleton ok.pf lam ι (basis_isPrimitive g _), one.2, zero, WeightedProjectiveGeometry.subspaceLiftSum, firstShiftedTriple]
-  have hEq9 : ∀ s : ZMod p, ζ (.span _ {PrimeCoordinates.survives g 0, PrimeCoordinates.survives g 1}) ⊞₂ ζ (skewLattice g s.val) =
+  have hSpanEq : ∀ s : ZMod p, ζ (.span _ {PrimeCoordinates.survives g 0, PrimeCoordinates.survives g 1}) ⊞₂ ζ (skewLattice g s.val) =
       WeightedProjectiveGeometry.weightedSlopeSum S (indicatorWeight U) (coordForm ι (PrimeCoordinates.survives g 0)) (coordForm ι (PrimeCoordinates.survives g 1)) s := fun s => by
     simp only [ζ, span_two_eq_diagonal, S.block_filtration_diagonal_pair ok.pf lam ι g le_rfl, (S.block_filtration_shear_and_line ok.pf lam ι g _).1, WeightedProjectiveGeometry.weightedSlopeSum, finiteSlopeSum]
   rw [eA] at first ⊢
@@ -103,6 +103,6 @@ theorem Scheme2.base_proof {lam : ℝ≥0} {ι : ℕ ↪ ℕ} (ok : withinBounds
   refine ⟨WeightedProjectiveGeometry.eq_of_mid_norm_sq_ge first second ?_, fun s => ?_⟩
   · rw [← LocalModels.ProjectiveFiltration.normFromZero_genericFiber _ (embed2 p (0 : ZMod p)),
       fib 0 (WeightedProjectiveGeometry.mid_norm_sq_le first second) (test 0 _ (.inr (.inr rfl))), WeightedProjectiveGeometry.norm_weightedSlopeSum_sq S hE ok.pf]
-  · rw [hEq9, ← generic_fiber_projective_limit, fib s first (test s _ (.inl rfl))]
+  · rw [hSpanEq, ← generic_fiber_projective_limit, fib s first (test s _ (.inl rfl))]
 
 end AuxiliaryTheory.CoordinateModels

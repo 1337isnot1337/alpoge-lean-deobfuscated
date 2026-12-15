@@ -37,7 +37,7 @@ lemma pairing_iff_selected_values {J N T V : Type} (nm : J → Option N) (ignore
     obtain ⟨j, hjActive, e, r, v, -⟩ := h i (act i n hi)
     have hj := hNameTransfer i j n hi hjActive e
     rw [hro i n hi, hro j n hj] at r
-    exact v.trans (hVal2 j n hj fun hLabel => r (boolIndicator_congr (iff_of_true li hLabel)))
+    exact v.trans (hVal2 j n hj fun hLabel => r (bool_indicator_congr (iff_of_true li hLabel)))
   · intro h i hiActive
     have all : ∀ k n, nm k = some n → evalCoeffs k = val n := fun k n hk => by
       by_cases hIgnore : ignoreExtra k
@@ -79,11 +79,11 @@ lemma binaryEncode_cellCode_eq_iff (hp : p.withinBounds) (hb : 𝓛.H + 1 ≤ 2 
   obtain ⟨d, hd⟩ := Option.ne_none_iff_exists'.1 (hp.2.1 o.1 o.2)
   rw [change_support_weight_bound, hd, Option.elim_some, binaryEncode_binaryDecode (d.2.trans_le hb), Option.some_inj, Fin.val_inj]
 
-structure LabeledTensor (p : Wiring 𝓛) : Prop where
+structure IsInjectiveLayerRouting (p : Wiring 𝓛) : Prop where
   inj : (𝓛.ψ p.change_support_weight_bound).Injective
   cell : ∀ o g q, 𝓛.ψ p.change_support_weight_bound o = (g, .inl q) → p.layerOf (o.1, .inl o.2) = some q.1
 
-lemma valid_routing_of_withinBounds (hp : p.withinBounds) (hψ : 𝓛.IsGoodHash) (hb : 𝓛.H + 1 ≤ 2 ^ 𝓛.b) : p.LabeledTensor := by
+lemma valid_routing_of_withinBounds (hp : p.withinBounds) (hψ : 𝓛.IsGoodHash) (hb : 𝓛.H + 1 ≤ 2 ^ 𝓛.b) : p.IsInjectiveLayerRouting := by
   obtain ⟨h1, h2⟩ := hψ p.change_support_weight_bound (fun c => by simpa only [binaryEncode_cellCode_eq_iff hp hb] using hp.2.2.2.2 c) fun o => by
     obtain ⟨d, hd⟩ := Option.ne_none_iff_exists'.1 (hp.2.1 o.1 o.2)
     rw [(binaryEncode_cellCode_eq_iff hp hb o d).2 hd]
@@ -94,7 +94,7 @@ variable {c : Fin (𝓛.H + 1)} {g : BinaryVector 𝓛.T} {n : 𝓛.IsPlaneNorm}
 
 lemma occurrence_source {s : 𝓛.BlockIndex × 𝓛.BoxRow} : p.nodeTag c g (.inl s) = p.src (g, c, s.1) s.2 := rfl
 
-lemma cell_slot_occurrence_iff (hψ : p.LabeledTensor) {q : Fin 𝓛.π} : p.nodeTag c g (.inr (.inl q)) = some n ↔
+lemma cell_slot_occurrence_iff (hψ : p.IsInjectiveLayerRouting) {q : Fin 𝓛.π} : p.nodeTag c g (.inr (.inl q)) = some n ↔
     ∃ o, 𝓛.ψ p.change_support_weight_bound o = (g, .inl (c, q)) ∧ (o.1, .inl o.2) = n := by
   simp only [nodeTag, Sum.elim_inr, Sum.elim_inl]
   split_ifs with h
@@ -102,7 +102,7 @@ lemma cell_slot_occurrence_iff (hψ : p.LabeledTensor) {q : Fin 𝓛.π} : p.nod
     rw [hψ.inj (h.choose_spec.trans ho.symm), e]
   · exact iff_of_false nofun fun ⟨o, ho, _⟩ => h ⟨o, ho⟩
 
-lemma overflow_slot_occurrence_iff (hψ : p.LabeledTensor) {r : Fin 𝓛.inWidth} : p.nodeTag c g (.inr (.inr (.inl r))) = some n ↔
+lemma overflow_slot_occurrence_iff (hψ : p.IsInjectiveLayerRouting) {r : Fin 𝓛.inWidth} : p.nodeTag c g (.inr (.inr (.inl r))) = some n ↔
     ∃ o, 𝓛.ψ p.change_support_weight_bound o = (g, .inr r) ∧ p.layerOf (o.1, .inl o.2) = some c ∧ (o.1, .inl o.2) = n := by
   simp only [nodeTag, Sum.elim_inr, Sum.elim_inl]
   split_ifs with h
@@ -115,36 +115,36 @@ lemma local_slot_occurrence_iff {u : Fin 𝓛.firstRadius × Bool ⊕ Fin 𝓛.a
   simp only [nodeTag, Sum.elim_inr]
   split_ifs with h <;> simp [h]
 
-def boundaryTarget (p : Wiring 𝓛) (n : 𝓛.IsPlaneNorm) : BinaryVector 𝓛.T × 𝓛.PortIndex :=
+def nodePort (p : Wiring 𝓛) (n : 𝓛.IsPlaneNorm) : BinaryVector 𝓛.T × 𝓛.PortIndex :=
   n.2.elim (fun q => ((𝓛.ψ p.change_support_weight_bound (n.1, q)).1, .inr ((𝓛.ψ p.change_support_weight_bound (n.1, q)).2.map Prod.snd .inl)))
     fun u => (n.1, .inr (.inr (.inr u)))
 
-lemma boundaryTarget_not_left : ¬ (p.boundaryTarget n).2.isLeft := by
-  obtain ⟨g, q | u⟩ := n <;> simp [boundaryTarget]
+lemma boundaryTarget_not_left : ¬ (p.nodePort n).2.isLeft := by
+  obtain ⟨g, q | u⟩ := n <;> simp [nodePort]
 
-lemma boundary_occurrence_iff (hψ : p.LabeledTensor) {i : BinaryVector 𝓛.T × 𝓛.PortIndex} (hi : ¬ i.2.isLeft) :
-    p.nodeTag c i.1 i.2 = some n ↔ i = p.boundaryTarget n ∧ p.layerOf n = some c := by
+lemma boundary_occurrence_iff (hψ : p.IsInjectiveLayerRouting) {i : BinaryVector 𝓛.T × 𝓛.PortIndex} (hi : ¬ i.2.isLeft) :
+    p.nodeTag c i.1 i.2 = some n ↔ i = p.nodePort n ∧ p.layerOf n = some c := by
   constructor
   · obtain ⟨g, s | q | r | u⟩ := i
     · simp at hi
     · intro h
       obtain ⟨o, ho, rfl⟩ := (cell_slot_occurrence_iff hψ).1 h
-      exact ⟨by simp [boundaryTarget, ho], hψ.cell o g _ ho⟩
+      exact ⟨by simp [nodePort, ho], hψ.cell o g _ ho⟩
     · intro h
       obtain ⟨o, ho, hc, rfl⟩ := (overflow_slot_occurrence_iff hψ).1 h
-      exact ⟨by simp [boundaryTarget, ho], hc⟩
+      exact ⟨by simp [nodePort, ho], hc⟩
     · intro h
       obtain ⟨hc, rfl⟩ := local_slot_occurrence_iff.1 h
       exact ⟨rfl, hc⟩
   · rintro ⟨rfl, hc⟩
     obtain ⟨g, q | u⟩ := n
-    · rcases ho : 𝓛.ψ p.change_support_weight_bound (g, q) with ⟨g', ⟨d, q'⟩ | r⟩ <;> simp only [boundaryTarget, Sum.elim_inl, ho]
+    · rcases ho : 𝓛.ψ p.change_support_weight_bound (g, q) with ⟨g', ⟨d, q'⟩ | r⟩ <;> simp only [nodePort, Sum.elim_inl, ho]
       · obtain rfl : d = c := Option.some.inj ((hψ.cell _ _ _ ho).symm.trans hc)
         exact (cell_slot_occurrence_iff hψ).2 ⟨_, ho, rfl⟩
       · exact (overflow_slot_occurrence_iff hψ).2 ⟨_, ho, hc, rfl⟩
     · exact local_slot_occurrence_iff.2 ⟨hc, rfl⟩
 
-lemma occurrence_unique_on_side (hp : p.withinBounds) (hψ : p.LabeledTensor) (i k : BinaryVector 𝓛.T × 𝓛.PortIndex) (hi : p.nodeTag c i.1 i.2 = some n)
+lemma occurrence_unique_on_side (hp : p.withinBounds) (hψ : p.IsInjectiveLayerRouting) (i k : BinaryVector 𝓛.T × 𝓛.PortIndex) (hi : p.nodeTag c i.1 i.2 = some n)
     (hk : p.nodeTag c k.1 k.2 = some n) (e : i.2.isLeft ↔ k.2.isLeft) : i = k := by
   by_cases li : i.2.isLeft
   · obtain ⟨g, s | u⟩ := i
@@ -156,12 +156,12 @@ lemma occurrence_unique_on_side (hp : p.withinBounds) (hψ : p.LabeledTensor) (i
     exact Prod.ext e1.1 (congrArg Sum.inl (Prod.ext e1.2 e2))
   · exact ((boundary_occurrence_iff hψ li).1 hi).1.trans ((boundary_occurrence_iff hψ (mt e.2 li)).1 hk).1.symm
 
-lemma exists_opposite_occurrence (hp : p.withinBounds) (hψ : p.LabeledTensor) (i : BinaryVector 𝓛.T × 𝓛.PortIndex) (hi : p.nodeTag c i.1 i.2 = some n) :
+lemma exists_opposite_occurrence (hp : p.withinBounds) (hψ : p.IsInjectiveLayerRouting) (i : BinaryVector 𝓛.T × 𝓛.PortIndex) (hi : p.nodeTag c i.1 i.2 = some n) :
     ∃ k : BinaryVector 𝓛.T × 𝓛.PortIndex, p.nodeTag c k.1 k.2 = some n ∧ (k.2.isLeft ↔ ¬ i.2.isLeft) := by
   by_cases li : i.2.isLeft
   · obtain ⟨g, s | u⟩ := i
     swap; · simp at li
-    refine ⟨p.boundaryTarget n, (boundary_occurrence_iff hψ boundaryTarget_not_left).2 ⟨rfl, (cell_eq_some_iff_exists_source hp).2 ⟨_, _, _, hi⟩⟩, ?_⟩
+    refine ⟨p.nodePort n, (boundary_occurrence_iff hψ boundaryTarget_not_left).2 ⟨rfl, (cell_eq_some_iff_exists_source hp).2 ⟨_, _, _, hi⟩⟩, ?_⟩
     exact iff_of_false boundaryTarget_not_left (not_not.2 li)
   · obtain ⟨g, k, s, h⟩ := (cell_eq_some_iff_exists_source hp).1 ((boundary_occurrence_iff hψ li).1 hi).2
     exact ⟨(g, .inl (k, s)), h, iff_of_true rfl li⟩

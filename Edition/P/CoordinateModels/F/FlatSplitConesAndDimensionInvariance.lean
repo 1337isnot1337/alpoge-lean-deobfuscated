@@ -38,15 +38,15 @@ theorem exists_opposite_orthogonal_on (l : ℕ) {j : ℕ} (hj : j ≤ m + 1) : �
       Filtration2.CancelsOnSteps (S.extendedRep γ lam ι (linearCombo (PrimeCoordinates.survives (1 : LinearGroup p m) l) j)) o (S.extendedRep γ lam ι N) := by
   have line : ∀ j' ≤ j, S.extendedRep γ lam ι (linearCombo (PrimeCoordinates.survives (1 : LinearGroup p m) l) j') = S.G γ (m + 1) j' (coordForm ι (basisVector l : LevelVector p m)) :=
     fun j' h => (S.extendedRep_of_fg (linePoint_fg _ _)).trans (S.finiteBlockFiltration_linePoint ok.pf basisVector_is_basis_image (h.trans hj))
-  obtain ⟨o, of_equiv2, hN, on, eval_pairing_cancels⟩ := S.exists_supported_basis_opposite (ι := ι) ok l hj
+  obtain ⟨o, hOSpec, hN, on, eval_pairing_cancels⟩ := S.exists_supported_basis_opposite (ι := ι) ok l hj
   rw [line j le_rfl]
-  refine ⟨o, of_equiv2, ?_⟩
+  refine ⟨o, hOSpec, ?_⟩
   rintro N (⟨j', h, rfl⟩ | off)
   · exact line j' h ▸ eval_pairing_cancels j' h
   · obtain ⟨d, hd⟩ := S.exists_supported_outsideOutputs (ι := ι) ok off
-    have symmetric2 := S.up_symmetric ok.pf hj
-    have hPerm := (symmetric2.eqv.perm_apply_eq_of_fixes_torsion (nondegenerate_basis (ι := ι) (l := l))).supported_on_of_depends_on (basis_form_dependsOn_of_mem (Finset.mem_singleton_self _))
-    rw [of_equiv2.compatible_iff_inner_add_eq_zero, inner_comm, gram_eq_zero_of_disjoint_support disjoint_singleton_outsideOutputs (symmetric2.outputNode _ nondegenerate_basis) hPerm hd, inner_comm,
+    have hSymmetric := S.up_symmetric ok.pf hj
+    have hBasisSupported := (hSymmetric.eqv.perm_apply_eq_of_fixes_torsion (nondegenerate_basis (ι := ι) (l := l))).supported_on_of_depends_on (basis_form_dependsOn_of_mem (Finset.mem_singleton_self _))
+    rw [hOSpec.compatible_iff_inner_add_eq_zero, inner_comm, gram_eq_zero_of_disjoint_support disjoint_singleton_outsideOutputs (hSymmetric.outputNode _ nondegenerate_basis) hBasisSupported hd, inner_comm,
       gram_eq_zero_of_disjoint_support disjoint_singleton_outsideOutputs hN on hd, add_zero]
 
 open Classical in

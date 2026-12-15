@@ -43,7 +43,7 @@ lemma cat (h : Spec K Z D) {x v r c} (hr : r ∈ Set.Icc (0:ℝ) 1) (e : M.IsBet
     rw [← relativeMass]; nlinarith [hr.1, hr.2]
   obtain ⟨Y, E, i, m, hY, hi, m1, rho_inv_mul_rho⟩ := hom_isSaturated h
   have eq : ∀ s ∈ Set.Icc (0:ℝ) 1, ∀ c, M.IsBetweenAt D x v s c → E (m x v s) (i z) = D c z := fun s hs c e => by
-    have := I.model_hom_ext_of_projection hY (c := i c) (by simpa only [M.IsBetweenAt, hi] using e) (m1 x v s hs)
+    have := I.dist_eq_zero_of_is_between_at hY (c := i c) (by simpa only [M.IsBetweenAt, hi] using e) (m1 x v s hs)
     linarith [hi c z, I.degree_blockSum_ge hY (i c) (m x v s) (i z), I.degree_blockSum_ge hY (m x v s) (i c) (i z), I.comm hY (i c) (m x v s)]
   have height_bound_of_offdiag : ContinuousOn (fun s => E (m x v s) (i z)) (Set.Icc 0 1) :=
     (LipschitzOnWith.of_le_add_mul' (D x v) fun s a t b => by

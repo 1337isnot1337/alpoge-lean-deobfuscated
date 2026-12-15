@@ -43,20 +43,20 @@ theorem exists_nondegenerate_disjoint_support (Γ : Type) [Fintype Γ] [Nonempty
   have : Setoid.ker E ω ω' := ker ▸ restrict_dependsOn J h
   exact this
 
-theorem exists_independent_copies [Fintype Γ] {E : SampleDomain → Γ} {Z : SampleDomain → Δ} (hE : Uniform2 E) (hi : Indep E Z) :
-    ∃ (shifted : ℕ → SampleDomain → Γ) (g : ℕ → RenamingGroup), shifted 0 = E ∧ IndependentCopiesOver Z shifted g := by
+theorem exists_shift_sequence_of_indep [Fintype Γ] {E : SampleDomain → Γ} {Z : SampleDomain → Δ} (hE : Uniform2 E) (hi : Indep E Z) :
+    ∃ (weightedWittMinor : ℕ → SampleDomain → Γ) (g : ℕ → RenamingGroup), weightedWittMinor 0 = E ∧ IndependentCopiesOver Z weightedWittMinor g := by
   classical
   have : Nonempty Γ := ⟨E default⟩
   obtain ⟨I, hI⟩ := hE.1.pair2 hi.2.1
-  obtain ⟨f, hf, hDisjoint7⟩ := exists_seq_of_forall_finset_exists
+  obtain ⟨f, hf, hSeqSpec⟩ := exists_seq_of_forall_finset_exists
     (fun x : (SampleDomain → Γ) × Finset CoordSlot => Uniform2 x.1 ∧ DependsOn x.1 (x.2 : Set CoordSlot) ∧ Disjoint I x.2)
     (fun x y => Disjoint x.2 y.2) fun s _ => by
       obtain ⟨E', J, hd, hEPrime, dep⟩ := exists_nondegenerate_disjoint_support Γ (I ∪ s.biUnion Prod.snd)
       rw [Finset.disjoint_union_left, Finset.disjoint_biUnion_left] at hd
       exact ⟨(E', J), ⟨hEPrime, dep, hd.1⟩, hd.2⟩
-  let shifted : ℕ → SampleDomain → Γ := fun l => Nat.casesOn l E fun l => (f l).1
-  have exists_uniform_multiplier_of_lifts : ∀ l, Uniform2 (shifted l) := fun l => by cases l; exacts [hE, (hf _).1]
-  have ind : ∀ i, Indep (shifted i) (pair2 Z fun ω (l : Fin i) => shifted l ω) := by
+  let weightedWittMinor : ℕ → SampleDomain → Γ := fun l => Nat.casesOn l E fun l => (f l).1
+  have hFamily : ∀ l, Uniform2 (weightedWittMinor l) := fun l => by cases l; exacts [hE, (hf _).1]
+  have ind : ∀ i, Indep (weightedWittMinor i) (pair2 Z fun ω (l : Fin i) => weightedWittMinor l ω) := by
     rintro (_ | i)
     · exact hi.mono (fun _ _ h => h) fun _ _ h => Prod.ext h (funext fun l => l.elim0)
     · refine indep_of_disjoint_supports (I' := I ∪ (Finset.range i).biUnion fun l => (f l).2) (hf i).2.1 ?_ ?_
@@ -70,10 +70,10 @@ theorem exists_independent_copies [Fintype Γ] {E : SampleDomain → Γ} {Z : Sa
           simp only [Finset.coe_union, Finset.coe_biUnion, Set.mem_union, Set.mem_iUnion]
           exact .inr ⟨l, by simpa using hl, hn⟩
       · rw [Finset.disjoint_union_right, Finset.disjoint_biUnion_right]
-        exact ⟨(hf i).2.2.symm, fun l hl => (hDisjoint7 l i (Finset.mem_range.1 hl)).symm⟩
-  choose g move keep using fun l => exists_rename_fixing_independent hE (exists_uniform_multiplier_of_lifts l) hi
+        exact ⟨(hf i).2.2.symm, fun l hl => (hSeqSpec l i (Finset.mem_range.1 hl)).symm⟩
+  choose g move keep using fun l => exists_rename_fixing_independent hE (hFamily l) hi
     ((ind l).mono (fun _ _ h => h) fun _ _ h => congrArg Prod.fst h)
-  exact ⟨shifted, g, rfl, keep, move, ind⟩
+  exact ⟨weightedWittMinor, g, rfl, keep, move, ind⟩
 
 variable {K : Type} [Field K] {W : EquivariantModel K} [Fintype Γ] [AddCommGroup Γ] {δ : ℝ}
 

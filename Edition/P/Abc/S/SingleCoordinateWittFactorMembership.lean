@@ -92,16 +92,16 @@ theorem factor_membership : FactorMembershipStep := by
       (fun _ => zero_le_one) I
   rw [hPolyAux P, ev_add_taylor _ _ P (subset_refl _)]
   refine Submodule.sum_mem _ fun I _ => ?_
-  rw [← ev_map_eq ψ, ev_single_eq (![0, 1, 0] v) v (relationWittTuple p K r m)]
+  rw [← ev_map_eq ψ, ev_single_eq (![0, 1, 0] v) v (evaluatedWittTriple p K r m)]
   have hDMem : D p K I P ∈ weightAtMost p _ K 1 N :=
     mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 (deriv_mem_weightedDegLe I hP) a ha).trans (by linarith [hI0 I])
   have hDegreeBound := hDegreeOne v ((e : ℕ) + 1) N (D p K I P) hN hDMem
   have hMonomial := singleCoordHom_monomial_mem_homog (K := K) p (![0, 1, 0] v) v I
   by_cases h1 : 1 ≤ indexWeight p 1 I
   · by_cases hIN : indexWeight p 1 I ≤ N
-    · have hEvMem : ev K _ (relationWittTuple p K r m) (singleCoordHom m (![0, 1, 0] v) v (monomial I 1)) ∈
-          relationSpace p K (m + 1) k (relationWittTuple p K r m) := by
-        refine Submodule.mem_map_of_mem (f := (ev K _ (relationWittTuple p K r m)).toLinearMap) ⟨?_, ?_⟩
+    · have hEvMem : ev K _ (evaluatedWittTriple p K r m) (singleCoordHom m (![0, 1, 0] v) v (monomial I 1)) ∈
+          relationSpace p K (m + 1) k (evaluatedWittTriple p K r m) := by
+        refine Submodule.mem_map_of_mem (f := (ev K _ (evaluatedWittTriple p K r m)).toLinearMap) ⟨?_, ?_⟩
         · exact mem_weightedDegGeOne.2 fun a ha => (mem_exactWeight_iff.1 hMonomial a ha).symm ▸ h1
         · refine mem_weightAtMost_iff.2 fun a ha => ?_
           rw [mem_exactWeight_iff.1 hMonomial a ha]
@@ -141,7 +141,7 @@ theorem factor_membership : FactorMembershipStep := by
       rw [multiIndexWeight_add] at h5
       linarith [indexWeight_nonneg (p := p) (dep := constantDepth 3 (m + 1)) (ω := 1) (fun _ => zero_le_one)
         (Finsupp.single (parameterCoord m) (p ^ m * G))]
-    have hEvMem2 : ev K _ (relationWittTuple p K r m) (singleCoordHom m (![0, 1, 0] v) v (monomial I 1)) ∈
+    have hEvMem2 : ev K _ (evaluatedWittTriple p K r m) (singleCoordHom m (![0, 1, 0] v) v (monomial I 1)) ∈
         weightAtMost p _ K 1 (((r : ℝ) ^ 2 + 1) * 1) :=
       hDegreeAux 1 _ zero_le_one (mem_weightAtMost_iff.2 fun a ha => (mem_exactWeight_iff.1 hMonomial a ha).le.trans h1.le)
     have hU : transferMap p (fun _ : PointIndex r => m + 1) K (X (.inr (.inr (v, e)))) ^ G =

@@ -74,9 +74,9 @@ theorem second_combined_count_bound :
 theorem second_scaled_n_two_bound : 16 * k.a * 2 ^ (k.a * P.I₂) * P.n₂ k ≤ P.firstScaleBound * 2 ^ (k.a * P.I₂ + 1) := by
   unpackBounds h
   proveSizeBound h
-theorem class_counts_le_two_pow_Lambda : ∀ b, 2 * (P.classIndex b * (2 ^ (k.a * P.I₂ + 1) + card (P.SecondLayer k)) + P.firstLayerVolume k + 1) ≤ 2 ^ P.Λ := by
+theorem class_counts_le_two_pow_Lambda : ∀ b, 2 * (P.sideBound b * (2 ^ (k.a * P.I₂ + 1) + card (P.SecondLayer k)) + P.firstLayerVolume k + 1) ≤ 2 ^ P.Λ := by
   unpackBounds h
-  rintro (_ | _) <;> simp only [ParameterSet.classIndex, Bool.cond_false, Bool.cond_true] <;> proveSizeBound h
+  rintro (_ | _) <;> simp only [ParameterSet.sideBound, Bool.cond_false, Bool.cond_true] <;> proveSizeBound h
 theorem scaled_n_two_lt_two_pow_Lambda : P.secondScale k < 2 ^ P.Λ := by
   unpackBounds h
   proveSizeBound h
@@ -109,7 +109,7 @@ theorem second_encoding_length_bound : card (P.SecondLayer k) + (P.totalDepth k 
   proveSizeBound h
 theorem twice_combined_width_bound : 2 * P.blockCost ≤ P.W₃ * 2 ^ (2 * P.levelStepCount) := by
   have := h.sc.w₃
-  exact le_of_upper_bound (Upper.eq_zero_of_zsmul_eq_zero.mul h.combined_width_upper_bound) (h.scale2.W₃.lo.mul (.two_pow _)) (by orthogonal_point_hyp h)
+  exact le_of_pow_bounds (Upper.eq_zero_of_zsmul_eq_zero.mul h.combined_width_upper_bound) (h.scale2.W₃.lo.mul (.two_pow _)) (by orthogonal_point_hyp h)
 theorem combined_cost_le_second_height : P.c + (P.firstCost k + (P.p₂ k).S) * 2 ^ P.T + 2 * (P.blockCost * P.levelStepCount + 1) * 2 ^ P.T + P.s ≤ P.secondScaleBound := by
   have := h.p_two_capital_S_upper_bound
   unpackBounds h

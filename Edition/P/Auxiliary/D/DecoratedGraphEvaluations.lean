@@ -39,17 +39,17 @@ namespace Decoration
 variable {D : PlanarGrowthData B} (t : Decoration D Z W)
 
 def nodeEntropy (b : B) : ℝ := Real.log (Fintype.card t.ExtendedLabel) * halfSupportIntegral2 (D.nodePoints b) +
-  Real.log (Fintype.card t.Db) * ∑ j with D.segmentNode j = b, D.residueCount j
+  Real.log (Fintype.card t.Db) * ∑ j with D.segmentNode j = b, D.segmentLength j
 
 @[reducible] def auxFibers : D.A ⊕ D.J ⊕ D.J → Type := sumFamily (fun _ => t.ExtendedLabel) (sumFamily t.Dc fun _ => t.Db)
 
-def embedBranch (T : StructuralData B Z W V X) (x : ∀ p, sumFamily X t.auxFibers p) : ℚ :=
+def weightedLabelSum (T : StructuralData B Z W V X) (x : ∀ p, sumFamily X t.auxFibers p) : ℚ :=
   ∑ l : B → t.ExtendedLabel, if ∀ a, D.indexOf a = none → x (.inr (.inl a)) = l (D.node a) then
     (∏ j, t.η j (l (D.segmentNode j)) (x (.inr (.inr (.inl j)))) (x (.inr (.inr (.inr j))))) *
       T.weightedContraction (fun b => t.u b (l b)) (fun b => t.θ b (l b)) fun v => x (.inl v) else 0
 
 def componentEntropy (i : D.C) : ℝ := Real.log (Fintype.card t.ExtendedLabel) * D.clusterWeight i +
-  ∑ j with D.component3 j = i, D.residueCount j * (Real.log (Fintype.card t.Db) - Real.log (Fintype.card (t.Dc j)))
+  ∑ j with D.component3 j = i, D.segmentLength j * (Real.log (Fintype.card t.Db) - Real.log (Fintype.card (t.Dc j)))
 
 end Decoration
 

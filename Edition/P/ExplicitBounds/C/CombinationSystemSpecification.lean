@@ -17,7 +17,7 @@ def CombinationSpec {A : ArithmeticModel} (d : DegreeTheory A)
     (n C₀ : ℕ) (C₁ : ℝ) (b C : ℕ) (J : ℝ) : Prop :=
   ∀ Λ : Finset ℝ, (∀ l ∈ Λ, Real.log J ^ b / 2 ≤ l ∧ l ≤ Real.log J ^ b) →
     (∀ l ∈ Λ, ∀ l' ∈ Λ, l < l' →
-      PrimeCoordinates.hi2 ((Real.log J)⁻¹ ^ 2) l ≤ PrimeCoordinates.lo ((Real.log J)⁻¹ ^ 2) l') →
+      PrimeCoordinates.upperWindow ((Real.log J)⁻¹ ^ 2) l ≤ PrimeCoordinates.lo ((Real.log J)⁻¹ ^ 2) l') →
     ∃ 𝒥 : ∀ p : Nat.Primes, J ^ C₀ ≤ (p : ℕ) → (p : ℕ) ≤ 2 * J ^ C₀ →
         PrimeCoordinates.CombinationSystem (p := p) (A.res p) n ((Real.log J)⁻¹ ^ 2) Λ,
       (∀ p h h', (𝒥 p h h').SatisfiesFiberIdentity ∧ Q p _ _ _ (𝒥 p h h')) ∧
@@ -53,7 +53,7 @@ theorem ScaleFrameData.exists_combination_spec {A : ArithmeticModel} (d : Degree
       nlinarith
     linarith
   have hpos : 0 < Real.log J ^ b := by positivity
-  set Λ : Finset ℝ := exists_bounded_tagged_contractions (1 / 2) (etaOfScale J) (Real.log J ^ b)
+  set Λ : Finset ℝ := geometricGrid (1 / 2) (etaOfScale J) (Real.log J ^ b)
   have mem := mem_scales_bounds le_rfl hθ hη hLogBound hpos
   have pos : ∀ l ∈ Λ, 0 < l := fun l hl => (half_pos hpos).trans_le (mem l hl).1
   obtain ⟨𝒥, hJGood, lifts⟩ := hL Λ (fun l hl => ⟨(mem l hl).1,

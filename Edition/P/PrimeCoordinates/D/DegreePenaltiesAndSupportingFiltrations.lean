@@ -47,13 +47,13 @@ theorem transfer_cost_nonneg (s : K) (x y : L.S) : 0 ≤ L.transferCost s x y :=
   exact ValuedLattice.val_mono ((L.ev s).mono.map_inf_le x y)
 
 variable {L} in
-theorem degree_sup_inf_ne_top {x y : L.S} (hx : L.dg x ≠ ∞) (hy : L.dg y ≠ ∞) : L.dg (x ⊔ y) ≠ ∞ ∧ L.dg (x ⊓ y) ≠ ∞ :=
+theorem dg_sup_inf_ne_top {x y : L.S} (hx : L.dg x ≠ ∞) (hy : L.dg y ≠ ∞) : L.dg (x ⊔ y) ≠ ∞ ∧ L.dg (x ⊓ y) ≠ ∞ :=
   ENNReal.add_ne_top.1 (ne_top_of_le_ne_top (ENNReal.add_ne_top.2 ⟨hx, hy⟩) (L.degree_is_submodular.sub x y))
 
 variable {L} in
 theorem sum_transfer_cost_le_degree_defect {x y : L.S} (hx : L.dg x ≠ ∞) (hy : L.dg y ≠ ∞) (T : Finset K) : ∑ s ∈ T, L.transferCost s x y ≤
     (L.dg x).toReal + (L.dg y).toReal - (L.dg (x ⊔ y)).toReal - (L.dg (x ⊓ y)).toReal := by
-  obtain ⟨h₁, h₂⟩ := degree_sup_inf_ne_top hx hy
+  obtain ⟨h₁, h₂⟩ := dg_sup_inf_ne_top hx hy
   have h := ENNReal.toReal_mono (ENNReal.add_ne_top.2 ⟨hx, hy⟩) (L.drop x y T)
   simp only [← transferCost.eq_1] at h
   rw [← ENNReal.ofReal_sum_of_nonneg fun s _ => L.transfer_cost_nonneg s x y, ENNReal.toReal_add hx hy,
@@ -65,10 +65,10 @@ section Preliminaries
 variable {L} {ξ : Filtration2 L.S} {R : ℝ}
 
 theorem degree_step_ne_top_ae (h : L.totalDegree2 ξ ≠ ∞) : ∀ᵐ a, L.dg (ξ.step a) ≠ ∞ :=
-  (ae_lt_top (L.degree_is_submodular.measurable_localPairing_step ξ) h).mono fun _ h => h.ne
+  (ae_lt_top (L.degree_is_submodular.measurable_comp_step ξ) h).mono fun _ h => h.ne
 
 theorem integrable_degree_step (h : L.totalDegree2 ξ ≠ ∞) : Integrable fun a => (L.dg (ξ.step a)).toReal :=
-  integrable_toReal_of_lintegral_ne_top (L.degree_is_submodular.measurable_localPairing_step ξ).aemeasurable h
+  integrable_toReal_of_lintegral_ne_top (L.degree_is_submodular.measurable_comp_step ξ).aemeasurable h
 
 private theorem degree_step_support_subset (hξ : IsBoundedBy ξ R) :
     (Function.support fun a => (L.dg (ξ.step a)).toReal) ⊆ Ioc (-R) R := by
@@ -80,7 +80,7 @@ private theorem degree_step_support_subset (hξ : IsBoundedBy ξ R) :
 theorem interval_integral_degree_step (hξ : IsBoundedBy ξ R) (h : L.totalDegree2 ξ ≠ ∞) :
     ∫ a in -R..R, (L.dg (ξ.step a)).toReal = (L.totalDegree2 ξ).toReal := by
   rw [intervalIntegral.integral_eq_integral_of_support_subset (degree_step_support_subset hξ),
-    integral_toReal (L.degree_is_submodular.measurable_localPairing_step ξ).aemeasurable ((degree_step_ne_top_ae h).mono fun _ h => h.lt_top), totalDegree2]
+    integral_toReal (L.degree_is_submodular.measurable_comp_step ξ).aemeasurable ((degree_step_ne_top_ae h).mono fun _ h => h.lt_top), totalDegree2]
 
 theorem filtration_degree_ne_top (hξ : IsBoundedBy ξ R) (fin : ∀ a, L.dg (ξ.step a) ≠ ∞)
     (int : IntervalIntegrable (fun a => (L.dg (ξ.step a)).toReal) volume (-R) R) : L.totalDegree2 ξ ≠ ∞ := by
@@ -159,10 +159,10 @@ private theorem penalized_average_supermodular (hν : HasBoundedFibers ν π) (h
   · rw [penalizedAverage, ite_eq_left hx, EReal.bot_add]; exact bot_le
   rcases eq_or_ne (L.dg y) ∞ with hy | hy
   · rw [add_comm, penalizedAverage, ite_eq_left hy, EReal.bot_add]; exact bot_le
-  obtain ⟨h₁, h₂⟩ := degree_sup_inf_ne_top hx hy
+  obtain ⟨h₁, h₂⟩ := dg_sup_inf_ne_top hx hy
   rw [L.penalized_average_of_finite_degree hx, L.penalized_average_of_finite_degree hy, L.penalized_average_of_finite_degree h₁, L.penalized_average_of_finite_degree h₂, ← EReal.coe_add, ← EReal.coe_add,
     EReal.coe_le_coe_iff]
-  have hStepAdd : L.component2 ν z x + L.component2 ν z y ≤
+  have hShiftedStepSumLe : L.component2 ν z x + L.component2 ν z y ≤
       L.component2 ν z (x ⊔ y) + L.component2 ν z (x ⊓ y) + 2 * R * 𝔼 i, L.transferCost (ν i) x y := by
     simp only [component2, Finset.mul_expect, ← Finset.expect_add_distrib]
     exact Finset.expect_le_expect fun i _ => L.pairing_le_sup_inf_add_transfer_cost hR (hz i) (ν i) x y
@@ -179,20 +179,20 @@ private theorem penalized_average_upper_semicontinuous (hComparisonStep : 0 < ϑ
   obtain ⟨r, hr, hrc⟩ := EReal.lt_iff_exists_real_btwn.1 hc
   obtain ⟨N, hN⟩ : ∃ N, L.component2 ν z x - ϑ * (lipschitzEnvelope L.dg N x).toReal < r := by
     by_contra! hN
-    have rowSchedule : L.dg x ≤ ENNReal.ofReal ((L.component2 ν z x - r) / ϑ) := by
+    have hDgLeOfReal : L.dg x ≤ ENNReal.ofReal ((L.component2 ν z x - r) / ϑ) := by
       rw [← L.degree_is_submodular.iSup_lipschitzEnvelope_eq]
       refine iSup_le fun N => ?_
       rw [← ENNReal.ofReal_toReal (L.degree_is_submodular.lipschitzEnvelope_ne_top N x)]
       exact ENNReal.ofReal_le_ofReal ((le_div_iff₀ hComparisonStep).2 (by linarith [hN N]))
     have pos : 0 ≤ (L.component2 ν z x - r) / ϑ := div_nonneg (by
       linarith [hN 0, mul_nonneg hComparisonStep.le (ENNReal.toReal_nonneg (a := lipschitzEnvelope L.dg 0 x))]) hComparisonStep.le
-    rw [L.penalized_average_of_finite_degree (ne_top_of_le_ne_top ENNReal.ofReal_ne_top rowSchedule), EReal.coe_lt_coe_iff] at hr
-    have := (le_div_iff₀ hComparisonStep).1 (ENNReal.toReal_le_of_le_ofReal pos rowSchedule)
+    rw [L.penalized_average_of_finite_degree (ne_top_of_le_ne_top ENNReal.ofReal_ne_top hDgLeOfReal), EReal.coe_lt_coe_iff] at hr
+    have := (le_div_iff₀ hComparisonStep).1 (ENNReal.toReal_le_of_le_ofReal pos hDgLeOfReal)
     linarith
   have c₁ : Continuous (L.component2 ν z) :=
     (LipschitzWith.of_dist_le' (K := R) fun x y => (L.average_pairing_bounded ν hR hz).abs_sub_le_mul_dist x y).continuous
   have c₂ : Continuous fun x => (lipschitzEnvelope L.dg N x).toReal :=
-    (LipschitzWith.of_le_add_mul' N fun x y => sub_le_iff_le_add'.1 ((L.degree_is_submodular.lipschitzEnvelope_lipschitzSubmodular N).profile_le_add_abs x y)).continuous
+    (LipschitzWith.of_le_add_mul' N fun x y => sub_le_iff_le_add'.1 ((L.degree_is_submodular.lipschitzEnvelope_lipschitzSubmodular N).distBound2 x y)).continuous
   filter_upwards [(c₁.sub (c₂.const_mul ϑ)).continuousAt.eventually_lt_const hN] with y hy
   exact ((L.penalized_average_le_truncated hComparisonStep.le N y).trans_lt (EReal.coe_lt_coe_iff.2 hy)).trans hrc
 

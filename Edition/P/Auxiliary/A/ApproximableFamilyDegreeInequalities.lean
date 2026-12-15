@@ -52,7 +52,7 @@ theorem controlledApprox_iff_dist_le {x : ApproximableFamily Λ M} {f : ℕ} {�
     ControlledApprox Λ x.1 f 𝔟 ε ↔ dist2 x (gen Λ f 𝔟 h) ≤ ε :=
   (and_iff_right h).trans (dist_le_iff_forall x (gen Λ f 𝔟 h) ε).symm
 
-theorem const_eq_gen (S : M.Sub Unit) : constantLift Λ S = gen Λ 0 (SaturatedFamily.const S) (SaturatedFamily.const_finiteDegree_and_degree_zero S).1 :=
+theorem eq_gen_const (S : M.Sub Unit) : constantLift Λ S = gen Λ 0 (SaturatedFamily.const S) (SaturatedFamily.const_finiteDegree_and_degree_zero S).1 :=
   ApproximableFamily.ext fun _ => (SaturatedFamily.eval_const2 S _).symm
 
 def approxDegree (x : ApproximableFamily Λ M) (ε : ℝ) : ℝ≥0∞ :=
@@ -77,9 +77,9 @@ theorem exists_approx_energy (x : ApproximableFamily Λ M) (hx : degree4 x ≠ �
   simp only [approxDegree, iInf_lt_iff] at lt
   obtain ⟨f, 𝔟, controlled_approx_of_same_point, deg⟩ := lt
   filter_upwards [eventually_ge_atTop f] with g hg
-  obtain ⟨𝔠, hc, e, hDeg6, -⟩ := nonempty_lift_int (Λ := Λ) controlled_approx_of_same_point.1 hg
+  obtain ⟨𝔠, hc, e, hE, -⟩ := nonempty_lift_int (Λ := Λ) controlled_approx_of_same_point.1 hg
   exact ⟨𝔠, hc, e ▸ (controlledApprox_iff_dist_le controlled_approx_of_same_point.1).1 controlled_approx_of_same_point,
-    hDeg6 ▸ ((ENNReal.ofReal_lt_ofReal_iff (by positivity)).1 deg).le⟩
+    hE ▸ ((ENNReal.ofReal_lt_ofReal_iff (by positivity)).1 deg).le⟩
 
 theorem degree_le_of_approx2 {x : ApproximableFamily Λ M} {c : ℝ}
     (h : ∀ ε > 0, ∃ f 𝔟 hb, dist2 x (gen Λ f 𝔟 hb) ≤ ε ∧ 𝔟.degree4 / Λ.Q f ≤ c + ε) : degree4 x ≤ ENNReal.ofReal c := by
@@ -107,15 +107,15 @@ theorem degree_add_degree_le_of_approx {u v : ApproximableFamily Λ M} {r c : �
   refine iSup₂_le fun ε hε => ?_
   rw [add_left_comm, ENNReal.biSup_add Set.nonempty_Ioi]
   refine iSup₂_le fun ε' hε' => ENNReal.le_of_forall_pos_le_add fun δ hδ _ => ?_
-  obtain ⟨f, 𝔞, 𝔟, ha, hb, nu, binaryEncode, deg⟩ := h (min (min ε ε') δ) (lt_min (lt_min hε hε') hδ)
-  have hIdealAux := div_nonneg 𝔞.degree_nonneg (coe_Q_pos Λ f).le
-  have hFiniteDegree := div_nonneg 𝔟.degree_nonneg (coe_Q_pos Λ f).le
+  obtain ⟨f, 𝔞, 𝔟, ha, hb, nu, hApprox, deg⟩ := h (min (min ε ε') δ) (lt_min (lt_min hε hε') hδ)
+  have hADivNonneg := div_nonneg 𝔞.degree_nonneg (coe_Q_pos Λ f).le
+  have hBDivNonneg := div_nonneg 𝔟.degree_nonneg (coe_Q_pos Λ f).le
   calc approxDegree v ε' + (approxDegree u ε + ENNReal.ofReal r)
       ≤ ENNReal.ofReal (𝔟.degree4 / Λ.Q f) + (ENNReal.ofReal (𝔞.degree4 / Λ.Q f) + ENNReal.ofReal r) :=
-        add_le_add (approxDegree_le_of_dist_le (binaryEncode.trans ((min_le_left ..).trans (min_le_right ..))))
+        add_le_add (approxDegree_le_of_dist_le (hApprox.trans ((min_le_left ..).trans (min_le_right ..))))
           (add_le_add_left (approxDegree_le_of_dist_le (nu.trans ((min_le_left ..).trans (min_le_left ..)))) _)
     _ = ENNReal.ofReal (𝔟.degree4 / Λ.Q f + (𝔞.degree4 / Λ.Q f + r)) := by
-        rw [ENNReal.ofReal_add hFiniteDegree (add_nonneg hIdealAux hr), ENNReal.ofReal_add hIdealAux hr]
+        rw [ENNReal.ofReal_add hBDivNonneg (add_nonneg hADivNonneg hr), ENNReal.ofReal_add hADivNonneg hr]
     _ ≤ ENNReal.ofReal (c + δ) := ENNReal.ofReal_le_ofReal (by linarith [min_le_right (min ε ε') δ])
     _ ≤ _ := ENNReal.ofReal_add_le.trans_eq (by rw [ENNReal.ofReal_coe_nnreal])
 

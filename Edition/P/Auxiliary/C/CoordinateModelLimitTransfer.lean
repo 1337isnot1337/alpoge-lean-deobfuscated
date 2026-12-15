@@ -39,7 +39,7 @@ theorem criterion_of_coordinate_model_limits (F : Flat) {C R J : Type} {r : Tagg
         (fun i => (productConfig (n j) j (((a i).2.1 : ℝ) • ξ (a i).1)).up (a i).2.2) m).ex F 1) hyperUltrafilter
         (𝓝 (r.N (fun k => ⟨pr (b k).1 (b k).2.1, (b k).2.2⟩) (fun i => ⟨pc (a i).1 (a i).2.1, (a i).2.2⟩) m))) :
     IsGaussianRealizable r pc pr G := by
-  obtain ⟨r', hr', hTendsto⟩ := exists_euclidean_tagged_matrix_limit F n e he hn
+  obtain ⟨r', hr', hRadiusSpec⟩ := exists_euclidean_tagged_matrix_limit F n e he hn
   refine ⟨q, fun c => WithLp.toLp 2 fun i => ξ c i * √(e i), r', hr', fun c c' => ?_, fun b a m => ?_⟩
   · rw [← hG, PiLp.inner_apply]
     refine Finset.sum_congr rfl fun i _ => ?_
@@ -47,7 +47,7 @@ theorem criterion_of_coordinate_model_limits (F : Flat) {C R J : Type} {r : Tagg
     simp only [RCLike.inner_apply, conj_trivial]
     linear_combination ξ c i * ξ c' i * this
   · have h0 : ∀ (p : J × ℝ≥0 × ℝ) i, 0 ≤ ((p.2.1 : ℝ) • ξ p.1) i := fun p i => mul_nonneg p.2.1.2 (hξ _ i)
-    have := tendsto_nhds_unique (hlim b a m) (hTendsto (fun k => ⟨((b k).2.1 : ℝ) • ξ (b k).1, (b k).2.2⟩)
+    have := tendsto_nhds_unique (hlim b a m) (hRadiusSpec (fun k => ⟨((b k).2.1 : ℝ) • ξ (b k).1, (b k).2.2⟩)
       (fun i => ⟨((a i).2.1 : ℝ) • ξ (a i).1, (a i).2.2⟩) m (fun k => h0 (b k)) fun i => h0 (a i))
     have hs : ∀ (y : ℝ) c, (WithLp.toLp 2 fun i => (y • ξ c) i * √(e i) : EuclideanSpace ℝ (Fin q)) =
         y • WithLp.toLp 2 fun i => ξ c i * √(e i) := fun y c => by

@@ -18,7 +18,7 @@ variable {n : Measure ℝ} [IsFiniteMeasure n]
 
 theorem ae_nonneg_of_integral_Ioc_nonneg {g : ℝ → ℝ} (hg : Integrable g n) (h : ∀ s t, s ≤ t → 0 ≤ ∫ x in Ioc s t, g x ∂n) :
     0 ≤ᵐ[n] g := by
-  have hIcc : ∀ s t, s ≤ t → 0 ≤ ∫ x in Icc s t, g x ∂n := by
+  have hIntegralNonneg : ∀ s t, s ≤ t → 0 ≤ ∫ x in Icc s t, g x ∂n := by
     intro s t hst
     obtain ⟨u, hu, hus, hlim⟩ := exists_seq_strictMono_tendsto s
     have hanti : Antitone fun k => Ioc (u k) t := fun i j hij => Ioc_subset_Ioc_left (hu.monotone hij)
@@ -33,7 +33,7 @@ theorem ae_nonneg_of_integral_Ioc_nonneg {g : ℝ → ℝ} (hg : Integrable g n)
   refine ge_of_tendsto (hx.comp (Besicovitch.tendsto_filterAt n x)) ?_
   filter_upwards [self_mem_nhdsWithin] with r (hr : 0 < r)
   rw [Function.comp_apply, setAverage_eq, Real.closedBall_eq_Icc]
-  exact smul_nonneg (inv_nonneg.2 measureReal_nonneg) (hIcc _ _ (by linarith))
+  exact smul_nonneg (inv_nonneg.2 measureReal_nonneg) (hIntegralNonneg _ _ (by linarith))
 
 def indicator2 (n : Measure ℝ) [IsFiniteMeasure n] {S : Set ℝ} (hS : MeasurableSet S) : Lp ℝ 2 n :=
   indicatorConstLp 2 hS (measure_ne_top n S) 1
@@ -105,8 +105,8 @@ theorem global_bound_of_local_Ioc_bound {lo hi δ ε : ℝ} (hlo : lo ≤ hi) (h
         (hψ.indicator3 hS.compl) (by
           filter_upwards [h, hs] with x hx hx' h0
           have hm : lo + k * δ < x := by simpa using Set.mem_of_indicator_ne_zero h0
-          have hAtZero : ψ x ≠ 0 := fun e => h0 (Set.indicator_apply_eq_zero.2 fun _ => e)
-          refine ⟨?_, le_min (hx hAtZero) hx'.2⟩
+          have hPsiNeZero : ψ x ≠ 0 := fun e => h0 (Set.indicator_apply_eq_zero.2 fun _ => e)
+          refine ⟨?_, le_min (hx hPsiNeZero) hx'.2⟩
           have := min_le_left (lo + (k + 1 : ℕ) * δ) hi
           push_cast at this ⊢
           linarith)

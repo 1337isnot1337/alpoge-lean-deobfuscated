@@ -86,7 +86,7 @@ theorem monomial_map_le_low_weight (ht : ∀ β, t β / (S.p : ℝ) ^ β.1.2 < 3
   rintro d ⟨s, hs, hd⟩ -
   have one : ∀ β, S.relativeDimensionGain d β ≤ s β / (S.p : ℝ) ^ β.1.2 + (3 * S.P.Δ + 1) := fun β => by
     have h₁ := (S.mem_degreeBlock_iff_scaledDegree.1 hd β).2
-    have h₂ : 1 / (S.p : ℝ) ^ β.1.2 ≤ 1 := div_le_self zero_le_one (one_le_lam_pow S β)
+    have h₂ : 1 / (S.p : ℝ) ^ β.1.2 ≤ 1 := div_le_self zero_le_one (one_le_prime_pow S β)
     rw [Pi.add_apply, Nat.cast_add, add_div, add_div] at h₁
     linarith [ht β]
   have sum := Finset.sum_le_sum fun β (_ : β ∈ Finset.univ) => one β
@@ -100,18 +100,18 @@ theorem monomial_map_le_low_weight (ht : ∀ β, t β / (S.p : ℝ) ^ β.1.2 < 3
 theorem lattice_count_dim_gap_add_le (ht : ∀ β, t β / (S.p : ℝ) ^ β.1.2 < 3 * S.P.Δ) :
     (periodPoints2 (fun β : WittPolynomials.CoordIndex dep => (S.p : ℝ) ^ β.1.2) 0 0 (S.P.N - 4 * Fintype.card (WittPolynomials.CoordIndex dep) * S.P.Δ)).ncard *
         (size2 (S.leadingCoefficientSpace t) - size2 (S.leadingCoefficientSpace t ⊓ S.nsmul_eq_zero_of_mem_kernel)) + size2 (S.m.lift (S.X.CoordPolynomial S.P)) ≤
-      size2 (((S.leadingCoefficientSpace t).pow _).mapEndMatrix S.relationValue ⊔ S.m.lift (S.X.CoordPolynomial S.P) : S.m.N.Sub Unit) := by
-  have fin := finite_affine_chart_field_maps (one_le_lam_pow S) 0 0 (S.P.N - 4 * Fintype.card (WittPolynomials.CoordIndex dep) * S.P.Δ)
+      size2 (((S.leadingCoefficientSpace t).pow _).mapEndMatrix S.monomialActionMatrix ⊔ S.m.lift (S.X.CoordPolynomial S.P) : S.m.N.Sub Unit) := by
+  have fin := finite_weighted_region_indices (one_le_prime_pow S) 0 0 (S.P.N - 4 * Fintype.card (WittPolynomials.CoordIndex dep) * S.P.Δ)
   have hCardDeltaNonneg : 0 ≤ 4 * Fintype.card (WittPolynomials.CoordIndex dep) * S.P.Δ := by have := S.eight_le_delta; positivity
   have small : ∀ a ∈ fin.toFinset, ∀ β, a β ≤ S.p ^ β.1.2 * S.sizeCeiling := fun a ha β => by
     have h₁ := (weightedSimplex_coord_bounds _ _ _ _ (fin.mem_toFinset.1 ha) β).2
-    rw [div_le_iff₀' (zero_lt_one.trans_le (one_le_lam_pow S β))] at h₁
+    rw [div_le_iff₀' (zero_lt_one.trans_le (one_le_prime_pow S β))] at h₁
     have h₂ : S.P.N - 4 * Fintype.card (WittPolynomials.CoordIndex dep) * S.P.Δ ≤ S.sizeCeiling := (sub_le_self _ hCardDeltaNonneg).trans (Nat.le_ceil _)
-    exact_mod_cast h₁.trans (mul_le_mul_of_nonneg_left h₂ (zero_le_one.trans (one_le_lam_pow S β)))
+    exact_mod_cast h₁.trans (mul_le_mul_of_nonneg_left h₂ (zero_le_one.trans (one_le_prime_pow S β)))
   have lead := card_mul_dim_gap_le_dim_sup S t _ small
   set F := fin.toFinset.sup fun a => (S.leadingCoefficientSpace t).mapEnd (S.h.ϱ (MvPolynomial.monomial a 1))
-  have inside : F ≤ ((S.leadingCoefficientSpace t).pow _).mapEndMatrix S.relationValue := Finset.sup_le fun a ha =>
-    map_entry_le_pow_matrix_map S.relationValue _ ⟨a, (mem_period_points_zero_iff.1 (fin.mem_toFinset.1 ha)).trans_le (by linarith)⟩
+  have inside : F ≤ ((S.leadingCoefficientSpace t).pow _).mapEndMatrix S.monomialActionMatrix := Finset.sup_le fun a ha =>
+    map_entry_le_pow_matrix_map S.monomialActionMatrix _ ⟨a, (mem_period_points_zero_iff.1 (fin.mem_toFinset.1 ha)).trans_le (by linarith)⟩
   have hSupLe := Finset.sup_le fun a ha => monomial_map_le_low_weight S t ht (mem_period_points_zero_iff.1 (fin.mem_toFinset.1 ha))
   have hInfEqBot : F ⊓ S.m.lift (S.X.CoordPolynomial S.P) = ⊥ := bot_unique <| by
     refine (inf_le_inf hSupLe S.lift_exceptional_le_high_degrees).trans ?_

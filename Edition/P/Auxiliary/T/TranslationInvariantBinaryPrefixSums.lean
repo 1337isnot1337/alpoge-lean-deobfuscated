@@ -19,14 +19,14 @@ noncomputable section
 variable [Val]
 variable {ι : Type} {T s s' : ℕ}
 
-lemma eliminate_determined_variables {B : Type} [Fintype B] {p : (BinaryVector T → ι ⊕ B → F) → Prop} {q : (BinaryVector T → ι → F) → Prop}
+lemma eliminate_unique_auxiliary_assignment {B : Type} [Fintype B] {p : (BinaryVector T → ι ⊕ B → F) → Prop} {q : (BinaryVector T → ι → F) → Prop}
     (h : hasTranslationInvariantSize s fun x => indicator2 (p x)) (f : (BinaryVector T → ι → F) → BinaryVector T → B → F)
     (e : ∀ x b, p (fun g => Sum.elim (x g) (b g)) ↔ b = f x ∧ q x) : hasTranslationInvariantSize (card B + s) fun x => indicator2 (q x) :=
   translated_mono_congr (translated_sum_aux h) le_rfl fun x => (SignedSumProduct.Carry2.sum_indicator_eq_mul _ (e x)).symm
 
 lemma invariant_size_indicator_and {p q : (BinaryVector T → ι → F) → Prop} (h : hasTranslationInvariantSize s fun x => indicator2 (p x)) (h' : hasTranslationInvariantSize s' fun x => indicator2 (q x)) :
     hasTranslationInvariantSize (s + s') fun x => indicator2 (p x ∧ q x) :=
-  translated_mono_congr (translated_mul h h') le_rfl fun _ => boolIndicator_and _ _
+  translated_mono_congr (translated_mul h h') le_rfl fun _ => bool_indicator_and _ _
 
 lemma invariant_size_prod {J : Type} [Fintype J] {Θ : J → (BinaryVector T → ι → F) → LaurentPoly} (h : ∀ j, hasTranslationInvariantSize s (Θ j)) :
     hasTranslationInvariantSize (card J * s) fun x => ∏ j, Θ j x := by
@@ -80,14 +80,14 @@ lemma invariant_size_subcube_sum {w : ℕ} (S : Finset (Fin T)) : ∀ {ι : Type
   induction S using Finset.induction_on with
   | empty =>
     intro ι _ a o ha ho
-    refine translated_mono_congr (invariant_size_forall_rows (circuit_indicator_eq ho ha)) (by simp) fun x => boolIndicator_congr ?_
+    refine translated_mono_congr (invariant_size_forall_rows (circuit_indicator_eq ho ha)) (by simp) fun x => bool_indicator_congr ?_
     simp only [subcube_sum_empty, binaryEncode_injective.eq_iff]
   | insert i S hi ih =>
     intro ι _ a o ha ho
     have add := binary_add_circuit w (ι := BinaryVector T × (ι ⊕ Fin w)) (a := fun x k => x (0, .inr k))
       (b := fun x k => x (Pi.single i 1, .inr k)) (c := fun x => o fun j => x (0, .inl j))
       (fun _ => DependsOnOneCoord.coord3 _) (fun _ => DependsOnOneCoord.coord3 _) (fun k => (ho k).reindex2 fun j => ((0 : BinaryVector T), Sum.inl j)) (DependsOnOneCoord.const 0)
-    refine translated_mono_congr (eliminate_determined_variables (invariant_size_indicator_and (ih (a := fun x => a fun j => x (.inl j)) (o := fun x k => x (.inr k))
+    refine translated_mono_congr (eliminate_unique_auxiliary_assignment (invariant_size_indicator_and (ih (a := fun x => a fun j => x (.inl j)) (o := fun x k => x (.inr k))
       (fun k => (ha k).reindex2 Sum.inl) fun _ => DependsOnOneCoord.coord3 _) (invariant_size_forall_translates add))
       (fun x g => binaryDecode w (subcubeSum (fun g => binaryEncode (a (x g))) S g)) fun x b => ?_) ?_ fun _ => rfl
     · simp only [Sum.elim_inl, Sum.elim_inr, add_zero, ZMod.val_zero, subcube_sum_insert _ hi]
@@ -151,7 +151,7 @@ lemma invariant_size_binary_prefix_totals [Nonempty ι] (vr : C → Fin r) {y : 
     (hy : ∀ c i, DependsOnOneCoord (y · c i)) (ho : ∀ k i, DependsOnOneCoord (o · k i)) :
     hasTranslationInvariantSize (1000 * (card C * (v + 1) + r * (T + r + 4) * (w + 1))) fun x : BinaryVector T → ι → F =>
       indicator2 (∀ j g, binaryEncode (o (x g) j) = ∑ g', ∑ c with vr c ≤ j, binaryEncode (y (x g') c)) := by
-  refine translated_mono_congr (eliminate_determined_variables (invariant_size_indicator_and
+  refine translated_mono_congr (eliminate_unique_auxiliary_assignment (invariant_size_indicator_and
     (invariant_size_forall_rows (auxiliary_space_binary_prefix_sums vr (ι := ι ⊕ Fin r × Fin w) (o := fun x k i => x (.inr (k, i)))
       (fun c i => (hy c i).reindex2 Sum.inl) fun _ _ => DependsOnOneCoord.coord3 _))
     (invariant_size_indicator_forall fun j : Fin r => invariant_size_total_sum (ι := ι ⊕ Fin r × Fin w) (a := fun x i => x (.inr (j, i)))

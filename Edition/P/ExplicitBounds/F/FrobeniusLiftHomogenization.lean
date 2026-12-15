@@ -19,7 +19,7 @@ open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomi
 
 variable {ι κ φ : Type} {n s k : ℕ}
 
-private theorem weight_map_domain_eq_sum {σ τ : Type} (g : σ → τ) (w : τ → ℕ) (a : σ →₀ ℕ) :
+private theorem weight_map_domain {σ τ : Type} (g : σ → τ) (w : τ → ℕ) (a : σ →₀ ℕ) :
     Finsupp.weight w (Finsupp.mapDomain g a) = Finsupp.weight (fun v => w (g v)) a := by
   induction a using Finsupp.induction_linear with
   | zero => simp
@@ -77,7 +77,7 @@ private theorem rename_inl_eq_sum (U : MvPolynomial ι ℤ) :
 private theorem totalWeight_mapDomain_inl (τ : ι → ℝ) (a : ι →₀ ℕ) :
     tupleWeight p n k τ (frobeniusExponentMap (s := s) (φ := φ) p hn (Finsupp.mapDomain Sum.inl a)) =
       p ^ (n - 1) * Finsupp.weight (scaledWeight n k τ) a := by
-  rw [tupleWeight, weight_up, weight_map_domain_eq_sum, ← weight_const_mul]
+  rw [tupleWeight, weight_up, weight_map_domain, ← weight_const_mul]
   refine congrArg (fun w => Finsupp.weight w a) (funext fun v => ?_)
   simp only [PolynomialElimination.map_const_bot, pow_zero, mul_one]
   rfl
@@ -102,15 +102,15 @@ private theorem homogenizeWitt_sum (N : ℕ) {α : Type} (S : Finset α)
   map_sum (AddMonoidHom.mk' _ (homogenizeWitt_add (hn := hn) (τ := τ) N)) F S
 
 private theorem homogenizeWitt_pow {B : CoordPolynomial K (fun _ : LiftedVar ι φ s => n)} {E : ℕ}
-    (hB : B ∈ weightAtMost p _ K (tupleExpWeight n k τ) E) (m : ℕ) :
+    (hB : B ∈ weightAtMost p _ K (liftedWeight n k τ) E) (m : ℕ) :
     homogenizeToWeight p K n k hn τ (p ^ (n - 1) * (m * E)) (B ^ m) =
       homogenizeToWeight p K n k hn τ (p ^ (n - 1) * E) B ^ m := by
   induction m with
   | zero => rw [zero_mul, mul_zero, pow_zero, pow_zero, homogenizeWitt_one, pow_zero]
   | succ m ih =>
-    have hBLe := (mem_weightAtMost_iff2 _ _).1
+    have hCastMulAux := (mem_weightAtMost_iff2 _ _).1
       (by simpa only [← Nat.cast_mul] using pow_mem_weight_le hB m)
-    rw [pow_succ, pow_succ, ← ih, ← homogenizeWitt_mul hBLe ((mem_weightAtMost_iff2 _ _).1 hB)]
+    rw [pow_succ, pow_succ, ← ih, ← homogenizeWitt_mul hCastMulAux ((mem_weightAtMost_iff2 _ _).1 hB)]
     congr 1
     ring
 
@@ -160,17 +160,17 @@ private theorem degree_budget_bounds {c G U : ℕ} (hk : 1 ≤ k) (hnk : n ≤ k
     (hc : c = (n + 1) * k ^ 2) (hU : U ≤ c * k) :
     G * U + c * k + n * k ≤ extendedDegreeBound n k ∧ G * k + 2 * G + n * k ≤ extendedDegreeBound n k := by
   have hE : extendedDegreeBound n k = 12 * (c * k ^ 3) := by rw [extendedDegreeBound, scaleFactor2, hc]; ring
-  have hkBound6 : k ≤ k ^ 2 := Nat.le_self_pow two_ne_zero k
-  have hKCube : k ^ 2 ≤ k ^ 3 := Nat.pow_le_pow_right hk (by norm_num)
-  have hcBound3 : k ^ 2 ≤ c := hc ▸ Nat.le_mul_of_pos_left _ (Nat.succ_pos n)
+  have hKLeSq : k ≤ k ^ 2 := Nat.le_self_pow two_ne_zero k
+  have hKSqLeCube : k ^ 2 ≤ k ^ 3 := Nat.pow_le_pow_right hk (by norm_num)
+  have hKSqLeC : k ^ 2 ≤ c := hc ▸ Nat.le_mul_of_pos_left _ (Nat.succ_pos n)
   have e1 : G * U ≤ c * k ^ 3 :=
     calc G * U ≤ k * (c * k) := Nat.mul_le_mul hG hU
       _ = c * k ^ 2 := by ring
-      _ ≤ c * k ^ 3 := Nat.mul_le_mul_left _ hKCube
-  have e2 : c * k ≤ c * k ^ 3 := Nat.mul_le_mul_left _ (hkBound6.trans hKCube)
-  have e3 : k ^ 2 ≤ c * k ^ 3 := hcBound3.trans (Nat.le_mul_of_pos_right _ (pow_pos hk 3))
-  have hEstimate12 : n * k ≤ k ^ 2 := by rw [sq]; exact Nat.mul_le_mul_right _ hnk
-  have hRelBound : G * k ≤ k ^ 2 := by rw [sq]; exact Nat.mul_le_mul_right _ hG
+      _ ≤ c * k ^ 3 := Nat.mul_le_mul_left _ hKSqLeCube
+  have e2 : c * k ≤ c * k ^ 3 := Nat.mul_le_mul_left _ (hKLeSq.trans hKSqLeCube)
+  have hKSqLeCMulCube : k ^ 2 ≤ c * k ^ 3 := hKSqLeC.trans (Nat.le_mul_of_pos_right _ (pow_pos hk 3))
+  have hNMulKLeKSq : n * k ≤ k ^ 2 := by rw [sq]; exact Nat.mul_le_mul_right _ hnk
+  have hGMulKLeKSq : G * k ≤ k ^ 2 := by rw [sq]; exact Nat.mul_le_mul_right _ hG
   constructor <;> omega
 
 theorem lifted_factor_criterion (hn : 0 < n) (hnk : n ≤ k) {τ : ι → ℝ} (ρ : κ → MvPolynomial ι ℤ)
@@ -178,10 +178,10 @@ theorem lifted_factor_criterion (hn : 0 < n) (hnk : n ≤ k) {τ : ι → ℝ} (
     (hτ : ∀ l, 0 ≤ τ l ∧ τ l ≤ 1 / 4) {j : ℕ} (hj : j < s) (f : φ)
     (hu : (u j f).totalDegree ≤ k) (hg : g j f ≤ k) {A : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => n}
     (hA : A ∈ weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) 1 k) :
-    witt_filtration_criterion (s := s) (φ := φ) p (PrimeCoordinates.PrimeFieldClosure p) n k τ (liftPowers p n u g j f * A) ∈
-        weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) (tupleExpWeight n k τ) (extendedDegreeBound n k) ∧
+    weightedHomogenization (s := s) (φ := φ) p (PrimeCoordinates.PrimeFieldClosure p) n k τ (liftPowers p n u g j f * A) ∈
+        weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) (liftedWeight n k τ) (extendedDegreeBound n k) ∧
       homogenizeToDegree p (PrimeCoordinates.PrimeFieldClosure p) n k hn τ (extendedDegreeBound n k)
-          (witt_filtration_criterion (s := s) p (PrimeCoordinates.PrimeFieldClosure p) n k τ (liftPowers p n u g j f * A)) ∈
+          (weightedHomogenization (s := s) p (PrimeCoordinates.PrimeFieldClosure p) n k τ (liftPowers p n u g j f * A)) ∈
         (Submodule.span _ {auxiliaryLiftPowers (s := s) p n g j f} ⊔
             ArithmeticCore.relationSpace p (PrimeCoordinates.PrimeFieldClosure p) n (sizeBound k) (extendedRelationFamily (s := s) p n k τ ρ
                 u)) *
@@ -203,84 +203,84 @@ theorem lifted_factor_criterion (hn : 0 < n) (hnk : n ≤ k) {τ : ι → ℝ} (
           weight_mono2 (fun l => by rw [mul_one]; exact hw l) a
       _ = c * Finsupp.weight (fun _ : ι => (1 : ℕ)) a := weight_const_mul c _ a
       _ ≤ c * k := Nat.mul_le_mul_left _ h1
-  obtain ⟨hNumPos, hCardBound⟩ := degree_budget_bounds hk hnk hg hc hU
+  obtain ⟨hGBound, hUBound⟩ := degree_budget_bounds hk hnk hg hc hU
   have hGU : G * U ≤ extendedDegreeBound n k := by omega
-  have hUpper4 : A ∈ weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) (fun l => (w l : ℝ)) ((c : ℝ) * k) := by
+  have hAMem : A ∈ weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) (fun l => (w l : ℝ)) ((c : ℝ) * k) := by
     refine WeightBounds.relax_weight_bound (ω' := fun _ => (c : ℝ)) (fun l => by exact_mod_cast hw l)
       le_rfl (mem_weightAtMost_iff.2 fun a ha => ?_)
     rw [WeightBounds.constant_indexWeight]
     exact mul_le_mul_of_nonneg_left (mem_weightAtMost_iff.1 hA a ha) (Nat.cast_nonneg _)
-  obtain ⟨hφA, hPhiBound⟩ := substitution_degree_bound (s := s) (φ := φ) k τ hn hA hUpper4
-  set Φ := witt_filtration_criterion (s := s) (φ := φ) p (PrimeCoordinates.PrimeFieldClosure p) n k τ A
+  obtain ⟨hφA, hPhiAux⟩ := substitution_degree_bound (s := s) (φ := φ) k τ hn hA hAMem
+  set Φ := weightedHomogenization (s := s) (φ := φ) p (PrimeCoordinates.PrimeFieldClosure p) n k τ A
   set B := transferMap p _ (PrimeCoordinates.PrimeFieldClosure p)
     (map (Int.castRingHom _) (rename (Sum.inl : ι → LiftedVar ι φ s) (u j f)))
-  have hφ : witt_filtration_criterion (s := s) (φ := φ) p (PrimeCoordinates.PrimeFieldClosure p) n k τ (liftPowers p n u g j f * A) =
+  have hφ : weightedHomogenization (s := s) (φ := φ) p (PrimeCoordinates.PrimeFieldClosure p) n k τ (liftPowers p n u g j f * A) =
       B ^ G * Φ := by
     simp only [liftPowers, map_mul, map_pow, substitution_lift_map, B, Φ, G]
-  have hGramLower := lift_rename_mem_weighted (s := s) (φ := φ) (k := k) p hn τ (u j f)
-  have hB := (mem_weightAtMost_iff2 _ _).2 hGramLower
-  have hFirstBound3 : (G : ℝ) * U + c * k + n * k ≤ extendedDegreeBound n k := by exact_mod_cast hNumPos
-  have hkReal : (0 : ℝ) ≤ k := k.cast_nonneg
+  have hAtU := lift_rename_mem_weighted (s := s) (φ := φ) (k := k) p hn τ (u j f)
+  have hB := (mem_weightAtMost_iff2 _ _).2 hAtU
+  have hFirstBound3 : (G : ℝ) * U + c * k + n * k ≤ extendedDegreeBound n k := by exact_mod_cast hGBound
+  have hKNonneg : (0 : ℝ) ≤ k := k.cast_nonneg
   refine ⟨?_, ?_⟩
   · rw [hφ]
     refine WeightBounds.relax_weight_bound (fun _ => le_rfl) ?_ (mul_mem_weightAtMost (pow_mem_weight_le hB G) hφA)
     linarith
-  have hΦ : Φ ∈ weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) (tupleExpWeight n k τ)
+  have hΦ : Φ ∈ weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) (liftedWeight n k τ)
       ((extendedDegreeBound n k - G * U : ℕ) : ℝ) := by
     refine WeightBounds.relax_weight_bound (fun _ => le_rfl) ?_ hφA
     rw [Nat.cast_sub hGU]
     push_cast
     linarith
-  have hLeG : B ^ G ∈ tupleWeightAtMost p (PrimeCoordinates.PrimeFieldClosure p) n k τ (p ^ (n - 1) * (G * U)) :=
+  have hBPowMem : B ^ G ∈ tupleWeightAtMost p (PrimeCoordinates.PrimeFieldClosure p) n k τ (p ^ (n - 1) * (G * U)) :=
     (mem_weightAtMost_iff2 _ _).1 (by simpa only [← Nat.cast_mul] using pow_mem_weight_le hB G)
-  have hsplit := homogenizeWitt_mul (hn := hn) hLeG ((mem_weightAtMost_iff2 _ _).1 hΦ)
+  have hsplit := homogenizeWitt_mul (hn := hn) hBPowMem ((mem_weightAtMost_iff2 _ _).1 hΦ)
   rw [← mul_add, Nat.add_sub_cancel' hGU] at hsplit
   rw [hφ, homogenizeToDegree, hsplit, homogenizeWitt_pow hn τ hB, homogenizeWitt_lift_rename p hn τ]
-  have hDivEq2 : ∀ m : ℕ, ((p ^ (n - 1) * m : ℕ) : ℝ) / (p : ℝ) ^ (n - 1) = m := fun m => by
+  have hCastMulDivCancel : ∀ m : ℕ, ((p ^ (n - 1) * m : ℕ) : ℝ) / (p : ℝ) ^ (n - 1) = m := fun m => by
     rw [Nat.cast_mul, Nat.cast_pow, mul_div_cancel_left₀ _
       (pow_ne_zero _ (Nat.cast_ne_zero.2 (Fact.out : p.Prime).ne_zero))]
   have hH := homogenizeWitt_degree_bound (k := k) (hn := hn) (τ := τ)
-    (N := p ^ (n - 1) * (extendedDegreeBound n k - G * U)) hPhiBound
-  rw [hDivEq2] at hH
+    (N := p ^ (n - 1) * (extendedDegreeBound n k - G * U)) hPhiAux
+  rw [hCastMulDivCancel] at hH
   have hY := homogenizeWitt_degree_bound (k := k) (hn := hn) (τ := τ) (N := p ^ (n - 1) * U)
     (lift_mem_weightAtMost p hn (rename (Sum.inl : ι → LiftedVar ι φ s) (u j f))
       ((totalDegree_rename_le _ _).trans hu))
-  rw [hDivEq2, homogenizeWitt_lift_rename p hn τ] at hY
+  rw [hCastMulDivCancel, homogenizeWitt_lift_rename p hn τ] at hY
   have hX : ∀ l : LiftedVar ι φ s, transferMap p (fun _ : LiftedVar ι φ s => n) (PrimeCoordinates.PrimeFieldClosure p) (X l) ∈
       weightAtMost p (fun _ : LiftedVar ι φ s => n) (PrimeCoordinates.PrimeFieldClosure p) 1 1 := fun l => by
     simpa using lift_mem_weightAtMost p hn (X l) (totalDegree_X l).le
   have hrel := extended_relation_coeff_power_bound (s := s) (k := k) hn hk τ ρ u p
     (Sum.inr ((⟨j, hj⟩, f), 0))
   rw [extended_relation_coeff_zero_power hn τ ρ u p] at hrel
-  have hDimDiff : loweredSystem n k τ ρ u (Sum.inr ((⟨j, hj⟩, f), (0 : Fin 2))) =
+  have hRightZeroEq : loweredSystem n k τ ρ u (Sum.inr ((⟨j, hj⟩, f), (0 : Fin 2))) =
       homogenizeWith (s := s) (φ := φ) w U (u j f) -
         X (auxVar ⟨j, hj⟩ f 0) * X (auxVar ⟨j, hj⟩ f 1) := rfl
-  rw [hDimDiff] at hrel
+  rw [hRightZeroEq] at hrel
   simp only [map_sub, map_mul, map_X] at hrel
-  have hKey2 : auxiliaryLiftPowers (s := s) p n g j f =
+  have hFrobeniusPowEq : auxiliaryLiftPowers (s := s) p n g j f =
       transferMap p _ (PrimeCoordinates.PrimeFieldClosure p) (X (auxVar (φ := φ) (ι := ι) ⟨j, hj⟩ f 0)) ^ G := by
     simp only [auxiliaryLiftPowers, factorVar, hj, ↓reduceDIte, map_X, G]
-  rw [hKey2]
+  rw [hFrobeniusPowEq]
   generalize transferMap p _ (PrimeCoordinates.PrimeFieldClosure p) (map (Int.castRingHom _)
     (homogenizeWith (s := s) (φ := φ) w U (u j f))) = Y at hY hrel ⊢
   generalize homogenizeToWeight p (PrimeCoordinates.PrimeFieldClosure p) n k hn τ (p ^ (n - 1) * (extendedDegreeBound n k - G * U))
     Φ = H at hH ⊢
-  have hWitness := hX (auxVar ⟨j, hj⟩ f 0)
+  have hXAtZero := hX (auxVar ⟨j, hj⟩ f 0)
   have he := hX (auxVar ⟨j, hj⟩ f 1)
   generalize transferMap p _ (PrimeCoordinates.PrimeFieldClosure p) (X (auxVar (φ := φ) (ι := ι) ⟨j, hj⟩ f 0)) = v
-    at hWitness hrel ⊢
+    at hXAtZero hrel ⊢
   generalize transferMap p _ (PrimeCoordinates.PrimeFieldClosure p) (X (auxVar (φ := φ) (ι := ι) ⟨j, hj⟩ f 1)) = e
     at he hrel ⊢
   set D : ℝ := k + U + 2
-  have hDegreeAux2 : Y ∈ weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) 1 D := WeightBounds.relax_weight_bound (fun _ => le_rfl)
+  have hYMem : Y ∈ weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) 1 D := WeightBounds.relax_weight_bound (fun _ => le_rfl)
     (by simp only [D]; linarith) hY
   have hWeightMem3 : v * e ∈ weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) 1 D := WeightBounds.relax_weight_bound (fun _ => le_rfl)
     (by simp only [D]; linarith [(U.cast_nonneg : (0 : ℝ) ≤ U)])
-    (mul_mem_weightAtMost hWitness he)
+    (mul_mem_weightAtMost hXAtZero he)
   have hQ : ∑ i ∈ Finset.range G, Y ^ i * (v * e) ^ (G - 1 - i) ∈
       weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) 1 (G * D) := by
     refine Submodule.sum_mem _ fun i hi => WeightBounds.relax_weight_bound (fun _ => le_rfl) ?_
-      (mul_mem_weightAtMost (pow_mem_weight_le hDegreeAux2 i) (pow_mem_weight_le hWeightMem3 _))
+      (mul_mem_weightAtMost (pow_mem_weight_le hYMem i) (pow_mem_weight_le hWeightMem3 _))
     have hi' : i + (G - 1 - i) ≤ G := by have := Finset.mem_range.1 hi; omega
     rw [← add_mul]
     exact mul_le_mul_of_nonneg_right (by exact_mod_cast hi') (by positivity)
@@ -289,7 +289,7 @@ theorem lifted_factor_criterion (hn : 0 < n) (hnk : n ≤ k) {τ : ι → ℝ} (
     linear_combination (-H) * geom_sum₂_mul Y (v * e) G
   have hcs : ((extendedDegreeBound n k - G * U : ℕ) : ℝ) = extendedDegreeBound n k - (G : ℝ) * U := by
     rw [Nat.cast_sub hGU, Nat.cast_mul]
-  have hSecondBound2 : (G : ℝ) * k + 2 * G + n * k ≤ extendedDegreeBound n k := by exact_mod_cast hCardBound
+  have hSecondBound2 : (G : ℝ) * k + 2 * G + n * k ≤ extendedDegreeBound n k := by exact_mod_cast hUBound
   rw [hcs] at hH
   rw [heq]
   refine add_mem (Submodule.mul_mem_mul

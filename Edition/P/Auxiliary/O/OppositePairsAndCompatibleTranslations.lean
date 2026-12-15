@@ -86,7 +86,7 @@ theorem Orthogonal2.box_assoc2 (h : n ⊞₂ n' = 0) (hx : Orthogonal2 n n' x) (
     rw [normOf_box_sq, normOf_box_sq, normOf_box_sq, normOf_box_sq, inner_comm _ n, hx.inner_box_of_compatible h hy, hy.inner_box_left_of_compatible h hx,
       inner_comm n, inner_comm n]
     ring
-  refine box_of_box (le_of_sq_le_sq hn.le (normOf_nonneg _)) ?_
+  refine eq_add_of_norm_le (le_of_sq_le_sq hn.le (normOf_nonneg _)) ?_
   have h₁ := MetricCone.inner_box_left_of_compatible (x ⊞₂ y ⊞₂ n) y n
   have h₂ : ∀ z, pairing2 z x + pairing2 z y + pairing2 z n ≤ pairing2 (x ⊞₂ y ⊞₂ n) z := fun z => by
     rw [inner_comm _ z]

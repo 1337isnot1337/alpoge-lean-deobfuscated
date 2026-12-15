@@ -26,7 +26,7 @@ theorem upperRay_span_mem_and_le_base (v : Matrix ρ κ ℤ) {x : κ → Partiti
     SubmoduleModel.Sub.span_bounded_elements_eq_top v (fun i => R.upperRay (x i) (b i)) ∈ R.T.C ρ ∧
       SubmoduleModel.Sub.span_bounded_elements_eq_top v (fun i => R.upperRay (x i) (b i)) ≤ R.T.o.pow ρ :=
   ⟨Closed2.matrixSpan_mem_closed v fun i => (upper_ray_saturated_and_growth Z hℓ R hp (hx i) _).1,
-    columnSpan_le_pow v fun i => (upper_ray_saturated_and_growth Z hℓ R hp (hx i) _).2.1.trans (SubmoduleModel.Sub.pow_unit _).le⟩
+    matrix_span_le_pow v fun i => (upper_ray_saturated_and_growth Z hℓ R hp (hx i) _).2.1.trans (SubmoduleModel.Sub.pow_unit _).le⟩
 
 theorem integral_growth_sub_rank_eq_J [DecidableEq ρ] {s : Scheme2 CoordSlot ρ κ} (hs : s.IsStandard PartitionPath.IsAdapted2) :
     ∫ b, (R.T.growthRate (R.T.hom_isSaturated (R.towerSpan s b)) - if b < 0 then (Fintype.card ρ : ℝ) else 0) = Z.J s := by

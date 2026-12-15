@@ -27,15 +27,15 @@ theorem dist_half_le_norm_sub_add_error (x y : X) (e c : ℝ) (hd : dist y x ≤
     have := dist_triangle y x 0
     unfold norm2
     linarith
-  have hdNonneg : 0 ≤ dist y x := dist_nonneg
+  have hDistNonneg : 0 ≤ dist y x := dist_nonneg
   have hD0 : 0 ≤ dist ((1 / 2 : ℝ≥0) • y) x := dist_nonneg
   have hq : e ^ 2 / c * c = e ^ 2 := div_mul_cancel₀ _ hc.ne'
-  have hqPos2 : 0 ≤ e ^ 2 / c := div_nonneg (sq_nonneg e) hc.le
+  have hRatioNonneg : 0 ≤ e ^ 2 / c := div_nonneg (sq_nonneg e) hc.le
   have hA : c / 2 ≤ 2 * norm2 x - norm2 y := by linarith
-  have hDegreeLe : dist y x ^ 2 ≤ e ^ 2 := pow_le_pow_left₀ hdNonneg hd 2
+  have hDistSqLe : dist y x ^ 2 ≤ e ^ 2 := pow_le_pow_left₀ hDistNonneg hd 2
   have hsq : 4 * dist ((1 / 2 : ℝ≥0) • y) x ^ 2 ≤ 4 * (norm2 x - norm2 y / 2 + e ^ 2 / c) ^ 2 := by
     have key : 2 * e ^ 2 ≤ 4 * ((2 * norm2 x - norm2 y) * (e ^ 2 / c)) := by
-      nlinarith [mul_le_mul_of_nonneg_right hA hqPos2]
+      nlinarith [mul_le_mul_of_nonneg_right hA hRatioNonneg]
     nlinarith [sq_nonneg (norm2 x - norm2 y), sq_nonneg (e ^ 2 / c)]
   nlinarith
 

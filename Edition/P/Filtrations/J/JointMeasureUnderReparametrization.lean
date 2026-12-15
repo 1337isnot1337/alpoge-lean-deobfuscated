@@ -40,9 +40,9 @@ theorem joint_measure_prod_upper_sets (x y : Filtration2 L) {U V : Set ℝ} (hU 
 theorem jointMeasure_comp (φ ψ : ℝ → ℝ) (hφ : FrobeniusData φ) (hψ : FrobeniusData ψ) (x y : Filtration2 L) :
     jointMeasure (comp φ hφ x) (comp ψ hψ y) = (jointMeasure x y).map fun p => (φ p.1, ψ p.2) :=
   jointMeasure_unique _ _ fun a b => by
-    have measurable_coe_real : Measurable fun p : ℝ × ℝ => (φ p.1, ψ p.2) :=
+    have hMeas : Measurable fun p : ℝ × ℝ => (φ p.1, ψ p.2) :=
       (hφ.mono.measurable.comp measurable_fst).prodMk (hψ.mono.measurable.comp measurable_snd)
-    rw [map_measureReal_apply measurable_coe_real (measurableSet_Ici.prod measurableSet_Ici), step_comp, step_comp,
+    rw [map_measureReal_apply hMeas (measurableSet_Ici.prod measurableSet_Ici), step_comp, step_comp,
       ← joint_measure_prod_upper_sets x y (fun _ _ l h => h.trans (hφ.mono l)) fun _ _ l h => h.trans (hψ.mono l)]
     rfl
 

@@ -38,7 +38,7 @@ def slotOf (b : Bool) (s : ℕ × ℕ) (p : Fin 5) (t : Bool) (j : Fin z) : squa
 end cells
 
 variable (π : D → Equiv.Perm X) (cl : squareCoords D depth4 → Bool → Fin z → Λ) (n : squareCoords D depth4 → X → ℕ)
-def rotatedPoint (g : TaggedIndex D depth4) (v : Fin 4) (o : X) : X × ExtendedLabel D depth4 := (fourPermutations π g v o, exists_gl_conj_of_reindex g v)
+def rotatedPoint (g : TaggedIndex D depth4) (v : Fin 4) (o : X) : X × ExtendedLabel D depth4 := (fourPermutations π g v o, coordinateFamily g v)
 lemma rotatedPoint_injective (g : TaggedIndex D depth4) (v) : (rotatedPoint π g v).Injective := fun _ _ h => (fourPermutations π g v).injective (congrArg Prod.fst h)
 def pairCounts (o : X) (g : TaggedIndex D depth4) : ℕ × ℕ := (n (falseTaggedIndex g) o, n (trueTaggedIndex g) o)
 def combined_hypotheses (a : X × ExtendedLabel D depth4 → Λ → W) : Prop :=
@@ -89,8 +89,8 @@ def plainRow (m : ResidualIndex D depth4 → ℕ) (b b' : Bool) (k : ResidualInd
     (cond t (swapLabel b' k.1.2.2, k.1.2.2) (swapLabel b k.1.2.1, k.1.2.1), .inl (cl (swapResidualIndex b b' k) t j)))
 variable (cl) in
 def gadgetRow (μ : TaggedIndex D depth4 → rowProfile) (b : Bool) (g : TaggedIndex D depth4) (p : Fin 5) : Control z (squareSite D depth4 Λ z) :=
-  (routedValue b (μ (jointJetDomain b p g)) p, sd b p, fun t j =>
-    ((exists_gl_conj_of_reindex (jointJetDomain b p g) (rowSlot b p t), swapLabel b (exists_gl_conj_of_reindex (jointJetDomain b p g) (rowSlot b p t))), slotOf cl (jointJetDomain b p g) b (μ (jointJetDomain b p g)).1 p t j))
+  (routedValue b (μ (permuteTaggedIndex b p g)) p, sd b p, fun t j =>
+    ((coordinateFamily (permuteTaggedIndex b p g) (rowSlot b p t), swapLabel b (coordinateFamily (permuteTaggedIndex b p g) (rowSlot b p t))), slotOf cl (permuteTaggedIndex b p g) b (μ (permuteTaggedIndex b p g)).1 p t j))
 variable (π cl n) in
 def rowSchedule (μ : X → TaggedIndex D depth4 → rowProfile) (op : X → Bool) (q : ResidualIndex D depth4 ⊕ TaggedIndex D depth4) (p : Fin 5) (o : X) : Control z (squareSite D depth4 Λ z) :=
   q.elim (fun k => plainRow cl (n · o) (op o) (op (π k.1.1 o)) k p) fun g => gadgetRow cl (μ o) (op o) g p
@@ -120,7 +120,7 @@ lemma schedule_iff (hμ : ∀ o g, (μ o g).1 = pairCounts n o g) (a : X → squ
     refine forall_congr' fun g => ?_
     simp only [rowSchedule, gadgetRow, Sum.elim_inr, reorient_involutive _ _ g, hμ, auxConsistent]
     cases h : op o <;>
-      simp [h, hμ, Fin.forall_fin_succ, jointJetDomain, sd, rowSlot, exists_gl_conj_of_reindex, fourPermutations, endpointPermutation, extendedKey, falseTaggedIndex, trueTaggedIndex, slotOf, sideVertex, routedValue, squarePoint, rotatedPoint, pairCounts] <;>
+      simp [h, hμ, Fin.forall_fin_succ, permuteTaggedIndex, sd, rowSlot, coordinateFamily, fourPermutations, endpointPermutation, extendedKey, falseTaggedIndex, trueTaggedIndex, slotOf, sideVertex, routedValue, squarePoint, rotatedPoint, pairCounts] <;>
       simp [swapLabel] <;> tauto
 
 lemma sum_squareCoords_split {M : Type} [AddCommMonoid M] (f : squareCoords D depth4 → M) :
@@ -133,7 +133,7 @@ lemma rowCount_le {K : ℕ} (hμ : ∀ o g, (μ o g).1 = pairCounts n o g) (hr :
   · have := hn (swapResidualIndex (op o) (op (π k.1.1 o)) k) o
     simp only [rowSchedule, plainRow, Sum.elim_inl]; split_ifs <;> omega
   · simp only [rowSchedule, gadgetRow, Sum.elim_inr]
-    generalize jointJetDomain _ _ _ = g
+    generalize permuteTaggedIndex _ _ _ = g
     have a := quarter_le_counts (n := n) o g; have b := hr o g !op o; have := hn (falseTaggedIndex g) o; have := hn (trueTaggedIndex g) o
     fin_cases p <;> simp [routedValue, hμ, pairCounts] at a b ⊢ <;> omega
 
@@ -154,12 +154,12 @@ lemma sum_rowCount_le (hμ : ∀ o g, (μ o g).1 = pairCounts n o g) (hr : ∀ o
 
 abbrev convolveMatrix (q : ResidualIndex D depth4 ⊕ TaggedIndex D depth4) : ℕ := q.elim (fun _ => 640) fun _ => 1279
 
-lemma sum_rowPotential_eq (o : X) : ∑ q, (∑ p, ((rowSchedule π cl n μ op q p o).filtration : ℝ)) ^ 2 / convolveMatrix q =
+lemma sum_rowPotential_eq (o : X) : ∑ q, (∑ p, ((rowSchedule π cl n μ op q p o).effectiveLength : ℝ)) ^ 2 / convolveMatrix q =
     (∑ k : ResidualIndex D depth4, (n k o : ℝ) ^ 2) / 640 + endpointCutWeight (μ o) (op o) / 1279 := by
   rw [Fintype.sum_sum_type]
   congr 1
   · conv_rhs => rw [← (swapResidualIndex_involutive (op o) fun k => op (π k o)).bijective.sum_comp, sum_div]
-    simp [Control.filtration, rowSchedule, plainRow]
+    simp [Control.effectiveLength, rowSchedule, plainRow]
   · rw [endpointCutWeight, sum_div]; rfl
 
 end

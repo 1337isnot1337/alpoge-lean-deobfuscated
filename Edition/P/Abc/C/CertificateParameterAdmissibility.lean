@@ -25,7 +25,7 @@ theorem parameters_admissible : AdmissibleParameters := by
   intro j hj
   have hL := (depthExponent_lower_bounds j hj).2
   have hm := sixteen_le_depth j hj
-  have hAtomCount2 := polynomialPart_le_instanceSize j
+  have hDepthBound := polynomialPart_le_instanceSize j
   have hs : 289 ≤ (depth j + 1) ^ 2 := by nlinarith
   refine ⟨?_, ?_, ?_, ?_⟩
   · unfold DegreeBalance ambientDegree degreeParameter scaleParameter rankParameter

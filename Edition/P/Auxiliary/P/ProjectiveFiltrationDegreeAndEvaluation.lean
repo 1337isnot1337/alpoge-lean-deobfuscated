@@ -32,7 +32,7 @@ def degree4 (ξ : ProjectiveFiltration Λ M) : ℝ := ξ.extendedDegree.toReal
 def filtrationScore (N : Finset (OnePoint K)) (z : OnePoint K → M.F) (ξ : ProjectiveFiltration Λ M) : ℝ := ∑ v ∈ N, localPairing v (z v) ξ - ξ.degree4
 def hom {N : FiniteRankModel.{0} K} (φ : M.toSubmoduleModel.Hom N.toSubmoduleModel)
     (hφ : ∀ A : M.Sub Unit, FiniteRankModel.size2 (M := N) (φ.app Unit A) = FiniteRankModel.size2 A) (ξ : ProjectiveFiltration Λ M) : ProjectiveFiltration Λ N :=
-  Filtration2.map2 (ApproximableFamily.hom φ hφ) (ApproximableFamily.val_hom φ hφ) (ApproximableFamily.mem_hom_of_mem_hom_top φ hφ) ξ
+  Filtration2.map2 (ApproximableFamily.hom φ hφ) (ApproximableFamily.val_hom φ hφ) (ApproximableFamily.hom_top φ hφ) ξ
 def changeCoordinates [DecidableEq K] (γ : GL (Fin 2) K) (ξ : ProjectiveFiltration Λ M) : ProjectiveFiltration Λ M :=
   Filtration2.map2 (ApproximableFamily.changeCoordinates γ).toOrderEmbedding.toOrderHom (ApproximableFamily.val_change_coordinates γ) (ApproximableFamily.changeCoordinates γ).map_top ξ
 def iterateFrobenius2 (ξ : ProjectiveFiltration Λ M) : ProjectiveFiltration Λ M := Filtration2.map2 ApproximableFamily.iterateFrobenius2.toOrderEmbedding.toOrderHom ApproximableFamily.val_iterate_frobenius ApproximableFamily.iterateFrobenius2.map_top ξ

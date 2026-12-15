@@ -32,7 +32,7 @@ theorem scale_up_eq_up_scale (e : Compatibility A) (c t : ℝ) : (e.up c).scale_
 theorem scale_base_eq_base (t : ℝ) : (Compatibility.basis2 A).scale_transfer_props t = Compatibility.basis2 A := by
   simp only [Compatibility.basis2, Compatibility.scale_transfer_props, smul_zero, mul_zero]
 
-theorem trivial_radius_eq_zero : (Compatibility.basis2 A).radius2 = 0 := by
+theorem basis_radius : (Compatibility.basis2 A).radius2 = 0 := by
   simp [Compatibility.basis2, Compatibility.radius2]
 
 theorem stack_up_eq_up_sum {P : Type} [Fintype P] {B : P → Type} (e : ∀ p, Compatibility (B p)) (c : P → ℝ) :
@@ -96,7 +96,7 @@ theorem pair_value_le_base_add_self (s : ℝ) {τ u : Compatibility A} (h : (pai
   have cut := WeightedTensor.Reaches.value_le F (pair_reaches_product_zero_shift s τ u) h
   rwa [WeightedTensor.value_mul F (pair_base_T_ne_zero s hu) (by exact hτ), WeightedTensor.value_shift F _ hτ] at cut
 
-theorem value_convex (a : WeightedTensor) (h : a.T ≠ 0) (y y' : a.V → EuclideanPlane) (w w' : ∀ v, a.X v → ℝ) (c c' : ℝ) {θ : ℝ}
+theorem eval_with_geometry_convex (a : WeightedTensor) (h : a.T ≠ 0) (y y' : a.V → EuclideanPlane) (w w' : ∀ v, a.X v → ℝ) (c c' : ℝ) {θ : ℝ}
     (hθ : θ ∈ Set.Icc (0 : ℝ) 1) :
     (a.withGeometry ((1 - θ) • y + θ • y') ((1 - θ) • w + θ • w') ((1 - θ) * c + θ * c')).eval3 F ≤
       (1 - θ) * (a.withGeometry y w c).eval3 F + θ * (a.withGeometry y' w' c').eval3 F := by
@@ -109,7 +109,7 @@ theorem pair_value_convex_in_scale {τ u : Compatibility A} (h : (pair2 0 τ u).
     (hθ : θ ∈ Set.Icc (0 : ℝ) 1) :
     (pair2 ((1 - θ) * s + θ * s') τ (u.scale_transfer_props ((1 - θ) * a + θ * a'))).eval3 F ≤
       (1 - θ) * (pair2 s τ (u.scale_transfer_props a)).eval3 F + θ * (pair2 s' τ (u.scale_transfer_props a')).eval3 F := by
-  refine le_of_eq_of_le ?_ (value_convex F (pair2 0 τ u) h (pair2 s τ (u.scale_transfer_props a)).y (pair2 s' τ (u.scale_transfer_props a')).y
+  refine le_of_eq_of_le ?_ (eval_with_geometry_convex F (pair2 0 τ u) h (pair2 s τ (u.scale_transfer_props a)).y (pair2 s' τ (u.scale_transfer_props a')).y
     (pair2 s τ (u.scale_transfer_props a)).wt (pair2 s' τ (u.scale_transfer_props a')).wt (pair2 s τ (u.scale_transfer_props a)).w0 (pair2 s' τ (u.scale_transfer_props a')).w0 hθ)
   congr 1
   simp only [pair2, contract2, WeightedTensor.up, WeightedTensor.withGeometry, Compatibility.scale_transfer_props]

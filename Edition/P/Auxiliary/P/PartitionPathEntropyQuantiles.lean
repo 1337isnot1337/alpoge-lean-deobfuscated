@@ -22,7 +22,7 @@ def weight3 (I : Finset N) (x : PartitionPath N) (t : ℝ) : ℝ := partitionEnt
 
 theorem quantile_eq_weight_quantile (x : PartitionPath N) (I : Finset N) : x.importedProjectiveLevelBound I = quantile (weight3 I x) := rfl
 
-theorem supportEnvelope (h : x.Adapted2 I) : IsTailProfile (partitionEntropy I (agreeOn I)) (weight3 I x) where
+theorem antitone_of_adapted (h : x.Adapted2 I) : IsTailProfile (partitionEntropy I (agreeOn I)) (weight3 I x) where
   anti _ _ st := entropy_antitone I (join_at_monotone h st)
   left t := (h.left t).imp fun _ hAgree => ⟨hAgree.1, fun s hs => by rw [weight3, weight3, PartitionPath.joinAt, hAgree.2 s hs, PartitionPath.joinAt]⟩
   low := h.low.imp fun a ha t ht => by
@@ -47,7 +47,7 @@ theorem quantile_scale (x : PartitionPath N) {ξ : ℝ} (hξ : 0 < ξ) (r : ℝ)
 theorem quantile_lift (h : x.Adapted2 I) (ϱ : ℝ) (hr : r ∈ Ioc 0 (partitionEntropy I (agreeOn I))) :
     (x.lift ϱ I).importedProjectiveLevelBound I r = ϱ + x.importedProjectiveLevelBound I r :=
   quantile_eq_of_superlevel_iff (e := weight3 I (x.lift ϱ I)) fun t => by
-    rw [weight3, join_at_lift, ← sub_le_iff_le_add', quantile_eq_weight_quantile, (supportEnvelope h).le_quantile_iff hr, weight3]
+    rw [weight3, join_at_lift, ← sub_le_iff_le_add', quantile_eq_weight_quantile, (antitone_of_adapted h).le_quantile_iff hr, weight3]
 
 theorem quantile_of_single_step {a : ℝ} (h : ∀ t, x.joinAt I t = if t ≤ a then agreeOn I else ⊤)
     (hr : r ∈ Ioc 0 (partitionEntropy I (agreeOn I))) : x.importedProjectiveLevelBound I r = a :=
@@ -96,7 +96,7 @@ theorem weight_add_of_disjoint (h : x.Adapted2 I) (h' : x'.Adapted2 I') (hd : Di
 
 theorem quantile_inner_self_add_of_disjoint (h : x.Adapted2 I) (h' : x'.Adapted2 I') (hd : Disjoint I I') :
     quantileInner (I ∪ I') (x.add x') (x.add x') = quantileInner I x x + quantileInner I' x' x' :=
-  (supportEnvelope h).integral_quantile_sq_add (supportEnvelope h') (supportEnvelope (h.add h' hd)) (weight_add_of_disjoint h h' hd)
+  (antitone_of_adapted h).integral_quantile_sq_add (antitone_of_adapted h') (antitone_of_adapted (h.add h' hd)) (weight_add_of_disjoint h h' hd)
 
 theorem join_at_le_of_comparable_union (h : x.Adapted2 I) (h' : x'.Adapted2 I) (hd : Disjoint I D) (hc : Comparable3 (I ∪ D) x x')
     (hD : partitionEntropy D (agreeOn D) ≠ 0) {s t : ℝ} (hs : s ≤ 0) (ht : ¬t ≤ 0) : x.joinAt I s ≤ x'.joinAt I t := by
@@ -118,8 +118,8 @@ theorem quantile_inner_union_of_disjoint (h : x.Adapted2 I) (h' : x'.Adapted2 I)
   have drop : ∀ t, weight3 D (topPath : PartitionPath N) t = if t ≤ 0 then partitionEntropy D (agreeOn D) else 0 := fun t => by
     rw [weight3, join_at_top_path, apply_ite (partitionEntropy D), entropy_top]
   rw [← add_zero (quantileInner I x x'), ← quantile_inner_top_right (I := D) topPath]
-  refine (IsTailProfile.integral_quantile_mul_add_of_min_add (supportEnvelope h) (supportEnvelope h') (supportEnvelope hTopAdapted) (supportEnvelope hTopAdapted) (supportEnvelope hc.1)
-    (supportEnvelope hc.2.1) fun s t => ?_ :)
+  refine (IsTailProfile.integral_quantile_mul_add_of_min_add (antitone_of_adapted h) (antitone_of_adapted h') (antitone_of_adapted hTopAdapted) (antitone_of_adapted hTopAdapted) (antitone_of_adapted hc.1)
+    (antitone_of_adapted hc.2.1) fun s t => ?_ :)
   have pos := entropy_nonneg2 D (agreeOn D)
   rw [more h, more h', drop, drop]
   by_cases hD : partitionEntropy D (agreeOn D) = 0
@@ -137,15 +137,15 @@ theorem quantile_inner_eq_of_subset (h : x.Adapted2 I) (h' : x'.Adapted2 I) (le 
   rw [← Finset.union_sdiff_of_subset le] at hc ⊢
   exact quantile_inner_union_of_disjoint h h' Finset.disjoint_sdiff hc
 
-theorem comparable_self_of_adapted (h : x.Adapted2 I) : Comparable3 I x x :=
+theorem comparable_self2 (h : x.Adapted2 I) : Comparable3 I x x :=
   ⟨h, h, fun s t => (le_total s t).imp (fun st => join_at_monotone h st) fun hts => join_at_monotone h hts⟩
 
 theorem eq_top_path_of_quantile_inner_zero (h : x.Adapted2 I) (h₀ : quantileInner I x x = 0) : x = topPath := by
-  obtain ⟨above, below⟩ := (supportEnvelope h).profile_of_integral_quantile_sq_zero h₀
+  obtain ⟨above, below⟩ := (antitone_of_adapted h).profile_of_integral_quantile_sq_zero h₀
   funext t
   rw [PartitionPathRenaming.top_path_apply]
   split_ifs with ht
-  · rw [h.neg t ht, ← eq_of_le_of_entropy_le (Y := agreeOn I) le_rfl (join_at_on x I t) (below t ht).ge, agreeOn_inf_agreeOff_eq_bot]
+  · rw [h.neg t ht, ← eq_of_le_of_entropy_le (Y := agreeOn I) le_rfl (join_at_on x I t) (below t ht).ge, agreeOn_inf_agreeOff]
   · rw [← join_at_of_pos h (not_le.1 ht)]
     exact eq_of_le_of_entropy_le (join_at_on x I t) le_top ((above t (not_le.1 ht)).trans (entropy_top I).symm).le
 

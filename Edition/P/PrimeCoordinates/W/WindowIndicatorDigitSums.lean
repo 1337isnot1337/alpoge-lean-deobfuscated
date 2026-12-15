@@ -18,19 +18,19 @@ namespace AuxiliaryTheory.PrimeCoordinates.DigitCombination
 open MetricCone
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {D : WeightedSupportSystem W} {n : ℕ} {η : ℝ} {Λ : Finset ℝ}
 
-def lowWindowWeights (η l : ℝ) (j : ℕ) : ℕ → ℝ → ℝ≥0 := fun i => if i < j then windowIndicator η l else 0
+def prefixWindowWeight (η l : ℝ) (j : ℕ) : ℕ → ℝ → ℝ≥0 := fun i => if i < j then windowIndicator η l else 0
 def complementWindow (η : ℝ) (Λ : Finset ℝ) : ℝ → ℝ≥0 := 1 - ∑ l ∈ Λ, windowIndicator η l
 
 theorem zero_weight_admissible : isAdmissibleWeight p 0 := isAdmissibleWeight.const 0
-theorem admissible_one : isAdmissibleWeight p 1 := isAdmissibleWeight.const 1
+theorem is_admissible_weight_one : isAdmissibleWeight p 1 := isAdmissibleWeight.const 1
 theorem admissible_sum {ι : Type} {s : Finset ι} {γ : ι → ℝ → ℝ≥0} (h : ∀ i ∈ s, isAdmissibleWeight p (γ i)) :
     isAdmissibleWeight p (∑ i ∈ s, γ i) := Finset.sum_induction γ _ (fun _ _ => isAdmissibleWeight.add) zero_weight_admissible h
-theorem lowWindowWeights_admissible (l : ℝ) (j i : ℕ) : isAdmissibleWeight p (lowWindowWeights η l j i) := by
-  unfold lowWindowWeights
+theorem is_admissible_weight_prefix_window (l : ℝ) (j i : ℕ) : isAdmissibleWeight p (prefixWindowWeight η l j i) := by
+  unfold prefixWindowWeight
   split_ifs
   exacts [window_indicator_admissible η l, zero_weight_admissible]
 theorem complementWindow_admissible : isAdmissibleWeight p (complementWindow η Λ) :=
-  admissible_one.sub2 (admissible_sum (p := p) fun l _ => window_indicator_admissible η l).1
+  is_admissible_weight_one.sub2 (admissible_sum (p := p) fun l _ => window_indicator_admissible η l).1
 
 theorem window_indicator_mul_self (l μ : ℝ) : windowIndicator η l μ * windowIndicator η l μ = windowIndicator η l μ := by
   by_cases hμ : μ ∈ joinShiftedUnit η l <;> simp [windowIndicator, hμ]
@@ -43,7 +43,7 @@ theorem window_mul_complement_eq_zero {l : ℝ} (hl : l ∈ Λ) (μ : ℝ) : win
   · rw [windowIndicator, Set.indicator_of_notMem hμ, zero_mul]
 
 section Disjoint
-variable (hd : ∀ l ∈ Λ, ∀ l' ∈ Λ, l < l' → hi2 η l ≤ lo η l')
+variable (hd : ∀ l ∈ Λ, ∀ l' ∈ Λ, l < l' → upperWindow η l ≤ lo η l')
 include hd
 theorem window_eq_of_mem_both {l l' μ : ℝ} (hl : l ∈ Λ) (hl' : l' ∈ Λ) (hμ : μ ∈ joinShiftedUnit η l) (hμ' : μ ∈ joinShiftedUnit η l') : l = l' := by
   rcases lt_trichotomy l l' with h | h | h
@@ -107,44 +107,44 @@ theorem box_sum_weighted_digit_sums {ι : Type} (s : Finset ι) {γ : ι → ℕ
       (weighted_digit_sum_linear_and_gram (h a) (fun i => Finset.sum_apply i s γ ▸ admissible_sum fun q _ => h q i) 1 hE).1]
 
 theorem gram_image_translated_image {l : ℝ} {j : ℕ} (hj : j ≤ n) {γ : ℕ → ℝ → ℝ≥0} (hγ : ∀ i, isAdmissibleWeight p (γ i)) :
-    pairing2 (weighted_digit_sum_mem D n (lowWindowWeights η l j) E) (weighted_digit_sum_mem D n γ E) =
+    pairing2 (weighted_digit_sum_mem D n (prefixWindowWeight η l j) E) (weighted_digit_sum_mem D n γ E) =
       ∑ i ∈ Finset.range j, ∫ μ, ((windowIndicator η l μ * γ i μ : ℝ≥0) : ℝ) ∂D.m := by
-  rw [(weighted_digit_sum_linear_and_gram (lowWindowWeights_admissible l j) hγ 1 hE).2.2, ← Finset.sum_subset (Finset.range_mono hj) fun i _ hi => by
-    simp [lowWindowWeights, Finset.mem_range.not.1 hi]]
-  exact Finset.sum_congr rfl fun i hi => by simp [lowWindowWeights, Finset.mem_range.1 hi]
+  rw [(weighted_digit_sum_linear_and_gram (is_admissible_weight_prefix_window l j) hγ 1 hE).2.2, ← Finset.sum_subset (Finset.range_mono hj) fun i _ hi => by
+    simp [prefixWindowWeight, Finset.mem_range.not.1 hi]]
+  exact Finset.sum_congr rfl fun i hi => by simp [prefixWindowWeight, Finset.mem_range.1 hi]
 
 omit hE in
 theorem window_indicator_moments {l : ℝ} (h : Orthogonal2 p η l) : ∫ μ, (windowIndicator η l μ : ℝ) ∂D.m = dyadicScale η := by
   rw [D.measure_eq_canonical (le_trans (by norm_num) h.hLarge), h.window_indicator_moments.1]
 
 theorem gram_lowWindow_top {l : ℝ} (h : Orthogonal2 p η l) {j : ℕ} (hj : j ≤ n) :
-    pairing2 (weighted_digit_sum_mem D n (lowWindowWeights η l j) E) (partitionValue W E) = j * dyadicScale η := by
-  rw [← weighted_digit_sum_one (D := D) hE, gram_image_translated_image hE hj fun _ => admissible_one]
+    pairing2 (weighted_digit_sum_mem D n (prefixWindowWeight η l j) E) (partitionValue W E) = j * dyadicScale η := by
+  rw [← weighted_digit_sum_one (D := D) hE, gram_image_translated_image hE hj fun _ => is_admissible_weight_one]
   simp [window_indicator_moments h]
 theorem gram_lowWindow_nested {l : ℝ} (h : Orthogonal2 p η l) {j j' : ℕ} (hj : j ≤ j') (hj' : j' ≤ n) :
-    pairing2 (weighted_digit_sum_mem D n (lowWindowWeights η l j) E) (weighted_digit_sum_mem D n (lowWindowWeights η l j') E) = j * dyadicScale η := by
-  rw [gram_image_translated_image hE (hj.trans hj') (lowWindowWeights_admissible l j'), Finset.sum_congr rfl fun i hi => by
-    rw [lowWindowWeights, ite_eq_left ((Finset.mem_range.1 hi).trans_le hj)]]
+    pairing2 (weighted_digit_sum_mem D n (prefixWindowWeight η l j) E) (weighted_digit_sum_mem D n (prefixWindowWeight η l j') E) = j * dyadicScale η := by
+  rw [gram_image_translated_image hE (hj.trans hj') (is_admissible_weight_prefix_window l j'), Finset.sum_congr rfl fun i hi => by
+    rw [prefixWindowWeight, ite_eq_left ((Finset.mem_range.1 hi).trans_le hj)]]
   simp only [window_indicator_mul_self, window_indicator_moments h, Finset.sum_const, Finset.card_range, nsmul_eq_mul]
 theorem gram_lowWindow_complement {l : ℝ} (hl : l ∈ Λ) {j : ℕ} (hj : j ≤ n) :
-    pairing2 (weighted_digit_sum_mem D n (lowWindowWeights η l j) E) (complementWindowLevel D n η Λ E) = 0 := by
+    pairing2 (weighted_digit_sum_mem D n (prefixWindowWeight η l j) E) (complementWindowLevel D n η Λ E) = 0 := by
   rw [complementWindowLevel_eq, gram_image_translated_image hE hj fun _ => complementWindow_admissible]
   simp [window_mul_complement_eq_zero hl]
-theorem gram_translated_images (hd : ∀ l ∈ Λ, ∀ l' ∈ Λ, l < l' → hi2 η l ≤ lo η l') {l l' : ℝ} (hl : l ∈ Λ) (hl' : l' ∈ Λ)
+theorem gram_translated_images (hd : ∀ l ∈ Λ, ∀ l' ∈ Λ, l < l' → upperWindow η l ≤ lo η l') {l l' : ℝ} (hl : l ∈ Λ) (hl' : l' ∈ Λ)
     (e : l ≠ l') {j : ℕ} (hj : j ≤ n) (j' : ℕ) :
-    pairing2 (weighted_digit_sum_mem D n (lowWindowWeights η l j) E) (weighted_digit_sum_mem D n (lowWindowWeights η l' j') E) = 0 := by
-  rw [gram_image_translated_image hE hj (lowWindowWeights_admissible l' j')]
+    pairing2 (weighted_digit_sum_mem D n (prefixWindowWeight η l j) E) (weighted_digit_sum_mem D n (prefixWindowWeight η l' j') E) = 0 := by
+  rw [gram_image_translated_image hE hj (is_admissible_weight_prefix_window l' j')]
   refine Finset.sum_eq_zero fun i _ => ?_
-  unfold lowWindowWeights
+  unfold prefixWindowWeight
   split_ifs <;> simp [window_mul_window_eq_zero hd hl hl' e]
 
-theorem box_lowWindows_complement_eq_top (hd : ∀ l ∈ Λ, ∀ l' ∈ Λ, l < l' → hi2 η l ≤ lo η l') :
-    coneSum Finset.univ (fun l : Λ => weighted_digit_sum_mem D n (lowWindowWeights η l n) E) ⊞₂ complementWindowLevel D n η Λ E = partitionValue W E := by
-  rw [box_sum_weighted_digit_sums hE _ fun (l : Λ) => lowWindowWeights_admissible l n, complementWindowLevel_eq, ← (weighted_digit_sum_linear_and_gram (fun i => Finset.sum_apply i _
-    (fun l : Λ => lowWindowWeights η l n) ▸ admissible_sum fun l _ => lowWindowWeights_admissible l n i) (fun _ => complementWindow_admissible) 1 hE).1,
+theorem box_lowWindows_complement_eq_top (hd : ∀ l ∈ Λ, ∀ l' ∈ Λ, l < l' → upperWindow η l ≤ lo η l') :
+    coneSum Finset.univ (fun l : Λ => weighted_digit_sum_mem D n (prefixWindowWeight η l n) E) ⊞₂ complementWindowLevel D n η Λ E = partitionValue W E := by
+  rw [box_sum_weighted_digit_sums hE _ fun (l : Λ) => is_admissible_weight_prefix_window l n, complementWindowLevel_eq, ← (weighted_digit_sum_linear_and_gram (fun i => Finset.sum_apply i _
+    (fun l : Λ => prefixWindowWeight η l n) ▸ admissible_sum fun l _ => is_admissible_weight_prefix_window l n i) (fun _ => complementWindow_admissible) 1 hE).1,
     ← weighted_digit_sum_one (D := D) hE]
   refine weighted_digit_sum_congr (fun i hi => ?_) E
   rw [Pi.add_apply, Finset.sum_apply, ← windows_add_complement_eq_one hd, ← Finset.sum_coe_sort Λ]
-  simp only [lowWindowWeights, ite_eq_left hi]
+  simp only [prefixWindowWeight, ite_eq_left hi]
 
 end AuxiliaryTheory.PrimeCoordinates.DigitCombination

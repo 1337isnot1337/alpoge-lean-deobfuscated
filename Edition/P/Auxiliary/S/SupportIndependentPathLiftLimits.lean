@@ -42,17 +42,17 @@ theorem on_pair {x x' : PartitionPath N} (h : x.Adapted2 I) (h' : x'.Adapted2 I)
   rintro (_ | _)
   exacts [h, h']
 
-theorem tower_isStandard {Q : PartitionPath N → Prop} {x x' : PartitionPath N} (h : Q x) (h' : Q x') (ϑ : ℝ) :
+theorem isStandard_pair {Q : PartitionPath N → Prop} {x x' : PartitionPath N} (h : Q x) (h' : Q x') (ϑ : ℝ) :
     (Scheme2.pair2 x x' ϑ).IsStandard Q := Scheme2.admissible_weighted_pair h h' 0 ϑ
 
 variable [Fintype ρ] [DecidableEq ρ] [Fintype κ] [Fintype ρ'] [DecidableEq ρ'] [Fintype κ']
   {s : Scheme2 N ρ κ} {s' : Scheme2 N ρ' κ'}
 
-theorem exists_generating_set (hs : s.IsStandard IsAdapted2) : ∃ I, s.On2 I := exists_common_support s.x hs.1
+theorem exists_on (hs : s.IsStandard IsAdapted2) : ∃ I, s.On2 I := exists_common_support s.x hs.1
 
 theorem exists_common_scheme_support (hs : s.IsStandard IsAdapted2) (hs' : s'.IsStandard IsAdapted2) : ∃ I, s.On2 I ∧ s'.On2 I :=
-  let ⟨I, h⟩ := exists_generating_set hs
-  let ⟨I', h'⟩ := exists_generating_set hs'
+  let ⟨I, h⟩ := exists_on hs
+  let ⟨I', h'⟩ := exists_on hs'
   ⟨I ∪ I', on_mono h Finset.subset_union_left, on_mono h' Finset.subset_union_right⟩
 
 theorem eventually_standard_up (hs : s.IsStandard IsAdapted2) (on : s.On2 I) : ∀ᶠ ϱ : ℝ in atTop, (up ϱ I s).IsStandard PartitionPath.ImportedChain :=
@@ -88,7 +88,7 @@ theorem isLiftLimit_of_exists_tendsto (hl : l ≤ atTop) (hf : BoxEstimates Part
     (conv : ∀ {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] {s : Scheme2 N ρ κ} {I : Finset N},
       s.IsStandard IsAdapted2 → s.On2 I → ∃ a, Tendsto (fun ϱ => f (up ϱ I s)) l (𝓝 a)) : IsLiftLimit l f (liftLimit l f) where
   tendsto hs on :=
-    have hGenSpec := Classical.epsilon_spec (exists_generating_set hs)
+    have hGenSpec := Classical.epsilon_spec (exists_on hs)
     (tendsto_nhds_limUnder (conv hs hGenSpec)).congr' (hl (eventually_up_eq_of_on hf hs hGenSpec on))
 
 namespace IsLiftLimit
@@ -106,7 +106,7 @@ theorem le (hs : s.IsStandard IsAdapted2) (hs' : s'.IsStandard IsAdapted2) (on :
 theorem move (hf : BoxEstimates PartitionPath.ImportedChain f) (s : Scheme2 N ρ κ) (g : Equiv.Perm (Config N)) (hs : s.IsStandard IsAdapted2)
     (hg : IsLocalRenaming g) : f' (s.mapPaths (PartitionPath.move g)) = f' s := by
   obtain ⟨A, hAG⟩ := hg
-  obtain ⟨B, on⟩ := exists_generating_set hs
+  obtain ⟨B, on⟩ := exists_on hs
   replace hAG := hAG.mono (Finset.subset_union_left (s₂ := B))
   replace on := on_mono on (Finset.subset_union_right (s₁ := A))
   refine lim.eq hl ⟨fun i => (hs.1 i).move ⟨_, hAG⟩, hs.2⟩ hs
@@ -123,8 +123,8 @@ theorem additionLawsExistIff (hf : BoxEstimates PartitionPath.ImportedChain f) :
     rw [Scheme2.sum2, up_glue]
     exact hf.add _ _ valid valid'
   diag x β hx := by
-    have hs := Scheme2.diag_preserves_predicate hx β
-    obtain ⟨I, on⟩ := exists_generating_set hs
+    have hs := Scheme2.isStandard_diagonal hx β
+    obtain ⟨I, on⟩ := exists_on hs
     exact tendsto_nhds_unique ((lim.tendsto hs on).congr'
       (hl ((eventually_standard_up hs on).mono fun ϱ valid => hf.diag _ β valid.1))) tendsto_const_nhds
   mono s s' p p' q hs hs' e e' hWitness hq := by
@@ -145,14 +145,14 @@ theorem additionLawsExistIff (hf : BoxEstimates PartitionPath.ImportedChain f) :
     lim.eq hl ⟨fun i => ⟨_, (on i).add hGenerated hd⟩, hs.2⟩ hs (fun i => (on i).add hGenerated hd) on
       (eventually_up_add_disjoint_eq hf hs on hGenerated hd)
   raise s c hs := by
-    obtain ⟨I, on⟩ := exists_generating_set hs
+    obtain ⟨I, on⟩ := exists_on hs
     exact tendsto_nhds_unique ((lim.tendsto (s := s.withShifts fun i => s.β i + c) hs on).congr'
       (hl ((eventually_standard_up hs on).mono fun ϱ valid => hf.raise _ c valid))) ((lim.tendsto hs on).add_const _)
 
 theorem scaleColumn [DecidableEq κ] {i : κ} {q : ℤ} {c : ℝ}
     (hf : ∀ s : Scheme2 N ρ κ, s.IsStandard PartitionPath.ImportedChain → (s.scaleColumn i q c).IsStandard PartitionPath.ImportedChain → f (s.scaleColumn i q c) = f s)
     (hs : s.IsStandard IsAdapted2) (hs' : (s.scaleColumn i q c).IsStandard IsAdapted2) : f' (s.scaleColumn i q c) = f' s :=
-  let ⟨_, on⟩ := exists_generating_set hs
+  let ⟨_, on⟩ := exists_on hs
   lim.eq hl hs' hs on on ((eventually_standard_up hs on).mono fun _ valid => hf _ valid ⟨valid.1, hs'.2⟩)
 
 theorem transfer_prime_family_laws {Δ Δ' : ℕ → Functional N} (h : PrimeDefects PartitionPath.ImportedChain f Δ)
@@ -160,11 +160,11 @@ theorem transfer_prime_family_laws {Δ Δ' : ℕ → Functional N} (h : PrimeDef
   additionLawsExistIff ℓ hℓ := (hPrimeLimit ℓ hℓ).additionLawsExistIff hl (h.additionLawsExistIff ℓ hℓ)
   prime ℓ hℓ _ _ _ _ _ _ _ i := (hPrimeLimit ℓ hℓ).scaleColumn hl fun s => h.prime ℓ hℓ s i
   le ℓ hℓ _ _ _ _ _ _ hs :=
-    let ⟨_, on⟩ := exists_generating_set hs
+    let ⟨_, on⟩ := exists_on hs
     le_of_tendsto_of_tendsto ((hPrimeLimit ℓ hℓ).tendsto hs on) (lim.tendsto hs on)
       (hl ((eventually_standard_up hs on).mono fun _ valid => h.le ℓ hℓ _ valid))
   star s hs P hP ε hε := by
-    obtain ⟨I, on⟩ := exists_generating_set hs
+    obtain ⟨I, on⟩ := exists_on hs
     obtain ⟨sh, w, share, hShare, hShareAux⟩ := exists_support_of_tendsto l s.v s.β
       (fun ϱ β => f (up ϱ I (s.withShifts β))) (fun β => f' (s.withShifts β))
       (fun ϱ => ∑ ℓ ∈ P, Real.log ℓ * (f (up ϱ I s) - Δ ℓ (up ϱ I s)))

@@ -16,7 +16,7 @@ open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomi
 
 private theorem integer_log_height_zero : ArithmeticCore.integerLogHeight 0 = 0 := by simp [ArithmeticCore.integerLogHeight]
 
-private theorem logHeight_mul_le2 (x y : ℤ) : ArithmeticCore.integerLogHeight (x * y) ≤ ArithmeticCore.integerLogHeight x + ArithmeticCore.integerLogHeight y := by
+private theorem integer_log_height_mul_le (x y : ℤ) : ArithmeticCore.integerLogHeight (x * y) ≤ ArithmeticCore.integerLogHeight x + ArithmeticCore.integerLogHeight y := by
   unfold ArithmeticCore.integerLogHeight
   rw [← Real.log_mul (by positivity) (by positivity)]
   refine Real.log_le_log (by positivity) (max_le ?_ ?_)
@@ -29,12 +29,12 @@ private theorem integer_log_height_mono_abs {x y : ℤ} (h : |x| ≤ |y|) : Arit
   refine Real.log_le_log (by positivity) (max_le_max le_rfl ?_)
   exact_mod_cast h
 
-private theorem integerLogHeight_pow_le (x : ℤ) (n : ℕ) : ArithmeticCore.integerLogHeight (x ^ n) ≤ n * ArithmeticCore.integerLogHeight x := by
+private theorem integer_log_height_pow_le (x : ℤ) (n : ℕ) : ArithmeticCore.integerLogHeight (x ^ n) ≤ n * ArithmeticCore.integerLogHeight x := by
   induction n with
   | zero => simp [ArithmeticCore.integerLogHeight]
   | succ n ih =>
     rw [pow_succ, Nat.cast_succ]
-    linarith [logHeight_mul_le2 (x ^ n) x]
+    linarith [integer_log_height_mul_le (x ^ n) x]
 
 private theorem integer_log_height_abs (x : ℤ) : ArithmeticCore.integerLogHeight |x| = ArithmeticCore.integerLogHeight x := by simp [ArithmeticCore.integerLogHeight]
 
@@ -80,8 +80,8 @@ private theorem eval_aeval_eq_eval {σ τ R : Type} [CommRing R] (x : τ → R) 
 
 private theorem eval_scaled_polynomial {σ R : Type} [CommRing R] (Δ : R) (e : ℕ) (P : MvPolynomial σ R)
     (x : σ → R) (hP : P.totalDegree ≤ e) :
-    eval (fun l => Δ * x l) (homogenizeWith Δ e P) = Δ ^ e * eval x P := by
-  unfold homogenizeWith
+    eval (fun l => Δ * x l) (homogenizeAt Δ e P) = Δ ^ e * eval x P := by
+  unfold homogenizeAt
   rw [map_sum, eval_eq, Finset.mul_sum]
   refine Finset.sum_congr rfl fun m hm => ?_
   rw [eval_monomial]
@@ -112,7 +112,7 @@ theorem exists_prime_integer_null_vanishing (F : Type) [Field F] [NumberField F]
           ArithmeticCore.HeightElimination.lD2 F)
     (hRhoEq : ∀ i, ∑ b : Fin d, C (θ ^ (b : ℕ)) * map (Int.castRingHom (𝓞 F)) (ρ' (i, b)) =
       aeval (fun l : ι => ∑ a : Fin d, C (θ ^ (a : ℕ)) * X (l, a))
-        (homogenizeWith (Δ : 𝓞 F) (k + 1) (ρ i)))
+        (homogenizeAt (Δ : 𝓞 F) (k + 1) (ρ i)))
     (hC : ArithmeticCore.PrimeSelectionBound (ι × Fin d) (κ × Fin d) Unit n s (transferBound k) J₀ Q)
     (hJ₀ : J₀ ≤ J) (hIndexJ : (((Q + 1) * transferBound k : ℕ) : ℝ) * ArithmeticCore.HeightElimination.lD2 F ≤ J)
     (hz : ∀ l, Real.log (max 1 (house (z l : F))) ≤ τ l * J ∧ τ l ≤ 1 / 5)
@@ -156,7 +156,7 @@ theorem exists_prime_integer_null_vanishing (F : Type) [Field F] [NumberField F]
     have := hc _ hpe
     have hkJLe : ((k : ℝ) + 1) * J ≤ B * J :=
       mul_le_mul_of_nonneg_right (by exact_mod_cast (by omega : k + 1 ≤ B)) hJNonneg
-    linarith [logHeight_mul_le2 M Δ, hT.deltaHeight]
+    linarith [integer_log_height_mul_le M Δ, hT.deltaHeight]
   have hEvalEq : ∀ j, eval z' (signedNormPolynomial co Nf z u j) = |Δ ^ d * Algebra.norm ℤ (z (u j))| := by
     intro j
     have hEvalNorm : eval (co (z (u j))) Nf = Δ ^ d * Algebra.norm ℤ (z (u j)) := by
@@ -222,7 +222,7 @@ theorem exists_prime_integer_null_vanishing (F : Type) [Field F] [NumberField F]
         gcongr; exact hT.deltaHeight
       have e2 := hc _ hPrimeBound
       push_cast at e2
-      linarith [logHeight_mul_le2 (Δ ^ d) (Algebra.norm ℤ (z (u j))), integerLogHeight_pow_le Δ d]
+      linarith [integer_log_height_mul_le (Δ ^ d) (Algebra.norm ℤ (z (u j))), integer_log_height_pow_le Δ d]
     refine ⟨fun _ => ⟨⟨?_, fun m => hQ _ ?_⟩, by omega, ?_, ?_⟩,
       fun a b h => (h (Subsingleton.elim a b)).elim, by positivity, ?_⟩
     · refine (totalDegree_mul _ _).trans ?_

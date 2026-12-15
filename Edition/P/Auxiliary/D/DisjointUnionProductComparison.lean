@@ -27,7 +27,7 @@ theorem split_permuted_injective (c : Fin m) : Function.Injective (splitPermuted
   CMFieldProperties2.split_injective subset_union_left subset_union_right subset_rfl
     (Prod.ext (MulAction.injective _ (Prod.mk.inj h).1) (MulAction.injective _ (Prod.mk.inj h).2))
 
-private theorem shifted_step_perm_eq_iff (σ : Equiv.Perm (Fin (2 ^ j))) (Y : CoordIndex BinaryIndex) (ω ω' : CMFieldProperties2 I j) :
+private theorem shifted_step_smul_eq_iff (σ : Equiv.Perm (Fin (2 ^ j))) (Y : CoordIndex BinaryIndex) (ω ω' : CMFieldProperties2 I j) :
     (σ • ω).component2 Y = (σ • ω').component2 Y ↔ ω.component2 Y = ω'.component2 Y := by
   rw [CMFieldProperties2.class_word_smul, CMFieldProperties2.class_word_smul]
   exact ⟨fun h => funext fun i => by simpa using congrFun h (σ i), fun h => by rw [h]⟩
@@ -36,9 +36,9 @@ theorem shifted_step_eq_iff_split (hx : IsAdmissible I x) (hx' : IsAdmissible I'
     ω.component2 (x.add x' e) = ω'.component2 (x.add x' e) ↔ (splitPermuted g c ω).1.component2 (x e) = (splitPermuted g c ω').1.component2 (x e) ∧
       (splitPermuted g c ω).2.component2 (x' e) = (splitPermuted g c ω').2.component2 (x' e) := by
   rw [add_path_apply_pos he, CMFieldProperties2.shifted_step_inf_eq_iff subset_union_left subset_union_right (hx.2.pos e he) (hx'.2.pos e he)]
-  exact and_congr (shifted_step_perm_eq_iff _ _ _ _).symm (shifted_step_perm_eq_iff _ _ _ _).symm
+  exact and_congr (shifted_step_smul_eq_iff _ _ _ _).symm (shifted_step_smul_eq_iff _ _ _ _).symm
 
-def localShiftPoint (E : Finset ℝ) (j : ℕ) (e : E) : EuclideanPlane := !₂[e * dyadicScale j, 0]
+def scaledAxisPoint (E : Finset ℝ) (j : ℕ) (e : E) : EuclideanPlane := !₂[e * dyadicScale j, 0]
 
 structure AdmissibleScale (I I' : Finset BinaryIndex) (E : Finset ℝ) (x x' : PartitionPath BinaryIndex) : Prop where
   on : IsAdmissible I x
@@ -63,7 +63,7 @@ private theorem product_approx_padded_union (h : AdmissibleScale I I' E x x') (h
     {φ : (CMFieldProperties2 I j × CMFieldProperties2 I' j) × Fin n → CMFieldProperties2 (I ∪ I') j × Fin m} (hφ : Function.Injective φ)
     (hg : ∀ β, splitPermuted g (φ β).2 (φ β).1 = β.1)
     (hδ : |scaledPathLogCount (x.add x') (I ∪ I') j - (scaledPathLogCount x I j + scaledPathLogCount x' I' j)| ≤ δ) (c : ℝ) :
-    ApproxPaddedRefines φ (Fin m) (localShiftPoint E j) δ (R * dyadicScale j) (((canonicalConfig I j x).mul (canonicalConfig I' j x')).up c)
+    ApproxPaddedRefines φ (Fin m) (scaledAxisPoint E j) δ (R * dyadicScale j) (((canonicalConfig I j x).mul (canonicalConfig I' j x')).up c)
       ((canonicalConfig (I ∪ I') j (x.add x')).up c) := by
   refine ⟨_, _, ((breakpointConfig_mono h.sub).mul (breakpointConfig_mono h.sub')).up le_rfl, ?_,
     (breakpoint_config_controlled_approx (h.on.add h.hGenerated).1.1 hE).up c, breakpoint_mul_radius_le hR hE, breakpoint_config_radius_le (x := x.add x') (I := I ∪ I') hR hE⟩
@@ -83,7 +83,7 @@ private theorem union_approx_padded_product (h : AdmissibleScale I I' E x x') (h
     {φ : CMFieldProperties2 (I ∪ I') j × Fin m → (CMFieldProperties2 I j × CMFieldProperties2 I' j) × Fin n} (hφ : Function.Injective φ)
     (hg : ∀ β, (φ β).1 = splitPermuted g β.2 β.1)
     (hδ : |scaledPathLogCount (x.add x') (I ∪ I') j - (scaledPathLogCount x I j + scaledPathLogCount x' I' j)| ≤ δ) (c : ℝ) :
-    ApproxPaddedRefines φ (Fin m) (localShiftPoint E j) δ (R * dyadicScale j) ((canonicalConfig (I ∪ I') j (x.add x')).up c)
+    ApproxPaddedRefines φ (Fin m) (scaledAxisPoint E j) δ (R * dyadicScale j) ((canonicalConfig (I ∪ I') j (x.add x')).up c)
       (((canonicalConfig I j x).mul (canonicalConfig I' j x')).up c) := by
   refine ⟨_, _, (breakpointConfig_mono h.sub_add).up le_rfl, ?_,
     ((breakpoint_config_controlled_approx h.on.1.1 hE).mul (breakpoint_config_controlled_approx h.hGenerated.1.1 hE)).up c, breakpoint_config_radius_le (x := x.add x') (I := I ∪ I') hR hE,
@@ -103,7 +103,7 @@ private theorem exists_common_breakpoint_scale (hd : Disjoint I I') {ι : Type} 
     (hz : ∀ i, IsAdmissible I (z i).1 ∧ IsAdmissible I' (z i).2) : ∃ (E : Finset ℝ) (R C : ℝ), 0 ≤ R ∧ (∀ e ∈ E, e ∈ Set.Ioc 0 R) ∧
       ∀ i, AdmissibleScale I I' E (z i).1 (z i).2 ∧ ∀ j, #(I ∪ I') ≤ j → |scaledPathLogCount ((z i).1.add (z i).2) (I ∪ I') j -
         (scaledPathLogCount (z i).1 I j + scaledPathLogCount (z i).2 I' j)| ≤ C * (dyadicScale j * (j + 1)) := by
-  choose C hC using fun i => exists_path_integral_add_error hd (hz i).1 (hz i).2
+  choose C hC using fun i => scaled_path_log_count_add_error_le hd (hz i).1 (hz i).2
   let E := univ.biUnion fun i => minimalBreakpoints (z i).1 ∪ minimalBreakpoints (z i).2 ∪ minimalBreakpoints ((z i).1.add (z i).2)
   have sub : ∀ i, _ ⊆ E := fun i =>
     subset_biUnion_of_mem (fun i => minimalBreakpoints (z i).1 ∪ minimalBreakpoints (z i).2 ∪ minimalBreakpoints ((z i).1.add (z i).2)) (mem_univ i)
@@ -179,7 +179,7 @@ theorem eventual_disjoint_path_estimate (F : Flat) (hd : Disjoint I I') {ι κ :
   have := Fin.pos_iff_nonempty.1 hHiPos
   have := Fin.pos_iff_nonempty.1 hNPos
   have hScaledRNonneg : 0 ≤ R * dyadicScale j := mul_nonneg hR (variance_pos j).le
-  have hq : ∀ e, ‖localShiftPoint E j e‖ ≤ R * dyadicScale j := fun e => (norm_vec_two_eq_abs _).trans_le <|
+  have hq : ∀ e, ‖scaledAxisPoint E j e‖ ≤ R * dyadicScale j := fun e => (norm_vec_two_eq_abs _).trans_le <|
     (abs_of_pos (mul_pos (hE e e.2).1 (variance_pos j))).trans_le (mul_le_mul_of_nonneg_right (hE e e.2).2 (variance_pos j).le)
   have hμ : Real.log (Fintype.card (Fin n)) ≤ C' * (j + 1) := by
     rw [Fintype.card_fin]

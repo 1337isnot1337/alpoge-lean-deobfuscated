@@ -32,9 +32,9 @@ private theorem exists_integer_of_floor_mismatch {J i : ℕ} (hIndexJ : 0 < J) {
   have h₁ := Int.floor_le (J * (q.1 - q.2))
   have h₂ := Int.lt_floor_add_one (J * (q.1 - q.2))
   set m := ⌊J * (q.1 - q.2)⌋
-  have hScale8 : J * (q.1 + (i - m) / J) = J * q.1 + (i - m) := by field_simp
+  have hMulDivEq : J * (q.1 + (i - m) / J) = J * q.1 + (i - m) := by field_simp
   have ex : J * (q.2 + i / J) = J * q.2 + i := by field_simp
-  have le : q.2 + i / J ≤ q.1 + (i - m) / J := le_of_mul_le_mul_left (by rw [ex, hScale8]; linarith) hJ'
+  have le : q.2 + i / J ≤ q.1 + (i - m) / J := le_of_mul_le_mul_left (by rw [ex, hMulDivEq]; linarith) hJ'
   have h₃ := mul_lt_mul_of_pos_left (Int.floor_lt.1 (lt_of_le_of_ne (Int.floor_mono le) (Ne.symm h))) hJ'
   have h₄ := mul_le_mul_of_nonneg_left (Int.floor_le (q.1 + (i - m) / J)) hJ'.le
   refine ⟨⌊q.1 + (i - m) / J⌋, ?_, ?_⟩ <;> push_cast <;> linarith
@@ -97,19 +97,19 @@ theorem CompatibleOppositePairs2.cancels_on_steps_of_discretization (H : Compati
 section Flat
 variable {Ω : Type} [MeasurableSpace Ω] {ν : Measure Ω} [IsFiniteMeasure ν] {Φ : Filtration2.Flat (M.Sub Unit) ν} {a b : Ω → ℝ}
 
-private def outputMatrix (a b : Ω → ℝ) (ϱ : ℕ) : Set Ω := {ω | (ϱ : ℝ) - 1 < |a ω|} ∪ {ω | (ϱ : ℝ) - 1 < |b ω|}
+private def largeValueSet (a b : Ω → ℝ) (ϱ : ℕ) : Set Ω := {ω | (ϱ : ℝ) - 1 < |a ω|} ∪ {ω | (ϱ : ℝ) - 1 < |b ω|}
 
-private theorem measurable_set_tail_union (ha : Measurable a) (hb : Measurable b) (ϱ : ℕ) : MeasurableSet (outputMatrix a b ϱ) :=
+private theorem measurable_set_tail_union (ha : Measurable a) (hb : Measurable b) (ϱ : ℕ) : MeasurableSet (largeValueSet a b ϱ) :=
   (measurableSet_lt measurable_const (by fun_prop)).union (measurableSet_lt measurable_const (by fun_prop))
 
 private theorem measure_tail_union_tendsto_zero (ha : Measurable a) (hb : Measurable b) :
-    Tendsto (fun ϱ => ν.real (outputMatrix a b ϱ)) atTop (𝓝 0) := by
-  have anti : Antitone (outputMatrix a b) := fun m n h =>
+    Tendsto (fun ϱ => ν.real (largeValueSet a b ϱ)) atTop (𝓝 0) := by
+  have anti : Antitone (largeValueSet a b) := fun m n h =>
     have le : (m : ℝ) - 1 ≤ n - 1 := sub_le_sub_right (Nat.cast_le.2 h) 1
     union_subset_union (fun _ hω => le.trans_lt hω) fun _ hω => le.trans_lt hω
   have lim := tendsto_measure_iInter_atTop (μ := ν) (fun ϱ => (measurable_set_tail_union ha hb ϱ).nullMeasurableSet) anti
     ⟨0, measure_ne_top _ _⟩
-  have empty : ⋂ ϱ, outputMatrix a b ϱ = ∅ := eq_empty_of_forall_notMem fun ω hω => by
+  have empty : ⋂ ϱ, largeValueSet a b ϱ = ∅ := eq_empty_of_forall_notMem fun ω hω => by
     obtain ⟨n, hn⟩ := exists_nat_ge (|a ω| + |b ω| + 1)
     rcases mem_iInter.1 hω n with h | h <;> linarith [mem_ofPred_eq ▸ h, abs_nonneg (a ω), abs_nonneg (b ω)]
   rw [empty, measure_empty] at lim
@@ -121,7 +121,7 @@ private theorem jet_step_dist_le_exception_measure (H : CompatibleOppositePairs2
     {e c : LocalModels.CellDecomposition M} (he : IsRoundedCell (α ⊞₂ β) (α' ⊞₂ β') ((p : ℝ≥0) ^ j * J) 0 (2 * J * (ϱ * p ^ j)) e)
     (hc : GluedAlongPieces e c fun m => primePowerCell p H.opposite j (Int.fract ((((i : ℕ) : ℝ) - m) / J)) ϱ) (t : ℝ) :
     ValuedLattice.dist2 ((ξ.gradedJetSpace j s c).step t) ((ξ.gradedJetSpace j s (primePowerCell p hβ j ((i : ℕ) / J) ϱ)).step t) ≤
-      4 * ν.real (outputMatrix a b ϱ ∪ (fun ω => ((p : ℝ) ^ j * a ω, (p : ℝ) ^ j * -b ω)) ⁻¹' floorMismatchSet J i) := by
+      4 * ν.real (largeValueSet a b ϱ ∪ (fun ω => ((p : ℝ) ^ j * a ω, (p : ℝ) ^ j * -b ω)) ⁻¹' floorMismatchSet J i) := by
   have hMeasA2 := Φ.measurable_coe_real ha
   have hMeasB := Φ.measurable_coe_real hb
   let k : ℤ → ℤ := fun m => if m ∈ pieceRange e then ⌊(((i : ℕ) : ℝ) - m) / J⌋ else 0
@@ -140,7 +140,7 @@ private theorem jet_step_dist_le_exception_measure (H : CompatibleOppositePairs2
   refine (hc'.grading_rep grading_rep (fun ω => mem _) fun m => ((primePowerCell_spec p H.opposite j _ ϱ).grading_rep ha ha').shift (k m)).dist_jet_step_le_of_agree_off
     ((primePowerCell_spec p hβ j _ ϱ).grading_rep hb' (by simpa only [neg_neg] using hb))
     ((measurable_set_tail_union hMeasA2 hMeasB ϱ).union ((measurable_set_floor_mismatch J i).preimage (by fun_prop))) (fun ω hω => ?_) ξ j s t
-  simp only [outputMatrix, mem_union, mem_ofPred_eq, not_or, not_lt, mem_preimage] at hω
+  simp only [largeValueSet, mem_union, mem_ofPred_eq, not_or, not_lt, mem_preimage] at hω
   simp only [k, mem, ite_true]
   push_cast
   exact clamped_floor_eq_of_no_mismatch (one_le_pow₀ (Nat.one_le_cast.2 (Fact.out : p.Prime).pos)) (by push_cast; rfl) (by push_cast; rfl) i
@@ -167,15 +167,15 @@ theorem exists_average_jet_dist_le (hM : M.mass2 = 1) (H : CompatibleOppositePai
   obtain ⟨ha, ha'⟩ : Φ.Rep (f true) α ∧ Φ.Rep (fun ω => -f true ω) α' := rep true
   obtain ⟨hb, hb'⟩ : Φ.Rep (f false) β ∧ Φ.Rep (fun ω => -f false ω) β' := rep false
   obtain ⟨A, hA⟩ := ((Filtration2.tendsto_dist_truncate ξ).eventually_le_const (show 0 < ε / 4 by positivity)).exists
-  obtain ⟨τ, hτ, hATau⟩ : ∃ τ : ℝ, 0 < τ ∧ A * τ ≤ ε / 12 := by
+  obtain ⟨τ, hτ, hATauLe⟩ : ∃ τ : ℝ, 0 < τ ∧ A * τ ≤ ε / 12 := by
     refine ⟨ε / 12 / (A + 1), by positivity, ?_⟩
     rw [← mul_div_assoc, div_le_iff₀ (by positivity)]
     nlinarith
   obtain ⟨J, hIndexJ⟩ := exists_nat_ge (1 / τ ^ 2)
   have hJ₀ : (0 : ℝ) < J := lt_of_lt_of_le (by positivity) hIndexJ
-  obtain ⟨rho5, hEventually2⟩ := eventually_atTop.1
+  obtain ⟨rho5, hEventually⟩ := eventually_atTop.1
     ((measure_tail_union_tendsto_zero (ν := ν) (Φ.measurable_coe_real ha) (Φ.measurable_coe_real hb)).eventually_le_const (show 0 < τ ^ 2 by positivity))
-  refine ⟨rho5, J, Nat.cast_pos.1 hJ₀, fun ϱ hRhoBound j => ?_⟩
+  refine ⟨rho5, J, Nat.cast_pos.1 hJ₀, fun ϱ hRhoGe j => ?_⟩
   have hκ : (p : ℝ≥0) ^ j * J ≠ 0 :=
     mul_ne_zero (pow_ne_zero _ (Nat.cast_ne_zero.2 (Fact.out : p.Prime).ne_zero)) (by exact_mod_cast hJ₀.ne')
   obtain ⟨e, he⟩ := exists_roundedCell H.box_opposite_pairs_compatible.1 hκ 0 (2 * J * (ϱ * p ^ j))
@@ -196,11 +196,11 @@ theorem exists_average_jet_dist_le (hM : M.mass2 = 1) (H : CompatibleOppositePai
       ε / 2 + 2 * A * (2 * τ + ν.real (B i) / τ) := fun i => by
     have h₁ := Filtration2.dist_le_truncation_errors (jet_step_dist_le_exception_measure H hβ ha ha' hb hb' ξ hξ s ϱ j i he (hc i)) A
     rw [Filtration2.dist_truncate_eq_of_measure_eq (ξ.distribution_gradedJetSpace j s _), Filtration2.dist_truncate_eq_of_measure_eq (ξ.distribution_gradedJetSpace j s _), ← hB] at h₁
-    have h₂ : ν.real (outputMatrix (f true) (f false) ϱ ∪ B i) / τ ≤ (τ ^ 2 + ν.real (B i)) / τ := by
+    have h₂ : ν.real (largeValueSet (f true) (f false) ϱ ∪ B i) / τ ≤ (τ ^ 2 + ν.real (B i)) / τ := by
       gcongr
-      exact (measureReal_union_le _ _).trans (add_le_add_left (hEventually2 ϱ hRhoBound) _)
+      exact (measureReal_union_le _ _).trans (add_le_add_left (hEventually ϱ hRhoGe) _)
     rw [add_div, sq, mul_div_cancel_right₀ _ hτ.ne'] at h₂
-    have h₃ := sqrt_four_mul_le_div_add (measureReal_nonneg (μ := ν) (s := outputMatrix (f true) (f false) ϱ ∪ B i)) hτ
+    have h₃ := sqrt_four_mul_le_div_add (measureReal_nonneg (μ := ν) (s := largeValueSet (f true) (f false) ϱ ∪ B i)) hτ
     have h₄ := mul_le_mul_of_nonneg_left (h₃.trans (add_le_add_left h₂ τ)) (show (0 : ℝ) ≤ 2 * A by positivity)
     rw [NNReal.coe_natCast] at h₁
     linarith
@@ -211,6 +211,6 @@ theorem exists_average_jet_dist_le (hM : M.mass2 = 1) (H : CompatibleOppositePai
     linarith
   simp only [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.sum_div, Finset.sum_const, Finset.card_univ,
     Fintype.card_fin, nsmul_eq_mul]
-  nlinarith [mul_le_mul_of_nonneg_left h₅ (show (0 : ℝ) ≤ 2 * A by positivity), mul_le_mul_of_nonneg_left hATau hJ₀.le]
+  nlinarith [mul_le_mul_of_nonneg_left h₅ (show (0 : ℝ) ≤ 2 * A by positivity), mul_le_mul_of_nonneg_left hATauLe hJ₀.le]
 
 end AuxiliaryTheory.PrimeCoordinates

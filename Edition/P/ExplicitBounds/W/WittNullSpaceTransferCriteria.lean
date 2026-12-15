@@ -20,7 +20,7 @@ private theorem index_weight_add_const (p : ℕ) {ν : Type} {dep : ν → ℕ} 
   simp only [nsmul_eq_mul, Pi.one_apply]
   ring
 
-private theorem ev_eq_of_truncate_eq {p : ℕ} {K ι S : Type} [Field K] [CommRing S] [Algebra K S] (n : ℕ)
+private theorem ev_eq_of_coeff_eq {p : ℕ} {K ι S : Type} [Field K] [CommRing S] [Algebra K S] (n : ℕ)
     {z z' : CoordinateFamily p ι S} (h : ∀ l, ∀ j < n, (z l).coeff j = (z' l).coeff j) :
     ev K (fun _ : ι => n) z = ev K (fun _ : ι => n) z' :=
   MvPolynomial.algHom_ext fun v => by simpa [ev] using h v.1.1 v.1.2 v.2
@@ -45,13 +45,13 @@ private theorem witt_subst_mem_weight_interval (p : ℕ) [Fact p.Prime] {K : Typ
   refine Submodule.smul_mem _ _ ?_
   have hd := witt_matrix_subst_monomial_weight p K κ d n e (fun _ => 1) a
   rw [exactWeight, mem_restrictSupport_iff] at hd
-  have hdeg : ∀ b ∈ (wittMatrixSubst p K κ d n e (monomial a 1)).support,
+  have hSupportBound : ∀ b ∈ (wittMatrixSubst p K κ d n e (monomial a 1)).support,
       indexWeight p (1 : κ × Fin d → ℝ) b = indexWeight p 1 a := fun b hb => hd hb
   refine Submodule.mem_inf.2 ⟨fun b hb => ?_, fun b hb => ?_⟩
   · change 1 ≤ indexWeight p 1 b
-    exact (hdeg b hb).ge.trans' (h1 ha)
+    exact (hSupportBound b hb).ge.trans' (h1 ha)
   · change indexWeight p 1 b ≤ k
-    exact (hdeg b hb).le.trans (h2 ha)
+    exact (hSupportBound b hb).le.trans (h2 ha)
 
 theorem map_null_le_of_compatible (p : ℕ) [Fact p.Prime] {K : Type} [Field K] {ν κ κ' φ : Type}
     {n k k' s : ℕ} {ψ : CoordPolynomial K (fun _ : ν => n) →ₐ[K] CoordPolynomial K (fun _ : ν => n)}
@@ -76,10 +76,10 @@ theorem map_null_le_of_compatible (p : ℕ) [Fact p.Prime] {K : Type} [Field K] 
     refine sup_le_sup ih ((Submodule.map_inf_le _).trans (inf_le_inf (hB j hj) ?_))
     refine le_iInf fun f => (Submodule.map_mono (iInf_le _ f)).trans ?_
     rw [Submodule.map_mul, Submodule.map_sup, Submodule.map_sup]
-    have hSpan : (Submodule.span K {U j f}).map ψ.toLinearMap ≤ Submodule.span K {U' j f} := by
+    have hMapSpanLe : (Submodule.span K {U j f}).map ψ.toLinearMap ≤ Submodule.span K {U' j f} := by
       rw [Submodule.map_span, Set.image_singleton, Submodule.span_singleton_le_iff_mem]
       exact hU j hj f
-    exact mul_le_mul' (sup_le_sup (sup_le_sup hSpan h0) ih) hD
+    exact mul_le_mul' (sup_le_sup (sup_le_sup hMapSpanLe h0) ih) hD
 
 theorem weight_bound_add_const (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (ν : Type) (n k : ℕ)
     (τ : ν → ℝ) {δ : ℝ} (γ : ℝ) (hδ : 0 ≤ δ) :
@@ -102,7 +102,7 @@ theorem map_relation_space_le_of_coeff_eq (p : ℕ) [Fact p.Prime] {K : Type} [F
   refine ⟨wittMatrixSubst p K κ d n e P, witt_subst_mem_weight_interval p κ d n k e hP, ?_⟩
   simp only [AlgHom.toLinearMap_apply]
   rw [← AlgHom.comp_apply, eval_comp_witt_matrix_subst, ← AlgHom.comp_apply, alg_hom_comp_witt_eval]
-  refine DFunLike.congr_fun (ev_eq_of_truncate_eq n fun l j hj => ?_) P
+  refine DFunLike.congr_fun (ev_eq_of_coeff_eq n fun l j hj => ?_) P
   rw [MvPolynomial.algebraMap_eq]
   exact (h l.1 l.2 j hj).symm
 

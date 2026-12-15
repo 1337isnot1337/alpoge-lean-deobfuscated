@@ -19,7 +19,7 @@ def outputMatrix (S S' : ℕ → L) (i : ℕ) : L := (range (i + 1)).sup fun j =
 section Out
 variable {S S' : ℕ → L} {i : ℕ} {t : L}
 
-theorem flat_val_le_support_bound {j j' : ℕ} (h : j + j' = i) : S j ⊓ S' j' ≤ outputMatrix S S' i := by
+theorem inf_le_convolution_of_add_eq {j j' : ℕ} (h : j + j' = i) : S j ⊓ S' j' ≤ outputMatrix S S' i := by
   obtain rfl : j' = i - j := by omega
   exact le_sup (f := fun j => S j ⊓ S' (i - j)) (mem_range.2 (by omega))
 
@@ -57,8 +57,8 @@ theorem le_natConv_of_le_sup [IsModularLattice L] (hS : Antitone S) (hS' : Antit
       exact le_inf (h 0 i (by omega)) h₀
     calc t ≤ (c ⊔ S 1) ⊓ (t ⊔ c) := le_inf (sup_comm (S 1) c ▸ ht) le_sup_left
       _ = c ⊔ S 1 ⊓ (t ⊔ c) := sup_inf_assoc_of_le _ le_sup_right
-      _ ≤ outputMatrix S S' (i + 1) := sup_le (flat_val_le_support_bound (by omega)) <| (inf_comm _ _).le.trans <| hInfLeShifted.trans <|
-          natConv_le fun j j' hj => flat_val_le_support_bound (S := S) (by omega)
+      _ ≤ outputMatrix S S' (i + 1) := sup_le (inf_le_convolution_of_add_eq (by omega)) <| (inf_comm _ _).le.trans <| hInfLeShifted.trans <|
+          natConv_le fun j j' hj => inf_le_convolution_of_add_eq (S := S) (by omega)
 
 theorem natConv_eq_bot_of_two_mul_lt {m : ℕ} (hb : ∀ j, m < j → S j = ⊥ ∧ S' j = ⊥) (hi : 2 * m < i) : outputMatrix S S' i = ⊥ :=
   le_bot_iff.1 <| natConv_le fun j j' hj => by
@@ -92,18 +92,18 @@ theorem natConv_oddLevels_one : outputMatrix (oddLevels S) (oddLevels S') 1 = ou
 theorem sup_odd_even_natConv (i : ℕ) :
     outputMatrix (oddLevels S) (oddLevels S') (i + 1) ⊔ outputMatrix (evenLevels S) (evenLevels S') i = outputMatrix S S' (2 * i) := by
   refine le_antisymm (sup_le (natConv_le fun j j' h => ?_)
-    (natConv_le fun j j' h => flat_val_le_support_bound (j := 2 * j) (j' := 2 * j') (by omega))) (natConv_le fun k k' h => ?_)
+    (natConv_le fun j j' h => inf_le_convolution_of_add_eq (j := 2 * j) (j' := 2 * j') (by omega))) (natConv_le fun k k' h => ?_)
   · rcases Nat.eq_zero_or_pos j with rfl | hj
-    · refine le_trans ?_ (flat_val_le_support_bound (j := 0) (j' := 2 * i) (by omega))
+    · refine le_trans ?_ (inf_le_convolution_of_add_eq (j := 0) (j' := 2 * i) (by omega))
       exact inf_le_inf le_rfl (hS' (by omega))
     rcases Nat.eq_zero_or_pos j' with rfl | hj'
-    · refine le_trans ?_ (flat_val_le_support_bound (j := 2 * i) (j' := 0) (by omega))
+    · refine le_trans ?_ (inf_le_convolution_of_add_eq (j := 2 * i) (j' := 0) (by omega))
       exact inf_le_inf (hS (by omega)) le_rfl
-    exact flat_val_le_support_bound (j := 2 * j - 1) (j' := 2 * j' - 1) (by omega)
+    exact inf_le_convolution_of_add_eq (j := 2 * j - 1) (j' := 2 * j' - 1) (by omega)
   · rcases Nat.even_or_odd' k with ⟨j, rfl | rfl⟩
     · obtain rfl : k' = 2 * (i - j) := by omega
-      exact le_sup_of_le_right (flat_val_le_support_bound (S := evenLevels S) (S' := evenLevels S') (by omega))
-    · refine le_sup_of_le_left (le_trans ?_ (flat_val_le_support_bound (j := j + 1) (j' := i - j) (by omega)))
+      exact le_sup_of_le_right (inf_le_convolution_of_add_eq (S := evenLevels S) (S' := evenLevels S') (by omega))
+    · refine le_sup_of_le_left (le_trans ?_ (inf_le_convolution_of_add_eq (j := j + 1) (j' := i - j) (by omega)))
       exact inf_le_inf (hS (by omega)) (hS' (by omega))
 
 theorem inf_odd_even_natConv [IsModularLattice L] (i : ℕ) :
@@ -116,9 +116,9 @@ theorem inf_odd_even_natConv [IsModularLattice L] (i : ℕ) :
         (by omega)).trans (sup_le_sup (hS (by omega)) (hS' (by omega))))
     · refine inf_le_of_right_le ((natConv_le_sup_of_sum_eq_succ (antitone_evenLevels hS) (antitone_evenLevels hS') (j := j + 1) (j' := i - j)
         (by omega)).trans (sup_le_sup (hS (by omega)) (hS' (by omega))))
-  · refine le_trans ?_ (flat_val_le_support_bound (j := (k + 1) / 2) (j' := (k' + 1) / 2) (by omega))
+  · refine le_trans ?_ (inf_le_convolution_of_add_eq (j := (k + 1) / 2) (j' := (k' + 1) / 2) (by omega))
     exact inf_le_inf (hS (by omega)) (hS' (by omega))
-  · refine le_trans ?_ (flat_val_le_support_bound (j := k / 2) (j' := k' / 2) (by omega))
+  · refine le_trans ?_ (inf_le_convolution_of_add_eq (j := k / 2) (j' := k' / 2) (by omega))
     exact inf_le_inf (hS (by omega)) (hS' (by omega))
 end SlopeEstimates
 
@@ -166,8 +166,8 @@ theorem sum_natConv_dyadic_bound [IsModularLattice L] (q : ℕ) (S S' : ℕ → 
   | zero =>
     have h₁ : outputMatrix S S' 1 = S 1 ⊔ S' 1 := by
       refine le_antisymm (natConv_le_sup_of_sum_eq_succ hS hS' rfl) (sup_le ?_ ?_)
-      · exact (le_inf le_rfl ((hS zero_le_one).trans h0.le)).trans (flat_val_le_support_bound (j := 1) (j' := 0) rfl)
-      · exact (le_inf ((hS' zero_le_one).trans h0.ge) le_rfl).trans (flat_val_le_support_bound (j := 0) (j' := 1) rfl)
+      · exact (le_inf le_rfl ((hS zero_le_one).trans h0.le)).trans (inf_le_convolution_of_add_eq (j := 1) (j' := 0) rfl)
+      · exact (le_inf ((hS' zero_le_one).trans h0.ge) le_rfl).trans (inf_le_convolution_of_add_eq (j := 0) (j' := 1) rfl)
     have h₂ : outputMatrix S S' 2 = S 1 ⊓ S' 1 := by
       simp [outputMatrix, range_add_one, (hb 2 (by norm_num)).1, (hb 2 (by norm_num)).2]
     simpa [sum_range_succ, h₁, h₂] using hχ _ _ (hP 1).1 (hP 1).2
@@ -223,9 +223,9 @@ theorem natConv_shift_eq_conv (i : ℕ) : outputMatrix (fun j => Y (j - r)) (fun
   · exact le_trans (inf_le_inf le_rfl (hDataZ.anti (by omega))) (inf_le_conv hY hDataZ.anti _ (j - r))
   · have hj := mem_Icc.1 hj
     rcases le_total (j + r) i with h | h
-    · refine le_trans ?_ (flat_val_le_support_bound (j := (j + r).toNat) (j' := (i - (j + r)).toNat) (by omega))
+    · refine le_trans ?_ (inf_le_convolution_of_add_eq (j := (j + r).toNat) (j' := (i - (j + r)).toNat) (by omega))
       exact inf_le_inf (hY.anti (by omega)) (hDataZ.anti (by omega))
-    · refine le_trans ?_ (flat_val_le_support_bound (j := i) (j' := 0) rfl)
+    · refine le_trans ?_ (inf_le_convolution_of_add_eq (j := i) (j' := 0) rfl)
       exact inf_le_inf (hY.anti (by omega)) (by simpa using hDataZ.top _)
 
 theorem sum_range_shift_eq_sum_Ioc (f : ℤ → ℝ) {r n : ℕ} (hn : 2 * r ≤ n) (hf : ∀ j, (r : ℤ) < j → f j = 0) :

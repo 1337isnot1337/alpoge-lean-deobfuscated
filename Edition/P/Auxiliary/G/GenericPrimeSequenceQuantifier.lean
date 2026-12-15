@@ -24,7 +24,7 @@ namespace ForGenericSequence
 theorem mono (h : R.ForGenericSequence Q) (imp : ∀ P, Q P → Q' P) : R.ForGenericSequence Q' :=
   h.imp fun _ hA => ⟨hA.1, fun P hP => imp P (hA.2 P hP)⟩
 
-theorem conj2 (h : R.ForGenericSequence Q) (h' : R.ForGenericSequence Q') : R.ForGenericSequence fun P => Q P ∧ Q' P := by
+theorem and2 (h : R.ForGenericSequence Q) (h' : R.ForGenericSequence Q') : R.ForGenericSequence fun P => Q P ∧ Q' P := by
   obtain ⟨A, hA, h⟩ := h
   obtain ⟨A', hA', h'⟩ := h'
   exact ⟨A ∩ A', inter_mem hA hA', fun P hP => ⟨h P (hP.mono fun _ => And.left), h' P (hP.mono fun _ => And.right)⟩⟩
@@ -53,7 +53,7 @@ theorem forall_mem_countable {ι : Type*} {s : Set ι} (hs : s.Countable) {Q : �
   have := hs.to_subtype
   (all fun t : s => h t t.2).mono fun _ hP t ht => hP ⟨t, ht⟩
 
-theorem exists_growth_data_of_samples (h : R.ForGenericSequence Q) : ∃ 𝒢 : ℕ → Finset ℕ, (∀ i, 𝒢 i ⊆ R.joinShiftedUnit i) ∧
+theorem exists_finset_witness (h : R.ForGenericSequence Q) : ∃ 𝒢 : ℕ → Finset ℕ, (∀ i, 𝒢 i ⊆ R.joinShiftedUnit i) ∧
     {p : ℕ × ℕ | p.2 ∈ 𝒢 p.1} ∈ R.primeDensityFilter ∧ ∀ P : ℕ → ℕ, (∀ᶠ i in (R.U : Filter ℕ), P i ∈ 𝒢 i) → Q P := by
   obtain ⟨A, hA, hQ⟩ := h
   obtain ⟨𝒢, joinShiftedUnit, primeDensityFilter, sub⟩ := R.exists_diagonal_goodPrimes (fun _ => A) fun _ => hA

@@ -22,17 +22,17 @@ def differenceQuotient : IntegerGrading (LocalModels.exists_lattice_matrix_facto
   π i := quotientAction2 O ⟨G.π i, h i⟩
   idem i := by rw [← map_mul]; exact congrArg _ (Subtype.ext (G.idem i))
   trace_zero_on_real_span i j hij := by rw [← map_mul, ← map_zero (quotientAction2 O)]; exact congrArg _ (Subtype.ext (G.trace_zero_on_real_span i j hij))
-  total := by simp only [im_neg_conj, ← quotient_image_iSup, G.total, quotient_image_top]
+  total := by simp only [endoRange_lift, ← quotient_image_iSup, G.total, quotient_image_top]
   sq := G.sq.of_nonneg_of_le (fun _ => mul_nonneg (sq_nonneg _) (FiniteRankModel.dim_nonneg _)) fun i =>
-    mul_le_mul_of_nonneg_left (by rw [im_neg_conj]; exact dim_quotient_image_le _) (sq_nonneg _)
+    mul_le_mul_of_nonneg_left (by rw [endoRange_lift]; exact dim_quotient_image_le _) (sq_nonneg _)
 
 theorem quotient_projection (i : ℤ) : (G.differenceQuotient h).π i = quotientAction2 O ⟨G.π i, h i⟩ := rfl
 
 theorem quotient_upper_tail (i : ℤ) : (G.differenceQuotient h).upperTail i = upper_companion ⊤ O le_top Unit (G.upperTail i) := by
-  simp only [upperTail, quotient_projection, im_neg_conj, quotient_image_iSup]
+  simp only [upperTail, quotient_projection, endoRange_lift, quotient_image_iSup]
 
 theorem quotient_lower_tail (i : ℤ) : (G.differenceQuotient h).lowerTail i = upper_companion ⊤ O le_top Unit (G.lowerTail i) := by
-  simp only [lowerTail, quotient_projection, im_neg_conj, quotient_image_iSup]
+  simp only [lowerTail, quotient_projection, endoRange_lift, quotient_image_iSup]
 
 theorem quotient_action_diagonal (φ : ℤ → K) (hφ : Stab (G.subst_computed_inputs φ) O) : quotientAction2 O ⟨G.subst_computed_inputs φ, hφ⟩ = (G.differenceQuotient h).subst_computed_inputs φ := by
   refine (G.differenceQuotient h).ext_mul_proj fun i => ?_

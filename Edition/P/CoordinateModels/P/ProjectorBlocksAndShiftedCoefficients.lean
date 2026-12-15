@@ -79,9 +79,9 @@ def mapVector (I : WittPolynomials.WittMultiIndex (slotLengths j)) : WittPolynom
   ∑ a ∈ w.coeffLift.support, ∑ b ∈ w.co.support, shift p a (monomial (b + I) (1 : PrimeFieldClosure2 p)) (w.coeffLift a * w.co b)
 
 theorem eval_eval_shift_coeff_eq (I : WittPolynomials.WittMultiIndex (slotLengths j)) (ξ ε : WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p)) :
-    evalCoeffs ξ (evalCoeffs ε (mapVector w I)) = modularAction (ξ + ε) I • ((w.U ξ)⁻¹ * w.U (ξ + ε)).1 := by
+    evalCoeffs ξ (evalCoeffs ε (mapVector w I)) = evalMonomial (ξ + ε) I • ((w.U ξ)⁻¹ * w.U (ξ + ε)).1 := by
   rw [Units.val_mul, w.inv_eq, w.U_eq]
-  simp only [mapVector, map_sum, eval_eval_coeffs_shift, curveParamPoint, WittPolynomials.val, Finsupp.sum, Finset.sum_mul_sum, Finset.smul_sum]
+  simp only [mapVector, map_sum, eval_eval_coeffs_shift, evaluate2, WittPolynomials.val, Finsupp.sum, Finset.sum_mul_sum, Finset.smul_sum]
   refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
   have e : (monomial (b + I) 1 : WittPolynomials.CoordPolynomial (PrimeFieldClosure2 p) (slotLengths j)) = monomial b 1 * monomial I 1 := by
     rw [monomial_mul_monomial, one_mul]

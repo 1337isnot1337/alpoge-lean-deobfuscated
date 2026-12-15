@@ -20,7 +20,7 @@ theorem FourPointViolation.importedPlaneHeightTheorem {O : GrowthClass} (h : Fou
   obtain ⟨F, hF, hlt⟩ := h
   obtain ⟨Q, G, i, rfl, hG⟩ := F.exists_geodesic_embedding_of hF
   refine planeCurveHeightBound.realizable_by_flat_of_not_full_slope (fun hno => hlt.not_ge ?_) hG
-  simpa only [TensorValuation.comap_d, G.d_comm (i 2) (i 3)] using hno.quadrilateral_inequality (i 0) (i 1) (i 2) (i 3)
+  simpa only [TensorValuation.comap_d, G.d_comm (i 2) (i 3)] using hno.four_point_inequality (i 0) (i 1) (i 2) (i 3)
 
 noncomputable def referencePoint (l : Fin 2 × Bool) : EuclideanPlane :=
   !₂[0, -3] + EuclideanSpace.single l.1 (if l.2 then 8 else -8)
@@ -77,9 +77,9 @@ private theorem exists_flat_of_opposite_dist_bound {Λ Q : Type} (pos : Λ → E
     (hDistSqLe false false) (hDistSqLe false true) hs
   obtain ⟨F', hOneLeF, hNormSq, hFlatBound⟩ := G.exists_flat_of_geodesic_deriv _ _ _ r θ hr hθ hab hq hTriangleDerivative _ _ _ !₂[0, 3] rfl rfl rfl (by simp)
   refine ⟨F', hNormSq, hOneLeF, fun x N hN hx => ?_⟩
-  choose l hl hLamBound2 hLogHeight2 using fun v => planeCurveHeightBound.exists_weighted_barycenter _ (hx v)
+  choose l hl hLamBound2 hLogHeight2 using fun v => planeCurveHeightBound.exists_triangle_weights_of_norm_le_one _ (hx v)
   have h1 := hFlatBound { x with y := ι ∘ x.y } N ε l hN hε (fun v => ⟨hl v, hLamBound2 v⟩) fun v => by
-    refine (planeCurveHeightBound.defect_quadratic_bound (R := 12) (hl v) (hLamBound2 v) hTriangleEstimate (fun _ => G.d_nonneg ..) (fun i => ?_) fun i => ?_).trans
+    refine (planeCurveHeightBound.weighted_sq_dist_difference_le (R := 12) (hl v) (hLamBound2 v) hTriangleEstimate (fun _ => G.d_nonneg ..) (fun i => ?_) fun i => ?_).trans
       (by linarith)
     · rw [hLogHeight2, ← referencePoint_translate_triangle, dist_add_right, ← he]
       refine le_of_eq_of_le ?_ (hd _ _ fun j b h => ?_)

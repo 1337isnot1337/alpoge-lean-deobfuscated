@@ -35,7 +35,7 @@ theorem exists_pair_det_eq_vanishingProduct {K V σ : Type} [Field K] [AddCommGr
     rw [restrictSupport_eq_span, Set.image_eq_range]
   have li : LinearIndependent K fun a : s => (monomial a.1 1 : MvPolynomial σ K) :=
     (basisMonomials σ K).linearIndependent.comp (fun a : s => a.1) Subtype.val_injective
-  have hInfBot : Disjoint (restrictSupport K s) (restrictSupport K sᶜ) := by
+  have hRestrictDisjoint : Disjoint (restrictSupport K s) (restrictSupport K sᶜ) := by
     refine Submodule.disjoint_def.2 fun x hx hx' => support_eq_empty.1 (Finset.eq_empty_of_forall_notMem fun a ha => ?_)
     exact hx' ha (hx ha)
   have cod : restrictSupport K s ⊔ restrictSupport K sᶜ = ⊤ := by

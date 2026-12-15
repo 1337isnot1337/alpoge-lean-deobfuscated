@@ -34,9 +34,9 @@ theorem jet_intersection_dim_succ_le (q : ℕ) (X : ℕ → M.Sub Unit) : 𝔟.j
     FiniteRankModel.size2 (M := M) (𝔟.eval2 (kernelVector g) ⊓ X 0) + 𝔟.jetIntersectionDim g q fun i => X (i + 1) := by
   have lead : (𝔟.jets g (q + 1)).map (coord2 K (q + 1) 0) = 𝔟.eval2 (kernelVector g) := by
     rw [first_coord_eq_mul_trunc, ← Sub.map_map2, 𝔟.map_trunc_jets hg (by omega), 𝔟.map_first_coord_jet_eq_eval hg]
-  have combined_hypotheses := 𝔟.jet_intersection_dim_succ_of_bot hg (q := q) (X := fun i => if i = 0 then ⊥ else X i) rfl
-  simp only [Nat.add_one_ne_zero, ite_false] at combined_hypotheses
-  rw [← combined_hypotheses, jetIntersectionDim, FiniteRankModel.dim_eq_map_add_ker (coord2 K (q + 1) 0), jetIntersectionDim, inf_assoc]
+  have hB := 𝔟.jet_intersection_dim_succ_of_bot hg (q := q) (X := fun i => if i = 0 then ⊥ else X i) rfl
+  simp only [Nat.add_one_ne_zero, ite_false] at hB
+  rw [← hB, jetIntersectionDim, FiniteRankModel.dim_eq_map_add_ker (coord2 K (q + 1) 0), jetIntersectionDim, inf_assoc]
   refine add_le_add (FiniteRankModel.dim_strictMono.monotone ((map_inf_le2 _ _ _).trans (inf_le_inf lead.le ?_)))
     (FiniteRankModel.dim_strictMono.monotone (inf_le_inf_left _ fun x hx => (mem_sigmaTensor_iff _ x).2 fun i => ?_))
   · rintro _ ⟨x, hx, rfl⟩

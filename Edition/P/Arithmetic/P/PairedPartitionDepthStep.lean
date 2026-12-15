@@ -38,7 +38,7 @@ theorem smul_partition_add_level_eq_proj {j : ℕ} {Z : SampleDomain → Δ} {x 
     ← pair_proj_box_of_indep totalDepth (snd_factors_through_pair _ _) ((polar_partitionElement (W := W) totalDepth.1).smul l) (fixed_smul (partitionElement_fixedByStabilizer totalDepth.1) l) hFixedPair,
     smul_partition_add_pair_eq totalDepth hDetermined3 (ha.mono (fst_factors_through_pair _ _))]
 
-theorem bin_entropy_add_mul_mono {n j : ℕ} {l θ R : ℝ≥0} {t J : ℝ} (hN : CutParameters p n l θ R t J) (hj : j ≤ n) (hQ : Real.log Q ≤ J) :
+theorem inv_cube_and_entropy_bound {n j : ℕ} {l θ R : ℝ≥0} {t J : ℝ} (hN : CutParameters p n l θ R t J) (hj : j ≤ n) (hQ : Real.log Q ≤ J) :
     J⁻¹ ^ 3 ≤ 1 / 2 ∧
       4 * l * √(Real.binEntropy (J⁻¹ ^ 3) + J⁻¹ ^ 3 * Real.log (Fintype.card (ZMod (p ^ j) × ZMod Q))) ≤ 1 := by
   obtain ⟨hn, ht, htJ⟩ := hN.partitionEntropy
@@ -139,7 +139,7 @@ theorem compare_model_to_reference : ShiftLevelPartitionBound := by
     simp only [shift2, hS, lift2, hEPrime, pair2, Function.comp]
     push_cast
     ring
-  obtain ⟨hEntropyMono, hEntropyBound⟩ := bin_entropy_add_mul_mono hN hj hs.size.2.2
+  obtain ⟨hEntropyMono, hEntropyBound⟩ := inv_cube_and_entropy_bound hN hj hs.size.2.2
   have hControlledApprox := dist_le_entropy_of_approx_le (eqv_smul (partitionElement_equivariant (W := W)) l) (app_le_app_iff.1 ((partition_element_le_self (W := W)).smul l)) hRenamed hNondegThree hpr hEntropyMono
   rw [hPartitionEq]
   linarith

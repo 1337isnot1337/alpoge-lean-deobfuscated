@@ -90,10 +90,10 @@ private theorem admissible_add_same_support (h : IsAdmissible I x) (h' : IsAdmis
   · obtain ⟨a, ha, eq⟩ := h.2.left t
     obtain ⟨b, hb, eq'⟩ := h'.2.left t
     refine ⟨min t (min a b), by positivity, fun s hs => ?_⟩
-    have controlled_approx_of_same_point := hs.1
-    simp only [sub_lt_comm, lt_min_iff] at controlled_approx_of_same_point
-    rw [pos s (by linarith [controlled_approx_of_same_point.1]), pos t ht, eq s ⟨by linarith [controlled_approx_of_same_point.2.1], hs.2⟩,
-      eq' s ⟨by linarith [controlled_approx_of_same_point.2.2], hs.2⟩]
+    have hSubLtMin := hs.1
+    simp only [sub_lt_comm, lt_min_iff] at hSubLtMin
+    rw [pos s (by linarith [hSubLtMin.1]), pos t ht, eq s ⟨by linarith [hSubLtMin.2.1], hs.2⟩,
+      eq' s ⟨by linarith [hSubLtMin.2.2], hs.2⟩]
   · obtain ⟨a, ha⟩ := h.2.high
     obtain ⟨b, hb⟩ := h'.2.high
     refine ⟨max 1 (max a b), ?_⟩
@@ -113,7 +113,7 @@ theorem admissible_move (h : IsAdmissible I x) {g : Equiv.Perm (Config BinaryInd
 theorem add_topPath_and_topPath_add (x : PartitionPath BinaryIndex) : x.add PartitionPath.topPath = x ∧ PartitionPath.topPath.add x = x := by
   constructor <;> funext t <;> rw [PartitionPath.add, PartitionPathRenaming.top_path_apply] <;> split_ifs <;> simp
 
-theorem move_zero (g : Equiv.Perm (Config BinaryIndex)) : (PartitionPath.topPath : PartitionPath BinaryIndex).move g = PartitionPath.topPath := by
+theorem move_top_path (g : Equiv.Perm (Config BinaryIndex)) : (PartitionPath.topPath : PartitionPath BinaryIndex).move g = PartitionPath.topPath := by
   funext t
   rw [PartitionPath.move, PartitionPathRenaming.top_path_apply]
   split_ifs
@@ -122,7 +122,7 @@ theorem move_zero (g : Equiv.Perm (Config BinaryIndex)) : (PartitionPath.topPath
 theorem shift_move (x : PartitionPath BinaryIndex) (g : Equiv.Perm (Config BinaryIndex)) (y : ℝ) : shift3 (x.move g) y = (shift3 x y).move g := by
   unfold shift3
   split_ifs
-  exacts [(move_zero g).symm, rfl]
+  exacts [(move_top_path g).symm, rfl]
 
 theorem shift_add2 (x x' : PartitionPath BinaryIndex) (y : ℝ) : shift3 (x.add x') y = (shift3 x y).add (shift3 x' y) := by
   unfold shift3
@@ -131,13 +131,13 @@ theorem shift_add2 (x x' : PartitionPath BinaryIndex) (y : ℝ) : shift3 (x.add 
   · funext t
     simp only [PartitionPath.add, PartitionPath.scale_transfer_props, div_le_iff₀ (not_le.1 hy), zero_mul]
 
-theorem comparable_self_of_adapted (h : x.Adapted2 I) : PartitionPath.Comparable3 I x x :=
+theorem compatible_self (h : x.Adapted2 I) : PartitionPath.Comparable3 I x x :=
   ⟨h, h, fun s t => (le_total s t).imp (fun l => sup_le_sup_right (h.mono l) _) fun l => sup_le_sup_right (h.mono l) _⟩
 
-theorem entropy_nonneg2 (I : Finset BinaryIndex) (Y : CoordIndex BinaryIndex) : 0 ≤ partitionEntropy I Y :=
+theorem partition_entropy_nonneg2 (I : Finset BinaryIndex) (Y : CoordIndex BinaryIndex) : 0 ≤ partitionEntropy I Y :=
   Finset.expect_nonneg fun _ _ => neg_nonneg.2 (Real.log_nonpos (by positivity) (mod_cast Finset.dens_le_one))
 
 theorem quantile_inner_self_nonneg (I : Finset BinaryIndex) (x : PartitionPath BinaryIndex) : 0 ≤ PartitionPath.quantileInner I x x :=
-  intervalIntegral.integral_nonneg (entropy_nonneg2 I _) fun _ _ => mul_self_nonneg _
+  intervalIntegral.integral_nonneg (partition_entropy_nonneg2 I _) fun _ _ => mul_self_nonneg _
 
 end AuxiliaryTheory.PlanarValuation.FiltrationRealization

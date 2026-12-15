@@ -75,7 +75,7 @@ instance : MeasurableSpace (PrimeIdealSpace B) := .generateFrom (range exists_ge
 
 theorem measurableSet_basicSet (b : B) : MeasurableSet (exists_generated_comparable b) := .basic _ ⟨b, rfl⟩
 
-theorem exists_measure_of_convex_asymptotics (v : B → ℝ≥0∞) (bot : v ⊥ = 0) (add : ∀ a b, Disjoint a b → v (a ⊔ b) = v a + v b)
+theorem exists_measure_extend (v : B → ℝ≥0∞) (bot : v ⊥ = 0) (add : ∀ a b, Disjoint a b → v (a ⊔ b) = v a + v b)
     (fin : ∀ a, v a ≠ ∞) : ∃ ν : Measure (PrimeIdealSpace B), ∀ b, ν (exists_generated_comparable b) = v b := by
   have inv : ∀ b : B, Function.invFun exists_generated_comparable (exists_generated_comparable b) = b := Function.leftInverse_invFun basicSet_injective
   let m : AddContent ℝ≥0∞ (range (exists_generated_comparable : B → Set (PrimeIdealSpace B))) :=
@@ -93,14 +93,14 @@ theorem exists_measure_of_convex_asymptotics (v : B → ℝ≥0∞) (bot : v ⊥
     · intro s hs anti empty
       choose b hb using hs
       obtain rfl : s = fun n => exists_generated_comparable (b n) := funext fun n => (hb n).symm
-      have hAnti : Antitone b := fun i j h => le_of_basicSet_subset (anti h)
+      have hBAntitone : Antitone b := fun i j h => le_of_basicSet_subset (anti h)
       obtain ⟨n, hn⟩ : ∃ n, b n = ⊥ := by
         by_contra! ne
-        obtain ⟨I, hI⟩ := exists_mem_all_basicSets hAnti ne
+        obtain ⟨I, hI⟩ := exists_mem_all_basicSets hBAntitone ne
         exact notMem_empty I (empty ▸ mem_iInter.2 hI)
       refine tendsto_const_nhds.congr' (eventually_atTop.2 ⟨n, fun k hk => ?_⟩)
       dsimp only
-      rw [hm, le_bot_iff.1 ((hAnti hk).trans_eq hn), bot]
+      rw [hm, le_bot_iff.1 ((hBAntitone hk).trans_eq hn), bot]
   exact ⟨m.measure isSetRing_range_basicSet.isSetSemiring le_rfl sub, fun b =>
     (m.measure_eq isSetRing_range_basicSet.isSetSemiring rfl sub ⟨b, rfl⟩).trans (hm b)⟩
 
@@ -108,7 +108,7 @@ section Cells
 variable {L : Type*} [CompleteValuedLattice L] (ι : BoundedLatticeHom B L)
 
 theorem exists_finite_measure_of_val : ∃ ν : Measure (PrimeIdealSpace B), IsFiniteMeasure ν ∧ ∀ b, ν.real (exists_generated_comparable b) = val (ι b) := by
-  obtain ⟨ν, hν⟩ := exists_measure_of_convex_asymptotics (fun b => ENNReal.ofReal (val (ι b)))
+  obtain ⟨ν, hν⟩ := exists_measure_extend (fun b => ENNReal.ofReal (val (ι b)))
     (by rw [BotHomClass.map_bot ι, CompleteValuedLattice.val_bot, ENNReal.ofReal_zero]) (fun a b h => by
       have e := ValuedLattice.val_sup_add_val_inf2 (ι a) (ι b)
       rw [← SupHomClass.map_sup ι, ← InfHomClass.map_inf ι, h.eq_bot, BotHomClass.map_bot ι, CompleteValuedLattice.val_bot,

@@ -106,11 +106,11 @@ private theorem signed_dyadic_approx_of_finset {κ : Type} (s : Finset κ) (A : 
 theorem BoundedExpansion.exists_signed_dyadic_approx (hT : Integral T) (h : BoundedExpansion θ acc J H S T) (a : ℕ) :
     ∃ J₁ : ℕ, (J₁ : ℝ) ≤ J * a ^ (Fintype.card V + 1) ∧ SignedDyadicApprox θ (acc + J * H ^ 2 / 2 ^ a) J₁ S T := by
   classical
-  obtain ⟨ι, _, R, c, W, hIndexJ, hR, h⟩ := h
+  obtain ⟨ι, _, R, c, W, hWSpec, hR, h⟩ := h
   choose q hq hCoeffAbs A hA using fun i => (hR i).1
   set z : ι → ℤ := fun i => ⌊c i / q i * 2 ^ a⌋ with hz
   choose w hw using fun i x => dyadic_local_apply_expansion hT (A i) (z i) a x
-  have hSumLe : ∀ i x, |c i * R i x - z i / 2 ^ a * localApply (fun v x y => (A i v x y : ℚ)) T x| ≤ H ^ 2 / 2 ^ a := by
+  have hApproxErrorLe : ∀ i x, |c i * R i x - z i / 2 ^ a * localApply (fun v x y => (A i v x y : ℚ)) T x| ≤ H ^ 2 / 2 ^ a := by
     intro i x
     have hq' : (0 : ℝ) < q i := Nat.cast_pos.2 (hq i)
     have e : c i * R i x - z i / 2 ^ a * localApply (fun v x y => (A i v x y : ℚ)) T x =
@@ -129,7 +129,7 @@ theorem BoundedExpansion.exists_signed_dyadic_approx (hT : Integral T) (h : Boun
     (fun p v x y => binaryDigit (A p.1 v x y) (p.2.1 v)) (fun p => a - p.2.2) (fun x => W x + ∑ i, w i x) fun x => ?_⟩
   · refine (Nat.cast_le.2 (card_le_univ _)).trans ?_
     simp only [Fintype.card_prod, Fintype.card_fun, Fintype.card_fin, Nat.cast_mul, Nat.cast_pow, ← pow_succ]
-    exact mul_le_mul_of_nonneg_right hIndexJ (by positivity)
+    exact mul_le_mul_of_nonneg_right hWSpec (by positivity)
   · have e : ∑ p : ι × (V → Fin a) × Fin a with binaryDigit (z p.1 * 2 ^ ∑ v, (p.2.1 v : ℕ)) p.2.2 = 1,
         (AuxiliaryTheory.signedLocalApply (fun v x y => binaryDigit (A p.1 v x y) (p.2.1 v)) T x : ℝ) / 2 ^ (a - p.2.2) =
         ∑ i, ((z i : ℝ) / 2 ^ a * localApply (fun v x y => (A i v x y : ℚ)) T x - w i x) := by
@@ -145,8 +145,8 @@ theorem BoundedExpansion.exists_signed_dyadic_approx (hT : Integral T) (h : Boun
       ring
     rw [e']
     refine (abs_add_le _ _).trans (add_le_add (h x) ((abs_sum_le_sum_abs _ _).trans ?_))
-    refine (sum_le_card_nsmul univ _ _ fun i _ => hSumLe i x).trans ?_
+    refine (sum_le_card_nsmul univ _ _ fun i _ => hApproxErrorLe i x).trans ?_
     rw [nsmul_eq_mul, mul_div_assoc]
-    exact mul_le_mul_of_nonneg_right hIndexJ (by positivity)
+    exact mul_le_mul_of_nonneg_right hWSpec (by positivity)
 
 end AuxiliaryTheory

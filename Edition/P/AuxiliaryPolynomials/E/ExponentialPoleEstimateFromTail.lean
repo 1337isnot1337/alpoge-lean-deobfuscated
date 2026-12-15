@@ -45,19 +45,19 @@ private theorem pole_inner_geometric_sum_le (p m D i a : ℕ) {T : ℝ} (hT : 0 
     exact Real.exp_lt_one_iff.2 (div_neg_of_neg_of_pos (by push_cast; linarith) hProdPos3)
   have hsum := (hasSum_geometric_of_lt_one (pow_nonneg hy0 (a + 1)) hy1).mul_left
     (y ^ (D * p ^ m + (a + 1) * (i * p ^ m)))
-  have hPointwise : ∀ s : ℕ, ratio_const_of_sq_eq p m T ^ (D * p ^ m + (a + 1) * (i * p ^ m + s)) =
+  have hPowEq : ∀ s : ℕ, ratio_const_of_sq_eq p m T ^ (D * p ^ m + (a + 1) * (i * p ^ m + s)) =
       ENNReal.ofReal (y ^ (D * p ^ m + (a + 1) * (i * p ^ m)) * (y ^ (a + 1)) ^ s) := by
     intro s
     rw [show ratio_const_of_sq_eq p m T = ENNReal.ofReal y from rfl, ← ENNReal.ofReal_pow hy0, ← pow_mul,
       ← pow_add]
     congr 2
     ring
-  simp_rw [hPointwise]
+  simp_rw [hPowEq]
   rw [← ENNReal.ofReal_tsum_of_nonneg
       (fun s => mul_nonneg (pow_nonneg hy0 _) (pow_nonneg (pow_nonneg hy0 _) s)) hsum.summable,
     hsum.tsum_eq]
   apply ENNReal.ofReal_le_ofReal
-  have hAbsBound : y ^ (D * p ^ m + (a + 1) * (i * p ^ m)) =
+  have hPowExp : y ^ (D * p ^ m + (a + 1) * (i * p ^ m)) =
       Real.exp (-D / T) * Real.exp (-i / T) ^ (a + 1) := by
     rw [hy, exp_neg_inv_pow, ← Real.exp_nat_mul, ← Real.exp_add]
     congr 1
@@ -75,7 +75,7 @@ private theorem pole_inner_geometric_sum_le (p m D i a : ℕ) {T : ℝ} (hT : 0 
   calc y ^ (D * p ^ m + (a + 1) * (i * p ^ m)) * (1 - y ^ (a + 1))⁻¹
       ≤ y ^ (D * p ^ m + (a + 1) * (i * p ^ m)) * (T * p ^ m / ((a : ℝ) + 1) + 1) :=
         mul_le_mul_of_nonneg_left hinv (pow_nonneg hy0 _)
-    _ = _ := by rw [hAbsBound]; ring
+    _ = _ := by rw [hPowExp]; ring
 
 private theorem pole_outer_series_le (p m D i : ℕ) {T : ℝ} (hT : 0 < T) (hp : 1 ≤ p)
     (hi : 1 ≤ i) :
@@ -84,7 +84,7 @@ private theorem pole_outer_series_le (p m D i : ℕ) {T : ℝ} (hT : 0 < T) (hp 
       ENNReal.ofReal
         (p ^ m * Real.exp (-D / T) * (-T * Real.log (1 - Real.exp (-i / T)) + T / i)) := by
   have hi' : (0 : ℝ) < i := Nat.cast_pos.2 hi
-  have hGeom : Real.exp (-i / T) * (1 - Real.exp (-i / T))⁻¹ ≤ T / i := by
+  have hExpRatioLe : Real.exp (-i / T) * (1 - Real.exp (-i / T))⁻¹ ≤ T / i := by
     rw [neg_div]
     exact (exp_neg_mul_inv_one_sub_le_inv (div_pos hi' hT)).trans_eq (one_div_div _ _)
   set w := Real.exp (-i / T)
@@ -101,17 +101,17 @@ private theorem pole_outer_series_le (p m D i : ℕ) {T : ℝ} (hT : 0 < T) (hp 
     convert hs using 1
     funext a
     ring
-  have hTermNonneg3 : ∀ a : ℕ, 0 ≤ E * (T * p ^ m * (w ^ (a + 1) / (a + 1)) + w ^ (a + 1)) :=
+  have hTermNonneg : ∀ a : ℕ, 0 ≤ E * (T * p ^ m * (w ^ (a + 1) / (a + 1)) + w ^ (a + 1)) :=
     fun a => mul_nonneg hENonneg (add_nonneg (mul_nonneg (mul_nonneg hT.le hpPow)
       (div_nonneg (pow_nonneg hw0 _) (by positivity))) (pow_nonneg hw0 _))
-  rw [← ENNReal.ofReal_tsum_of_nonneg hTermNonneg3 hs'.summable, hs'.tsum_eq]
+  rw [← ENNReal.ofReal_tsum_of_nonneg hTermNonneg hs'.summable, hs'.tsum_eq]
   apply ENNReal.ofReal_le_ofReal
   have hle : T / i ≤ p ^ m * (T / i) :=
     le_mul_of_one_le_left (div_nonneg hT.le hi'.le) (one_le_pow₀ (by exact_mod_cast hp))
   calc E * (T * p ^ m * -Real.log (1 - w) + w * (1 - w)⁻¹)
       = E * (T * p ^ m * -Real.log (1 - w)) + E * (w * (1 - w)⁻¹) := by ring
     _ ≤ E * (T * p ^ m * -Real.log (1 - w)) + E * (p ^ m * (T / i)) :=
-        add_le_add le_rfl (mul_le_mul_of_nonneg_left (hGeom.trans hle) hENonneg)
+        add_le_add le_rfl (mul_le_mul_of_nonneg_left (hExpRatioLe.trans hle) hENonneg)
     _ = _ := by ring
 
 theorem tailToExcessBound : tailToPoleReduction := by
@@ -119,7 +119,7 @@ theorem tailToExcessBound : tailToPoleReduction := by
   have hp0 : 0 < p := by omega
   rw [ENNReal.tsum_prod']
   simp_rw [ENNReal.tsum_prod']
-  have hLogBound5 : ENNReal.ofReal (p ^ m * exponentialTail m D i T) = m * ENNReal.ofReal
+  have hOfRealEq : ENNReal.ofReal (p ^ m * exponentialTail m D i T) = m * ENNReal.ofReal
       (p ^ m * Real.exp (-D / T) * (-T * Real.log (1 - Real.exp (-i / T)) + T / i)) := by
     rw [exponentialTail, ← ENNReal.ofReal_natCast, ← ENNReal.ofReal_mul (Nat.cast_nonneg _)]
     congr 1
@@ -143,6 +143,6 @@ theorem tailToExcessBound : tailToPoleReduction := by
     _ ≤ (m * total_layout_size_le p m T) * ENNReal.ofReal
           (p ^ m * Real.exp (-D / T) * (-T * Real.log (1 - Real.exp (-i / T)) + T / i)) :=
         mul_le_mul' le_rfl (pole_outer_series_le p m D i hT (by omega) hi)
-    _ = _ := by rw [hLogBound5]; ring
+    _ = _ := by rw [hOfRealEq]; ring
 
 end ArithmeticCore.AuxiliaryPolynomials

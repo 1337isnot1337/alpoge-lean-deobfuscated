@@ -29,7 +29,7 @@ theorem nondegenerate_coord3 {k N : ℕ} [NeZero N] {E : SampleDomain → Fin k 
   hE.comp (uniform_fibers_surjective_add_hom (Pi.evalAddMonoidHom (fun _ => ZMod N) a)
     fun y => ⟨Pi.single a y, by simp⟩)
 
-theorem nondegenerate_coordinate_shift {n N : ℕ} [NeZero N] {E : SampleDomain → Fin (n + 1) → ZMod N} (hE : Uniform2 E) (i : Fin n) (v : ℤ) :
+theorem nondegenerate_of_coordinate_shift {n N : ℕ} [NeZero N] {E : SampleDomain → Fin (n + 1) → ZMod N} (hE : Uniform2 E) (i : Fin n) (v : ℤ) :
     Uniform2 (shearAndTruncate E i v) := by
   let φ : (Fin (n + 1) → ZMod N) →+ (Fin n → ZMod N) :=
     AddMonoidHom.mk' (fun e a => if a = i then e a.castSucc + v * e i.succ else e a.castSucc) fun e e' => by
@@ -78,8 +78,8 @@ theorem chain_name_ne_of_index_ne {n : ℕ} {q : ℕ → ℕ} [∀ i, NeZero (q 
 variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} [W.IsDense]
 
 theorem smul_transfer {n : ℕ} {l : ℝ≥0} {η : ℝ} {D : WeightedSupportSystem W} (L : OrderedLevels D η l) (h : PrimeCoordinates.Orthogonal2 p η l)
-    {F : SampleDomain → Fin n → ZMod (p ^ n)} (hF : Uniform2 F) (g : RenamingGroup) : g • translatedCopiesValue L n F = translatedCopiesValue L n (rename2 g F) := by
-  rw [translatedCopiesValue, translatedCopiesValue, smul_finset_box_sum]
+    {F : SampleDomain → Fin n → ZMod (p ^ n)} (hF : Uniform2 F) (g : RenamingGroup) : g • scaledLevelSum L n F = scaledLevelSum L n (rename2 g F) := by
+  rw [scaledLevelSum, scaledLevelSum, smul_finset_box_sum]
   refine congrArg _ (funext fun a => ?_)
   rw [smul_comm, ((L.good (n - a)).up_properties h (Nat.sub_le n a)).1.eqv g _ (nondegenerate_coord3 hF a)]
   rfl
@@ -125,8 +125,8 @@ theorem shifted_box_estimate : ShearedChainTransferBound := by
   have hIndexJ : 16 ≤ J := by nlinarith [hN.partitionEntropy.2.1, hN.partitionEntropy.2.2]
   have hJ1 : (1 : ℝ) < J := by linarith
   have hi1 : (i : ℕ) + 1 ≤ n := i.2
-  have hVertexLeft := (c.booleanVertices i).1
-  have hVertexRight := (c.booleanVertices i).2
+  have hVertexLeft := (c.top_and_neg_decomposition i).1
+  have hVertexRight := (c.top_and_neg_decomposition i).2
   set g := (c.box i).g v with hg
   have hRenaming : Renaming g.1 I := by
     refine ((c.box i).reindex2 v).mono ?_
@@ -158,7 +158,7 @@ theorem shifted_box_estimate : ShearedChainTransferBound := by
     funext fun a => by
       show ((lift2 (c.X (f a)) ω : ℤ) : ZMod (p ^ n)) = ((lift2 (c.X (f a)) ω' : ℤ) : ZMod (p ^ n))
       rw [lift2, lift2, hDetermined _ (hf a) ω ω' e]
-  have hB : Uniform2 (shearAndTruncate E i v) := ShearedChainTransferBound.nondegenerate_coordinate_shift hE i v
+  have hB : Uniform2 (shearAndTruncate E i v) := ShearedChainTransferBound.nondegenerate_of_coordinate_shift hE i v
   have hBI : Indep (shearAndTruncate E i v) (restrictTo I) :=
     TowerApproximation.indep_of_determined_left hF2 fun ω ω' e => by unfold shearAndTruncate; rw [e]
   have hDetInverse : determinedBy (restrictTo I) (rename2 g⁻¹ (restrictTo I)) := by
@@ -177,7 +177,7 @@ theorem shifted_box_estimate : ShearedChainTransferBound := by
     rw [← congrFun (congrFun (rename_inv_cancel g (shearAndTruncate E i v)) ω) a]
     rfl
   have hAU : Uniform2 (shearAndTruncate (fun ω a => E ω a + project2 _ (lift2 (c.X a)) ω) i v) :=
-    ShearedChainTransferBound.nondegenerate_coordinate_shift (TowerApproximation.shift hE hF2 (hXs Fin.val fun a => Nat.lt_succ_iff.1 a.2)).1 i v
+    ShearedChainTransferBound.nondegenerate_of_coordinate_shift (TowerApproximation.shift hE hF2 (hXs Fin.val fun a => Nat.lt_succ_iff.1 a.2)).1 i v
   have hAC : ∀ a, a ≠ i → (fun ω => shearAndTruncate (fun ω a => E ω a + project2 _ (lift2 (c.X a)) ω) i v ω a) =
       fun ω => rename2 g F' ω a := fun a ha => funext fun ω => by
     rw [hC, hfix a ha]
@@ -224,7 +224,7 @@ theorem shifted_box_estimate : ShearedChainTransferBound := by
       _ ≤ J⁻¹ ^ 5 * q i := by gcongr
       _ ≤ 2 * J⁻¹ ^ 3 * q i := by gcongr
   have hτ := (TowerApproximation.prob_mono hDiffImp).trans (hIndep.trans bound)
-  refine (dist_triangle _ (translatedCopiesValue L n (rename2 g F') ⊞₂ g • u) _).trans ?_
+  refine (dist_triangle _ (scaledLevelSum L n (rename2 g F') ⊞₂ g • u) _).trans ?_
   rw [add_comm δ]
   refine add_le_add ((dist_box_le_left _ _ _).trans ((ShearedChainTransferBound.dist_finsetBoxSum_le_sum_dist _ _ _).trans ?_)) key
   rw [Finset.sum_eq_single i (fun a _ ha => by rw [hAC a ha, dist_self]) (by simp)]

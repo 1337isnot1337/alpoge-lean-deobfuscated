@@ -139,17 +139,17 @@ theorem cancelsOnSteps_swap_opposite_pairs {L : Type*} [CompleteValuedLattice L]
   rw [inner_comm x', inner_comm x'] at h₂
   exact ⟨(hx.compatible_iff_inner_add_eq_zero n).2 (by linarith), (hx.compatible_iff_inner_add_eq_zero n').2 (by linarith)⟩
 
-structure LabeledGradedFamily (K : Type) [Field K] (G : Type) [Group G] : Type 1 where
+structure AdmissibleData (K : Type) [Field K] (G : Type) [Group G] : Type 1 where
   M : FiniteRankModel.{0} K
   a : GroupAction2 G M
   one : M.mass2 = 1
-@[reducible] def LabeledGradedFamily.upper_companion (O : LabeledGradedFamily K G) (ρ : G' →* G) : LabeledGradedFamily K G' := ⟨O.M, O.a.comp ρ, O.one⟩
+@[reducible] def AdmissibleData.upper_companion (O : AdmissibleData K G) (ρ : G' →* G) : AdmissibleData K G' := ⟨O.M, O.a.comp ρ, O.one⟩
 structure admissibleDefect (K : Type) [Field K] (G : Type) [Group G] : Type 1 where
-  src : LabeledGradedFamily K G
-  tgt : LabeledGradedFamily K G
+  src : AdmissibleData K G
+  tgt : AdmissibleData K G
   d : EquivariantDimensionMap src.a tgt.a
 @[reducible] def admissibleDefect.upper_companion (S : admissibleDefect K G) (ρ : G' →* G) : admissibleDefect K G' := ⟨S.src.upper_companion ρ, S.tgt.upper_companion ρ, S.d.upper_companion ρ⟩
-@[reducible] def LabeledGradedFamily.scaledGermValuation (O : LabeledGradedFamily K G) : admissibleDefect K G := ⟨O, O, (EquivariantEmbedding.refl2 O.a).pushforward2⟩
+@[reducible] def AdmissibleData.scaledGermValuation (O : AdmissibleData K G) : admissibleDefect K G := ⟨O, O, (EquivariantEmbedding.refl2 O.a).pushforward2⟩
 structure Ext (S T : admissibleDefect K G) where
   i : EquivariantEmbedding S.src.a T.src.a
   i' : EquivariantEmbedding S.tgt.a T.tgt.a

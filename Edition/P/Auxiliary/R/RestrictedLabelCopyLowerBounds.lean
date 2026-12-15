@@ -59,7 +59,7 @@ theorem copy_label_large_subset_bound [Nonempty I] [MulAction.IsPretransitive G 
     (hA : 2 * #Aᶜ ≤ Fintype.card I) {R : ℕ} (hR : Fintype.card I < 2 ^ R) (y' : Option V → P) :
     copyLabel (restrictedStabilizer A T u c) u c ≠ 0 ∧ F.val (mkLabeled (copyLabel T u c) y') - F.g y' * Real.log R ≤
       F.val (mkLabeled (copyLabel (restrictedStabilizer A T u c) u c) y') := by
-  obtain ⟨g, κ, hκ⟩ := exists_embedInterval_eq G hA hR
+  obtain ⟨g, κ, hκ⟩ := exists_finite_cover G hA hR
   choose r hT hc using hG
   let part (k : Fin R) := copyLabel (restrictedStabilizer {i | κ i = k} T u c) u c
   have hsum : ∑ k, part k = copyLabel T u c := by
@@ -79,10 +79,10 @@ theorem copy_label_large_subset_bound [Nonempty I] [MulAction.IsPretransitive G 
     by_cases hk : κ (c (z (some u)).1) = k
     · simp [hk, hk ▸ hκ (c (z (some u)).1)]
     · simp [hk]
-  have hNonzero : ∑ k, part k ≠ 0 := hsum ▸ copy_label_ne_zero u c h0
-  obtain ⟨k, -, hk⟩ := exists_ne_zero_of_sum_ne_zero hNonzero
+  have hPartSumNeZero : ∑ k, part k ≠ 0 := hsum ▸ copy_label_ne_zero u c h0
+  obtain ⟨k, -, hk⟩ := exists_ne_zero_of_sum_ne_zero hPartSumNeZero
   refine ⟨(hres k).ne_zero_of_ne_zero hk, ?_⟩
-  have := F.val_sum_le_log_card part y' (fun k _ => F.upper_companion (hres k) y') hNonzero
+  have := F.val_sum_le_log_card part y' (fun k _ => F.upper_companion (hres k) y') hPartSumNeZero
   rw [hsum, Fintype.card_fin] at this
   linarith
 

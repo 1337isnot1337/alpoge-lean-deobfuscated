@@ -21,7 +21,7 @@ variable {K : Type} [Field K] [Infinite K] {Λ : FrobeniusData K} {M : FiniteRan
 namespace GrowthApproximation
 
 omit [Infinite K] in
-theorem integrable_centered_step (c : SaturatedFiltration M) (χ : SaturatedFamily M → ℝ) (h₀ : χ (SaturatedFamily.const ⊥) = 0) :
+theorem integrable_step_sub (c : SaturatedFiltration M) (χ : SaturatedFamily M → ℝ) (h₀ : χ (SaturatedFamily.const ⊥) = 0) :
     Integrable fun a => χ (c.step a) - if a ≤ 0 then χ (SaturatedFamily.const ⊤) else 0 := by
   obtain ⟨lo, hlo⟩ := c.low
   obtain ⟨hi, hhi⟩ := c.high
@@ -30,7 +30,7 @@ theorem integrable_centered_step (c : SaturatedFiltration M) (χ : SaturatedFami
 
 omit [Infinite K] in
 theorem integrable_step_degree (c : SaturatedFiltration M) : Integrable fun a => (c.step a).degree4 := by
-  simpa [(SaturatedFamily.const_finiteDegree_and_degree_zero _).2] using integrable_centered_step c SaturatedFamily.degree4 (SaturatedFamily.const_finiteDegree_and_degree_zero _).2
+  simpa [(SaturatedFamily.const_finiteDegree_and_degree_zero _).2] using integrable_step_sub c SaturatedFamily.degree4 (SaturatedFamily.const_finiteDegree_and_degree_zero _).2
 
 def saturatedFiltrationOfSteps (y : ProjectiveFiltration Λ M) (fin : (range y.step).Finite) (F : ApproximableFamily Λ M → SaturatedFamily M) (mono : MonotoneOn F (range y.step))
     (deg : ∀ a, (F (y.step a)).HasFiniteDegree) (top : F ⊤ = SaturatedFamily.const ⊤) (bot : F ⊥ = SaturatedFamily.const ⊥) : SaturatedFiltration M where
@@ -68,16 +68,16 @@ theorem eventually_approx_finite_steps_degree {y : ProjectiveFiltration Λ M} (f
     ⟨fun a ha => (gen_eq_constantLift_of_eq_const ((congrArg F (hR.low a ha)).trans top) (c.deg a)).trans ApproximableFamily.const_top,
       fun a ha => (gen_eq_constantLift_of_eq_const ((congrArg F (hR.high a ha)).trans bot) (c.deg a)).trans ApproximableFamily.const_bot⟩
   have controlled_approx_of_same_point : ∀ a, dist2 (y.step a) ((c.generatedFiltration Λ f).step a) ≤ δ := fun a => (good _ (mem a)).controlled_approx_of_same_point
-  refine ⟨c, (Filtration2.dist_le_sqrt_of_rel_le R.coe_nonneg hR hc (fun a => (rel_le_valDist _ _).trans (controlled_approx_of_same_point a))
-    fun a => (rel_le_valDist _ _).trans ((valDist_comm _ _).trans_le (controlled_approx_of_same_point a))).trans (Real.sqrt_le_iff.2 ⟨hε.le, δ₁⟩), ?_⟩
-  have symmetricTowerExcess : ∫ a, ((c.step a).degree4 / Λ.Q f - (y.step a).degree4.toReal) ≤ 2 * R * δ :=
+  refine ⟨c, (Filtration2.dist_le_sqrt_of_rel_le R.coe_nonneg hR hc (fun a => (rel_le_dist4 _ _).trans (controlled_approx_of_same_point a))
+    fun a => (rel_le_dist4 _ _).trans ((valDist_comm _ _).trans_le (controlled_approx_of_same_point a))).trans (Real.sqrt_le_iff.2 ⟨hε.le, δ₁⟩), ?_⟩
+  have hDegreeIntegralLe : ∫ a, ((c.step a).degree4 / Λ.Q f - (y.step a).degree4.toReal) ≤ 2 * R * δ :=
     hR.integrable_and_integral_le_of_nonneg R.coe_nonneg fin (fun x => (F x).degree4 / Λ.Q f - x.degree4.toReal)
       (by simp [bot, (SaturatedFamily.const_finiteDegree_and_degree_zero _).2, degree_bot]) (by simp [top, (SaturatedFamily.const_finiteDegree_and_degree_zero _).2, degree_top])
       fun a => sub_le_iff_le_add'.2 (good _ (mem a)).dg
   rw [integral_sub ((integrable_step_degree c).div_const _)
-    (Filtration2.integrable_step_of_finite_range fin (fun S => S.degree4.toReal) (by simp [degree_bot]) (by simp [degree_top])), integral_div] at symmetricTowerExcess
+    (Filtration2.integrable_step_of_finite_range fin (fun S => S.degree4.toReal) (by simp [degree_bot]) (by simp [degree_top])), integral_div] at hDegreeIntegralLe
   rw [ProjectiveFiltration.degree4, extendedDegree_eq_ofReal_integral2 fin hy, ENNReal.toReal_ofReal (integral_nonneg fun _ => ENNReal.toReal_nonneg)]
-  exact (sub_le_iff_le_add'.1 symmetricTowerExcess).trans (add_le_add_right δ₂ _)
+  exact (sub_le_iff_le_add'.1 hDegreeIntegralLe).trans (add_le_add_right δ₂ _)
 
 theorem eventually_exists_generated_approx (ξ : ProjectiveFiltration Λ M) {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ f in atTop, ∃ c : SaturatedFiltration M, dist ξ (c.generatedFiltration Λ f) ≤ ε := by

@@ -93,7 +93,7 @@ instance : Lattice (IntegralSaturatedSub T ι) where
   sup_le X Y Z h h' := saturation_le_of_le_saturated ((T.C ι).sup_mem X.2.1 Y.2.1) Z.2 (sup_le h h')
   __ := (inferInstance : SemilatticeInf (IntegralSaturatedSub T ι))
 
-theorem val_sup_add_val_inf (X Y : IntegralSaturatedSub T ι) : T.growthRate (X ⊔ Y).1 + T.growthRate (X ⊓ Y).1 = T.growthRate X.1 + T.growthRate Y.1 := by
+theorem growthRate_sup_add_inf (X Y : IntegralSaturatedSub T ι) : T.growthRate (X ⊔ Y).1 + T.growthRate (X ⊓ Y).1 = T.growthRate X.1 + T.growthRate Y.1 := by
   have e := growth_rate_saturation_modular X.2.1 X.2.2.1 Y.2.1 Y.2.2.1
   rwa [saturate_eq_of_integralSaturated X.2, saturate_eq_of_integralSaturated Y.2, saturate_eq_of_integralSaturated (X.2.inf2 Y.2)] at e
 
@@ -102,7 +102,7 @@ theorem growthRate_strictMono : StrictMono fun X : IntegralSaturatedSub T ι => 
 
 instance : ValuedLattice (IntegralSaturatedSub T ι) where
   val X := T.growthRate X.1
-  val_sup_add_val_inf2 := val_sup_add_val_inf
+  val_sup_add_val_inf2 := growthRate_sup_add_inf
   strict := growthRate_strictMono
   up A h _ := (exists_upper_growth_limit_of_mono (fun n => (A n).2) h).elim fun S hS => ⟨⟨S, hS.1⟩, hS.2⟩
   down A h _ := (exists_lower_growth_limit_of_anti (fun n => (A n).2) h).elim fun S hS => ⟨⟨S, hS.1⟩, hS.2⟩

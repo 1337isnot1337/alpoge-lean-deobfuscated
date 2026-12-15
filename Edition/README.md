@@ -4,6 +4,14 @@ Start with the [ordinary abc predicate](P/Auxiliary/A/AbcConjectureStatement.lea
 
 For a small complete example, read [the integrability of an antitone function on a ray](P/Auxiliary/A/AntitoneIntegrableTail.lean). The first proof splits the ray at zero. The local fact `hIntervalIntegrable` supplies the finite piece. The final proof uses `hIntegrableAtTop` to identify the limit. The original release encoded both names.
 
+[See coverage for each of the 56 entry points](STATUS.md). For a short chain from the final statement to the cutoff calculation, run
+
+```sh
+python3 scripts/routes.py --path project-11 Statements.AbcInequalityRationalsProved P.M12451
+```
+
+The result lists original modules next to their readable counterparts. Follow any other dependency by changing the last argument.
+
 ## Look up an original module
 
 From the repository root, use Python 3.11 or newer.
@@ -15,6 +23,16 @@ python3 scripts/edition.py --verify
 ```
 
 The first command gives the path to the reading draft. The second reconstructs the original Lean file and checks its SHA-256 against the [inventory](../data/source-files.tsv.gz) before printing it. The third checks every draft, including the version of each import. None of these commands downloads a source archive.
+
+## Check one module in Lean
+
+The optional Lake library uses the source directory `Edition`. The default target stays on the standalone teaching draft. After installing the pinned Lean and Mathlib dependencies, start with a small module that imports only Mathlib.
+
+```sh
+lake build +P.Auxiliary.A.AntitoneIntegrableTail
+```
+
+The plus sign selects a module. To check the published rational abc theorem, the target is `+Statements.AbcInequalityRationalsProved`. That selects its full 2,511-module dependency tree. The [project roots](Roots/) have separate names. Results of builds are welcome in pull requests, including the first diagnostic on failure.
 
 ## How to read the counts
 

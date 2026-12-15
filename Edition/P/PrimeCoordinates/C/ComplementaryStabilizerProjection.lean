@@ -51,10 +51,10 @@ theorem exists_opposite_orthogonal_on {a c : (SampleDomain → Γ) → W.M.F} (h
   refine ⟨_, of_equiv2, fun v hWitness => par v (hOnOfFixedE v hWitness) ?_, fun x hx hN h => par x (hOnOfFixedEPrime x hx) ?_,
     fun b hb hN h => par b (hOnOfFixedSum b hb) ?_⟩
   · rw [box_comm (partitionValue W E), box_comm (partitionValue W E), inner_comm v, inner_comm v, inner_comm v,
-      gram_box_eq_of_indep ind.symm (polar_partitionElement secondVolume.1) F₂ F₁ hWitness, gram_box_eq_of_indep ind.symm (hc.outputNode _ secondVolume) (hc.eqv.perm_apply_eq_of_fixes_torsion secondVolume) F₁ hWitness,
+      gram_box_add_left_eq_of_indep ind.symm (polar_partitionElement secondVolume.1) F₂ F₁ hWitness, gram_box_add_left_eq_of_indep ind.symm (hc.outputNode _ secondVolume) (hc.eqv.perm_apply_eq_of_fixes_torsion secondVolume) F₁ hWitness,
       gram_eq_zero_of_indep ind.symm (ha.outputNode _ secondVolume) (ha.eqv.perm_apply_eq_of_fixes_torsion secondVolume) hWitness, zero_add]
-  · rwa [inner_comm x (_ ⊞₂ _), inner_comm x (_ ⊞₂ _), gram_box_eq_of_indep ind (polar_partitionElement u₁.1) F₁ F₂ hx,
-      gram_box_eq_of_indep ind (polar_partitionElement u₁.1) F₁ (hc.eqv.perm_apply_eq_of_fixes_torsion secondVolume) hx, inner_comm _ x, inner_comm _ x]
+  · rwa [inner_comm x (_ ⊞₂ _), inner_comm x (_ ⊞₂ _), gram_box_add_left_eq_of_indep ind (polar_partitionElement u₁.1) F₁ F₂ hx,
+      gram_box_add_left_eq_of_indep ind (polar_partitionElement u₁.1) F₁ (hc.eqv.perm_apply_eq_of_fixes_torsion secondVolume) hx, inner_comm _ x, inner_comm _ x]
   · have hSumDecomposition : partitionValue W E ⊞₂ c E' = ((c fun ω => E ω + E' ω) ⊞₂ c E') ⊞₂ a E := by
       rw [flat E E' hE, ← compl E u₁, box_comm (a E), box_comm _ (c E'), box_comm _ (c E'),
         (dist_box_and_assoc_of_indep ind.symm (hc.outputNode _ secondVolume) (hc.eqv.perm_apply_eq_of_fixes_torsion secondVolume) (hc.eqv.perm_apply_eq_of_fixes_torsion u₁) (ha.eqv.perm_apply_eq_of_fixes_torsion u₁)).2]
@@ -62,7 +62,7 @@ theorem exists_opposite_orthogonal_on {a c : (SampleDomain → Γ) → W.M.F} (h
     have h₂ := inner_box_left_of_compatible b (c fun ω => E ω + E' ω) (c E')
     rw [gram_eq_zero_of_indep hIndFirst.symm hN hb (ha.eqv.perm_apply_eq_of_fixes_torsion u₁)] at h₁
     rw [gram_eq_zero_of_indep ind₂.symm hN hb (hc.eqv.perm_apply_eq_of_fixes_torsion secondVolume)] at h₂
-    rw [← partition_element_le_self E E' hE, box_comm, inner_comm, gram_box_eq_of_indep ind₂ (polar_partitionElement secondVolume.1) F₂ (partitionElement_fixedByStabilizer u₃.1) hb, inner_comm, hSumDecomposition,
+    rw [← partition_element_le_self E E' hE, box_comm, inner_comm, gram_box_add_left_eq_of_indep ind₂ (polar_partitionElement secondVolume.1) F₂ (partitionElement_fixedByStabilizer u₃.1) hb, inner_comm, hSumDecomposition,
       gram_eq_zero_of_indep ind₂.symm hN hb (ha.eqv.perm_apply_eq_of_fixes_torsion secondVolume)]
     linarith
 
@@ -96,6 +96,6 @@ theorem stabilizerProj_box_of_complement {a c x b : (SampleDomain → Γ) → W.
   · exact proj_eq_self (cone.1.closed_convex_nonempty cone.2) (hx.eqv.perm_apply_eq_of_fixes_torsion u₁)
   · rw [split, inner_comm, MetricCone.Orthogonal2.inner_box_left_of_compatible (smul_box_eq_zero of_equiv2 ϱ) (hRelationAtSum.smul_left2 ϱ) ((hACompat v hWitness).smul_left2 ϱ), shift,
       inner_comm v, inner_comm v, gram_eq_zero_of_indep (indep_of_nondegenerate_pair hE).symm ((ha.outputNode _ secondVolume).smul ϱ) hScaledFixed2 hWitness, add_zero, box_comm,
-      gram_box_eq_of_indep hIndFirst.symm (hxb.outputNode _ u₃) (hxb.eqv.perm_apply_eq_of_fixes_torsion u₃) (hx.eqv.perm_apply_eq_of_fixes_torsion u₁) hWitness]
+      gram_box_add_left_eq_of_indep hIndFirst.symm (hxb.outputNode _ u₃) (hxb.eqv.perm_apply_eq_of_fixes_torsion u₃) (hx.eqv.perm_apply_eq_of_fixes_torsion u₁) hWitness]
 
 end AuxiliaryTheory.PrimeCoordinates.WeightedDigitApproximation

@@ -28,10 +28,10 @@ theorem integrable_limit_of_integral_le {μ : Measure ℝ} {f : ℕ → ℝ → 
   have int : Integrable g μ := integrable_of_tendsto (ae_of_all _ lim) (fun n => (hf n).aestronglyMeasurable)
     (ne_top_of_le_ne_top ENNReal.ofReal_ne_top bound)
   refine ⟨int, (ENNReal.ofReal_le_ofReal_iff c₀).1 ?_⟩
-  have hFatou := lintegral_enorm_le_liminf_of_tendsto (ae_of_all μ lim) fun n => (hf n).aestronglyMeasurable.enorm
-  simp only [Real.enorm_eq_ofReal (g₀ _)] at hFatou
+  have hLIntegralLeLiminf := lintegral_enorm_le_liminf_of_tendsto (ae_of_all μ lim) fun n => (hf n).aestronglyMeasurable.enorm
+  simp only [Real.enorm_eq_ofReal (g₀ _)] at hLIntegralLeLiminf
   rw [ofReal_integral_eq_lintegral_ofReal int (ae_of_all _ g₀)]
-  exact hFatou.trans bound
+  exact hLIntegralLeLiminf.trans bound
 
 theorem tendsto_mul_antitone_zero {e : ℝ → ℝ} (anti : Antitone e) (h₀ : ∀ x, 0 ≤ e x) (int : IntegrableOn e (Ioi 0)) :
     Tendsto (fun b => b * e b) atTop (𝓝 0) := by
@@ -39,12 +39,12 @@ theorem tendsto_mul_antitone_zero {e : ℝ → ℝ} (anti : Antitone e) (h₀ : 
     simpa using (tendsto_integral_Ioi_zero (f := e) (μ := volume) (tendsto_id.atTop_div_const two_pos)).const_mul 2
   refine squeeze_zero' ((eventually_ge_atTop 0).mono fun b hb => mul_nonneg hb (h₀ b))
     ((eventually_ge_atTop 0).mono fun b hb => ?_) tail
-  have boundedBy_dual : IntegrableOn e (Ioi (b / 2)) := int.mono_set (Ioi_subset_Ioi (by linarith))
+  have hIntegrableAboveHalf : IntegrableOn e (Ioi (b / 2)) := int.mono_set (Ioi_subset_Ioi (by linarith))
   have h₁ : ∫ _ in Ioc (b / 2) b, e b ≤ ∫ x in Ioc (b / 2) b, e x :=
-    setIntegral_mono_on (integrableOn_const (by simp)) (boundedBy_dual.mono_set Ioc_subset_Ioi_self) measurableSet_Ioc
+    setIntegral_mono_on (integrableOn_const (by simp)) (hIntegrableAboveHalf.mono_set Ioc_subset_Ioi_self) measurableSet_Ioc
       fun x hx => anti hx.2
   have h₂ : ∫ x in Ioc (b / 2) b, e x ≤ ∫ x in Ioi (b / 2), e x :=
-    setIntegral_mono_set boundedBy_dual (ae_of_all _ h₀) Ioc_subset_Ioi_self.eventuallyLE
+    setIntegral_mono_set hIntegrableAboveHalf (ae_of_all _ h₀) Ioc_subset_Ioi_self.eventuallyLE
   rw [setIntegral_const, Real.volume_real_Ioc_of_le (by linarith), smul_eq_mul] at h₁
   linarith
 
@@ -56,7 +56,7 @@ theorem tendsto_integral_sub_mul {e : ℝ → ℝ} (anti : Antitone e) (h₀ : �
 section ExtendedGridPoint
 variable {G g : ℝ → ℝ}
 
-private theorem exists_stieltjes_of_convex (hG : ∀ x, HasDerivAt G (g x) x) (x : ℝ) {t : ℝ} (ht : 0 ≤ t) :
+private theorem exists_mean_value (hG : ∀ x, HasDerivAt G (g x) x) (x : ℝ) {t : ℝ} (ht : 0 ≤ t) :
     ∃ ξ ∈ Icc (x - t) x, G x - G (x - t) = t * g ξ := by
   rcases ht.eq_or_lt with rfl | pos
   · exact ⟨x, by simp, by simp⟩
@@ -75,39 +75,39 @@ private theorem exists_grid_sum_eq_endpoint_diff (hG : ∀ x, HasDerivAt G (g x)
   have hΦ : ∀ θ, HasDerivAt (fun θ => ∑ j ∈ Finset.range k, D (a + θ + (j + 1) * δ))
       (∑ j ∈ Finset.range k, (g (a + θ + (j + 1) * δ) - g (a + θ + (j + 1) * δ - τ * δ))) θ := fun θ =>
     HasDerivAt.fun_sum fun j _ => ((hD _).comp_add_const _ _).comp_const_add a θ
-  obtain ⟨θ, mem, hθ⟩ := exists_stieltjes_of_convex hΦ δ hδ.le
-  obtain ⟨ξ, hMemG, hξ⟩ := exists_stieltjes_of_convex hG (a + δ) t₀
-  obtain ⟨ζ, hZetaMem, hζ⟩ := exists_stieltjes_of_convex hG (a + k * δ + δ) t₀
+  obtain ⟨θ, mem, hθ⟩ := exists_mean_value hΦ δ hδ.le
+  obtain ⟨ξ, hMemG, hξ⟩ := exists_mean_value hG (a + δ) t₀
+  obtain ⟨ζ, hZetaMem, hζ⟩ := exists_mean_value hG (a + k * δ + δ) t₀
   refine ⟨θ, by simpa using mem, ξ, ⟨by linarith [hMemG.1], hMemG.2⟩, ζ, ⟨by linarith [hZetaMem.1], hZetaMem.2⟩, ?_⟩
-  have hTelescope := Finset.sum_range_sub (fun j : ℕ => D (a + j * δ + δ)) k
+  have hTelescopingSum := Finset.sum_range_sub (fun j : ℕ => D (a + j * δ + δ)) k
   rw [← Finset.sum_sub_distrib, Finset.sum_congr rfl (g := fun j : ℕ => D (a + (j + 1 : ℕ) * δ + δ) - D (a + j * δ + δ))
-    fun j _ => by congr 2 <;> push_cast <;> ring, hTelescope] at hθ
+    fun j _ => by congr 2 <;> push_cast <;> ring, hTelescopingSum] at hθ
   simp only [D, Nat.cast_zero, zero_mul, add_zero, hξ, hζ] at hθ
   exact mul_left_cancel₀ hδ.ne' (by linarith)
 
-theorem exists_submodule_ge_scaled_integral {f : ℝ → ℝ} (hf : Continuous f) (hg : Continuous g) {a b τ ε : ℝ} (hab : a < b)
+theorem exists_step_approx {f : ℝ → ℝ} (hf : Continuous f) (hg : Continuous g) {a b τ ε : ℝ} (hab : a < b)
     (hτ : τ ∈ Icc (0:ℝ) 1) (hε : 0 < ε) : ∃ (a' δ : ℝ) (k : ℕ), 0 < δ ∧ δ ≤ ε ∧ a' ≤ a + ε ∧ b ≤ a' + k * δ ∧
       f a' + ∑ j ∈ Finset.range k, (g (a' + (j + 1) * δ) - g (a' + (j + 1) * δ - τ * δ)) ≤
         f a + τ * (g b - g a) + ε := by
-  have hEps3 : 0 < ε / 3 := by positivity
-  obtain ⟨η₁, pos₁, h₁⟩ := Metric.continuousAt_iff.1 (hf.continuousAt (x := a)) _ hEps3
-  obtain ⟨η₂, pos₂, h₂⟩ := Metric.continuousAt_iff.1 (hg.continuousAt (x := a)) _ hEps3
-  obtain ⟨η₃, hEtaPos5, h₃⟩ := Metric.continuousAt_iff.1 (hg.continuousAt (x := b)) _ hEps3
+  have hEpsThirdPos : 0 < ε / 3 := by positivity
+  obtain ⟨η₁, pos₁, h₁⟩ := Metric.continuousAt_iff.1 (hf.continuousAt (x := a)) _ hEpsThirdPos
+  obtain ⟨η₂, pos₂, h₂⟩ := Metric.continuousAt_iff.1 (hg.continuousAt (x := a)) _ hEpsThirdPos
+  obtain ⟨η₃, hEtaPos5, h₃⟩ := Metric.continuousAt_iff.1 (hg.continuousAt (x := b)) _ hEpsThirdPos
   have lim : Tendsto (fun k : ℕ => (b - a) / k) atTop (𝓝 0) := tendsto_const_div_atTop_nhds_zero_nat _
   obtain ⟨k, k₀, k₁, k₂, k₃, k₄⟩ := ((eventually_gt_atTop 0).and ((lim.eventually_lt_const pos₁).and
     ((lim.eventually_lt_const pos₂).and ((lim.eventually_lt_const hEtaPos5).and (lim.eventually_lt_const hε))))).exists
   have kpos : (0:ℝ) < k := Nat.cast_pos.2 k₀
   set δ := (b - a) / k with hδ
   have δpos : 0 < δ := div_pos (sub_pos.2 hab) kpos
-  have booleanVertices : a + k * δ = b := by rw [hδ, mul_div_cancel₀ _ kpos.ne']; ring
+  have hEndpointEq : a + k * δ = b := by rw [hδ, mul_div_cancel₀ _ kpos.ne']; ring
   obtain ⟨θ, mem, ξ, hMemG, ζ, hZetaMem, sum⟩ :=
     exists_grid_sum_eq_endpoint_diff (fun x => (hg.integral_hasStrictDerivAt 0 x).hasDerivAt) a δpos hτ k
-  rw [booleanVertices] at hZetaMem
-  have controlled_approx_of_same_point : ∀ {x y η : ℝ}, x ∈ Icc y (y + δ) → δ < η → dist x y < η := fun h h' => by
+  rw [hEndpointEq] at hZetaMem
+  have hDistLtOfMemIcc : ∀ {x y η : ℝ}, x ∈ Icc y (y + δ) → δ < η → dist x y < η := fun h h' => by
     rw [Real.dist_eq, abs_lt]; constructor <;> linarith [h.1, h.2]
-  have e₁ := abs_lt.1 (h₁ (controlled_approx_of_same_point (x := a + θ) ⟨by linarith [mem.1], by linarith [mem.2]⟩ k₁))
-  have e₂ := abs_lt.1 (h₂ (controlled_approx_of_same_point hMemG k₂))
-  have e₃ := abs_lt.1 (h₃ (controlled_approx_of_same_point hZetaMem k₃))
+  have e₁ := abs_lt.1 (h₁ (hDistLtOfMemIcc (x := a + θ) ⟨by linarith [mem.1], by linarith [mem.2]⟩ k₁))
+  have e₂ := abs_lt.1 (h₂ (hDistLtOfMemIcc hMemG k₂))
+  have e₃ := abs_lt.1 (h₃ (hDistLtOfMemIcc hZetaMem k₃))
   refine ⟨a + θ, δ, k, δpos, k₄.le, by linarith [mem.2], by linarith [mem.1], ?_⟩
   rw [sum]
   nlinarith [mul_le_mul_of_nonneg_left (show g ζ - g ξ ≤ g b - g a + 2 * ε / 3 by linarith [e₂.1, e₃.2]) hτ.1,

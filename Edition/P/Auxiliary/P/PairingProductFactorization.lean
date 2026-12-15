@@ -66,7 +66,7 @@ theorem exp_neg_log_card_prod [Nonempty A] [Nonempty B] : Real.exp (-(s * Real.l
 theorem pair_ex_eq_zero_of_isEmpty [IsEmpty A] (t u : Compatibility A) : (pair2 s t u).ex F G = 0 :=
   WeightedTensor.ex_eq_zero_of_tensor_eq_zero F G (funext fun _ => Fintype.sum_empty _)
 
-theorem tower_value_eq_hinge (t u : Compatibility A) :
+theorem pair_eq_shifted_diagonal (t u : Compatibility A) :
     pair2 s t u = (contract2 s t u fun β α => ratIndicator (β = α)).up (-(s * Real.log (Fintype.card A))) := rfl
 
 theorem matrixPair_eq_pairing_up {ι κ : Type} [Fintype ι] [Fintype κ] (b : κ → Compatibility A) (a : ι → Compatibility A) (m : Matrix κ ι ℚ) :
@@ -80,7 +80,7 @@ theorem pair_ex_mul (t u : Compatibility A) (t' u' : Compatibility B) :
   · rw [pair_ex_eq_zero_of_isEmpty, pair_ex_eq_zero_of_isEmpty, zero_mul]
   rcases isEmpty_or_nonempty B with hB | hB
   · rw [pair_ex_eq_zero_of_isEmpty, pair_ex_eq_zero_of_isEmpty F s G t', mul_zero]
-  simp only [tower_value_eq_hinge, WeightedTensor.ex_up, exp_neg_log_card_prod, Prod.ext_iff, rat_indicator_and]
+  simp only [pair_eq_shifted_diagonal, WeightedTensor.ex_up, exp_neg_log_card_prod, Prod.ext_iff, rat_indicator_and]
   rw [pairing_mul_ex F s G t u t' u' (fun β α => ratIndicator (β = α)) fun β α => ratIndicator (β = α), mul_mul_mul_comm]
 
 theorem stack_ex_eq_prod (Y : P → WeightedTensor) : (StackedPowers.stack Y).ex F G = ∏ p, (Y p).ex F G := by
@@ -136,7 +136,7 @@ theorem exp_neg_log_card_pi (h : ∀ p, Nonempty (𝒜 p)) : Real.exp (-(s * Rea
 theorem pair_ex_stack (t u : ∀ p, Compatibility (𝒜 p)) :
     (pair2 s (Compatibility.stack t) (Compatibility.stack u)).ex F G = ∏ p, (pair2 s (t p) (u p)).ex F G := by
   by_cases h : ∀ p, Nonempty (𝒜 p)
-  · simp only [tower_value_eq_hinge, WeightedTensor.ex_up, exp_neg_log_card_pi s G h, funext_iff, rat_indicator_forall, prod_mul_distrib]
+  · simp only [pair_eq_shifted_diagonal, WeightedTensor.ex_up, exp_neg_log_card_pi s G h, funext_iff, rat_indicator_forall, prod_mul_distrib]
     rw [pairing_stack_ex F s G t u fun _ β α => ratIndicator (β = α)]
   · obtain ⟨p, hp⟩ := not_forall.1 h
     have := not_nonempty_iff.1 hp

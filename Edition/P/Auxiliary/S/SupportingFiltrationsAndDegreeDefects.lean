@@ -41,7 +41,7 @@ private theorem DegreeAxioms.exists_finite_degree_sublattice {deg : L → EReal}
   rw [← EReal.coe_toReal (hd.ne_top a) ha, ← EReal.coe_toReal (hd.ne_top b) hb,
     ← EReal.coe_toReal (hd.ne_top _) (fin a b ha hb).1, ← EReal.coe_toReal (hd.ne_top _) (fin a b ha hb).2] at this
   exact_mod_cast this
-private theorem DegreeAxioms.le_of_asymptotic_const {deg : L → EReal} (hd : DegreeAxioms deg) {T : L} {c : ℝ}
+private theorem DegreeAxioms.le_of_approx {deg : L → EReal} (hd : DegreeAxioms deg) {T : L} {c : ℝ}
     (h : ∀ ε > 0, ∃ S, ValuedLattice.dist2 S T < ε ∧ ((c - ε : ℝ) : EReal) < deg S) : (c : EReal) ≤ deg T := by
   let _ := ValuedLattice.toMetricSpace2 (L := L)
   by_contra! lt
@@ -62,7 +62,7 @@ theorem DegreeAxioms.exists_supportingFiltration {deg : L → EReal} (hd : Degre
   have h0 : (deg ⊥).toReal = 0 := by simp [hd.bot]
   have real : FiltrationCost.DegreeConditions P fun S => (deg S).toReal := by
     refine ⟨bot, top, h0, sup, fun T c controlled_approx_of_same_point => ?_, |B| * √(mass2 L), fun S hS => ?_⟩
-    · have le : (c : EReal) ≤ deg T := hd.le_of_asymptotic_const fun ε hε =>
+    · have le : (c : EReal) ≤ deg T := hd.le_of_approx fun ε hε =>
         let ⟨S, hS, h₁, h₂⟩ := controlled_approx_of_same_point ε hε
         ⟨S, h₁, (EReal.coe_lt_coe_iff.2 h₂).trans_eq (coe S hS)⟩
       have hT : T ∈ P := (mem T).2 (ne_bot_of_le_ne_bot (EReal.coe_ne_bot c) le)

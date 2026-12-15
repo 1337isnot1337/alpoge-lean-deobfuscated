@@ -52,7 +52,7 @@ theorem degree_le_of_unit_shear (hS : A.Generated S) (hS' : A.Generated S') {t :
   classical
   have hK := generated_direct_sum (generated_inf_kernel hS t) hS'
   have plus := d.rationalVolume_fromCols_of_map_le hS hS' t t' h₃.le
-  have hAddAdapted := rationalVolume_fromCols_of_map_le2 d hS hS' t t' h₃.ge
+  have hDirectSumEstimate := rationalVolume_fromCols_of_map_le2 d hS hS' t t' h₃.ge
   have cut := height_fst_le d (generated_inf_kernel (generated_direct_sum hS hS') (fromCols t t'))
   have snd : fromCols (0 : Matrix ι' ι ℚ) (1 : Matrix ι' ι' ℚ) * shearMatrix (-g) = fromCols 0 1 := by
     simp [fromCols_mul_fromBlocks]
@@ -73,7 +73,7 @@ theorem degree_le_of_bounded_shear (hS : A.Generated S) (hS' : A.Generated S') {
     (h₃ : (S'.map t' : A.M.Sub κ) = S.map t) :
     d.rationalVolume S' t' ≤ d.rationalVolume S t + FiniteRankModel.size2 (M := A.M) (S.map t) * Real.log N +
       3 * sizeLogCost (Fintype.card ι + Fintype.card ι') := by
-  obtain ⟨x, hx, hxFamily, hgx⟩ := exists_rat_entry_bound hN hg
+  obtain ⟨x, hx, hXBound, hgx⟩ := exists_rat_entry_bound hN hg
   have hx' : (0 : ℝ) < x := Rat.cast_pos.2 hx
   have := degree_le_of_unit_shear d hS hS' (t := x • t) (t' := t') (g := x⁻¹ • g)
     (entriesBoundedBy_mono (entriesBoundedBy_smul hgx x⁻¹) (by rw [Rat.cast_inv, abs_inv, abs_of_pos hx', inv_mul_cancel₀ hx'.ne']))
@@ -81,7 +81,7 @@ theorem degree_le_of_bounded_shear (hS : A.Generated S) (hS' : A.Generated S') {
     (by rwa [Matrix.smul_mul, Matrix.mul_smul, smul_smul, mul_inv_cancel₀ hx.ne', one_smul])
     (by rw [map_smul_of_isUnit hx.ne'.isUnit, h₃])
   rw [d.rationalVolume_smul hS t hx.ne', abs_of_pos hx'] at this
-  have := mul_le_mul_of_nonneg_left (Real.log_le_log hx' hxFamily) (FiniteRankModel.dim_nonneg (M := A.M) (S.map t))
+  have := mul_le_mul_of_nonneg_left (Real.log_le_log hx' hXBound) (FiniteRankModel.dim_nonneg (M := A.M) (S.map t))
   have := sizeLogCost_nonneg (Fintype.card ι + Fintype.card ι')
   linarith
 
@@ -91,7 +91,7 @@ theorem degree_blockSum_ge (hS : A.Generated S) (hS' : A.Generated S') {t₁ : M
       d.rationalVolume (blockSum2 S S') (fromBlocks t₁ t₃ 0 t₂) := by
   classical
   have hK := generated_inf_kernel hS' t₂
-  have jet_block_map_eq_top : (blockSum2 S S').map (fromBlocks t₁ t₃ 0 t₂) = blockSum2 ⊤ ⊤ := by
+  have hMapBlocksEqTop : (blockSum2 S S').map (fromBlocks t₁ t₃ 0 t₂) = blockSum2 ⊤ ⊤ := by
     refine le_antisymm (fun _ _ => ⟨mem_top2 _, mem_top2 _⟩) fun y _ => ?_
     obtain ⟨b, hb, e₂⟩ : (fun k => y (.inr k)) ∈ (S'.map t₂).1 := h₂ ▸ mem_top2 _
     obtain ⟨a, ha, e₁⟩ : (fun k => y (.inl k)) - act2 A.M.W t₃ b ∈ (S.map t₁).1 := h₁ ▸ mem_top2 _
@@ -112,7 +112,7 @@ theorem degree_blockSum_ge (hS : A.Generated S) (hS' : A.Generated S') {t₁ : M
   have plus := d.rationalVolume_fromCols_of_map_le hS hK t₁ t₃ (h₁ ▸ le_top)
   have cut := rationalVolume_rightProjection_le d (generated_inf_kernel (generated_direct_sum hS hK) (fromCols t₁ t₃))
   simp only [fromCols_mul_fromBlocks, Matrix.zero_mul, Matrix.one_mul, zero_add] at mul
-  rw [hKer, top, jet_block_map_eq_top, rationalVolume_directSum_snd d generated_top generated_top, rationalVolume_fromCols_zero_left d hS hS'] at mul
+  rw [hKer, top, hMapBlocksEqTop, rationalVolume_directSum_snd d generated_top generated_top, rationalVolume_fromCols_zero_left d hS hS'] at mul
   linarith
 
 theorem map_scale_blockSum_inf_comap [DecidableEq ι] [DecidableEq ι'] (t : Matrix κ ι ℚ) (t' : Matrix κ ι' ℚ) {x : ℚ} (hx : x ≠ 0) :
@@ -170,8 +170,8 @@ theorem degree_scaleCols_add_eq [DecidableEq ι] (hS : A.Generated S) (hS' : A.G
         d.rationalVolume (blockSum2 S S' ⊓ SubmoduleModel.Sub.comap2 (fromCols t t') ⊥) (fromCols (1 : Matrix ι ι ℚ) (0 : Matrix ι ι' ℚ)) +
         FiniteRankModel.size2 (M := A.M) (S'.map t') * Real.log |(x : ℝ)| := by
   classical
-  have proveFueterPolyaFromIntegerStatement := d.rationalVolume_mul_add_kernel (generated_direct_sum hS hS') (fromCols t t') (diagonal2 ι ι' x)
-  have logPeriodicDefect := d.rationalVolume_mul_add_kernel (generated_inf_kernel (generated_direct_sum hS hS') (fromCols t (x • t')))
+  have hFromColsEstimate := d.rationalVolume_mul_add_kernel (generated_direct_sum hS hS') (fromCols t t') (diagonal2 ι ι' x)
+  have hScaledColsEstimate := d.rationalVolume_mul_add_kernel (generated_inf_kernel (generated_direct_sum hS hS') (fromCols t (x • t')))
     (fromCols (1 : Matrix ι ι ℚ) (0 : Matrix ι ι' ℚ)) (diagonal2 ι ι' x)
   have hKer : (blockSum2 S S' ⊓ SubmoduleModel.Sub.comap2 (fromCols t (x • t')) ⊥) ⊓
       SubmoduleModel.Sub.comap2 (fromCols (1 : Matrix ι ι ℚ) (0 : Matrix ι ι' ℚ)) ⊥ = blockSum2 ⊥ (S' ⊓ SubmoduleModel.Sub.comap2 t' ⊥) :=
@@ -181,10 +181,10 @@ theorem degree_scaleCols_add_eq [DecidableEq ι] (hS : A.Generated S) (hS' : A.G
       refine and_congr_right fun h => ?_
       rw [h, map_zero, zero_add, smul_eq_zero_iff_right hx, and_iff_right S.1.zero_mem]
   simp only [fromCols_mul_fromBlocks, Matrix.mul_zero, Matrix.mul_one, Matrix.mul_smul, add_zero, zero_add,
-    smul_zero] at proveFueterPolyaFromIntegerStatement logPeriodicDefect
-  rw [map_blockSum_fromBlocks, map_smul_of_isUnit hx.isUnit, SubmoduleModel.Sub.map_one2, SubmoduleModel.Sub.map_one2, degree_scaleMatrix_eq d hS hS' hx] at proveFueterPolyaFromIntegerStatement
-  rw [hKer, map_scale_blockSum_inf_comap t t' hx, degree_scaleMatrix_eq d generated_bot (generated_inf_kernel hS' t') hx] at logPeriodicDefect
-  rw [FiniteRankModel.dim_eq_map_add_ker t' S'] at proveFueterPolyaFromIntegerStatement
+    smul_zero] at hFromColsEstimate hScaledColsEstimate
+  rw [map_blockSum_fromBlocks, map_smul_of_isUnit hx.isUnit, SubmoduleModel.Sub.map_one2, SubmoduleModel.Sub.map_one2, degree_scaleMatrix_eq d hS hS' hx] at hFromColsEstimate
+  rw [hKer, map_scale_blockSum_inf_comap t t' hx, degree_scaleMatrix_eq d generated_bot (generated_inf_kernel hS' t') hx] at hScaledColsEstimate
+  rw [FiniteRankModel.dim_eq_map_add_ker t' S'] at hFromColsEstimate
   linarith
 
 end DegreeEstimates2

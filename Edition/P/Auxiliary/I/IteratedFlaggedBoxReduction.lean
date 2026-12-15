@@ -28,10 +28,10 @@ lemma exists_box_step_parameters {x c c₂ C η k W G w v : ℕ} (hx : 64 * c �
   obtain ⟨W₁, hW₁⟩ : ∃ W₁, W₁ = 4 * v / d := ⟨_, rfl⟩
   have up : W₁ * d ≤ 4 * v := hW₁ ▸ Nat.div_mul_le_self _ _
   have lo : 4 * v < W₁ * d + d := hW₁ ▸ Nat.lt_div_mul_add d0
-  have volume3 : x * (W₁ * (3 * 2 ^ η) * w) = 3 * (W₁ * d) := by rw [hd]; ring
-  have hG2 : G * d ≤ v := by rwa [hd, ← mul_assoc]
+  have hScaledProductEq : x * (W₁ * (3 * 2 ^ η) * w) = 3 * (W₁ * d) := by rw [hd]; ring
+  have hGDMulLeV : G * d ≤ v := by rwa [hd, ← mul_assoc]
   have h2 : G ≤ W₁ := hW₁ ▸ (Nat.le_div_iff_mul_le d0).2 (by omega)
-  have hBasicBound : d ≤ W₁ * d := Nat.le_mul_of_pos_left _ (by omega)
+  have hDLeWMulD : d ≤ W₁ * d := Nat.le_mul_of_pos_left _ (by omega)
   have cl := pow_two_clog_le_double h0
   refine ⟨W₁, c * W₁ / c₂ + 1, η + 2 + Nat.clog 2 c₂, ?_, h2, by omega, by omega, ?_, ?_, ?_, ?_⟩
   · refine hW₁ ▸ (Nat.le_div_iff_mul_le d0).2 ?_
@@ -69,19 +69,19 @@ lemma importedProjectiveLevelBound (H : HasThreeStepBoxReduction x c c₂ C) (E 
     (hWitness : 2 ^ (T / 2 + C) * 2 ^ η * (x * w) ≤ v) (hM : (C + 5 * 10 ^ 15) * (K * v * size2 w) ≤ M)
     (next : ∀ W' k', k' ≤ η + 2 + C → W' * 2 ^ k' * w ≤ v → FlaggedBoxBound Frame2 T h (i + 3) p W' (2 ^ k') (2 * (η + 2) + C) w) :
     FlaggedBoxBound Frame2 T h i (⟨3, M, M, 0, 12 * v⟩ + p) W N τ (x * w) := by
-  obtain ⟨hF, -, ten_pow_eight_le_T, -, hu4, K0, -⟩ := id E
-  obtain ⟨W₁, W', k', a1, a2, a3, hMulLeftLe, hMulRightLe, hGrowth10, a7, hNext2⟩ := exists_box_step_parameters (G := 2 ^ (T / 2 + C)) hx hc h0 hC
+  obtain ⟨hF, -, hBoxHyp, -, hStepHyp, K0, -⟩ := id E
+  obtain ⟨W₁, W', k', a1, a2, a3, hWidthBound2, hStepBound, hScaleBound, a7, hBoxStepConclusion⟩ := exists_box_step_parameters (G := 2 ^ (T / 2 + C)) hx hc h0 hC
     (hC.trans (Nat.pow_le_pow_right two_pos (by omega))) (by omega) hη hW hWitness
   have x0 : 0 < x := by omega
   obtain ⟨v₁, hv₁⟩ : ∃ v₁, v₁ = W₁ * (3 * 2 ^ η) * w := ⟨_, rfl⟩
-  have b1 : v₁ ≤ v := by
+  have hFirstVLeV : v₁ ≤ v := by
     have : 12 * v₁ ≤ x * v₁ := Nat.mul_le_mul_right _ (by omega)
     rw [← hv₁] at a3; omega
-  have b2 : W₁ * (3 * 2 ^ η) ≤ v₁ := hv₁ ▸ Nat.le_mul_of_pos_right _ (by omega)
-  have first_index_card_le_two_pow_T : w ≤ 3 * 2 ^ η * w := Nat.le_mul_of_pos_left _ (by positivity)
+  have hScaledWidthLeFirstV : W₁ * (3 * 2 ^ η) ≤ v₁ := hv₁ ▸ Nat.le_mul_of_pos_right _ (by omega)
+  have hWLeScaledW : w ≤ 3 * 2 ^ η * w := Nat.le_mul_of_pos_left _ (by positivity)
   have step := H V Frame2 T h i₀ i₁ v₀ K n E i W₁ W' (3 * 2 ^ η) (η + 2) (2 * (η + 2)) w p hi (by omega)
-    (by rw [pow_add]; omega) le_rfl hτ' hn (by omega) a2 ((Nat.mul_le_mul_left _ (b2.trans b1)).trans hT) (by omega)
-    (Nat.le_of_mul_le_mul_left (hv₀.trans hMulLeftLe) x0) hMulRightLe (flagged_box_params_antitone (next W' k' a7 hNext2) le_rfl hGrowth10 le_rfl le_rfl)
+    (by rw [pow_add]; omega) le_rfl hτ' hn (by omega) a2 ((Nat.mul_le_mul_left _ (hScaledWidthLeFirstV.trans hFirstVLeV)).trans hT) (by omega)
+    (Nat.le_of_mul_le_mul_left (hv₀.trans hWidthBound2) x0) hStepBound (flagged_box_params_antitone (next W' k' a7 hBoxStepConclusion) le_rfl hScaleBound le_rfl le_rfl)
   have pad : W * 2 ^ (2 * η) * (x * w) ≤ 2 * v :=
     calc W * 2 ^ (2 * η) * (x * w) ≤ W * 2 ^ (k + 1) * (x * w) := by gcongr
       _ = 2 * (W * 2 ^ k * (x * w)) := by ring
@@ -129,15 +129,15 @@ lemma basic_companion (H : HasThreeStepBoxReduction x c c₂ C) (E : FrameSetup 
     have e : x ^ (l + 1) * w = x * (x ^ l * w) := by ring
     rw [e] at hu hW ⊢
     rw [pow_succ] at hk
-    have hWidthBound : w ≤ x ^ l * w := Nat.le_mul_of_pos_left _ (pow_pos x0 l)
-    have two_mul_dist_le_of_geodesics : x ^ l * w ≤ u := (Nat.le_mul_of_pos_left _ x0).trans hu
+    have hWLePowMulW : w ≤ x ^ l * w := Nat.le_mul_of_pos_left _ (pow_pos x0 l)
+    have hPowMulWLeU : x ^ l * w ≤ u := (Nat.le_mul_of_pos_left _ x0).trans hu
     have L := importedProjectiveLevelBound (η := (k + 1) / 2) (τ := τ) (M := M)
       (p := ⟨3 * l, (l + 1) * M, (l + 1) * M, 0, 12 * l * v⟩) H E hx hc h0 hC hv₀ hT hi
       (show i + (3 + 3 * l) ≤ i₁ by omega)
-      hN (by omega) (by omega) (((Nat.pow_le_pow_left (by omega) 5).trans hRAux5).trans hWidthBound)
-      (((Nat.mul_le_mul_left _ (by omega)).trans hGramLower).trans hWidthBound) (hn.mul_left _) (hw.trans hWidthBound) hW
-      (le_trans (by gcongr; omega) hWitness) (le_trans (by gcongr; exact dim_mono two_mul_dist_le_of_geodesics) hM)
-      fun W' k' a b => ih (i + 3) W' _ k' _ (by omega) (by omega) le_rfl (by omega) (by omega) (by omega) two_mul_dist_le_of_geodesics b
+      hN (by omega) (by omega) (((Nat.pow_le_pow_left (by omega) 5).trans hRAux5).trans hWLePowMulW)
+      (((Nat.mul_le_mul_left _ (by omega)).trans hGramLower).trans hWLePowMulW) (hn.mul_left _) (hw.trans hWLePowMulW) hW
+      (le_trans (by gcongr; omega) hWitness) (le_trans (by gcongr; exact dim_mono hPowMulWLeU) hM)
+      fun W' k' a b => ih (i + 3) W' _ k' _ (by omega) (by omega) le_rfl (by omega) (by omega) (by omega) hPowMulWLeU b
     refine flagged_box_budget_mono L ⟨?_, ?_, ?_, le_rfl, ?_⟩ (hF.sub2 hi (by omega) hi')
     · show 3 + 3 * l ≤ 3 * (l + 1)
       omega

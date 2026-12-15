@@ -123,14 +123,14 @@ theorem exists_uniform_excess_penalty (hγ : 0 < γ₀) (hG : 0 < G) (T : Struct
   choose t ψ hψ hlt using hcon
   let 𝒰 : Ultrafilter ℕ := .of atTop
   have h𝒰 : (𝒰 : Filter ℕ) ≤ atTop := Ultrafilter.of_le _
-  obtain ⟨ψ', hψ'⟩ := GradedValuation.exists_limit_of_cauchy hG 𝒰 ψ
+  obtain ⟨ψ', hψ'⟩ := GradedValuation.exists_ultralimit2 hG 𝒰 ψ
   obtain ⟨t', -, ht'⟩ := isCompact_univ.ultrafilter_le_nhds (𝒰.map t) (by simp)
   have ht : Tendsto (fun n j => (t n j : ℝ)) 𝒰 (𝓝 fun j => (t' j : ℝ)) :=
     ((continuous_pi fun j => continuous_subtype_val.comp (continuous_apply j)).tendsto t').comp ht'
-  have hLimit4 : ψ'.ExtendsTensorValuation F.toTensorValuation Subtype.val id := fun S y' =>
+  have hPsiRestriction : ψ'.ExtendsTensorValuation F.toTensorValuation Subtype.val id := fun S y' =>
     tendsto_nhds_unique (hψ' _ _) (tendsto_const_nhds.congr fun n => (hψ n S y').symm)
   have hnn := fun n => valuation_excess_nonneg F hD hc hR hγ (hψ n) (t n)
-  have hUpper : ∀ b, Tendsto (fun n => symmetricTowerExcess hD hc hR (ψ n) (t n) b) 𝒰 (𝓝 0) := fun b => by
+  have hTendstoZero : ∀ b, Tendsto (fun n => symmetricTowerExcess hD hc hR (ψ n) (t n) b) 𝒰 (𝓝 0) := fun b => by
     have hlim := (tendsto_const_div_atTop_nhds_zero_nat (e₀ + κ * ∑ b, halfSupportIntegral2 (D.nodePoints b))).mono_left h𝒰
     refine squeeze_zero' (Eventually.of_forall fun n => hnn n b) (h𝒰 ?_) hlim
     filter_upwards [eventually_gt_atTop 0] with n hn
@@ -141,18 +141,18 @@ theorem exists_uniform_excess_penalty (hγ : 0 < γ₀) (hG : 0 < G) (T : Struct
     linarith [hlt n, (ψ n).nonneg2 T y]
   have hI : ∀ b, (ψ'.I b fun h : {h // growthLabelNode D h = b} => regionLabelPosition hD hc hR t' h) ≤
       halfSupportIntegral2 (D.interpolatedPoints (fun j => t' j) b) := fun b => by
-    have h1 := ((hUpper b).add (((continuous_interpolated_integral b).tendsto _).comp ht)).add
+    have h1 := ((hTendstoZero b).add (((continuous_interpolated_integral b).tendsto _).comp ht)).add
       (((continuous_shift_left fun j => (t' j : ℝ)).tendsto _).comp ht)
     rw [shift_self, zero_add, add_zero] at h1
     refine le_of_tendsto_of_tendsto' ((hψ' _ _).div_const _) h1 fun n => ?_
     have h2 := fiber_valuation_le_add_shift F hD hc hR hG (hψ n) (t n) t' b
     simp only [symmetricTowerExcess, Function.comp, sub_add_cancel]
     exact h2
-  have hadm := admissible_of_fiber_hull_bounds F hG hLimit4 (growth_label_node_surjective hD hγ) (regionLabelPosition hD hc hR t') fun b =>
+  have hadm := admissible_of_fiber_hull_bounds F hG hPsiRestriction (growth_label_node_surjective hD hγ) (regionLabelPosition hD hc hR t') fun b =>
     (hI b).trans_eq (congrArg halfSupportIntegral2 (label_points_eq_interpolated_points _ b).symm)
-  have hRange : ∀ b, nodePositions (growthLabelNode D) (Subtype.val ∘ regionLabelPosition hD hc hR t') b = D.interpolatedPoints (fun j => t' j) b :=
+  have hCompEval : ∀ b, nodePositions (growthLabelNode D) (Subtype.val ∘ regionLabelPosition hD hc hR t') b = D.interpolatedPoints (fun j => t' j) b :=
     label_points_eq_interpolated_points _
-  simp only [hRange] at hadm
+  simp only [hCompEval] at hadm
   have hle : ψ'.val T y ≤ e₀ - η + κ * totalIntegralDrop D fun j => t' j := by
     refine le_of_tendsto_of_tendsto' (hψ' T y)
       ((((continuous_total_integral_drop.tendsto _).comp ht).const_mul κ).const_add _) fun n => ?_

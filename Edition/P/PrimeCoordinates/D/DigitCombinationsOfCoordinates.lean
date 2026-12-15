@@ -28,9 +28,9 @@ theorem exists_common_flat_subcone {K : Type} [Field K] {W : EquivariantModel K}
   simp only [box_zero, inner_zero_left2, add_zero] at prod
   refine ⟨{y | ∃ x : σ → W.M.F, (∀ α, x α ∈ 𝒦 α) ∧ y = coneSum Finset.univ x}, ⟨?_, ?_, ?_, ?_⟩, fun α x hx => ?_, ?_,
     fun x x' hx hx' => (prod hx hx').2.2.1⟩
-  · exact ⟨fun _ => 0, fun α => (flat α).zero, (box_sum_eq_zero fun _ _ => rfl).symm⟩
+  · exact ⟨fun _ => 0, fun α => (flat α).zero, (finsetBoxSum_zero fun _ _ => rfl).symm⟩
   · rintro c _ ⟨x, hx, rfl⟩
-    exact ⟨_, fun α => (flat α).smul c _ (hx α), smul_box_sum c _ x⟩
+    exact ⟨_, fun α => (flat α).smul c _ (hx α), smul_finset_box_sum2 c _ x⟩
   · rintro _ ⟨x, hx, rfl⟩ _ ⟨x', hx', rfl⟩
     exact ⟨_, fun α => (flat α).box _ (hx α) _ (hx' α), (prod hx hx').2.2.2⟩
   · rintro _ ⟨x, hx, rfl⟩ _ ⟨x', hx', rfl⟩ _ ⟨z, hz, rfl⟩
@@ -41,7 +41,7 @@ theorem exists_common_flat_subcone {K : Type} [Field K] {W : EquivariantModel K}
     · beta_reduce
       split_ifs with e
       exacts [e ▸ hx, (flat β).zero]
-    · rw [(flat α).box_sum_eq_single (Finset.mem_univ α) (by simpa using hx) fun β _ e => ite_eq_right e, ite_eq_left rfl]
+    · rw [(flat α).finsetBoxSum_eq_single (Finset.mem_univ α) (by simpa using hx) fun β _ e => ite_eq_right e, ite_eq_left rfl]
   · rintro _ ⟨x, hx, rfl⟩
     exact ⟨(prod hx hx).1, (stabilizer_fixed_closed_subcone _).1.coneSum fun α _ => (hN α _ (hx α)).2.mono fun _ _ e => congrFun e α⟩
 
@@ -56,7 +56,7 @@ theorem combination_unit (E : SampleDomain → ZMod (p ^ n)) (a : Unit × Λ × 
     trivial_of_quartic_vanish T (fun _ : Unit => E) a = weightedGeneratorSum T (fun q => a ((), q)) E := by
   rw [trivial_of_quartic_vanish, Finset.univ_unique, finsetBoxSum_singleton]
 
-variable [DecidableEq σ] [W.IsDense] (h : DyadicPortRouting p η Λ) {E : σ → SampleDomain → ZMod (p ^ n)} (hE : Uniform2 fun ω α => E α ω)
+variable [DecidableEq σ] [W.IsDense] (h : SeparatedWindows p η Λ) {E : σ → SampleDomain → ZMod (p ^ n)} (hE : Uniform2 fun ω α => E α ω)
 include h hE
 
 theorem exists_flat_subcone_combination : ∃ ℒ : Set W.M.F, FlatSubcone ℒ ∧ (∀ α a, weightedGeneratorSum T a (E α) ∈ ℒ) ∧
@@ -84,7 +84,7 @@ theorem combination_restrict {τ : Type} [Fintype τ] (i : τ ↪ σ) {a : σ ×
     (ha : ∀ q, q.1 ∉ Set.range i → a q = 0) : trivial_of_quartic_vanish T E a = trivial_of_quartic_vanish T (E ∘ i) fun q => a (i q.1, q.2) := by
   obtain ⟨ℒ, flat, mem, -⟩ := exists_flat_subcone_combination T h hE
   exact flat.finsetBoxSum_embedding i (fun α => mem α _) fun α hα => by
-    rw [show (fun q => a (α, q)) = 0 from funext fun q => ha (α, q) hα, comb_zero]
+    rw [show (fun q => a (α, q)) = 0 from funext fun q => ha (α, q) hα, digit_combination_zero]
 
 theorem combination_inFixedPolar_fixed (a : σ × Λ × Fin n → ℝ≥0) : InFixedPolar (trivial_of_quartic_vanish T E a) ∧ Invariant2 (fun ω α => E α ω) (trivial_of_quartic_vanish T E a) :=
   let ⟨_, flat, mem, hN, _⟩ := exists_flat_subcone_combination T h hE
@@ -119,7 +119,7 @@ theorem nondegenerate_update_of_injective {α γ : σ} (e : α ≠ γ) (β : (ZM
   · simp [f, hδ]
 
 theorem combination_update_eq (a : σ × Λ × Fin n → ℝ≥0) {α γ : σ} (β : (ZMod (p ^ n))ˣ) (χ : ZMod (p ^ n)) (i : Fin 2)
-    (e : α ≠ γ) (ha : ∀ l m, coordinateTail (fun q => a (α, q)) l (m + i) ≤ coordinateTail (fun q => a (γ, q)) l m) :
+    (e : α ≠ γ) (ha : ∀ l m, aggregate (fun q => a (α, q)) l (m + i) ≤ aggregate (fun q => a (γ, q)) l m) :
     trivial_of_quartic_vanish T (Function.update E α fun ω => β * E α ω + (p : ZMod (p ^ n)) ^ (i : ℕ) * χ * E γ ω) a = trivial_of_quartic_vanish T E a := by
   have two := nondegenerate_fin_two_iff_pair hE e
   rw [combination_split_pair T h (nondegenerate_update_of_injective hE e β _) e, combination_split_pair T h hE e, Function.update_self, Function.update_of_ne e.symm,

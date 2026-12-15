@@ -38,7 +38,7 @@ theorem integrable_exp_of_posPart_le [IsFiniteMeasure μ] (h₁ : Integrable (fu
     Measure.integrableOn_of_bounded (M := Real.exp b) (measure_ne_top _ _) (by fun_prop)
       ((ae_restrict_iff' hs).2 (ae_of_all _ fun t ht => by
         rw [Real.norm_of_nonneg (Real.exp_pos _).le]; exact Real.exp_le_exp.2 (hb ht)))
-  have gradedPiece : ∀ j : ℕ, ∫ t in Ico (j + 1 : ℝ) (j + 2), ‖Real.exp t‖ ∂μ ≤
+  have hExpIntegralLe : ∀ j : ℕ, ∫ t in Ico (j + 1 : ℝ) (j + 2), ‖Real.exp t‖ ∂μ ≤
       Real.exp 2 * C * Real.exp (-1) ^ j := fun j => by
     calc _ ≤ ∫ t in Ico (j + 1 : ℝ) (j + 2), Real.exp (j + 2) * max (t - j) 0 ∂μ := by
           refine setIntegral_mono_on (bdd _ measurableSet_Ico fun t ht => ht.2.le).norm
@@ -57,7 +57,7 @@ theorem integrable_exp_of_posPart_le [IsFiniteMeasure μ] (h₁ : Integrable (fu
           ring
   have high : IntegrableOn Real.exp (⋃ j : ℕ, Ico (j + 1 : ℝ) (j + 2)) μ :=
     integrableOn_iUnion_of_summable_integral_norm (fun j => bdd _ measurableSet_Ico fun t ht => ht.2.le)
-      (Summable.of_nonneg_of_le (fun _ => integral_nonneg fun _ => norm_nonneg _) gradedPiece
+      (Summable.of_nonneg_of_le (fun _ => integral_nonneg fun _ => norm_nonneg _) hExpIntegralLe
         ((summable_geometric_of_lt_one (Real.exp_pos _).le (Real.exp_lt_one_iff.2 (by norm_num))).mul_left _))
   rw [← integrableOn_univ]
   refine ((bdd 1 measurableSet_Iic le_rfl).union high).mono_set fun t _ => ?_
@@ -145,14 +145,14 @@ end HasAllMoments
 
 private theorem even_pow_tangent_le (m : ℕ) (v x : ℝ) : v ^ (2 * m) + 2 * m * (x * v ^ (2 * m - 1)) ≤ (v + x) ^ (2 * m) := by
   have conv : ConvexOn ℝ univ fun t : ℝ => t ^ (2 * m) := (even_two_mul m).convexOn_pow
-  have shiftDerivation := hasDerivAt_pow (2 * m) v
+  have hDerivPow := hasDerivAt_pow (2 * m) v
   rcases lt_trichotomy x 0 with hx | rfl | hx
-  · have := conv.slope_le_of_hasDerivAt (mem_univ (v + x)) (mem_univ v) (by linarith) shiftDerivation
+  · have := conv.slope_le_of_hasDerivAt (mem_univ (v + x)) (mem_univ v) (by linarith) hDerivPow
     rw [slope_def_field, div_le_iff₀ (by linarith)] at this
     push_cast at this
     linarith
   · simp
-  · have := conv.le_slope_of_hasDerivAt (mem_univ v) (mem_univ (v + x)) (by linarith) shiftDerivation
+  · have := conv.le_slope_of_hasDerivAt (mem_univ v) (mem_univ (v + x)) (by linarith) hDerivPow
     rw [slope_def_field, le_div_iff₀ (by linarith)] at this
     push_cast at this
     linarith
@@ -161,8 +161,8 @@ private theorem mul_odd_pow_add_le (m : ℕ) (v x : ℝ) {δ : ℝ} (hδ : 0 < �
     x * (v + x) ^ (2 * m + 1) ≤ x * v ^ (2 * m + 1) +
       (2 * m + 1) * ((1 + δ) ^ (2 * m) * (x ^ 2 * v ^ (2 * m)) + (1 + δ⁻¹) ^ (2 * m) * x ^ (2 * m + 2)) := by
   have even : ∀ t : ℝ, |t| ^ (2 * m) = t ^ (2 * m) := fun t => (even_two_mul m).pow_abs t
-  have hundred_le_lam : max |v + x| |v| ^ (2 * m) ≤ (1 + δ) ^ (2 * m) * v ^ (2 * m) + (1 + δ⁻¹) ^ (2 * m) * x ^ (2 * m) := by
-    have degree_blockSum_ge : max |v + x| |v| ≤ |v| + |x| := max_le (abs_add_le _ _) (le_add_of_nonneg_right (abs_nonneg x))
+  have hMaxPowLe : max |v + x| |v| ^ (2 * m) ≤ (1 + δ) ^ (2 * m) * v ^ (2 * m) + (1 + δ⁻¹) ^ (2 * m) * x ^ (2 * m) := by
+    have hMaxAbsLe : max |v + x| |v| ≤ |v| + |x| := max_le (abs_add_le _ _) (le_add_of_nonneg_right (abs_nonneg x))
     rw [← even v, ← even x, ← mul_pow, ← mul_pow]
     rcases le_total |x| (δ * |v|) with h | h
     · exact le_add_of_le_of_nonneg (pow_le_pow_left₀ (by positivity) (by linarith) _) (by positivity)

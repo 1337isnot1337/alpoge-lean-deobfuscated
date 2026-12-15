@@ -45,23 +45,23 @@ theorem abs_sub_le_mul_dist (hg : ValuationLipschitz R g) (V W : L) : |g V - g W
   rw [dist_eq_val_sub_two_inf, _root_.abs_le]
   constructor <;> linarith [h₁.1, h₁.2, h₂.1, h₂.2]
 
-private def sectionMassDefect (R : ℝ) (g : L → ℝ) (V S : L) : ℝ := 2 * R * val (V ⊓ S) - R * val S - g S
+private def meetValDefect (R : ℝ) (g : L → ℝ) (V S : L) : ℝ := 2 * R * val (V ⊓ S) - R * val S - g S
 
 private theorem defect_mono_below (hg : ValuationLipschitz R g) {V S T : L} (hST : S ≤ T) (hT : T ≤ V) :
-    sectionMassDefect R g V S ≤ sectionMassDefect R g V T := by
-  rw [sectionMassDefect, sectionMassDefect, inf_eq_right.2 hT, inf_eq_right.2 (hST.trans hT)]
+    meetValDefect R g V S ≤ meetValDefect R g V T := by
+  rw [meetValDefect, meetValDefect, inf_eq_right.2 hT, inf_eq_right.2 (hST.trans hT)]
   linarith [(_root_.abs_le.1 (hg.abs_le hST)).2]
 
 private theorem defect_antitone_above (hg : ValuationLipschitz R g) {V S T : L} (hST : S ≤ T) (hS : V ≤ S) :
-    sectionMassDefect R g V T ≤ sectionMassDefect R g V S := by
-  rw [sectionMassDefect, sectionMassDefect, inf_eq_left.2 hS, inf_eq_left.2 (hS.trans hST)]
+    meetValDefect R g V T ≤ meetValDefect R g V S := by
+  rw [meetValDefect, meetValDefect, inf_eq_left.2 hS, inf_eq_left.2 (hS.trans hST)]
   linarith [(_root_.abs_le.1 (hg.abs_le hST)).1]
 
-private theorem defect_bot (hg : ValuationLipschitz R g) (V : L) : sectionMassDefect R g V ⊥ = 0 := by
-  simp [sectionMassDefect, hg.bot, CompleteValuedLattice.val_bot]
+private theorem defect_bot (hg : ValuationLipschitz R g) (V : L) : meetValDefect R g V ⊥ = 0 := by
+  simp [meetValDefect, hg.bot, CompleteValuedLattice.val_bot]
 
 private theorem exists_weighted_chain_defect_bound (hg : ValuationLipschitz R g) {n : ℕ} {S : Fin n → L} (hS : Antitone S) (w : Fin n → ℝ≥0) (c : ℝ≥0) :
-    ∃ V, c * sectionMassDefect R g V ⊤ ≤ ∑ i, w i * sectionMassDefect R g V (S i) := by
+    ∃ V, c * meetValDefect R g V ⊤ ≤ ∑ i, w i * meetValDefect R g V (S i) := by
   by_cases h : ∃ k, (c : ℝ) ≤ ∑ i ∈ Finset.Iic k, (w i : ℝ)
   · obtain ⟨k, hk, hKMinimal⟩ := (wellFounded_lt (α := Fin n)).has_min {k | (c : ℝ) ≤ ∑ i ∈ Finset.Iic k, (w i : ℝ)} h
     have low : ∑ i ∈ Finset.Iio k, (w i : ℝ) ≤ c := by
@@ -70,15 +70,15 @@ private theorem exists_weighted_chain_defect_bound (hg : ValuationLipschitz R g)
       · obtain ⟨m, hm, hmax⟩ := Finset.exists_max_image _ id ne
         refine le_trans (Finset.sum_le_sum_of_subset_of_nonneg (fun i hi => Finset.mem_Iic.2 (hmax i hi))
           fun i _ _ => (w i).coe_nonneg) (le_of_not_ge fun hc => hKMinimal m hc (Finset.mem_Iio.1 hm))
-    have nonneg : ∀ i, k ≤ i → 0 ≤ sectionMassDefect R g (S k) (S i) := fun i hi =>
+    have nonneg : ∀ i, k ≤ i → 0 ≤ meetValDefect R g (S k) (S i) := fun i hi =>
       (hg.defect_bot (S k)).ge.trans (hg.defect_mono_below bot_le (hS hi))
-    have top_le : ∀ i, i ≤ k → sectionMassDefect R g (S k) ⊤ ≤ sectionMassDefect R g (S k) (S i) := fun i hi =>
+    have top_le : ∀ i, i ≤ k → meetValDefect R g (S k) ⊤ ≤ meetValDefect R g (S k) (S i) := fun i hi =>
       hg.defect_antitone_above le_top (hS hi)
     rw [mem_ofPred_eq, ← Finset.Iio_insert, Finset.sum_insert (by simp)] at hk
     refine ⟨S k, le_trans ?_ (Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ (Finset.Iic k))
       fun i _ hi => mul_nonneg (w i).coe_nonneg (nonneg i (le_of_not_ge (by simpa using hi))))⟩
-    have h₁ : (∑ i ∈ Finset.Iio k, (w i : ℝ)) * sectionMassDefect R g (S k) ⊤ ≤
-        ∑ i ∈ Finset.Iio k, w i * sectionMassDefect R g (S k) (S i) := by
+    have h₁ : (∑ i ∈ Finset.Iio k, (w i : ℝ)) * meetValDefect R g (S k) ⊤ ≤
+        ∑ i ∈ Finset.Iio k, w i * meetValDefect R g (S k) (S i) := by
       rw [Finset.sum_mul]
       exact Finset.sum_le_sum fun i hi =>
         mul_le_mul_of_nonneg_left (top_le i (Finset.mem_Iio.1 hi).le) (w i).coe_nonneg
@@ -90,7 +90,7 @@ private theorem exists_weighted_chain_defect_bound (hg : ValuationLipschitz R g)
       rcases n with _ | n
       · simp
       · simpa using le_of_not_ge fun hc => h ⟨⊤, hc⟩
-    have nonpos : sectionMassDefect R g ⊥ ⊤ ≤ 0 := (hg.defect_antitone_above le_top le_rfl).trans (hg.defect_bot ⊥).le
+    have nonpos : meetValDefect R g ⊥ ⊤ ≤ 0 := (hg.defect_antitone_above le_top le_rfl).trans (hg.defect_bot ⊥).le
     refine ⟨⊥, (mul_le_mul_of_nonpos_right hsum nonpos).trans ?_⟩
     rw [Finset.sum_mul]
     exact Finset.sum_le_sum fun i _ => mul_le_mul_of_nonneg_left (hg.defect_antitone_above le_top bot_le) (w i).coe_nonneg
@@ -106,7 +106,7 @@ theorem bound (hg : ValuationLipschitz R g) (hR : 0 ≤ R) (hm : mass2 L = 1) {n
   have h₁ := mul_le_mul_of_nonneg_left (_root_.abs_le.1 (hAbsEvalLeNorm V)).2 hR
   have h₂ := mul_le_mul_of_nonneg_left (_root_.abs_le.1 (hAbsEvalLeNorm ⊤)).1 hR
   simp only [hx, inner_indicator_indicator, degree_indicator, top_inf_eq, mul_sub, Finset.mul_sum] at h₁ h₂
-  simp only [sectionMassDefect, inf_top_eq, mul_sub, Finset.sum_sub_distrib] at hV
+  simp only [meetValDefect, inf_top_eq, mul_sub, Finset.sum_sub_distrib] at hV
   have e₁ : ∑ i, (w i : ℝ) * (2 * R * val (V ⊓ S i)) = 2 * ∑ i, R * (w i * val (V ⊓ S i)) := by
     rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun i _ => by ring
   have e₂ : ∑ i, (w i : ℝ) * (R * val (S i)) = ∑ i, R * (w i * val (S i)) :=

@@ -104,7 +104,7 @@ theorem exists_model_for_weighted_support (x y : k[X]) : ∃ f g : k[X], IsCopri
   obtain ⟨f, g, hf, hg, hu⟩ := extract_gcd x y
   exact ⟨f, g, (gcd_isUnit_iff f g).1 hu, by linear_combination f * hg - g * hf⟩
 
-theorem ratio_mul_left_cancel {u : k} (hu : u ≠ 0) (s t : k) : ratio_const_of_sq_eq (u * s) (u * t) = ratio_const_of_sq_eq s t := by
+theorem ratio_mul_left_of_ne_zero {u : k} (hu : u ≠ 0) (s t : k) : ratio_const_of_sq_eq (u * s) (u * t) = ratio_const_of_sq_eq s t := by
   unfold ratio_const_of_sq_eq
   by_cases hs : s = 0
   · simp [hs]
@@ -113,8 +113,8 @@ theorem ratio_mul_left_cancel {u : k} (hu : u ≠ 0) (s t : k) : ratio_const_of_
 theorem projectivePairEval_const_mul {u : k} (hu : u ≠ 0) (f g : k[X]) : projectivePairEval (C u * f) (C u * g) = projectivePairEval f g := by
   funext s
   induction s using OnePoint.rec with
-  | infty => simp [projectivePairEval, pairDegree, natDegree_C_mul hu, ratio_mul_left_cancel hu]
-  | coe v => simp [projectivePairEval, ratio_mul_left_cancel hu]
+  | infty => simp [projectivePairEval, pairDegree, natDegree_C_mul hu, ratio_mul_left_of_ne_zero hu]
+  | coe v => simp [projectivePairEval, ratio_mul_left_of_ne_zero hu]
 
 theorem local_score_weight_lipschitz (a a' : ℕ) (b l : OnePoint k) (f g : k[X]) :
     |localPairScore a b l f g - localPairScore a' b l f g| ≤ |(a : ℤ) - a'| := by

@@ -105,11 +105,11 @@ theorem scaledPair_ex_le_holder {η R B : ℝ} (hη : η ∈ Set.Ioc (0 : ℝ) 1
     (scaledPairConfig b β a α m η).ex F 1 ≤
       (∑ k, ∑ i, Real.exp ((α i + -β k) / (1 + 4 * R)) * B ^ (1 / (1 + 4 * R))) ^ (1 + 4 * R) := by
   have hG : 0 < 1 + 4 * R := by positivity
-  have hMemRadical (e : Compatibility A) (he : e.radius2 ≤ R) (c : ℝ) : ((e.scale_transfer_props η).up c).radius2 ≤ R :=
+  have hUpLeR (e : Compatibility A) (he : e.radius2 ≤ R) (c : ℝ) : ((e.scale_transfer_props η).up c).radius2 ≤ R :=
     (e.radius_scale hη.1.le).trans_le ((mul_le_of_le_one_left e.radius_nonneg hη.2).trans he)
   rw [WeightedTensor.ex_change_scale F hG one_pos, div_one]
   refine Real.rpow_le_rpow (WeightedTensor.ex_nonneg ..) ?_ hG.le
-  refine (ex_matrix_pair_le_sum_pairs F zero_le_one _ _ m (fun k => hMemRadical _ (hb k) _) (fun i => hMemRadical _ (ha i) _) hR le_rfl hG).trans
+  refine (ex_matrix_pair_le_sum_pairs F zero_le_one _ _ m (fun k => hUpLeR _ (hb k) _) (fun i => hUpLeR _ (ha i) _) hR le_rfl hG).trans
     (sum_le_sum fun k _ => sum_le_sum fun i _ => ?_)
   rw [pair_ex_up, WeightedTensor.ex_change_scale F one_pos hG]
   exact mul_le_mul_of_nonneg_left (Real.rpow_le_rpow (WeightedTensor.ex_nonneg ..) (hB k i) (by positivity)) (Real.exp_pos _).le

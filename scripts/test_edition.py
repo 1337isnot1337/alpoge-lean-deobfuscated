@@ -6,6 +6,7 @@ import unittest
 from unittest.mock import patch
 
 import edition
+import routes
 
 
 class RecoveryTest(unittest.TestCase):
@@ -29,6 +30,10 @@ class RecoveryTest(unittest.TestCase):
 
     def test_local_override_and_alignment(self):
         self.assertEqual(self.lib.recover(self.module), self.source)
+
+    def test_indexed_imports_must_match_the_source(self):
+        with self.assertRaisesRegex(ValueError, "Import inventory"):
+            self.lib.recover(self.module, {("a", self.module.original): ()})
 
     def test_wrong_variant_even_when_import_spelling_matches(self):
         self.lib.by_source["b", "P.M00011"] = edition.Module(("b",), "P.M00011", "P.Other", ())
@@ -57,3 +62,12 @@ class RecoveryTest(unittest.TestCase):
         text = b"x.toParent add_comm_step_assoc hParent Parent' ParentX"
         recovered = b"x.tov000001 w000002_assoc hParent v000001' ParentX"
         self.assertEqual(edition.restore_names(text, inverse), recovered)
+
+
+class ImportPathTest(unittest.TestCase):
+    def test_shortest_route_ignores_long_detour_and_unrelated_target(self):
+        a, b, c, d, z = [("p", k) for k in "ABCDZ"]
+        graph = {a: [b, d], b: [c], c: [d], d: [], z: [d]}
+        self.assertEqual(routes.route(graph, "p", "A", "D"), [a, d])
+        with self.assertRaisesRegex(ValueError, "No import path"):
+            routes.route(graph, "p", "A", "Z")

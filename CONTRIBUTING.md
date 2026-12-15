@@ -31,7 +31,7 @@ Use [the equality index](data/names.tsv) for correspondences established by the 
 
 Use `python3 scripts/edition.py --find project-11 P.M75145` to locate a [library draft](Edition/). When correcting the summary, keep the opening and closing comment markers. For a local rename, update its `original:reading` pair in the matching [index row](Edition/Index/) and all uses in that file. Make sure the old name has a single local meaning there. For a shared rename, update its [dictionary row](Edition/Names/) and all affected modules together.
 
-Run `python3 scripts/edition.py --verify` to check that every original file can still be recovered. A semantic rewrite belongs in a separate teaching draft with its own explanation.
+After adding a guide or a new library module, refresh the [per-proof table](Edition/STATUS.md) with `python3 scripts/routes.py --update`. Run `python3 scripts/edition.py --verify` to check that every original file can still be recovered. A semantic rewrite belongs in a separate teaching draft with its own explanation.
 
 ## Look up a coded name
 

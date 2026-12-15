@@ -30,7 +30,7 @@ private theorem map_finset_sup_le (u : M.toSubmoduleModel.endomorphismAlgebra) (
     exact T.1.zero_mem
   · exact (Submodule.map_sup _ _ _).trans_le (sup_le ha hb)
 
-private theorem exists_projection : ∃ π : ℤ → M.toSubmoduleModel.endomorphismAlgebra,
+private theorem exists_projections : ∃ π : ℤ → M.toSubmoduleModel.endomorphismAlgebra,
     (∀ m (S : M.Sub Unit), S ⊓ gradedPiece e m ≤ S.mapEnd (π m)) ∧
     (∀ m (S : M.Sub Unit), S.mapEnd (π m) ≤ gradedPiece e m) ∧
     (∀ m (S : M.Sub Unit), S ≤ gradedPiece e m → S.mapEnd (π m) ≤ S) ∧
@@ -59,7 +59,7 @@ private theorem exists_projection : ∃ π : ℤ → M.toSubmoduleModel.endomorp
 
 variable {e}
 theorem eq_sup_inf_pieces (hS : Filtration2.IsCellSplit e.z e.z' S) : S = (pieceRange e).sup fun m => S ⊓ gradedPiece e m := by
-  obtain ⟨π, -, im, -, -, sum, eval_pairing_cancels⟩ := exists_projection e
+  obtain ⟨π, -, im, -, -, sum, eval_pairing_cancels⟩ := exists_projections e
   refine le_antisymm ((sum S).trans (Finset.sup_mono_fun fun m _ => le_inf ((eval_pairing_cancels S).1 hS m) (im m S))) ?_
   exact Finset.sup_le fun m _ => inf_le_left
 
@@ -67,7 +67,7 @@ section ScaledLevelEstimates
 variable (s : Finset ℤ) {A : ℤ → M.Sub Unit} (hA : ∀ m, A m ≤ gradedPiece e m)
 include hA
 theorem finset_sup_inf_piece (m : ℤ) : s.sup A ⊓ gradedPiece e m = if m ∈ s then A m else ⊥ := by
-  obtain ⟨π, le, -, fix, trace_zero_on_real_span, -, -⟩ := exists_projection e
+  obtain ⟨π, le, -, fix, trace_zero_on_real_span, -, -⟩ := exists_projections e
   refine le_antisymm ((le m _).trans (map_finset_sup_le _ s fun m' hm' => ?_)) ?_
   · rcases eq_or_ne m m' with rfl | ne
     · rw [ite_eq_left hm']
@@ -77,7 +77,7 @@ theorem finset_sup_inf_piece (m : ℤ) : s.sup A ⊓ gradedPiece e m = if m ∈ 
     exacts [le_inf (Finset.le_sup hm) (hA m), bot_le]
 
 theorem isCellSplit_of_le_piece (m : ℤ) : Filtration2.IsCellSplit e.z e.z' (A m) := by
-  obtain ⟨π, -, -, fix, trace_zero_on_real_span, -, eval_pairing_cancels⟩ := exists_projection e
+  obtain ⟨π, -, -, fix, trace_zero_on_real_span, -, eval_pairing_cancels⟩ := exists_projections e
   refine (eval_pairing_cancels _).2 fun m' => ?_
   rcases eq_or_ne m' m with rfl | ne
   exacts [fix _ _ (hA _), (trace_zero_on_real_span m' m _ ne (hA m)).trans bot_le]
@@ -90,12 +90,12 @@ theorem val_finset_sup2 : val (s.sup A) = ∑ m ∈ s, val (A m) := by
   | empty => exact CompleteValuedLattice.val_bot
   | insert m s hm ih =>
     have h := ValuedLattice.val_sup_add_val_inf2 (A m) (s.sup A)
-    have hInfBot : A m ⊓ s.sup A = ⊥ := by
+    have hInfSupBot : A m ⊓ s.sup A = ⊥ := by
       have := finset_sup_inf_piece s hA m
       rw [ite_eq_right hm] at this
       rw [← le_bot_iff, inf_comm, ← this]
       exact inf_le_inf_left _ (hA m)
-    rw [hInfBot, CompleteValuedLattice.val_bot, add_zero] at h
+    rw [hInfSupBot, CompleteValuedLattice.val_bot, add_zero] at h
     rw [Finset.sup_insert, Finset.sum_insert hm, h, ih]
 end ScaledLevelEstimates
 

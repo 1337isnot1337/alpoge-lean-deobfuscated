@@ -17,7 +17,7 @@ namespace AuxiliaryTheory.PlanarValuation
 open SchemeTransport
 variable {F : Flat} {I : Finset BinaryIndex} {E : Finset ℝ}
 
-private theorem BoundedValuationFamily.exists_transport_bound (Φ : BoundedValuationFamily F I E) {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ]
+private theorem BoundedValuationFamily.exists_shift_of_standard_local (Φ : BoundedValuationFamily F I E) {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ]
     {s : Scheme2 BinaryIndex ρ κ} (hs : s.IsStandard (Local2 I E)) : ∃ sh w, IsTransport s.v sh w ∧ IsSubgradient Φ.q s sh := by
   rcases isEmpty_or_nonempty ρ with hρ | hρ
   · have h0 (β : κ → ℝ) : Φ.q (s.withShifts β) = 0 :=
@@ -31,10 +31,10 @@ private theorem BoundedValuationFamily.exists_transport_bound (Φ : BoundedValua
     obtain ⟨π, hπ⟩ := exists_sliceTransport ht.ne
     exact ⟨(n, τ, π), ht, hπ⟩
   obtain ⟨x, hx⟩ := h.choice
-  obtain ⟨w, hw, hFormula, -⟩ := exists_disjoint_prime_factor_split F hs Φ.Φ Φ.le Φ.q (fun β => Φ.tendsto_score_q (isStandard_withShifts hs β)) hx
+  obtain ⟨w, hw, hFormula, -⟩ := exists_transport_entropy_approximation F hs Φ.Φ Φ.le Φ.q (fun β => Φ.tendsto_score_q (isStandard_withShifts hs β)) hx
   exact ⟨_, w, hw, hFormula⟩
 
-private theorem sum_preserves_predicate {ρ κ ρ' κ' : Type} [DecidableEq ρ] [DecidableEq ρ'] {Q : PartitionPath BinaryIndex → Prop}
+private theorem is_standard_sum2 {ρ κ ρ' κ' : Type} [DecidableEq ρ] [DecidableEq ρ'] {Q : PartitionPath BinaryIndex → Prop}
     {s : Scheme2 BinaryIndex ρ κ} {s' : Scheme2 BinaryIndex ρ' κ'} (hs : s.IsStandard Q) (hs' : s'.IsStandard Q) : (s.sum2 s').IsStandard Q := by
   refine ⟨by rintro (i | i); exacts [hs.1 i, hs'.1 i], ?_⟩
   rintro (r | r)
@@ -57,7 +57,7 @@ private theorem BoundedValuationFamily.q_add_card_mul_le_shift_left (Φ : Bounde
     [Fintype ρ'] [DecidableEq ρ'] [Fintype κ'] {s : Scheme2 BinaryIndex ρ κ} {s' : Scheme2 BinaryIndex ρ' κ'} (c : ℝ)
     (hs : s.IsStandard (Local2 I E)) (hs' : s'.IsStandard (Local2 I E)) :
     Φ.q (s.sum2 s') + Fintype.card ρ * c ≤ Φ.q ((s.withShifts fun i => s.β i + c).sum2 s') := by
-  obtain ⟨sh, w, hw, hFormula⟩ := Φ.exists_transport_bound (sum_preserves_predicate hs hs')
+  obtain ⟨sh, w, hw, hFormula⟩ := Φ.exists_shift_of_standard_local (is_standard_sum2 hs hs')
   refine le_of_eq_of_le ?_ (hFormula (Sum.elim (fun i => s.β i + c) s'.β))
   simp [Scheme2.sum2, Scheme2.glue2, ← sum_mul, transport_left_mass_eq_card hw]
 
@@ -128,7 +128,7 @@ private theorem eventually_weighted_defect_bound (Z : SchemeDimensionModel C.F) 
   obtain ⟨K, hK⟩ := exists_slice_prime_loss_bound C hs (1 - integratedColumnDimension Z.F s)
   refine ⟨Fintype.card ρ * (K + ∑ ℓ ∈ P, Real.log ℓ), ?_⟩
   filter_upwards [eventually_scale_and_size_bounds (I := I), (Z.link s I E hs).eventually (lt_mem_nhds (sub_one_lt _))]
-    with p ⟨hL, hj⟩ hLow4
+    with p ⟨hL, hj⟩ affine_height_le_projection_add_const
   obtain ⟨n, τ, π, ht, hπ, h⟩ := hK p.2 p.1 hj hL (by linarith)
   refine ⟨(n, τ, π), ⟨ht, hπ⟩, h P (fun ℓ => ψ ℓ p) hP fun ℓ hℓ T => ?_⟩
   rw [hψ ℓ hℓ, prime_valuation_eq_stabilized C _ p (Nat.cast_pos.1 (zero_lt_two.trans_le hL))]
@@ -143,7 +143,7 @@ theorem prime_score_eventually_bounded (Z : SchemeDimensionModel C.F) {ρ κ : T
   set B : ℝ := Fintype.card ρ * ∑ r, ∑ i, (abs (Real.log |(s.v r i : ℝ)|) + 1) + |K|
   refine ⟨|integratedColumnDimension Z.F s| + 1 + |B / Real.log ℓ|, ?_⟩
   filter_upwards [hK, eventually_scale_and_size_bounds (I := I), (Z.link s I E hs).eventually (lt_mem_nhds (sub_one_lt _)),
-    (Z.link s I E hs).eventually (gt_mem_nhds (lt_add_one _))] with p ⟨x, ⟨ht, hπ⟩, h⟩ ⟨hL, hj⟩ hLow4 hInd2
+    (Z.link s I E hs).eventually (gt_mem_nhds (lt_add_one _))] with p ⟨x, ⟨ht, hπ⟩, h⟩ ⟨hL, hj⟩ affine_height_le_projection_add_const affine_height_linear_forms_le_add_const
   have h1 := normalizedValue_mono (ψ := ofFlat C.F.toTensorValuation (schemeLabels E p.2 p.1)) hs hj p.1 (prime_valuation_le_flat C hℓ p)
   have h2 := mul_le_mul_of_nonneg_left (hπ.normalized_isProbabilityTransport ht.pos ht.ne).entropy_sub_rowEntropy_le (Nat.cast_nonneg (Fintype.card ρ))
   have h3 : K / p.1 ≤ |K| :=
@@ -193,7 +193,7 @@ theorem prime_functional_entropy_bound (Z : SchemeDimensionModel C.F) (P : Finse
     simpa [transportEntropy] using hε.le
   obtain ⟨K, hK⟩ := eventually_weighted_defect_bound C Z hs hP ψ hψ
   obtain ⟨x, hx⟩ := (hK.filter_mono scheme_ultrafilter_le).choice
-  obtain ⟨w, hw, hFormula, hLogBound5⟩ := exists_disjoint_prime_factor_split C.F hs (fun p => ofFlat C.F.toTensorValuation (schemeLabels E p.2 p.1))
+  obtain ⟨w, hw, hFormula, hLogBound5⟩ := exists_transport_entropy_approximation C.F hs (fun p => ofFlat C.F.toTensorValuation (schemeLabels E p.2 p.1))
     (fun _ _ _ _ _ _ => le_rfl) (integratedColumnDimension Z.F) hIndexJ (hx.mono fun _ h => h.1)
   refine ⟨_, w, hFormula, hw, ?_⟩
   have h := le_of_tendsto_of_tendsto hlim (hLogBound5.add (tendsto_const_div_fst K)) (hx.mono fun _ h => h.2)

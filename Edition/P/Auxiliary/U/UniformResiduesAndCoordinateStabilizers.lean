@@ -61,7 +61,7 @@ theorem map_val_eq_uniform {σ : Type} [Fintype σ] [DecidableEq σ] {q : σ →
 
 variable {κ σ ι : Type} [Fintype κ] [Fintype σ] [DecidableEq ι] (matrixBlock : σ → ι) (c : κ → ι) {Q : κ → ℕ}
 
-theorem exists_nearby_uniform_residue (hQ : ∀ b, 2 ≤ Q b) (hc : Pairwise fun b b' => Nat.Coprime (Q b) (Q b')) (idx : κ × σ ↪ ℕ) :
+theorem exists_local_crt_lift (hQ : ∀ b, 2 ≤ Q b) (hc : Pairwise fun b b' => Nat.Coprime (Q b) (Q b')) (idx : κ × σ ↪ ℕ) :
     ∃ F : SampleDomain → σ → ℤ, Loc F ∧ (pairConsistencyIndicator.map F = Measure.pi fun α => uniformMod (∏ b with c b = matrixBlock α, Q b : ℕ)) ∧
       ∀ b α, matrixBlock α = c b → ∀ ω ω' : SampleDomain, ω (digitIndex (Q b) (idx (b, α))) = ω' (digitIndex (Q b) (idx (b, α))) →
         F ω α ≡ F ω' α [ZMOD Q b] := by
@@ -72,11 +72,11 @@ theorem exists_nearby_uniform_residue (hQ : ∀ b, 2 ≤ Q b) (hc : Pairwise fun
   have : ∀ b, NeZero (Q b) := fun b => ⟨by have := hQ b; omega⟩
   have : ∀ α, NeZero (∏ b : {b // c b = matrixBlock α}, Q b) := fun α => ⟨Finset.prod_ne_zero_iff.2 fun b _ => NeZero.ne _⟩
   let crtEquiv := fun α => ZMod.prodEquivPi (fun b : {b // c b = matrixBlock α} => Q b) fun b b' h => hc (Subtype.coe_ne_coe.2 h)
-  let embed5 : (Σ α, {b // c b = matrixBlock α}) ↪ ℕ := ⟨fun p => idx (p.2, p.1), by
+  let indexEmb : (Σ α, {b // c b = matrixBlock α}) ↪ ℕ := ⟨fun p => idx (p.2, p.1), by
     rintro ⟨α, b, hb⟩ ⟨α', b', hb'⟩ h
     obtain ⟨rfl, rfl⟩ : b = b' ∧ α = α' := Prod.ext_iff.1 (idx.injective h)
     rfl⟩
-  have hE := (nondegenerate_coords_of_embedding (fun p : Σ α, {b // c b = matrixBlock α} => Q p.2) (fun p => hQ _) embed5).comp (PrimeCoordinates.uniform_fibers_equiv
+  have hE := (nondegenerate_coords_of_embedding (fun p : Σ α, {b // c b = matrixBlock α} => Q p.2) (fun p => hQ _) indexEmb).comp (PrimeCoordinates.uniform_fibers_equiv
     ((Equiv.piCurry fun α (b : {b // c b = matrixBlock α}) => ZMod (Q b)).trans
       (Equiv.piCongrRight fun α => (crtEquiv α).symm.toEquiv)))
   refine ⟨_, hE.1.comp fun x α => ((x α).val : ℤ), map_val_eq_uniform hE, fun b α hb ω ω' h => ?_⟩
@@ -98,27 +98,27 @@ theorem local_model_log_estimate {Z : σ → SampleDomain → ℤ} (l : ∀ α, 
       pairConsistencyIndicator.real {ω | ¬ Z α ω ≡ rename2 h (Z α) ω [ZMOD Q b]} ≤
         2 * totalVariationDistance (pairConsistencyIndicator.map fun ω α => Z α ω % (∏ b with c b = matrixBlock α, Q b : ℕ))
           (Measure.pi fun α => uniformMod (∏ b with c b = matrixBlock α, Q b : ℕ)) := by
-  obtain ⟨F, lF, hF, hres⟩ := exists_nearby_uniform_residue matrixBlock c hQ hc idx
-  have hScaled2 : Loc fun ω α => Z α ω % (∏ b with c b = matrixBlock α, Q b : ℕ) :=
+  obtain ⟨F, lF, hF, hres⟩ := exists_local_crt_lift matrixBlock c hQ hc idx
+  have hLocMod : Loc fun ω α => Z α ω % (∏ b with c b = matrixBlock α, Q b : ℕ) :=
     (PrimeCoordinates.Loc.stack l).comp fun x α => x α % (∏ b with c b = matrixBlock α, Q b : ℕ)
-  obtain ⟨g, hg⟩ := exists_renaming_coupling lF hScaled2
+  obtain ⟨g, hg⟩ := exists_renaming_coupling lF hLocMod
   rw [hF, total_variation_symm] at hg
   refine ⟨g, fun b α hb h hh => ?_⟩
   set badLocus : SampleDomain → Prop := fun ω => rename2 g F ω ≠ fun α => Z α ω % (∏ b with c b = matrixBlock α, Q b : ℕ) with hBadCard
-  have hLocBad : Loc badLocus := ((lF.rename2 g).pair2 hScaled2).comp fun v => v.1 ≠ v.2
-  have hGood : ∀ ω, ¬ badLocus ω → F (g.1.symm ω) α ≡ Z α ω [ZMOD Q b] := fun ω hω => by
+  have hLocBad : Loc badLocus := ((lF.rename2 g).pair2 hLocMod).comp fun v => v.1 ≠ v.2
+  have hModEq : ∀ ω, ¬ badLocus ω → F (g.1.symm ω) α ≡ Z α ω [ZMOD Q b] := fun ω hω => by
     rw [show F (g.1.symm ω) α = _ from congrFun (not_not.1 hω) α]
     refine (Int.mod_modEq _ _).of_dvd (Int.natCast_dvd_natCast.2 (Finset.dvd_prod_of_mem _ ?_))
     simp [hb]
   have hsub : {ω | ¬ Z α ω ≡ rename2 h (Z α) ω [ZMOD Q b]} ⊆ {ω | badLocus ω} ∪ {ω | rename2 h badLocus ω} := fun ω hω => by
     by_contra hcon
     obtain ⟨h₁, h₂⟩ := not_or.1 hcon
-    refine hω ((hGood ω h₁).symm.trans ((hres b α hb _ _ ?_).trans (hGood _ h₂)))
+    refine hω ((hModEq ω h₁).symm.trans ((hres b α hb _ _ ?_).trans (hModEq _ h₂)))
     rw [← hh (g.1.symm (h.1.symm ω))]
     simp [Equiv.Perm.inv_def]
-  have hDist8 : pairConsistencyIndicator.real {ω | rename2 h badLocus ω} = pairConsistencyIndicator.real {ω | badLocus ω} := PrimeCoordinates.prob_rename h hLocBad
+  have hRenameMeasure : pairConsistencyIndicator.real {ω | rename2 h badLocus ω} = pairConsistencyIndicator.real {ω | badLocus ω} := PrimeCoordinates.prob_rename h hLocBad
   refine (measureReal_mono hsub).trans ((measureReal_union_le _ _).trans ?_)
-  rw [hDist8, two_mul]
+  rw [hRenameMeasure, two_mul]
   exact add_le_add hg hg
 
 end AuxiliaryTheory.EffectiveMixedShimuraModelForm.BoxDistributions

@@ -22,7 +22,7 @@ theorem coord_mul_le_weight (hw : ∀ v, 0 < w v) (a : σ →₀ ℕ) (v : σ) :
   · rw [Finsupp.notMem_support_iff.mp hWitness, Nat.cast_zero, zero_mul, Finsupp.weight_apply]
     exact Finset.sum_nonneg fun u _ => nsmul_nonneg (hw u).le _
 
-theorem index_weight_nonneg (hw : ∀ v, 0 < w v) (a : σ →₀ ℕ) : 0 ≤ Finsupp.weight w a := by
+theorem weight_nonneg_of_pos (hw : ∀ v, 0 < w v) (a : σ →₀ ℕ) : 0 ≤ Finsupp.weight w a := by
   rw [Finsupp.weight_apply]
   exact Finset.sum_nonneg fun u _ => nsmul_nonneg (hw u).le _
 
@@ -82,7 +82,7 @@ theorem ncard_supportedPoints_insert [Finite σ] [DecidableEq σ] (hw : ∀ v, 0
   rintro _ ha ⟨b, -, rfl⟩
   exact hWitness (ha.1 (by simp))
 
-theorem induction_by_adjoining_lines {c : ℝ} (hc : 0 < c) {Q : ℝ → Prop} (h : ∀ T, (0 ≤ T - c → Q (T - c)) → Q T) (T : ℝ) :
+theorem induction_on_step {c : ℝ} (hc : 0 < c) {Q : ℝ → Prop} (h : ∀ T, (0 ≤ T - c → Q (T - c)) → Q T) (T : ℝ) :
     Q T := by
   have key : ∀ m : ℕ, ∀ T : ℝ, T < m * c → Q T := by
     intro m
@@ -103,7 +103,7 @@ theorem pow_le_ncard_lt (hw : ∀ v, 0 < w v) (s : Finset σ) : ∀ T : ℝ, 0 <
     have hNz2 := hw v
     have hP : 0 < ∏ u ∈ s, w u := Finset.prod_pos fun u _ => hw u
     rw [Finset.card_insert_of_notMem hWitness, Finset.prod_insert hWitness, Nat.factorial_succ]
-    refine induction_by_adjoining_lines hNz2 fun T hrec hT => ?_
+    refine induction_on_step hNz2 fun T hrec hT => ?_
     rw [ncard_supportedPoints_insert hw hWitness (T := T) fun _ hx => hx.le]
     simp only [← lt_sub_iff_add_lt]
     have h₁ := mul_le_mul_of_nonneg_left (ih T hT) (show (0 : ℝ) ≤ (s.card + 1) * w v by positivity)
@@ -130,7 +130,7 @@ theorem ncard_le_le_pow (hw : ∀ v, 0 < w v) (s : Finset σ) : ∀ T : ℝ, 0 �
     have hNz2 := hw v
     have hS : 0 ≤ ∑ u ∈ s, w u := Finset.sum_nonneg fun u _ => (hw u).le
     rw [Finset.card_insert_of_notMem hWitness, Finset.prod_insert hWitness, Finset.sum_insert hWitness, Nat.factorial_succ]
-    refine induction_by_adjoining_lines hNz2 fun T hrec hT => ?_
+    refine induction_on_step hNz2 fun T hrec hT => ?_
     rw [ncard_supportedPoints_insert hw hWitness (T := T) fun _ hx => hx]
     simp only [← le_sub_iff_add_le]
     have h₁ := mul_le_mul_of_nonneg_left (ih T hT) (show (0 : ℝ) ≤ (s.card + 1) * w v by positivity)
@@ -139,7 +139,7 @@ theorem ncard_le_le_pow (hw : ∀ v, 0 < w v) (s : Finset σ) : ∀ T : ℝ, 0 �
       rcases le_or_gt 0 (T - w v) with h | h
       · exact (hrec h h).trans_eq (by congr 1; ring)
       · have : periodPoints2 w (insert v s) (· ≤ T - w v) = ∅ :=
-          Set.eq_empty_of_forall_notMem fun a ha => absurd ((index_weight_nonneg hw a).trans ha.2) h.not_ge
+          Set.eq_empty_of_forall_notMem fun a ha => absurd ((weight_nonneg_of_pos hw a).trans ha.2) h.not_ge
         rw [this, Set.ncard_empty, Nat.cast_zero, mul_zero]
         positivity
     have h₃ := pow_add_mul_le_add_pow (add_nonneg hT hS) (b := w v) (by positivity) (s.card + 1)

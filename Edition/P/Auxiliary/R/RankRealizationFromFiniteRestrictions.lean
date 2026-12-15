@@ -66,9 +66,9 @@ theorem stack_submodules_comap (t : Matrix κ ι ℚ) (S : ∀ i, (M i).Sub κ) 
     (forall_congr' fun i => by rw [matrix_action_apply_component t x i]; exact mem_comap2) (mem_stack_submodules S (act2 _ t x)).symm
 
 theorem stack_column_image (q : Matrix μ ι ℚ) (U : ι → ∀ i, (M i).Sub Unit) :
-    stackSubmodules (fun i => sigmaMatrices q fun j => U j i) = sigmaMatrices q fun j => stackSubmodules (U j) := by
+    stackSubmodules (fun i => span2 q fun j => U j i) = span2 q fun j => stackSubmodules (U j) := by
   classical
-  unfold sigmaMatrices
+  unfold span2
   induction (Finset.univ : Finset ι) using Finset.induction_on with
   | empty => exact stack_submodules_bot
   | insert j s _ ih =>
@@ -96,7 +96,7 @@ theorem realization_of_eventual_relations {I : Type} (𝒰 : Ultrafilter I) (hc 
     (hK : ∀ b b', b ≤ b' → ∀ᶠ i in (𝒰 : Filter I), K b i ≤ K b' i)
     (hN : ∀ {ι κ μ : Type} [Fintype ι] [Fintype κ] [Fintype μ] (a : ι → C) (b : κ → R)
       (p : Matrix κ μ ℚ) (q : Matrix μ ι ℚ), ∀ᶠ i in (𝒰 : Filter I),
-        (M i).rel (sigmaMatrices q fun j => U (a j) i) (importedIteratedJumpAckermannBound p fun k => K (b k) i) = r.N b a (p * q)) :
+        (M i).rel (span2 q fun j => U (a j) i) (importedIteratedJumpAckermannBound p fun k => K (b k) i) = r.N b a (p * q)) :
     Nonempty (RankRealization r) := by
   obtain ⟨N, φ, -, hφ⟩ := FiniteRankModel.exists_strict_limit_rel_of_mem_iff 𝒰 M hc
   have key : ∀ (ι : Type) [Fintype ι] (S T : ∀ i, (M i).toSubmoduleModel.Sub ι) (c : ℝ≥0∞),
@@ -108,7 +108,7 @@ theorem realization_of_eventual_relations {I : Type} (𝒰 : Ultrafilter I) (hc 
     fun a a' h => N.strict (key _ _ _ _ ((hU a a' h).mono fun i => (M i).rel_eq_zero_of_le)),
     fun b b' h => N.strict (key _ _ _ _ ((hK b b' h).mono fun i => (M i).rel_eq_zero_of_le)), fun a b p q => ?_⟩⟩
   have := key _ _ _ _ (hN a b p q)
-  rwa [stack_column_image, stack_row_preimage, hom_column_image, app_replicate] at this
+  rwa [stack_column_image, stack_row_preimage, hom_column_image, hom_apply_row_constraints] at this
 
 def genericFiberProjection (s : Finset C) : s →o C := ⟨Subtype.val, fun _ _ h => h⟩
 

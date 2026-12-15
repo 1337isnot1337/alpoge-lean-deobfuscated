@@ -49,7 +49,7 @@ theorem ratio_zero_right_eq_sum (s : B → ℝ≥0) (ω : logT B) : ratio_scalar
 
 variable {p : ℕ} [Fact p.Prime] {j : B → ℕ} {Ω : FiniteRankModel.{0} (PrimeFieldClosure2 p)} {κ : ℝ} (X : GeometricPoint2 p Ω j κ) (P : Orthogonal2)
 
-theorem exists_move_weighted_copies (z : B → ℤ) : ∃ g : Ω.Sub Unit ≃o Ω.Sub Unit, (∀ S, size2 (g S) = size2 S) ∧
+theorem exists_dim_preserving_shift (z : B → ℤ) : ∃ g : Ω.Sub Unit ≃o Ω.Sub Unit, (∀ S, size2 (g S) = size2 S) ∧
     (∀ s t c, g (X.Y 0 s t c) = X.Y z s t c) ∧ g (X.M P) = X.M P ∧ g (X.CoordPolynomial P) = X.CoordPolynomial P := by
   obtain ⟨g, len, hg⟩ := X.move z
   have level : ∀ s t c, s ≤ t → isFixedCell X.C g {ω | c ≤ ratio_scalar_descends s t ω} := fun s t c h =>
@@ -68,20 +68,20 @@ theorem exists_move_weighted_copies (z : B → ℤ) : ∃ g : Ω.Sub Unit ≃o �
     exact .indicator_iUnion fun β => v β _
   exact ⟨g, len, hg, M.2, (M.inter2 (out.union2 sum)).2⟩
 
-theorem measure_interval_projection_sub_low {E : Set (logT B)} (hE : MeasurableSet E) : size2 (X.C.cell E) = (exists_gl_conj_of_reindex j κ).real E := by
+theorem measure_interval_projection_sub_low {E : Set (logT B)} (hE : MeasurableSet E) : size2 (X.C.cell E) = (coordinateFamily j κ).real E := by
   rw [← X.law]
   exact X.C.valCell E hE
 
 theorem dim_level_set_eq_measure (s t : B → ℝ≥0) (c : ℝ) :
-    size2 (X.M P ⊓ X.Y 0 s t c ⊔ X.CoordPolynomial P) = (exists_gl_conj_of_reindex j κ).real (P.admissibleRegion ∩ {ω | c ≤ ratio_scalar_descends s t ω} ∪ P.exceptionalRegion) := by
+    size2 (X.M P ⊓ X.Y 0 s t c ⊔ X.CoordPolynomial P) = (coordinateFamily j κ).real (P.admissibleRegion ∩ {ω | c ≤ ratio_scalar_descends s t ω} ∪ P.exceptionalRegion) := by
   have inter := P.measurableSet_lower_region.inter (measurable_set_ratio_ge s t c)
   rw [← measure_interval_projection_sub_low X (inter.union P.measurableSet_boundary_region), X.C.cellUnion _ _ inter P.measurableSet_boundary_region,
     X.C.cellInter _ _ P.measurableSet_lower_region (measurable_set_ratio_ge s t c), X.zero_eq_cell]
   rfl
 
 theorem dim_shifted_level_set_eq_measure (z : B → ℤ) (s t : B → ℝ≥0) (c : ℝ) :
-    size2 (X.M P ⊓ X.Y z s t c ⊔ X.CoordPolynomial P) = (exists_gl_conj_of_reindex j κ).real (P.admissibleRegion ∩ {ω | c ≤ ratio_scalar_descends s t ω} ∪ P.exceptionalRegion) := by
-  obtain ⟨g, len, hg, hM, hO⟩ := exists_move_weighted_copies X P z
+    size2 (X.M P ⊓ X.Y z s t c ⊔ X.CoordPolynomial P) = (coordinateFamily j κ).real (P.admissibleRegion ∩ {ω | c ≤ ratio_scalar_descends s t ω} ∪ P.exceptionalRegion) := by
+  obtain ⟨g, len, hg, hM, hO⟩ := exists_dim_preserving_shift X P z
   rw [← dim_level_set_eq_measure X, ← len (X.M P ⊓ X.Y 0 s t c ⊔ X.CoordPolynomial P), g.map_sup, g.map_inf, hg, hM, hO]
 
 omit [DecidableEq B] in
@@ -92,7 +92,7 @@ theorem mem_good_of_not_bad {ω : logT B} (h : ω ∈ P.admissibleRegion) (h' : 
 
 theorem dim_indicator_level_gap_le (hΔ : 0 ≤ P.Δ) (z : B → ℤ) (T : Finset B) (θ : ℝ) :
     size2 (X.M P ⊓ X.Y z (ratIndicator T) 0 (T.card * P.A - θ) ⊔ X.CoordPolynomial P) - size2 (X.CoordPolynomial P) ≤
-      (exists_gl_conj_of_reindex j κ).real (P.secondCoordSlice (weightedSimplex (fun β => ratIndicator T β) (θ + Fintype.card B * P.Δ) P.N)) := by
+      (coordinateFamily j κ).real (P.secondCoordSlice (weightedSimplex (fun β => ratIndicator T β) (θ + Fintype.card B * P.Δ) P.N)) := by
   rw [dim_shifted_level_set_eq_measure, GeometricPoint2.CoordPolynomial, measure_interval_projection_sub_low X P.measurableSet_boundary_region, sub_le_iff_le_add]
   refine le_trans (measureReal_mono fun ω hω => ?_) (measureReal_union_le _ _)
   by_cases out : ω ∈ P.exceptionalRegion
@@ -101,18 +101,18 @@ theorem dim_indicator_level_gap_le (hΔ : 0 ≤ P.Δ) (z : B → ℤ) (T : Finse
   obtain ⟨box, pos, lt⟩ := mem_good_of_not_bad P hM out
   refine .inl ⟨box, pos, lt, ?_⟩
   rw [Set.mem_ofPred_eq, ratio_zero_right_eq_sum, sum_indicator_mul_eq] at hω
-  have hSumEstimate4 := Finset.sum_le_sum fun β (_ : β ∈ T) => (box β).2.le
+  have hSumBound := Finset.sum_le_sum fun β (_ : β ∈ T) => (box β).2.le
   have card : (T.card : ℝ) * P.Δ ≤ Fintype.card B * P.Δ :=
     mul_le_mul_of_nonneg_right (Nat.cast_le.2 (Finset.card_le_univ _)) hΔ
-  simp only [lowerUnit, Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul] at hSumEstimate4
+  simp only [lowerUnit, Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul] at hSumBound
   rw [sum_indicator_mul_eq]
   linarith
 
 theorem dim_second_level_gap_le (t : B → ℝ≥0) (γ : ℝ) : size2 (X.M P ⊓ X.Y 0 0 t γ ⊔ X.CoordPolynomial P) - size2 (X.CoordPolynomial P) ≤
-    X.relativeMass P - (exists_gl_conj_of_reindex j κ).real (P.secondCoordSlice (weightedSimplex (fun β => t β) (γ - 1) P.N)) := by
+    X.relativeMass P - (coordinateFamily j κ).real (P.secondCoordSlice (weightedSimplex (fun β => t β) (γ - 1) P.N)) := by
   have le : X.CoordPolynomial P ≤ X.M P :=
     X.C.cell_mono_ae P.measurableSet_boundary_region P.measurableSet_lower_region Set.inter_subset_left.eventuallyLE
-  have hDisjoint7 : Disjoint (P.admissibleRegion ∩ {ω | γ ≤ ratio_scalar_descends 0 t ω} ∪ P.exceptionalRegion) (P.secondCoordSlice (weightedSimplex (fun β => t β) (γ - 1) P.N)) := by
+  have hDisjoint : Disjoint (P.admissibleRegion ∩ {ω | γ ≤ ratio_scalar_descends 0 t ω} ∪ P.exceptionalRegion) (P.secondCoordSlice (weightedSimplex (fun β => t β) (γ - 1) P.N)) := by
     refine Set.disjoint_left.2 ?_
     rintro ω (⟨-, hω⟩ | ⟨-, ⟨β, hω⟩ | hω⟩) ⟨box, -, lt, low⟩
     · rw [Set.mem_ofPred_eq, ratio_zero_left_eq_sum] at hω
@@ -122,8 +122,8 @@ theorem dim_second_level_gap_le (t : B → ℝ≥0) (γ : ℝ) : size2 (X.M P �
   have sub : P.admissibleRegion ∩ {ω | γ ≤ ratio_scalar_descends 0 t ω} ∪ P.exceptionalRegion ∪ P.secondCoordSlice (weightedSimplex (fun β => t β) (γ - 1) P.N) ⊆ P.admissibleRegion :=
     Set.union_subset (Set.union_subset Set.inter_subset_left Set.inter_subset_left)
       fun ω hω β => ⟨(hω.1 β).1, hω.2.1 β⟩
-  have add := measureReal_mono (μ := exists_gl_conj_of_reindex j κ) sub
-  rw [measureReal_union hDisjoint7 (P.measurableSet_second_slice (measurableSet_weightedSimplex _ _ _))] at add
+  have add := measureReal_mono (μ := coordinateFamily j κ) sub
+  rw [measureReal_union hDisjoint (P.measurableSet_second_slice (measurableSet_weightedSimplex _ _ _))] at add
   rw [dim_shifted_level_set_eq_measure, GeometricPoint2.relativeMass, ValuedLattice.rel, inf_eq_right.2 le, val_eq_dim, val_eq_dim, GeometricPoint2.M, measure_interval_projection_sub_low X P.measurableSet_lower_region]
   linarith
 end ComparisonEstimates

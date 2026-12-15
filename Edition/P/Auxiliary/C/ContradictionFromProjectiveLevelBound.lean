@@ -25,7 +25,7 @@ theorem off_lines_criterion (h₁ : DiagonalApproximationHypothesis) (h₂ : Per
   obtain ⟨a, e, K, n₀, a1, e1, K1, L⟩ := importedProjectiveLevelBound h₁ h₂
   obtain ⟨cp, hp⟩ := exists_injective_bucket_routing
   obtain ⟨e', hExt, par⟩ := exists_exponent_for_admissibility ⟨a, e, K, n₀, cp⟩ a1 e1 K1
-  obtain ⟨x, c, c₂, C, c2, hCPowLeX, hConstThree, slotLabels, xC, W⟩ := contractToward e'
+  obtain ⟨x, c, c₂, C, c2, hCPowLeX, hConstThree, slotLabels, xC, W⟩ := exists_expansion_constants e'
   have hC8LeX : c ^ 8 ≤ x := (Nat.pow_le_pow_right (by omega) hExt).trans hCPowLeX
   obtain ⟨C₁, hC1⟩ := squareThickening c2 hC8LeX slotLabels xC hConstThree W
   obtain ⟨C₂, X⟩ := log_stage_bound_of_uniform_spread (c2.trans ((Nat.le_self_pow (by omega) c).trans hC8LeX)) hC1
@@ -46,7 +46,7 @@ theorem off_lines_criterion (h₁ : DiagonalApproximationHypothesis) (h₂ : Per
   refine false_of_approximation_and_cells (h.fin ε ψ cn φ fun v => (hφ.1 v).trans (by exact_mod_cast h.constant_sum_mul_n_le_D)) (E := E) p1
     (fun Kv _ => by simpa using p2 Kv) (fun z => ⟨(norm_antitone_denominator h.D_one_pos h.D1 _).trans (hEdges z).1, (hEdges z).2⟩) (fun f hf => ?_)
     fun j => gradedFamily h L X Y K0 hφ v1 v2 (by rwa [c0, Nat.zero_add] at v3) (v6 P.q₁ h.scaled_gamma_one_le_two_pow_l_succ (cf ▸ h.first_offset_add_width_le_q_one) h.a_add_thousand_le_q_one h.l_succ_le_q_one) ε ψ cn j
-  exact exists_pos_pow_eq_of_mul_pow_eq (𝓛 := P.toLayout ⟨a, e, K, n₀, cp⟩ ε ψ cn) (P := ⟨P.Frame2 _, P.firstScale, 1, 1, P.c₁, P.σ₁⟩)
+  exact eval_of_tagged_product_expansion (𝓛 := P.toLayout ⟨a, e, K, n₀, cp⟩ ε ψ cn) (P := ⟨P.Frame2 _, P.firstScale, 1, 1, P.c₁, P.σ₁⟩)
     (hTail P.T' P.T P.y P.n₁ P.σ₁ ε _ _ (cond · (16 * a * 2 ^ (a * P.I₁) * P.n₁) (2 ^ P.T * ((P.H + 1) * card P.BlockIndex))) h.one_le_y
       (hCardRank ▸ h.rank_index_count_le_y) rfl h.scaled_y_le_two_pow_T_prime h.scaled_sigma_one_le_n_one h.D1 rfl (frame_flat_initial h) h.first_scale_cost_le_first_height h.first_admissible_scale (hCardRank ▸ h.first_combined_count_bound)
       (Nat.le_mul_of_pos_right _ (by positivity)) f hf) le_rfl (by simp) h.b1 h.b2 (by positivity) h.first_index_card_le_two_pow_T h.H_succ_le_two_pow_b h.ten_pow_eight_le_T h.b_le_T

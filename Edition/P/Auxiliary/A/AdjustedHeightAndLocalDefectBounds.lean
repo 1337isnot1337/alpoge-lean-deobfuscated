@@ -89,8 +89,8 @@ theorem eventually_discretizationBound : ∀ᶠ C in atTop, d.DiscretizationBoun
   rw [D, ← integral_neg, (A.toEquivariantModel.degree_norm_embed hx).2]
   exact le.trans (by nlinarith)
 theorem box_estimate_of_components : ∀ᶠ C in atTop, d.BoxDefectLowerBound C := by
-  filter_upwards [eventually_ge_atTop 96] with C hC y z δ R hδ hR hFixE hFixedPair hy hz
-  have h := d.integral_add_le_merge hδ hR hFixE hFixedPair hy hz d.deg d.deg_bot d.deg_top (fun ℓ => Real.log ℓ) 1
+  filter_upwards [eventually_ge_atTop 96] with C hC y z δ R hδ hR compatibility_of_successive_data hFixedPair hy hz
+  have h := d.integral_add_le_merge hδ hR compatibility_of_successive_data hFixedPair hy hz d.deg d.deg_bot d.deg_top (fun ℓ => Real.log ℓ) 1
     (fun ℓ => by rw [one_mul, abs_of_nonneg (Real.log_natCast_nonneg _)]) 4 (by norm_num)
     fun S S' hS hS' => by simpa using d.sup_left hS hS'
   have pos : 0 ≤ R * Real.log (2 * R / δ) :=
@@ -100,16 +100,16 @@ theorem box_estimate_of_components : ∀ᶠ C in atTop, d.BoxDefectLowerBound C 
   linarith
 
 include d in
-theorem local_b_add_sub_defect_le (hδ : 0 < δ) (hFixE : A.isFiniteBasic y) (hFixedPair : A.isFiniteBasic z) (hy : GridBounded y δ R) (hz : GridBounded z δ R)
+theorem local_b_add_sub_defect_le (hδ : 0 < δ) (compatibility_of_successive_data : A.isFiniteBasic y) (hFixedPair : A.isFiniteBasic z) (hy : GridBounded y δ R) (hz : GridBounded z δ R)
     (ℓ : Nat.Primes) (n : A.X ℓ) (hn : (A.pl ℓ).volume3 n = 0) :
     (A.pl ℓ).b y n + (A.pl ℓ).b z n - A.mapVector ℓ y z ≤ (A.pl ℓ).b (y ⊞₂ z) n := by
   classical
   have log : 0 < Real.log ℓ := Real.log_pos (by exact_mod_cast ℓ.2.one_lt)
-  have h := d.integral_add_le_merge hδ (le_max_right R δ) hFixE hFixedPair (hy.mono_radius (le_max_left R δ))
+  have h := d.integral_add_le_merge hδ (le_max_right R δ) compatibility_of_successive_data hFixedPair (hy.mono_radius (le_max_left R δ))
     (hz.mono_radius (le_max_left R δ)) (fun S => A.localHeight ℓ S n) (localHeight_bot ℓ n) (localHeight_top_of_volume_zero ℓ hn)
     (fun scaledForm => if scaledForm = ℓ then -1 else 0) (Real.log ℓ)⁻¹ (fun scaledForm => ?_) 0 le_rfl fun S S' hS hS' => ?_
   · simp only [ite_mul, zero_mul, tsum_ite_eq] at h
-    rw [b_eq_integral_localHeight ℓ hFixE.1 hn, b_eq_integral_localHeight ℓ hFixedPair.1 hn, b_eq_integral_localHeight ℓ (hFixE.box hFixedPair).1 hn]
+    rw [b_eq_integral_localHeight ℓ compatibility_of_successive_data.1 hn, b_eq_integral_localHeight ℓ hFixedPair.1 hn, b_eq_integral_localHeight ℓ (compatibility_of_successive_data.box hFixedPair).1 hn]
     linarith
   · split_ifs with e
     · rw [e, inv_mul_cancel₀ log.ne', abs_neg, abs_one]
@@ -117,7 +117,7 @@ theorem local_b_add_sub_defect_le (hδ : 0 < δ) (hFixE : A.isFiniteBasic y) (hF
   · simp only [ite_mul, zero_mul, tsum_ite_eq]
     linarith [localHeight_sup_inf_lower ℓ d hS hS' n]
 include d in
-theorem reduce_dist_sq_and_inner_le (hδ : 0 < δ) (hFixE : A.isFiniteBasic y) (hFixedPair : A.isFiniteBasic z) (hy : GridBounded y δ R) (hz : GridBounded z δ R) (P : Nat.Primes) :
+theorem reduce_dist_sq_and_inner_le (hδ : 0 < δ) (compatibility_of_successive_data : A.isFiniteBasic y) (hFixedPair : A.isFiniteBasic z) (hy : GridBounded y δ R) (hz : GridBounded z δ R) (P : Nat.Primes) :
     dist (A.restrictValue P (y ⊞₂ z)) (A.restrictValue P y ⊞₂ A.restrictValue P z) ^ 2 ≤ 8 * R * A.mapVector P y z ∧
       pairing2 (A.restrictValue P y) (A.restrictValue P z) ≤ pairing2 y z + 4 * R * A.mapVector P y z := by
   have hR : 0 ≤ R := not_lt.1 fun hR => by
@@ -126,7 +126,7 @@ theorem reduce_dist_sq_and_inner_le (hδ : 0 < δ) (hFixE : A.isFiniteBasic y) (
     exact one_ne_zero e
   obtain ⟨h₁, h₂⟩ := Filtration2.dist_sq_and_norm_sq_sub_le (gridBounded_reduceFiltration P (hy.box hδ hz)).bounded2
     ((gridBounded_reduceFiltration P hy).box hδ (gridBounded_reduceFiltration P hz)).bounded2
-  have h₃ := mul_le_mul_of_nonneg_left (d.integral_abs_reduce_box_le hδ hFixE hFixedPair hy hz P) (by linarith : 0 ≤ 2 * (R + R))
+  have h₃ := mul_le_mul_of_nonneg_left (d.integral_abs_reduce_box_le hδ compatibility_of_successive_data hFixedPair hy hz P) (by linarith : 0 ≤ 2 * (R + R))
   rw [norm_reduce, normOf_box_sq, normOf_box_sq, norm_reduce, norm_reduce] at h₂
   constructor <;> linarith
 
@@ -136,7 +136,7 @@ theorem localHeightDefect_nonneg (ℓ : Nat.Primes) (t : Matrix κ ι ℤ) (hS :
     0 ≤ A.localHeightDefect ℓ t S n := by
   have pure := (A.pure2 ℓ (nsmul_eq_zero_of_mem_kernel t S)).1
   rw [lift_kernel] at pure
-  have h := Closed2.heightAt_le_kernel_add t (A.pure2 ℓ S).1 pure (A.pure2 ℓ (ArithmeticModel.commutant_bound_of_pow_sub t S)).1 (A.lift_map_eq_saturation ℓ t S)
+  have h := Closed2.heightAt_le_kernel_add t (A.pure2 ℓ S).1 pure (A.pure2 ℓ (ArithmeticModel.commutant_bound_of_pow_sub t S)).1 (A.map_frobenius_lift2 ℓ t S)
     (extendedLocalDefect_ne_top ℓ (d.summable t S hS)) n.pt.2
   simp only [localHeightDefect, localDefect, localHeight, lift_kernel]
   linarith
@@ -159,9 +159,9 @@ theorem adjustedDegree_add_defects_le_volume (t : Matrix κ ι ℤ) (hS : A.Gene
     rw [← Finset.sum_union hs]
     exact (summable_log_mul_localDefect (d.summable t S hS)).sum_le_tsum _ fun ℓ _ =>
       mul_nonneg (Real.log_natCast_nonneg _) ENNReal.toReal_nonneg
-  have slotDegree : 0 ≤ ∑ ℓ ∈ ν.supp, Real.log ℓ * A.localHeightDefect ℓ t S (ν.n ℓ) :=
+  have hLogSumNonneg : 0 ≤ ∑ ℓ ∈ ν.supp, Real.log ℓ * A.localHeightDefect ℓ t S (ν.n ℓ) :=
     Finset.sum_nonneg fun ℓ _ => mul_nonneg (Real.log_natCast_nonneg _) (d.localHeightDefect_nonneg ℓ t hS _)
-  simp only [localHeightDefect, mul_add, mul_sub, Finset.sum_add_distrib, Finset.sum_sub_distrib] at slotDegree
+  simp only [localHeightDefect, mul_add, mul_sub, Finset.sum_add_distrib, Finset.sum_sub_distrib] at hLogSumNonneg
   simp only [volume3, adjustedDegree2]
   linarith
 theorem adjustedDegree_triv (S : A.M.Sub ι) : d.adjustedDegree2 (LocalPointData.triv A) S = d.deg S := by simp [adjustedDegree2, LocalPointData.triv]
@@ -177,7 +177,7 @@ theorem adjustedDegree_blockSum {S' : A.M.Sub κ} (hS : A.Generated S) (hS' : A.
   simp only [adjustedDegree2, d.blockSum S S' hS hS', localHeight_directSum, mul_add, Finset.sum_add_distrib]
   ring
 theorem adjustedDegree_sigmaTensor {U : ι → A.M.Sub Unit} (h : ∀ j, A.Generated (U j)) :
-    d.adjustedDegree2 ν (LocalModels.sigmaTensor U) = ∑ j, d.adjustedDegree2 ν (U j) := by
+    d.adjustedDegree2 ν (LocalModels.productSub U) = ∑ j, d.adjustedDegree2 ν (U j) := by
   simp only [adjustedDegree2, d.deg_sigmaTensor h, localHeight_sigmaTensor, Finset.mul_sum, Finset.sum_add_distrib]
   rw [Finset.sum_comm]
 theorem adjustedD_eq_neg_integral (h : A.isFiniteBasic y) : d.adjustedD ν y = -∫ a, d.adjustedDegree2 ν (y.step a) := by
@@ -199,14 +199,14 @@ theorem _root_.AuxiliaryTheory.ArithmeticModel.local_b_eq_sum_height (ℓ : Nat.
   rw [b_eq_integral_localHeight ℓ (hy'.finite_range2 one_pos) hn,
     hy'.integral_eq_sum one_pos (fun S => A.localHeight ℓ S n) (localHeight_bot ℓ n) (localHeight_top_of_volume_zero ℓ hn) (mul_one _).ge]
   simp
-theorem adjustedD_boxplus_le {C : ℝ} (hC : d.BoxDefectLowerBound C) (hδ : 0 < δ) (hR : δ ≤ R) (hFixE : A.isFiniteBasic y) (hFixedPair : A.isFiniteBasic z)
+theorem adjustedD_boxplus_le {C : ℝ} (hC : d.BoxDefectLowerBound C) (hδ : 0 < δ) (hR : δ ≤ R) (compatibility_of_successive_data : A.isFiniteBasic y) (hFixedPair : A.isFiniteBasic z)
     (hy : GridBounded y δ R) (hz : GridBounded z δ R) :
     d.adjustedD ν (y ⊞₂ z) ≤ d.adjustedD ν y + d.adjustedD ν z + C * R * Real.log (2 * R / δ) := by
-  have box := hC y z δ R hδ hR hFixE hFixedPair hy hz
-  have part := (d.summable_log_mul_map_vector hδ hFixE hFixedPair hy hz).sum_le_tsum ν.supp fun ℓ _ =>
+  have box := hC y z δ R hδ hR compatibility_of_successive_data hFixedPair hy hz
+  have part := (d.summable_log_mul_map_vector hδ compatibility_of_successive_data hFixedPair hy hz).sum_le_tsum ν.supp fun ℓ _ =>
     mul_nonneg (Real.log_natCast_nonneg _) (map_vector_nonneg ℓ y z)
   have col := Finset.sum_le_sum fun ℓ (_ : ℓ ∈ ν.supp) => mul_le_mul_of_nonneg_left
-    (d.local_b_add_sub_defect_le hδ hFixE hFixedPair hy hz ℓ (ν.n ℓ) (ν.volume3 ℓ)) (Real.log_natCast_nonneg ℓ)
+    (d.local_b_add_sub_defect_le hδ compatibility_of_successive_data hFixedPair hy hz ℓ (ν.n ℓ) (ν.volume3 ℓ)) (Real.log_natCast_nonneg ℓ)
   simp only [mul_add, mul_sub, Finset.sum_add_distrib, Finset.sum_sub_distrib] at col
   simp only [boxDegreeDefect] at box
   simp only [adjustedD]
@@ -223,9 +223,9 @@ theorem _root_.AuxiliaryTheory.ArithmeticModel.abs_valuationPairing_le {u : ℤ}
       Nat.le_of_dvd (Int.natAbs_pos.2 hu) (Int.natCast_dvd.1 hℓ)
   have one : ∀ ℓ : Nat.Primes, |A.localValuationPairing ℓ u y z| ≤
       Real.log ℓ * padicValInt ℓ u * (norm2 z.center2 * norm2 y.center2) := fun ℓ => by
-    obtain ⟨-, -, upperRay, base, -⟩ := (A.pl ℓ).center_properties z z
+    obtain ⟨-, -, hPlaceSelf, base, -⟩ := (A.pl ℓ).center_properties z z
     have h := (A.pl ℓ).abs_busemann_le y ((A.pl ℓ).nu2 ((padicValInt ℓ u : ℝ≥0) • z))
-    rw [← base, upperRay (padicValInt ℓ u) 0, NNReal.coe_zero, sub_zero, NNReal.abs_eq, NNReal.coe_natCast] at h
+    rw [← base, hPlaceSelf (padicValInt ℓ u) 0, NNReal.coe_zero, sub_zero, NNReal.abs_eq, NNReal.coe_natCast] at h
     rw [localValuationPairing, abs_mul, abs_of_nonneg (Real.log_natCast_nonneg _), mul_assoc]
     exact mul_le_mul_of_nonneg_left (h.trans_eq (by ring)) (Real.log_natCast_nonneg _)
   rw [valuationPairing_eq_finite_sum hu y z fin.toFinset fun ℓ h => fin.mem_toFinset.2 h]

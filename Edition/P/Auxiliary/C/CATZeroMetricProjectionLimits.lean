@@ -120,14 +120,14 @@ theorem closedConvex_and_tendsto_proj_iUnion {K : ι → Set X} (h : ∀ n, Clos
     ⟨0, by rintro _ ⟨n, rfl⟩; exact sq_nonneg _⟩
   obtain ⟨q, hq⟩ := exists_limit_of_dist_sq_le_abs_sub (p := fun n => proj (K n) x) (tendsto_atTop_ciInf hanti hbdd)
     fun N n hn => le_trans (by linarith [hspec N n hn]) (neg_le_abs _)
-  have hQAux3 : q ∈ closure (⋃ n, K n) :=
+  have hqMemClosure : q ∈ closure (⋃ n, K n) :=
     mem_closure_of_tendsto hq (.of_forall fun n => Set.mem_iUnion.2 ⟨n, proj_mem (h n) x⟩)
-  have hApproxDist : (⋃ n, K n) ⊆ {y | dist x q ≤ dist x y} := fun y hy => by
+  have hUnionSubsetDist : (⋃ n, K n) ⊆ {y | dist x q ≤ dist x y} := fun y hy => by
     obtain ⟨N, hN⟩ := Set.mem_iUnion.1 hy
     exact le_of_tendsto (tendsto_const_nhds.dist hq)
       (eventually_atTop.2 ⟨N, fun n hn => dist_proj_le (h n) x (hK hn hN)⟩)
-  have hClosed4 : IsClosed {y | dist x q ≤ dist x y} := isClosed_le continuous_const (by fun_prop)
-  rwa [← eq_proj_of_dist_le hc hQAux3 (closure_minimal hApproxDist hClosed4 (proj_mem hc x))]
+  have hDistSetClosed : IsClosed {y | dist x q ≤ dist x y} := isClosed_le continuous_const (by fun_prop)
+  rwa [← eq_proj_of_dist_le hc hqMemClosure (closure_minimal hUnionSubsetDist hDistSetClosed (proj_mem hc x))]
 
 end Limits
 

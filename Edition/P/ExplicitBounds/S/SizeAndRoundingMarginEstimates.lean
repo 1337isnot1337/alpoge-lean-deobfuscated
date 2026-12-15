@@ -19,10 +19,10 @@ theorem size_and_rounding_margin_bounds {ι κ φ : Type} [Fintype ι] [Fintype 
     (k + 1 : ℝ) * Real.log ((PrimeDefectBounds.gridBound (Fintype.card ι) n k s + 2) *
         (k + 1)) + 2 ≤ PrimeDefectBounds.errorScale k / k * Size2.sz k := by
   have hk' : (1:ℝ) ≤ k := by exact_mod_cast hk
-  have hKCube : (1:ℝ) ≤ (k:ℝ) ^ 3 := one_le_pow₀ hk'
+  have hOneLeKCube : (1:ℝ) ≤ (k:ℝ) ^ 3 := one_le_pow₀ hk'
   have he : PrimeDefectBounds.errorScale k / k = 1 / (12 * (k:ℝ) ^ 3) := by unfold PrimeDefectBounds.errorScale; ring
   have hpos : (0:ℝ) < 12 * (k:ℝ) ^ 3 := by positivity
-  have hTwentyFour : 24 * (k:ℝ) ^ 3 ≤ Size2.sz k :=
+  have hCubeLeSize : 24 * (k:ℝ) ^ 3 ≤ Size2.sz k :=
       by exact_mod_cast (show 24 * k ^ 3 ≤ Size2.sz k by have := Size2.hundred_le_lam k; omega)
   refine ⟨by nlinarith, ?_, ?_, hL.log⟩
   · rw [he, div_le_div_iff₀ (by linarith) hpos]; nlinarith

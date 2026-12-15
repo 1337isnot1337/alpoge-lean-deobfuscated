@@ -32,7 +32,7 @@ def HasThreeStepBoxReduction (x c c₂ C : ℕ) : Prop := ∀ (V : Val) (Frame2 
 
 private lemma add_rotate_last_two (a b c : ℕ) : a + (b + c) = a + c + b := by omega
 
-theorem contractToward (e : ℕ) : ∃ x c c₂ C : ℕ, 2 ≤ c ∧ c ^ e ≤ x ∧ 2 ≤ c₂ ∧ c₂ ^ 2 ≤ 2 ^ C ∧ x ≤ C ∧ HasThreeStepBoxReduction x c c₂ C := by
+theorem exists_expansion_constants (e : ℕ) : ∃ x c c₂ C : ℕ, 2 ≤ c ∧ c ^ e ≤ x ∧ 2 ≤ c₂ ∧ c₂ ^ 2 ≤ 2 ^ C ∧ x ≤ C ∧ HasThreeStepBoxReduction x c c₂ C := by
   obtain ⟨l, hSparse, hTransfer⟩ := ForwardStep.exists_sparse_pair_box_transfer
   obtain ⟨x, j, hj, hx⟩ := ForwardStep.exists_scale_and_exponent e l
   obtain ⟨C₁, tr⟩ := @transfer Val.empty2 (x + 1) (2 * (x + 2)) (by omega)
@@ -73,7 +73,7 @@ theorem contractToward (e : ℕ) : ∃ x c c₂ C : ℕ, 2 ≤ c ∧ c ^ e ≤ x
     (ForwardStep.admissible_scale_of_u_le hStep (by rw [mul_left_comm]; exact Nat.mul_le_mul_right _ hELeC)) (Nat.mul_div_le _ _)
     (hΔ.trans hv') le_rfl fun J' _ hJ' => hTransfer Q J' hQ (hJ'.trans (Nat.mul_le_mul_right _ hj)) hN
       ((Nat.pow_le_pow_right two_pos (by omega)).trans hW) hWLePow (by omega) hT3 hTauLe hKSixLe (by omega) hc pb
-  obtain ⟨hScaledLe, hTagCapacity⟩ := ForwardStep.mono_of_span_eq (U := C * K * (W * N * w) * size2 w) hCBound (by omega) ws
+  obtain ⟨hScaledLe, hTagCapacity⟩ := ForwardStep.forward_step_size_bounds (U := C * K * (W * N * w) * size2 w) hCBound (by omega) ws
     (ForwardStep.succ_sq_le_twice_width_mul (by omega) hW (by omega) hT3) (by ring)
   refine ForwardStep.box_mono_of_depth_eq (ForwardStep.pair_box_of_value_card_le (by simpa using hLogBound6) step) rfl ?_ ?_ le_rfl (Nat.add_le_add_right ?_ _)
   · exact le_trans (le_of_eq (add_rotate_last_two ..)) (Nat.add_le_add_right hScaledLe p.cm)

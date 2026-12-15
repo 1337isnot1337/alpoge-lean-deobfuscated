@@ -42,7 +42,7 @@ theorem exists_gl_map_projective_triple {s t u s' t' u' : OnePoint (ZMod p)} (h�
     rw [action_coordinate_formula, e, e', X.F_smul_weight r _ hr, X.H_smul_weight r' _ hr', coordinateSetoid]
   exact ⟨g, fun X => by simp only [move, hs, ht, hu, and_self]⟩
 theorem transfer_add_of_inner_eq (g : finitaryGL p) (x y : M.F) : a.toFiltration3 g (x ⊞₂ y) = a.toFiltration3 g x ⊞₂ a.toFiltration3 g y := isoTransfer_add _ _ x y
-theorem gram_action (g : finitaryGL p) (x y : M.F) : pairing2 (a.toFiltration3 g x) (a.toFiltration3 g y) = pairing2 x y := gram_mapFiltration _ _ x y
+theorem gram_to_filtration_action (g : finitaryGL p) (x y : M.F) : pairing2 (a.toFiltration3 g x) (a.toFiltration3 g y) = pairing2 x y := gram_mapFiltration _ _ x y
 
 theorem gram_distinct_coordinates (h : Compatible3 X Y) {s t} (hst : s ≠ t) : pairing2 (X.coordinateSetoid s) (Y.coordinateSetoid t) = -pairing4 X Y / 2 := by
   classical
@@ -64,9 +64,9 @@ def MixedBoxConstant (Z X : EquivariantFiltrationPair a) : Prop := ∀ s t u, s 
 theorem mixed_box_eq_of_neg_gram_le (h : Compatible3 Z X) {s t u} (hst : s ≠ t) (hsu : s ≠ u)
     (hN : -pairing2 (X.coordinateSetoid u) (Z.coordinateSetoid s ⊞₂ X.coordinateSetoid t) ≤ (pairing4 Z X - pairing4 X X) / 2) :
     Z.coordinateSetoid s ⊞₂ X.coordinateSetoid t = Z.coordinateSetoid s ⊞₂ X.coordinateSetoid u := by
-  have of_equiv2 := X.opposite_projective_midpoints hsu
-  refine of_equiv2.field_point_ext_of_base_change ((of_equiv2.compatible_iff_inner_add_eq_zero _).2 (le_antisymm (of_equiv2.inner_add_inner_nonpos _) ?_))
-    (of_equiv2.compatible_box (h.cancels_projective_midpoints hsu).1 of_equiv2.compatible_right) ?_
+  have hX := X.opposite_projective_midpoints hsu
+  refine hX.field_point_ext_of_base_change ((hX.compatible_iff_inner_add_eq_zero _).2 (le_antisymm (hX.inner_add_inner_nonpos _) ?_))
+    (hX.compatible_box (h.cancels_projective_midpoints hsu).1 hX.compatible_right) ?_
   · rw [gram_mixed_box_eq_pairing_sub h hst, inner_comm]
     linarith
   · rw [box_projective_pair_cancel h hst, box_projective_pair_cancel h hsu]

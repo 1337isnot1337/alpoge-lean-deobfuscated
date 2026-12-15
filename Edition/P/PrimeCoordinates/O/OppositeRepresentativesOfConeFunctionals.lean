@@ -95,7 +95,7 @@ theorem barycenter_box_right (h : RepresentsWithOpposite P x φ) {v : ℕ → X}
   let ⟨_, o, k⟩ := h.exists_opposite_orthogonal_on
   map_barycenter_of_isometry_on (f := (· ⊞₂ x)) (isClosedCone_compatible o) (fun _ ha _ hb => MetricCone.Orthogonal2.dist_box_eq_of_compatible o ha hb) (fun i => k _ (hWitness i)) N
 
-variable (hP : TangentRealization P)
+variable (hP : IsBoxCone P)
 include hP
 theorem topPath : RepresentsWithOpposite P 0 fun _ => 0 :=
   ⟨hP.zero, fun z _ => inner_zero_right2 z, 0, hP.zero, fun z _ => by rw [inner_zero_right2, neg_zero]⟩
@@ -108,10 +108,10 @@ theorem smul (h : RepresentsWithOpposite P x φ) (c : ℝ≥0) : RepresentsWithO
 theorem box (h : RepresentsWithOpposite P x φ) (h' : RepresentsWithOpposite P y ψ) : RepresentsWithOpposite P (x ⊞₂ y) fun z => φ z + ψ z := by
   obtain ⟨x', hx', e⟩ := h.of_equiv2
   obtain ⟨y', hy', e'⟩ := h'.of_equiv2
-  have hDual4 : RepresentsWithOpposite P y' fun z => -ψ z :=
+  have hNegPsi : RepresentsWithOpposite P y' fun z => -ψ z :=
     ⟨hy', e', y, h'.mem, fun z hz => by rw [h'.inner_eq_integral_mul z hz, neg_neg]⟩
   exact ⟨hP.box x h.mem y h'.mem, fun z hz => by rw [h'.inner_box_left_of_compatible h.mem hz, h.inner_eq_integral_mul z hz, h'.inner_eq_integral_mul z hz],
-    x' ⊞₂ y', hP.box x' hx' y' hy', fun z hz => by rw [hDual4.inner_box_left_of_compatible hx' hz, e z hz, e' z hz, neg_add]⟩
+    x' ⊞₂ y', hP.box x' hx' y' hy', fun z hz => by rw [hNegPsi.inner_box_left_of_compatible hx' hz, e z hz, e' z hz, neg_add]⟩
 
 theorem coneSum {σ : Type} {s : Finset σ} {v : σ → X} {χ : σ → X → ℝ} (h : ∀ i ∈ s, RepresentsWithOpposite P (v i) (χ i)) :
     RepresentsWithOpposite P (coneSum s v) fun z => ∑ i ∈ s, χ i z :=

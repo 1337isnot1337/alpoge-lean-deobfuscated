@@ -42,18 +42,18 @@ theorem exists_grid_approximation (hA : DegreeEstimates d C) (h₀ : 10 ≤ C₀
     with s box ht hl hRange2 hIndexJ hJ₁ anti y G R D hy hG hR hD
   have l₁ : 1 ≤ s.lam := by linarith
   have ϱ := upperScaleNN_le_two_mul (zero_le_one.trans l₁) (by linarith)
-  have scale2 : ∀ {a b : ℕ}, a ≤ b → s.lam ^ a ≤ s.lam ^ b := fun h => pow_le_pow_right₀ l₁ h
-  have blockCost : s.J ≤ s.J ^ 3 := le_self_pow₀ hJ₁ (by norm_num)
+  have hLamMono : ∀ {a b : ℕ}, a ≤ b → s.lam ^ a ≤ s.lam ^ b := fun h => pow_le_pow_right₀ l₁ h
+  have hJLeCube : s.J ≤ s.J ^ 3 := le_self_pow₀ hJ₁ (by norm_num)
   have range : (upperScaleNN s.etaOfScale s.lam : ℝ) * (s.t + 1) ≤ 2 * s.lam * (s.t + 1) := by gcongr
-  have ResidueVector : 2 * s.lam * (s.t + 1) ≤ s.lam ^ 3 :=
+  have hLamMulLeCube : 2 * s.lam * (s.t + 1) ≤ s.lam ^ 3 :=
     calc 2 * s.lam * (s.t + 1) ≤ 2 * s.lam * s.lam := by gcongr; linarith
       _ ≤ s.lam * s.lam * s.lam := by gcongr; linarith
       _ = s.lam ^ 3 := by ring
   have height : (upperScaleNN s.etaOfScale s.lam : ℝ) * s.lam ^ c ≤ 2 * s.lam ^ (c + 1) := by
     rw [pow_succ', ← mul_assoc]
     gcongr
-  obtain ⟨w, hw, controlled_approx_of_same_point, red⟩ := box y _ R _ D _ hy (hG.smul hA (upperScaleNN s.etaOfScale s.lam)) (hR.trans (scale2 (by norm_num)))
-    (range.trans (ResidueVector.trans (scale2 (by norm_num)))) (hD.trans blockCost) (height.trans (hIndexJ.trans blockCost))
+  obtain ⟨w, hw, controlled_approx_of_same_point, red⟩ := box y _ R _ D _ hy (hG.smul hA (upperScaleNN s.etaOfScale s.lam)) (hR.trans (hLamMono (by norm_num)))
+    (range.trans (hLamMulLeCube.trans (hLamMono (by norm_num)))) (hD.trans hJLeCube) (height.trans (hIndexJ.trans hJLeCube))
   have pos : 0 < s.invLambdaPow 16 := anti.2.2.1 16
   have one : s.invLambdaPow 16 ≤ 1 := anti.2.2.2 (Nat.zero_le 16)
   have R₀ := IsRat.radius_nonneg3 hy
@@ -63,12 +63,12 @@ theorem exists_grid_approximation (hA : DegreeEstimates d C) (h₀ : 10 ≤ C₀
   have high : (r : ℝ) * s.invLambdaPow 16 ≤ R + 3 * s.lam * s.t + s.invLambdaPow 16 := by
     have := mul_le_mul_of_nonneg_right (Nat.ceil_lt_add_one (div_nonneg top pos.le)).le pos.le
     rwa [add_mul, div_mul_cancel₀ _ pos.ne', one_mul] at this
-  obtain ⟨z₀, fin, clippedFloor, ht', hDist7, mean⟩ := hw.discretize hA pos (R' := r * s.invLambdaPow 16) (by nlinarith)
+  obtain ⟨z₀, fin, clippedFloor, ht', hAuxBound, mean⟩ := hw.discretize hA pos (R' := r * s.invLambdaPow 16) (by nlinarith)
   rw [← coe_cut_weight (zero_le_one.trans l₁)] at low clippedFloor
   refine ⟨r, z₀, low, (coe_cut_weight (zero_le_one.trans l₁) 16).symm ▸ high, fin, clippedFloor, ht'.trans ?_, mean, ?_,
     red.mono le_rfl fun p hp => ?_⟩
   · have : s.lam ^ (c + C' + 1) * 4 ≤ s.lam ^ (c + C' + 2) := by rw [pow_succ _ (c + C' + 1)]; gcongr
-    linarith [scale2 (show c + 1 ≤ c + C' + 1 by omega), scale2 (show C' ≤ c + C' + 1 by omega),
+    linarith [hLamMono (show c + 1 ≤ c + C' + 1 by omega), hLamMono (show C' ≤ c + C' + 1 by omega),
       pow_nonneg (zero_le_one.trans l₁) C']
   · linarith [dist_triangle z₀ w (y ⊞₂ upperScaleNN s.etaOfScale s.lam • G)]
   · rw [ArithmeticModel.reduce_smul] at hp
@@ -91,8 +91,8 @@ theorem orbit_interpolation_degree_reduction (hA : DegreeEstimates d C) (h₀ : 
   have l₀ : 0 < s.lam := by linarith
   have pos : 0 < s.exceptionRateNNReal 16 := by rw [← NNReal.coe_pos, coe_cut_weight l₀.le]; exact anti.2.2.1 16
   have one : (s.exceptionRateNNReal 16 : ℝ) ≤ 1 := by rw [coe_cut_weight l₀.le]; exact anti.2.2.2 (Nat.zero_le 16)
-  obtain ⟨hFin, ht⟩ := interpolation_zero_finite_degree g hA pos fin clippedFloor h
-  refine ⟨hFin, ht.trans (add_le_add_right ?_ _), ?_⟩
+  obtain ⟨witness, ht⟩ := interpolation_zero_finite_degree g hA pos fin clippedFloor h
+  refine ⟨witness, ht.trans (add_le_add_right ?_ _), ?_⟩
   · have C₀ := hA.nonneg
     calc _ ≤ s.exceptionRateNNReal 16 * (C * (2 * r) ^ 2 * s.lam) := by gcongr
       _ ≤ 1 * (C * (2 * s.lam ^ 20) ^ 2 * s.lam) := by gcongr
@@ -137,15 +137,15 @@ theorem prime_orbit_displacement_le (P : Nat.Primes) {m k : ℕ} (hk : 8 * k ≤
       3 * √(𝔼 i : Fin (m + 1), dist (g (i + 1) • z₀) (ξ (castSuccIndex ℚ i)) ^ 2) + 2 * δ := by
   obtain ⟨i, i', off, e, sum⟩ := exists_prime_spaced_pair_rms_le (K := algClosureZMod P) P P.2.pos hk hm c
     fun i => dist (g (i + 1) • z₀) (ξ (castSuccIndex ℚ i))
-  have target_matches : (((i' : ℕ) + 1 : ℕ) : algClosureZMod P) = (((i : ℕ) + 1 : ℕ) : algClosureZMod P) := by
+  have hCastSuccEq : (((i' : ℕ) + 1 : ℕ) : algClosureZMod P) = (((i : ℕ) + 1 : ℕ) : algClosureZMod P) := by
     rw [e, add_right_comm, Nat.cast_add _ (P : ℕ), CharP.cast_eq_zero (algClosureZMod P) P, add_zero]
   have h₁ : dist (A.restrictValue P (ξ (castSuccIndex ℚ i))) (combined _) ≤ δ := h _ off
-  have h₂ : dist (A.restrictValue P (ξ (castSuccIndex ℚ i'))) (combined _) ≤ δ := h _ (target_matches ▸ off)
+  have h₂ : dist (A.restrictValue P (ξ (castSuccIndex ℚ i'))) (combined _) ≤ δ := h _ (hCastSuccEq ▸ off)
   have d₁ := lipschitz_reduce P (ξ (castSuccIndex ℚ i)) (g (i + 1) • z₀)
   have d₂ := lipschitz_reduce P (g (i' + 1) • z₀) (ξ (castSuccIndex ℚ i'))
   have shift : dist (g (i' + 1) • A.restrictValue P z₀) (g (i + 1) • A.restrictValue P z₀) = dist (g P • A.restrictValue P z₀) (A.restrictValue P z₀) := by
     rw [e, add_right_comm, hg, mul_smul, _root_.dist_smul]
-  rw [target_matches] at h₂
+  rw [hCastSuccEq] at h₂
   rw [reduce_smul_action, dist_comm (ξ _)] at d₁
   rw [reduce_smul_action] at d₂
   have t₁ := dist_triangle4 (g (i' + 1) • A.restrictValue P z₀) (A.restrictValue P (ξ (castSuccIndex ℚ i'))) (combined ((i : ℕ) + 1 : ℕ))

@@ -82,15 +82,15 @@ theorem Loc.of_equivalence_indicator {R : Y → Y → Prop} (hR : Equivalence R)
     (hf' : ∀ h, S h → ∀ y', f' h y' = G (φ h) y') : Loc S f' f := by
   let rep : Y → Y := fun y => (Quotient.mk ⟨R, hR⟩ y).out
   have hrep : ∀ y, R (rep y) y := fun y => Quotient.mk_out (s := ⟨R, hR⟩) y
-  have hEq2 : ∀ a b, R a b → rep a = rep b := fun a b h => congrArg Quotient.out (Quotient.sound (s := ⟨R, hR⟩) h)
+  have hRepEq : ∀ a b, R a b → rep a = rep b := fun a b h => congrArg Quotient.out (Quotient.sound (s := ⟨R, hR⟩) h)
   refine ⟨fun y' y => G y y' * indicator2 (y = rep y), fun h hh y' => ?_⟩
   rw [hf' h hh, ← hG _ _ (hrep (φ h)), ← sum_boolIndicator_eq_mul (rep (φ h)) fun y => G y y']
   refine sum_congr rfl fun y _ => ?_
   rw [hf h hh, mul_assoc, ← boolIndicator_and, mul_comm]
   congr 1
-  refine boolIndicator_congr ⟨fun e => ?_, fun ⟨e, r⟩ => e.trans (hEq2 _ _ r)⟩
+  refine boolIndicator_congr ⟨fun e => ?_, fun ⟨e, r⟩ => e.trans (hRepEq _ _ r)⟩
   rw [e]
-  exact ⟨(hEq2 _ _ (hrep _)).symm, hrep _⟩
+  exact ⟨(hRepEq _ _ (hrep _)).symm, hrep _⟩
 
 end loc
 
@@ -128,7 +128,7 @@ theorem bigTensor_unweightedProductSum {ι : Type} [Fintype ι] [DecidableEq ι]
   exact sum_congr rfl fun _ _ => prod_comm
 
 omit [Fintype P] in
-theorem g_eq_width_range (F : Flat) (y : P → EuclideanPlane) (S : Finset P) : F.g (fun v : S => y v) = halfSupportIntegral2 (y '' S) := by
+theorem growth_subtype_eq_half_support_integral (F : Flat) (y : P → EuclideanPlane) (S : Finset P) : F.g (fun v : S => y v) = halfSupportIntegral2 (y '' S) := by
   rcases S.eq_empty_or_nonempty with rfl | hS
   · have h0 : halfSupportIntegral2 ∅ = 0 := le_antisymm (halfPerimeter_singleton 0 ▸ halfPerimeter_mono (Set.empty_subset _) Bornology.isBounded_singleton)
       (halfPerimeter_nonneg Bornology.isBounded_empty)
@@ -138,30 +138,30 @@ theorem g_eq_width_range (F : Flat) (y : P → EuclideanPlane) (S : Finset P) : 
     rw [F.g_eq_half_support_integral, halfSupport_eq_halfPerimeter, Set.image_eq_range]
     rfl
 
-def copyColoring (A : Type) [Fintype A] (S : Finset P) : (P → A) → ℚ :=
+def equalityTensor (A : Type) [Fintype A] (S : Finset P) : (P → A) → ℚ :=
   weightedProductSum (fun _ : A => 1) fun p l x => indicator2 (p ∈ S → x = l)
 
 omit [DecidableEq P] in
 theorem copy_eq_smul_diagonal {A : Type} [Fintype A] [DecidableEq A] [Nonempty A] (S : Finset P) :
-    ∃ c : ℚ, c ≠ 0 ∧ copyColoring A S = c • diagonalIndicator S := by
+    ∃ c : ℚ, c ≠ 0 ∧ equalityTensor A S = c • diagonalIndicator S := by
   rcases S.eq_empty_or_nonempty with rfl | ⟨u, hu⟩
-  · exact ⟨Fintype.card A, by simp, funext fun x => by simp [copyColoring, weightedProductSum, diagonalIndicator]⟩
+  · exact ⟨Fintype.card A, by simp, funext fun x => by simp [equalityTensor, weightedProductSum, diagonalIndicator]⟩
   refine ⟨1, one_ne_zero, funext fun x => ?_⟩
-  simp only [copyColoring, weightedProductSum, one_mul, prod_boolIndicator, one_smul, diagonalIndicator, ← boolIndicator_eq_ite]
+  simp only [equalityTensor, weightedProductSum, one_mul, prod_boolIndicator, one_smul, diagonalIndicator, ← boolIndicator_eq_ite]
   rw [Fintype.sum_eq_single (x u) fun l hl => boolIndicator_of_false fun h => hl (h u hu).symm]
   exact boolIndicator_congr ⟨fun h a ha b hb => (h a ha).trans (h b hb).symm, fun h p hp => h p hp u hu⟩
 
-theorem copy_ne_zero {A : Type} [Fintype A] [Nonempty A] (S : Finset P) : copyColoring A S ≠ 0 := by
+theorem copy_ne_zero {A : Type} [Fintype A] [Nonempty A] (S : Finset P) : equalityTensor A S ≠ 0 := by
   classical
   obtain ⟨c, hc, h⟩ := copy_eq_smul_diagonal (A := A) S
   rw [h]
   exact smul_ne_zero hc (diagonal_ne_zero S)
 
 theorem val_copy (F : Flat) {A : Type} [Fintype A] [Nonempty A] (S : Finset P) (y : P → EuclideanPlane) :
-    F.val (mkLabeled (copyColoring A S) y) = halfSupportIntegral2 (y '' S) * Real.log (Fintype.card A) := by
+    F.val (mkLabeled (equalityTensor A S) y) = halfSupportIntegral2 (y '' S) * Real.log (Fintype.card A) := by
   classical
   obtain ⟨c, hc, h⟩ := copy_eq_smul_diagonal (A := A) S
-  rw [h, F.smul hc, F.val_uniform, g_eq_width_range]
+  rw [h, F.smul hc, F.val_uniform, growth_subtype_eq_half_support_integral]
 
 omit [Fintype P] [DecidableEq P] in
 def isComparisonPoint {N : Type} {L : N → Type} (S : N → Finset P) (p : P) (x l : ∀ n, L n) : Prop := ∀ n, p ∈ S n → x n = l n
@@ -182,8 +182,8 @@ variable {N : Type} [Fintype N] [DecidableEq N] (L : N → Type) [∀ n, Fintype
 def combinedTensor : (P → ∀ n, L n) → ℚ := weightedProductSum (fun _ : ∀ n, L n => 1) fun p l x => indicator2 (isComparisonPoint S p x l)
 
 omit [DecidableEq P] in
-theorem multiCopy_eq_bigTensor : combinedTensor L S = bigTensor (X := fun n (_ : P) => L n) fun n => copyColoring (L n) (S n) := by
-  simp only [copyColoring, bigTensor_unweightedProductSum, prod_boolIndicator, combinedTensor, isComparisonPoint]
+theorem multiCopy_eq_bigTensor : combinedTensor L S = bigTensor (X := fun n (_ : P) => L n) fun n => equalityTensor (L n) (S n) := by
+  simp only [equalityTensor, bigTensor_unweightedProductSum, prod_boolIndicator, combinedTensor, isComparisonPoint]
 
 variable [∀ n, Nonempty (L n)]
 

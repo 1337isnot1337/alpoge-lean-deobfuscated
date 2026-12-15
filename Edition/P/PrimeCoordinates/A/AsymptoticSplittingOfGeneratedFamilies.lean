@@ -45,7 +45,7 @@ theorem dist_split_le_intersection_sum_error {I : Type} [Fintype I] {e c : Local
   have rep := C.represents_of_piecewise_gradings hc (f := fun m k => ⌊p ^ (f + i) * C.a k + τ m⌋) fun k =>
     C.represents_shifted_floor h h₁ h₂ (f + i) (hτ _) ((g₁ k).trans s₁)
   obtain ⟨d, hDigitSpec⟩ := C.exists_represented_grading fun k =>
-    (p ^ i : ℕ) * ⌊(p : ℝ) ^ f * C.a k⌋ + binaryDigit (p ^ i) (τ (C.m k)) (p ^ f * C.a k)
+    (p ^ i : ℕ) * ⌊(p : ℝ) ^ f * C.a k⌋ + cappedFractFloor (p ^ i) (τ (C.m k)) (p ^ f * C.a k)
   have hApproxGen : ValuedLattice.dist2 (ApproximableFamily.gradedJetMap (f + i) (0 : K) d (ApproximableFamily.gen (FrobeniusData.iterateFrobenius2 K p) f X hX))
       (ApproximableFamily.gradedJetMap (f + i) (0 : K) c (ApproximableFamily.gen (FrobeniusData.iterateFrobenius2 K p) f X hX)) ≤ 4 * val (C.E (C.le_ack_five_factorial_add Γ₀ δ₀)) := by
     rw [generated_eval_zero_eq_pull_jets, generated_eval_zero_eq_pull_jets]
@@ -58,7 +58,7 @@ theorem dist_split_le_intersection_sum_error {I : Type} [Fintype I] {e c : Local
       (fun q => invariant_iff_map_le.2 (hXe _ (C.eval_pairing_cancels m) q)) _ _
   have core := C.dist_successive_splits_le (x := fun k => ⌊(p : ℝ) ^ f * C.a k⌋) hScaledFloor
     (s := Finset.Icc (-(ϱ * p ^ f : ℕ)) (ϱ * p ^ f : ℕ))
-    (c' := fun k => (p ^ i' : ℕ) * ⌊(p : ℝ) ^ f * C.a k⌋ + binaryDigit (p ^ i') 0 (p ^ f * C.a k))
+    (c' := fun k => (p ^ i' : ℕ) * ⌊(p : ℝ) ^ f * C.a k⌋ + cappedFractFloor (p ^ i') 0 (p ^ f * C.a k))
     (fun k => Finset.mem_Icc.2 (abs_le.1 ((abs_neg _).trans_le (hx k))))
     (fun k l e => by simp only [e, add_le_add_iff_left])
     (C.digit_order_refines_off_boundary hN (pos i) (pos i') (θ := τ) (θ' := fun _ => 0) (fun _ => zero)

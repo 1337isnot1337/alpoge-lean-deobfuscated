@@ -27,11 +27,11 @@ variable {N : Type} [SizedIndex N] [DecidableEq N]
 
 theorem MetricCone.eq_box_of_dist_double {X : Type*} [MetricSpace X] [MetricCone X] [CompleteCATZeroSpace X] {w x y : X}
     (h₁ : dist w ((2 : ℝ≥0) • x) = dist x y) (h₂ : dist w ((2 : ℝ≥0) • y) = dist x y) : w = x ⊞₂ y := by
-  have cellsFromWires : (1 / 2 : ℝ) * dist ((2 : ℝ≥0) • x) ((2 : ℝ≥0) • y) = dist x y := by
+  have hHalfDistDouble : (1 / 2 : ℝ) * dist ((2 : ℝ≥0) • x) ((2 : ℝ≥0) • y) = dist x y := by
     rw [MetricCone.dist_smul_smul, NNReal.coe_ofNat]
     ring
   rw [box, mid, MetricCone.smul_geodesic _ _ _ (by norm_num)]
-  exact eq_geodesic_of_dist_le (by norm_num) (by rw [cellsFromWires, dist_comm, h₁]) (by rw [h₂, ← cellsFromWires]; norm_num)
+  exact eq_geodesic_of_dist_le (by norm_num) (by rw [hHalfDistDouble, dist_comm, h₁]) (by rw [h₂, ← hHalfDistDouble]; norm_num)
 theorem GaussianStepIntersections.normalized_model_identities {K : Type} [Field K] {M : FiniteRankModel.{u} K} (hm : M.mass2 = 1) {Q : PartitionPath N → Prop}
     (hQ : ChainClosure Q) {F : PartitionPath N → M.F} (h : GaussianStepIntersections Q F) :
     F PartitionPath.topPath = 0 ∧ (∀ x, Q x → (F x).mean2 = 0 ∧ norm2 (F x) = x.norm ∧
@@ -47,7 +47,7 @@ theorem GaussianStepIntersections.normalized_model_identities {K : Type} [Field 
 private theorem lift_preserves_chain {I : Finset N} {x : PartitionPath N} (hx : x.ImportedChain) (h : x.Adapted2 I) {ϱ : ℝ} (hRhoBound : 0 ≤ ϱ) :
     (x.lift ϱ I).ImportedChain :=
   ⟨⟨I, h.lift hRhoBound⟩, fun t ht => by
-    rw [PartitionPath.lift, ite_eq_left ht, PartitionPath.joinAt, hx.2 _ (by linarith), bot_sup_eq, PartitionQuantiles.agreeOn_inf_agreeOff_eq_bot]⟩
+    rw [PartitionPath.lift, ite_eq_left ht, PartitionPath.joinAt, hx.2 _ (by linarith), bot_sup_eq, PartitionQuantiles.agreeOn_inf_agreeOff]⟩
 theorem PointModel.map_lift_eq_box (m : PointModel N) {I : Finset N} {x : PartitionPath N} (hx : x.ImportedChain) (h : x.Adapted2 I) (ϱ : ℝ≥0) :
     m.F (x.lift ϱ I) = (ϱ • m.F (PartitionPath.F (agreeOn I))) ⊞₂ m.F x := by
   have below := (h.compatible_lifts_and_steps ϱ.2 le_rfl).1
@@ -72,7 +72,7 @@ private theorem PointModel.eval_add_disjoint_eq (m : PointModel N) {ρ κ : Type
   rw [TransportEntropy.state_comparison_of_same_subset m.normal hx' hGenerated, mul_zero, add_zero] at box
   rw [integrated_column_dimension_eq_integral, integrated_column_dimension_eq_integral, ← box]
   simp only [Scheme2.mapPaths, fun i => m.add I I' _ _ (hs.1 i) hx' (on i) hGenerated hd]
-private theorem PointModel.additionLawsExistIff (m : PointModel N) : BoxEstimates PartitionPath.ImportedChain (integratedColumnDimension m.F) where
+private theorem PointModel.imported_chain_properties (m : PointModel N) : BoxEstimates PartitionPath.ImportedChain (integratedColumnDimension m.F) where
   add := integrated_column_dimension_sum m.mass _ _
   diag x β hx := by
     rw [integrated_column_dimension_eq_integral]
@@ -84,7 +84,7 @@ private theorem PointModel.additionLawsExistIff (m : PointModel N) : BoxEstimate
   context := m.eval_add_disjoint_eq
   raise := column_dimension_add_constant_shift m.mass _ _
 theorem PointModel.isModelIff (m : PointModel N) : importedIsModel PartitionPath.ImportedChain (integratedColumnDimension m.F) m.Δ where
-  additionLawsExistIff := m.additionLawsExistIff
+  imported_chain_properties := m.imported_chain_properties
   transfer_prime_family_laws := m.transfer_prime_family_laws
   unit s i q hq _ _ := column_dimension_scale_column m.mass _ s i q hq
   scale s ξ hξ hs := by
@@ -109,7 +109,7 @@ theorem exists_support_of_tendsto {I : Type*} (l : Filter I) [l.NeBot] {ρ κ : 
 theorem exists_matrix_value_upper_bound {ρ κ : Type} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ ℤ) :
     ∃ C : ℝ, ∀ sh w, IsTransport v sh w → transportEntropy v w ≤ C :=
   let ⟨C, hC⟩ := TransportEntropy.isCompact_unitCube.bddAbove_image (TransportEntropy.continuous_transportEntropy2 v).continuousOn
-  ⟨C, fun _ w h => hC ⟨w, TransportEntropy.mem_cube_iff h, rfl⟩⟩
+  ⟨C, fun _ w h => hC ⟨w, TransportEntropy.mem_of_transport h, rfl⟩⟩
 theorem unit_bool_value_le_log_two {sh : Bool → ℝ} {w : Matrix Unit Bool ℝ} (h : IsTransport (fun _ _ => 1) sh w) :
     transportEntropy (fun (_ : Unit) (_ : Bool) => 1) w ≤ Real.log 2 := by
   have row : w () false = 1 - w () true := by linarith [h.row (), Fintype.sum_bool (w ())]

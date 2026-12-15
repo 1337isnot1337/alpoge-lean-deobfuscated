@@ -28,15 +28,15 @@ abbrev MatchingSnapshot (D : ℕ) := ((Fin (D + 1) → Prop) × (Fin (D + 1) →
 
 lemma snapshot_check_size_bound {κ : Type} (ρ : J × (Bool ⊕ CodeBit) → κ) (o : κ) (y : J) {v : (κ → F) → J → F} {u : (κ → F) → F}
     (hWitness : ∀ j, DependsOnOneCoord (v · j)) (hu : DependsOnOneCoord u) (ψ : MatchingSnapshot D → F) : hasSizeBound (8 * 2 ^ matchingDependencyBound D) fun z => indicator2 (z o =
-      ψ ((selectedAt g (hasActiveRole fun p => z (ρ p)) D y, fun s => v z ((modularAction g D s)⁻¹ y)), hasActiveRole (fun p => z (ρ p)) y, v z y, u z)) := by
+      ψ ((selectedAt g (hasActiveRole fun p => z (ρ p)) D y, fun s => v z ((permutationWithLastIdentity g D s)⁻¹ y)), hasActiveRole (fun p => z (ρ p)) y, v z y, u z)) := by
   have l : ∀ {f : (κ → F) → F}, DependsOnOneCoord f → DependsOnAtMost 1 f := fun ⟨i, φ, h⟩ => funext h ▸ DependsOnAtMost.one2 i φ
   have t : ∀ j, DependsOnAtMost 2 fun z : κ → F => hasActiveRole (fun p => z (ρ p)) j := fun j => (DependsOnAtMost.coord3 _).eq_zero_of_zsmul_eq_zero (.coord3 _) fun a b t =>
     a = 1 ∧ (b = 1 ↔ t = true)
   have f := fun (s : Fin (D + 1)) j => (role_survival_dependency_bound g t s j).mono
     (Nat.mul_le_mul_left 2 (Nat.pow_le_pow_right (by norm_num) s.is_le))
-  have fiberSumTensor := dependency_bound_family fun s => (f s ((modularAction g D s)⁻¹ y)).eq_zero_of_zsmul_eq_zero (f s y) fun a b =>
+  have hFixes := dependency_bound_family fun s => (f s ((permutationWithLastIdentity g D s)⁻¹ y)).eq_zero_of_zsmul_eq_zero (f s y) fun a b =>
     a.1 false ∧ a.2 ∧ b.2 ∧ (s.1 ≠ D → b.1 true)
-  have view := (fiberSumTensor.eq_zero_of_zsmul_eq_zero (dependency_bound_family fun s => l (hWitness ((modularAction g D s)⁻¹ y))) Prod.mk).eq_zero_of_zsmul_eq_zero
+  have view := (hFixes.eq_zero_of_zsmul_eq_zero (dependency_bound_family fun s => l (hWitness ((permutationWithLastIdentity g D s)⁻¹ y))) Prod.mk).eq_zero_of_zsmul_eq_zero
     ((t y).eq_zero_of_zsmul_eq_zero ((l (hWitness y)).eq_zero_of_zsmul_eq_zero (l hu) Prod.mk) Prod.mk) fun a b => ψ (a, b)
   exact circuit_of_bounded_formula (((DependsOnAtMost.coord3 o).eq_zero_of_zsmul_eq_zero view fun a b => indicator2 (a = b)).mono (by simp [matchingDependencyBound]; omega))
 
@@ -49,26 +49,26 @@ lemma unmatched_graph_size_bound : hasGraphSizeBound (card (Bool × J) * (8 * 2 
     fun (z : ι → F) (p : Bool × J) => indicator2 (toFinsupp2 g D (fun p => z (ρ p)) p.1 p.2) := by
   let _ := Val.empty2
   exact congr_fun2 (indicator_forall fun p : Bool × J => snapshot_check_size_bound g D (fun p => .inl (ρ p)) (.inr p) p.2 (fun _ => .const 0)
-    (.const 0) fun u => indicator2 (u.toFinsupp2 p.1)) fun z => boolIndicator_congr funext_iff
+    (.const 0) fun u => indicator2 (u.toFinsupp2 p.1)) fun z => bool_indicator_congr funext_iff
 
 lemma prefix_count_bits_graph_size_bound (hk : card J < 2 ^ n) (r : Bool × J → ι) : hasGraphSizeBound (card Bool * ((card J + 1) * (6 * n + 1)))
     fun (z : ι → F) (p : Bool × Fin (card J + 1) × Fin n) => binaryDecode n (height_bound_of_offdiag (fun j => z (r (p.1, j)) = 1) p.2.1) p.2.2 := by
   let _ := Val.empty2
   refine congr_fun2 (indicator_forall fun b => prefix_count_circuit (act := fun z j => z (.inl (r (b, j))))
-    (r := fun z t i => z (.inr (b, t, i))) (fun _ => .coord3 _) fun _ _ => .coord3 _) fun z => boolIndicator_congr ?_
+    (r := fun z t i => z (.inr (b, t, i))) (fun _ => .coord3 _) fun _ _ => .coord3 _) fun z => bool_indicator_congr ?_
   simp only [funext_iff, Prod.forall]
   exact forall₂_congr fun b t => ⟨fun h => by rw [funext h]; exact binaryEncode_binaryDecode ((card_le_univ _).trans_lt hk),
     fun h => congrFun (eq_binaryDecode_of_encode_eq h)⟩
 
-def sumFamily (c : J × (Bool ⊕ CodeBit) → F) (ν : Bool → J → Fin n → F) (z : J × L → F) (j : J) : BoxInputIndex (t + 1) L → F :=
+def routedBoxInput (c : J × (Bool ⊕ CodeBit) → F) (ν : Bool → J → Fin n → F) (z : J × L → F) (j : J) : BoxInputIndex (t + 1) L → F :=
   Sum.elim (permutationTags g D e₄ e₅ c ν j) fun p => routedValue g D c (fun y => z (y, p.2)) p.1 j
 
 lemma routed_inputs_graph_size_bound (r : Bool → J → Fin n → ι) : hasGraphSizeBound (card (J × BoxInputIndex (t + 1) L) * (8 * 2 ^ matchingDependencyBound D))
     fun (z : ι → F) (p : J × BoxInputIndex (t + 1) L) =>
-      sumFamily g D e₄ e₅ (fun p => z (ρ p)) (fun b y i => z (r b y i)) (fun p => z (ρ' p)) p.1 p.2 := by
+      routedBoxInput g D e₄ e₅ (fun p => z (ρ p)) (fun b y i => z (r b y i)) (fun p => z (ρ' p)) p.1 p.2 := by
   let _ := Val.empty2
   let κ := ι ⊕ J × BoxInputIndex (t + 1) L
-  refine congr_fun2 (indicator_forall ?_) fun z => boolIndicator_congr funext_iff
+  refine congr_fun2 (indicator_forall ?_) fun z => bool_indicator_congr funext_iff
   rintro ⟨y, (_ | ⟨b, i⟩) | i⟩
   · exact snapshot_check_size_bound g D (κ := κ) (fun p => .inl (ρ p)) _ y (fun _ => .const 0) (.const 0)
       fun u => indicator2 (u.2.1 true ∨ u.toFinsupp2 true)
@@ -80,9 +80,9 @@ lemma routed_inputs_graph_size_bound (r : Bool → J → Fin n → ι) : hasGrap
   · exact snapshot_check_size_bound g D (κ := κ) (fun p => .inl (ρ p)) _ y (fun y => .coord3 (.inl (ρ' (y, i.2)))) (.const 0)
       (MatchingSnapshot.routedValue i.1)
 
-lemma auxiliary_binary_code_relation [Nonempty J] (hk : card J < 2 ^ n) {s : ℕ} {Φ : (ι ⊕ J × BoxInputIndex (t + 1) L → F) → LaurentPoly} (h : hasSizeBound s Φ) :
+lemma size_bound_subst_routed_box_input [Nonempty J] (hk : card J < 2 ^ n) {s : ℕ} {Φ : (ι ⊕ J × BoxInputIndex (t + 1) L → F) → LaurentPoly} (h : hasSizeBound s Φ) :
     hasSizeBound (card J * (50 * 2 ^ matchingDependencyBound D * (n + card (BoxInputIndex (t + 1) L) + 1)) + s) fun z : ι → F => Φ (Sum.elim z fun p =>
-      sumFamily g D e₄ e₅ (fun p => z (ρ p)) (unmatchedRankBits g D (fun p => z (ρ p)) n) (fun p => z (ρ' p)) p.1 p.2) := by
+      routedBoxInput g D e₄ e₅ (fun p => z (ρ p)) (unmatchedRankBits g D (fun p => z (ρ p)) n) (fun p => z (ρ' p)) p.1 p.2) := by
   have f := (unmatched_graph_size_bound g D ρ).use ((prefix_count_bits_graph_size_bound hk Sum.inr).use
     ((routed_inputs_graph_size_bound g D e₄ e₅ (fun p => .inl (.inl (ρ p))) (fun p => .inl (.inl (ρ' p)))
       fun b y i => .inr (b, (Fintype.equivFin J y).castSucc, i)).use
@@ -92,13 +92,13 @@ lemma auxiliary_binary_code_relation [Nonempty J] (hk : card J < 2 ^ n) {s : ℕ
     · rfl
     · simp only [Sum.map_inr, id, Sum.elim_inl, Sum.elim_inr, indicator_eq_one_iff]; congr!
   · have n0 : 1 ≤ card J := Fintype.card_pos
-    have routing_lower_bound : 1 ≤ 2 ^ matchingDependencyBound D := Nat.one_le_two_pow
+    have hOneLePow : 1 ≤ 2 ^ matchingDependencyBound D := Nat.one_le_two_pow
     simp only [Fintype.card_prod J, Fintype.card_prod Bool, Fintype.card_prod (Fin _), Fintype.card_fin,
       Fintype.card_bool]
     clear f h
     generalize card J = N, 2 ^ matchingDependencyBound D = a, card (BoxInputIndex (t + 1) L) = l at *
     obtain ⟨N, rfl⟩ := Nat.exists_eq_add_of_le n0
-    obtain ⟨a, rfl⟩ := Nat.exists_eq_add_of_le routing_lower_bound
+    obtain ⟨a, rfl⟩ := Nat.exists_eq_add_of_le hOneLePow
     ring_nf
     omega
 

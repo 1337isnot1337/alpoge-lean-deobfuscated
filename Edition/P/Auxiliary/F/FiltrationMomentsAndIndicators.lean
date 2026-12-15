@@ -82,11 +82,11 @@ theorem degree_translate (x : Filtration2 L) (c : ℝ) : (x.translate2 c).mean2 
   rw [degree_eq_integral_fst _ x, jointMeasure_translate_left, integral_map (by fun_prop) (by fun_prop), degree_eq_integral_fst x x,
     integral_add (integrable_fst x x) (integrable_const c), integral_const, jointMeasure_univ, smul_eq_mul, mul_comm]
 
-theorem degree_eq_zero : (0 : Filtration2 L).mean2 = 0 := by
+theorem first_moment_eq_zero2 : (0 : Filtration2 L).mean2 = 0 := by
   simpa [inner_zero_right2] using (inner_const_left (L := L) 1 0).symm
 
-theorem average_const (c : ℝ) : (const c : Filtration2 L).mean2 = c * mass2 L := by
-  rw [← zero_translate, degree_translate, degree_eq_zero, zero_add]
+theorem firstMoment_const (c : ℝ) : (const c : Filtration2 L).mean2 = c * mass2 L := by
+  rw [← zero_translate, degree_translate, first_moment_eq_zero2, zero_add]
 
 theorem degree_smul (t : ℝ≥0) (x : Filtration2 L) : (t • x).mean2 = t * x.mean2 := by
   simpa [inner_const_left] using inner_smul_right2 t (const 1) x
@@ -137,7 +137,7 @@ theorem norm_sq_eq_integral_sq (x : Filtration2 L) : norm2 x ^ 2 = ∫ a, a ^ 2 
   simp only [sq]
 
 theorem distribution_map {L' : Type*} [CompleteValuedLattice L'] (f : L →o L') (hWitness) (ht) (x : Filtration2 L) : (map2 f hWitness ht x).extendedGroupLaw = x.extendedGroupLaw :=
-  compatible_group_law_unique _ fun a => by rw [distribution_Ici, step_map, hWitness]
+  extendedGroupLaw_eq_of_tail _ fun a => by rw [distribution_Ici, step_map, hWitness]
 
 theorem degree_map2 {L' : Type*} [CompleteValuedLattice L'] (f : L →o L') (hWitness) (ht) (x : Filtration2 L) :
     (map2 f hWitness ht x).mean2 = x.mean2 := by rw [mean2, distribution_map, mean2]
@@ -171,10 +171,10 @@ theorem ae_mem_Icc_of_step_bounds {x : Filtration2 L} {R : ℝ} (h₁ : x.step (
 theorem norm_sq_le_of_step_bounds {x : Filtration2 L} {R : ℝ} (h₁ : x.step (-R) = ⊤) (h₂ : ∀ a > R, x.step a = ⊥) :
     norm2 x ^ 2 ≤ R ^ 2 * mass2 L := by
   rw [norm_sq_eq_integral_sq, ← distribution_univ x, mul_comm, ← smul_eq_mul, ← integral_const]
-  refine integral_mono_ae (memLp_two_weighted_sum x).integrable_sq (integrable_const _) ?_
+  refine integral_mono_ae (memLp_two_id2 x).integrable_sq (integrable_const _) ?_
   filter_upwards [ae_mem_Icc_of_step_bounds h₁ h₂] with a ha using sq_le_sq' ha.1 ha.2
 
-private theorem integrable_pos_part_sub (x y : Filtration2 L) (a b : ℝ) :
+private theorem integrable_indicator_le_jointMeasure (x y : Filtration2 L) (a b : ℝ) :
     Integrable (fun q : ℝ × ℝ × ℝ => if q.1 ≤ q.2.1 then q.2.2 else 0)
       ((volume.restrict (Ioc a b)).prod (jointMeasure x y)) := by
   have bound : Integrable (fun q : ℝ × ℝ × ℝ => q.2.2) ((volume.restrict (Ioc a b)).prod (jointMeasure x y)) :=
@@ -186,7 +186,7 @@ private theorem integrable_pos_part_sub (x y : Filtration2 L) (a b : ℝ) :
 theorem intervalIntegrable_inner_indicator (x y : Filtration2 L) (a b : ℝ) :
     IntervalIntegrable (fun c => pairing2 (indicator2 (x.step c)) y) volume a b := by
   simp only [inner_indicator_step_eq_integral]
-  exact ⟨(integrable_pos_part_sub x y a b).integral_prod_left, (integrable_pos_part_sub x y b a).integral_prod_left⟩
+  exact ⟨(integrable_indicator_le_jointMeasure x y a b).integral_prod_left, (integrable_indicator_le_jointMeasure x y b a).integral_prod_left⟩
 
 theorem inner_eq_integral_of_step_bounds {x : Filtration2 L} {R : ℝ} (hR : 0 ≤ R) (h₁ : x.step (-R) = ⊤) (h₂ : ∀ a > R, x.step a = ⊥)
     (y : Filtration2 L) : pairing2 x y = -R * y.mean2 + ∫ a in -R..R, pairing2 (indicator2 (x.step a)) y := by
@@ -200,7 +200,7 @@ theorem inner_eq_integral_of_step_bounds {x : Filtration2 L} {R : ℝ} (hR : 0 �
       Real.volume_real_Ioc_of_le hp.1, smul_eq_mul]
     ring
   simp only [inner_indicator_step_eq_integral]
-  rw [intervalIntegral.integral_of_le (by linarith), integral_integral_swap (integrable_pos_part_sub x y (-R) R),
+  rw [intervalIntegral.integral_of_le (by linarith), integral_integral_swap (integrable_indicator_le_jointMeasure x y (-R) R),
     integral_congr_ae inner, integral_add (integrable_fst_mul_snd x y) ((integrable_snd x y).const_mul R),
     integral_const_mul, ← degree_eq_integral_snd, ← inner_eq_integral_mul]
   ring

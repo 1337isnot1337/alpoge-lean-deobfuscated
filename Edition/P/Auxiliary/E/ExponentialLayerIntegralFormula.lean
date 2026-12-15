@@ -78,7 +78,7 @@ theorem rel_same_layer (β : ℝ) {c c' : ℝ} (hc : c' ≤ c) :
     ENNReal.ofReal_add (by positivity) (by positivity)] at e
   exact ((ENNReal.add_left_inj ENNReal.ofReal_ne_top).1 e).symm
 
-theorem rel_sup_right {T : M.toSubmoduleModel.Sub σ} {β β' c c' : ℝ} (hβ : β' ≤ β) (hc : c' ≤ c) (h₁ : S β' c' ≤ T)
+theorem rel_sup_layer_eq {T : M.toSubmoduleModel.Sub σ} {β β' c c' : ℝ} (hβ : β' ≤ β) (hc : c' ≤ c) (h₁ : S β' c' ≤ T)
     (h₂ : T ≤ P c') :
     M.rel (T ⊔ S β c) K = ENNReal.ofReal ((Real.exp c - Real.exp c') * f β) + M.rel T K := by
   rw [M.rel_add ((h.bot_le _ _).trans h₁) le_sup_left, M.rel_sup_left_comm]
@@ -98,7 +98,7 @@ theorem exists_submodule_ge_scaled_integral (ha : 0 < a) {V : M.toSubmoduleModel
     have hc : a * (q - δ) ≤ a * q := mul_le_mul_of_nonneg_left (sub_le_self _ hδ) ha.le
     rw [e, add_sub_cancel_right]
     refine ⟨T ⊔ S q (a * q), le_sup_right, sup_le (h₂.trans (h.hMono5 hc)) (h.le _ _), sup_le h₃ (hV _), ?_⟩
-    rw [h.rel_sup_right (sub_le_self _ hδ) hc h₁ h₂, ← intervalIntegral.integral_add_adjacent_intervals
+    rw [h.rel_sup_layer_eq (sub_le_self _ hδ) hc h₁ h₂, ← intervalIntegral.integral_add_adjacent_intervals
       (intervalIntegrable_exp_mul_antitone h.anti a p q) (intervalIntegrable_exp_mul_antitone h.anti a q (q + δ)), mul_add, add_comm]
     refine ENNReal.ofReal_add_le.trans (add_le_add (ENNReal.ofReal_le_ofReal ?_) h₄)
     refine (mul_le_mul_of_nonneg_left (exp_integral_le_left_endpoint h.anti ha (le_add_of_nonneg_right hδ))
@@ -106,7 +106,7 @@ theorem exists_submodule_ge_scaled_integral (ha : 0 < a) {V : M.toSubmoduleModel
     rw [← mul_assoc, mul_sub, ← Real.exp_add, ← Real.exp_add]
     congr 3 <;> ring
 
-theorem integrable_and_integral_le_of_nonneg {V : M.toSubmoduleModel.Sub σ} (ha : 0 < a) (hV : ∀ β, S β (a * β) ≤ V) {v : ℝ} (hWitness : 0 ≤ v)
+theorem interval_integral_le_of_rel_eq {V : M.toSubmoduleModel.Sub σ} (ha : 0 < a) (hV : ∀ β, S β (a * β) ≤ V) {v : ℝ} (hWitness : 0 ≤ v)
     (hrel : M.rel V K = ENNReal.ofReal v) {p q : ℝ} (hpq : p ≤ q) :
     ∫ β in p..q, a * Real.exp (a * β) * f β ≤ v := by
   have lim : Tendsto (fun n : ℕ => Real.exp (-(a * ((q - p) / n))) * ∫ β in p..q, a * Real.exp (a * β) * f β)
@@ -124,7 +124,7 @@ theorem integrable_and_integral_le_rel {V : M.toSubmoduleModel.Sub σ} (ha : 0 <
       ∫ β, a * Real.exp (a * β) * f β ≤ v := by
   have pos : ∀ β, 0 ≤ a * Real.exp (a * β) * f β := fun β => mul_nonneg (by positivity) (h.nonneg β)
   have bound : ∀ᶠ R : ℝ in atTop, ∫ β in -R..R, a * Real.exp (a * β) * f β ≤ v :=
-    (eventually_ge_atTop 0).mono fun R hR => h.integrable_and_integral_le_of_nonneg ha hV hWitness hrel (by linarith)
+    (eventually_ge_atTop 0).mono fun R hR => h.interval_integral_le_of_rel_eq ha hV hWitness hrel (by linarith)
   have hi : Integrable fun β => a * Real.exp (a * β) * f β := by
     refine integrable_of_intervalIntegral_norm_bounded v (fun R : ℝ => (intervalIntegrable_exp_mul_antitone h.anti a (-R) R).1)
       tendsto_neg_atTop_atBot tendsto_id ?_
@@ -146,7 +146,7 @@ theorem rel_sup_le_integral_Iic (ha : 0 < a) (hi : Integrable fun β => a * Real
     have low : (B.sup fun β => S β (a * β)) ⊔ S b' (a * b') ≤ P (a * b') :=
       sup_le (Finset.sup_le fun β hβ => (h.le _ _).trans
         (h.hMono5 (mul_le_mul_of_nonneg_left (hB β hβ).le ha.le))) (h.le _ _)
-    rw [Finset.sup_insert, sup_comm (S b' _), h.rel_sup_right hb' (mul_le_mul_of_nonneg_left hb' ha.le) le_sup_right low,
+    rw [Finset.sup_insert, sup_comm (S b' _), h.rel_sup_layer_eq hb' (mul_le_mul_of_nonneg_left hb' ha.le) le_sup_right low,
       ← sub_add_cancel (∫ β in Iic b, a * Real.exp (a * β) * f β) (∫ β in Iic b', a * Real.exp (a * β) * f β),
       intervalIntegral.integral_Iic_sub_Iic hi.integrableOn hi.integrableOn, ENNReal.ofReal_add
       (intervalIntegral.integral_nonneg hb' fun β _ => pos β) (integral_nonneg pos)]

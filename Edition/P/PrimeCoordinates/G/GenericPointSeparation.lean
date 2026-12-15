@@ -59,7 +59,7 @@ theorem SeparatedByPoints.ext (hP : SeparatedByPoints K P) {z z' : P ⊗[K] A} (
 
 def den (K : Type) [Field K] : MvPolynomial (Fin 4) K := MvPolynomial.X 0 * MvPolynomial.X 1
 
-theorem regular_denominator_ne_zero : den K ≠ 0 := mul_ne_zero (MvPolynomial.X_ne_zero _) (MvPolynomial.X_ne_zero _)
+theorem den_ne_zero2 : den K ≠ 0 := mul_ne_zero (MvPolynomial.X_ne_zero _) (MvPolynomial.X_ne_zero _)
 
 abbrev GeneralPosition2 (K : Type) [Field K] : Type := Localization.Away (den K)
 
@@ -84,7 +84,7 @@ theorem separatedByPoints_generic [Infinite K] : SeparatedByPoints K (GeneralPos
       rw [map_mul, hz, zero_mul, specialize_algebraMap] at this
       have h0 : MvPolynomial.eval x p = 0 := by simpa [MvPolynomial.aeval_eq_eval] using this.symm
       simp [h0]
-  have hp0 : p = 0 := (mul_eq_zero.1 hp).resolve_right regular_denominator_ne_zero
+  have hp0 : p = 0 := (mul_eq_zero.1 hp).resolve_right den_ne_zero2
   rw [hp0, map_zero] at hpq
   exact (IsLocalization.map_units (GeneralPosition2 K) q).mul_left_eq_zero.1 hpq
 

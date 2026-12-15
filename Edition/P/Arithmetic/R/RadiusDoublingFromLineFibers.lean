@@ -49,14 +49,14 @@ theorem extend_to_larger_size : doublingOfFiberApprox := by
   have m₀ : (0 : ℝ) ∈ Set.Icc (0 : ℝ) 1 := ⟨le_rfl, zero_le_one⟩
   have one : (fun p => (𝒮 p).T.interpolated j 1) = fun p => (𝒮 p).T.G (j + 1) := funext fun p => levelStep_one _ j
   have zero : ∀ p, (𝒮 p).T.interpolated j 0 = (𝒮 p).T.G j := fun p => by funext E; simp [TowerConstants2.interpolated, geodesicPoint]
-  set k := exists_balanced_address_split (encoding_of_combined_input s) + 2 with hk
+  set k := ceilSeventhPower (encoding_of_combined_input s) + 2 with hk
   have hShiftedEstimate := centeredCoord_nearly_uniform (J := s.J) (z := z / 2 + s.logSizeBound n 10) (by linarith) (by linarith) 0
   have sY := centeredCoord_nearly_uniform (J := s.J) (z := z - Real.log (halfExpFloor z)) (by linarith) (by linarith) 1
   obtain ⟨hSupport, hg, hSupportAux⟩ := hApproxAtN z 0 1 hz fun h => zero_ne_one (congrArg Prod.snd h)
   have hKLeLam : (k : ℝ) ≤ s.lam := by
     have := Nat.ceil_lt_add_one (show 0 ≤ encoding_of_combined_input s ^ 7 by positivity)
     have h7 : (1 : ℝ) ≤ encoding_of_combined_input s ^ 7 := one_le_pow₀ (by linarith)
-    simp only [hk, exists_balanced_address_split, Nat.cast_add, Nat.cast_ofNat]
+    simp only [hk, ceilSeventhPower, Nat.cast_add, Nat.cast_ofNat]
     linarith
   choose g hg using fun v : Fin k => hg (branchSpace k v) (by
     simpa [branchSpace] using (Nat.cast_le.2 v.2.le).trans hKLeLam)

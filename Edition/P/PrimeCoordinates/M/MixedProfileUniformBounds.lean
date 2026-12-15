@@ -50,7 +50,7 @@ theorem integrable_mul_comp (γ δ : BoundedProfile (p := p)) : Integrable (fun 
   rw [Real.norm_of_nonneg (by positivity)]
   exact_mod_cast mul_le_mul' (hR μ hμ) (hR' μ hμ)
 theorem sum_certificate_of_pointwise_add {liftMap ψ₁ ψ : BoundedProfile (p := p)} (h : ∀ μ ∈ Ico (1 : ℝ) p, ψ.1 μ = liftMap.1 μ + ψ₁.1 μ) :
-    SumCertificate (B.weight3 liftMap) (B.weight3 ψ₁) (B.weight3 ψ) := by
+    IsCompatibleDecomposition (B.weight3 liftMap) (B.weight3 ψ₁) (B.weight3 ψ) := by
   have h₁ := B.add liftMap ψ₁ (liftMap.add ψ₁) fun _ => rfl
   have h₂ : Eqv (B.weight3 ψ) (B.weight3 (liftMap.add ψ₁)) := B.realize_eqv_of_ae_eq ((ae_mem_Ico B).mono h)
   exact ⟨h₁.1, h₂.1.trans h₁.2.1, h₂.2.trans h₁.2.2⟩
@@ -80,13 +80,13 @@ theorem norm_sq_mix_identity {A : Set ℝ} (hA : MeasurableSet A) (c : BoundedPr
   · simp only [mixRows_of_mem hA _ _ h, smul_apply3]; push_cast; ring
   · simp only [mixRows_of_not_mem hA _ _ h]; ring
 
-def classIndex (z : OnePoint (ZMod p) → M.F) (c : BoundedProfile (p := p)) : ℝ :=
+def independence_transfer (z : OnePoint (ZMod p) → M.F) (c : BoundedProfile (p := p)) : ℝ :=
   ((p + 1) * ∑ s, norm2 (z s) ^ 2 - projectiveStarNorm z ^ 2) / 2 - p * norm2 ((B.weight3 c).f 0) ^ 2
 def IsRoundedProfile (c : BoundedProfile (p := p)) : Prop := ∀ μ ∈ Ico (1 : ℝ) p, c.1 μ = 0 ∨ ∃ n : ℤ, c.1 μ = μ * (p : ℝ) ^ n
-variable {B} [IsAlgClosed K] (hM : M.mass2 = 1) {z : OnePoint (ZMod p) → M.F} (hz : ClassWord B z) {c : BoundedProfile (p := p)}
+variable {B} [IsAlgClosed K] (hM : M.mass2 = 1) {z : OnePoint (ZMod p) → M.F} (hz : AdmissibleFamily B z) {c : BoundedProfile (p := p)}
   (hc : IsRoundedProfile c)
 include hM hz hc
-theorem uniform_bound_mixRows {A : Set ℝ} (hA : MeasurableSet A) : UniformCoordinateBounds B z c (mixRows hA (c.smul p) c) (classIndex B z c) := fun σ => by
+theorem uniform_bound_mixRows {A : Set ℝ} (hA : MeasurableSet A) : UniformCoordinateBounds B z c (mixRows hA (c.smul p) c) (independence_transfer B z c) := fun σ => by
   have hp : (p : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (Fact.out : p.Prime).ne_zero
   have hu : (B.weight3 (mixRows hA (c.smul p) c)).IsExtremal := B.is_extremal_of_geometric_values hM _ fun μ hμ => by
     by_cases h : μ ∈ A
@@ -97,15 +97,15 @@ theorem uniform_bound_mixRows {A : Set ℝ} (hA : MeasurableSet A) : UniformCoor
     · rw [mixRows_of_not_mem hA _ _ h]; exact hc μ hμ
   have h₁ := hz.starNorm_sq_le hM σ hu
   have h₂ := norm_sq_mix_identity B hA c
-  rw [defect2, classIndex]
+  rw [defect2, independence_transfer]
   linarith
 
 theorem exists_uniform_bound_scaled : ∃ D : ℝ, ∀ (n : ℕ) (ψ : BoundedProfile (p := p)),
     (∀ μ ∈ Ico (1 : ℝ) p, (n + 1) * c.1 μ ≤ ψ.1 μ ∧ ψ.1 μ ≤ (n + 1) * (p * c.1 μ)) →
-      UniformCoordinateBounds B z c ψ ((n + 1) * classIndex B z c + D) := by
+      UniformCoordinateBounds B z c ψ ((n + 1) * independence_transfer B z c + D) := by
   obtain ⟨R, hR⟩ := finite_bddAbove c
   have hp : (1 : ℝ≥0) ≤ p := Nat.one_le_cast.2 (Fact.out : p.Prime).one_le
-  refine ⟨profile_le_add_abs B z c * (p * R * √(B.m.real univ)), fun n => ?_⟩
+  refine ⟨distBound2 B z c * (p * R * √(B.m.real univ)), fun n => ?_⟩
   induction n with
   | zero =>
     intro ψ hψ
@@ -141,9 +141,9 @@ theorem exists_uniform_bound_scaled : ∃ D : ℝ, ∀ (n : ℕ) (ψ : BoundedPr
     ring
 
 theorem uniform_bound_of_between {ψ : BoundedProfile (p := p)} (hψ : ∀ μ ∈ Ico (1 : ℝ) p, c.1 μ ≤ ψ.1 μ ∧ ψ.1 μ ≤ p * c.1 μ) :
-    UniformCoordinateBounds B z c ψ (classIndex B z c) := fun σ => by
+    UniformCoordinateBounds B z c ψ (independence_transfer B z c) := fun σ => by
   obtain ⟨D, hD⟩ := exists_uniform_bound_scaled hM hz hc
-  have h : ∀ n : ℕ, defect2 z c σ ψ ≤ classIndex B z c + D * (1 / (n + 1)) := fun n => by
+  have h : ∀ n : ℕ, defect2 z c σ ψ ≤ independence_transfer B z c + D * (1 / (n + 1)) := fun n => by
     have h₁ := hD n (ψ.smul (n + 1)) (fun μ hμ => ⟨by rw [smul_apply3]; gcongr; exact (hψ μ hμ).1,
       by rw [smul_apply3]; gcongr; exact (hψ μ hμ).2⟩) σ
     rw [defect_smul] at h₁
@@ -151,7 +151,7 @@ theorem uniform_bound_of_between {ψ : BoundedProfile (p := p)} (hψ : ∀ μ �
     have hn : (0 : ℝ) < n + 1 := by positivity
     rw [← sub_le_iff_le_add', mul_one_div, le_div_iff₀ hn]
     linarith
-  have lim := (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ).const_mul D).const_add (classIndex B z c)
+  have lim := (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ).const_mul D).const_add (independence_transfer B z c)
   rw [mul_zero, add_zero] at lim
   exact ge_of_tendsto' lim h
 
@@ -180,8 +180,8 @@ theorem tendsto_sqrt_measure_near_boundary {liftMap : BoundedProfile (p := p)} (
 
 theorem uniform_bound_of_strict_between {liftMap : BoundedProfile (p := p)} (h₀ : ∀ μ ∈ Ico (1 : ℝ) p, c.1 μ ≤ liftMap.1 μ ∧ liftMap.1 μ ≤ p * c.1 μ)
     (h : ∀ᵐ μ ∂B.m, c.1 μ < liftMap.1 μ ∧ liftMap.1 μ < p * c.1 μ) {η : ℝ} (hη : 0 < η) : ∀ᶠ ε : ℝ in 𝓝[>] 0,
-      ∀ ψ : BoundedProfile (p := p), (∀ μ ∈ Ico (1 : ℝ) p, |(ψ.1 μ : ℝ) - liftMap.1 μ| ≤ ε) → UniformCoordinateBounds B z c ψ (classIndex B z c + η * ε) := by
-  have lim := (tendsto_sqrt_measure_near_boundary h).const_mul (profile_le_add_abs B z c)
+      ∀ ψ : BoundedProfile (p := p), (∀ μ ∈ Ico (1 : ℝ) p, |(ψ.1 μ : ℝ) - liftMap.1 μ| ≤ ε) → UniformCoordinateBounds B z c ψ (independence_transfer B z c + η * ε) := by
+  have lim := (tendsto_sqrt_measure_near_boundary h).const_mul (distBound2 B z c)
   rw [mul_zero] at lim
   filter_upwards [lim.eventually_le_const hη, self_mem_nhdsWithin] with ε hε hε₀ ψ hψ σ
   have hlo : MeasurableSet {μ | ψ.1 μ ≤ c.1 μ} := measurableSet_le ψ.2.1 c.2.1

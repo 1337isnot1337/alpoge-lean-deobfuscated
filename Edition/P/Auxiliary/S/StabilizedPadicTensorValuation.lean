@@ -19,7 +19,7 @@ namespace AuxiliaryTheory.PlanarValuation
 variable {V P : Type} {X Y Z : V → Type} [Fintype V] [DecidableEq V] [∀ v, Fintype (X v)] [∀ v, Fintype (Y v)]
   [∀ v, Fintype (Z v)]
 
-theorem DiagonalProductData.exists_factorization {ι : Type} [Fintype ι] [DecidableEq ι] (z : ι → DiagonalProductData V) :
+theorem DiagonalProductData.exists_equivalent_big_tensor {ι : Type} [Fintype ι] [DecidableEq ι] (z : ι → DiagonalProductData V) :
     ∃ w : DiagonalProductData V, Equivalent w.toTensor2 (bigTensor fun i => (z i).toTensor2) := IsDiagonalEquiv.bigTensor fun i => .toTensor2 (z i)
 
 section cl
@@ -29,25 +29,25 @@ include hℓ hG hGNonneg
 
 set_option linter.unusedSectionVars false
 
-theorem asymptotic_cost_le (hT : Integral T) (h0 : T ≠ 0) : valClosure F ℓ G T y ≤ F.val (mkLabeled T y) := by
+theorem asymptotic_cost_le (hT : Integral T) (h0 : T ≠ 0) : asymptoticValuation F ℓ G T y ≤ F.val (mkLabeled T y) := by
   have := Fact.mk hℓ
   refine PadicDecompBound.asymptotic_cost_le hGNonneg ?_ h0 one_pos
   simpa [F.pow] using PadicDecompBound.of_single (F := F) (G := G) (y := y) (PadicTensorBound.of_integral2 (ℓ := ℓ) (hT.scale2 1))
 
-theorem generated_closure_mono (h : IntRestricts S T) (h0 : S ≠ 0) : valClosure F ℓ G S y ≤ valClosure F ℓ G T y := by
+theorem asymptotic_valuation_mono (h : IntRestricts S T) (h0 : S ≠ 0) : asymptoticValuation F ℓ G S y ≤ asymptoticValuation F ℓ G T y := by
   have := Fact.mk hℓ
   refine le_of_forall_gt_imp_ge_of_dense fun a ha => ?_
   obtain ⟨n, hn, hd⟩ := exists_tensor_pow_decomposition hGNonneg (h.upper_companion.ne_zero_of_ne_zero h0) ha
   exact (hd.of_intRestricts hGNonneg (h.scale2 n)).asymptotic_cost_le hGNonneg h0 hn
 
-theorem asymptotic_cost_tensor_le (hS : S ≠ 0) (hT : T ≠ 0) : valClosure F ℓ G (tensor2 S T) y ≤ valClosure F ℓ G S y + valClosure F ℓ G T y := by
+theorem asymptotic_cost_tensor_le (hS : S ≠ 0) (hT : T ≠ 0) : asymptoticValuation F ℓ G (tensor2 S T) y ≤ asymptoticValuation F ℓ G S y + asymptoticValuation F ℓ G T y := by
   have := Fact.mk hℓ
   refine le_add_of_forall_lt fun a ha b hb => ?_
   obtain ⟨n, hn, h1, h2⟩ :=
     ((eventually_gt_atTop 0).and ((eventually_tensor_pow_decomposition hGNonneg hS ha).and (eventually_tensor_pow_decomposition hGNonneg hT hb))).exists
   exact PadicDecompBound.asymptotic_cost_le hGNonneg (mul_add (n : ℝ) a b ▸ (h1.tensor2 hGNonneg h2).of_intRestricts hGNonneg (tensorPow_tensor S T n).1) (tensor_ne_zero hS hT) hn
 
-theorem asymptotic_cost_tensor_pow (h0 : T ≠ 0) {n : ℕ} (hn : 0 < n) : valClosure F ℓ G (scale2 n T) y = n * valClosure F ℓ G T y := by
+theorem asymptotic_cost_tensor_pow (h0 : T ≠ 0) {n : ℕ} (hn : 0 < n) : asymptoticValuation F ℓ G (scale2 n T) y = n * asymptoticValuation F ℓ G T y := by
   have := Fact.mk hℓ
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn
   refine le_antisymm ?_ (le_of_forall_gt_imp_ge_of_dense fun a ha => ?_)
@@ -64,7 +64,7 @@ theorem asymptotic_cost_tensor_pow (h0 : T ≠ 0) {n : ℕ} (hn : 0 < n) : valCl
     exact le_of_mul_le_mul_left this (by exact_mod_cast hm)
 
 private theorem asymptotic_cost_smul_le (h0 : T ≠ 0) {c : ℚ} (hc : c ≠ 0) :
-    valClosure F ℓ G (c • T) y ≤ valClosure F ℓ G T y - padicValRat ℓ c := by
+    asymptoticValuation F ℓ G (c • T) y ≤ asymptoticValuation F ℓ G T y - padicValRat ℓ c := by
   have := Fact.mk hℓ
   rw [le_sub_iff_add_le]
   refine le_of_forall_gt_imp_ge_of_dense fun a ha => le_sub_iff_add_le.1 ?_
@@ -73,7 +73,7 @@ private theorem asymptotic_cost_smul_le (h0 : T ≠ 0) {c : ℚ} (hc : c ≠ 0) 
   rw [show scale2 n (c • T) = c ^ n • scale2 n T from funext fun _ => by simp [scale2, prod_mul_distrib], mul_sub]
   simpa [padicValRat.pow] using hd.smul hGNonneg (c ^ n)
 
-theorem asymptotic_cost_smul (h0 : T ≠ 0) {c : ℚ} (hc : c ≠ 0) : valClosure F ℓ G (c • T) y = valClosure F ℓ G T y - padicValRat ℓ c := by
+theorem asymptotic_cost_smul (h0 : T ≠ 0) {c : ℚ} (hc : c ≠ 0) : asymptoticValuation F ℓ G (c • T) y = asymptoticValuation F ℓ G T y - padicValRat ℓ c := by
   have := Fact.mk hℓ
   refine le_antisymm (asymptotic_cost_smul_le hℓ hG hGNonneg h0 hc) ?_
   have := asymptotic_cost_smul_le hℓ hG hGNonneg (smul_ne_zero hc h0) (inv_ne_zero hc)
@@ -81,7 +81,7 @@ theorem asymptotic_cost_smul (h0 : T ≠ 0) {c : ℚ} (hc : c ≠ 0) : valClosur
   linarith
 
 private theorem asymptotic_cost_le_of_degeneration2 {A : ∀ v, X v → Y v → Polynomial ℤ} {e : ℕ} (h : IntDegeneratesWith A e S T) (h0 : S ≠ 0) :
-    valClosure F ℓ G S y ≤ valClosure F ℓ G T y := by
+    asymptoticValuation F ℓ G S y ≤ asymptoticValuation F ℓ G T y := by
   have := Fact.mk hℓ
   refine le_of_forall_gt_imp_ge_of_dense fun a ha => ?_
   obtain ⟨n, hn, hd⟩ := exists_tensor_pow_decomposition hGNonneg (h.ne_zero_of_ne_zero h0) ha
@@ -91,36 +91,36 @@ private theorem asymptotic_cost_le_of_degeneration2 {A : ∀ v, X v → Y v → 
 
 theorem eventually_exists_integral_approx (hT : Integral T) (h0 : T ≠ 0) {ε : ℝ} (hε : 0 < ε) : ∀ᶠ n : ℕ in atTop, ∀ η : ℝ,
     ∃ (b : ℕ) (U : (∀ v, Fin n → Y v) → ℚ), Integral U ∧ (∀ x, ∃ k : ℤ, scale2 n T x - U x = ℓ ^ b * k) ∧
-      n * (F.val (mkLabeled T y) - valClosure F ℓ G T y - ε) - η ≤ b ∧
+      n * (F.val (mkLabeled T y) - asymptoticValuation F ℓ G T y - ε) - η ≤ b ∧
       (U ≠ 0 → F.val (mkLabeled U y) ≤ n * F.val (mkLabeled T y) - η) := by
   have := Fact.mk hℓ
   filter_upwards [eventually_tensor_pow_decomposition (F := F) (ℓ := ℓ) (y := y) hGNonneg h0 (lt_add_of_pos_right _ hε)] with n hn η
-  obtain ⟨b, U, hU, hc, hb, hWitness⟩ :=
-    hn.eventually_exists_integral_approx hG hGNonneg (hT.scale2 n) (n * (F.val (mkLabeled T y) - valClosure F ℓ G T y - ε) - η)
-  exact ⟨b, U, hU, hc, hb, fun h => (hWitness h).trans_eq (by ring)⟩
+  obtain ⟨b, U, hU, hc, hb, hApproxBound⟩ :=
+    hn.eventually_exists_integral_approx hG hGNonneg (hT.scale2 n) (n * (F.val (mkLabeled T y) - asymptoticValuation F ℓ G T y - ε) - η)
+  exact ⟨b, U, hU, hc, hb, fun h => (hApproxBound h).trans_eq (by ring)⟩
 
 private theorem asymptotic_cost_tensor_aux_le (hS : S ≠ 0) (hT : T ≠ 0) (hU : IsDiagonalEquiv U) :
-    valClosure F ℓ G (tensor2 S (tensor2 T U)) y ≤ valClosure F ℓ G (tensor2 S T) y + F.val (mkLabeled U y) :=
-  (generated_closure_mono hℓ hG hGNonneg (tensor_assoc2 S T U).2 (tensor_ne_zero hS (tensor_ne_zero hT hU.ne_zero_of_ne_zero))).trans
+    asymptoticValuation F ℓ G (tensor2 S (tensor2 T U)) y ≤ asymptoticValuation F ℓ G (tensor2 S T) y + F.val (mkLabeled U y) :=
+  (asymptotic_valuation_mono hℓ hG hGNonneg (tensor_assoc2 S T U).2 (tensor_ne_zero hS (tensor_ne_zero hT hU.ne_zero_of_ne_zero))).trans
     ((asymptotic_cost_tensor_le hℓ hG hGNonneg (tensor_ne_zero hS hT) hU.ne_zero_of_ne_zero).trans
       (add_le_add le_rfl (asymptotic_cost_le hℓ hG hGNonneg hU.curve_coordinates_integral_over_x hU.ne_zero_of_ne_zero)))
 
 omit hℓ hG hGNonneg in
-private theorem le_stabilized_cost {a : ℝ} (h : ∀ z : DiagonalProductData V, a ≤ valClosure F ℓ G (tensor2 T z.toTensor2) y - F.val (mkLabeled z.toTensor2 y)) :
+private theorem le_stabilized_cost {a : ℝ} (h : ∀ z : DiagonalProductData V, a ≤ asymptoticValuation F ℓ G (tensor2 T z.toTensor2) y - F.val (mkLabeled z.toTensor2 y)) :
     a ≤ diagonalStabilizedCost F ℓ G T y :=
   le_csInf ⟨_, ⟨0, Fin.elim0, Fin.elim0⟩, rfl⟩ fun _ ⟨z, hz⟩ => hz ▸ h z
 
 private theorem exists_common_stabilizing_tensor {ι : Type} [Fintype ι] (T : ι → (∀ v, X v) → ℚ) {s : ℝ}
     (h : ∀ i, T i ≠ 0 → diagonalStabilizedCost F ℓ G (T i) y < s) :
-    ∃ w : DiagonalProductData V, ∀ i, T i ≠ 0 → valClosure F ℓ G (tensor2 (T i) w.toTensor2) y - F.val (mkLabeled w.toTensor2 y) < s := by
-  let d (i : ι) (z : DiagonalProductData V) : ℝ := valClosure F ℓ G (tensor2 (T i) z.toTensor2) y - F.val (mkLabeled z.toTensor2 y)
+    ∃ w : DiagonalProductData V, ∀ i, T i ≠ 0 → asymptoticValuation F ℓ G (tensor2 (T i) w.toTensor2) y - F.val (mkLabeled w.toTensor2 y) < s := by
+  let d (i : ι) (z : DiagonalProductData V) : ℝ := asymptoticValuation F ℓ G (tensor2 (T i) z.toTensor2) y - F.val (mkLabeled z.toTensor2 y)
   have hz (i : ι) : ∃ z : DiagonalProductData V, T i ≠ 0 → d i z < s := by
     by_contra hno
     push Not at hno
     exact (h i (hno ⟨0, Fin.elim0, Fin.elim0⟩).1).not_ge (le_stabilized_cost fun z => (hno z).2)
   choose z hz using hz
   have key {z z' w : DiagonalProductData V} (hw : Equivalent w.toTensor2 (tensor2 z.toTensor2 z'.toTensor2)) (i : ι) (hi : T i ≠ 0) : d i w ≤ d i z := by
-    have h1 := generated_closure_mono hℓ hG hGNonneg ((IntRestricts.refl2 (T i)).tensor2 hw.1) (tensor_ne_zero hi w.diagonal_product_ne_zero)
+    have h1 := asymptotic_valuation_mono hℓ hG hGNonneg ((IntRestricts.refl2 (T i)).tensor2 hw.1) (tensor_ne_zero hi w.diagonal_product_ne_zero)
     have h2 := asymptotic_cost_tensor_aux_le hℓ hG hGNonneg hi z.diagonal_product_ne_zero (.toTensor2 z')
     have h3 := (F.congr hw y).trans (F.mul _ _ y z.diagonal_product_ne_zero z'.diagonal_product_ne_zero)
     simp only [d]
@@ -138,21 +138,21 @@ variable (ht : ShiftChainCondition F ℓ G y)
 include ht
 
 theorem stabilized_cost_le_candidate (h0 : T ≠ 0) (z : DiagonalProductData V) :
-    diagonalStabilizedCost F ℓ G T y ≤ valClosure F ℓ G (tensor2 T z.toTensor2) y - F.val (mkLabeled z.toTensor2 y) := by
+    diagonalStabilizedCost F ℓ G T y ≤ asymptoticValuation F ℓ G (tensor2 T z.toTensor2) y - F.val (mkLabeled z.toTensor2 y) := by
   obtain ⟨x, hx⟩ := Function.ne_iff.1 h0
   refine csInf_le ⟨-(padicValRat ℓ (T x) : ℝ), ?_⟩ ⟨z, rfl⟩
   rintro _ ⟨w, rfl⟩
-  have h := generated_closure_mono hℓ hG hGNonneg (S := T x • w.toTensor2) (T := tensor2 T w.toTensor2) (IntRestricts.sub' (fun v a => (x v, a)) fun _ => rfl)
+  have h := asymptotic_valuation_mono hℓ hG hGNonneg (S := T x • w.toTensor2) (T := tensor2 T w.toTensor2) (IntRestricts.sub' (fun v a => (x v, a)) fun _ => rfl)
     (smul_ne_zero hx w.diagonal_product_ne_zero)
   rw [asymptotic_cost_smul hℓ hG hGNonneg w.diagonal_product_ne_zero hx] at h
   linarith [ht w]
 
 private theorem stabilized_cost_le_aux_tensor (h0 : T ≠ 0) (hU : IsDiagonalEquiv U) :
-    diagonalStabilizedCost F ℓ G T y ≤ valClosure F ℓ G (tensor2 T U) y - F.val (mkLabeled U y) := by
+    diagonalStabilizedCost F ℓ G T y ≤ asymptoticValuation F ℓ G (tensor2 T U) y - F.val (mkLabeled U y) := by
   obtain ⟨w, hw⟩ := hU
   rw [← F.congr hw y]
   exact (stabilized_cost_le_candidate hℓ hG hGNonneg ht h0 w).trans
-    (sub_le_sub_right (generated_closure_mono hℓ hG hGNonneg ((IntRestricts.refl2 T).tensor2 hw.1) (tensor_ne_zero h0 w.diagonal_product_ne_zero)) _)
+    (sub_le_sub_right (asymptotic_valuation_mono hℓ hG hGNonneg ((IntRestricts.refl2 T).tensor2 hw.1) (tensor_ne_zero h0 w.diagonal_product_ne_zero)) _)
 
 theorem stabilized_cost_le_val (hT : Integral T) (h0 : T ≠ 0) : diagonalStabilizedCost F ℓ G T y ≤ F.val (mkLabeled T y) := by
   let z : DiagonalProductData V := ⟨0, Fin.elim0, Fin.elim0⟩
@@ -162,7 +162,7 @@ theorem stabilized_cost_le_val (hT : Integral T) (h0 : T ≠ 0) : diagonalStabil
 
 theorem stabilized_cost_smul_prime (h0 : T ≠ 0) : diagonalStabilizedCost F ℓ G ((ℓ : ℚ) • T) y = diagonalStabilizedCost F ℓ G T y - 1 := by
   have hc : (ℓ : ℚ) ≠ 0 := Nat.cast_ne_zero.2 hℓ.ne_zero
-  have key (z : DiagonalProductData V) : valClosure F ℓ G (tensor2 ((ℓ : ℚ) • T) z.toTensor2) y = valClosure F ℓ G (tensor2 T z.toTensor2) y - 1 := by
+  have key (z : DiagonalProductData V) : asymptoticValuation F ℓ G (tensor2 ((ℓ : ℚ) • T) z.toTensor2) y = asymptoticValuation F ℓ G (tensor2 T z.toTensor2) y - 1 := by
     rw [show tensor2 ((ℓ : ℚ) • T) z.toTensor2 = (ℓ : ℚ) • tensor2 T z.toTensor2 from funext fun _ => mul_assoc _ _ _,
       asymptotic_cost_smul hℓ hG hGNonneg (tensor_ne_zero h0 z.diagonal_product_ne_zero) hc, padicValRat.self hℓ.one_lt, Int.cast_one]
   refine le_antisymm (le_sub_iff_add_le.2 (le_stabilized_cost fun z => ?_)) (le_stabilized_cost fun z => ?_)
@@ -171,13 +171,13 @@ theorem stabilized_cost_smul_prime (h0 : T ≠ 0) : diagonalStabilizedCost F ℓ
 
 theorem stabilized_cost_mono (h : IntRestricts S T) (h0 : S ≠ 0) : diagonalStabilizedCost F ℓ G S y ≤ diagonalStabilizedCost F ℓ G T y :=
   le_stabilized_cost fun z => (stabilized_cost_le_candidate hℓ hG hGNonneg ht h0 z).trans
-    (sub_le_sub_right (generated_closure_mono hℓ hG hGNonneg (h.tensor2 (IntRestricts.refl2 _)) (tensor_ne_zero h0 z.diagonal_product_ne_zero)) _)
+    (sub_le_sub_right (asymptotic_valuation_mono hℓ hG hGNonneg (h.tensor2 (IntRestricts.refl2 _)) (tensor_ne_zero h0 z.diagonal_product_ne_zero)) _)
 
 theorem stabilized_cost_tensor_le (hS : S ≠ 0) (hT : T ≠ 0) :
     diagonalStabilizedCost F ℓ G (tensor2 S T) y ≤ diagonalStabilizedCost F ℓ G S y + diagonalStabilizedCost F ℓ G T y := by
   refine sub_le_iff_le_add.1 (le_stabilized_cost fun z => sub_le_comm.1 (le_stabilized_cost fun w => ?_))
   have h1 := stabilized_cost_le_aux_tensor hℓ hG hGNonneg ht (tensor_ne_zero hS hT) ((IsDiagonalEquiv.toTensor2 z).tensor2 (.toTensor2 w))
-  have h2 := generated_closure_mono hℓ hG hGNonneg (S := tensor2 (tensor2 S T) (tensor2 z.toTensor2 w.toTensor2)) (T := tensor2 (tensor2 S z.toTensor2) (tensor2 T w.toTensor2))
+  have h2 := asymptotic_valuation_mono hℓ hG hGNonneg (S := tensor2 (tensor2 S T) (tensor2 z.toTensor2 w.toTensor2)) (T := tensor2 (tensor2 S z.toTensor2) (tensor2 T w.toTensor2))
     (IntRestricts.sub' (fun _ a => ((a.1.1, a.2.1), (a.1.2, a.2.2))) fun _ => mul_mul_mul_comm _ _ _ _)
     (tensor_ne_zero (tensor_ne_zero hS hT) (tensor_ne_zero z.diagonal_product_ne_zero w.diagonal_product_ne_zero))
   have h3 := asymptotic_cost_tensor_le hℓ hG hGNonneg (tensor_ne_zero hS z.diagonal_product_ne_zero) (tensor_ne_zero hT w.diagonal_product_ne_zero)
@@ -187,7 +187,7 @@ theorem stabilized_cost_tensor_le (hS : S ≠ 0) (hT : T ≠ 0) :
 theorem stabilized_cost_tensor_pow (n : ℕ) (h0 : T ≠ 0) : diagonalStabilizedCost F ℓ G (scale2 n T) y = n * diagonalStabilizedCost F ℓ G T y := by
   rcases n with _ | n
   · rw [Nat.cast_zero, zero_mul]
-    refine le_antisymm ?_ (le_stabilized_cost fun z => sub_nonneg.2 ((ht z).trans (generated_closure_mono hℓ hG hGNonneg ?_ z.diagonal_product_ne_zero)))
+    refine le_antisymm ?_ (le_stabilized_cost fun z => sub_nonneg.2 ((ht z).trans (asymptotic_valuation_mono hℓ hG hGNonneg ?_ z.diagonal_product_ne_zero)))
     · simpa [F.pow] using stabilized_cost_le_val hℓ hG hGNonneg ht (T := scale2 0 T) (fun _ => ⟨1, by simp [scale2]⟩) (tensorPow_ne_zero h0 0)
     · exact IntRestricts.sub' (fun _ a => (Fin.elim0, a)) fun _ => by simp [tensor2, scale2]
   have hn : (0 : ℝ) < (n + 1 : ℕ) := by positivity
@@ -195,13 +195,13 @@ theorem stabilized_cost_tensor_pow (n : ℕ) (h0 : T ≠ 0) : diagonalStabilized
   refine le_antisymm ((div_le_iff₀' hn).1 (le_stabilized_cost fun z => (div_le_iff₀' hn).2 ?_)) (le_stabilized_cost fun z => ?_)
   ·
     have h1 := stabilized_cost_le_aux_tensor hℓ hG hGNonneg ht (tensorPow_ne_zero h0 (n + 1)) ((IsDiagonalEquiv.toTensor2 z).scale2 (n + 1))
-    have h2 := generated_closure_mono hℓ hG hGNonneg (tensorPow_tensor T z.toTensor2 (n + 1)).2
+    have h2 := asymptotic_valuation_mono hℓ hG hGNonneg (tensorPow_tensor T z.toTensor2 (n + 1)).2
       (tensor_ne_zero (tensorPow_ne_zero h0 _) (tensorPow_ne_zero z.diagonal_product_ne_zero _))
     rw [F.pow] at h1
     linarith [hp z]
   ·
     have h1 := mul_le_mul_of_nonneg_left (stabilized_cost_le_candidate hℓ hG hGNonneg ht h0 z) hn.le
-    have h2 := generated_closure_mono hℓ hG hGNonneg (S := scale2 (n + 1) (tensor2 T z.toTensor2)) (T := tensor2 (scale2 (n + 1) T) (tensor2 z.toTensor2 (scale2 n z.toTensor2)))
+    have h2 := asymptotic_valuation_mono hℓ hG hGNonneg (S := scale2 (n + 1) (tensor2 T z.toTensor2)) (T := tensor2 (scale2 (n + 1) T) (tensor2 z.toTensor2 (scale2 n z.toTensor2)))
       ((tensorPow_tensor T z.toTensor2 (n + 1)).1.trans ((IntRestricts.refl2 _).tensor2
         (IntRestricts.sub' (fun _ a => (a 0, fun i => a i.succ)) fun _ => Fin.prod_univ_succ _)))
       (tensorPow_ne_zero (tensor_ne_zero h0 z.diagonal_product_ne_zero) _)
@@ -239,7 +239,7 @@ theorem stabilized_cost_diagonal_unit {M : Type} [Fintype M] [DecidableEq M] [No
   refine le_antisymm ((stabilized_cost_tensor_le hℓ hG hGNonneg ht h0 hU.ne_zero_of_ne_zero).trans
     (add_le_add le_rfl (stabilized_cost_le_val hℓ hG hGNonneg ht hU.curve_coordinates_integral_over_x hU.ne_zero_of_ne_zero))) (le_stabilized_cost fun z => ?_)
   have h1 := stabilized_cost_le_aux_tensor hℓ hG hGNonneg ht h0 (hU.tensor2 (.toTensor2 z))
-  have h2 := generated_closure_mono hℓ hG hGNonneg (tensor_assoc2 T (diagonalIndicator (A := M) U) z.toTensor2).2
+  have h2 := asymptotic_valuation_mono hℓ hG hGNonneg (tensor_assoc2 T (diagonalIndicator (A := M) U) z.toTensor2).2
     (tensor_ne_zero h0 (tensor_ne_zero hU.ne_zero_of_ne_zero z.diagonal_product_ne_zero))
   rw [F.mul _ _ y hU.ne_zero_of_ne_zero z.diagonal_product_ne_zero] at h1
   linarith
@@ -254,7 +254,7 @@ def primeLocalFunctional : WeightedValuationBounds V where
   mulBound := stabilized_cost_tensor_le hℓ hG hGNonneg ht
   pow := stabilized_cost_tensor_pow hℓ hG hGNonneg ht
   sum_le T _ := stabilized_cost_sum_le hℓ hG hGNonneg ht T
-  pushforward2 := stabilized_cost_le_of_degeneration hℓ hG hGNonneg ht
+  val_le_of_degenerates_with := stabilized_cost_le_of_degeneration hℓ hG hGNonneg ht
   unit := stabilized_cost_diagonal_unit hℓ hG hGNonneg ht
 end cl
 

@@ -210,7 +210,7 @@ theorem tendsto_ultralimit_of_bounded {f : ℕ → ℝ} {C : ℝ} (h : ∀ᶠ i 
   obtain ⟨x, -, hx⟩ := (isCompact_Icc (a := -C) (b := C)).ultrafilter_le_nhds (R.U.map f)
     (le_principal_iff.2 (h.mono fun i hi => abs_le.1 hi))
   exact tendsto_nhds_limUnder ⟨x, hx⟩
-theorem approximable_and_limit_eq {f : ℕ → ℝ} {x : ℝ} (h : Tendsto f (R.U : Filter ℕ) (𝓝 x)) : R.ultralimitFiltration f = x := h.limUnder_eq
+theorem ultralimit_eq_of_tendsto {f : ℕ → ℝ} {x : ℝ} (h : Tendsto f (R.U : Filter ℕ) (𝓝 x)) : R.ultralimitFiltration f = x := h.limUnder_eq
 
 private theorem tendsto_div_scale_and_budget_bounds {z : ℕ → ℝ} {c : ℝ} (h0 : ∀ᶠ i in (R.U : Filter ℕ), 0 ≤ z i)
     (h1 : ∀ᶠ i in (R.U : Filter ℕ), z i ≤ c * R.J i) :
@@ -231,19 +231,19 @@ theorem AdmissibleLogWidth.budget_mem_Ico {z} (h : R.AdmissibleLogWidth z) : 0 �
     (tendsto_div_scale_and_budget_bounds h.nonneg2 h.2.choose_spec.2).2.2.trans_lt h.2.choose_spec.1⟩
 theorem admissible_of_tendsto_div_scale {z : ℕ → ℝ} {t : ℝ} (h0 : ∀ᶠ i in (R.U : Filter ℕ), R.logSquaredScale i ≤ z i) (ht : t < 2)
     (h : Tendsto (fun i => z i / R.J i) (R.U : Filter ℕ) (𝓝 t)) : R.AdmissibleLogWidth z ∧ R.budget z = t := by
-  refine ⟨⟨h0, (t + 2) / 2, by linarith, ?_⟩, approximable_and_limit_eq h⟩
+  refine ⟨⟨h0, (t + 2) / 2, by linarith, ?_⟩, ultralimit_eq_of_tendsto h⟩
   filter_upwards [h.eventually (gt_mem_nhds (show t < (t + 2) / 2 by linarith)), tendsto_scale_atTop.eventually_gt_atTop 0]
     with i hi hIndexJ
   exact ((div_lt_iff₀ hIndexJ).1 hi).le
 
-private theorem batchedBoxRep.exists_nonneg_exponential_bound {u : IntegerSequence} (h : R.batchedBoxRep u) :
+private theorem ExpBounded.exists_nonneg_exponential_bound {u : IntegerSequence} (h : R.ExpBounded u) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ i in (R.U : Filter ℕ), (|u i| : ℝ) ≤ Real.exp (C * R.J i) := by
   obtain ⟨C, hC⟩ := h
   refine ⟨|C|, abs_nonneg C, ?_⟩
   filter_upwards [hC, tendsto_scale_atTop.eventually_ge_atTop 0] with i hi hIndexJ
   exact hi.trans (Real.exp_le_exp.2 (mul_le_mul_of_nonneg_right (le_abs_self C) hIndexJ))
 
-theorem batchedBoxRep.tendsto_scaled_log_increment {u : ℕ → ℕ} (h : R.batchedBoxRep (constantLift u)) : Tendsto (fun i => Real.log (u i) / R.J i)
+theorem ExpBounded.tendsto_log_div {u : ℕ → ℕ} (h : R.ExpBounded (constantLift u)) : Tendsto (fun i => Real.log (u i) / R.J i)
     (R.U : Filter ℕ) (𝓝 (R.budget fun i => Real.log (u i))) ∧ 0 ≤ R.budget fun i => Real.log (u i) := by
   obtain ⟨C, hCNonneg, hC⟩ := h.exists_nonneg_exponential_bound
   have hb : ∀ᶠ i in (R.U : Filter ℕ), Real.log (u i) ≤ C * R.J i := by
@@ -254,7 +254,7 @@ theorem batchedBoxRep.tendsto_scaled_log_increment {u : ℕ → ℕ} (h : R.batc
       simpa using hi
   have := tendsto_div_scale_and_budget_bounds (Eventually.of_forall fun i => Real.log_natCast_nonneg (u i)) hb
   exact ⟨this.1, this.2.1⟩
-theorem batchedBoxRep.add {u v : IntegerSequence} (h : R.batchedBoxRep u) (h' : R.batchedBoxRep v) : R.batchedBoxRep (u + v) := by
+theorem ExpBounded.add {u v : IntegerSequence} (h : R.ExpBounded u) (h' : R.ExpBounded v) : R.ExpBounded (u + v) := by
   obtain ⟨C, hCNonneg, hC⟩ := h.exists_nonneg_exponential_bound
   obtain ⟨D, hD0, hD⟩ := h'.exists_nonneg_exponential_bound
   refine ⟨C + D + 1, ?_⟩
@@ -265,17 +265,17 @@ theorem batchedBoxRep.add {u v : IntegerSequence} (h : R.batchedBoxRep u) (h' : 
   have h₄ := abs_add_le (u i : ℝ) (v i)
   rw [Pi.add_apply, Int.cast_add, add_mul, one_mul, Real.exp_add]
   nlinarith [Real.exp_pos ((C + D) * R.J i)]
-theorem batchedBoxRep.mul {u v : IntegerSequence} (h : R.batchedBoxRep u) (h' : R.batchedBoxRep v) : R.batchedBoxRep (u * v) := by
+theorem ExpBounded.mul {u v : IntegerSequence} (h : R.ExpBounded u) (h' : R.ExpBounded v) : R.ExpBounded (u * v) := by
   obtain ⟨C, hC⟩ := h
   obtain ⟨D, hD⟩ := h'
   refine ⟨C + D, ?_⟩
   filter_upwards [hC, hD] with i hu hWitness
   rw [Pi.mul_apply, Int.cast_mul, abs_mul, add_mul, Real.exp_add]
   gcongr
-theorem batchedBoxRep.neg2 {u : IntegerSequence} (h : R.batchedBoxRep u) : R.batchedBoxRep (-u) := by
+theorem ExpBounded.neg2 {u : IntegerSequence} (h : R.ExpBounded u) : R.ExpBounded (-u) := by
   obtain ⟨C, hC⟩ := h
   exact ⟨C, hC.mono fun i hi => by simpa using hi⟩
-theorem exponential_bound_const (c : ℤ) : R.batchedBoxRep fun _ => c := by
+theorem exponential_bound_const (c : ℤ) : R.ExpBounded fun _ => c := by
   refine ⟨1, ?_⟩
   filter_upwards [tendsto_scale_atTop.eventually_ge_atTop |(c : ℝ)|] with i hi
   rw [one_mul]
@@ -422,14 +422,14 @@ theorem exists_independent_box_extension {Z : σ → IntegerProcess} (h : ∀ α
     exacts [hY.1 γ, hW.1 β]
   · rintro (γ | β)
     exacts [hY.2.1 γ, hw β]
-  have hDigitSumMem := measurable_local_family (hY.1 · i)
-  have hWMeasurable := measurable_local_family (hW.1 · i)
+  have hMeasurableY := measurable_local_family (hY.1 · i)
+  have hMeasurableW := measurable_local_family (hW.1 · i)
   have hind : ProbabilityTheory.IndepFun (fun ω γ => f γ i fun α => Z α i ω) (fun ω β => W β i ω) pairConsistencyIndicator :=
     (hi i).symm.comp (φ := fun x γ => f γ i x) Measurable.of_discrete measurable_id
   have h₁ := total_variation_map_le (pairConsistencyIndicator.map fun ω => (fun γ => f γ i fun α => Z α i ω, fun β => W β i ω))
     ((Measure.pi fun γ => box_estimate_of_components (y γ i)).prod (Measure.pi fun β => box_estimate_of_components (w β i))) fun c => Sum.elim c.1 c.2
-  rw [Measure.map_map Measurable.of_discrete (hDigitSumMem.prodMk hWMeasurable), PiMeasureBox.map_sum_elim_pi,
-    (ProbabilityTheory.indepFun_iff_map_prod_eq_prod_map_map hDigitSumMem.aemeasurable hWMeasurable.aemeasurable).1 hind, hDistEq] at h₁
+  rw [Measure.map_map Measurable.of_discrete (hMeasurableY.prodMk hMeasurableW), PiMeasureBox.map_sum_elim_pi,
+    (ProbabilityTheory.indepFun_iff_map_prod_eq_prod_map_map hMeasurableY.aemeasurable hMeasurableW.aemeasurable).1 hind, hDistEq] at h₁
   refine le_trans (le_of_eq ?_) (h₁.trans ((total_variation_prod_le _ _ _ _).trans_eq (by rw [total_variation_self, add_zero])))
   congr 2
   · funext ω s

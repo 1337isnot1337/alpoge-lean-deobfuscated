@@ -50,7 +50,7 @@ def chartData {K : Type} [Field K] {M : FiniteRankModel.{0} K} {k : ℕ} (hk : F
   R _ := R
   int := hz
 
-theorem isAdapted_off_of_ne {K : Type} [Field K] {M : FiniteRankModel.{0} K} {k : ℕ} (D : LocalModels.Data2 M k)
+theorem mem_of_unipotent {K : Type} [Field K] {M : FiniteRankModel.{0} K} {k : ℕ} (D : LocalModels.Data2 M k)
     (hg : ∀ v, D.g v = intMatrixCast K !![1, ((v : ℕ) : ℤ); 0, 1]) {Q : ℤ} (hQ : ∀ v : Fin k, ((Q + (v : ℕ) : ℤ) : K) ≠ 0) :
     D.IsAdapted ((Q : K), ((1 : ℤ) : K)) :=
   ⟨fun e => by simpa using congrArg Prod.snd e, fun v => by simpa [LocalModels.Data2.ratio_scalar_descends, hg, intMatrixCast] using hQ v⟩
@@ -115,13 +115,13 @@ include hw hj hk hkp hα hα' hE
 
 theorem shiftedStep_sq_norm_gap {W : ResidueClosureModel p} (T : TowerConstants2 W n lam η) :
     let x := fun v : Fin k => component2 T j α (linearCombo E₁ E₂ (branchSpace k v)) E₂
-    (∀ v, (k * norm2 (x v)) ^ 2 - norm2 (hDataZ p (branchSpace k) x Q) ^ 2 ≤ 2 * k * lo η lam * (hi2 η lam - lo η lam)) ∧
+    (∀ v, (k * norm2 (x v)) ^ 2 - norm2 (hDataZ p (branchSpace k) x Q) ^ 2 ≤ 2 * k * lo η lam * (upperWindow η lam - lo η lam)) ∧
     dist (((k : ℝ≥0) * lowerScaleNN η lam)⁻¹ • hDataZ p (branchSpace k) x Q)
       (T.interpolated j (α - 1 / k) (linearCombo E₁ E₂ Q) ⊞₂ T.interpolated j (1 / k) E₂) ≤ η * √(2 * dyadicScale η) / k := by
   have hk' : (5 : ℝ) ≤ k := by exact_mod_cast hk
   refine T.row_interpolation_of_alpha_lower j hj k (branchSpace k) Q α E₁ E₂ (by omega) (nodeIndex_cast_injective _ p hkp) (le_trans ?_ hα) hα' hE
   rw [div_le_iff₀ (by linarith)]
-  linarith [hw.expLe, hw.small]
+  linarith [hw.scaled_bound_le, hw.small]
 
 include hl
 theorem dist_rescaled_split_step_le {h : ambient.M.F} {e : ℝ}

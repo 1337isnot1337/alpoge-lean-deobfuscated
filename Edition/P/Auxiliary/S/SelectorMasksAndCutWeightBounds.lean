@@ -57,7 +57,7 @@ lemma sum_supported_selector_assignments [Fintype R] [Fintype J] (t : TriState) 
     ∑ θ, indicator2 (SupportedOnSelector (selectorMask t e) θ) * H (restrictSelectorSlots e θ) = ∑ z, H z := by
   rw [← sum_indicator_injective_extend 0 (fun q : J × Fin w => ((.inr (e q.1), q.2) : (Bool ⊕ R) × Fin w))
     fun q q' h => Prod.ext (he (by simpa using congrArg Prod.fst h)) (Prod.ext_iff.1 h).2]
-  refine sum_congr rfl fun θ _ => congrArg (· * _) (boolIndicator_congr (forall_congr' ?_))
+  refine sum_congr rfl fun θ _ => congrArg (· * _) (bool_indicator_congr (forall_congr' ?_))
   rintro ⟨c | r, k⟩ <;> simp [selectorMask, bool_indicator_eq_zero_iff]
 
 def representativeOrZero [Fintype M] (combinedMask : M → K → F) (a : K → F) (B : M → LaurentPoly) : LaurentPoly := ∑ m, indicator2 (a = combinedMask m) * B m
@@ -71,8 +71,8 @@ lemma mem_range_of_representative_ne_zero (h : representativeOrZero combinedMask
 lemma representative_or_zero_bound [Fintype K] {a : (ι → F) → K → F} {B : (ι → F) → M → LaurentPoly} (ha : ∀ k, DependsOnOneCoord (a · k))
     (h : ∀ m, BoundedRepresentation D i s (B · m)) :
     BoundedRepresentation D i (card M * (card M + 11 + 10 * (card K + s)) + 11) fun z => representativeOrZero combinedMask (a z) (B z) :=
-  .append2 fun m => (BoundedRepresentation.of_indicator ((indicator_forall fun k => atom_relation (ha k) (ha k) (ha k) fun u _ _ => u = combinedMask m k).mono (by simp)
-    fun _ => boolIndicator_congr funext_iff.symm)).mul (h m)
+  .sum_fintype2 fun m => (BoundedRepresentation.of_indicator ((indicator_forall fun k => atom_relation (ha k) (ha k) (ha k) fun u _ _ => u = combinedMask m k).mono (by simp)
+    fun _ => bool_indicator_congr funext_iff.symm)).mul (h m)
 lemma sum_eq_sum_over_masks [Fintype K] (h : combinedMask.Injective) {f : (K → F) → LaurentPoly} (hf : ∀ a, f a ≠ 0 → ∃ m, a = combinedMask m) :
     ∑ a, f a = ∑ m, f (combinedMask m) :=
   (Fintype.sum_of_injective combinedMask h _ _ (fun a ha => by_contra fun k => ha ((hf a k).imp fun _ => Eq.symm))

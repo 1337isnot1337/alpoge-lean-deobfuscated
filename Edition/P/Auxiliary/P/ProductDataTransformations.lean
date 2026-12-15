@@ -52,7 +52,7 @@ theorem saturatedFamily_hom_map {φ : M.toSubmoduleModel.Hom N.toSubmoduleModel}
   have hProductSectionsMap : ∀ n, D'.product_le_sections n = φ.app _ (D.product_le_sections n) := fun n => by
     rw [Data2.product_le_sections, Data2.product_le_sections, hφ.app_iInf]
     refine iInf_congr fun v => ?_
-    rw [φ.mapCompat, hg, hR, sigmaTensor, sigmaTensor, hφ.app_iInf]
+    rw [φ.mapCompat, hg, hR, productSub, productSub, hφ.app_iInf]
     exact congrArg _ (iInf_congr fun j => by rw [hz]; exact (φ.comapComm _ _).symm)
   have hProductShiftSpanMap : ∀ n n', D'.product_le_shiftSpan n n' = φ.app _ (D.product_le_shiftSpan n n') := fun n n' => by
     rw [Data2.product_le_shiftSpan, Data2.product_le_shiftSpan, hφ.app_iSup]

@@ -58,8 +58,8 @@ private theorem scheme_span_isIntegralSaturated (hs : s.IsStandard Q) (b : ℝ) 
   · rw [Closed2.shiftOverlap, Closed2.shift_zero Closed2.base_pow_mem_closed, R.T.rel_eq_zero_of_le ho, ENNReal.toReal_zero, zero_mul]
   have e := R.ray_span_shift_overlap_scale hQ h.additionLawsExistIff h.pair (fun p : {x // Q x} => p.1) (fun p => p.1.scale_transfer_props c) (fun p => p.2)
     (fun p => hQ.scale p.2 hc) ⟨⟨_, hQ.zero⟩, rfl, PartitionPath.scale_zero2 hc⟩ c hc
-    (fun v a ξ β hξ hWitness => by
-      rw [← h.scale ⟨v, fun i => (a i).1.scale_transfer_props (ξ i), β⟩ c hc ⟨fun i => hQ.scale (a i).2 (hξ i), hWitness⟩]
+    (fun v a ξ β hξ hBeta => by
+      rw [← h.scale ⟨v, fun i => (a i).1.scale_transfer_props (ξ i), β⟩ c hc ⟨fun i => hQ.scale (a i).2 (hξ i), hBeta⟩]
       simp only [Scheme2.scale_transfer_props, PartitionPath.scale_scale, mul_comm c (ξ _)])
     s.v (fun i => ⟨s.x i, hs.1 i⟩) (fun i => b - s.β i) zero_le_one
   simp only [R.upper_ray_scale hQ h.additionLawsExistIff h.pair (hs.1 _) hc, mul_one] at e
@@ -67,23 +67,23 @@ private theorem scheme_span_isIntegralSaturated (hs : s.IsStandard Q) (b : ℝ) 
 
 private theorem scheme_value_eq_integral_growthRate (hs : s.IsStandard Q) :
     J s = ∫ b, (R.T.growthRate (R.towerSpan s b) - if b < 0 then (Fintype.card ρ : ℝ) else 0) := by
-  have bounds2 := fun ξ hξ => ((R.integrable_and_bounds_scaled_scheme hQ h.additionLawsExistIff h.pair s hs).2 1 ξ one_pos hξ).2
-  simp only [GrowthRateBounds.saturate_eq_self (R.scheme_span_isIntegralSaturated hQ h hs _), div_one] at bounds2
-  refine le_antisymm ?_ (SchemeComparison.le_of_mul_sub_const_le_mul fun ξ hξ => (bounds2 ξ hξ).1.trans (h.scale s ξ hξ hs).le)
-  simpa only [h.scale s 1 one_pos hs, one_mul] using (bounds2 1 one_pos).2
+  have hPairAtOne := fun ξ hξ => ((R.integrable_and_bounds_scaled_scheme hQ h.additionLawsExistIff h.pair s hs).2 1 ξ one_pos hξ).2
+  simp only [GrowthRateBounds.saturate_eq_self (R.scheme_span_isIntegralSaturated hQ h hs _), div_one] at hPairAtOne
+  refine le_antisymm ?_ (SchemeComparison.le_of_mul_sub_const_le_mul fun ξ hξ => (hPairAtOne ξ hξ).1.trans (h.scale s ξ hξ hs).le)
+  simpa only [h.scale s 1 one_pos hs, one_mul] using (hPairAtOne 1 one_pos).2
 
 variable (r : R.T.Reduction2 ℚ)
 
 private theorem isFiltration_upperRay_image (hx : Q x) : IsFiltration (L := r.M.Sub Unit) fun b => r.ρ (R.upperRay x b) := by
-  have measurable_coe_real : Measurable fun z : ℝ => x.norm * z := by fun_prop
+  have hMeasurableNormMul : Measurable fun z : ℝ => x.norm * z := by fun_prop
   refine MeasureFiltrations.isFiltration_of_measure_tail (fun _ _ le => r.ρ.mono (R.antitone_upper_ray hQ h.additionLawsExistIff h.pair hx le))
     ((ProbabilityTheory.gaussianReal 0 1).map fun z => x.norm * z) ?_ (fun b => ?_) ?_
-  · exact (memLp_map_measure_iff (by fun_prop) measurable_coe_real.aemeasurable).2
+  · exact (memLp_map_measure_iff (by fun_prop) hMeasurableNormMul.aemeasurable).2
       ((ProbabilityTheory.memLp_id_gaussianReal 2).const_mul _)
   · obtain ⟨pure, rk⟩ := R.upper_ray_saturated_and_growth hQ h.additionLawsExistIff h.pair hx b
-    rw [FiniteRankModel.val_eq_dim, r.hDimEq _ pure.1 pure.2.1, rk, map_measureReal_apply measurable_coe_real measurableSet_Ici]
+    rw [FiniteRankModel.val_eq_dim, r.hDimEq _ pure.1 pure.2.1, rk, map_measureReal_apply hMeasurableNormMul measurableSet_Ici]
     rfl
-  · rw [FiniteRankModel.lattice_unitDim_eq, r.mass, map_measureReal_apply measurable_coe_real .univ, Set.preimage_univ, probReal_univ]
+  · rw [FiniteRankModel.lattice_unitDim_eq, r.mass, map_measureReal_apply hMeasurableNormMul .univ, Set.preimage_univ, probReal_univ]
 
 end Realization
 

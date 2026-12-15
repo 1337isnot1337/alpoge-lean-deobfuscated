@@ -43,9 +43,9 @@ theorem Le.iterate {A B C : Condition H K} (h₁ : Le F h s G c (A ⊞ C) (B ⊞
 
 variable [Nonempty K] {Y : Condition H K} {ι : Type} [Fintype ι] {J : ι → Y.O} {g : ℝ}
 
-theorem le_pointInsertion (k₀ : K) (hY : (intervalModel H K).RatRestricts Y) (hg : Y.ex F h h h ≤ (Y.sub2 J).ex F h h h + Real.exp (g / h))
+theorem le_pointInsertion (k₀ : K) (hY : (leftBlankBlock H K).RatRestricts Y) (hg : Y.ex F h h h ≤ (Y.sub2 J).ex F h h h + Real.exp (g / h))
     (hG : 0 < G) (hh : 0 < h) (hR : 0 ≤ R) (hd : ∀ l, ‖H.d l‖ ≤ R) :
-    Le F h s G (spreadPenalty R G ^ 2) (intervalModel H K ⊞ (Y.sub2 J).liftIndex K) ((Y.sub2 J ⊞ (point2 H k₀ g).liftIndex K) ⊞ (Y.sub2 J).liftIndex K) := by
+    Le F h s G (spreadPenalty R G ^ 2) (leftBlankBlock H K ⊞ (Y.sub2 J).liftIndex K) ((Y.sub2 J ⊞ (point2 H k₀ g).liftIndex K) ⊞ (Y.sub2 J).liftIndex K) := by
   have hc : 0 ≤ spreadPenalty R G ^ 2 := sq_nonneg _
   have h0 : (Y.toTensor3 h h).T ≠ 0 := fun e =>
     (Real.exp_pos _).not_ge (((exp_le_ex_intervalModel F hh hh.le).trans (hY.ex_le F hh)).trans_eq (ite_eq_left e))
@@ -53,11 +53,11 @@ theorem le_pointInsertion (k₀ : K) (hY : (intervalModel H K).RatRestricts Y) (
     hg.trans (ex_pointToModel_eq F k₀ g hh ▸ add_ex_le_ex_add F (Y.sub2 J) (point2 H k₀ g) hh le_rfl)
   have h1 : Le F h s G (spreadPenalty R G ^ 2) (Y.liftIndex K) ((point2 H k₀ g).liftIndex K ⊞ (Y.sub2 J).liftIndex K) :=
     ((le_liftIndex_of_ex_le F h0 hExLe hG hh hR hd).trans_restricts (liftIndex_add_restricts _ _) hc hG).trans_restricts (add_comm_restricts _ _) hc hG
-  have h2 := (iterateFrobenius2 Y J hG).trans (h1.add_right2 (Y.sub2 J) hc hG) zero_le_one
+  have h2 := (sum_lift_sub_le_lift_sum_sub Y J hG).trans (h1.add_right2 (Y.sub2 J) hc hG) zero_le_one
   rw [one_mul] at h2
   exact (hY.add_right2 _).trans_le2 ((h2.trans_restricts (add_comm_restricts _ _) hc hG).trans_restricts (add_assoc_symm_restricts _ _ _) hc hG) hG
 
-theorem scaledGermValuation (hY : (intervalModel H K).RatRestricts Y) (hg : Y.ex F h h h ≤ (Y.sub2 J).ex F h h h + Real.exp (g / h))
+theorem scaledGermValuation (hY : (leftBlankBlock H K).RatRestricts Y) (hg : Y.ex F h h h ≤ (Y.sub2 J).ex F h h h + Real.exp (g / h))
     (hh : 0 < h) (hs : h ≤ s) (hR : 0 ≤ R) (hd : ∀ l, ‖H.d l‖ ≤ R) (hG : s + Real.pi * R ≤ G) (n : ℕ) :
     Real.exp (h * Real.log (n + 1) / G) * Real.exp (s * Real.log (Fintype.card K) / G) ≤ (spreadPenalty R G ^ 2) ^ (n + 1) *
       (Real.exp (h * Real.log (n + 1) / G) *
@@ -69,7 +69,7 @@ theorem scaledGermValuation (hY : (intervalModel H K).RatRestricts Y) (hg : Y.ex
   have key := (le_pointInsertion (s := s) k₀ hY hg hGPos hh hR hd).iterate (sq_nonneg _) hGPos (n + 1) ((Y.sub2 J).liftIndex K)
   have hcard : (Fintype.card (Fin (n + 1)) : ℝ) = n + 1 := by simp
   have low : Real.exp (h * Real.log (n + 1) / G) * Real.exp (s * Real.log (Fintype.card K) / G) ≤
-      (replicate2 (Fin (n + 1)) (intervalModel H K)).ex F h s G := by
+      (replicate2 (Fin (n + 1)) (leftBlankBlock H K)).ex F h s G := by
     rw [ex_replicate_eq F _ hGPos hh.le, hcard]
     exact mul_le_mul_of_nonneg_left (exp_le_ex_intervalModel F hGPos (hh.le.trans hs)) (Real.exp_pos _).le
   have hD := ex_lift_le (K := K) F (Y.sub2 J) hGPos hs

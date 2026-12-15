@@ -69,12 +69,12 @@ def quartic_symmetries (a : GroupAction2 (finitaryGL p) M) (z₀ : M.F) (s : One
 variable {z₀ : M.F}
 omit [Infinite K] [CharP K p] [PerfectRing K p] [Algebra (ZMod p) K] in
 theorem gram_symmetric_translate (W : EquivariantFiltrationPair a) (s) : pairing2 (quartic_symmetries a z₀ s) (W.F (projectiveVector s)) = pairing2 z₀ (W.f 0) ∧
-    pairing2 (quartic_symmetries a z₀ s) (W.F (paddingConfig s)) = pairing2 z₀ (W.f 1) ∧ pairing2 (quartic_symmetries a z₀ s) (W.H (projectiveForm2 s)) = pairing2 z₀ (W.h 1) := by
+    pairing2 (quartic_symmetries a z₀ s) (W.F (exists_rel_prime_companion s)) = pairing2 z₀ (W.f 1) ∧ pairing2 (quartic_symmetries a z₀ s) (W.H (projectiveForm2 s)) = pairing2 z₀ (W.h 1) := by
   rw [← transport_e0, ← transport_e1, ← transport_dual, ← W.actionEqLeft _ _ (e_ne_zero2 0), ← W.actionEqLeft _ _ (e_ne_zero2 1),
     ← W.actionEq _ _ (admissible_coordForm 1)]
   exact ⟨gram_mapFiltration _ _ _ _, gram_mapFiltration _ _ _ _, gram_mapFiltration _ _ _ _⟩
 def OffCoordinateLift (B : ProfileRealization X) (z₀ : M.F) : Prop := ∀ δ, pairing2 z₀ ((B.weight3 δ).f 1) = 0 ∧ pairing2 z₀ ((B.weight3 δ).h 1) = 0
-theorem OffCoordinateLift.to_classWord (h : OffCoordinateLift B z₀) : ClassWord B (quartic_symmetries a z₀) := fun δ s =>
+theorem OffCoordinateLift.to_classWord (h : OffCoordinateLift B z₀) : AdmissibleFamily B (quartic_symmetries a z₀) := fun δ s =>
   ⟨(gram_symmetric_translate _ s).2.1.trans (h δ).1, (gram_symmetric_translate _ s).2.2.trans (h δ).2⟩
 theorem OffCoordinateLift.defect_init_eq (h : OffCoordinateLift B z₀) (c ψ) : defect2 (quartic_symmetries a z₀) c (SumProductState.init (oppositePairs_opposite B)) ψ =
     (p + 1) * (pairing2 z₀ ((B.weight3 ψ).f 0) - pairing4 (B.weight3 ψ) (B.weight3 c)) := by
@@ -85,22 +85,22 @@ theorem OffCoordinateLift.defect_init_eq (h : OffCoordinateLift B z₀) (c ψ) :
     exact (gram_symmetric_translate (B.weight3 ψ) s).1
   rw [defect2, totalVGram, Finset.sum_congr rfl fun s _ => (h₁ s).trans (h₂ s), Finset.sum_const, Finset.card_univ,
     nsmul_eq_mul, card_prime_projective_line, mul_sub]
-theorem mix_bound_symmetric (c) : classIndex B (quartic_symmetries a z₀) c =
+theorem mix_bound_symmetric (c) : independence_transfer B (quartic_symmetries a z₀) c =
     ((p + 1) ^ 2 * norm2 z₀ ^ 2 - projectiveStarNorm (quartic_symmetries a z₀) ^ 2) / 2 - p * norm2 ((B.weight3 c).f 0) ^ 2 := by
   have h : ∀ s, norm2 (quartic_symmetries a z₀ s) = norm2 z₀ := fun s => norm_mapFiltration _ (a.size2 _ Unit) _
-  simp only [classIndex, h, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, card_prime_projective_line]
+  simp only [independence_transfer, h, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, card_prime_projective_line]
   ring
 
 variable [IsAlgClosed K] (hM : M.mass2 = 1) (h : OffCoordinateLift B z₀)
 include hM h
 theorem OffCoordinateLift.scaled_defect_le (γ : BoundedProfile (p := p)) :
-    p * ((p + 1) * (pairing2 z₀ ((B.weight3 γ).f 0) - pairing4 (B.weight3 γ) (B.weight3 γ.roundedProfile))) ≤ classIndex B (quartic_symmetries a z₀) γ.roundedProfile := by
+    p * ((p + 1) * (pairing2 z₀ ((B.weight3 γ).f 0) - pairing4 (B.weight3 γ) (B.weight3 γ.roundedProfile))) ≤ independence_transfer B (quartic_symmetries a z₀) γ.roundedProfile := by
   have h₁ := uniform_bound_of_between hM h.to_classWord (roundedProfile_isRounded γ) (f_box_h_scale_eq_principal γ) (SumProductState.init (oppositePairs_opposite B))
   rwa [defect_smul, h.defect_init_eq, NNReal.coe_natCast] at h₁
 
 variable {l : ℝ≥0} (hl : IsRegularRoundingLevel p B.m l) {E : ℝ}
   (hE : E ≤ pairing2 z₀ ((B.weight3 (.const l)).f 0) - pairing4 (B.weight3 (.const l)) (B.weight3 (BoundedProfile.const l).roundedProfile))
-  (hcap : classIndex B (quartic_symmetries a z₀) (BoundedProfile.const l).roundedProfile ≤ p * ((p + 1) * E))
+  (hcap : independence_transfer B (quartic_symmetries a z₀) (BoundedProfile.const l).roundedProfile ≤ p * ((p + 1) * E))
 include hl hE hcap
 theorem OffCoordinateLift.excess_nonpos : E ≤ 0 := by
   have hl₀ : (0 : ℝ) < l := hl.1
@@ -140,7 +140,7 @@ theorem OffCoordinateLift.defect_rounded_nonneg :
     have h₂ : (c.1 μ : ℝ) ≤ p * l := by exact_mod_cast (f_box_h_scale_eq_principal _ μ hμ).1
     rw [sub_apply2, NNReal.coe_sub (hle μ hμ), sub_sub_cancel_left, abs_neg, smul_apply3, NNReal.coe_mul,
       abs_of_nonneg (by positivity), hLe3]
-    exact mul_le_mul_of_nonneg_left h₂ ht₀.le).add_le_two_pow
+    exact mul_le_mul_of_nonneg_left h₂ ht₀.le).le_of_sum_certificate
     (sum_certificate_of_pointwise_add B (ψ := scaledConst) fun μ hμ => (tsub_add_cancel_of_le (hle μ hμ)).symm) (SumProductState.init (oppositePairs_opposite B))
   rw [hDet, defect_smul, defect_smul, h.defect_init_eq _ (.const l), NNReal.coe_natCast,
     show η / (p * l) * ε = t * η by rw [hLe3, mul_left_comm, div_mul_cancel₀ _ hR.ne']] at h₁

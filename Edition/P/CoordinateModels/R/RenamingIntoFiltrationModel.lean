@@ -24,7 +24,7 @@ theorem indicatorWeight_univ {ι : Type} [Fintype ι] [DecidableEq ι] : indicat
   funext l
   simp [indicatorWeight2]
 
-theorem weight_map_domain_eq_sum (a : WittMultiIndex fun _ : Fin d => n) :
+theorem weight_mapDomain_eq_indexWeight (a : WittMultiIndex fun _ : Fin d => n) :
     (Finsupp.weight (WittAuxiliary.slotVectorWeight p) (a.mapDomain evalCoeffs) : ℝ) = indexWeight p 1 a * ((p : ℝ) ^ n / p) := by
   have hp : (p : ℝ) ≠ 0 := by exact_mod_cast (Fact.out : p.Prime).ne_zero
   have h := scaled_weight_eq_index_weight_mul (p := p) (dep := fun _ : Fin d => n) (n := n) (fun _ => le_rfl) Finset.univ a
@@ -47,7 +47,7 @@ theorem weightAtMost_rename_degeneration {N : ℝ} {Q : CoordPolynomial K fun _ 
   intro b hb
   obtain ⟨a, ha, rfl⟩ := exists_support_mapDomain hb
   refine Nat.le_floor ?_
-  rw [weight_map_domain_eq_sum]
+  rw [weight_mapDomain_eq_indexWeight]
   exact mul_le_mul_of_nonneg_right (mem_weightAtMost_iff.1 hQ a ha) (by positivity)
 
 theorem weightAbove_rename {θ : ℝ} (hθ : 0 < θ) {Q : CoordPolynomial K fun _ : Fin d => n} (hQ : Q ∈ weightAbove p _ K 1 θ) :
@@ -56,7 +56,7 @@ theorem weightAbove_rename {θ : ℝ} (hθ : 0 < θ) {Q : CoordPolynomial K fun 
   intro b hb
   obtain ⟨a, ha, rfl⟩ := exists_support_mapDomain hb
   refine Nat.succ_le_of_lt ((Nat.floor_lt (by positivity)).2 ?_)
-  rw [weight_map_domain_eq_sum]
+  rw [weight_mapDomain_eq_indexWeight]
   exact mul_lt_mul_of_pos_right (mem_weight_gt_iff.1 hQ a ha) (by positivity)
 
 theorem rename_supported_low (Q : CoordPolynomial K fun _ : Fin d => n) :
@@ -90,7 +90,7 @@ theorem translate_rename_comm (z : CoordinateFamily p (Fin d) K) (Q : CoordPolyn
     refine Eq.trans ?_ (hX.symm.trans ?_) <;> simp [WittVector.coeff_truncate, CoordinateFamily.map, wittVariables, WittAuxiliary.wittVariables, j.2, evalCoeffs]
 
 omit [Fact p.Prime] in
-theorem eq_zero_of_vanish_on_lifts [CharP K p] {D : ℕ} (hD : D < p) {H : MvPolynomial (Fin d) K} (hH : H.totalDegree ≤ D)
+theorem eq_zero_of_eval_box_eq_zero [CharP K p] {D : ℕ} (hD : D < p) {H : MvPolynomial (Fin d) K} (hH : H.totalDegree ≤ D)
     (h : ∀ ω : Fin d → ℤ, (∀ i, 0 ≤ ω i ∧ ω i ≤ D) → eval (fun i => (ω i : K)) H = 0) : H = 0 := by
   classical
   have hinj : Set.InjOn (fun k : ℕ => (k : K)) (Finset.range (D + 1) : Finset ℕ) := by
@@ -129,7 +129,7 @@ theorem exists_bounded_coeffs_det_ne_zero (d n M : ℕ) : ∃ B : ℕ, ∀ (p : 
     (Nat.succ_pos _) hFloorNLeMulFloorSucc
   obtain ⟨H₀, rfl, hEigenPreimage⟩ := WittAuxiliary.ZeroSlotReduction.exists_zero_slot_poly_of_degree_lt hpCondition hEigen
   refine hH ?_
-  rw [eq_zero_of_vanish_on_lifts hpCondition hEigenPreimage fun ω h => ?_, map_zero]
+  rw [eq_zero_of_eval_box_eq_zero hpCondition hEigenPreimage fun ω h => ?_, map_zero]
   have h2 := hEigenAux (WittAuxiliary.trans (integerWittPoint p K ω)) (WittAuxiliary.trans_isSplitGadget _) (WittAuxiliary.trans_compatible_shift _) (by
     rw [translate_rename_comm]
     exact weightAbove_rename hθ (hω ω h))

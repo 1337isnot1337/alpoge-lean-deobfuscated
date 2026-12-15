@@ -32,7 +32,7 @@ lemma card_replicated_add : card (replicatedSquareIndex D depth4) + card (Tagged
       sum_const, card_univ, smul_eq_mul]
   omega
 
-private lemma exists_log_nat_between {d : ℕ} (hd : 0 < d) :
+private lemma exists_two_pow_with_slack {d : ℕ} (hd : 0 < d) :
     ∃ a σ, 2 ^ a = 2 * (d * d) + σ ∧ 2 ^ a ≤ 8 * (d * d) ∧ 2 ^ a ≤ 2 * σ := by
   have low := Nat.lt_pow_succ_log_self one_lt_two (4 * (d * d))
   have high := Nat.pow_log_le_self 2 (x := 4 * (d * d)) (by positivity)
@@ -69,12 +69,12 @@ end Count
 private lemma levelIndex_replicated {hSymm s : ℕ} {π : D → Equiv.Perm X} (h : LevelIndex hSymm s π) :
     LevelIndex hSymm s fun k : replicatedSquareIndex D depth4 => endpointPermutation π k.1 true * (endpointPermutation π k.1 false)⁻¹ := by
   obtain ⟨Y, _, e, hSymCompat, comm⟩ := h
-  have hLabelMem : ∀ l : ExtendedLabel D depth4, extendedKey π l ∈ fiberTranslationCentralizer e := by
+  have hProjectionMem : ∀ l : ExtendedLabel D depth4, extendedKey π l ∈ fiberTranslationCentralizer e := by
     rintro (l | l)
     exacts [comm _, one_mem _]
   have hPairMem3 : ∀ (q : ResidualIndex D depth4 ⊕ TaggedIndex D depth4) b, endpointPermutation π q b ∈ fiberTranslationCentralizer e := by
     rintro (k | g) (_ | _)
-    exacts [hLabelMem _, mul_mem (hLabelMem _) (comm _), comm _, comm _]
+    exacts [hProjectionMem _, mul_mem (hProjectionMem _) (comm _), comm _, comm _]
   exact ⟨Y, _, e, hSymCompat, fun k => mul_mem (hPairMem3 _ _) (inv_mem (hPairMem3 _ _))⟩
 
 private lemma potential_rescale_le {x x' d L c : ℕ} {δ Ψ auxMap Φ hXBound : ℝ} (hδ : 0 ≤ δ) (hx : x' ≤ hXBound) (hΦ : x * d * Ψ ≤ Φ)
@@ -103,7 +103,7 @@ private lemma potential_contract_le {x A m u c t : ℕ} {δ y Ψ Φ hXBound : �
   have ht' : (u + 2 * (m * c) : ℝ) ≤ t := by exact_mod_cast ht
   have pos : 0 ≤ 1 - 4 * δ := by linarith
   have once : (1 - 4 * δ) * (1 + δ) ≤ 1 := by nlinarith
-  have hSumEq6 : (1 - 4 * δ) * (1 + δ) * (1 + δ) ≤ 1 - δ := by nlinarith [mul_nonneg hDeltaNonneg (mul_nonneg hDeltaNonneg hDeltaNonneg)]
+  have hDeltaProductLe : (1 - 4 * δ) * (1 + δ) * (1 + δ) ≤ 1 - δ := by nlinarith [mul_nonneg hDeltaNonneg (mul_nonneg hDeltaNonneg hDeltaNonneg)]
   have main : x * m * ((1 + δ) * (Ψ / 640)) ≤ (1 - δ) * Φ + u * hXBound ^ 2 :=
     calc x * m * ((1 + δ) * (Ψ / 640)) ≤ x * ((1 - 4 * δ) * 640 * A) * ((1 + δ) * (Ψ / 640)) := by gcongr
       _ = (1 - 4 * δ) * (1 + δ) * (x * A * Ψ) := by ring
@@ -131,23 +131,23 @@ lemma exists_square_transfer (hh : ∀ 𝓕 p j, hyp 𝓕 p j → HasEqualityFac
   obtain ⟨c₁, merge⟩ := transfer_expansion_along_lift D (BinaryVector a) (ExtendedLabel D depth4) (Fin (2 * card D + 1)) (by simp)
     (Fintype.equivOfCardEq (hCardTwoPow.trans hL.symm)) c hδ
   obtain ⟨c₂, cross⟩ := star D depth4 c₁ hδ
-  obtain ⟨t, h₁, hEstimate8, hd, hWeightDiff, hCount⟩ : ∃ t, c₁ ≤ t ∧ c₁ * c₂ + c₂ ≤ t ∧ card D + 1 ≤ t ∧
+  obtain ⟨t, h₁, hConstSumLeT, hd, hWeightDiff, hCount⟩ : ∃ t, c₁ ≤ t ∧ c₁ * c₂ + c₂ ≤ t ∧ card D + 1 ≤ t ∧
       card D * c₁ + 2 * (card (replicatedSquareIndex D depth4) * c₂) ≤ t ∧ 6 + c₂ * (card D * c₁ + 3) ≤ t :=
     ⟨c₁ + (c₁ * c₂ + c₂) + (card D + 1) + (card D * c₁ + 2 * (card (replicatedSquareIndex D depth4) * c₂)) + (6 + c₂ * (card D * c₁ + 3)),
       by omega, by omega, by omega, by omega, by omega⟩
   refine ⟨t, Module.finrank (ZMod 2) (Fin (2 * card D + 1) → BinaryVector a),
-    fun 𝒜 nR N K hSymm s B hXBound Φ ok hy hkm2 sd hΦ H => ?_⟩
+    fun 𝒜 nR N K hSymm s B hXBound Φ ok hy hAuxBound2 sd hΦ H => ?_⟩
   have hX := H.state_weight_nonneg
-  obtain ⟨X, _, _, π, Ψ, hSym, sym, state, distancePotential⟩ := H
+  obtain ⟨X, _, _, π, Ψ, hPsi, sym, state, hStateAux⟩ := H
   obtain ⟨X', _, _, π', ε, v, lift, sym'⟩ := unfold sym (sd.levelBound_of_le (by omega))
-  obtain ⟨auxMap, hMergeState, hMergeBound⟩ := merge 𝒜 X X' π π' ε v nR N K B Ψ lift state (sd.load_of_le h₁) (distancePotential.trans hΦ)
-  have cellsFromWires : (card X' : ℝ) * 2 ≤ hXBound :=
-    le_trans (by exact_mod_cast card_le_of_equiv_prod (hL2.trans_eq (hL.trans hCardTwoPow.symm)) ε) hSym
+  obtain ⟨auxMap, hMergeState, hMergeBound⟩ := merge 𝒜 X X' π π' ε v nR N K B Ψ lift state (sd.load_of_le h₁) (hStateAux.trans hΦ)
+  have hTwiceCardXLe : (card X' : ℝ) * 2 ≤ hXBound :=
+    le_trans (by exact_mod_cast card_le_of_equiv_prod (hL2.trans_eq (hL.trans hCardTwoPow.symm)) ε) hPsi
   have hCardXPrimeLe : (card X' : ℝ) ≤ hXBound := by linarith
   have hXB : card X' ≤ B := by exact_mod_cast hCardXPrimeLe.trans sd.nodes
-  have hMergedEst := potential_rescale_le hδ.le hCardXPrimeLe distancePotential hMergeBound
+  have hMergedEst := potential_rescale_le hδ.le hCardXPrimeLe hStateAux hMergeBound
   rw [← Fintype.card_prod, ← Fintype.card_prod] at hMergedEst
-  have load : c₂ * (c₁ * (K + 1) + 1) ≤ t * (K + 1) := le_trans (by nlinarith) (Nat.mul_le_mul_right _ hEstimate8)
+  have load : c₂ * (c₁ * (K + 1) + 1) ≤ t * (K + 1) := le_trans (by nlinarith) (Nat.mul_le_mul_right _ hConstSumLeT)
   have state₂ := cross 𝒜 X' π' nR _ _ ((card D * c₁ + 2) * B) auxMap ok (by omega)
     (hh _ _ _ (hy _ (Nat.le_add_right _ _) (by omega))) hMergeState (load.trans_lt sd.load)
     (hMergedEst.trans (potential_le_sq hδ.le (by norm_num) hX sd.nodes hΦ)) sd.index_le
@@ -159,15 +159,15 @@ lemma exists_square_transfer (hh : ∀ 𝓕 p j, hyp 𝓕 p j → HasEqualityFac
   obtain ⟨Y, _, e, hSymCompat, comm⟩ := levelIndex_replicated (depth4 := depth4) sym'
   refine ⟨X', _, ‹_›, _, _, by linarith, ⟨Y, _, e, hSymCompat.trans (Nat.le_mul_of_pos_left _ (by omega)), comm⟩,
     (state₂.normalize_permutation_endpoints (.refl _)).mono (by omega) (by gcongr; omega) count load le_rfl, ?_⟩
-  have hPhi : 0 ≤ Φ := le_trans (mul_nonneg (by positivity) state.nonneg2) distancePotential
-  exact potential_contract_le hδ.le (by norm_num) hMergeState.nonneg2 hPhi hCardXPrimeLe (by positivity) (sd.active_bool_bit_count_le (by omega)) auxiliary_structure_of_components hWeightDiff hMergedEst
+  have hPhiNonneg : 0 ≤ Φ := le_trans (mul_nonneg (by positivity) state.nonneg2) hStateAux
+  exact potential_contract_le hδ.le (by norm_num) hMergeState.nonneg2 hPhiNonneg hCardXPrimeLe (by positivity) (sd.active_bool_bit_count_le (by omega)) auxiliary_structure_of_components hWeightDiff hMergedEst
 
 lemma exists_square_transfer_fin (hh : ∀ 𝓕 p j, hyp 𝓕 p j → HasEqualityFactorization 𝓕 p j) (D : Type) [Fintype D] (hD : 0 < card D) :
     ∃ σ, 0 < card (replicatedSquareIndex D (Fin σ)) ∧ 40960 * card (replicatedSquareIndex D (Fin σ)) ≤ (40960 * card D) ^ 5 ∧
       ∀ c, ∃ t f, transferStep hyp D (replicatedSquareIndex D (Fin σ)) 1 (1 - 40960⁻¹) (1 / 2) c t f := by
-  obtain ⟨a, σ, ha, hAuxBound, h2⟩ := exists_log_nat_between hD
+  obtain ⟨a, σ, ha, hAuxBound, h2⟩ := exists_two_pow_with_slack hD
   have hL : card (ExtendedLabel D (Fin σ)) = 2 ^ a := by rw [card_squareCoords, Fintype.card_fin, ha]
-  have hDegreeLe := Nat.mul_pos hD hD
+  have hDSqPos := Nat.mul_pos hD hD
   have hσ : 0 < σ := by omega
   refine ⟨σ, lt_of_lt_of_le ?_ card_replicated_add.2, card_replicated_le_pow (hL ▸ hAuxBound), exists_square_transfer hh hL (by omega)
     (card_replicated_le_real (hL ▸ hAuxBound) (by rwa [hL, Fintype.card_fin]))⟩

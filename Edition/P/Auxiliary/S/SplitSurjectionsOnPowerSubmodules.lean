@@ -97,7 +97,7 @@ end Sub
 
 structure Split2 {R ι κ : Type} [CommRing R] [Fintype ι] [Fintype κ] [DecidableEq ι] [DecidableEq κ]
     (s : Matrix κ ι R) (r : Matrix ι κ R) (c : ι → R) (d : Matrix Unit ι R) : Prop where
-  derivationToDualNumbers : s * r = 1
+  indexedComponent : s * r = 1
   witness3 : s * colMatrix c = 0
   proveFueterPolyaFromIntegerStatement : r * s + colMatrix c * d = 1
 
@@ -107,7 +107,7 @@ variable {R : Type} [CommRing R] {M : SubmoduleModel.{u} R} {ι κ : Type} [Fint
 
 theorem splitting_map {R' : Type} [CommRing R'] (f : R →+* R') (h : Split2 s r c d) :
     Split2 (s.map f) (r.map f) (fun i => f (c i)) (d.map f) where
-  derivationToDualNumbers := by rw [← Matrix.map_mul, h.derivationToDualNumbers, Matrix.map_one _ f.map_zero f.map_one]
+  indexedComponent := by rw [← Matrix.map_mul, h.indexedComponent, Matrix.map_one _ f.map_zero f.map_one]
   witness3 := by
     have : colMatrix (fun i => f (c i)) = (colMatrix c).map f := rfl
     rw [this, ← Matrix.map_mul, h.witness3, Matrix.map_zero _ f.map_zero]
@@ -117,7 +117,7 @@ theorem splitting_map {R' : Type} [CommRing R'] (f : R →+* R') (h : Split2 s r
       Matrix.map_one _ f.map_zero f.map_one]
 
 theorem action_section_cancel (h : Split2 s r c d) (y : κ → M.W) : act2 M.W s (act2 M.W r y) = y := by
-  rw [← arithmeticAction_mul_apply, h.derivationToDualNumbers, arithmeticAction_one_apply]
+  rw [← arithmeticAction_mul_apply, h.indexedComponent, arithmeticAction_one_apply]
 
 theorem action_kernel_vector_zero (h : Split2 s r c d) (z : Unit → M.W) : act2 M.W s (act2 M.W (colMatrix c) z) = 0 := by
   rw [← arithmeticAction_mul_apply, h.witness3, arithmeticAction_zero_apply]

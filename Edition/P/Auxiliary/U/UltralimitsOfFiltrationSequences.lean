@@ -83,7 +83,7 @@ theorem UltraLimit.power_limit (U : UltraLimit 𝒰 P N) (hx : Filtration2.unifo
     powFiltration ι (U.ultralimitFiltration x) = (U.latticeUltraproduct ι).ultralimitFiltration fun i => powFiltration ι (x i) := by
   refine Filtration2.ext (funext fun a => ?_)
   rw [powFiltration_step, CompleteValuedLattice.UltraLimit.ultraproduct_step _ hx, CompleteValuedLattice.UltraLimit.ultraproduct_step _ (power_seq_convergent hx)]
-  simp only [iInf_pow, UltraLimit.lattice_ultraproduct_class, powFiltration_step, U.card_pow_le_card_scaled]
+  simp only [iInf_pow, UltraLimit.lattice_ultraproduct_class, powFiltration_step, U.quotient_map_pow]
 end Pow
 
 theorem DimensionPreservingMap.dist_transfer_le_shifted {M N : FiniteRankModel.{u} R} {d : DimensionPreservingMap M N} {V : M.F} {V' : N.F} (of_equiv2 : Filtration2.IsOpposite (d.toFiltration3 V) V')
@@ -123,7 +123,7 @@ theorem UltraLimit.compatible_limit_neg (S : M.Sub ι) : Filtration2.IsCellSplit
 
 theorem UltraLimit.limit_has_property (hC : ∀ i j, (C i).c j = ⊤ ∨ (C i).c j = ⊥ ∨ ∃ t, (C i).c j = V.step t) :
     AsymptoticCompatibility (U.pushforward2 fun i => (C i).pushforward2) V (U.ultralimitFiltration fun i => (C i).coordinateFiltration2 fun j => -v i j) := by
-  have uniformly_approximable_translates := UltraLimit.uniformlyApproximable_mapFiltration (𝒰 := 𝒰) fun i => (C i).pushforward2
+  have hFamilyC := UltraLimit.uniformlyApproximable_mapFiltration (𝒰 := 𝒰) fun i => (C i).pushforward2
   have of_equiv2 : Filtration2.IsOpposite ((U.pushforward2 fun i => (C i).pushforward2).toFiltration3 V) (U.ultralimitFiltration fun i => (C i).coordinateFiltration2 fun j => -v i j) := by
     rw [U.transfer_eq_limit controlled_approx_of_same_point]
     exact (U.latticeUltraproduct Unit).limit_equiv (chain_seq_convergent controlled_approx_of_same_point) fun i => (C i).opposite_coordinate_filtrations (v i)
@@ -135,13 +135,13 @@ theorem UltraLimit.limit_has_property (hC : ∀ i j, (C i).c j = ⊤ ∨ (C i).c
   have inner_eq_integral_mul : ∀ x, pairing2 ((U.pushforward2 fun i => (C i).pushforward2).toFiltration3 x) ((U.pushforward2 fun i => (C i).pushforward2).toFiltration3 V) = pairing2 x V :=
     fun x => by
       rw [U.induced_eq_graded_filtration, U.induced_eq_graded_filtration]
-      exact tendsto_nhds_unique ((U.latticeUltraproduct Unit).tendsto_scaled_inner (uniformly_approximable_translates x) (uniformly_approximable_translates V))
+      exact tendsto_nhds_unique ((U.latticeUltraproduct Unit).tendsto_scaled_inner (hFamilyC x) (hFamilyC V))
         (tendsto_const_nhds.congr fun i => ((C i).gram_gradedFiltration (hC i) x).symm)
   refine ⟨of_equiv2, eval_pairing_cancels, inner_eq_integral_mul, fun x y => ?_⟩
   convert tendsto_dist_shift V x y using 2
   refine le_antisymm (le_ciInf (DimensionPreservingMap.dist_transfer_le_shifted of_equiv2 eval_pairing_cancels inner_eq_integral_mul x y)) ?_
   rw [U.induced_eq_graded_filtration, U.induced_eq_graded_filtration]
-  exact ge_of_tendsto' ((U.latticeUltraproduct Unit).tendsto_dist_ultraproduct (uniformly_approximable_translates x) (uniformly_approximable_translates y)) fun i => (C i).iInf_dist_add_smul_le_dist_graded (hC i) x y
+  exact ge_of_tendsto' ((U.latticeUltraproduct Unit).tendsto_dist_ultraproduct (hFamilyC x) (hFamilyC y)) fun i => (C i).iInf_dist_add_smul_le_dist_graded (hC i) x y
 end Limit
 
 theorem exists_invariant_ultralimit (M : FiniteRankModel.{u} R) (V : M.F) {G : Type} [Group G] (a : GroupAction2 G M)

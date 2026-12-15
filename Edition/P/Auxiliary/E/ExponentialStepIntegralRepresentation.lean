@@ -15,22 +15,22 @@ open scoped NNReal ENNReal
 noncomputable section
 namespace AuxiliaryTheory.PlanarValuation.CoordinateFiltrations
 
-def lossWeight (c b x : ℝ) : ℝ≥0∞ := if b ≤ x then ENNReal.ofReal (Real.exp c) else 0
+def exponentialStep (c b x : ℝ) : ℝ≥0∞ := if b ≤ x then ENNReal.ofReal (Real.exp c) else 0
 
-def toBoundedStep (φ : ℝ → ℝ) (B : Finset ℝ) (x : ℝ) : ℝ≥0∞ := B.sup fun b => lossWeight (φ b) b x
+def toBoundedStep (φ : ℝ → ℝ) (B : Finset ℝ) (x : ℝ) : ℝ≥0∞ := B.sup fun b => exponentialStep (φ b) b x
 
 section toBoundedStep
 variable {φ : ℝ → ℝ}
 
-theorem measurable_exp_step (c b : ℝ) : Measurable (lossWeight c b) :=
+theorem measurable_exp_step (c b : ℝ) : Measurable (exponentialStep c b) :=
   Measurable.ite measurableSet_Ici measurable_const measurable_const
 
 theorem lintegral_exp_step (μ : Measure ℝ) (c b : ℝ) :
-    ∫⁻ x, lossWeight c b x ∂μ = ENNReal.ofReal (Real.exp c) * μ (Ici b) := by
+    ∫⁻ x, exponentialStep c b x ∂μ = ENNReal.ofReal (Real.exp c) * μ (Ici b) := by
   rw [← lintegral_indicator_const measurableSet_Ici]
   rfl
 
-theorem bounded_step_insert (b : ℝ) (B : Finset ℝ) (x : ℝ) : toBoundedStep φ (insert b B) x = lossWeight (φ b) b x ⊔ toBoundedStep φ B x :=
+theorem bounded_step_insert (b : ℝ) (B : Finset ℝ) (x : ℝ) : toBoundedStep φ (insert b B) x = exponentialStep (φ b) b x ⊔ toBoundedStep φ B x :=
   Finset.sup_insert
 
 theorem measurable_bounded_step (B : Finset ℝ) : Measurable (toBoundedStep φ B) := by
@@ -40,21 +40,21 @@ theorem measurable_bounded_step (B : Finset ℝ) : Measurable (toBoundedStep φ 
 
 theorem bounded_step_le_exp (hφ : Monotone φ) (B : Finset ℝ) (x : ℝ) : toBoundedStep φ B x ≤ ENNReal.ofReal (Real.exp (φ x)) :=
   Finset.sup_le fun b _ => by
-    unfold lossWeight
+    unfold exponentialStep
     split_ifs with hb
     · exact ENNReal.ofReal_le_ofReal (Real.exp_le_exp.2 (hφ hb))
     · exact zero_le
 
 theorem exp_step_inf_bounded_step (hφ : Monotone φ) {B : Finset ℝ} {b b' : ℝ} (hb' : b' ∈ B) (last : ∀ c ∈ B, c ≤ b')
-    (hb : b' ≤ b) (x : ℝ) : lossWeight (φ b) b x ⊓ toBoundedStep φ B x = lossWeight (φ b') b x := by
+    (hb : b' ≤ b) (x : ℝ) : exponentialStep (φ b) b x ⊓ toBoundedStep φ B x = exponentialStep (φ b') b x := by
   by_cases hx : b ≤ x
   · have top : toBoundedStep φ B x = ENNReal.ofReal (Real.exp (φ b')) := by
       refine le_antisymm (Finset.sup_le fun c hc => ?_) (Finset.le_sup_of_le hb' (ite_eq_left (hb.trans hx)).ge)
-      rw [lossWeight, ite_eq_left (((last c hc).trans hb).trans hx)]
+      rw [exponentialStep, ite_eq_left (((last c hc).trans hb).trans hx)]
       exact ENNReal.ofReal_le_ofReal (Real.exp_le_exp.2 (hφ (last c hc)))
-    rw [top, lossWeight, lossWeight, ite_eq_left hx, ite_eq_left hx,
+    rw [top, exponentialStep, exponentialStep, ite_eq_left hx, ite_eq_left hx,
       inf_eq_right.2 (ENNReal.ofReal_le_ofReal (Real.exp_le_exp.2 (hφ hb)))]
-  · simp [lossWeight, hx]
+  · simp [exponentialStep, hx]
 
 theorem lintegral_exp_le_iSup_rational_steps (hφ : Continuous φ) (μ : Measure ℝ) :
     ∫⁻ x, ENNReal.ofReal (Real.exp (φ x)) ∂μ ≤ ⨆ t : Finset ℚ, ∫⁻ x, toBoundedStep φ (t.image (↑)) x ∂μ := by
@@ -65,7 +65,7 @@ theorem lintegral_exp_le_iSup_rational_steps (hφ : Continuous φ) (μ : Measure
   obtain ⟨u, -, lt, lim⟩ := Real.exists_seq_rat_strictMono_tendsto x
   have cont : Continuous fun y => ENNReal.ofReal (Real.exp (φ y)) := ENNReal.continuous_ofReal.comp (by fun_prop)
   refine le_of_tendsto' ((cont.tendsto x).comp lim) fun n => le_iSup_of_le {u n} ?_
-  simp [toBoundedStep, lossWeight, (lt n).le]
+  simp [toBoundedStep, exponentialStep, (lt n).le]
 
 end toBoundedStep
 
@@ -88,7 +88,7 @@ variable (h : IsGaussianRank r) {ρ : RankRealization r} (W : UnitIntervalModel 
 include h
 
 theorem rel_coordinate_eq_lintegral_step (e : E) (b c : ℝ) :
-    ρ.M.rel (ρ.coordinateSubmodule e b ⟨0, c⟩) (ρ.K ⟨0, 0⟩) = ∫⁻ x, lossWeight c b x ∂(importedProjectiveLevelBound h W e).extendedGroupLaw := by
+    ρ.M.rel (ρ.coordinateSubmodule e b ⟨0, c⟩) (ρ.K ⟨0, 0⟩) = ∫⁻ x, exponentialStep c b x ∂(importedProjectiveLevelBound h W e).extendedGroupLaw := by
   rw [lintegral_exp_step, h.rel_cut_base_scale, ← ofReal_coordinate_tail h, ← measure_real_Ici_eq_tail h W, ofReal_measureReal]
 
 theorem coordinate_inf_step_span (hφ : Monotone φ) (e : E) {B : Finset ℝ} {b b' : ℝ} (hb' : b' ∈ B) (last : ∀ c ∈ B, c ≤ b')
@@ -106,10 +106,10 @@ theorem rel_step_span_eq_lintegral (hφ : Monotone φ) (e : E) (B : Finset ℝ) 
     rcases B.eq_empty_or_nonempty with rfl | ne
     · simp [stepSpan, toBoundedStep, ρ.M.rel_sup_left, rel_coordinate_eq_lintegral_step h W]
     have hb' := B.max'_mem ne
-    have stageConst_bounds := rel_add_rel_eq_rel_sup_add_rel_inf (base_le_coordinate ρ e b ⟨0, φ b⟩) (base_le_step_span ρ e φ B)
+    have hPhiAux := rel_sup_add_rel_inf (base_le_coordinate ρ e b ⟨0, φ b⟩) (base_le_step_span ρ e φ B)
     rw [← step_span_insert, coordinate_inf_step_span h hφ e hb' B.le_max' (hB _ hb').le, ih, rel_coordinate_eq_lintegral_step h W e b (φ b),
-      ← lintegral_add_left (measurable_exp_step _ _)] at stageConst_bounds
-    refine (ENNReal.add_left_inj (rel_cuts_ne_top h ρ e b (φ (B.max' ne)))).1 (stageConst_bounds.trans ?_)
+      ← lintegral_add_left (measurable_exp_step _ _)] at hPhiAux
+    refine (ENNReal.add_left_inj (rel_coordinate_submodule_ne_top h ρ e b (φ (B.max' ne)))).1 (hPhiAux.trans ?_)
     rw [rel_coordinate_eq_lintegral_step h W, ← lintegral_add_left (measurable_bounded_step _)]
     refine lintegral_congr fun x => ?_
     rw [bounded_step_insert, ← exp_step_inf_bounded_step hφ hb' B.le_max' (hB _ hb').le, max_add_min]

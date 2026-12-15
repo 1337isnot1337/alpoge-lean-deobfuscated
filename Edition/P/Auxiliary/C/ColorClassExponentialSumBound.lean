@@ -53,10 +53,10 @@ theorem sum_exp_restricted_value_le (F : Flat) (a : WeightedTensor) {M ι : Type
       if v ∈ S then c v (z v).1 = e (z v).2 else (z v).2 = i₀ := by
     rw [indexed_sum_apply_of_mem h₀] at hz
     obtain ⟨⟨h2, h3⟩, h4⟩ := ite_ne_right_iff.1 hz
-    obtain ⟨h5, h6⟩ := ite_ne_right_iff.1 h4
+    obtain ⟨h5, hNe⟩ := ite_ne_right_iff.1 h4
     split_ifs with hWitness
     · rw [h2 v hWitness, ← h5]
-      exact hc _ h6 v hWitness v₀ h₀
+      exact hc _ hNe v hWitness v₀ h₀
     · exact h3 v hWitness
   have h2 := (ofFlat F.toTensorValuation a.y).weighted_val_masked_comap_le (indexed_sum_ne_zero ⟨v₀, h₀⟩ (hT i₀))
     (fun v x => if v ∈ S then c v x.1 = e x.2 else x.2 = i₀) (fun _ x => x.1) (T := a.T) (fun z hz => ?_) hp a.wt

@@ -46,7 +46,7 @@ theorem determinedBy_restrict_of_dependsOn {Γ : Type} {Z : SampleDomain → Γ}
 variable {K : Type} [Field K] {W : EquivariantModel K}
 
 theorem supported_index_element (I : Finset CoordSlot) : SupportedOn I (indexElement W I) := supported_of_adapted_path (PartitionPath.supported_negative_step le_top)
-theorem polar_index_element (I : Finset CoordSlot) : InFixedPolar (indexElement W I) := polar_of_adapted_path ⟨I, PartitionPath.supported_negative_step le_top⟩
+theorem in_fixed_polar_of_finset (I : Finset CoordSlot) : InFixedPolar (indexElement W I) := polar_of_adapted_path ⟨I, PartitionPath.supported_negative_step le_top⟩
 theorem smul_indexElement_of_renaming {g : RenamingGroup} (hg : Renaming g.1 I) : g • indexElement W I = indexElement W I :=
   (SignedDigitExpansion.neg_eq_of_agreeOff_eq (B := ⟨g, I⟩) (B' := SignedDigitExpansion.copySupport I) hg.move_coordinate_relations.2).trans (one_smul _ _)
 
@@ -74,7 +74,7 @@ private theorem gram_shift_le_union_of_supported (hd : Disjoint I J) (hu : Suppo
   have level : pairing2 x (partitionValue W (restrictTo I)) + pairing2 x (indexElement W I) = 0 := projectiveNumerator
   have split := inner_box_left_of_compatible x (indexElement W I) (indexElement W J)
   have low := inner_box_left_of_compatible x u (θ • indexElement W (I ∪ J))
-  rw [← indexElement_disjoint_union hd, inner_comm x (indexElement W J), gram_eq_zero_of_disjoint_support hd.symm (polar_index_element J) (supported_index_element J) hx] at split
+  rw [← indexElement_disjoint_union hd, inner_comm x (indexElement W J), gram_eq_zero_of_disjoint_support hd.symm (in_fixed_polar_of_finset J) (supported_index_element J) hx] at split
   rw [inner_smul_right2, inner_comm x (_ ⊞₂ _), inner_comm x u] at low
   rw [gram_box_smul_opposite (partition_index_opposite _) (orthogonal_neg_top_of_on hu) projectiveNumerator, inner_comm (partitionValue W _) x]
   nlinarith [θ.coe_nonneg]
@@ -82,29 +82,29 @@ private theorem gram_shift_le_union_of_supported (hd : Disjoint I J) (hu : Suppo
 theorem stabilizerProj_shift_disjoint_union (hd : Disjoint I J) (hu : SupportedOn I u) (θ : ℝ≥0) :
     stabilizerProj (restrictTo (I ∪ J)) (u ⊞₂ θ • indexElement W (I ∪ J)) = stabilizerProj (restrictTo I) (u ⊞₂ θ • indexElement W I) := by
   obtain ⟨cone, closed⟩ := stabilizer_fixed_closed_subcone (X := W.M.F) (restrictTo (I ∪ J))
-  obtain ⟨boxData, hBoxSpec⟩ := stabilizer_fixed_closed_subcone (X := W.M.F) (restrictTo I)
-  obtain ⟨mem, sq, -, -, controlled_approx_of_same_point⟩ := subcone_projection_estimates cone closed (u ⊞₂ θ • indexElement W (I ∪ J))
-  obtain ⟨mem₁, sq₁, le₁, -⟩ := subcone_projection_estimates boxData hBoxSpec (u ⊞₂ θ • indexElement W I)
+  obtain ⟨boxData, hFixedClosed⟩ := stabilizer_fixed_closed_subcone (X := W.M.F) (restrictTo I)
+  obtain ⟨mem, sq, -, -, hConeEstimate⟩ := subcone_projection_estimates cone closed (u ⊞₂ θ • indexElement W (I ∪ J))
+  obtain ⟨mem₁, sq₁, le₁, -⟩ := subcone_projection_estimates boxData hFixedClosed (u ⊞₂ θ • indexElement W I)
   rw [stabilizerProj, stabilizerProj]
   set p := proj {y : W.M.F | Invariant2 (restrictTo (I ∪ J)) y} (u ⊞₂ θ • indexElement W (I ∪ J))
   set p₁ := proj {y : W.M.F | Invariant2 (restrictTo I) y} (u ⊞₂ θ • indexElement W I)
-  have matrixBlock : supportProj I p = stabilizerProj (restrictTo I) p :=
+  have hRestrictEq : supportProj I p = stabilizerProj (restrictTo I) p :=
     support_proj_eq_stabilizer_proj hd (restrict_dependsOn I) (restrict_dependsOn J) (Invariant2.mono mem (restrict_union_determinedBy_pair I J))
   have avg : pairing2 p (u ⊞₂ θ • indexElement W I) ≤ pairing2 (supportProj I p) (u ⊞₂ θ • indexElement W I) :=
     (subcone_projection_estimates (supported_on_closed_subcone I).1 (supported_on_closed_subcone I).2 p).2.2.1 _
       ((supported_on_closed_subcone I).1.box _ hu _ ((supported_on_closed_subcone I).1.smul θ _ (supported_index_element I)))
   have down := gram_union_shift_le_of_fixed hd hu mem θ
-  have top := le₁ _ (subcone_projection_estimates boxData hBoxSpec p).1
+  have top := le₁ _ (subcone_projection_estimates boxData hFixedClosed p).1
   have cs := (le_abs_self _).trans (abs_inner_le_norm_mul_norm p₁ (stabilizerProj (restrictTo I) p))
   have short : norm2 (stabilizerProj (restrictTo I) p) ≤ norm2 p := by
-    have := EquivariantIndependence.norm_sq_eq_proj_sq_add_dist_sq boxData hBoxSpec p
+    have := EquivariantIndependence.norm_sq_eq_proj_sq_add_dist_sq boxData hFixedClosed p
     exact le_of_sq_le_sq (by rw [this]; exact le_add_of_nonneg_right (sq_nonneg _)) (normOf_nonneg _)
-  rw [matrixBlock, inner_comm p, inner_comm (stabilizerProj _ _)] at avg
+  rw [hRestrictEq, inner_comm p, inner_comm (stabilizerProj _ _)] at avg
   have norm : norm2 p ^ 2 ≤ norm2 p₁ * norm2 p :=
     sq.symm.trans_le (down.trans (avg.trans (top.trans
       (cs.trans (mul_le_mul_of_nonneg_left short (normOf_nonneg _))))))
   have up := gram_shift_le_union_of_supported hd hu (Invariant2.supported_on_of_depends_on mem₁ (restrict_dependsOn I)) θ
-  have close := controlled_approx_of_same_point p₁ (Invariant2.mono mem₁ (pair_index_mutual_dependence Finset.subset_union_left))
+  have close := hConeEstimate p₁ (Invariant2.mono mem₁ (pair_index_mutual_dependence Finset.subset_union_left))
   refine (dist_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 (le_antisymm ?_ (sq_nonneg _)))).symm
   nlinarith [sq_nonneg (norm2 p - norm2 p₁)]
 
@@ -134,6 +134,6 @@ theorem dist_sq_stabilizerProj_box_le (hd : Disjoint I J) {u₁ secondVolume : W
   have loc := (coordinate_restriction_nondegenerate I).1
   rw [box_index_shift_disjoint_union hd h₁ h₂, stabilizer_proj_eq_of_mutual_dep (restrict_union_determinedBy_pair I J) (pair_determinedBy_restrict_union I J)]
   exact dist_pair_proj_sq_le_of_disjoint hd (restrict_dependsOn I) (restrict_dependsOn J) (on h₁) (on h₂)
-    (polar_box_smul_opposites (partition_index_opposite I) ⟨polar_partitionElement loc, (partitionElement_fixedByStabilizer loc).finitely_supported loc⟩ ⟨polar_index_element I, I, supported_index_element I⟩ n₁ h₁.eval_pairing_cancels θ).2 n₁'
+    (polar_box_smul_opposites (partition_index_opposite I) ⟨polar_partitionElement loc, (partitionElement_fixedByStabilizer loc).finitely_supported loc⟩ ⟨in_fixed_polar_of_finset I, I, supported_index_element I⟩ n₁ h₁.eval_pairing_cancels θ).2 n₁'
 
 end AuxiliaryTheory.PrimeCoordinates.SupportedStabilizerProjections

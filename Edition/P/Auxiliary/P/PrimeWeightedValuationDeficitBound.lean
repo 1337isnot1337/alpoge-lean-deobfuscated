@@ -18,7 +18,7 @@ variable {V : Type} {X Y : V → Type} [Fintype V] [DecidableEq V] [∀ v, Finty
 section totalIntegralDrop
 variable {P : Type}
 
-def totalIntegralDrop (F : TensorValuation P) (ℓ : ℕ) (G : ℝ) (T : (∀ v, X v) → ℚ) (y : V → P) : ℝ := F.val (mkLabeled T y) - valClosure F ℓ G T y
+def totalIntegralDrop (F : TensorValuation P) (ℓ : ℕ) (G : ℝ) (T : (∀ v, X v) → ℚ) (y : V → P) : ℝ := F.val (mkLabeled T y) - asymptoticValuation F ℓ G T y
 
 variable {F : TensorValuation P} {ℓ : ℕ} {G : ℝ} {y : V → P} (hℓ : ℓ.Prime) (hG : F.g y ≤ G) (hGNonneg : 0 < G)
   {S : (∀ v, X v) → ℚ} {T : (∀ v, Y v) → ℚ}
@@ -26,7 +26,7 @@ include hℓ hG hGNonneg
 
 theorem valuation_deficit_congr (h : Equivalent S T) (hT : T ≠ 0) : totalIntegralDrop F ℓ G S y = totalIntegralDrop F ℓ G T y := by
   rw [totalIntegralDrop, totalIntegralDrop, F.congr h,
-    le_antisymm (generated_closure_mono hℓ hG hGNonneg h.1 (ne_zero_of_equivalent h hT)) (generated_closure_mono hℓ hG hGNonneg h.2 hT)]
+    le_antisymm (asymptotic_valuation_mono hℓ hG hGNonneg h.1 (ne_zero_of_equivalent h hT)) (asymptotic_valuation_mono hℓ hG hGNonneg h.2 hT)]
 
 theorem valuation_deficit_le_tensor (hS : S ≠ 0) (hT : T ≠ 0) (hint : Integral T) :
     totalIntegralDrop F ℓ G S y ≤ totalIntegralDrop F ℓ G (tensor2 S T) y := by
@@ -62,7 +62,7 @@ private theorem le_of_eventually_mul_le_mul_add {a b c : ℝ} (h : ∀ᶠ n : �
   obtain ⟨n, h1, h2⟩ := (h.and (hlim.eventually_gt_atTop c)).exists
   linarith
 
-private theorem le_of_forall_pos_le_add_mul {D L c : ℝ} (h : ∀ κ ∈ Set.Ioo (0 : ℝ) 1, (1 - κ) * (D - κ * L) ≤ c) : D ≤ c := by
+private theorem le_of_perturbed_le {D L c : ℝ} (h : ∀ κ ∈ Set.Ioo (0 : ℝ) 1, (1 - κ) * (D - κ * L) ≤ c) : D ≤ c := by
   have hlim : Tendsto (fun κ : ℝ => (1 - κ) * (D - κ * L)) (𝓝[>] 0) (𝓝 ((1 - 0) * (D - 0 * L))) :=
     tendsto_nhdsWithin_of_tendsto_nhds (Continuous.tendsto (by fun_prop) 0)
   simpa using le_of_tendsto hlim (mem_of_superset (Ioo_mem_nhdsGT one_pos) h)
@@ -112,24 +112,24 @@ private theorem eventually_scaled_deficit_sum_le {κ η : ℝ} (hκ : κ ∈ Set
     ∀ᶠ n : ℕ in atTop, (1 - κ) * ∑ ℓ ∈ S, Real.log ℓ * (n * (totalIntegralDrop C.F.toTensorValuation ℓ G O y - κ) - η) ≤
       n * (h + j) + Real.log 2 := by
   have hg : C.F.g y ≤ G := (C.F.g_eq_half_support_integral y).trans_le hG
-  have imported_bound_spec := (eventually_all_finset S).2 fun ℓ hℓ => PlanarValuation.eventually_exists_integral_approx (hS ℓ hℓ) hg hGNonneg hO h0 hκ.1
-  filter_upwards [imported_bound_spec, eventually_ge_atTop 1] with n hn hn1
+  have hEventuallyAll := (eventually_all_finset S).2 fun ℓ hℓ => PlanarValuation.eventually_exists_integral_approx (hS ℓ hℓ) hg hGNonneg hO h0 hκ.1
+  filter_upwards [hEventuallyAll, eventually_ge_atTop 1] with n hn hn1
   choose! b U hU hEq2 hb hVal2 using fun ℓ hℓ => hn ℓ hℓ η
-  obtain ⟨R, hR, hLow4, hInd2⟩ := exists_log_nat_between (mul_nonneg n.cast_nonneg hj)
+  obtain ⟨R, hR, hLogRLower, hLogRUpper⟩ := exists_log_nat_between (mul_nonneg n.cast_nonneg hj)
   have he := Equivalent.of_equiv3 _ (paired_tensor_pow_eq_tensor_pow (O := O) n)
   have core := prime_power_log_sum_le_height C (he.1.curve_coordinates_integral_over_x (hO.scale2 n)) (ne_zero_of_equivalent he (tensorPow_ne_zero h0 n)) y (hh.pairedTensorPow n) hEtaNonneg
     (flat_condition_paired_tensor_pow h0 hEtaNonneg hProd hn1) hR ((output_log_size_pow n).trans_le (by linarith)) S hS
     (fun ℓ x => U ℓ fun v => pairedPowerEquiv n v (x v)) b (η := η)
-    (fun ℓ hℓ => ⟨fun _ => hU ℓ hℓ _, fun _ => hEq2 ℓ hℓ _, fun hNonzero => ?_⟩) hκ hη
+    (fun ℓ hℓ => ⟨fun _ => hU ℓ hℓ _, fun _ => hEq2 ℓ hℓ _, fun hLocal => ?_⟩) hκ hη
   · have hsum : ∑ ℓ ∈ S, Real.log ℓ * (n * (totalIntegralDrop C.F.toTensorValuation ℓ G O y - κ) - η) ≤ ∑ ℓ ∈ S, b ℓ * Real.log ℓ :=
       sum_le_sum fun ℓ hℓ => (mul_le_mul_of_nonneg_left (hb ℓ hℓ) (Real.log_natCast_nonneg ℓ)).trans_eq (mul_comm ..)
     linarith [mul_le_mul_of_nonneg_left hsum (sub_pos.2 hκ.2).le]
   · have hU' : Equivalent (fun x => U ℓ fun v => pairedPowerEquiv n v (x v)) (U ℓ) := Equivalent.of_equiv3 _ fun _ => rfl
     rw [C.F.congr hU', val_paired_tensor_pow]
-    exact hVal2 ℓ hℓ (hU'.1.upper_companion.ne_zero_of_ne_zero hNonzero)
+    exact hVal2 ℓ hℓ (hU'.1.upper_companion.ne_zero_of_ne_zero hLocal)
 
 private theorem sum_log_mul_deficit_le : ∑ ℓ ∈ S, Real.log ℓ * totalIntegralDrop C.F.toTensorValuation ℓ G O y ≤ h + j := by
-  refine le_of_forall_pos_le_add_mul (L := ∑ ℓ ∈ S, Real.log ℓ) fun κ hκ => ?_
+  refine le_of_perturbed_le (L := ∑ ℓ ∈ S, Real.log ℓ) fun κ hκ => ?_
   let η := (Flat.halfSupportIntegral y * Real.log 4 + 1) / κ
   have hη : Flat.halfSupportIntegral y * Real.log 4 < κ * η := by
     rw [mul_div_cancel₀ _ hκ.1.ne']
@@ -151,10 +151,10 @@ theorem HasSequentialCertificate.sum_log_mul_deficit_le (C : MinimalFlatLiouvill
     (hGNonneg : 0 < G) (hOrderCond : HasSequentialCertificate T y ord h j {F | C.F.val (mkLabeled T y) - baseMap ≤ F.val (mkLabeled T y)})
     {S : Finset ℕ} (hS : ∀ ℓ ∈ S, ℓ.Prime) : ∑ ℓ ∈ S, Real.log ℓ * totalIntegralDrop C.F.toTensorValuation ℓ G T y ≤ h + j := by
   obtain ⟨Wi2, Wo, _, _, O, he, hh, hProd⟩ := hOrderCond
-  have hProdAux2 : HasUniformSpreadGain O y (C.F.val (mkLabeled O y) - baseMap) (outputLogSize Wo - j) := fun F hF =>
+  have hValDiff : HasUniformSpreadGain O y (C.F.val (mkLabeled O y) - baseMap) (outputLogSize Wo - j) := fun F hF =>
     hProd F (by rwa [C.F.congr he, F.congr he] at hF)
   refine le_of_eq_of_le (sum_congr rfl fun ℓ hℓ => ?_)
-    (SequentialTensorBounds.sum_log_mul_deficit_le C (he.1.curve_coordinates_integral_over_x hT) (ne_zero_of_equivalent he h0) hh hEtaNonneg hj hProdAux2 hG hGNonneg hS)
+    (SequentialTensorBounds.sum_log_mul_deficit_le C (he.1.curve_coordinates_integral_over_x hT) (ne_zero_of_equivalent he h0) hh hEtaNonneg hj hValDiff hG hGNonneg hS)
   rw [valuation_deficit_congr (hS ℓ hℓ) ((C.F.g_eq_half_support_integral y).trans_le hG) hGNonneg he h0]
 
 end AuxiliaryTheory.PlanarValuation.SequentialTensorBounds

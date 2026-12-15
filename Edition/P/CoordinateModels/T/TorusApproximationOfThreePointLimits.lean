@@ -29,11 +29,11 @@ theorem localPairScore (j i : ℕ) :
     IsEigen (N.subst_computed_inputs fun a => binomialSequence (PrimeFieldClosure p) (-1) (-1) i (scaledFloor p j a)) y y (i / (p : ℝ) ^ j) := fun β => by
   obtain ⟨G, -, fn, ge, lt⟩ := N.exists_grading_of_opposite (Fact.out : p.Prime).ne_zero j
   have compl := fun a => FiniteRankModel.isCompl_step_one_sub_ceil N.of_equiv2 (law_basis_singleton_zero a)
-  have hSteps : ∀ l : ℤ, G.lowerTail l = N.down2.step (-(l / (p : ℝ) ^ j)) := fun l => by
+  have hStepEq2 : ∀ l : ℤ, G.lowerTail l = N.down2.step (-(l / (p : ℝ) ^ j)) := fun l => by
     refine FiniteRankModel.eq_of_le_of_dim_le ((lt l).trans_le (iSup₂_le fun b hb => N.down2.anti (le_of_lt hb))) ?_
     linarith [FiniteRankModel.dim_add_eq_mass_of_isCompl (compl (l / (p : ℝ) ^ j)), FiniteRankModel.dim_add_eq_mass_of_isCompl (ge l ▸ G.isCompl_step_of_no_atom l)]
   let S : BinomialFiltrationBounds.AffineWeightedSystem M := ⟨N.up, N.down2, y, G, 1 / p ^ j, compl, fun l => by rw [ge, mul_one_div],
-    fun l => by rw [hSteps, mul_one_div]⟩
+    fun l => by rw [hStepEq2, mul_one_div]⟩
   have fixed : ∀ e, S.GenericFiberDistBound (1, 1) ((p : ℝ≥0) ^ e) := fun e T => by
     have h := GradedThreePointLimits.dist_threePointLimit_le T.x₀ T.x₁ T.x' ((p : ℝ≥0) ^ e • N.up) ((p : ℝ≥0) ^ e • y) ((p : ℝ≥0) ^ e • N.down2)
       (1 : PrimeFieldClosure p)
@@ -41,7 +41,7 @@ theorem localPairScore (j i : ℕ) :
   rw [← fn, ← mul_one_div]
   exact S.localPairScore p rfl law_basis_singleton_zero (v := (1, 1)) (by simp) fixed i β
 
-private theorem controlled_smul (D : ℕ) {t : (PrimeFieldClosure p)ˣ} (ht : t ≠ 1) :
+private theorem controlled_approx_torus_pow (D : ℕ) {t : (PrimeFieldClosure p)ˣ} (ht : t ≠ 1) :
     ControlledApprox ((p : ℝ≥0) ^ D • gradingThreePointLimit N y ((t : PrimeFieldClosure p) ^ p ^ D : PrimeFieldClosure p)) (unitAction2 (N.tor p D t)⁻¹ • (p : ℝ≥0) ^ D • y) 2 := by
   have hp := (Fact.out : p.Prime).ne_zero
   obtain ⟨G, -, fn, ge, lt⟩ := N.exists_grading_of_opposite hp D
@@ -105,7 +105,7 @@ theorem controlled_limit_inverse_torus (D : ℕ) (t : (PrimeFieldClosure p)ˣ) :
     push_cast
     gcongr
     norm_num
-  obtain ⟨h₁, h₂⟩ := controlled_smul law_basis_singleton_zero fix D ht
+  obtain ⟨h₁, h₂⟩ := controlled_approx_torus_pow law_basis_singleton_zero fix D ht
   refine ⟨fun a => ?_, fun a => ?_⟩
   · have := h₁ (a * p ^ D)
     rw [unitAction_step2, Filtration2.smul_step_of_ne_zero hΛ, Filtration2.smul_step_of_ne_zero hΛ, up] at this

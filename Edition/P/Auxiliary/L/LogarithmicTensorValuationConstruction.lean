@@ -85,7 +85,7 @@ theorem labeledHeight_add_le_max_mul [Nonempty V] {S T : (∀ v, X v) → ℚ} (
   refine (labeledHeight_mono h y (hres k)).trans ?_
   rw [labeledHeight_tensor h, labeledHeight_tensor h, labeledHeight_tensorPow h, labeledHeight_tensorPow h, mul_pow, mul_comm (m ^ n)]
   have hS0 := labeledHeight_nonneg h y S
-  have hT0 := labeledHeight_nonneg h y T
+  have hPowBound := labeledHeight_nonneg h y T
   calc _ ≤ u ^ n * (m ^ k * m ^ (n - k)) := by gcongr; exacts [le_max_left .., le_max_right ..]
     _ = u ^ n * m ^ n := by rw [← pow_add, hk']
 

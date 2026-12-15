@@ -27,7 +27,7 @@ theorem fiber_dist_le_of_one_change [Infinite K] (D D' : LocalModels.Data2 M k) 
                by_cases h : a = b
                · subst h; simpa using GenericFiberSampling.isIntegerStep_zero
                · simpa [Function.update_of_ne h] using E.int a }
-  let combined_hypotheses : LocalModels.Data2 M j :=
+  let droppedData : LocalModels.Data2 M j :=
     { g := D.g ∘ b.succAbove, det := fun v => D.det _,
       pairwise_first_rows_independent := fun v w h => D.pairwise_first_rows_independent (b.succAbove_right_injective.ne h),
       z := D.z ∘ b.succAbove, R := D.R ∘ b.succAbove, int := fun v => D.int _ }
@@ -36,10 +36,10 @@ theorem fiber_dist_le_of_one_change [Infinite K] (D D' : LocalModels.Data2 M k) 
     rw [Finset.sum_eq_single b (fun a _ ha => by simp [drop, Function.update_of_ne ha]) (by simp)]
     simp [drop, norm2]
   have left : ∀ E : LocalModels.Data2 M (j + 1), (∀ a ≠ b, E.g a = D.g a) → (∀ a ≠ b, E.z a = D.z a) →
-      (drop E).supportFiltration.eval2 p = combined_hypotheses.supportFiltration.eval2 p := fun E hE hEPrime => by
-    have := LocalModels.support_genericFiber_reindex_translate combined_hypotheses (drop E) b.succAboveEmb 0
-      (fun v => ⟨1, by simp [drop, combined_hypotheses, hE _ (b.succAbove_ne v)]⟩)
-      (fun v => by simp [drop, combined_hypotheses, hEPrime _ (b.succAbove_ne v)])
+      (drop E).supportFiltration.eval2 p = droppedData.supportFiltration.eval2 p := fun E hE hFiberCondition => by
+    have := LocalModels.support_genericFiber_reindex_translate droppedData (drop E) b.succAboveEmb 0
+      (fun v => ⟨1, by simp [drop, droppedData, hE _ (b.succAbove_ne v)]⟩)
+      (fun v => by simp [drop, droppedData, hFiberCondition _ (b.succAbove_ne v)])
       (fun w hw => by
         obtain rfl : w = b := by simpa using hw
         simp [drop]) p 1 one_ne_zero
@@ -50,7 +50,7 @@ theorem fiber_dist_le_of_one_change [Infinite K] (D D' : LocalModels.Data2 M k) 
   have n₂ := controlled_approx_of_same_point D'
   rw [e₁] at n₁
   rw [e₂] at n₂
-  linarith [dist_triangle_right (D.supportFiltration.eval2 p) (D'.supportFiltration.eval2 p) (combined_hypotheses.supportFiltration.eval2 p)]
+  linarith [dist_triangle_right (D.supportFiltration.eval2 p) (D'.supportFiltration.eval2 p) (droppedData.supportFiltration.eval2 p)]
 
 
 def branchSpace {m' : ℕ} (σ : Fin k → Fin m') (a : Fin k) : ℕ := (finProdFinEquiv (a, σ a) : ℕ) + 1
@@ -86,18 +86,18 @@ theorem generic_inner_le_sum_node_gram (z : ℕ → M.F) {R : ℕ} (hz : ∀ s, 
       ∑ a, pairing2 (z (x a)) ((chartData z hz x hx).supportFiltration.eval2 ((x a : K), 1)) := by
   rw [← LocalModels.Data2.filtrationScore_supportFiltration, LocalModels.Data2.filtrationScore]
   have dg := GenericFiberSampling.saturatedFiltration_degree_nonneg (chartData z hz x hx).supportFiltration
-  have hSumEstimate4 : ∀ a, (chartData z hz x hx).supportFiltration.truncatedLocalPairing ((chartData z hz x hx).g a) ((chartData z hz x hx).z a)
+  have hChartFiltration : ∀ a, (chartData z hz x hx).supportFiltration.truncatedLocalPairing ((chartData z hz x hx).g a) ((chartData z hz x hx).z a)
       ((chartData z hz x hx).R a) ≤ pairing2 (z (x a)) ((chartData z hz x hx).supportFiltration.eval2 ((x a : K), 1)) := fun a => by
     have := (LocalModels.truncated_local_pairing_bounds ((chartData z hz x hx).det a) (chartData z hz x hx).supportFiltration _ _
       ((chartData z hz x hx).int a)).2
     have e : (-(chartData z hz x hx).g a 0 1, (chartData z hz x hx).g a 0 0) = ((x a : K), 1) := by
       simp [chartData, intMatrixCast]
     rwa [e] at this
-  linarith [Finset.sum_le_sum fun a (_ : a ∈ univ) => hSumEstimate4 a]
+  linarith [Finset.sum_le_sum fun a (_ : a ∈ univ) => hChartFiltration a]
 
 theorem normalized_energy_inequality {k G E r : ℝ} (hk : 0 < k) (h : G - k * E ≤ k * (2 * r ^ 2)) :
     r ^ 2 + k⁻¹ ^ 2 * G - 2 * k⁻¹ * E ≤ r ^ 2 - k⁻¹ ^ 2 * G + 4 * r ^ 2 * k⁻¹ := by
-  have scaledSeq := mul_le_mul_of_nonneg_left h (sq_nonneg k⁻¹)
+  have hInvSqMulLe := mul_le_mul_of_nonneg_left h (sq_nonneg k⁻¹)
   have e₁ : k⁻¹ ^ 2 * (G - k * E) = k⁻¹ ^ 2 * G - k⁻¹ * E := by field_simp
   have e₂ : k⁻¹ ^ 2 * (k * (2 * r ^ 2)) = 2 * r ^ 2 * k⁻¹ := by field_simp
   linarith
@@ -115,7 +115,7 @@ theorem choose_samples : sampledFiberAverageEstimate := by
   let f : Fin k → (Fin k → Fin m') → ℝ := fun b σ => pairing2 (z (branchSpace σ b)) (h σ (branchSpace σ b))
   let q : (Fin k → Fin m') → Fin k → Fin m' → ℝ := fun σ b i =>
     pairing2 (z (branchSpace (Function.update σ b i) b)) (h σ (branchSpace (Function.update σ b i) b))
-  have hrZeroCond : 0 ≤ r := hr 0 ▸ dist_nonneg
+  have hRNonneg : 0 ≤ r := hr 0 ▸ dist_nonneg
   have deg : ∀ σ, G σ ≤ ∑ b, f b σ := fun σ => generic_inner_le_sum_node_gram z hz (branchSpace σ) (nodeIndex_cast_injective σ)
   have move : ∀ σ b i, f b (Function.update σ b i) - q σ b i ≤ 2 * r ^ 2 := fun σ b i => by
     refine (inner_sub_le_norm_mul_dist _ _ _).trans ?_

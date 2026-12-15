@@ -78,7 +78,7 @@ lemma all_eq_insert_of_mem (ha : a ∈ Q) (x : V → X) :
     modular_uniform_below_budget K X (insert c Q) x = indicator2 (x a = x c) * modular_uniform_below_budget K X Q x := by
   simp only [modular_uniform_below_budget, indicator_mul, mem_insert]; congr 1; grind
 lemma SubFamily.equalityExponent_insert_le (h : SubFamily φ) (ha : a ∈ Q) (c) : equalityExponent φ (insert c Q) ≤ d φ a c + equalityExponent φ Q := by
-  refine le_left_of_product_le ?_
+  refine le_of_two_rpow_le_two_rpow ?_
   rw [← h.all_eq_bool_eq_two_rpow, funext (all_eq_insert_of_mem ha)]
   exact h.pointwise_mul_le_two_rpow _ _ (by simpa using h.equality_indicator_le_two_rpow (Y := Bool) (r := 1) (by simp) a c id id) (h.all_eq_bool_eq_two_rpow Q).le
 
@@ -96,7 +96,7 @@ lemma SubFamily.pull (h : SubFamily φ) (σ : W → V) : ∃ ψ : FiniteTensor K
       exact le_antisymm (h.sub2 (S := push _ (tensor2 S.f T.f))
         (fun _ s => (fun w => (s w).1, fun w => (s w).2)) fun _ => rfl)
         (h.sub2 (T := push _ (tensor2 S.f T.f)) (fun _ s w => (s.1 w, s.2 w)) fun _ => rfl)⟩
-  refine ⟨_, hψ, fun a b => le_antisymm (le_left_of_product_le ?_) (le_left_of_product_le ?_)⟩
+  refine ⟨_, hψ, fun a b => le_antisymm (le_of_two_rpow_le_two_rpow ?_) (le_of_two_rpow_le_two_rpow ?_)⟩
   · rw [d, ← hψ.triple_eq_bool_eq_two_rpow]
     have := h.equality_indicator_le_two_rpow (Y := Bool) (r := 1) (by simp) (σ a) (σ b) (fun s : W → Bool => s a) fun s => s b
     rw [one_mul] at this
@@ -104,7 +104,7 @@ lemma SubFamily.pull (h : SubFamily φ) (σ : W → V) : ∃ ψ : FiniteTensor K
   · rw [d, d, ← h.triple_eq_bool_eq_two_rpow, ← hψ.triple_eq_bool_eq_two_rpow]; exact h.sub2 (fun _ s _ => s) fun x => rfl
 
 abbrev Sub (k j : ℕ) := {B : Finset (Fin k) // #B = j}
-lemma exists_sevenSlotCoord_equiv {k i j : ℕ} (e : k = i + j) : ∃ E : Sub k i → (Fin i ⊕ Fin j ≃ Fin k),
+lemma exists_equiv_mem_iff_is_left {k i j : ℕ} (e : k = i + j) : ∃ E : Sub k i → (Fin i ⊕ Fin j ≃ Fin k),
     ∀ B t, E B t ∈ B.1 ↔ t.isLeft := by
   refine ⟨fun B => (Equiv.sumCongr (Fintype.equivFinOfCardEq (α := {x // x ∈ B.1}) (by simp [B.2])).symm
     (Fintype.equivFinOfCardEq (α := {x // ¬ x ∈ B.1}) (by simp [B.2]; omega)).symm).trans
@@ -140,7 +140,7 @@ lemma SubFamily.add_le_two_rpow_equalityExponent (h : SubFamily φ) (F G : (V �
     F fun v => z v i else G fun v => z v i) (fun z => by simp [scale2, prod_add_eq_sum_by_card])
     (b := (2 ^ (equalityExponent φ univ + A)) ^ k) fun j => ?_).trans (by simp)
   obtain ⟨l, e⟩ := Nat.exists_eq_add_of_le (Nat.le_of_lt_succ j.2)
-  obtain ⟨E, hE⟩ := exists_sevenSlotCoord_equiv e
+  obtain ⟨E, hE⟩ := exists_equiv_mem_iff_is_left e
   have := nonempty_sub_of_le (Nat.le_of_lt_succ j.2)
   refine (h.upper_companion (RatRestricts.sum_restricts_all_eq_tensor (T := tensor2 (scale2 j F) (scale2 l G)) fun B => RatRestricts.sub'
     (fun _ s => (fun t => s (E B (.inl t)), fun t => s (E B (.inr t)))) fun z =>
@@ -172,7 +172,7 @@ lemma SubFamily.eval_low_rank_bound (h : SubFamily φ) {l m r : ℝ} (hl : (Fint
   refine (h.move_first_fourCoordinateTensor hm _ _ _ _ q _).trans ?_; gcongr
   exact h.exists_basis_rank_le_card_sq hr b q (fun s : X × Y × X × Y => α (s.1, s.2.1)) fun s => β s.2.2
 
-theorem weylElement (m v : ℕ) (hWitness : v ≤ m) : ∃ l : ℝ, ∀ (V : Type) [Fintype V] [DecidableEq V] [Inhabited V]
+theorem exists_uniform_weighted_dist_bound (m v : ℕ) (hWitness : v ≤ m) : ∃ l : ℝ, ∀ (V : Type) [Fintype V] [DecidableEq V] [Inhabited V]
     (φ : FiniteTensor K V → ℝ), SubFamily φ → ∀ a b c e b' e',
     l * d φ a c + m * d φ b e ≤ (d φ a b + d φ a c + d φ a e + d φ a b' + d φ a e') +
       max (l * (d φ a b + d φ b b' + d φ b' c) + m * d φ b' e + (v + 1) * d φ b b')
@@ -210,7 +210,7 @@ theorem weylElement (m v : ℕ) (hWitness : v ≤ m) : ∃ l : ℝ, ∀ (V : Typ
     fun _ => by rfl).trans t2
   have lo := mul_le_mul (h.two_rpow_le_triple_eq hl.ge 0 2 2) (h.two_rpow_le_triple_eq hY.ge 1 3 3) (by positivity) (h.nonneg2 _)
   rw [← h.mul', ← Real.rpow_add two_pos] at lo
-  have := le_left_of_product_le (lo.trans (le_trans (h.sub2 (fun _ s => (s.1, s.2, s.1, s.2)) fun x => ?_)
+  have := le_of_two_rpow_le_two_rpow (lo.trans (le_trans (h.sub2 (fun _ s => (s.1, s.2, s.1, s.2)) fun x => ?_)
     (h.add_le_two_rpow_equalityExponent _ _ (t1.trans (Real.rpow_le_rpow_of_exponent_le one_le_two (le_max_left ..)))
     (hEstimate13.trans (Real.rpow_le_rpow_of_exponent_le one_le_two (le_max_right ..))))))
   · have g1 := h.equalityExponent_insert_le (Q := {0, 1}) (a := 0) (by simp) 2

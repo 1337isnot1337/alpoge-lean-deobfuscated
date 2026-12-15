@@ -52,7 +52,7 @@ theorem exists_push_glue_val_le_average (hw : ∀ ω, 0 ≤ w ω) (hw1 : ∑ ω,
       ∑ j, ((b j : ℕ) + 1) * ∑ ω, w ω * F.val (mkLabeled (S j) (Sum.elim id (σ ω))) := by
   obtain ⟨ω, hω⟩ := exists_le_weighted_average hw hw1 fun ω => ∑ j, ((b j : ℕ) + 1) * F.val (mkLabeled (S j) (Sum.elim id (σ ω)))
   refine ⟨ω, le_trans (le_of_eq ?_) (hω.trans_eq ?_)⟩
-  · rw [F.push', glue2, generated_app, F.bigTensor _ fun m : Σ j, Fin (b j + 1) => hS m.1, Fintype.sum_sigma]
+  · rw [F.push', glue2, indexedTensorProduct, F.bigTensor _ fun m : Σ j, Fin (b j + 1) => hS m.1, Fintype.sum_sigma]
     simp
   · simp only [mul_sum]
     rw [sum_comm]

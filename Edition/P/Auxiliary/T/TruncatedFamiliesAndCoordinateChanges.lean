@@ -120,13 +120,13 @@ theorem map_first_coord_jet_eq_eval : (𝔟.jets g 1).map (coord2 K 1 0) = 𝔟.
 
 omit hg in
 theorem map_const_product_le {m n : ℕ} (t : Matrix (Fin m) (Fin n) K) (S : M.Sub Unit) :
-    (sigmaTensor fun _ => S).map t ≤ sigmaTensor fun _ => S := by
-  have h : ∀ n, (sigmaTensor fun _ : Fin n => S) = S.pow (Fin n) := fun n =>
+    (productSub fun _ => S).map t ≤ productSub fun _ => S := by
+  have h : ∀ n, (productSub fun _ : Fin n => S) = S.pow (Fin n) := fun n =>
     ext2 fun x => (mem_sigmaTensor_iff _ x).trans mem_step_iff_fixed.symm
   rw [h, h]
   exact map_pow_le t S
 
-theorem jet_const (S : M.Sub Unit) (q : ℕ) : (SaturatedFamily.const S).jets g q = sigmaTensor fun _ => S := by
+theorem jet_const (S : M.Sub Unit) (q : ℕ) : (SaturatedFamily.const S).jets g q = productSub fun _ => S := by
   refine eq_of_le_of_dim_le2 (iSup_le fun e => ?_) ?_
   · rw [← map_jet_eq_comap_map_trunc hg]
     exact map_const_product_le _ S

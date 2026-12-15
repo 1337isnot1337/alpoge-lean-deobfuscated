@@ -87,7 +87,7 @@ theorem filtrationScore.value_le (F : Flat) (h : a.filtrationScore b) (h0 : a.T 
   have hb' := weighted_val_push F.toTensorValuation (fun v => some (S.p' v)) hb y b.wt
   rw [show (y ∘ fun v => some (S.p v)) = a.y from funext fun v => (S.hp v).symm] at ha'
   rw [show (y ∘ fun v => some (S.p' v)) = b.y from funext fun v => (S.hp' v).symm] at hb'
-  have hFiberSum {V : Type} [Fintype V] {X : V → Type} (p : V → Option S.Z) (w : ∀ v, X v → ℝ)
+  have hWeightAux {V : Type} [Fintype V] {X : V → Type} (p : V → Option S.Z) (w : ∀ v, X v → ℝ)
       (ζ : Option S.Z → ∀ v, X v) : ∑ o, ∑ v with p v = o, w v (ζ o v) = ∑ v, w v (ζ (p v) v) := by
     rw [← sum_fiberwise univ p]
     exact sum_congr rfl fun o _ => sum_congr rfl fun v hWitness => by rw [(mem_filter.1 hWitness).2]
@@ -104,7 +104,7 @@ theorem filtrationScore.value_le (F : Flat) (h : a.filtrationScore b) (h0 : a.T 
         have hz := hA (some z)
         rw [eq_patchState_of_kernel_ne_zero S hA, kernel_patchState] at hz
         exact hz
-      rw [hFiberSum, hFiberSum]
+      rw [hWeightAux, hWeightAux]
       unfold UpperStack at this
       linarith
   rw [ha', hb'] at key

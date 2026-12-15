@@ -71,7 +71,7 @@ def extendedMatchedWeight (ω : ι → ℝ≥0) : ExtendedFrameIndex K dep × Fi
   | (.inl _, _) => 0
   | (.inr x, j) => matchedEndpointWeight K dep τ ω (x, j)
 
-def translatedCopiesValue (u : ℤ) (v : ExtendedFrameIndex K dep → ℤ) : ExtendedFrameIndex K dep → ℤ
+def chainPrefixTransform (u : ℤ) (v : ExtendedFrameIndex K dep → ℤ) : ExtendedFrameIndex K dep → ℤ
   | .inl x => if (x.2 : ℕ) + 1 ≤ chainLength2 K τ (G.SignedDigitExpansion.slot x.1) then
       ∑ k ∈ Finset.range ((x.2 : ℕ) + 2), u ^ ((x.2 : ℕ) + 1 - k) * v (chainIndex K dep x.1 k)
     else v (.inl x)
@@ -97,17 +97,17 @@ structure ChainFrame where
   compat3 : ∀ x, DependsOn (Z (.inr x)) (I' : Set CoordSlot)
   hCoordFamily : ApproxProductUniform Z (extendedFrameSize K dep) 0
   geodesicProfile : ApproxProductUniform (Z ∘ endpointIndex K dep τ) (extendedFrameSize K dep ∘ endpointIndex K dep τ) 0
-  hInitial2 : K.representsWeights (Z ∘ Sum.inl) (chainWeight K dep τ) y₀ (K.heightError 60) 100 1
-  initial2 : K.representsWeights Z (baseWeight2 K dep τ) y₀ (K.heightError 60) 100 1
-  valid4 : K.smallFiltration yp ∧ K.representsWeights Z (stepWeight K dep τ) yp (K.heightError 60) 100 1
-  nonneg3 : ∀ ω, K.representsWeights (Z ∘ endpointIndex K dep τ) (matchedEndpointWeight K dep τ ω) (Θ ω) (K.heightError 60) 100 1
-  extend4 : ∀ ω, K.representsWeights Z (extendedMatchedWeight K dep τ ω) (Θ ω) (K.heightError 60) 100 1
+  hInitial2 : K.representsWeights (Z ∘ Sum.inl) (chainWeight K dep τ) y₀ (K.levelLambdaDivPow 60) 100 1
+  initial2 : K.representsWeights Z (baseWeight2 K dep τ) y₀ (K.levelLambdaDivPow 60) 100 1
+  valid4 : K.smallFiltration yp ∧ K.representsWeights Z (stepWeight K dep τ) yp (K.levelLambdaDivPow 60) 100 1
+  nonneg3 : ∀ ω, K.representsWeights (Z ∘ endpointIndex K dep τ) (matchedEndpointWeight K dep τ ω) (Θ ω) (K.levelLambdaDivPow 60) 100 1
+  extend4 : ∀ ω, K.representsWeights Z (extendedMatchedWeight K dep τ ω) (Θ ω) (K.levelLambdaDivPow 60) 100 1
 
 variable {K dep τ}
 
 def ChainFrame.eventual_base_mem (R : ChainFrame K dep τ) : IsPlaneNorm dep → IntRandomVariable := R.Z ∘ endpointIndex K dep τ
 
-def ChainFrame.unitSublattice (R : ChainFrame K dep τ) (q : Nat.Primes) (m : ℕ) : A.X q :=
+def ChainFrame.scaledBasePoint (R : ChainFrame K dep τ) (q : Nat.Primes) (m : ℕ) : A.X q :=
   (A.pl q).nu2 ((m : ℝ≥0) • R.y₀)
 
 def ChainFrame.weightedPoint (R : ChainFrame K dep τ) (q : Nat.Primes) (m : ℕ)
@@ -123,13 +123,13 @@ structure PrimeStepConditions (R : ChainFrame K dep τ) (q : Nat.Primes) (m : �
     realizesMove (A := A) (q := q) R.Z ((A.pl q).nu2 ((m : ℝ≥0) • R.yp))
       (fun v => Function.update v (chainIndex K dep β (i + 1))
         (v (chainIndex K dep β (i + 1)) + ((q : ℕ) : ℤ) ^ m * v (chainIndex K dep β i)))
-      (K.π / (K.Q : ℝ) ^ 20) (m * K.heightError 59)
+      (K.π / (K.Q : ℝ) ^ 20) (m * K.levelLambdaDivPow 59)
 
 def ChainFrame.hasSmallPairing (R : ChainFrame K dep τ) (q : Nat.Primes) (ω : ι → ℝ≥0) : Prop :=
   A.mapVector q (((K.Q ^ 24 : ℕ) : ℝ≥0) • R.y₀) (R.Θ ω) ≤ K.level.η
 
 def ChainFrame.hasTransferMove (R : ChainFrame K dep τ) (q : Nat.Primes) (m : ℕ) : Prop :=
-  realizesMove R.Z (R.unitSublattice q m) (translatedCopiesValue K dep τ (((q : ℕ) : ℤ) ^ m)) (K.π / 4)
+  realizesMove R.Z (R.scaledBasePoint q m) (chainPrefixTransform K dep τ (((q : ℕ) : ℤ) ^ m)) (K.π / 4)
     (m * (2 * (K.Q : ℝ) ^ 2 * K.lambdaScale))
 
 end DepthData
@@ -150,25 +150,25 @@ def hasBoundedOriginDistance : Prop := Real.log (q : ℕ) * dist Λ ImportedChai
 def hasUpperDefectBound : Prop :=
   ∀ (y : A.M.F) (e : ℝ), K.testFiltration y → 0 ≤ e →
     Symmetrization.NearFixedOfApprox K.level F y e (10 * K.π) ((K.Q : ℝ) ^ 10 * K.μ) →
-    -LocalDegreeBounds.adjustedFiltrationDegree d q Λ y ≤ K.heightError 10 * K.J * norm2 y.center2 + (K.Q : ℝ) ^ 11 *
+    -LocalDegreeBounds.adjustedFiltrationDegree d q Λ y ≤ K.levelLambdaDivPow 10 * K.J * norm2 y.center2 + (K.Q : ℝ) ^ 11 *
         K.lambdaScale * K.J * e +
-      K.heightError 40 * K.J
+      K.levelLambdaDivPow 40 * K.J
 
 def hasWeightedLowerBound (finiteBlockFiltration : IsPlaneNorm dep → ℝ) : Prop :=
   ∀ (N : ℕ) (s t : SignedDigitExpansion dep → ℝ≥0) (y : A.M.F), 0 < N → (∀ β, s β ≤ 1 ∧ t β ≤ 1) →
-    K.representsWeights F ((N : ℝ≥0) • G.wt dep s t) y (N * K.heightError 50) 10 (K.Q ^ 10) →
-    N * (K.weightedMass finiteBlockFiltration (G.wt dep s t) - K.heightError 9 * K.lambdaScale * K.J) ≤
+    K.representsWeights F ((N : ℝ≥0) • G.wt dep s t) y (N * K.levelLambdaDivPow 50) 10 (K.Q ^ 10) →
+    N * (K.weightedMass finiteBlockFiltration (G.wt dep s t) - K.levelLambdaDivPow 9 * K.lambdaScale * K.J) ≤
       Real.log (q : ℕ) * (A.pl q).b y Λ
 
 def hasSmallShiftMoves : Prop :=
   ∀ z, isSmallPrimeMultiple K q weights5 z → ∃ h : finiteRenamingGroup,
-    Real.log (q : ℕ) * dist (h • Λ) Λ ≤ K.heightError 10 * K.J ∧ FamilyDisagreementBound (renameFamily h F) (G.survives dep z
+    Real.log (q : ℕ) * dist (h • Λ) Λ ≤ K.levelLambdaDivPow 10 * K.J ∧ FamilyDisagreementBound (renameFamily h F) (G.survives dep z
         F) K.π
 
 def supportsWeight (ω : ι → ℝ≥0) (p : A.X q) : Prop :=
-  ∀ x : A.M.F, K.representsWeights F (G.wt dep 0 fun β => ω (G.SignedDigitExpansion.slot β)) x (K.heightError 50) 10 (K.Q ^ 10) →
-    Real.log (q : ℕ) * dist p Λ ≤ K.J * (norm2 x.center2 + K.heightError 10) ∧ ∀ v : A.M.F,
-      Real.log (q : ℕ) * (A.pl q).b v Λ + K.J * pairing2 v.center2 x.center2 - K.heightError 10 * K.J * norm2 v.center2 ≤
+  ∀ x : A.M.F, K.representsWeights F (G.wt dep 0 fun β => ω (G.SignedDigitExpansion.slot β)) x (K.levelLambdaDivPow 50) 10 (K.Q ^ 10) →
+    Real.log (q : ℕ) * dist p Λ ≤ K.J * (norm2 x.center2 + K.levelLambdaDivPow 10) ∧ ∀ v : A.M.F,
+      Real.log (q : ℕ) * (A.pl q).b v Λ + K.J * pairing2 v.center2 x.center2 - K.levelLambdaDivPow 10 * K.J * norm2 v.center2 ≤
         Real.log (q : ℕ) * (A.pl q).b v p
 
 end Laws
@@ -190,7 +190,7 @@ structure PrimeFrame (K : ScaleParameters d n) (dep : ι → ℕ) (τ : ι → �
   move_zero : move 0 = 1
   move_agreeOff_digit_image : ∀ z, withinShiftBounds K q exponent2 z →
     FamilyDisagreementBound (renameFamily (move z) frame) (G.survives dep z frame) K.π
-  profile_le_add_abs : hasBoundedOriginDistance K q Λ
+  distBound2 : hasBoundedOriginDistance K q Λ
   top : hasUpperDefectBound K q Λ frame
   auxiliary_structure_of_components : hasWeightedLowerBound K q Λ frame coordWeight3
   small : hasSmallShiftMoves K q exponent2 Λ frame
@@ -214,7 +214,7 @@ abbrev IsBounded2 (z : ι → ℤ) : Prop := withinShiftBounds K a.q a.exponent2
 def hasStableSupportingPoint (ω : ι → ℝ≥0) : Prop :=
   ∃ p : A.X a.q, (A.pl a.q).volume3 p = 0 ∧ supportsWeight K a.q a.Λ a.frame ω p ∧
     ∀ z, a.IsBounded2 z → (∀ l, ω l ≠ τ l → z l = 0) →
-      Real.log (a.q : ℕ) * dist (a.move z • p) p ≤ K.heightError 10 * K.J
+      Real.log (a.q : ℕ) * dist (a.move z • p) p ≤ K.levelLambdaDivPow 10 * K.J
 
 def admissibleStage (x : G.StageDatum dep (ι → ℤ)) : Prop := a.IsBounded2 x.y ∧ admissibleWeights x.s x.t
 
@@ -237,15 +237,15 @@ structure StageRepresentatives where
   level : (SignedDigitExpansion dep → ℝ≥0) → (SignedDigitExpansion dep → ℝ≥0) → ℝ → ℤ
   isFinite : ∀ s t, A.isFiniteBasic (rep s t)
   rep_spec : ∀ s t, (∀ β, s β ≤ 1 ∧ t β ≤ 1) → K.smallFiltration (rep s t) ∧
-    K.representsWeights a.frame (G.wt dep s t) (rep s t) (K.heightError 60) 100 1 ∧
+    K.representsWeights a.frame (G.wt dep s t) (rep s t) (K.levelLambdaDivPow 60) 100 1 ∧
     d.D (rep s t) ≤
-      K.weightedMass a.coordWeight3 (G.wt dep s t) + K.heightError 60 * K.lambdaScale * K.J ∧
+      K.weightedMass a.coordWeight3 (G.wt dep s t) + K.levelLambdaDivPow 60 * K.lambdaScale * K.J ∧
     norm2 (rep s t).center2 ≤ K.Q * K.lambdaScale ∧
-    LocalDegreeBounds.adjustedFiltrationDegree d a.q a.Λ (rep s t) ≤ 2 * K.heightError 9 * K.lambdaScale * K.J
+    LocalDegreeBounds.adjustedFiltrationDegree d a.q a.Λ (rep s t) ≤ 2 * K.levelLambdaDivPow 9 * K.lambdaScale * K.J
   levelBounds : ∀ s t b, b * K.levelScale ≤ level s t b ∧
-    level s t b ≤ b * K.levelScale + 2 * K.heightError 4
+    level s t b ≤ b * K.levelScale + 2 * K.levelLambdaDivPow 4
   lowerBound3 : ∀ s t b, (∀ β, s β ≤ 1 ∧ t β ≤ 1) →
-    -(K.heightError 4 * K.J) ≤ LocalDegreeBounds.adjustedDegree3 d a.q a.Λ ((rep s t).step (level s t b))
+    -(K.levelLambdaDivPow 4 * K.J) ≤ LocalDegreeBounds.adjustedDegree3 d a.q a.Λ ((rep s t).step (level s t b))
 
 variable {a}
 

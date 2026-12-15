@@ -22,7 +22,7 @@ def cmFieldPropertiesProof (K A : Type*) [Fintype K] [DecidableEq K] [Fintype A]
 
 theorem mem_balanced_words {ω : K → A} : ω ∈ cmFieldPropertiesProof K A k ↔ IsBalanced k ω := by simp [cmFieldPropertiesProof]
 
-theorem log_factorial_le_sq (hm : m ≠ 0) : Real.log m ! ≤ m * Real.log m - m + (1 + Real.log m) := by
+theorem log_factorial_le (hm : m ≠ 0) : Real.log m ! ≤ m * Real.log m - m + (1 + Real.log m) := by
   obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hm
   have h₁ : Stirling.stirlingSeq n.succ ≤ Real.exp 1 / √2 :=
     (Stirling.stirlingSeq'_antitone n.zero_le).trans_eq Stirling.stirlingSeq_one
@@ -65,7 +65,7 @@ theorem le_log_card_balanced_words [Nonempty A] (hm : m ≠ 0) (hk : Fintype.car
   have h₁ := Real.log_le_log (by positivity) (Nat.cast_le (α := ℝ).2 (factorial_le_mul_card_balanced_words hk))
   rw [Nat.cast_mul, Real.log_mul (by positivity) hW.ne', Nat.cast_pow, Real.log_pow] at h₁
   have h₂ := mul_log_sub_le_log_factorial (k := Fintype.card K) (hk ▸ mul_ne_zero hm hA)
-  have h₃ := mul_le_mul_of_nonneg_left (log_factorial_le_sq hm) (Nat.cast_nonneg (α := ℝ) (Fintype.card A))
+  have h₃ := mul_le_mul_of_nonneg_left (log_factorial_le hm) (Nat.cast_nonneg (α := ℝ) (Fintype.card A))
   have h₄ : (Fintype.card K : ℝ) = m * Fintype.card A := by exact_mod_cast hk
   have h₅ : Real.log (Fintype.card K) = Real.log m + Real.log (Fintype.card A) := by
     rw [h₄, Real.log_mul (Nat.cast_ne_zero.2 hm) (Nat.cast_ne_zero.2 hA)]
@@ -87,7 +87,7 @@ theorem card_comp_fiber_of_balanced (c : A → B) {ω ω' : K → A} (h : IsBala
   rw [card_comp_fiber_eq_prod, ← Equiv.prod_comp σ fun i => #{b | c b = c (ω i)}]
   simp only [hσ]
 
-theorem balanced_word_card_le_pow (c : A → B) {ω : K → A} (h : IsBalanced k ω) :
+theorem card_balanced_words_le_prod_mul_image (c : A → B) {ω : K → A} (h : IsBalanced k ω) :
     #(cmFieldPropertiesProof K A k) ≤ (∏ i, #{b | c b = c (ω i)}) * #((cmFieldPropertiesProof K A k).image (c ∘ ·)) := by
   refine card_le_mul_card_image _ _ fun z hz => ?_
   obtain ⟨ω', hOmega, rfl⟩ := mem_image.1 hz
@@ -108,10 +108,10 @@ theorem log_prod_fiber_card_eq [Nonempty A] (c : A → B) {ω : K → A} (h : Is
       k * (Real.log (Fintype.card A) - 𝔼 a, -Real.log (dens {b | c b = c a} : ℝ)) := by
   have hA : (Fintype.card A : ℝ) ≠ 0 := Nat.cast_ne_zero.2 Fintype.card_ne_zero
   have hpos (a : A) : (#{b | c b = c a} : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (card_ne_zero.2 ⟨a, by simp⟩)
-  have hlog (a : A) : -Real.log (dens {b | c b = c a} : ℝ) =
+  have hNegLogFiberDens (a : A) : -Real.log (dens {b | c b = c a} : ℝ) =
       Real.log (Fintype.card A) - Real.log #{b | c b = c a} := by
     rw [nnratCast_dens, Real.log_div (hpos a) hA, neg_sub]
-  rw [Nat.cast_prod, Real.log_prod fun i _ => hpos _, Fintype.expect_eq_sum_div_card, sum_congr rfl fun a _ => hlog a,
+  rw [Nat.cast_prod, Real.log_prod fun i _ => hpos _, Fintype.expect_eq_sum_div_card, sum_congr rfl fun a _ => hNegLogFiberDens a,
     sum_sub_distrib, sum_const, card_univ, nsmul_eq_mul, ← mul_left_inj' hA,
     h.sum_mul_card_eq fun a => Real.log #{b | c b = c a}]
   field_simp
@@ -125,7 +125,7 @@ theorem abs_log_card_image_sub_entropy_le [Nonempty A] (hm : m ≠ 0) (hk : Fint
   have hS : (0 : ℝ) < #((cmFieldPropertiesProof K A (Fintype.card K)).image (c ∘ ·)) := Nat.cast_pos.2 (card_pos.2 (hW.image _))
   have hF : (0 : ℝ) < (∏ i, #{b | c b = c (ω i)} : ℕ) :=
     Nat.cast_pos.2 (prod_pos fun i _ => card_pos.2 ⟨ω i, by simp⟩)
-  have h₁ := Real.log_le_log (Nat.cast_pos.2 (card_pos.2 hW)) (Nat.cast_le (α := ℝ).2 (balanced_word_card_le_pow c hω))
+  have h₁ := Real.log_le_log (Nat.cast_pos.2 (card_pos.2 hW)) (Nat.cast_le (α := ℝ).2 (card_balanced_words_le_prod_mul_image c hω))
   have h₂ := Real.log_le_log (by rw [Nat.cast_mul]; positivity) (Nat.cast_le (α := ℝ).2 (mul_card_image_le_card_pow c hω))
   rw [Nat.cast_mul, Real.log_mul hF.ne' hS.ne', log_prod_fiber_card_eq c hω] at h₁ h₂
   rw [Nat.cast_pow, Real.log_pow] at h₂

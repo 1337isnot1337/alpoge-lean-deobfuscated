@@ -60,11 +60,11 @@ def shiftedDegree (I : BoundedWittIndex p j s) (h : B → ℕ) : B → ℕ := fu
 
 theorem degree_matrix_apply_fiber (d : B → ℕ) (x : BoundedWittIndex p j s → M.toSubmoduleModel.W) (I : BoundedWittIndex p j s) :
     endMatrixAction (w.degree4 s d) x I = (w.G.prob {h | shiftedDegree I h = d}).1 (x I) := by
-  have target_matches : {h : B → ℕ | ∀ β, h β * p ^ j β + s β = d β + WittPolynomials.slotDegree p I.1 β} = {h | shiftedDegree I h = d} := by
+  have hDegreeFiberEq : {h : B → ℕ | ∀ β, h β * p ^ j β + s β = d β + WittPolynomials.slotDegree p I.1 β} = {h | shiftedDegree I h = d} := by
     ext h
     simp only [Set.mem_ofPred_eq, shiftedDegree, funext_iff]
     exact forall_congr' fun β => by have := I.2 β; omega
-  rw [degree_matrix_apply2, target_matches]
+  rw [degree_matrix_apply2, hDegreeFiberEq]
 
 omit [Fintype B] [Fact p.Prime] in
 theorem shifted_degree_bounds (I : BoundedWittIndex p j s) (h : B → ℕ) (β : B) :
@@ -109,17 +109,17 @@ variable {w : IntervalDimensionModel M j c} {s : B → ℕ} (C : GradedTranslati
 structure IsCompatibleLift (a : GradedWittRepresentation Z.N j) : Prop where
   intervalGrading : ∀ d y, Z.rep ((a.G.π d).1 y) = endMatrixAction (w.degree4 _ d) (Z.rep y)
   val : ∀ (ξ ε : WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p)) y,
-    evalBounded ξ (Z.rep ((curveParamPoint a.T ε).1 y)) = ((w.U ξ)⁻¹ * w.U (ξ + ε)).1.1 (evalBounded (ξ + ε) (Z.rep y))
+    evalBounded ξ (Z.rep ((evaluate2 a.T ε).1 y)) = ((w.U ξ)⁻¹ * w.U (ξ + ε)).1.1 (evalBounded (ξ + ε) (Z.rep y))
 
 theorem exists_coeff_family_realizing : ∃ T : WittPolynomials.WittMultiIndex (slotLengths j) →₀ Z.N.toSubmoduleModel.endomorphismAlgebra,
     (∀ J y, Z.rep ((T J).1 y) = endMatrixAction (C.τ J) (Z.rep y)) ∧ ∀ (ξ ε : WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p)) y,
-      evalBounded ξ (Z.rep ((curveParamPoint T ε).1 y)) = ((w.U ξ)⁻¹ * w.U (ξ + ε)).1.1 (evalBounded (ξ + ε) (Z.rep y)) := by
+      evalBounded ξ (Z.rep ((evaluate2 T ε).1 y)) = ((w.U ξ)⁻¹ * w.U (ξ + ε)).1.1 (evalBounded (ξ + ε) (Z.rep y)) := by
   choose g hg using fun J => Z.op (C.τ J) (C.diagonal_equalizer_stable J)
-  have off : ∀ J, g J ≠ 0 → J ∈ C.τ.support := fun J => Not.imp_symm fun hIndexJ => Z.endo_ext_of_rep fun y => by
-    rw [hg, Finsupp.notMem_support_iff.1 hIndexJ]
+  have off : ∀ J, g J ≠ 0 → J ∈ C.τ.support := fun J => Not.imp_symm fun hJNotMemSupport => Z.endo_ext_of_rep fun y => by
+    rw [hg, Finsupp.notMem_support_iff.1 hJNotMemSupport]
     exact funext fun I => by simp [endMatrixAction_apply]
   refine ⟨Finsupp.onFinset _ g off, hg, fun ξ ε y => ?_⟩
-  rw [← C.val _ (Z.rep_mem y), curveParamPoint, WittPolynomials.val, Finsupp.onFinset_sum _ fun _ => smul_zero _,
+  rw [← C.val _ (Z.rep_mem y), evaluate2, WittPolynomials.val, Finsupp.onFinset_sum _ fun _ => smul_zero _,
     AddSubmonoidClass.coe_finsetSum, LinearMap.sum_apply, map_sum, Finsupp.sum]
   refine congrArg _ (Finset.sum_congr rfl fun J _ => ?_)
   rw [← hg, ← map_smul]
@@ -133,7 +133,7 @@ theorem exists_compatible_lift : ∃ a : GradedWittRepresentation Z.N j, IsCompa
   · refine Z.endo_ext_of_rep fun y => ext_of_combine_eq fun ξ => (val ξ _ y).trans (Eq.symm ?_)
     have cocycle : (w.U ξ)⁻¹ * w.U (ξ + ε) * ((w.U (ξ + ε))⁻¹ * w.U (ξ + ε + ε')) =
         (w.U ξ)⁻¹ * w.U (ξ + ε + ε') := by group
-    refine (val ξ ε ((curveParamPoint T ε').1 y)).trans ?_
+    refine (val ξ ε ((evaluate2 T ε').1 y)).trans ?_
     rw [val, ← add_assoc, ← cocycle]
     rfl
   · refine Z.endo_ext_of_rep fun y => ((hT J _).trans ?_).trans (hG _ _).symm

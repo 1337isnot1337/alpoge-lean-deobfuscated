@@ -68,7 +68,7 @@ end Ring
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K} {ι κ : Type} [Fintype ι] [Fintype κ]
 
 theorem map_const_product_le {t : Matrix κ ι K} {U : ι → M.Sub Unit} {V : κ → M.Sub Unit}
-    (h : ∀ k i, t k i ≠ 0 → U i ≤ V k) : (sigmaTensor U).map t ≤ sigmaTensor V := by
+    (h : ∀ k i, t k i ≠ 0 → U i ≤ V k) : (productSub U).map t ≤ productSub V := by
   rintro _ ⟨x, hx, rfl⟩
   refine (mem_sigmaTensor_iff _ _).2 fun k => ?_
   have : (fun _ : Unit => act2 M.W t x k) = ∑ i, t k i • fun _ : Unit => x i := by
@@ -79,7 +79,7 @@ theorem map_const_product_le {t : Matrix κ ι K} {U : ι → M.Sub Unit} {V : �
   · rw [hi, zero_smul]; exact (V k).1.zero_mem
   · exact (V k).1.smul_mem _ (h k i hi ((mem_sigmaTensor_iff _ _).1 hx i))
 
-def scalar_descends (z : M.F) (R e : ℕ) : M.Sub (Fin e) := sigmaTensor fun j : Fin e => z.step (R - j)
+def scalar_descends (z : M.F) (R e : ℕ) : M.Sub (Fin e) := productSub fun j : Fin e => z.step (R - j)
 def branchSpace (g : Matrix (Fin 2) (Fin 2) K) (z : M.F) (R e : ℕ) : M.Sub (Fin e) := (scalar_descends z R e).map (symPowMatrix g e)
 
 variable {g g' γ : Matrix (Fin 2) (Fin 2) K} {z : M.F} {R e : ℕ}
@@ -141,10 +141,10 @@ theorem adapted_eval_eq_of_first_rows_eq (hg : ∀ v, D'.g v 0 = D.g v 0) (hz : 
 theorem sections_eq_inf_last_branchSpace (D : Data2 M (k + 1)) (D₀ : Data2 M k) (hg : ∀ v, D₀.g v 0 = D.g v.castSucc 0)
     (hz : ∀ v, D₀.z v = D.z v.castSucc) (hR : ∀ v, D₀.R v = D.R v.castSucc) (e : ℕ) :
     D.product_le_sections e = D₀.product_le_sections e ⊓ branchSpace (D.g (Fin.last k)) (D.z (Fin.last k)) (D.R (Fin.last k)) e := by
-  have target_matches : ∀ v, branchSpace (D₀.g v) (D₀.z v) (D₀.R v) e = branchSpace (D.g v.castSucc) (D.z v.castSucc) (D.R v.castSucc) e :=
+  have hBranchSpaceEq : ∀ v, branchSpace (D₀.g v) (D₀.z v) (D₀.R v) e = branchSpace (D.g v.castSucc) (D.z v.castSucc) (D.R v.castSucc) e :=
     fun v => by rw [hz, hR]; exact branchSpace_eq_of_first_row_proportional (D.det _) (D₀.det v) (by rw [hg, mul_comm])
   rw [sections_eq_iInf_branchSpace, sections_eq_iInf_branchSpace]
-  simp only [target_matches]
+  simp only [hBranchSpaceEq]
   refine le_antisymm (le_inf (le_iInf fun v => iInf_le _ _) (iInf_le _ _)) (le_iInf fun v => ?_)
   cases v using Fin.lastCases
   exacts [inf_le_right, inf_le_left.trans (iInf_le _ _)]

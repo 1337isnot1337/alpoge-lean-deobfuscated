@@ -37,7 +37,7 @@ theorem norm_box_sum_of_orthogonal {z : ℕ → X} {c : ℝ} (hc : 0 ≤ c) (hn 
     | succ N ih => rw [boxSum, normOf_box_sq, ih, hn, h]; push_cast; ring
   rw [← Real.sqrt_sq (normOf_nonneg _), sq, Real.sqrt_mul (sq_nonneg c), Real.sqrt_sq hc]
 
-theorem TangentRealization.boxSum {𝒦 : Set X} (h : TangentRealization 𝒦) {z : ℕ → X} {N : ℕ} (hz : ∀ i < N, z i ∈ 𝒦) : boxSum z N ∈ 𝒦 := by
+theorem IsBoxCone.boxSum {𝒦 : Set X} (h : IsBoxCone 𝒦) {z : ℕ → X} {N : ℕ} (hz : ∀ i < N, z i ∈ 𝒦) : boxSum z N ∈ 𝒦 := by
   induction N with
   | zero => exact h.zero
   | succ N ih => exact h.box _ (ih fun i hi => hz i (by omega)) _ (hz N (by omega))

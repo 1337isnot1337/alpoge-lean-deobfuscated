@@ -33,8 +33,8 @@ theorem graph_isCompatibleCone : IsPairedFibreCone {x : M.F × M.F | a.toFiltrat
     exact isoTransfer_add _ _ x y
   closed := isClosed_eq ((isometry_mapFiltration (a.hom g) (a.size2 g Unit)).continuous.comp continuous_fst) continuous_snd
   fib N z z' s hz := by
-    refine ((supportFiberLimit_map p _ _ _ (a.hom g) (a.size2 g Unit)).symm.trans (supportFiberLimit_congr p _ _ _ _ fun v hWitness => ?_) :)
-    obtain ⟨v, hv', rfl⟩ := Finset.mem_map.1 hWitness
+    refine ((supportFiberLimit_map p _ _ _ (a.hom g) (a.size2 g Unit)).symm.trans (supportFiberLimit_congr p _ _ _ _ fun v hMem => ?_) :)
+    obtain ⟨v, hv', rfl⟩ := Finset.mem_map.1 hMem
     rw [Function.leftInverse_invFun (embed2 p).injective v]
     exact hz v hv'
 
@@ -91,7 +91,7 @@ theorem gram_lowElement_F_nonneg (g : LinearGroup p j) (i : ℕ) {d : CoordSpace
 include hγ
 theorem act_filtration_step (g : LinearGroup p j) {a : LevelVector p j} (ha : reduceCoeffs a ≠ 0) :
     O.T.b.toFiltration3 g (O.Z.F γ (reduceCoeffs a)) = O.Z.F γ (reduceCoeffs (g.1 a)) := by
-  obtain ⟨c, hc⟩ := exists_point_of_approx g
+  obtain ⟨c, hc⟩ := exists_finitary_gl_reduce_coeffs g
   obtain ⟨i, hi⟩ := (finitaryLinearGroup.eventually_supportedOn g).exists
   rw [← hc]
   refine (O.Z.pair_cone_extend O.Z (graph_isCompatibleCone O.T.b g) c i (fun d hd => ?_) (fun φ hφ hφ' => ?_) hγ).1 _ ha
@@ -100,7 +100,7 @@ theorem act_filtration_step (g : LinearGroup p j) {a : LevelVector p j} (ha : re
     exact O.toFiltration_H_fixed h hG hi hφ hφ'
 
 theorem gram_F_graph_nonneg_of_supported {i : ℕ} {u : W.M.F} (hu : SupportedOn (initialCoordSet (p ^ (j + 1)) evenEmbedding i) u)
-    (hz : ∀ d, ¬ supportBelow p i d → ∀ᶠ n in atTop, pairing2 (hasOppositePairs G n) u ≤ pairing2 (subspaceLiftSum G (Submodule.span (ZMod p) {d}) n) u)
+    (hz : ∀ d, ¬ supportBelow p i d → ∀ᶠ n in atTop, pairing2 (truncatedSum G n) u ≤ pairing2 (subspaceLiftSum G (Submodule.span (ZMod p) {d}) n) u)
     {d : CoordSpace p} (hd : d ≠ 0) : 0 ≤ pairing2 (O.Z.F γ d) (O.inducedMap u) := by
   rw [inner_comm]
   refine (O.Z.cone2 (isFibreClosedCone_gram_nonneg O.T.mass (O.inducedMap u)) i (fun d hd => ?_) (fun φ hφ hφ' => ?_) hγ).1 d hd

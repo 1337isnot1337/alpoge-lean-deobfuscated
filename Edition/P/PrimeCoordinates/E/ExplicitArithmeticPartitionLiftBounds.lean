@@ -56,36 +56,36 @@ theorem _root_.ArithmeticCore.Scales.exists_rat_partition_sum_approx (c : ℕ)
     Uniform2 W → ArithmeticCore.Scales.Small2 s q → IsRat d u R D → R ≤ s.lam ^ c → D ≤ s.J →
     ∃ v, IsRat d v (R + s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2 + 1) (D + s.lam ^ C') ∧ norm2 v ≤ norm2 u + s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s) / 20 + 2 ∧
       ForMostGoodPrimes (s.invLambdaPow 1) fun p : PowerOfTwoConstraints C₀ s.J => dist (A.restrictValue p.1 v) (A.restrictValue p.1 u ⊞₂ s.lambdaNNReal • partitionValue (A.res p.1) W) ≤ 2) := by
-  obtain ⟨C₁, hConstPos, hF⟩ := ArithmeticCore.Scales.exists_rat_approx_partitionElement hA 1 (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
-  obtain ⟨C₂, hConstantPos, hProduct3⟩ := ArithmeticCore.Scales.exists_rat_approx_add_reduction hA h₀ (c + 2) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
+  obtain ⟨C₁, hApproxSpec, hF⟩ := ArithmeticCore.Scales.exists_rat_approx_partitionElement hA 1 (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
+  obtain ⟨C₂, hApproxC2, hReduction⟩ := ArithmeticCore.Scales.exists_rat_approx_add_reduction hA h₀ (c + 2) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
   refine ⟨C₁ + C₂ + 2, by omega, ?_⟩
   filter_upwards [ArithmeticCore.Scales.eventually_scale_bounds,
     hF,
-    hProduct3,
-    ArithmeticCore.Scales.eventually_mul_lambda_pow_le_J 1 (C₁ + 1) (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))] with s hs hF hProduct3 hIndexJ q _ W u R D hW hq hu hR hD
-  clear hOffNe hConstPos hConstantPos
+    hReduction,
+    ArithmeticCore.Scales.eventually_mul_lambda_pow_le_J 1 (C₁ + 1) (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))] with s hs hF hReduction hIndexJ q _ W u R D hW hq hu hR hD
+  clear hOffNe hApproxSpec hApproxC2
   have hH : 400 * H W ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2 := by rwa [hW.H, ZMod.card]
-  obtain ⟨F, hFSpec2, hEventuallyNe⟩ := hF W hW.1 (by linarith [entropy_nonneg W])
-  have hlCast := hFSpec2.smul hA s.lambdaNNReal
-  rw [hs.lambdaNNReal, ← pow_succ'] at hlCast
+  obtain ⟨F, hFSpec, hEntropyLe⟩ := hF W hW.1 (by linarith [entropy_nonneg W])
+  have hSmul := hFSpec.smul hA s.lambdaNNReal
+  rw [hs.lambdaNNReal, ← pow_succ'] at hSmul
   have hl := hs.eventually_lam_pos
   have ht := hs.t_pos
-  obtain ⟨v, hWitness, controlled_approx_of_same_point, red⟩ := hProduct3 u _ _ _ _ _ hu hlCast (hR.trans (hs.twice_pow_le (by omega)))
+  obtain ⟨v, hv, hNormV, red⟩ := hReduction u _ _ _ _ _ hu hSmul (hR.trans (hs.twice_pow_le (by omega)))
     (by linarith [hs.hundred_mul_lam_mul_t_sq_le_lam_sq, hs.twice_pow_le (show 2 ≤ c + 2 by omega), show 0 < s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2 by positivity])
     (hD.trans (hs.J_le_cube)) (by linarith [hs.J_le_cube])
-  refine ⟨v, hWitness.mono le_rfl ?_, ?_, red.mono (hs.exceptionRate_antitone (by omega)) fun p hp => ?_⟩
+  refine ⟨v, hv.mono le_rfl ?_, ?_, red.mono (hs.exceptionRate_antitone (by omega)) fun p hp => ?_⟩
   · linarith [hs.add_lam_pow_le_of_lt (show C₁ + 1 < C₁ + C₂ + 2 by omega) (show C₂ < C₁ + C₂ + 2 by omega)]
-  · have hPartition : norm2 (partitionValue A.toEquivariantModel W) ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) / 20 :=
+  · have hPartitionLe : norm2 (partitionValue A.toEquivariantModel W) ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) / 20 :=
       abs_le_of_sq_le_sq' (by rw [normFromZero_partitionElement_sq hW.1]; linarith) (by positivity) |>.2
-    have hScaledNorm : norm2 (s.lambdaNNReal • F) ≤ s.lam * ((ArithmeticCore.Scales.encoding_of_combined_input s) / 20 + s.invLambdaPow 1) := by
+    have hSmulNormLe : norm2 (s.lambdaNNReal • F) ≤ s.lam * ((ArithmeticCore.Scales.encoding_of_combined_input s) / 20 + s.invLambdaPow 1) := by
       rw [normOf_smul, hs.lambdaNNReal]
       gcongr
       linarith [norm_le_norm_add_dist F (partitionValue A.toEquivariantModel W)]
     linarith [norm_le_norm_add_dist v (u ⊞₂ s.lambdaNNReal • F), norm_box_le_add u (s.lambdaNNReal • F), hs.exceptionRate_le_one (c + 2), hs.lam_mul_exceptionRate_one]
-  · have hReductionBound : dist (A.restrictValue p.1 (s.lambdaNNReal • F)) (s.lambdaNNReal • partitionValue (A.res p.1) W) ≤ 1 := by
+  · have hReduceDist : dist (A.restrictValue p.1 (s.lambdaNNReal • F)) (s.lambdaNNReal • partitionValue (A.res p.1) W) ≤ 1 := by
       rw [ArithmeticModel.reduce_smul, MetricCone.dist_smul_smul, hs.lambdaNNReal, ← reduce_partitionElement p.1 hW.1, ← hs.lam_mul_exceptionRate_one]
       gcongr
-      exact (lipschitz_reduce p.1 _ _).trans hEventuallyNe
+      exact (lipschitz_reduce p.1 _ _).trans hEntropyLe
     have := dist_box_eq_of_compatible (A.restrictValue p.1 u) (A.restrictValue p.1 (s.lambdaNNReal • F)) (A.restrictValue p.1 u) (s.lambdaNNReal • partitionValue (A.res p.1) W)
     rw [dist_self] at this
     linarith [dist_triangle (A.restrictValue p.1 v) (A.restrictValue p.1 u ⊞₂ A.restrictValue p.1 (s.lambdaNNReal • F))

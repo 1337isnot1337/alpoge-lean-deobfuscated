@@ -72,7 +72,7 @@ theorem dimension_lead : FiniteRankModel.size2 (lead c n N S) = FiniteRankModel.
       exact (Finset.sum_congr rfl fun i _ => proj_eq_of_mem_graded_block hd.1.2 i).trans this
     refine mem_bot2.2 (funext fun i => ?_)
     rw [← proj_eq_of_mem_graded_block hd.1.2 i, ← proj_sum_graded_projections, h₀, map_zero, Pi.zero_apply]
-  have hDisjoint7 : (S ⊔ P) ⊓ diagonal2 c n N ⊓ P = ⊥ := le_bot_iff.1 fun d hd =>
+  have hInterBot : (S ⊔ P) ⊓ diagonal2 c n N ⊓ P = ⊥ := le_bot_iff.1 fun d hd =>
     mem_bot2.2 (funext fun i => eq_zero_of_mem_separated_steps (mem_next_step_block_iff.1 hd.2 i) (mem_coefficient_window_iff.1 hd.1.2 i).2)
   have span : (S ⊔ P) ⊓ diagonal2 c n N ⊔ P = S ⊔ P := by
     refine le_antisymm (sup_le inf_le_left le_sup_right) (sup_le (fun x hx => ?_) le_sup_right)
@@ -84,7 +84,7 @@ theorem dimension_lead : FiniteRankModel.size2 (lead c n N S) = FiniteRankModel.
   have h₂ := FiniteRankModel.dim_sup_add_dim_inf ((S ⊔ P) ⊓ diagonal2 c n N) P
   have h₃ := FiniteRankModel.dim_sup_add_dim_inf S P
   rw [ker, FiniteRankModel.dim_bot] at h₁
-  rw [hDisjoint7, span, FiniteRankModel.dim_bot] at h₂
+  rw [hInterBot, span, FiniteRankModel.dim_bot] at h₂
   rw [lead]
   linarith
 omit hS

@@ -106,16 +106,16 @@ theorem of_ratRestricts_tensorPow (hT : T ≠ 0) {η : ℝ} (hη : 0 ≤ η) {m 
     (h : RatRestricts (scale2 m S) (tensor2 (diagonalIndicator (A := Fin J) univ) (scale2 m T))) :
     ∃ K H : ℝ, 0 < K ∧ 1 ≤ H ∧ ∀ n : ℕ, SumHeightRestricts (K * Real.exp (η * n)) (H ^ n) (scale2 n S) (scale2 n T) := by
   obtain ⟨H₁, hH₁, h₁⟩ := of_ratRestricts h
-  obtain ⟨H₀, hHeightEq, h₀⟩ := of_ne_zero2 S hT
+  obtain ⟨H₀, hHeightCondition, h₀⟩ := of_ne_zero2 S hT
   set c : ℝ := (Fintype.card (∀ v, X v) : ℝ)
   have hc : 0 ≤ c := Nat.cast_nonneg _
-  refine ⟨(c + 1) ^ m, H₀ * H₁, by positivity, one_le_mul_of_one_le_of_one_le hHeightEq hH₁, fun n => ?_⟩
+  refine ⟨(c + 1) ^ m, H₀ * H₁, by positivity, one_le_mul_of_one_le_of_one_le hHeightCondition hH₁, fun n => ?_⟩
   obtain ⟨l, r, hr, rfl⟩ : ∃ l r, r < m ∧ n = l * m + r :=
     ⟨n / m, n % m, Nat.mod_lt _ hm, (Nat.div_add_mod' n m).symm⟩
   obtain ⟨g₀, g₁, hg⟩ := exists_tensorPow_mul_add_split l m r S
-  have hDataZ : IntRestricts (tensor2 (scale2 r T) (scale2 l (scale2 m T))) (scale2 (l * m + r) T) :=
+  have hTensorPowComparison : IntRestricts (tensor2 (scale2 r T) (scale2 l (scale2 m T))) (scale2 (l * m + r) T) :=
     ((tensor_comm _ _).1.trans ((tensorPow_mul T l m).2.tensor2 (IntRestricts.refl2 _))).trans (tensorPow_add T _ _).2
-  refine ((((h₀.scale2 r).tensor2 (h₁.scale2 l)).trans_intRestricts hDataZ).sub2 (fun v x => (g₀ v x, g₁ v x)) hg).mono ?_ ?_
+  refine ((((h₀.scale2 r).tensor2 (h₁.scale2 l)).trans_intRestricts hTensorPowComparison).sub2 (fun v x => (g₀ v x, g₁ v x)) hg).mono ?_ ?_
   · refine mul_le_mul ((pow_le_pow_left₀ hc (by linarith) r).trans (pow_le_pow_right₀ (by linarith) hr.le)) ?_
       (by positivity) (by positivity)
     rw [Fintype.card_fin]

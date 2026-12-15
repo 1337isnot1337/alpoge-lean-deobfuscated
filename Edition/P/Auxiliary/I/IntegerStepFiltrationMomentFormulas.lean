@@ -44,8 +44,8 @@ theorem HasIntegerSteps.box_step_eq_iSup_int (h : HasIntegerSteps z) (h' : HasIn
   simp only [h.iSup_inf_steps_eq_iSup_int h']
   refine le_antisymm ?_ (le_iInf₂ fun c' hc' => iSup_mono fun a => inf_le_inf_left _ (z'.anti ?_))
   · obtain ⟨c', low, high⟩ := exists_between (show (⌈c⌉ : ℝ) - 1 < c by linarith [Int.ceil_lt_add_one c])
-    have target_matches : ⌈c'⌉ = ⌈c⌉ := Int.ceil_eq_iff.2 ⟨low, high.le.trans (Int.le_ceil c)⟩
-    exact iInf₂_le_of_le c' high (by rw [target_matches])
+    have hCeilEq : ⌈c'⌉ = ⌈c⌉ := Int.ceil_eq_iff.2 ⟨low, high.le.trans (Int.le_ceil c)⟩
+    exact iInf₂_le_of_le c' high (by rw [hCeilEq])
   · exact Int.cast_le.2 (sub_le_sub_right (Int.ceil_mono (le_of_lt hc')) a)
 
 theorem HasIntegerSteps.box (h : HasIntegerSteps z) (h' : HasIntegerSteps z') : HasIntegerSteps (z ⊞₂ z') := fun c => by
@@ -138,7 +138,7 @@ theorem HasIntegerSteps.norm_sq_eq_weighted_step_sum (h : HasIntegerSteps z) {R 
     rcases le_total i k with hik | hik
     · rw [min_eq_left hik, inf_eq_left.2 (z.anti (sub_le_sub_left (Nat.cast_le.2 hik) _))]
     · rw [min_eq_right hik, inf_eq_right.2 (z.anti (sub_le_sub_left (Nat.cast_le.2 hik) _))]
-  have tensorPowBinomTerm : ∀ i : ℕ, pairing2 (indicator2 (z.step (R - i))) z =
+  have hStepEq : ∀ i : ℕ, pairing2 (indicator2 (z.step (R - i))) z =
       ∑ k ∈ Finset.range (2 * R), val (z.step (R - (min i k : ℕ))) - R * val (z.step (R - i)) := fun i => by
     simp only [← meet, ← h.inner_indicator_add_eq_step_sum hR, add_sub_cancel_right]
   have split : ∑ i ∈ Finset.range (2 * R), (2 * ((2 * R : ℕ) - i : ℝ) - 1) * val (z.step (R - i)) =
@@ -147,7 +147,7 @@ theorem HasIntegerSteps.norm_sq_eq_weighted_step_sum (h : HasIntegerSteps z) {R 
     rw [Finset.mul_sum, ← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun i _ => by push_cast; ring
   rw [← inner_self, h.inner_eq_sum_indicator_sub_moment hR]
-  simp only [tensorPowBinomTerm, Finset.sum_sub_distrib, ← Finset.mul_sum]
+  simp only [hStepEq, Finset.sum_sub_distrib, ← Finset.mul_sum]
   rw [sum_sum_min_eq_weighted_sum fun i => val (z.step (R - i)), split, ← h.state_comparison_of_same_subset hR]
   ring
 

@@ -15,7 +15,7 @@ open ArithmeticCore.G (SignedDigitExpansion)
 open AuxiliaryTheory.CoordinateModels (LatticeExpression)
 open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (atomCount one_le_atomCount)
 
-def iteratedDerivPoly {ι V : Type} (q : ℕ) (weights5 : ι → ℕ) (y : V → ι → ℤ) (e : V → ι → ℕ) (v : V) :
+def scaleCoordinates {ι V : Type} (q : ℕ) (weights5 : ι → ℕ) (y : V → ι → ℤ) (e : V → ι → ℕ) (v : V) :
     ι → ℤ :=
   fun l => y v l * (q : ℤ) ^ (weights5 l - e v l)
 
@@ -66,9 +66,9 @@ theorem rule_system_scale_bounds {A : ArithmeticModel} {d : DegreeTheory A} {T :
 theorem rescaled_shift_bounds {A : ArithmeticModel} {d : DegreeTheory A} (T : ArithmeticCore.RuleSystem) {K : ScaleParameters d T.n}
     (a : PrimeFrame K T.dep T.τ) (Q' : ℕ) (y : T.V → T.ι → ℤ) (e : T.V → T.ι → ℕ)
     (h : K.NumericalBounds3) (hQ' : K.Q ^ 12 ≤ Q') (hWitness : AdmissibleCoordinates T Q' K.J a.q y e) :
-    (∀ v l, e v l ≤ a.exponent2 l) ∧ (∀ v, a.IsBounded2 (iteratedDerivPoly a.q a.exponent2 y e v)) ∧
-      iteratedDerivPoly a.q a.exponent2 y e T.o = 0 ∧
-      ∀ v ∈ T.small, isSmallPrimeMultiple K a.q a.exponent2 (iteratedDerivPoly a.q a.exponent2 y e v) := by
+    (∀ v l, e v l ≤ a.exponent2 l) ∧ (∀ v, a.IsBounded2 (scaleCoordinates a.q a.exponent2 y e v)) ∧
+      scaleCoordinates a.q a.exponent2 y e T.o = 0 ∧
+      ∀ v ∈ T.small, isSmallPrimeMultiple K a.q a.exponent2 (scaleCoordinates a.q a.exponent2 y e v) := by
   set q : ℝ := ((a.q : ℕ) : ℝ)
   set c : ℝ := Real.exp (K.J / (K.Q : ℝ) ^ 12)
   have hq : 1 < q := Nat.one_lt_cast.2 a.q.2.one_lt
@@ -95,13 +95,13 @@ theorem rescaled_shift_bounds {A : ArithmeticModel} {d : DegreeTheory A} (T : Ar
     have hk : 0 ≤ 1 / (T.k : ℝ) * K.J := mul_nonneg (by positivity) h.j_pos.le
     have h3 : (e v l : ℝ) * Real.log q ≤ a.exponent2 l * Real.log q := by linarith
     exact_mod_cast le_of_mul_le_mul_right h3 (Real.log_pos hq)
-  refine ⟨he, fun v l => ?_, funext fun l => by simp [iteratedDerivPoly, hWitness.zero], fun v hs => ?_⟩
-  · calc |((iteratedDerivPoly a.q a.exponent2 y e v l : ℤ) : ℝ)|
+  refine ⟨he, fun v l => ?_, funext fun l => by simp [scaleCoordinates, hWitness.zero], fun v hs => ?_⟩
+  · calc |((scaleCoordinates a.q a.exponent2 y e v l : ℤ) : ℝ)|
         = |(y v l : ℝ)| * q ^ (a.exponent2 l - e v l) := by
-          simp [iteratedDerivPoly, q, abs_mul]
+          simp [scaleCoordinates, q, abs_mul]
       _ ≤ q ^ e v l * c * q ^ (a.exponent2 l - e v l) := by gcongr; exact hy v l
       _ = q ^ a.exponent2 l * c := by rw [mul_right_comm, pow_mul_pow_sub _ (he v l)]
   · have h0 : e v = 0 := hWitness.small v hs
-    exact ⟨y v, fun l => by simpa [h0] using hy v l, funext fun l => by simp [iteratedDerivPoly, h0]⟩
+    exact ⟨y v, fun l => by simpa [h0] using hy v l, funext fun l => by simp [scaleCoordinates, h0]⟩
 
 end ArithBounds.InfiniteDepthScaling

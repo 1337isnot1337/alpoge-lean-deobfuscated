@@ -17,18 +17,18 @@ set_option linter.unusedSectionVars false
 variable {V A : Type} {Z W : V → Type} [Fintype V] [DecidableEq V] [Fintype A] [∀ v, Fintype (Z v)]
   [∀ v, Fintype (W v)] {m : ℕ}
 
-private def importedProjectiveLevelBound (ord : V → ℕ) (q : V → Fin m) : ℕ := ∑ w, q w * ord w
+private def weightedOrder2 (ord : V → ℕ) (q : V → Fin m) : ℕ := ∑ w, q w * ord w
 
 private theorem gridEmbedding_weighted_sum (ord : V → ℕ) (q : V → Fin m) (v : V) :
-    ∑ w, gridEmbedding q v w * ord w + ord v = importedProjectiveLevelBound ord q + ∑ w, ord w := by
+    ∑ w, gridEmbedding q v w * ord w + ord v = weightedOrder2 ord q + ∑ w, ord w := by
   have h (w : V) : gridEmbedding q v w * ord w + (if w = v then ord w else 0) = q w * ord w + ord w := by
     unfold gridEmbedding
     split_ifs <;> simp [add_mul]
   have := sum_congr rfl fun w (_ : w ∈ univ) => h w
-  simpa [sum_add_distrib, importedProjectiveLevelBound] using this
+  simpa [sum_add_distrib, weightedOrder2] using this
 
 private theorem grid_weight_lt_of_collision {ord : V → ℕ} {q q' : V → Fin m} {u v : V} (h : gridEmbedding q' u = gridEmbedding q v)
-    (huv : ord u < ord v) : importedProjectiveLevelBound ord q' < importedProjectiveLevelBound ord q := by
+    (huv : ord u < ord v) : weightedOrder2 ord q' < weightedOrder2 ord q := by
   have h1 := gridEmbedding_weighted_sum ord q v
   have h2 := gridEmbedding_weighted_sum ord q' u
   rw [h] at h2
@@ -45,18 +45,18 @@ theorem gridContraction_le_of_sequential {G : (∀ v, Z v × W v) → ℚ} {ord 
     (r : (V → Fin m) → A → ∀ v, Z v × W v) {θ : (V → Fin m) → A → ℚ} (hθ : ∀ q a, θ q a = 0 ∨ θ q a = 1)
     (hr : ∀ q (f : ∀ v, Z v → ℝ), ∑ a, ∏ v, f v (r q a v).1 = c * ∏ v, ∑ b, f v b) (x) :
     |(gridContraction r θ (fun _ => G) x : ℝ)| ≤ Real.exp h ^ (m + 1) ^ Fintype.card V * c ^ m ^ Fintype.card V := by
-  obtain ⟨p, p0, hPSpec5, psum, hPointwise6⟩ := hG
+  obtain ⟨p, p0, hPSpec5, psum, hPSpec⟩ := hG
   have p1 (v w) : p v w ≤ 1 := by
     have := single_le_sum (f := fun a => p v (Function.update w v (a, (w v).2))) (fun _ _ => p0 ..) (mem_univ (w v).1)
     rw [Prod.mk.eta, Function.update_eq_self] at this
     exact this.trans (psum v w)
   let P (q : V → Fin m) (z : (V → Fin m) → A) : ℝ := ∏ v, p v (gridAssignment r z x (gridEmbedding q v))
-  have before {q q' : V → Fin m} (hq : importedProjectiveLevelBound ord q ≤ importedProjectiveLevelBound ord q') (z a v u) (hu : ord u < ord v) :
+  have before {q q' : V → Fin m} (hq : weightedOrder2 ord q ≤ weightedOrder2 ord q') (z a v u) (hu : ord u < ord v) :
       gridAssignment r (Function.update z q' a) x (gridEmbedding q v) u = gridAssignment r z x (gridEmbedding q v) u :=
     gridAssignment_update_of_ne r z x a fun e => (grid_weight_lt_of_collision e hu).not_ge hq
-  have back := sum_prod_le_pow_of_ordered_dependence (importedProjectiveLevelBound ord) P hc (fun q z => prod_nonneg fun _ _ => p0 ..)
-    (fun q q' z a hNonzero hq => prod_congr rfl fun v _ => hPSpec5 v _ _
-      (congrArg Prod.fst (gridAssignment_update_of_ne r z x a fun e => hNonzero (grid_embedding_injective v e))) (before hq z a v))
+  have back := sum_prod_le_pow_of_ordered_dependence (weightedOrder2 ord) P hc (fun q z => prod_nonneg fun _ _ => p0 ..)
+    (fun q q' z a hEq hq => prod_congr rfl fun v _ => hPSpec5 v _ _
+      (congrArg Prod.fst (gridAssignment_update_of_ne r z x a fun e => hEq (grid_embedding_injective v e))) (before hq z a v))
     fun q z => by
       let w (v : V) := gridAssignment r z x (gridEmbedding q v)
       have e (a : A) : P q (Function.update z q a) = ∏ v, p v (Function.update (w v) v ((r q a v).1, (w v v).2)) :=
@@ -67,7 +67,7 @@ theorem gridContraction_le_of_sequential {G : (∀ v, Z v × W v) → ℚ} {ord 
   rw [Fintype.card_fun, Fintype.card_fin] at back
   refine (abs_gridContraction_le_sum_prod r hθ _ x).trans (le_trans ?_ (mul_le_mul_of_nonneg_left back (by positivity)))
   rw [mul_sum]
-  refine sum_le_sum fun z _ => (prod_le_prod₀ (fun _ _ => abs_nonneg _) fun t _ => hPointwise6 _).trans ?_
+  refine sum_le_sum fun z _ => (prod_le_prod₀ (fun _ _ => abs_nonneg _) fun t _ => hPSpec _).trans ?_
   rw [prod_mul_distrib, prod_const, card_univ, Fintype.card_fun, Fintype.card_fin]
   exact mul_le_mul_of_nonneg_left (prod_grid_le_prod_embedded (f := fun t v => p v (gridAssignment r z x t)) (fun _ _ => p0 ..)
     fun _ _ => p1 ..) (by positivity)

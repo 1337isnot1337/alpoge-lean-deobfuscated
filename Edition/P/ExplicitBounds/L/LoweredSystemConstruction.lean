@@ -59,7 +59,7 @@ def productValue [Fintype φ] (s : ℕ) (z : ι → ℤ) (u : ℕ → φ → MvP
 
 def denomExponent (n k q : ℕ) (J : ℝ) : ℕ := ⌈J / ((scaleFactor2 n k : ℝ) * Real.log q)⌉₊
 
-def weightGain (q : ℕ) (z : ι → ℤ) (u : ℕ → φ → MvPolynomial ι ℤ) (j : ℕ) (f : φ) : ℕ :=
+def evalNatLog (q : ℕ) (z : ι → ℤ) (u : ℕ → φ → MvPolynomial ι ℤ) (j : ℕ) (f : φ) : ℕ :=
   Nat.log q (eval z (u j f)).toNat
 
 def numeratorValue (n k q : ℕ) (J : ℝ) (z : ι → ℤ) (u : ℕ → φ → MvPolynomial ι ℤ) :
@@ -67,19 +67,19 @@ def numeratorValue (n k q : ℕ) (J : ℝ) (z : ι → ℤ) (u : ℕ → φ → 
   | Sum.inl l => z l
   | Sum.inr (Sum.inl _) => 1
   | Sum.inr (Sum.inr ((j, f), a)) =>
-    (![eval z (u j f), (q : ℤ) ^ weightGain q z u j f,
-      ((q : ℤ) ^ denomExponent n k q J * (q : ℤ) ^ (weightGain q z u j f + 1)) % eval z (u j f),
-      ((q : ℤ) ^ denomExponent n k q J * (q : ℤ) ^ (weightGain q z u j f + 1) -
-        ((q : ℤ) ^ denomExponent n k q J * (q : ℤ) ^ (weightGain q z u j f + 1)) %
+    (![eval z (u j f), (q : ℤ) ^ evalNatLog q z u j f,
+      ((q : ℤ) ^ denomExponent n k q J * (q : ℤ) ^ (evalNatLog q z u j f + 1)) % eval z (u j f),
+      ((q : ℤ) ^ denomExponent n k q J * (q : ℤ) ^ (evalNatLog q z u j f + 1) -
+        ((q : ℤ) ^ denomExponent n k q J * (q : ℤ) ^ (evalNatLog q z u j f + 1)) %
           eval z (u j f)) / eval z (u j f)] : Fin 4 → ℤ) a
 
 def exponentValue (n k q : ℕ) (J : ℝ) (τ : ι → ℝ) (z : ι → ℤ) (u : ℕ → φ → MvPolynomial ι ℤ) :
     LiftedVar ι φ s → ℕ
   | Sum.inl l => denomExponent n k q J * scaledWeight n k τ l
   | Sum.inr (Sum.inl _) => denomExponent n k q J
-  | Sum.inr (Sum.inr ((j, f), a)) => (![weightGain q z u j f,
+  | Sum.inr (Sum.inr ((j, f), a)) => (![evalNatLog q z u j f,
       denomExponent n k q J * weightedDegree (scaledWeight n k τ) (u j f),
-      weightGain q z u j f + 1, denomExponent n k q J + 1] : Fin 4 → ℕ) a
+      evalNatLog q z u j f + 1, denomExponent n k q J + 1] : Fin 4 → ℕ) a
 
 def loweredSystem (n k : ℕ) (τ : ι → ℝ) (ρ : κ → MvPolynomial ι ℤ)
     (u : ℕ → φ → MvPolynomial ι ℤ) : LiftedEqIdx κ φ s → MvPolynomial (LiftedVar ι φ s) ℤ

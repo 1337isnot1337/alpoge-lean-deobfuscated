@@ -43,7 +43,7 @@ theorem low_box_of_eventual_box_eq (u : M.F) : d.toFiltration3 (u ⊞₂ V) ⊞�
 theorem dist_sq_map_box_opposite_truncate_le (x : M.F) (A : ℝ) :
     dist (d.toFiltration3 x ⊞₂ V') ((d.toFiltration3 x ⊞₂ V').truncate2 A.toNNReal) ^ 2 ≤ ∫ t, (max (|t| - A) 0) ^ 2 ∂differenceMeasure x V := by
   rw [Filtration2.dist_truncate_sq, law_map_box_opposite h]
-  refine integral_mono (integrable_shifted_step_sub (memLp_id_differenceMeasure x V) _) (integrable_shifted_step_sub (memLp_id_differenceMeasure x V) _) fun t => ?_
+  refine integral_mono (integrable_sq_pos_part_abs_sub (memLp_id_differenceMeasure x V) _) (integrable_sq_pos_part_abs_sub (memLp_id_differenceMeasure x V) _) fun t => ?_
   exact pow_le_pow_left₀ (le_max_right _ _) (max_le_max_right _ (by linarith [Real.le_coe_toNNReal A])) 2
 end Reductions
 
@@ -58,7 +58,7 @@ theorem exists_ultralimit_group_action {I : Type} {𝒰 : Ultrafilter I} {P : I 
   have hπ : ∀ g, ∀ᶠ i in (𝒰 : Filter I), (π g i : Γ) = g := fun g => (hH g).mono fun i hi => by simp [π, hi]
   have germ : ∀ {σ τ : ∀ i, H i}, (∀ᶠ i in (𝒰 : Filter I), σ i = τ i) →
       ∀ ι [Fintype ι] S, (B.hom σ).app ι S = (B.hom τ).app ι S := fun e ι _ S => by
-    obtain ⟨S, rfl⟩ := U.mkQ_compLeft_surjective S
+    obtain ⟨S, rfl⟩ := U.quotient_map_surjective S
     rw [hB, hB]
     exact U.class_eq_of_eventually_eq (e.mono fun i hi => by rw [hi])
   refine ⟨⟨⟨fun g => B.hom (π g), fun ι _ S => ?_, fun g g' ι _ S => ?_⟩, fun g => B.size2 (π g)⟩, π, hπ,

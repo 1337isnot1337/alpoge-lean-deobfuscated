@@ -52,16 +52,16 @@ theorem tensor_pow_eq_interpolation_sum {A : ∀ v, X v → Y v → ℚ[X]} {e :
     (h : DegeneratesWith A e S T) (n : ℕ) (x : ∀ v, Fin n → X v) :
     scale2 n S x = ∑ j : Fin (indexWeight A * n + 1), (lagrangeBasis j).coeff (e * n) *
       localApply (fun v (a : Fin n → X v) (b : Fin n → Y v) => ∏ i, (A v (a i) (b i)).eval (branchSpace j)) (scale2 n T) x := by
-  have hLow4 : ∀ i : Fin n, ∀ d < e, (polynomialLocalApply2 A T fun v => x v i).coeff d = 0 := fun i d hd =>
+  have hLowCoeffZero : ∀ i : Fin n, ∀ d < e, (polynomialLocalApply2 A T fun v => x v i).coeff d = 0 := fun i d hd =>
     (h _ d hd.le).trans (ite_eq_right hd.ne)
   have htop : ∀ i : Fin n, (polynomialLocalApply2 A T fun v => x v i).coeff e = S fun v => x v i := fun i =>
     (h _ e le_rfl).trans (ite_eq_left rfl)
-  have hdeg : (∏ i : Fin n, polynomialLocalApply2 A T fun v => x v i).natDegree < indexWeight A * n + 1 := by
+  have hProdDegreeLt : (∏ i : Fin n, polynomialLocalApply2 A T fun v => x v i).natDegree < indexWeight A * n + 1 := by
     refine Nat.lt_succ_of_le ((natDegree_prod_le _ _).trans ?_)
     refine (sum_le_sum fun i _ => natDegree_polynomial_local_apply_le A T _).trans ?_
     simp [mul_comm]
-  have hcoeff := coeff_eq_sum_lagrange_evals _ hdeg (e * n)
-  rw [coeff_prod_of_lower_coeffs_zero _ hLow4] at hcoeff
+  have hcoeff := coeff_eq_sum_lagrange_evals _ hProdDegreeLt (e * n)
+  rw [coeff_prod_of_lower_coeffs_zero _ hLowCoeffZero] at hcoeff
   simp only [htop, eval_prod, eval_polynomial_local_apply] at hcoeff
   refine hcoeff.trans (sum_congr rfl fun j _ => ?_)
   rw [tensorPow_eq_bigTensor, ← bigTensor_localApply (X := fun _ : Fin n => X) (Y := fun _ : Fin n => Y)

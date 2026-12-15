@@ -47,7 +47,7 @@ structure SizeConditions : Prop where
 variable {ι κ φ s k}
 def tupleWeight2 (x : ParameterTuple ι φ s k) (l : ι) : ℝ≥0 := ((max 2 (x.1 l : ℕ) : ℕ) : ℝ≥0) /
     (Size2.sz k : ℝ≥0)
-def tupleExpWeight (x : ParameterTuple ι φ s k) : PrimeDefectBounds.PrimeDefects ι κ φ s → ℝ≥0
+def primeDefectWeight (x : ParameterTuple ι φ s k) : PrimeDefectBounds.PrimeDefects ι κ φ s → ℝ≥0
   | .inl l => tupleWeight2 x l
   | .inr (.inr (.inr (.inl (_, l)))) => tupleWeight2 x l
   | _ => 1
@@ -65,7 +65,7 @@ def gridConstraint (i : Fin s) : LatticeExpression (Constraint (PrimeDefectBound
 
 open Classical in
 def stageWeight2 (x : ParameterTuple ι φ s k) (i : Fin s) : PrimeDefectBounds.PrimeDefects ι κ φ s → ℝ≥0 := fun l =>
-    if l ∈ PrimeDefectBounds.stageSlots κ i then tupleExpWeight x l else 0
+    if l ∈ PrimeDefectBounds.stageSlots κ i then primeDefectWeight x l else 0
 
 open Classical in
 def stageRule (x : ParameterTuple ι φ s k) (i : Fin s) (Pre : LatticeExpression (Constraint (PrimeDefectBounds.PrimeDefects ι κ φ s)
@@ -102,7 +102,7 @@ def tupleRuleSystem (x : ParameterTuple ι φ s k) : RuleSystem where
   k := Size2.sz k
   n := n
   dep := PrimeDefectBounds.defectDepth ι κ φ n s
-  τ := tupleExpWeight x
+  τ := primeDefectWeight x
   o := .inl ()
   small := {v | ∀ i, v ≠ .inr (.inl i)}
   rules := (List.finRange s).map fun i => stageRule κ n x i (prefixExpression κ n x i)

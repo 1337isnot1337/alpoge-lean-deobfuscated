@@ -14,7 +14,7 @@ open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.PrimeBounds
 open AuxiliaryTheory AuxiliaryTheory.FiniteRankModel AuxiliaryTheory.SubmoduleModel
-open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (PrimeFieldClosure2 logT ratIndicator respectsWeights GradedWittRepresentation GeometricPoint2 Orthogonal2 curveParamPoint coordLevel)
+open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (PrimeFieldClosure2 logT ratIndicator respectsWeights GradedWittRepresentation GeometricPoint2 Orthogonal2 evaluate2 coordLevel)
 open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate.CommutingPolynomialEvaluation (set_proj_empty set_proj_mul_set_proj_of_maps_to set_proj_mul_eq_zero_of_maps_out
   eq_zero_of_mul_proj_eq_zero map_sub_le_of_maps_to transporterSpace graded_pieces_commute weighted_degree_eq_of_single_eq)
 open AuxiliaryTheory.CoordinateModels.WittPolynomials (WittMultiIndex CoordIndex CoordPolynomial integerWittPoint dualIndexWeight affineHeight2 indicatorWeight2 Lift gradedPiece scaledGradedPiece slotDegree val)
@@ -118,7 +118,7 @@ private theorem scaledCoord_coarsen_bounds (D : ℕ) (d : CoordIndex dep → ℕ
   have hp : 0 < p := (Fact.out : p.Prime).pos
   have hq : (0 : ℝ) < (p : ℝ) ^ D := pow_pos (Nat.cast_pos.2 hp) D
   have hk : (1 : ℝ) ≤ (p : ℝ) ^ β.1.2 := one_le_pow₀ (by exact_mod_cast hp)
-  have hkReal : (0 : ℝ) < (p : ℝ) ^ β.1.2 := by linarith
+  have hPPowPos : (0 : ℝ) < (p : ℝ) ^ β.1.2 := by linarith
   have e : CoordinateModels.AuxiliaryEstimate.relativeDimensionGain p (coordLevel dep) D d β = d β / (p : ℝ) ^ D / (p : ℝ) ^ β.1.2 := by
     rw [CoordinateModels.AuxiliaryEstimate.relativeDimensionGain, div_div, ← pow_add]
   have lo : ((d β / p ^ D : ℕ) : ℝ) ≤ d β / (p : ℝ) ^ D := by
@@ -127,13 +127,13 @@ private theorem scaledCoord_coarsen_bounds (D : ℕ) (d : CoordIndex dep → ℕ
     rw [add_mul, one_mul]; exact (Nat.lt_div_mul_add (pow_pos hp D)).le
   have hi : (d β : ℝ) / (p : ℝ) ^ D ≤ (d β / p ^ D : ℕ) + 1 := by
     rw [div_le_iff₀ hq]; exact_mod_cast up
-  have one : 1 / (p : ℝ) ^ β.1.2 ≤ 1 := (div_le_one hkReal).2 hk
+  have one : 1 / (p : ℝ) ^ β.1.2 ≤ 1 := (div_le_one hPPowPos).2 hk
   simp only [scaledCoord2, coarsenIndex]
   rw [e]
-  refine ⟨div_le_div_of_nonneg_right lo hkReal.le, ?_⟩
+  refine ⟨div_le_div_of_nonneg_right lo hPPowPos.le, ?_⟩
   calc (d β : ℝ) / (p : ℝ) ^ D / (p : ℝ) ^ β.1.2
         ≤ (((d β / p ^ D : ℕ) : ℝ) + 1) / (p : ℝ) ^ β.1.2 :=
-        div_le_div_of_nonneg_right hi hkReal.le
+        div_le_div_of_nonneg_right hi hPPowPos.le
     _ = ((d β / p ^ D : ℕ) : ℝ) / (p : ℝ) ^ β.1.2 + 1 / (p : ℝ) ^ β.1.2 := add_div _ _ _
     _ ≤ _ := by linarith
 
@@ -159,7 +159,7 @@ private theorem relGain_add_le {D : ℕ} {d w : CoordIndex dep → ℕ} {β : Co
   linarith
 
 omit [DecidableEq ι] in
-private theorem measurableSet_scaledDegree_window (P : Orthogonal2) (a : CoordIndex dep → ℝ) (r : ℝ) :
+private theorem measurable_set_coord_box (P : Orthogonal2) (a : CoordIndex dep → ℝ) (r : ℝ) :
     MeasurableSet {ω : logT (CoordIndex dep) | ∀ β, |P.y ω β - a β| ≤ r} := by
   rw [Set.ofPred_forall]
   exact MeasurableSet.iInter fun β => measurableSet_le
@@ -256,8 +256,8 @@ private def coarsenStripLift (g : CoarseGradedLift X P D η) :
   le_lift t := by
     rw [coarsenGrading_sub]
     refine g.a.G.scheme_sub_le_sum_pair fun d hd => (g.L.le_lift d).trans (g.L.mono (X.C.cell_mono_ae
-      (P.measurableSet_truncated_strip.inter (measurableSet_scaledDegree_window P _ _))
-      (P.measurableSet_truncated_strip.inter (measurableSet_scaledDegree_window P _ _)) (LE.le.eventuallySubset ?_)))
+      (P.measurableSet_truncated_strip.inter (measurable_set_coord_box P _ _))
+      (P.measurableSet_truncated_strip.inter (measurable_set_coord_box P _ _)) (LE.le.eventuallySubset ?_)))
     rintro ω ⟨hg, hy⟩
     refine ⟨hg, fun β => ?_⟩
     have e : coarsenIndex p D d = t := hd
@@ -272,7 +272,7 @@ private theorem point_image_le_lift (g : CoarseGradedLift X P D η) (z : CoordIn
     {J : g.N.toSubmoduleModel.endomorphismAlgebra}
     (hIndexJ : J ∈ gradedPiece p (PrimeFieldClosure2 p) g.a.T fun w => ∀ β ∈ T, w β ≤ 2 * p ^ (D + β.1.2))
     (t : CoordIndex dep → ℕ) (c : ℝ) (hc : c ≤ ∑ β ∈ T, (P.A + P.Δ - 6 - scaledCoord2 p t β)) :
-    ((coarsenGrading p g.a.G D).sub2 {t}).mapEnd (curveParamPoint g.a.T (integerWittPoint p (PrimeFieldClosure2 p) z) * J) ≤
+    ((coarsenGrading p g.a.G D).sub2 {t}).mapEnd (evaluate2 g.a.T (integerWittPoint p (PrimeFieldClosure2 p) z) * J) ≤
       g.L.lift (X.Y z (ratIndicator T) 0 c) := by
   rw [coarsenGrading_sub, Sub.mapEnd_mul]
   refine ((Sub.gc_mapEnd_comapEnd _).monotone_l (gradedPiece_image_le g.a hIndexJ _)).trans
@@ -285,7 +285,7 @@ private theorem point_image_le_lift (g : CoarseGradedLift X P D η) (z : CoordIn
   rw [← e]
   linarith
 
-private theorem finsupp_weight_eq_double_sum {C : Type} (w : C → ℝ) (a : C →₀ ℕ) :
+private theorem weight_eq_sum_support {C : Type} (w : C → ℝ) (a : C →₀ ℕ) :
     Finsupp.weight w a = ∑ γ ∈ a.support, (a γ : ℝ) * w γ := by
   simp [Finsupp.weight_apply, Finsupp.sum, nsmul_eq_mul]
 
@@ -302,13 +302,13 @@ private theorem support_level_of_height_lt {β : CoordIndex dep} {s : WittMultiI
   have deg : ∀ l, ∑ γ ∈ s.support, (s γ : ℝ) * (indicatorWeight2 {l} γ.1.1 / (p : ℝ) ^ γ.1.2) =
       indicatorWeight2 {l} β.1.1 / (p : ℝ) ^ β.1.2 := fun l => by
     have h := hdeg l
-    rwa [dualIndexWeight, dualIndexWeight, single, finsupp_weight_eq_double_sum] at h
+    rwa [dualIndexWeight, dualIndexWeight, single, weight_eq_sum_support] at h
   have height : (β.1.2 : ℝ) / (p : ℝ) ^ β.1.2 <
       ∑ γ ∈ s.support, (s γ : ℝ) * (γ.1.2 / (p : ℝ) ^ γ.1.2) := by
-    rwa [affineHeight2, affineHeight2, single, finsupp_weight_eq_double_sum] at hHeight3
+    rwa [affineHeight2, affineHeight2, single, weight_eq_sum_support] at hHeight3
   have one : ∀ γ ∈ s.support, (1 : ℝ) ≤ s γ := fun γ hγ => by
     exact_mod_cast Nat.one_le_iff_ne_zero.2 (Finsupp.mem_support_iff.1 hγ)
-  have expTower : ∀ γ ∈ s.support, γ.1.1 = β.1.1 := by
+  have hSupportFirstEq : ∀ γ ∈ s.support, γ.1.1 = β.1.1 := by
     intro γ hγ
     by_contra hNonzero
     have h := deg γ.1.1
@@ -321,7 +321,7 @@ private theorem support_level_of_height_lt {β : CoordIndex dep} {s : WittMultiI
       exact mul_pos (by linarith [one γ hγ]) (div_pos one_pos (pos _))
     rw [zero, zero_div] at h
     linarith
-  refine ⟨fun γ hγ => ⟨expTower γ hγ, ?_⟩, ?_⟩
+  refine ⟨fun γ hγ => ⟨hSupportFirstEq γ hγ, ?_⟩, ?_⟩
   · by_contra hk
     rw [not_lt] at hk
     set f : CoordIndex dep → ℝ := fun γ' => (s γ' : ℝ) / (p : ℝ) ^ γ'.1.2 with hf
@@ -330,27 +330,27 @@ private theorem support_level_of_height_lt {β : CoordIndex dep} {s : WittMultiI
       have e : ∀ γ' ∈ s.support,
           (s γ' : ℝ) * (indicatorWeight2 {β.1.1} γ'.1.1 / (p : ℝ) ^ γ'.1.2) = f γ' := by
         intro γ' h'
-        have one' : indicatorWeight2 {β.1.1} γ'.1.1 = 1 := by simp [indicatorWeight2, expTower γ' h']
+        have one' : indicatorWeight2 {β.1.1} γ'.1.1 = 1 := by simp [indicatorWeight2, hSupportFirstEq γ' h']
         rw [one']
         simp only [hf]
         ring
       have eβ : indicatorWeight2 {β.1.1} β.1.1 = 1 := by simp [indicatorWeight2]
       rw [← Finset.sum_congr rfl e, deg, eβ]
-    have hundred_le_lam : 1 / (p : ℝ) ^ β.1.2 ≤ f γ :=
+    have hInvPowLeF : 1 / (p : ℝ) ^ β.1.2 ≤ f γ :=
       (one_div_le_one_div_of_le (pos _) (pow_le_pow_right₀ hp.le hk)).trans
         (div_le_div_of_nonneg_right (one γ hγ) (pos _).le)
     have split := Finset.add_sum_erase s.support f hγ
     have zero : ∀ γ' ∈ s.support.erase γ, f γ' = 0 :=
       (Finset.sum_eq_zero_iff_of_nonneg fun γ' _ => nonneg γ').1
         (le_antisymm (by linarith) (Finset.sum_nonneg fun γ' _ => nonneg γ'))
-    have hfGamma : f γ = 1 / (p : ℝ) ^ β.1.2 := by
+    have hFEqInvPow : f γ = 1 / (p : ℝ) ^ β.1.2 := by
       rw [Finset.sum_eq_zero zero, add_zero] at split; linarith
     have hsum : ∑ γ' ∈ s.support, (s γ' : ℝ) * (γ'.1.2 / (p : ℝ) ^ γ'.1.2) = γ.1.2 * f γ := by
       rw [← Finset.add_sum_erase _ _ hγ, Finset.sum_eq_zero fun γ' h' => ?_, add_zero]
       · simp only [hf]; ring
       · calc (s γ' : ℝ) * (γ'.1.2 / (p : ℝ) ^ γ'.1.2) = γ'.1.2 * f γ' := by simp only [hf]; ring
           _ = 0 := by rw [zero γ' h', mul_zero]
-    rw [hsum, hfGamma, mul_one_div] at height
+    rw [hsum, hFEqInvPow, mul_one_div] at height
     have : (γ.1.2 : ℝ) ≤ β.1.2 := by exact_mod_cast hk
     exact absurd height (not_lt.2 (div_le_div_of_nonneg_right this (pos _).le))
   · have := Fintype.ofFinite ι
@@ -400,7 +400,7 @@ theorem constructCellRepresentation : wittLiftExists := by
   have hp0 : 0 < p := (Fact.out : p.Prime).pos
   refine ⟨{ N := g.N, G := coarsenGrading p g.a.G D, ϱ := ϱ, ν := ν, r := r
             generator := fun β => (hr β).1
-            move_agreeOn := fun β t => by
+            exists_uniform_gram_eq := fun β t => by
               rw [← Finsupp.single_eq_pi_single]
               exact coarsen_shift_commute hp0 (scaledPiece_shift_commute g.a (hlift.center_mem β)) t
             hCommute := fun β s t => coarsen_shift_commute hp0 (scaledPiece_shift_commute g.a ((hr β).2 s).1) t
@@ -412,11 +412,11 @@ theorem constructCellRepresentation : wittLiftExists := by
             L := coarsenStripLift g
             point := fun z T t c hc => ?_
             last := fun β => ?_ }⟩
-  · obtain ⟨J, hIndexJ, hSumLe⟩ := hlift.point z
-    rw [sub_eq_zero.1 (high_weight_piece_zero g hp hSumLe)]
+  · obtain ⟨J, hIndexJ, hPointLift⟩ := hlift.point z
+    rw [sub_eq_zero.1 (high_weight_piece_zero g hp hPointLift)]
     exact point_image_le_lift g _ T (gradedPiece_mono (fun w hw β _ => hw β) hIndexJ) t c hc
-  · obtain ⟨J, hIndexJ, f, hfNeZero2, hf⟩ := hlift.top β
-    refine ⟨f, hfNeZero2, fun t c hc => ?_⟩
+  · obtain ⟨J, hIndexJ, f, hLiftSpec, hf⟩ := hlift.top β
+    refine ⟨f, hLiftSpec, fun t c hc => ?_⟩
     rw [← hf, ← indicator_singleton_eq β]
     refine point_image_le_lift g _ {β} (gradedPiece_mono (fun w hw β' hβ' => ?_) hIndexJ) t c ?_
     · rw [Finset.mem_singleton.1 hβ']; exact hw.1

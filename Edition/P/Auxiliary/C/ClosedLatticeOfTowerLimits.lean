@@ -158,7 +158,7 @@ theorem tensorPow_limit_sup_shiftedBase (t φ : ℝ) (A : LatticeTower N ι) :
 variable (h : N.ShiftChainCondition)
 include h
 
-theorem exists_closed_join_representative (S : ℕ → r.N.toSubmoduleModel.Sub ι) (hS : ∀ n, S n ∈ imageLattice r h ι)
+theorem exists_lift_of_compatible_sequence (S : ℕ → r.N.toSubmoduleModel.Sub ι) (hS : ∀ n, S n ∈ imageLattice r h ι)
     (step : ∀ n, S n = S (n + 1) ⊔ copyIndex r (N.shiftedBase n ι)) : ∃ T ∈ imC r ι, ∀ n : ℕ, T ⊔ copyIndex r (N.shiftedBase n ι) = S n := by
   choose a ha e using hS
   have opposite_step_neg_eq : ∀ n, a n = a (n + 1) ⊔ N.shiftedBase n ι := fun n => by
@@ -199,7 +199,7 @@ def closure_subset2 : Closed2 where
   tensorPowEqShift t ι _ S := by
     obtain ⟨A, rfl⟩ := (imageLatticeOrderIso r h ι).surjective S
     exact (tensorPow_copyIndex r t A).trans (coe_imageShift_of_eq_copyIndex r h (-t) A rfl).symm
-  tensorPow_le t ht ι _ := by
+  pow_le_pow_of_le t ht ι _ := by
     rintro _ ⟨A, rfl⟩
     refine (tensorPow_limit r t A).trans_le (r.mono (A.shift_antitone2 _) A.isTower.anti fun q => ?_)
     have := h.chain t ht ι (N.shift (-t) ι (A.a q))
@@ -217,7 +217,7 @@ def closure_subset2 : Closed2 where
     rw [← app_tensorPow_base, ← r.N.rel_sup_left, ← sup_assoc]
     rfl
   limit S hS step := by
-    obtain ⟨T, hT, e⟩ := exists_closed_join_representative r h S hS fun n => (step n).trans (congrArg _ (app_tensorPow_base r n))
+    obtain ⟨T, hT, e⟩ := exists_lift_of_compatible_sequence r h S hS fun n => (step n).trans (congrArg _ (app_tensorPow_base r n))
     exact ⟨T, hT, fun n => (congrArg _ (app_tensorPow_base r n)).trans (e n)⟩
   tails := by
     rintro ι _ _ ⟨A, hA, rfl⟩

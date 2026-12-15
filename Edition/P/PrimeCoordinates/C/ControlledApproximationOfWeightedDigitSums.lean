@@ -23,7 +23,7 @@ theorem box_sum_add_smul_box_sum (h : mutuallyIndep Z) (hx : ∀ α, InFixedPola
     (hs : ∀ α, InFixedPolar (x α ⊞₂ V α)) (t : ℝ≥0) :
     coneSum Finset.univ x ⊞₂ t • coneSum Finset.univ V = coneSum Finset.univ fun α => x α ⊞₂ t • V α := by
   obtain ⟨Z', -, ind⟩ := exists_nondegenerate_indep Unit (Loc.stack h.1)
-  rw [smul_box_sum]
+  rw [smul_finset_box_sum2]
   refine (indep_sum_with_extra_factor h ind.symm (fun α => (flat_subcone_two_generators (x α) (V α)).toClosedCone) ?_ (fun α => ⟨1, 0, by simp⟩)
     (fun α => ⟨0, t, by simp⟩) (stabilizer_fixed_closed_subcone Z').1.zero (stabilizer_fixed_closed_subcone Z').1.zero).2.2.2
   rintro α _ ⟨a, b, rfl⟩
@@ -77,17 +77,17 @@ theorem controlled_dist_prefix_subfamily {E : σ → SampleDomain → ZMod (p ^ 
     ((stabilizer_fixed_closed_subcone _).1.coneSum fun α hα => (residue_partition_sum_mem α).2.mono fun _ _ e => congrFun e ⟨α, hα⟩)
     ((stabilizer_fixed_closed_subcone _).1.coneSum fun β _ => (residue_partition_sum_mem (i β)).2.mono fun _ _ e => congrFun e β) hx hy
 
-private theorem splitPowerCoordinates {E L : σ → SampleDomain → ZMod (p ^ n)} (hE : Uniform2 fun ω α => E α ω) (hL : SameResiduePartitions E L)
+private theorem finsetBoxSum_split {E L : σ → SampleDomain → ZMod (p ^ n)} (hE : Uniform2 fun ω α => E α ω) (hL : SameResiduePartitions E L)
     {γ : σ → ℕ → ℝ → ℝ≥0} (hγ : ∀ α i, isAdmissibleWeight p (γ α i)) (t : ℝ≥0) :
     (coneSum Finset.univ fun α => weighted_digit_sum_mem D n (γ α) (L α)) ⊞₂ ((Fintype.card σ : ℝ≥0) * t) • familyPrefixPartitionSum W n E =
       coneSum Finset.univ fun α => coneSum (Finset.range n) fun i =>
-        D.weightedSupport (γ α i) (slotCompression p i ∘ L α) ⊞₂ t • partitionValue W (lowResidues i E) := by
+        D.fibre_interp_indicator_eq_box_add (γ α i) (slotCompression p i ∘ L α) ⊞₂ t • partitionValue W (lowResidues i E) := by
   obtain ⟨𝒦, h⟩ := exists_digit_flat_subcone D (hL.exists_uniform_multiplier_of_lifts hE)
   have low : ∀ i ∈ Finset.range n, t • partitionValue W (lowResidues i E) ∈ 𝒦 := fun i hi =>
     h.flat.smul t _ (hL.low_partition_eq (W := W) (Finset.mem_range.1 hi).le ▸ h.low (Finset.mem_range.1 hi).le)
-  rw [mul_smul, ← Finset.card_univ, ← cone_sum_const, family_sum_eq_low_partition_sum hE, smul_box_sum,
+  rw [mul_smul, ← Finset.card_univ, ← cone_sum_const, family_sum_eq_low_partition_sum hE, smul_finset_box_sum2,
     ← h.flat.finsetBoxSum_box (fun α _ => h.weighted_digit_sum_mem (hγ α) α) fun _ _ => h.flat.finsetBoxSum_mem low]
-  exact finsetBoxSum_congr fun α _ => (h.flat.finsetBoxSum_box (fun i hi => h.weightedSupport (hγ α i) α i (Finset.mem_range.1 hi)) low).symm
+  exact finsetBoxSum_congr fun α _ => (h.flat.finsetBoxSum_box (fun i hi => h.fibre_interp_indicator_eq_box_add (hγ α i) α i (Finset.mem_range.1 hi)) low).symm
 
 theorem controlled_approx_matrix_digit_sums {E : σ → SampleDomain → ZMod (p ^ (n + 1))} (hE : Uniform2 fun ω α => E α ω)
     {g : Matrix σ σ (ZMod (p ^ (n + 1)))} (hg : IsUnit g) {γ : σ → ℕ → ℝ → ℝ≥0} (hγ : ∀ α i, isAdmissibleWeight p (γ α i)) :
@@ -99,7 +99,7 @@ theorem controlled_approx_matrix_digit_sums {E : σ → SampleDomain → ZMod (p
     exact ⟨t, fun α i hi μ hμ => (hb (α, ⟨i, hi⟩) ⟨μ, hμ, rfl⟩).trans (ht _)⟩
   have hEAux := same_residue_partitions_digitwise E hg
   refine controlled_approx_of_translate_eq (t := Fintype.card σ * t) ?_
-  rw [splitPowerCoordinates hE (same_residue_partitions_linear E hg) hγ, splitPowerCoordinates hE hEAux hγ]
+  rw [finsetBoxSum_split hE (same_residue_partitions_linear E hg) hγ, finsetBoxSum_split hE hEAux hγ]
   refine finsetBoxSum_congr fun α _ => finsetBoxSum_congr fun i hi => ?_
   have hi := Finset.mem_range.1 hi
   obtain ⟨κ, hκ⟩ := exists_digit_sum_mul_carry hi (g α)
@@ -107,7 +107,7 @@ theorem controlled_approx_matrix_digit_sums {E : σ → SampleDomain → ZMod (p
     (fun _ _ e => congrFun e ⟨(α, ⟨i, hi⟩), le_rfl⟩) fun ω ω' e => funext ((hEAux i hi.le ω ω').2 (congrFun e))
   rw [← shift_eq_of_le_partition (D.eqv _ (hγ α i)) (D.le_partition (hγ α i) (ht α i hi))
     ((nondegenerate_family_iff.1 (nondegenerate_digit_family (hEAux.exists_uniform_multiplier_of_lifts hE))).1 (α, ⟨i, hi⟩)) ind κ, digit_digitwiseLinearCombination _ _ hi]
-  exact congrArg (fun e => D.weightedSupport (γ α i) e ⊞₂ _) (funext fun ω => hκ fun β => E β ω)
+  exact congrArg (fun e => D.fibre_interp_indicator_eq_box_add (γ α i) e ⊞₂ _) (funext fun ω => hκ fun β => E β ω)
 
 theorem controlled_approx_combined_digit_sums {E : σ → SampleDomain → ZMod (p ^ (n + 1))} (hE : Uniform2 fun ω α => E α ω)
     {g : Matrix σ σ (ZMod (p ^ (n + 1)))} (hg : IsUnit g) {γ : σ → ℕ → ℝ → ℝ≥0} (hγ : ∀ α i, isAdmissibleWeight p (γ α i))

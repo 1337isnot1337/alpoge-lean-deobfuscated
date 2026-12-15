@@ -40,7 +40,7 @@ theorem mem_map_toSubmodule {t : Matrix Unit ι R} {A : M.Sub ι} :
     w ∈ (A.map t).toSubmodule2 ↔ ∃ x ∈ A.1, act2 M.W t x () = w :=
   ⟨fun ⟨x, hx, e⟩ => ⟨x, hx, congrFun e ()⟩, fun ⟨x, hx, e⟩ => ⟨x, hx, funext fun _ => e⟩⟩
 theorem mem_pushforward_toSubmodule {f : M.endomorphismAlgebra} : w ∈ (U.mapEnd f).toSubmodule2 ↔ ∃ v ∈ U.toSubmodule2, f.1 v = w :=
-  ⟨fun ⟨x, hx, e⟩ => ⟨x (), hx, congrFun e ()⟩, fun ⟨v, hWitness, e⟩ => ⟨fun _ => v, hWitness, funext fun _ => e⟩⟩
+  ⟨fun ⟨x, hx, e⟩ => ⟨x (), hx, congrFun e ()⟩, fun ⟨v, hV, e⟩ => ⟨fun _ => v, hV, funext fun _ => e⟩⟩
 theorem mem_pullback_toSubmodule {f : M.endomorphismAlgebra} : w ∈ (U.comapEnd f).toSubmodule2 ↔ f.1 w ∈ U.toSubmodule2 := Iff.rfl
 end Sub
 end SubmoduleModel

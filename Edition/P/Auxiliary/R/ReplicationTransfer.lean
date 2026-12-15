@@ -41,7 +41,7 @@ lemma replicate_state (D : Type) [Fintype D] {r : ℕ} (hr : 0 < r) (c : ℕ) : 
   · simpa using coeffAbsSum2 (sq ω hω) hB
   · simp only [← sum_div]
     gcongr
-    simpa [Control.filtration] using sq ω hω
+    simpa [Control.effectiveLength] using sq ω hω
 
 lemma exists_replicate_transfer (D : Type) [Fintype D] {r : ℕ} (hr : 0 < r) (c : ℕ) :
     ∃ t, transferStep hyp D (Σ _ : D, Fin r) 0 2 1 c t 0 := by

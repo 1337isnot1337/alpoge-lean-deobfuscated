@@ -69,7 +69,7 @@ lemma exists_row_count_relation (hc : c ≤ z) (st : Fin z → Bool ⊕ Bool) : 
 variable (row c st) in
 abbrev SlotIndex2 := Σ j : {j : Fin z // j < c}, Fin (sideSharedArity row (st j))
 def boxCoord (t : SlotIndex2 row c st) : Fin z := .ofNat z (growthRate (activeSlot row c st) (t.1, t.2.castLE (row_width_le_eight ..)))
-lemma boxCoord_val_of_lt (hc : 8 * c ≤ z) (t : SlotIndex2 row c st) :
+lemma box_coord_eq_rank_and_lt_card (hc : 8 * c ≤ z) (t : SlotIndex2 row c st) :
     boxCoord t = growthRate (activeSlot row c st) (t.1, t.2.castLE (row_width_le_eight ..)) ∧ boxCoord t < o097893 (activeSlot row c st) := by
   have h1 : _ < o097893 _ := rank_lt_card (S := activeSlot row c st) (j := (t.1, t.2.castLE (row_width_le_eight ..))) ⟨t.1.2, t.2.2⟩
   have h2 := count_active_slot_le (row := row) (c := c) (st := st) (by omega)
@@ -78,24 +78,24 @@ lemma boxCoord_val_of_lt (hc : 8 * c ≤ z) (t : SlotIndex2 row c st) :
 lemma position_injective (hc : 8 * c ≤ z) : (boxCoord : SlotIndex2 row c st → Fin z).Injective := by
   rintro ⟨⟨j, hj⟩, i⟩ ⟨⟨j', hj'⟩, i'⟩ H
   have := rank_injective (S := activeSlot row c st) ⟨hj, i.2⟩ ⟨hj', i'.2⟩
-    ((boxCoord_val_of_lt hc _).1.symm.trans ((congrArg _ H).trans (boxCoord_val_of_lt hc _).1))
+    ((box_coord_eq_rank_and_lt_card hc _).1.symm.trans ((congrArg _ H).trans (box_coord_eq_rank_and_lt_card hc _).1))
   obtain ⟨rfl, h⟩ := Prod.ext_iff.1 this
   congr 1; exact Fin.ext (congrArg Fin.val h :)
 lemma exists_position_iff_lt (hc : 8 * c ≤ z) (p : Fin z) : (∃ t : SlotIndex2 row c st, boxCoord t = p) ↔ p < o097893 (activeSlot row c st) :=
-  ⟨fun ⟨t, h⟩ => h ▸ (boxCoord_val_of_lt hc t).2, fun h => by
+  ⟨fun ⟨t, h⟩ => h ▸ (box_coord_eq_rank_and_lt_card hc t).2, fun h => by
     obtain ⟨⟨j, i⟩, a, b⟩ := exists_rank_eq h
-    exact ⟨⟨⟨j, a.1⟩, ⟨i, a.2⟩⟩, Fin.ext ((boxCoord_val_of_lt hc _).1.trans b)⟩⟩
+    exact ⟨⟨⟨j, a.1⟩, ⟨i, a.2⟩⟩, Fin.ext ((box_coord_eq_rank_and_lt_card hc _).1.trans b)⟩⟩
 
-def fillSegmentVertices (cl : Fin 4 → ℕ → Λ) (x : Fin 4 → Λ → 𝓦.W) (θ : SlotIndex2 row c st → 𝓦.W) (v : Fin 4) (u : Bool × Fin z) : 𝓦.W :=
+def extendAssignment2 (cl : Fin 4 → ℕ → Λ) (x : Fin 4 → Λ → 𝓦.W) (θ : SlotIndex2 row c st → 𝓦.W) (v : Fin 4) (u : Bool × Fin z) : 𝓦.W :=
   if v = 0 ∨ v = 2 then
     cond u.1 (Function.extend boxCoord θ 0 u.2)
       (if u.2 < c * 4 then x (sideVertex row (v = 2) false) (cl (sideVertex row (v = 2) false) u.2) else 0)
   else 0
 variable {cl : Fin 4 → ℕ → Λ} {x : Fin 4 → Λ → 𝓦.W}
-lemma fill_injective (hc : 8 * c ≤ z) : (fillSegmentVertices cl x : (SlotIndex2 row c st → 𝓦.W) → _).Injective := fun θ θ' H =>
-  funext fun t => by simpa [fillSegmentVertices, (position_injective hc).extend_apply] using congrFun₂ H 0 (true, boxCoord t)
+lemma fill_injective (hc : 8 * c ≤ z) : (extendAssignment2 cl x : (SlotIndex2 row c st → 𝓦.W) → _).Injective := fun θ θ' H =>
+  funext fun t => by simpa [extendAssignment2, (position_injective hc).extend_apply] using congrFun₂ H 0 (true, boxCoord t)
 lemma fill_eq_zero_off_support (hc : 8 * c ≤ z) (θ : SlotIndex2 row c st → 𝓦.W) (v u) (h : ¬ auxSupport c (o097893 (activeSlot row c st)) v u) :
-    fillSegmentVertices cl x θ v u = 0 := by
+    extendAssignment2 cl x θ v u = 0 := by
   obtain ⟨b, p⟩ := u
   by_cases a : v = 0 ∨ v = 2
   swap; · exact ite_eq_right a
@@ -104,14 +104,14 @@ lemma fill_eq_zero_off_support (hc : 8 * c ≤ z) (θ : SlotIndex2 row c st → 
   exacts [ite_eq_right fun h' => h ⟨a, h'⟩,
     Function.extend_apply' _ (0 : Fin z → 𝓦.W) _ fun h' => h ⟨a, (exists_position_iff_lt hc p).1 h'⟩]
 lemma fill_consistent (θ : SlotIndex2 row c st → 𝓦.W) :
-    auxConsistent row c (o097893 (activeSlot row c st)) cl fun v => Sum.elim (x v) (fillSegmentVertices cl x θ v) :=
+    auxConsistent row c (o097893 (activeSlot row c st)) cl fun v => Sum.elim (x v) (extendAssignment2 cl x θ v) :=
   ⟨by rintro (_ | _) p hp <;> exact ite_eq_left hp, fun _ _ => rfl⟩
 lemma exists_fill_eq (hc : 8 * c ≤ z) {y : Fin 4 → Bool × Fin z → 𝓦.W}
     (filtered_contract_rank_and_abs_le : ∀ v u, ¬ auxSupport c (o097893 (activeSlot row c st)) v u → y v u = 0)
     (hRow2 : auxConsistent row c (o097893 (activeSlot row c st)) cl fun v => Sum.elim (x v) (y v)) :
-    ∃ θ : SlotIndex2 row c st → 𝓦.W, fillSegmentVertices cl x θ = y := by
+    ∃ θ : SlotIndex2 row c st → 𝓦.W, extendAssignment2 cl x θ = y := by
   refine ⟨fun t => y 0 (true, boxCoord t), funext₂ fun v ⟨b, p⟩ => ?_⟩
-  simp only [fillSegmentVertices]
+  simp only [extendAssignment2]
   by_cases hWitness : v = 0 ∨ v = 2
   swap; · rw [ite_eq_right hWitness, filtered_contract_rank_and_abs_le _ _ fun h => hWitness h.1]
   rw [ite_eq_left hWitness]
@@ -124,13 +124,13 @@ lemma exists_fill_eq (hc : 8 * c ≤ z) {y : Fin 4 → Bool × Fin z → 𝓦.W}
     · obtain ⟨t, rfl⟩ := hp
       simp only [cond, (position_injective hc).extend_apply]
       rcases hWitness with rfl | rfl
-      exacts [rfl, hRow2.2 _ (boxCoord_val_of_lt hc t).2]
+      exacts [rfl, hRow2.2 _ (box_coord_eq_rank_and_lt_card hc t).2]
     · rw [filtered_contract_rank_and_abs_le v (true, p) fun h => hp ((exists_position_iff_lt hc p).2 h.2), Bool.cond_true]
       exact Function.extend_apply' _ (0 : Fin z → 𝓦.W) _ hp
 
 variable {A : SideFactorFamily 𝓦.W} {ψ : Bool ⊕ Bool → (Fin 4 → Fin 4 → 𝓦.W) → LaurentPoly}
 lemma prod_vertex_factor_fill (hc : 8 * c ≤ z) (θ : SlotIndex2 row c st → 𝓦.W) (j : {j : Fin z // j < c}) :
-    ∏ v, vertexFactor A row c cl v j (st j) (fun i => growthRate (activeSlot row c st) (j, i)) (Sum.elim (x v) (fillSegmentVertices cl x θ v)) =
+    ∏ v, vertexFactor A row c cl v j (st j) (fun i => growthRate (activeSlot row c st) (j, i)) (Sum.elim (x v) (extendAssignment2 cl x θ v)) =
       ∏ side, A row (st j) side (Sum.elim (fun p => blockEntry cl j x (sideVertex row side p.1) p.2) fun i => θ ⟨j, i⟩) := by
   have lt : ∀ r : Fin 4, (r : ℕ) + 4 * j.1 < c * 4 := fun r => by have := r.2; have := j.2; omega
   have copy : ∀ r v : Fin 4, (if (Fin.ofNat z (r + 4 * j.1) : ℕ) < c * 4 then
@@ -156,15 +156,15 @@ lemma segment_product_eq_sum (h : ∀ s x, ψ s x = ∑ θ, ∏ side, A row s si
   swap; · simp [segmentProduct, optionVertexFactor, hValid, Fintype.prod_option]
   have embedBranch : ∀ f : Fin z → LaurentPoly, (∏ j, if j.1 < c then f j else 1) = ∏ j : {j : Fin z // j < c}, f j := fun f => by
     rw [← prod_filter]; exact prod_subtype _ (by simp) _
-  simp only [segmentProduct, boolIndicator_of_true hValid, one_mul, embedBranch, h, ← sum_prod_sigma]
-  refine Fintype.sum_of_injective (fillSegmentVertices cl x) (fill_injective hc) _ _ (fun y hy => ?_) fun θ => ?_
+  simp only [segmentProduct, bool_indicator_of_true hValid, one_mul, embedBranch, h, ← sum_prod_sigma]
+  refine Fintype.sum_of_injective (extendAssignment2 cl x) (fill_injective hc) _ _ (fun y hy => ?_) fun θ => ?_
   · by_contra hNonzero
     exact hy (exists_fill_eq hc (fun v => of_indicator_ne_zero (left_ne_zero_of_mul
       (prod_ne_zero_iff.1 (left_ne_zero_of_mul hNonzero) v (mem_univ v)))) (of_indicator_ne_zero (right_ne_zero_of_mul hNonzero)))
-  · simp only [boolIndicator_of_true (fill_consistent θ), boolIndicator_of_true (fill_eq_zero_off_support hc θ _), one_mul, mul_one, Fintype.prod_option, optionVertexFactor,
-      Option.elim, boolIndicator_of_true hValid, ← prod_vertex_factor_fill hc θ]
+  · simp only [bool_indicator_of_true (fill_consistent θ), bool_indicator_of_true (fill_eq_zero_off_support hc θ _), one_mul, mul_one, Fintype.prod_option, optionVertexFactor,
+      Option.elim, bool_indicator_of_true hValid, ← prod_vertex_factor_fill hc θ]
     rw [prod_comm (s := (univ : Finset (Fin 4))), ← embedBranch fun j => ∏ v, vertexFactor A row c cl v j (st j)
-      (fun i => growthRate (activeSlot row c st) (j, i)) (Sum.elim (x v) (fillSegmentVertices cl x θ v))]
+      (fun i => growthRate (activeSlot row c st) (j, i)) (Sum.elim (x v) (extendAssignment2 cl x θ v))]
     exact prod_congr rfl fun j _ => by split_ifs with hj <;> simp [vertexFactor, hj]
 
 lemma segment_product_decomposition (hA : ∀ s side, 𝓦.FieldInequalityAt _ (A row s side))

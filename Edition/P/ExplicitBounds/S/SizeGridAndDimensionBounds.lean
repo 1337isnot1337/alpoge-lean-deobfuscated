@@ -61,13 +61,13 @@ theorem sizeGrid_range_and_card_bound {n b C Q : ℕ} {c₀ J t : ℝ} (hPowLe :
     (∀ z ∈ scaleSizes J t Q, t ^ 2 ≤ z ∧ z ≤ 2 * J) ∧
       100 * (n : ℝ) * (scaleSizes J t Q).card ≤ t ^ 3 := by
   have hQ' : (100 : ℝ) ≤ Q := by exact_mod_cast hQ
-  have hQLe2 : (Q : ℝ) ≤ t := (le_self_pow₀ (by linarith) (by norm_num)).trans ht
+  have hQLeT : (Q : ℝ) ≤ t := (le_self_pow₀ (by linarith) (by norm_num)).trans ht
   have hIndexJ : 8 * t ^ 2 ≤ J := eight_mul_sq_le_of_pow_le (by linarith) hPowLe.hPowB
   have hJNonneg : 0 ≤ J := by linarith [hPowLe.hJLarge]
   have h12 : 100 ≤ (Q : ℝ) ^ 12 := hQ'.trans (le_self_pow₀ (by linarith) (by norm_num))
   have h13 : 100 ≤ (Q : ℝ) ^ 13 := hQ'.trans (le_self_pow₀ (by linarith) (by norm_num))
-  have hTwelve : J / (Q : ℝ) ^ 12 ≤ J / 100 := div_le_div_of_nonneg_left hJNonneg (by norm_num) h12
-  have hThirteen : J / (Q : ℝ) ^ 13 ≤ J / 100 := div_le_div_of_nonneg_left hJNonneg (by norm_num) h13
+  have hDivPowTwelveLe : J / (Q : ℝ) ^ 12 ≤ J / 100 := div_le_div_of_nonneg_left hJNonneg (by norm_num) h12
+  have hDivPowThirteenLe : J / (Q : ℝ) ^ 13 ≤ J / 100 := div_le_div_of_nonneg_left hJNonneg (by norm_num) h13
   refine ⟨fun z hz => ?_, ?_⟩
   · simp only [scaleSizes, Finset.mem_insert, Finset.mem_image, Finset.mem_range] at hz
     rcases hz with rfl | ⟨i, hi, rfl⟩
@@ -99,7 +99,7 @@ theorem compat_dim_and_scale_bounds {T : ArithmeticCore.RuleSystem} {s : Coordin
   have hm : 1 ≤ m := hyp.wf.card.2.2.trans_le hyp.k
   have hn : 0 < T.n := let ⟨l⟩ :=
       hyp.wf.ne; (hyp.wf.dep l).1.trans_le (hyp.wf.dep l).2
-  have hCubeLe : m ≤ m ^ 3 := Nat.le_self_pow (by norm_num) m
+  have hmLeCube : m ≤ m ^ 3 := Nat.le_self_pow (by norm_num) m
   exact ⟨hnm, hn, by omega, by omega⟩
 
 end ArithBounds.InfiniteDepthScaling

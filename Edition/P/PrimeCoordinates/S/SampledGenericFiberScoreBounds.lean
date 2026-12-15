@@ -24,18 +24,18 @@ abbrev component2 (ϑ : ℝ) (r : ℕ) (z : ι → M.F) (σ : Fin (2 * r) → ι
 
 omit [Fintype ι] in
 theorem genericFiberPoint_of_injective (h : Function.Injective (ν ∘ σ)) (s : K) :
-    genericFiberPoint hM ν ϑ r z σ s = (ϑ • (pointCombine hM h (component2 ϑ r z σ)).eval2 (s, 1)).translate2 (-(r * ϑ)) := dite_eq_left h
+    genericFiberPoint hM ν ϑ r z σ s = (ϑ • (inducedGrading hM h (component2 ϑ r z σ)).eval2 (s, 1)).translate2 (-(r * ϑ)) := dite_eq_left h
 omit [Fintype ι] in
 theorem genericFiberPoint_of_not_injective (h : ¬ Function.Injective (ν ∘ σ)) (s : K) : genericFiberPoint hM ν ϑ r z σ s = 0 := dite_eq_right h
 omit [Fintype ι] in
-theorem chartDegreeWeight_of_injective (h : Function.Injective (ν ∘ σ)) : chartDegreeWeight hM ν ϑ r z σ = ϑ ^ 2 * (pointCombine hM h (component2 ϑ r z σ)).degree4 :=
+theorem chartDegreeWeight_of_injective (h : Function.Injective (ν ∘ σ)) : chartDegreeWeight hM ν ϑ r z σ = ϑ ^ 2 * (inducedGrading hM h (component2 ϑ r z σ)).degree4 :=
   dite_eq_left h
 omit [Fintype ι] in
 theorem chartDegreeWeight_of_not_injective (h : ¬ Function.Injective (ν ∘ σ)) : chartDegreeWeight hM ν ϑ r z σ = 0 := dite_eq_right h
 
 omit [Fintype ι] in
 theorem gram_genericFiberPoint (h : Function.Injective (ν ∘ σ)) (s : K) (u : M.F) :
-    pairing2 u (genericFiberPoint hM ν ϑ r z σ s) = -(r * ϑ) * u.mean2 + ϑ * pairing2 u ((pointCombine hM h (component2 ϑ r z σ)).eval2 (s, 1)) := by
+    pairing2 u (genericFiberPoint hM ν ϑ r z σ s) = -(r * ϑ) * u.mean2 + ϑ * pairing2 u ((inducedGrading hM h (component2 ϑ r z σ)).eval2 (s, 1)) := by
   rw [genericFiberPoint_of_injective hM h, Filtration2.inner_translate_right, inner_smul_right2, add_comm]
 
 omit [Fintype ι] in
@@ -47,7 +47,7 @@ theorem firstMoment_genericFiberPoint (h : Function.Injective (ν ∘ σ)) (s : 
 omit [Fintype ι] in
 theorem norm_sq_genericFiberPoint (h : Function.Injective (ν ∘ σ)) (s : K) : norm2 (genericFiberPoint hM ν ϑ r z σ s) ^ 2 =
     -(r * ϑ) * (genericFiberPoint hM ν ϑ r z σ s).mean2 +
-      ϑ * (-(r * ϑ) * ∑ v, val (component2 ϑ r z σ v) + ϑ * norm2 ((pointCombine hM h (component2 ϑ r z σ)).eval2 (s, 1)) ^ 2) := by
+      ϑ * (-(r * ϑ) * ∑ v, val (component2 ϑ r z σ v) + ϑ * norm2 ((inducedGrading hM h (component2 ϑ r z σ)).eval2 (s, 1)) ^ 2) := by
   rw [← inner_self, gram_genericFiberPoint hM h, inner_comm, gram_genericFiberPoint hM h, chart_fiber_firstMoment, inner_self]
 
 omit [Fintype ι] in
@@ -55,10 +55,10 @@ theorem genericFiberPoint_bounded (σ : Fin (2 * r) → ι) (s : K) : IsBoundedB
   by_cases h : Function.Injective (ν ∘ σ)
   swap
   · rw [genericFiberPoint_of_not_injective hM h]
-    exact zero_bounded_by_zero (by positivity)
+    exact zero_bounded2 (by positivity)
   rw [genericFiberPoint_of_injective hM h]
   rcases eq_or_ne ϑ 0 with rfl | hComparisonStep
-  · simpa [MetricCone.zero_smul'] using zero_bounded_by_zero (L := M.Sub Unit) le_rfl
+  · simpa [MetricCone.zero_smul'] using zero_bounded2 (L := M.Sub Unit) le_rfl
   have pos : (0 : ℝ) < ϑ := by positivity
   refine ⟨?_, fun a ha => ?_⟩
   · rw [Filtration2.step_translate, Filtration2.smul_step_of_ne_zero hComparisonStep, sub_self, zero_div, chart_fiber_step_zero]
@@ -103,7 +103,7 @@ theorem gram_update_sub_gram_le (v : Fin (2 * r)) (i : ι) (U : M.Sub Unit) (s :
   have h₁ : (0 : ℝ) ≤ r * ϑ := by positivity
   by_cases h : Function.Injective (ν ∘ σ) <;> by_cases h' : Function.Injective (ν ∘ Function.update σ v i) <;>
     simp only [badLocus, h, h', ite_true, ite_false, mul_zero, mul_one, add_zero]
-  · exact (inner_sub_le_norm_mul_dist _ _ _).trans ((mul_le_of_le_one_left dist_nonneg (norm_indicator_le_one hm U)).trans
+  · exact (inner_sub_le_norm_mul_dist _ _ _).trans ((mul_le_of_le_one_left dist_nonneg (norm_from_zero_bool_indicator_le_one hm U)).trans
       (dist_genericFiberPoint_update_le hM v i h h' s))
   · rw [genericFiberPoint_of_not_injective hM h', inner_zero_right2]; linarith
   · rw [genericFiberPoint_of_not_injective hM h, inner_zero_right2]; linarith
@@ -146,11 +146,11 @@ theorem sample_score_le_sum_gram_gaps (hComparisonStep : 0 < ϑ) (hz : ∀ i, Is
   swap
   · simp [sample_score_zero_of_not_injective hM h, genericFiberPoint_of_not_injective hM h, inner_zero_right2]
   have key := norm_sq_add_chartDegreeWeight_le hM (ϑ := ϑ) (z := z) h 0
-  have clippedFloor : ∀ i, pairing2 (z i) (genericFiberPoint hM ν ϑ r z σ (ν i)) = -(r * ϑ) * (genericFiberPoint hM ν ϑ r z σ 0).mean2 +
+  have hFiberEq : ∀ i, pairing2 (z i) (genericFiberPoint hM ν ϑ r z σ (ν i)) = -(r * ϑ) * (genericFiberPoint hM ν ϑ r z σ 0).mean2 +
       ϑ * ∑ v, pairing2 (Filtration2.indicator2 (stepWindow ϑ r (z i) v)) (genericFiberPoint hM ν ϑ r z σ (ν i)) := fun i => by
     rw [gram_eq_sum_of_discrete_bounded hComparisonStep (hz i), firstMoment_genericFiberPoint hM h, firstMoment_genericFiberPoint hM h]
     rfl
-  simp only [symmetricTowerExcess, clippedFloor, expect_add_distrib, ← mul_expect, Fintype.expect_const, expect_sum_comm,
+  simp only [symmetricTowerExcess, hFiberEq, expect_add_distrib, ← mul_expect, Fintype.expect_const, expect_sum_comm,
     sum_sub_distrib]
   linarith
 

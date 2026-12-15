@@ -73,7 +73,7 @@ theorem pushforward_commutes_with_action {G : Type} [Group G] (a : GroupAction2 
     (ι : Type) [Fintype ι] (S : M.Sub ι) :
     c.pushforward2.inducedMap ι ((a.hom g).app ι S) = (a.hom g).app ι (c.pushforward2.inducedMap ι S) := by
   have sum : ∀ {y : M.F}, a.toFiltration3 g y = y → ∀ t,
-      (a.hom g).app ι (LocalModels.sigmaTensor fun _ => y.step t) = LocalModels.sigmaTensor fun _ => y.step t := fun {y} hy t => by
+      (a.hom g).app ι (LocalModels.productSub fun _ => y.step t) = LocalModels.productSub fun _ => y.step t := fun {y} hy t => by
     have step : (a.hom g).app Unit (y.step t) = y.step t := congrArg (fun w : M.F => w.step t) hy
     refine (OrderIso.map_iInf (α := M.Sub ι) (β := M.Sub ι) (a.toGroupAction2.orderIso g ι) _).trans (iInf_congr fun j => ?_)
     exact ((a.hom g).comapComm _ _).trans (congrArg _ step)
@@ -97,7 +97,7 @@ namespace RoundedOppositePair
 variable {c} {b b' : M.F} {k : ℕ} (hc : RoundedOppositePair b b' k c) (h : Filtration2.IsOpposite b b') (hk : k ≠ 0)
 include hc hk
 
-theorem stepSet : UsesStepsOf2 c.z b := fun a => by
+theorem compatible_z_of_normalize_trunc : UsesStepsOf2 c.z b := fun a => by
   rw [hc.z, LocalModels.normalizeTrunc, Filtration2.step_discretize, Filtration2.step_truncate, Filtration2.smul_step_of_ne_zero (Nat.cast_ne_zero.2 hk)]
   split_ifs
   exacts [.inl rfl, .inr (.inr ⟨_, rfl⟩), .inr (.inl rfl)]
@@ -128,14 +128,14 @@ theorem pushforward2 (d : FiniteRankModel.DimensionPreservingMap M N) (hd : Filt
   have hz : e.z = d.toFiltration3 c.z := by rw [he.z, hc.z, map_normalizeTrunc, d.transfer_smul]
   obtain ⟨admissibleMultiplicityFamilies, hip, -⟩ := map_cancellation_and_gram d hd (hc.admissibleMultiplicityFamilies (opposite_of_toFiltration_opposite d hd)).2
   have of_equiv2 : Filtration2.IsOpposite (d.toFiltration3 c.z') (d.toFiltration3 c.z) :=
-    isOpposite_of_eventually_isOpposite d c.of_equiv2.symm ((hc.stepSet hk).inner_toFiltration_cell d hip.le).le
+    isOpposite_of_eventually_isOpposite d c.of_equiv2.symm ((hc.compatible_z_of_normalize_trunc hk).inner_toFiltration_cell d hip.le).le
   exact ⟨e, he, hz, (opposite_unique_of_cancelsOnSteps e.of_equiv2 (hz ▸ of_equiv2.symm) (he.eval_pairing_cancels _ admissibleMultiplicityFamilies)).symm⟩
 
 theorem map_pushforward_eq_of_cancels (d : FiniteRankModel.DimensionPreservingMap M N) (hd : Filtration2.IsOpposite (d.toFiltration3 b) (d.toFiltration3 b')) {x : M.F}
     (hip : pairing2 (d.toFiltration3 x) (d.toFiltration3 b) ≤ pairing2 x b) (hx : Filtration2.CancelsOnSteps (d.toFiltration3 b) (d.toFiltration3 b') (d.toFiltration3 x)) :
     d.toFiltration3 (c.pushforward2.toFiltration3 x) = d.toFiltration3 x := by
   obtain ⟨e, he, hz, hz'⟩ := hc.pushforward2 hk d hd
-  exact OppositeApproximation.map_pushforward_eq_of_cancels c d (hz ▸ hz' ▸ e.of_equiv2) ((hc.stepSet hk).inner_toFiltration_cell d hip).le (hz ▸ hz' ▸ he.eval_pairing_cancels _ hx)
+  exact OppositeApproximation.map_pushforward_eq_of_cancels c d (hz ▸ hz' ▸ e.of_equiv2) ((hc.compatible_z_of_normalize_trunc hk).inner_toFiltration_cell d hip).le (hz ▸ hz' ▸ he.eval_pairing_cancels _ hx)
 
 omit hk in
 include h in

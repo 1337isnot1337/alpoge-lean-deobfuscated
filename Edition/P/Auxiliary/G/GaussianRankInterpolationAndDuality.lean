@@ -64,9 +64,9 @@ theorem one_eq_exp (ξ ζ : E) (c d : ℝ) : r.one2 ⟨ζ, d⟩ ⟨ξ, c⟩ = Re
 theorem U_interpolate_le_sup (ξ combined : E) (c c' : ℝ) {θ : ℝ} (hθ : θ ∈ Set.Icc (0 : ℝ) 1) (b : κ → Tag E) :
     ρ.U ⟨(1 - θ) • ξ + θ • combined, (1 - θ) * c + θ * c'⟩ ≤ ρ.U ⟨ξ, c⟩ ⊔ ρ.U ⟨combined, c'⟩ ⊔ ρ.low b := by
   let a : Fin 2 → Tag E := ![⟨ξ, c⟩, ⟨combined, c'⟩]
-  have hN : r.sumRow b (fun o : Option (Fin 2) => o.elim _ a) ≤
-      r.sumRow b (fun o : Option (Fin 2) => o.elim (a 0) a) ^ (1 - θ) *
-        r.sumRow b (fun o : Option (Fin 2) => o.elim (a 1) a) ^ θ := h.optionColumn b a (fun _ _ => 1) ξ combined c c' θ hθ
+  have hN : r.onesRank b (fun o : Option (Fin 2) => o.elim _ a) ≤
+      r.onesRank b (fun o : Option (Fin 2) => o.elim (a 0) a) ^ (1 - θ) *
+        r.onesRank b (fun o : Option (Fin 2) => o.elim (a 1) a) ^ θ := h.optionColumn b a (fun _ _ => 1) ξ combined c c' θ hθ
   rw [LatticeInterpolation.rank_repeat_column ρ, LatticeInterpolation.rank_repeat_column ρ, ← Real.rpow_add' (LatticeInterpolation.rank_nonneg3 r b a) (by simp), sub_add_cancel,
     Real.rpow_one] at hN
   have hrel := ENNReal.ofReal_le_ofReal hN
@@ -77,9 +77,9 @@ theorem U_interpolate_le_sup (ξ combined : E) (c c' : ℝ) {θ : ℝ} (hθ : θ
 theorem inf_le_K_interpolate (ζ ζ' : E) (d d' : ℝ) {θ : ℝ} (hθ : θ ∈ Set.Icc (0 : ℝ) 1) (a : ι → Tag E) :
     ρ.K ⟨ζ, d⟩ ⊓ ρ.K ⟨ζ', d'⟩ ⊓ ρ.high a ≤ ρ.K ⟨(1 - θ) • ζ + θ • ζ', (1 - θ) * d + θ * d'⟩ := by
   let b : Fin 2 → Tag E := ![⟨ζ, d⟩, ⟨ζ', d'⟩]
-  have hN : r.sumRow (fun o : Option (Fin 2) => o.elim _ b) a ≤
-      r.sumRow (fun o : Option (Fin 2) => o.elim (b 0) b) a ^ (1 - θ) *
-        r.sumRow (fun o : Option (Fin 2) => o.elim (b 1) b) a ^ θ := h.optionRow b a (fun _ _ => 1) ζ ζ' d d' θ hθ
+  have hN : r.onesRank (fun o : Option (Fin 2) => o.elim _ b) a ≤
+      r.onesRank (fun o : Option (Fin 2) => o.elim (b 0) b) a ^ (1 - θ) *
+        r.onesRank (fun o : Option (Fin 2) => o.elim (b 1) b) a ^ θ := h.optionRow b a (fun _ _ => 1) ζ ζ' d d' θ hθ
   rw [LatticeInterpolation.rank_repeat_row ρ, LatticeInterpolation.rank_repeat_row ρ, ← Real.rpow_add' (LatticeInterpolation.rank_nonneg3 r b a) (by simp), sub_add_cancel,
     Real.rpow_one] at hN
   have hrel := ENNReal.ofReal_le_ofReal hN

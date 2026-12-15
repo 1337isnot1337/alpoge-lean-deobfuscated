@@ -91,16 +91,16 @@ private theorem gram_levelZeta_orthogonal (q q' : σ × Bool) :
 private def combinedLevelWeight (n : ℕ) (j : σ → ℕ) (β : σ) : (σ × Bool) × Fin n → ℝ≥0 :=
   levelWeight2 n (β, false) (j β) + levelWeight2 n (β, true) 1 + levelWeight2 n (β, false) (j β + 1)
 
-private theorem mixed_add_zero_eq_zeta (β : σ) : d.mixedFiltration β ⊞₂ (d.shearedGrading β 0).up = ζ E (combinedLevelWeight n j β) := by
+private theorem mixed_add_sheared_eq_zeta (β : σ) : d.mixedFiltration β ⊞₂ (d.shearedGrading β 0).up = ζ E (combinedLevelWeight n j β) := by
   obtain ⟨κ₁, l, h⟩ := d.ex.zeta
   rw [GaussianFiltrationData.mixedFiltration, mapFilt, FiniteRankModel.isoTransfer_add, combinedLevelWeight, h.add E _ _ d.exists_uniform_multiplier_of_lifts, h.add E _ _ d.exists_uniform_multiplier_of_lifts,
     ← mapFilt_linePoint_false d β (j β).le_succ, ← mapFilt_linePoint_true d β (Nat.zero_le _),
     ← mapFilt_linePoint_false d β le_rfl, shearedGrading_zero_up]
 
-private theorem compatible_box (β : σ) (a : ℝ) :
+private theorem zeta_combined_step_property (β : σ) (a : ℝ) :
     (flatLatticeMeasure d).IsCellSplit ((ζ E (combinedLevelWeight n j β)).step a) := fun F hF => by
   obtain ⟨f, -, level2⟩ := exists_coord_lp_reps d
-  rw [← mixed_add_zero_eq_zeta d, show (d.shearedGrading β 0).up = _ from flagGrading_up_eq_zeta d (β, false), ← level2]
+  rw [← mixed_add_sheared_eq_zeta d, show (d.shearedGrading β 0).up = _ from flagGrading_up_eq_zeta d (β, false), ← level2]
   exact ((flatLatticeMeasure d).add_assoc_split (fun b G hG => d.mixed_step_cell_split β b _ ((flat σ).measurable hG)) _
     0).2 a F hF
 
@@ -160,10 +160,10 @@ private theorem tailCoeffs_weighted_sq_sum (β : σ) :
 
 private theorem mixedStep_isCellSplit (β : σ) (c : ℝ) :
     d.C.IsCellSplit ((d.mixedFiltration β ⊞₂ (d.shearedGrading β 0).up).step c) := fun F hF => by
-  have h := compatible_box d β c ((flat σ).symm ⁻¹' F) ((flat σ).symm.measurable hF)
+  have h := zeta_combined_step_property d β c ((flat σ).symm ⁻¹' F) ((flat σ).symm.measurable hF)
   have back : flat σ ⁻¹' ((flat σ).symm ⁻¹' F) = F := by ext; simp
   change _ = _ ⊓ d.C.cell (flat σ ⁻¹' _) ⊔ _ ⊓ d.C.cell (flat σ ⁻¹' _ᶜ) at h
-  rwa [Set.preimage_compl, back, ← mixed_add_zero_eq_zeta d] at h
+  rwa [Set.preimage_compl, back, ← mixed_add_sheared_eq_zeta d] at h
 
 private theorem cell_inf_step_le_mixed (β : σ) (c c' : ℝ) :
     d.C.cell {ω | c ≤ (ω β).1} ⊓ (shearedFiltration ζ j E (Pi.single β (p ^ j β)) (Pi.single β 1) 0).step c' ≤
@@ -171,13 +171,13 @@ private theorem cell_inf_step_le_mixed (β : σ) (c c' : ℝ) :
   rw [d.shearedFiltration_single_left, Pi.single_eq_same, Int.cast_pow, Int.cast_natCast, d.roundedOppositePair_C.cell_up_fst, ← d.zero_add_shift_eq_mixed_add_zero]
   exact Filtration2.inf_step_le_box_step_add _ _ c c'
 
-private theorem upper_tail_factor_le_quarter (β : σ) (A : Set (logT σ)) (c s : ℝ) (hA : MeasurableSet A) (hs : 0 ≤ s)
+private theorem cell_inf_step_gaussian_bound (β : σ) (A : Set (logT σ)) (c s : ℝ) (hA : MeasurableSet A) (hs : 0 ≤ s)
     (h : ∀ ω ∈ A, (ω β).1 + (j β * (ω β).1 + (ω β).2) / (j β + 1) + s ≤ c) :
     size2 (d.C.cell A ⊓ (d.mixedFiltration β ⊞₂ (d.shearedGrading β 0).up).step c) ≤
       Real.exp (-s ^ 2 / (4 * κ)) * d.C.ν.real A := by
   obtain ⟨f, hf, level2⟩ := exists_coord_lp_reps d
-  obtain ⟨μ, _, fst, hRect, law⟩ :=
-    exists_joint_gaussian (flatLatticeMeasure d) hf level2 (compatible_box d β) (matched_generated_combo d _)
+  obtain ⟨μ, _, fst, hSnd, law⟩ :=
+    exists_joint_gaussian (flatLatticeMeasure d) hf level2 (zeta_combined_step_property d β) (matched_generated_combo d _)
   have pos := d.ex.pos
   have back : flat σ ⁻¹' ((flat σ).symm ⁻¹' A) = A := by ext; simp
   have hA' := (flat σ).symm.measurable hA
@@ -190,11 +190,11 @@ private theorem upper_tail_factor_le_quarter (β : σ) (A : Set (logT σ)) (c s 
     (fun c b => by simpa only [gram_levelZeta_orthogonal d, gram_topZeta_combined d, combined_norm_sq d, mul_ite,
       mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ite_true, ← pow_two] using law c b)
     hA' hs (a := c) fun x hx => by rw [tailCoeffs_dot_eq]; exact h _ hx
-  rw [hRect _ _ hA', fst, show (flatLatticeMeasure d).ν = d.C.ν.map (flat σ) from rfl,
+  rw [hSnd _ _ hA', fst, show (flatLatticeMeasure d).ν = d.C.ν.map (flat σ) from rfl,
     map_measureReal_apply (flat σ).measurable hA',
     show (flatLatticeMeasure d).cell _ = d.C.cell (flat σ ⁻¹' _) from rfl,
     back, show 2 * (2 * κ) = 4 * κ by ring] at tail
-  rw [mixed_add_zero_eq_zeta d]
+  rw [mixed_add_sheared_eq_zeta d]
   exact tail
 
 end Assembly
@@ -204,6 +204,6 @@ theorem extendWithThresholds : tailPointExists := fun _ _ _ _ _ _ _ _ _ _ _ _ d 
     Ξ := fun β c => (d.mixedFiltration β ⊞₂ (d.shearedGrading β 0).up).step c
     eval_pairing_cancels := mixedStep_isCellSplit d
     inf_le := cell_inf_step_le_mixed d
-    tail := fun β A c s hA hs h => upper_tail_factor_le_quarter d β A c s hA hs h }, rfl⟩
+    tail := fun β A c s hA hs h => cell_inf_step_gaussian_bound d β A c s hA hs h }, rfl⟩
 
 end ArithmeticCore.PrimeBounds

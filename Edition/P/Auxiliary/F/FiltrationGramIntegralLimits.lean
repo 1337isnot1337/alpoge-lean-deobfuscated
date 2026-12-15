@@ -29,10 +29,10 @@ theorem measurable_comp_of_finite_range {β : Type*} [MeasurableSpace β] (χ : 
 theorem integrable_comp_of_eventually_const {T B : α} {lo hi : ℝ} (low : ∀ a ≤ lo, s a = T) (high : ∀ a ≥ hi, s a = B)
     (χ : α → ℝ) (h₀ : χ B = 0) : Integrable fun a => χ (s a) - if a ≤ 0 then χ T else 0 := by
   obtain ⟨C, hC⟩ := (fin.image fun S => |χ S|).bddAbove
-  have measurable_coe_real : Measurable fun a => χ (s a) - if a ≤ 0 then χ T else 0 :=
+  have hMeasurableDiff : Measurable fun a => χ (s a) - if a ≤ 0 then χ T else 0 :=
     (measurable_comp_of_finite_range anti fin χ).sub (Measurable.ite measurableSet_Iic measurable_const measurable_const)
   have bounded : IntegrableOn (fun a => χ (s a) - if a ≤ 0 then χ T else 0) (Icc (min lo 0) (max hi 1)) :=
-    Measure.integrableOn_of_bounded (M := C + |χ T|) measure_Icc_lt_top.ne measurable_coe_real.aestronglyMeasurable
+    Measure.integrableOn_of_bounded (M := C + |χ T|) measure_Icc_lt_top.ne hMeasurableDiff.aestronglyMeasurable
       (.of_forall fun a => (abs_sub _ _).trans
         (add_le_add (hC ⟨_, mem_range_self a, rfl⟩) (by split_ifs <;> simp)))
   refine bounded.integrable_of_forall_notMem_eq_zero fun a ha => ?_
@@ -106,14 +106,14 @@ private theorem tendsto_gram_map_sub {x y : Filtration2 L} (hx : (range x.step).
 
 theorem tendsto_gram_map (x y : Filtration2 L) :
     Tendsto (fun i => pairing2 (map2 (f i) (hWitness i) (ht i) x) (map2 (f i) (hWitness i) (ht i) y)) l (𝓝 (pairing2 x y)) := by
-  have norm_eq2 : ∀ i z, norm2 (map2 (f i) (hWitness i) (ht i) z) = norm2 z := fun i z => (inner_le_map_and_norm_map _ _ _ z z).2
+  have hNormPreserved : ∀ i z, norm2 (map2 (f i) (hWitness i) (ht i) z) = norm2 z := fun i z => (inner_le_map_and_norm_map _ _ _ z z).2
   have short : ∀ i z z', dist (map2 (f i) (hWitness i) (ht i) z) (map2 (f i) (hWitness i) (ht i) z') ≤ dist z z' :=
     fun i z z' => by simpa using (lipschitz_map (f i) (hWitness i) (ht i)).dist_le_mul z z'
   refine Metric.tendsto_nhds.2 fun ε hε => ?_
-  obtain ⟨x', -, hx', -, hxBound3⟩ := exists_finite_approx x (ε := ε / 5 / (norm2 y + 1)) (by have := normOf_nonneg y; positivity)
-  obtain ⟨y', -, hy', -, hyBound2⟩ := exists_finite_approx y (ε := ε / 5 / (norm2 x' + 1)) (by have := normOf_nonneg x'; positivity)
-  rw [lt_div_iff₀ (by have := normOf_nonneg y; positivity)] at hxBound3
-  rw [lt_div_iff₀ (by have := normOf_nonneg x'; positivity)] at hyBound2
+  obtain ⟨x', -, hx', -, hxApprox⟩ := exists_finite_approx x (ε := ε / 5 / (norm2 y + 1)) (by have := normOf_nonneg y; positivity)
+  obtain ⟨y', -, hy', -, hyApprox⟩ := exists_finite_approx y (ε := ε / 5 / (norm2 x' + 1)) (by have := normOf_nonneg x'; positivity)
+  rw [lt_div_iff₀ (by have := normOf_nonneg y; positivity)] at hxApprox
+  rw [lt_div_iff₀ (by have := normOf_nonneg x'; positivity)] at hyApprox
   filter_upwards [Metric.tendsto_nhds.1 (tendsto_gram_map_sub f hWitness ht lim hx' hy') (ε / 5) (by positivity)]
     with i hi
   have h₁ := abs_inner_sub_le_norm_mul_dist y x x'
@@ -122,7 +122,7 @@ theorem tendsto_gram_map (x y : Filtration2 L) :
     (mul_le_mul_of_nonneg_left (short i x x') (normOf_nonneg _))
   have h₄ := (abs_inner_sub_le_norm_mul_dist (map2 (f i) (hWitness i) (ht i) x') _ _).trans
     (mul_le_mul_of_nonneg_left (short i y y') (normOf_nonneg _))
-  rw [norm_eq2] at h₃ h₄
+  rw [hNormPreserved] at h₃ h₄
   rw [inner_comm y, inner_comm y] at h₁
   rw [inner_comm (map2 (f i) (hWitness i) (ht i) y), inner_comm (map2 (f i) (hWitness i) (ht i) y)] at h₃
   rw [Real.dist_eq, abs_lt] at hi ⊢

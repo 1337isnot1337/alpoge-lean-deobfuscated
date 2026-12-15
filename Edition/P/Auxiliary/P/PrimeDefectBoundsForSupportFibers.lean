@@ -21,21 +21,21 @@ open MetricCone ArithmeticModel LocalModels
 variable {A : ArithmeticModel} (d : DegreeTheory A) {k : ℕ} (E : IntegralSupportData A k) {p : ℤ × ℤ}
 
 theorem fiber_D_eq_sum_neg_step_degree (hp : IsCoprime p.1 p.2) :
-    d.D (E.supportFiltration.eval2 (discriminantSecondFactor p)) = ∑ j ∈ Finset.range (2 * E.degree2), -d.deg ((E.supportFiltration.eval2 (discriminantSecondFactor p)).step (E.degree2 - j)) := by
+    d.D (E.supportFiltration.eval2 (intPairToRat p)) = ∑ j ∈ Finset.range (2 * E.degree2), -d.deg ((E.supportFiltration.eval2 (intPairToRat p)).step (E.degree2 - j)) := by
   have ne := cast_coprime_pair_ne_zero ℚ hp
   have sum := d.adjustedD_eq_neg_sum (LocalPointData.triv A) (finite_basic_h_fiber_of_ne_zero E.toData2 E.fin ne) (E.supportFiltration_eval_boundedBy ne)
   simp only [d.adjustedD_triv, d.adjustedDegree_triv] at sum
-  rw [Finset.sum_neg_distrib, ← SupportReduction.sum_Ioc_eq_sum_fin _ fun a => d.deg ((E.supportFiltration.eval2 (discriminantSecondFactor p)).step a)]
+  rw [Finset.sum_neg_distrib, ← SupportReduction.sum_Ioc_eq_sum_fin _ fun a => d.deg ((E.supportFiltration.eval2 (intPairToRat p)).step a)]
   exact sum
 
 theorem reduction_dist_sq_le_step_error_sum (hp : IsCoprime p.1 p.2) {P : Nat.Primes} (E' : IntegralChangeOfBasis E P) :
-    dist (A.restrictValue P (E.supportFiltration.eval2 (discriminantSecondFactor p))) (E'.1.supportFiltration.eval2 (p.1, p.2)) ^ 2 ≤ 4 * E.degree2 * ∑ j ∈ Finset.range (2 * E.degree2),
-      ValuedLattice.dist2 (A.red P ((E.supportFiltration.eval2 (discriminantSecondFactor p)).step (E.degree2 - j))) ((E'.1.supportFiltration.eval2 (p.1, p.2)).step (E.degree2 - j)) := by
-  have ne : discriminantSecondFactor p ≠ 0 := cast_coprime_pair_ne_zero ℚ hp
+    dist (A.restrictValue P (E.supportFiltration.eval2 (intPairToRat p))) (E'.1.supportFiltration.eval2 (p.1, p.2)) ^ 2 ≤ 4 * E.degree2 * ∑ j ∈ Finset.range (2 * E.degree2),
+      ValuedLattice.dist2 (A.red P ((E.supportFiltration.eval2 (intPairToRat p)).step (E.degree2 - j))) ((E'.1.supportFiltration.eval2 (p.1, p.2)).step (E.degree2 - j)) := by
+  have ne : intPairToRat p ≠ 0 := cast_coprime_pair_ne_zero ℚ hp
   have ne' := cast_coprime_pair_ne_zero (algClosureZMod P) hp
-  have hx : GridBounded (A.restrictValue P (E.supportFiltration.eval2 (discriminantSecondFactor p))) 1 E.degree2 := gridBounded_reduceFiltration P (grid_bounded_one_iff_integer_step.2 (E.supportFiltration_eval_boundedBy ne))
+  have hx : GridBounded (A.restrictValue P (E.supportFiltration.eval2 (intPairToRat p))) 1 E.degree2 := gridBounded_reduceFiltration P (grid_bounded_one_iff_integer_step.2 (E.supportFiltration_eval_boundedBy ne))
   have hy : GridBounded (E'.1.supportFiltration.eval2 (p.1, p.2)) 1 E.degree2 := grid_bounded_one_iff_integer_step.2 (reduction_radius_eq E E' ▸ E'.1.supportFiltration_eval_boundedBy ne')
-  have mean : (A.restrictValue P (E.supportFiltration.eval2 (discriminantSecondFactor p))).mean2 = (E'.1.supportFiltration.eval2 (p.1, p.2)).mean2 := by
+  have mean : (A.restrictValue P (E.supportFiltration.eval2 (intPairToRat p))).mean2 = (E'.1.supportFiltration.eval2 (p.1, p.2)).mean2 := by
     simp only [E.supportFiltration_degree_eq_sum ne, E'.1.supportFiltration_degree_eq_sum ne', E'.2.2.1, degree_reduce]
   have law := (Filtration2.dist_sq_and_norm_sq_sub_le hx.bounded2 hy.bounded2).1
   rw [Filtration2.integral_abs_sub_of_degree_eq mean, integral_eq_sum_ceil_grid one_pos (r := E.degree2) (fun a => by rw [← hx.1, ← hy.1])
@@ -43,9 +43,9 @@ theorem reduction_dist_sq_le_step_error_sum (hp : IsCoprime p.1 p.2) {P : Nat.Pr
     (fun a ha => ValuedLattice.rel_eq_zero_of_le (by rw [hx.2.2 a (mul_one (E.degree2 : ℝ) ▸ ha)]; exact bot_le))] at law
   simp only [one_mul, mul_one] at law
   rw [SupportReduction.sum_Ioc_eq_sum_fin _ fun a =>
-    ValuedLattice.rel ((A.restrictValue P (E.supportFiltration.eval2 (discriminantSecondFactor p))).step a) ((E'.1.supportFiltration.eval2 (p.1, p.2)).step a)] at law
+    ValuedLattice.rel ((A.restrictValue P (E.supportFiltration.eval2 (intPairToRat p))).step a) ((E'.1.supportFiltration.eval2 (p.1, p.2)).step a)] at law
   refine (law.trans_eq (by ring)).trans (mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun j _ => ?_) (by positivity))
-  exact ValuedLattice.rel_le_valDist _ _
+  exact ValuedLattice.rel_le_dist4 _ _
 
 theorem projective_bound_le_discr_factor {C₀ C : ℝ} (h₀ : 0 ≤ C₀) (hC : 16 * C₀ + 416 ≤ C) (p : ℤ × ℤ) :
     2 * (2 * E.degree2 * importedProjectiveLevelBound d E C₀ p) ≤ d.nodeErrorBound C E p := by
@@ -61,7 +61,7 @@ theorem projective_bound_le_discr_factor {C₀ C : ℝ} (h₀ : 0 ≤ C₀) (hC 
   have hR' : (1 : ℝ) ≤ E.degree2 := Nat.one_le_cast.2 hR
   have log : Real.log (2 * E.H * E.degree2) ≤ Real.log (2 * E.H * (E.degree2 + 1)) :=
     Real.log_le_log (by positivity) (by nlinarith)
-  have hLogNonneg7 : 0 ≤ Real.log (2 * E.H * E.degree2) := Real.log_nonneg (by nlinarith)
+  have hLogNonneg : 0 ≤ Real.log (2 * E.H * E.degree2) := Real.log_nonneg (by nlinarith)
   generalize ∑ v, d.D (E.z v) = D, Real.log (2 * E.H * E.degree2) = L₀, Real.log (2 * E.H * (E.degree2 + 1)) = L,
     ht p = h at *
   generalize (E.degree2 : ℝ) = R at *
@@ -74,11 +74,11 @@ theorem projective_bound_le_discr_factor {C₀ C : ℝ} (h₀ : 0 ≤ C₀) (hC 
     _ = _ := by ring
 
 theorem fiber_degree_and_reduction_error_bound {C₀ C : ℝ} (h₀ : 0 ≤ C₀) (indicatorWeight : d.SectionDegreeAndDefectBound C₀) (hC : 16 * C₀ + 416 ≤ C)
-    (hp : IsCoprime p.1 p.2) : d.D (E.supportFiltration.eval2 (discriminantSecondFactor p)) ≤ d.nodeErrorBound C E p ∧
+    (hp : IsCoprime p.1 p.2) : d.D (E.supportFiltration.eval2 (intPairToRat p)) ≤ d.nodeErrorBound C E p ∧
     ∃ err : Nat.Primes → ℝ, (∀ P, 0 ≤ err P) ∧
       (∀ s : Finset Nat.Primes, ∑ P ∈ s, err P * Real.log P ≤ d.nodeErrorBound C E p) ∧
       ∀ P (E' : Data2 (A.res P).M k), E.IsReduction P E' →
-        dist (A.restrictValue P (E.supportFiltration.eval2 (discriminantSecondFactor p))) (E'.supportFiltration.eval2 (p.1, p.2)) ^ 2 ≤ 4 * E.degree2 * err P := by
+        dist (A.restrictValue P (E.supportFiltration.eval2 (intPairToRat p))) (E'.supportFiltration.eval2 (p.1, p.2)) ^ 2 ≤ 4 * E.degree2 * err P := by
   choose! ε hProjBound using fun j (hj : j ∈ Finset.range (2 * E.degree2)) => exists_eval_step_reduction_bound d E indicatorWeight hp (Finset.mem_range.1 hj)
   have total : ∀ {f : ℕ → ℝ}, (∀ j ∈ Finset.range (2 * E.degree2), f j ≤ importedProjectiveLevelBound d E C₀ p) →
       2 * ∑ j ∈ Finset.range (2 * E.degree2), f j ≤ d.nodeErrorBound C E p := fun {f} hf => by
@@ -88,9 +88,9 @@ theorem fiber_degree_and_reduction_error_bound {C₀ C : ℝ} (h₀ : 0 ≤ C₀
   refine ⟨?_, fun P => 2 * ∑ j ∈ Finset.range (2 * E.degree2), ε j P,
     fun P => mul_nonneg zero_le_two (Finset.sum_nonneg fun j hj => (hProjBound j hj).nonneg P), fun s => ?_,
     fun P E' h => (reduction_dist_sq_le_step_error_sum E hp ⟨E', h⟩).trans ?_⟩
-  · have hSumEq6 := total fun j hj => (hProjBound j hj).neg_deg_le
-    rw [← fiber_D_eq_sum_neg_step_degree d E hp] at hSumEq6
-    linarith [d.D_nonneg (finite_basic_h_fiber_of_ne_zero E.toData2 E.fin (show discriminantSecondFactor p ≠ 0 from cast_coprime_pair_ne_zero ℚ hp))]
+  · have hTotal := total fun j hj => (hProjBound j hj).neg_deg_le
+    rw [← fiber_D_eq_sum_neg_step_degree d E hp] at hTotal
+    linarith [d.D_nonneg (finite_basic_h_fiber_of_ne_zero E.toData2 E.fin (show intPairToRat p ≠ 0 from cast_coprime_pair_ne_zero ℚ hp))]
   · simp only [mul_assoc, ← Finset.mul_sum, Finset.sum_mul]
     rw [Finset.sum_comm]
     exact total fun j hj => (hProjBound j hj).val_sum_le_log_card s

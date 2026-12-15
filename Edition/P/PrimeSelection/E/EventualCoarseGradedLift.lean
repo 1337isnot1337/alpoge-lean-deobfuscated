@@ -20,17 +20,17 @@ open AuxiliaryTheory AuxiliaryTheory.FiniteRankModel AuxiliaryTheory.SubmoduleMo
 variable {B : Type} [Fintype B] [DecidableEq B] {p : ℕ} [Fact p.Prime] {j : B → ℕ}
   {Ω : FiniteRankModel.{0} (PrimeFieldClosure2 p)} {κ : ℝ}
 
-private theorem leadingSpace_mul_lower_le (X : GeometricPoint2 p Ω j κ) {E F : Set (logT B)} (hE : MeasurableSet E)
+private theorem cell_mono3 (X : GeometricPoint2 p Ω j κ) {E F : Set (logT B)} (hE : MeasurableSet E)
     (hF : MeasurableSet F) (h : E ⊆ F) : X.C.cell E ≤ X.C.cell F :=
   X.C.cell_mono_ae hE hF h.eventuallyLE
 
-private theorem interval_cell_le_of_strip_subset (X : GeometricPoint2 p Ω j κ) (P : Orthogonal2) {E F : Set (logT B)} (hE : MeasurableSet E)
+private theorem translate_witt_cell_mono_on_strip (X : GeometricPoint2 p Ω j κ) (P : Orthogonal2) {E F : Set (logT B)} (hE : MeasurableSet E)
     (hF : MeasurableSet F) (h : E ∩ P.boundedStrip ⊆ F) : X.translateWitt P (X.C.cell E) ≤ X.translateWitt P (X.C.cell F) := by
   have hM : MeasurableSet (P.admissibleRegion : Set (logT B)) := P.measurableSet_lower_region
   have hK := hM.diff P.measurableSet_truncated_strip
   rw [IntervalAction.quotient_image_le_iff, GeometricPoint2.M, GeometricPoint2.baseKernel, ← X.C.cellInter _ _ hE hM,
     ← X.C.cellInter _ _ hF hM, ← X.C.cellUnion _ _ (hF.inter hM) hK]
-  refine leadingSpace_mul_lower_le X (hE.inter hM) ((hF.inter hM).union hK) fun ω hω => ?_
+  refine cell_mono3 X (hE.inter hM) ((hF.inter hM).union hK) fun ω hω => ?_
   by_cases hR : ω ∈ P.boundedStrip
   exacts [Or.inl ⟨h ⟨hω.1, hR⟩, hω.2⟩, Or.inr ⟨hω.2, hR⟩]
 
@@ -108,7 +108,7 @@ namespace ApproxGradedLift
 variable {M : FiniteRankModel.{0} (PrimeFieldClosure2 p)} {c s : ℕ} {w : IntervalDimensionModel M j c} {η : ℝ} (g : ApproxGradedLift w s η)
 
 omit [Fintype B] in
-private theorem eventually_errorBound_mono : Monotone g.lift := fun S S' h => by
+private theorem lift_monotone : Monotone g.lift := fun S S' h => by
   rw [← inf_eq_left, ← g.lift_inf, inf_eq_left.2 h]
 
 omit [Fintype B] in
@@ -134,7 +134,7 @@ variable {X : GeometricPoint2 p Ω j κ} {P : Orthogonal2} {D c s : ℕ} {η : �
     w.G.sub2 H = X.translateWitt P (X.C.cell {ω | ∃ h ∈ H, ∀ β, GeometricPoint2.dependsOn (p := p) P D ω β = h β}))
 
 omit [Fintype B] [DecidableEq B] [Fact p.Prime] in
-private theorem measurableSet_scaledDegree_window [Finite B] (d : B → ℕ) :
+private theorem measurable_set_strip_inter_coord_box [Finite B] (d : B → ℕ) :
     MeasurableSet (P.boundedStrip ∩ {ω : logT B | ∀ β, |P.y ω β - CoordinateModels.AuxiliaryEstimate.relativeDimensionGain p j D d β| ≤ 2}) := by
   have := Fintype.ofFinite B
   refine P.measurableSet_truncated_strip.inter ?_
@@ -148,13 +148,13 @@ include hw
 private theorem cell_le_of_digit_subset {H : Set (B → ℕ)} {F : Set (logT B)} (hF : MeasurableSet F)
     (h : {ω | ∃ h ∈ H, ∀ β, GeometricPoint2.dependsOn (p := p) P D ω β = h β} ∩ P.boundedStrip ⊆ F) :
     w.G.sub2 H ≤ X.translateWitt P (X.C.cell F) :=
-  (hw H).trans_le (interval_cell_le_of_strip_subset X P (measurableSet_digit_match P D H) hF h)
+  (hw H).trans_le (translate_witt_cell_mono_on_strip X P (measurableSet_digit_match P D H) hF h)
 
 private theorem proj_le_lift_cell (hs : s ≤ p ^ D) (d : B → ℕ) :
     g.a.G.sub2 {d} ≤
       g.lift (X.translateWitt P (X.C.cell
         (P.boundedStrip ∩ {ω | ∀ β, |P.y ω β - CoordinateModels.AuxiliaryEstimate.relativeDimensionGain p j D d β| ≤ 2}))) := by
-  refine (g.le_lift d).trans (g.eventually_errorBound_mono (cell_le_of_digit_subset hw (measurableSet_scaledDegree_window d) ?_))
+  refine (g.le_lift d).trans (g.lift_monotone (cell_le_of_digit_subset hw (measurable_set_strip_inter_coord_box d) ?_))
   rintro ω ⟨⟨h, hh, e⟩, hω⟩
   exact ⟨hω, fun β => digit_gain_close P hs (e β) (hh β)⟩
 
@@ -164,10 +164,10 @@ private theorem lift_cell_le_proj (hs : s ≤ p ^ D) (E : Set (logT B)) (hE : Me
   have cover : X.translateWitt P (X.C.cell E) ≤
       w.G.sub2 {h | ∃ ω ∈ E ∩ P.boundedStrip, ∀ β, GeometricPoint2.dependsOn (p := p) P D ω β = h β} := by
     rw [hw]
-    refine interval_cell_le_of_strip_subset X P hE (measurableSet_digit_match P D _) fun ω hω => ?_
+    refine translate_witt_cell_mono_on_strip X P hE (measurableSet_digit_match P D _) fun ω hω => ?_
     obtain ⟨h, e⟩ := exists_digit_vector (p := p) P D hω.2
     exact ⟨h, ⟨ω, hω, e⟩, e⟩
-  refine (g.eventually_errorBound_mono cover).trans ((g.lift_le _).trans (g.a.G.sub_mono_on_support ?_))
+  refine (g.lift_monotone cover).trans ((g.lift_le _).trans (g.a.G.sub_mono_on_support ?_))
   rintro d ⟨h, ⟨ω, hω, e⟩, hd⟩ -
   exact ⟨ω, hω, fun β => digit_gain_close P hs (e β) (hd β)⟩
 
@@ -189,7 +189,7 @@ private theorem point_image_le_lift_translate (u : ApproximateWittAction X D c) 
     (hU : ∀ ξ S, S ≤ X.M P → (X.translateWitt P S).mapEnd (w.U ξ).1 = X.translateWitt P (S.mapEnd (u.U ξ).1))
     (z : B → ℤ) (T : Finset B) (d : B → ℕ) (a : ℝ)
     (ha : a ≤ ∑ β ∈ T, (P.A + P.Δ - 3 - CoordinateModels.AuxiliaryEstimate.relativeDimensionGain p j D d β)) :
-    (g.a.G.sub2 {d}).mapEnd (curveParamPoint g.a.T (CoordinateModels.WittPolynomials.integerWittPoint p (PrimeFieldClosure2 p) z)) ≤
+    (g.a.G.sub2 {d}).mapEnd (evaluate2 g.a.T (CoordinateModels.WittPolynomials.integerWittPoint p (PrimeFieldClosure2 p) z)) ≤
       g.lift (X.translateWitt P (X.Y z (ratIndicator T) 0 a)) := by
   have hq : (0 : ℝ) < (p : ℝ) ^ D := pow_pos (Nat.cast_pos.2 (Fact.out : p.Prime).pos) D
   have hs' : (s : ℝ) + 1 ≤ (p : ℝ) ^ D := by exact_mod_cast hs
@@ -228,7 +228,7 @@ private theorem point_image_le_lift_translate (u : ApproximateWittAction X D c) 
     rw [Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul, mul_one] at sum
     rw [Set.mem_ofPred_eq, ratio_indicator_eq_sum]
     linarith
-  refine (g.move _ d).trans (g.eventually_errorBound_mono ((EndomorphismTheory.map_end_mono _ cover).trans ?_))
+  refine (g.move _ d).trans (g.lift_monotone ((EndomorphismTheory.map_end_mono _ cover).trans ?_))
   rw [hU _ _ inf_le_left]
   refine (intervalMap _ Unit).mono
     ((EndomorphismTheory.map_end_mono _ inf_le_right).trans ((u.pt z T _).trans_eq ?_))
@@ -251,7 +251,7 @@ theorem assembleApproximateLifts : approxToCoarseLift := by
     a := g.a
     L := {
       lift S := g.lift (X.translateWitt P S)
-      mono := g.eventually_errorBound_mono.comp (intervalMap (X.baseKernel_le_main P) Unit).mono
+      mono := g.lift_monotone.comp (intervalMap (X.baseKernel_le_main P) Unit).mono
       lift_inf S S' h := by
         rw [← g.lift_inf, GeometricPoint2.translateWitt, quotient_inf_of_le _ ((Sub.pow_unit _).trans_le h)]
       liftEq S := congrArg g.lift (IntervalAction.interval_map_inf_sup_eq _ S)

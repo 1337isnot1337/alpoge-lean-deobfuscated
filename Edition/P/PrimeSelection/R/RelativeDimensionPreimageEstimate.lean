@@ -23,26 +23,26 @@ private theorem map_inf_le_map_inf_comap (f : M.toSubmoduleModel.endomorphismAlg
 
 private theorem dim_sub_inf_comap_le_rel (f : M.toSubmoduleModel.endomorphismAlgebra) (B C : M.Sub Unit) :
     size2 B - size2 (B ⊓ Sub.comapEnd f C) ≤ ValuedLattice.rel (B.mapEnd f) C := by
-  have hKer : B ⊓ Sub.comapEnd f C ⊓ Sub.comapEnd f ⊥ = B ⊓ Sub.comapEnd f ⊥ := by
+  have hInfComapEq : B ⊓ Sub.comapEnd f C ⊓ Sub.comapEnd f ⊥ = B ⊓ Sub.comapEnd f ⊥ := by
     rw [inf_assoc, inf_eq_right.2 ((Sub.gc_mapEnd_comapEnd f).monotone_u bot_le)]
   have hB := dim_eq_endo_add_ker f B
   have hU := dim_eq_endo_add_ker f (B ⊓ Sub.comapEnd f C)
   have hCompat := dim_strictMono.monotone (map_inf_le_map_inf_comap f B C)
-  rw [hKer] at hU
+  rw [hInfComapEq] at hU
   rw [ValuedLattice.rel, val_eq_dim, val_eq_dim]
   linarith
 
 end Images
 
 theorem lowerRelativeBound : lowerLengthReduction := by
-  intro scale _ len eventually_low_gap_top res controlled_approx_of_same_point word kernel witness3 p _ ι _ _ dep n a e σ S z T x K hT hx hK hSumZero2
+  intro scale _ len eventuallyLowGapTop res controlledApprox word kernel witness3 p _ ι _ _ dep n a e σ S z T x K hT hx hK hSumZero
   set P := gridCorner (Fintype.card (CoordIndex dep)) n a e σ
-  obtain ⟨hΔ, hN, heN, hSigmaPow, -⟩ := scale _ n a e σ P S.sizes rfl
+  obtain ⟨hΔ, hN, heN, hScaleSpec, -⟩ := scale _ n a e σ P S.sizes rfl
   have hb : (1 : ℝ) ≤ Fintype.card (CoordIndex dep) := by exact_mod_cast S.sizes.blocks
   have he := S.sizes.importedHeightGapProof
-  have hNBound : 0 < P.N := by linarith
+  have hNPos : 0 < P.N := by linarith
   have hσ : 0 < σ := by linarith
-  have hEstimate5 : 3 * (Fintype.card (CoordIndex dep) : ℝ) ≤ 2 * Fintype.card (CoordIndex dep) * P.Δ := by nlinarith
+  have hCardLe : 3 * (Fintype.card (CoordIndex dep) : ℝ) ≤ 2 * Fintype.card (CoordIndex dep) * P.Δ := by nlinarith
   have hSmallN : e * P.N ≤ P.N / 4 := by nlinarith
   set Z := S.Z
   set H : Set (CoordIndex dep → ℕ) :=
@@ -56,45 +56,45 @@ theorem lowerRelativeBound : lowerLengthReduction := by
       fun β _ => (ht β).2.le
     rwa [Finset.card_univ, nsmul_eq_mul] at this
   obtain ⟨ρ⟩ := res p ι dep Z.toGradedWittAction ⌈P.N⌉₊
-  have hLow4 : U ≤ Z.G.sub2 {t | weightedCoordSum p 1 t ≤ 2 * e * P.N} :=
+  have hULe : U ≤ Z.G.sub2 {t | weightedCoordSum p 1 t ≤ 2 * e * P.N} :=
     inf_le_left.trans (Z.G.sub_mono_on_support fun t ht _ => by
       have := hsum t ht
       simp only [Set.mem_ofPred_eq, weightedCoordSum, Pi.one_apply, one_mul]
       linarith)
-  have hVanish2 := witness3 p ι dep n a e σ S ρ z K U hK hSumZero2 hLow4 ((Sub.gc_mapEnd_comapEnd f _ _).2 inf_le_right)
-  have hLatticeNorm := ρ.short H U (fun t ht β => by
+  have hWitness := witness3 p ι dep n a e σ S ρ z K U hK hSumZero hULe ((Sub.gc_mapEnd_comapEnd f _ _).2 inf_le_right)
+  have hShort := ρ.short H U (fun t ht β => by
       have := Nat.le_ceil P.N
-      linarith [(ht β).2]) inf_le_left fun t ht => hVanish2 _ (by
+      linarith [(ht β).2]) inf_le_left fun t ht => hWitness _ (by
       rw [CoordinateModels.AuxiliaryEstimate.LatticePointCounting.weighted_degree_one_eq_sum]
       have := hsum t ht
       change ∑ β, scaledCoord2 p t β < _
       linarith)
-  have hProduct3 : gaussianMassConstant dep n a e - 3 / 2 * (Fintype.card (CoordIndex dep) : ℝ) / σ ≤
+  have hBoundLe : gaussianMassConstant dep n a e - 3 / 2 * (Fintype.card (CoordIndex dep) : ℝ) / σ ≤
       size2 (Z.G.sub2 H) - size2 (Z.G.sub2 H ⊓ Z.kernel ⌈P.N⌉₊) := kernel p ι dep n a e σ S
   have hCompat : (Z.G.sub2 H).mapEnd f ≤ Z.L.lift (initialNodeLabel S.X.toGeometricPoint2 P (.t z T x)) := by
-    refine le_trans ?_ (controlled_approx_of_same_point p ι dep n a e σ S z T x hT).1
+    refine le_trans ?_ (controlledApprox p ι dep n a e σ S z T x hT).1
     refine le_sup_of_le_left (EndomorphismTheory.map_end_mono f (Z.G.sub_mono_on_support fun t ht _ => ?_))
     have hcard : ((four_point_height_bound dep T).card : ℝ) ≤ Fintype.card (CoordIndex dep) := by
       exact_mod_cast Finset.card_le_univ _
     have hle := Finset.sum_le_card_nsmul (four_point_height_bound dep T)
       (fun β => scaledCoord2 p t β - P.Δ + 6) (P.Δ + 9) fun β _ => by linarith [(ht β).2]
     rw [nsmul_eq_mul] at hle
-    have hxFamily : e * P.N ≤ x * P.N := mul_le_mul_of_nonneg_right hx hNBound.le
+    have heNLeXN : e * P.N ≤ x * P.N := mul_le_mul_of_nonneg_right hx hNPos.le
     have : ((four_point_height_bound dep T).card : ℝ) * (P.Δ + 9) ≤
         Fintype.card (CoordIndex dep) * (P.Δ + 9) := mul_le_mul_of_nonneg_right hcard (by linarith)
     change ∑ β ∈ four_point_height_bound dep T, (scaledCoord2 p t β - P.Δ + 6) ≤ x * P.N
     nlinarith
-  obtain ⟨hK0, hRatioBound3, -⟩ := eventually_low_gap_top p ι dep n a e σ S
-  obtain ⟨⟨hEmbedEq, hKM⟩, -, hGenerated2⟩ := word p ι dep n a e σ S K hK
-  have hPointLe : initialNodeLabel S.X.toGeometricPoint2 P (.t z T x) ≤ S.X.M P := sup_le inf_le_left hRatioBound3
+  obtain ⟨hK0, hLowGap, -⟩ := eventuallyLowGapTop p ι dep n a e σ S
+  obtain ⟨⟨hEmbedEq, hKM⟩, -, hGenerated⟩ := word p ι dep n a e σ S K hK
+  have hPointLe : initialNodeLabel S.X.toGeometricPoint2 P (.t z T x) ≤ S.X.M P := sup_le inf_le_left hLowGap
   have hlift := (len p (CoordIndex dep) _ S.Ω Z.N _ _ _ S.X.toGeometricPoint2 P Z.G _ Z.L _ _ hPointLe).1
     (hK0.trans le_sup_right) (hK0.trans hEmbedEq) hKM
   have hrel : size2 (Z.G.sub2 H) - size2 U ≤ ValuedLattice.rel ((Z.G.sub2 H).mapEnd f) C :=
     dim_sub_inf_comap_le_rel f (Z.G.sub2 H) C
   have hRelLe : ValuedLattice.rel (Z.L.lift (K.eval (initialNodeLabel S.X.toGeometricPoint2 P))) C ≤
-      (atomCount K : ℝ) * (5 * (Fintype.card (CoordIndex dep) : ℝ) / σ) := hGenerated2
+      (atomCount K : ℝ) * (5 * (Fintype.card (CoordIndex dep) : ℝ) / σ) := hGenerated
   have hmono := ValuedLattice.rel_mono_left hCompat C
-  have hTriangle := ValuedLattice.rel_triangle (Z.L.lift (initialNodeLabel S.X.toGeometricPoint2 P (.t z T x)))
+  have hLift := ValuedLattice.rel_triangle (Z.L.lift (initialNodeLabel S.X.toGeometricPoint2 P (.t z T x)))
     (Z.L.lift (K.eval (initialNodeLabel S.X.toGeometricPoint2 P))) C
   have habs : -(1 / (4 * σ)) ≤
       ValuedLattice.rel (initialNodeLabel S.X.toGeometricPoint2 P (.t z T x)) (K.eval (initialNodeLabel S.X.toGeometricPoint2 P)) -

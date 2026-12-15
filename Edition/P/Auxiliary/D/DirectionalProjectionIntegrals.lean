@@ -46,13 +46,13 @@ theorem integral_abs_projection_half_period (d : EuclideanPlane) (a : ℝ) : ∫
   have hper : Function.Periodic (fun θ => |directionalProjection θ d|) π := fun θ => by
     simp only [directional_projection_add_pi, abs_neg]
   rw [hper.intervalIntegral_add_eq a φ]
-  have hEq2 : ∫ θ in φ..φ + π, |directionalProjection θ d| = ∫ θ in φ..φ + π, ‖d‖ * sin (θ - φ) := by
+  have hIntegralEq : ∫ θ in φ..φ + π, |directionalProjection θ d| = ∫ θ in φ..φ + π, ‖d‖ * sin (θ - φ) := by
     refine integral_congr fun θ hθ => ?_
     rw [Set.uIcc_of_le (by linarith [pi_pos])] at hθ
     simp only [hφ]
     exact abs_of_nonneg (mul_nonneg (norm_nonneg d)
       (sin_nonneg_of_nonneg_of_le_pi (by linarith [hθ.1]) (by linarith [hθ.2])))
-  rw [hEq2, integral_const_mul, integral_comp_sub_right (fun x => sin x) φ, integral_sin]
+  rw [hIntegralEq, integral_const_mul, integral_comp_sub_right (fun x => sin x) φ, integral_sin]
   simp; ring
 
 theorem integral_max_projection_half_period (p q : EuclideanPlane) (a : ℝ) :

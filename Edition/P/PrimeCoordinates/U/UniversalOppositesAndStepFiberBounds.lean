@@ -22,9 +22,9 @@ variable {K : Type} [Field K] {p : ℕ} [Fact p.Prime] [Infinite K] [CharP K p] 
 variable {M N : FiniteRankModel.{0} K} {a : GroupAction2 (finitaryGL p) M} {a₂ : GroupAction2 (finitaryGL p) N}
 open EquivariantFiltrationPair
 omit [Infinite K] [CharP K p] [PerfectRing K p] [Algebra (ZMod p) K] in
-theorem exists_universal_opposites_transfer (O : LabeledGradedFamily K (finitaryGL p)) {ι : Type} (𝒢 : ι → EquivariantFiltrationPair O.a)
+theorem exists_universal_opposites_transfer (O : AdmissibleData K (finitaryGL p)) {ι : Type} (𝒢 : ι → EquivariantFiltrationPair O.a)
     (h : ∀ i k, Compatible3 (𝒢 i) (𝒢 k)) :
-    ∃ (O₁ valSub : LabeledGradedFamily K (finitaryGL p)) (d : EquivariantDimensionMap O.a O₁.a) (j : EquivariantEmbedding valSub.a O₁.a) (pts : ι → EquivariantFiltrationPair valSub.a),
+    ∃ (O₁ valSub : AdmissibleData K (finitaryGL p)) (d : EquivariantDimensionMap O.a O₁.a) (j : EquivariantEmbedding valSub.a O₁.a) (pts : ι → EquivariantFiltrationPair valSub.a),
       HasUniversalOppositesForFixedPoints valSub.a ∧ ∀ i, d.AffineCompatible (𝒢 i) ((pts i).transfer3 j) := by
   obtain ⟨O₁, d, eval_pairing_cancels, min⟩ := exists_minimal_opposite_preserving_map O (fun i => (𝒢 i).f 0) (fun i => (𝒢 i).h 0) fun i => (𝒢 i).of_equiv2
   let mappedFamily : ι → EquivariantFiltrationPair O₁.a := fun i => (𝒢 i).map d (eval_pairing_cancels i)
@@ -34,17 +34,17 @@ theorem exists_universal_opposites_transfer (O : LabeledGradedFamily K (finitary
   refine ⟨O₁, valSub, d, j, pts, fun u hu => ?_, eqv⟩
   have fix : ∀ g, O₁.a.toFiltration3 g (j.toFiltration3 u) = j.toFiltration3 u := fun g => by rw [← j.toFiltration_equivariant, hu]
   obtain ⟨O₂, c, V', inducedMap, -⟩ := exists_fixed_asymptotic_ext O₁ (j.toFiltration3 u) fix
-  have target_matches := min O₂ c fun i => (opposite_cancels_map inducedMap (eval_pairing_cancels i) fun t =>
+  have hMinOpposite := min O₂ c fun i => (opposite_cancels_map inducedMap (eval_pairing_cancels i) fun t =>
     cell_split_of_fixed_in_approx_closure (fun k => h₁ k i) (cl (u.step t)) fun g => congrArg (Filtration2.step · t) (fix g)).1
   let 𝒰 : Set (valSub.M.Sub Unit) := {S | j.hom.app Unit S ∈ Set.range (d.inducedMap Unit)}
   have top : ⊤ ∈ 𝒰 := ⟨⊤, (d.split_top Unit).trans j.hom.app_top.symm⟩
-  have target2 : ∀ κ [Fintype κ], valSub.M.approxClosure 𝒰 κ = Set.univ := fun κ _ => by
+  have hSetEqUniv : ∀ κ [Fintype κ], valSub.M.approxClosure 𝒰 κ = Set.univ := fun κ _ => by
     refine Set.eq_univ_of_univ_subset ((gen κ).ge.trans (FiniteRankModel.generated_closure_mono ?_))
     rintro S ⟨i, t, ⟨v, -, e⟩ | ⟨φ, -, e⟩⟩
     exacts [⟨_, e.symm⟩, ⟨_, e.symm⟩]
-  obtain ⟨φ, hφ⟩ := exists_hom_of_span_dim_eq (j.pushforward2.trans c).toDimensionPreservingMap top target2 fun m n t A hA => by
+  obtain ⟨φ, hφ⟩ := exists_hom_of_span_dim_eq (j.pushforward2.trans c).toDimensionPreservingMap top hSetEqUniv fun m n t A hA => by
     choose B hB using hA
-    have e := congrFun target_matches ⟨m, n, t, B⟩
+    have e := congrFun hMinOpposite ⟨m, n, t, B⟩
     simp only [mappedSpanDimension, EquivariantDimensionMap.trans, OrderHom.comp_coe, Function.comp_apply, hB] at e
     rw [← j.size2, FiniteRankModel.app_iSup_finite]
     simp only [SubmoduleModel.Hom.app_vectorImage]
@@ -54,8 +54,8 @@ theorem exists_universal_opposites_transfer (O : LabeledGradedFamily K (finitary
   have toFiltration3 : ∀ x, FiniteRankModel.mapFiltration φ (size2 Unit) x = c.toFiltration3 (j.toFiltration3 x) := fun x => Filtration2.ext (funext fun t => hφ Unit _)
   exact ⟨O₂.M, φ, size2, V', toFiltration3 u ▸ inducedMap.of_equiv2, fun x => toFiltration3 u ▸ toFiltration3 x ▸ inducedMap.eval_pairing_cancels _⟩
 set_option linter.unusedVariables false in
-theorem StepFiber.gram_shifted_vertex_products_le (hM : M.mass2 = 1) (hc : HasUniversalOppositesForFixedPoints a) {X : EquivariantFiltrationPair a} {ε ε' : ℝ} (Φ : StepFiber X ε) (hΦ : Φ.BoundedTensorSublattice ε)
-    (Ψ : StepFiber X.dualValuation ε') : pairing2 Φ.shiftedVertexProduct (a.toFiltration3 (swapCoords p 0 1) Ψ.shiftedVertexProduct) ≤ ε * norm2 Ψ.shiftedVertexProduct := by
+theorem EquivariantFamilyData.gram_shifted_vertex_products_le (hM : M.mass2 = 1) (hc : HasUniversalOppositesForFixedPoints a) {X : EquivariantFiltrationPair a} {ε ε' : ℝ} (Φ : EquivariantFamilyData X ε) (hΦ : Φ.BoundedTensorSublattice ε)
+    (Ψ : EquivariantFamilyData X.dualValuation ε') : pairing2 Φ.shiftedVertexProduct (a.toFiltration3 (swapCoords p 0 1) Ψ.shiftedVertexProduct) ≤ ε * norm2 Ψ.shiftedVertexProduct := by
   have hw := Ψ.shiftedVertexProduct_invariant
   refine (gram_le_vertexProduct_of_fixed hw Φ.action_shiftedVertexProduct_eq).trans ((Φ.gram_shiftedVertexProduct_fixed_le hc hΦ (vertexProduct_swapOrbit_invariant hw)).trans ?_)
   exact mul_le_mul_of_nonneg_left ((isSwapSymmetric_swapOrbit hw).norm_limit_le2.trans_eq (norm_mapFiltration _ _ _))

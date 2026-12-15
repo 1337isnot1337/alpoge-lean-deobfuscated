@@ -28,13 +28,13 @@ theorem frobeniusLift_step_le_tensorPow {z : A.M.F} (hz : A.isFiniteBasic z) (q 
     · rw [Filtration2.smul_step_of_ne_zero (Nat.cast_ne_zero.2 hq), NNReal.coe_natCast, mul_div_cancel_right₀ _ (Nat.cast_ne_zero.2 hq)]
   have mem : ∀ S : A.M.Sub Unit, A.transferMap ℓ S ∈ (A.pl ℓ).T.C Unit := fun S => (A.pure2 ℓ S).1.1
   have lub := ((A.pl ℓ).lubMapSpec _ (hz.smul q).1).1 ⟨(R - j) * q, rfl⟩
-  rw [show j * q = R * q + -((R - j) * q) by ring, tensorPow_add _ _ (mem _),
+  rw [show j * q = R * q + -((R - j) * q) by ring, shift_add5 _ _ (mem _),
     shift_le_shift_iff _ ((A.pl ℓ).T.tensorPow_mem _ _ (mem _)) ((A.pl ℓ).T.baseLe _ ((A.pl ℓ).lubMap _).pt.2)]
   refine le_trans ((shift_le_shift_iff _ (mem _) (mem _)).2 ((A.transferMap ℓ).mono step)) ?_
   rwa [A.embeddingEq]
 
 theorem frobeniusLift_sigmaTensor_map_le {z : A.M.F} (hz : A.isFiniteBasic z) {u : ℤ} (hu : u ≠ 0) (u' : ℤ) (R : ℝ) (e : ℕ) :
-    (A.transferMap ℓ (sigmaTensor fun j : Fin e => z.step (R - j))).map (evalRow (u, u') e) ≤
+    (A.transferMap ℓ (productSub fun j : Fin e => z.step (R - j))).map (evalRow (u, u') e) ≤
       (A.pl ℓ).T.scale2 (R * padicValInt ℓ u) ((A.pl ℓ).lubMap ((padicValInt ℓ u : ℝ≥0) • z)).pt.1 := by
   have : Fact (ℓ : ℕ).Prime := ⟨ℓ.2⟩
   rintro _ ⟨x, hx, rfl⟩
@@ -49,10 +49,10 @@ theorem frobeniusLift_sigmaTensor_map_le {z : A.M.F} (hz : A.isFiniteBasic z) {u
 
 variable {k : ℕ} (E : IntegralSupportData A k) {p : ℤ × ℤ}
 
-theorem frobeniusLift_product_map_le (hp : E.IsAdapted (discriminantSecondFactor p)) (v : Fin k) (e : ℕ) :
+theorem frobeniusLift_product_map_le (hp : E.IsAdapted (intPairToRat p)) (v : Fin k) (e : ℕ) :
     (A.transferMap ℓ (E.product_le_sections e)).map (evalRow p e) ≤ (A.pl ℓ).T.scale2 (E.R v * padicValInt ℓ (E.u v p))
       ((A.pl ℓ).lubMap ((padicValInt ℓ (E.u v p) : ℝ≥0) • E.z v)).pt.1 := by
-  have le : E.product_le_sections e ≤ commutant_bound_of_pow_sub (symPowMatrix (E.mappedLift v) e) (sigmaTensor fun j : Fin e => (E.z v).step (E.R v - j)) := by
+  have le : E.product_le_sections e ≤ commutant_bound_of_pow_sub (symPowMatrix (E.mappedLift v) e) (productSub fun j : Fin e => (E.z v).step (E.R v - j)) := by
     rw [commutant_bound_of_pow_sub, cast_symPowMatrix_rat, ← E.cast]
     exact iInf_le _ v
   refine (map_mono2 _ ((A.transferMap ℓ).mono le)).trans ?_
@@ -64,19 +64,19 @@ theorem local_defect_lower_bound (d : DegreeTheory A) {ι : Type} [Fintype ι] {
     ϑ * FiniteRankModel.size2 (commutant_bound_of_pow_sub t S) - A.localHeight ℓ (commutant_bound_of_pow_sub t S) n ≤ A.localDefect ℓ t S := by
   obtain ⟨pure, rk⟩ := A.pure2 ℓ (commutant_bound_of_pow_sub t S)
   have low := le_heightAt (φ := 0) pure (shift_mem_lattice ϑ n.pt.2) (h.trans_eq (SubmoduleModel.Sub.pow_unit _).symm)
-    (by rw [neg_zero, shift_zero pure.1]; exact A.lift_map_eq_saturation ℓ t S) (extendedLocalDefect_ne_top ℓ (d.summable t S hS))
+    (by rw [neg_zero, shift_zero pure.1]; exact A.map_frobenius_lift2 ℓ t S) (extendedLocalDefect_ne_top ℓ (d.summable t S hS))
   have shift := heightAt_shift pure n.pt.2 (-ϑ)
   rw [neg_neg, rk] at shift
-  rw [shift, stepIndex, (A.pl ℓ).T.rel_eq_zero_of_le (A.lift_map_eq_saturation ℓ t S), ENNReal.toReal_zero] at low
+  rw [shift, stepIndex, (A.pl ℓ).T.rel_eq_zero_of_le (A.map_frobenius_lift2 ℓ t S), ENNReal.toReal_zero] at low
   rw [localHeight, localDefect]
   linarith
 
-theorem local_defect_lower_bound2 (d : DegreeTheory A) (hp : E.IsAdapted (discriminantSecondFactor p)) (v : Fin k) (e : ℕ) :
+theorem local_defect_lower_bound2 (d : DegreeTheory A) (hp : E.IsAdapted (intPairToRat p)) (v : Fin k) (e : ℕ) :
     (E.R v - (E.z v).mean2) * padicValInt ℓ (E.u v p) * FiniteRankModel.size2 (commutant_bound_of_pow_sub (evalRow p e) (E.product_le_sections e)) -
       A.localHeight ℓ (commutant_bound_of_pow_sub (evalRow p e) (E.product_le_sections e)) ((A.pl ℓ).nu2 ((padicValInt ℓ (E.u v p) : ℝ≥0) • E.z v)) ≤
     A.localDefect ℓ (evalRow p e) (E.product_le_sections e) := by
   refine local_defect_lower_bound ℓ d (generated_sections_of_finite_basic _ E.fin e) ((frobeniusLift_product_map_le ℓ E hp v e).trans_eq ?_)
-  rw [IndexSet.center_pt, ← tensorPow_add _ _ ((A.pl ℓ).T.baseLe _ ((A.pl ℓ).lubMap _).pt.2), Filtration2.degree_smul, NNReal.coe_natCast]
+  rw [IndexSet.center_pt, ← shift_add5 _ _ ((A.pl ℓ).T.baseLe _ ((A.pl ℓ).lubMap _).pt.2), Filtration2.degree_smul, NNReal.coe_natCast]
   congr 1
   ring
 

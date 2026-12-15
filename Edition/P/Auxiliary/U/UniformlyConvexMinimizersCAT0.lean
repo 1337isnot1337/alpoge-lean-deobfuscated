@@ -68,7 +68,7 @@ theorem IsUniformlyConvex.exists_minimizer {K : Set X} (hK : ClosedConvexSet K) 
   have ht : Tendsto (fun N => m + ε N ^ 2) atTop (𝓝 (m + 0 ^ 2)) := (hEpsTendsto.pow 2).const_add m
   simpa using ge_of_tendsto' ht hN
 
-theorem IsUniformlyConvex.exists_constrained_minimizer {K : Set X} (hK : ClosedConvexSet K) {f : X → ℝ} (hf : IsUniformlyConvex f)
+theorem IsUniformlyConvex.exists_strict_minimizer {K : Set X} (hK : ClosedConvexSet K) {f : X → ℝ} (hf : IsUniformlyConvex f)
     (hl : ∀ c, IsClosed {y | f y ≤ c}) (h0 : ∀ y, 0 ≤ f y) : ∃ p ∈ K, ∀ y ∈ K, f p + dist p y ^ 2 ≤ f y := by
   obtain ⟨p, hp, hMin2⟩ := hf.exists_minimizer hK hl h0
   exact ⟨p, hp, fun y hy => hf.minimizer_add_dist_sq_le hK.convex hp hMin2 hy⟩
@@ -77,7 +77,7 @@ theorem exists_projection (K : Set X) (x : X) : ∃ p : X, ClosedConvexSet K →
     p ∈ K ∧ ∀ y ∈ K, dist x p ^ 2 + dist p y ^ 2 ≤ dist x y ^ 2 := by
   by_cases hK : ClosedConvexSet K
   · have hf : IsUniformlyConvex fun y => dist x y ^ 2 := fun y z t ht => dist_sq_interp_le y z x ht
-    obtain ⟨p, hp, h⟩ := hf.exists_constrained_minimizer hK (fun c => isClosed_le (by fun_prop) continuous_const)
+    obtain ⟨p, hp, h⟩ := hf.exists_strict_minimizer hK (fun c => isClosed_le (by fun_prop) continuous_const)
       fun y => by positivity
     exact ⟨p, fun _ => ⟨hp, h⟩⟩
   · exact ⟨x, fun h => absurd h hK⟩
@@ -99,7 +99,7 @@ theorem exists_weighted_barycenter {ι : Type*} (s : Finset ι) (w : ι → ℝ)
     (∀ i ∈ s, 0 ≤ w i) → ∑ i ∈ s, w i = 1 → ∀ z,
       dist z b ^ 2 + ∑ i ∈ s, w i * dist b (x i) ^ 2 ≤ ∑ i ∈ s, w i * dist z (x i) ^ 2 := by
   by_cases h : (∀ i ∈ s, 0 ≤ w i) ∧ ∑ i ∈ s, w i = 1
-  · obtain ⟨b, -, hb⟩ := (isUniformlyConvex_weighted_dist_sq s w x h.1 h.2).exists_constrained_minimizer ClosedConvexSet.univ2
+  · obtain ⟨b, -, hb⟩ := (isUniformlyConvex_weighted_dist_sq s w x h.1 h.2).exists_strict_minimizer ClosedConvexSet.univ2
       (fun c => isClosed_le (by fun_prop) continuous_const)
       fun y => Finset.sum_nonneg fun i hi => mul_nonneg (h.1 i hi) (sq_nonneg _)
     refine ⟨b, fun _ _ z => ?_⟩

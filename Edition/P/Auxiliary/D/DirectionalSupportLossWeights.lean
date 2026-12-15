@@ -117,7 +117,7 @@ theorem directional_loss_integrable (j : Pair node indexOf indexNode) :
     ((PlanarSupport.continuous_projection_angle _).fun_sub (PlanarSupport.continuous_projection_angle _)).intervalIntegrable _ _
   exact ⟨hi.1.indicator hm, hi.2.indicator hm⟩
 
-theorem index_weight_nonneg (j : Pair node indexOf indexNode) : 0 ≤ j.lossWeight pos k x :=
+theorem averaged_pair_nonneg (j : Pair node indexOf indexNode) : 0 ≤ j.lossWeight pos k x :=
   div_nonneg (intervalIntegral.integral_nonneg Real.two_pi_pos.le fun θ _ => h.directional_loss_nonneg j θ) zero_le_two
 
 def activePair {b : B} {θ : ℝ} {i : C} (hi : indexOf (k b θ) = some i) : Pair node indexOf indexNode :=

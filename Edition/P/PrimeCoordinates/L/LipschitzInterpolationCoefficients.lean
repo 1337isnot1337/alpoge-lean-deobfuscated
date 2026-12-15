@@ -19,7 +19,7 @@ variable {p : ℕ} [Fact p.Prime]
 def hom (f : ℝ≥0 → ℝ≥0) (γ : ℝ → ℝ≥0) (μ : ℝ) : ℝ≥0 := μ.toNNReal * f (γ μ / μ.toNNReal)
 structure ZeroPreservingLipschitz (k : ℝ≥0) (f : ℝ≥0 → ℝ≥0) : Prop where
   zero : f 0 = 0
-  profile_le_add_abs : ∀ ω ω', |(f ω : ℝ) - f ω'| ≤ k * |(ω : ℝ) - ω'|
+  distBound2 : ∀ ω ω', |(f ω : ℝ) - f ω'| ≤ k * |(ω : ℝ) - ω'|
 
 variable {k : ℝ≥0} {f : ℝ≥0 → ℝ≥0} {γ γ' : ℝ → ℝ≥0} {μ : ℝ}
 theorem coe_hom_of_nonneg (hμ : 0 ≤ μ) : (hom f γ μ : ℝ) = μ * f (γ μ / μ.toNNReal) := by
@@ -39,11 +39,11 @@ namespace ZeroPreservingLipschitz
 variable (h : ZeroPreservingLipschitz k f)
 include h
 theorem continuous2 : Continuous f :=
-  (LipschitzWith.of_dist_le_mul fun ω ω' => h.profile_le_add_abs ω ω').continuous
+  (LipschitzWith.of_dist_le_mul fun ω ω' => h.distBound2 ω ω').continuous
 theorem hom_eq_zero (h0 : γ μ = 0) : hom f γ μ = 0 := by simp [hom, h0, h.zero]
 theorem hom_lipschitz_of_pos (hμ : 0 < μ) : |(hom f γ μ : ℝ) - hom f γ' μ| ≤ k * |(γ μ : ℝ) - γ' μ| := by
   rw [coe_hom_of_nonneg hμ.le, coe_hom_of_nonneg hμ.le, ← mul_sub, abs_mul, abs_of_pos hμ]
-  refine (mul_le_mul_of_nonneg_left (h.profile_le_add_abs _ _) hμ.le).trans_eq ?_
+  refine (mul_le_mul_of_nonneg_left (h.distBound2 _ _) hμ.le).trans_eq ?_
   rw [coe_div_toNNReal hμ.le, coe_div_toNNReal hμ.le, ← sub_div, abs_div, abs_of_pos hμ]
   field_simp
 omit [Fact p.Prime] in
@@ -52,10 +52,10 @@ theorem admissible_hom (hγ : isAdmissibleWeight p γ) : isAdmissibleWeight p (h
   obtain ⟨C, hC⟩ := hγ.2
   refine ⟨k * C, ?_⟩
   rintro _ ⟨μ, hμ, rfl⟩
-  have profile_le_add_abs := h.hom_lipschitz_of_pos (γ := γ) (γ' := 0) (zero_lt_one.trans_le hμ.1)
-  rw [h.hom_eq_zero (γ := 0) rfl] at profile_le_add_abs
-  simp only [NNReal.coe_zero, sub_zero, Pi.zero_apply, NNReal.abs_eq] at profile_le_add_abs
-  exact (NNReal.coe_le_coe.1 profile_le_add_abs).trans (mul_le_mul_right (hC ⟨μ, hμ, rfl⟩) k)
+  have distBound2 := h.hom_lipschitz_of_pos (γ := γ) (γ' := 0) (zero_lt_one.trans_le hμ.1)
+  rw [h.hom_eq_zero (γ := 0) rfl] at distBound2
+  simp only [NNReal.coe_zero, sub_zero, Pi.zero_apply, NNReal.abs_eq] at distBound2
+  exact (NNReal.coe_le_coe.1 distBound2).trans (mul_le_mul_right (hC ⟨μ, hμ, rfl⟩) k)
 theorem hom_add_of_disjoint (h0 : ∀ μ, γ μ * γ' μ = 0) : hom f (γ + γ') = hom f γ + hom f γ' := by
   funext μ
   rcases mul_eq_zero.1 (h0 μ) with e | e <;> simp [hom, e, h.zero]
@@ -77,23 +77,23 @@ theorem coe_baseCoeff (ω : ℝ≥0) : (base_proof N ω : ℝ) = (N.card * ω - 
   simp [base_proof, NNReal.coe_sub (uniformLimitDensity_le_card_mul N ω)]
 theorem baseCoeff_lipschitz : ZeroPreservingLipschitz N.card (base_proof N) where
   zero := by simp [base_proof]
-  profile_le_add_abs ω ω' := by
+  distBound2 ω ω' := by
     have h₁ := abs_le.1 (uniformLimitDensity_lipschitz N ω ω')
     have h₂ : |N.card * ((ω : ℝ) - ω')| = N.card * |(ω : ℝ) - ω'| := by rw [abs_mul, Nat.abs_cast]
     have h₃ := abs_le.1 h₂.le
     rw [coe_baseCoeff, coe_baseCoeff, abs_le, NNReal.coe_natCast]
     constructor <;> linarith [h₁.1, h₁.2, h₃.1, h₃.2]
 theorem density_le_of_target_ne {ω ω' : ℝ≥0} (h : squareInterp N ω s ≠ squareInterp N ω' s) : (uniformLimitDensity N ω : ℝ) ≤ N.card * |(ω : ℝ) - ω'| := by
-  have profile_le_add_abs := (abs_le.1 (uniformLimitDensity_lipschitz N ω ω')).2
+  have distBound2 := (abs_le.1 (uniformLimitDensity_lipschitz N ω ω')).2
   rcases limitDensity_of_slope_ne N (fun _ => ω) (fun _ => ω') (fun e => h (congrFun e s)) with e | e
   · rcases min_eq_bot.1 e with e | e
     · rw [uniformLimitDensity, e]; positivity
-    · rwa [show uniformLimitDensity N ω' = 0 from e, NNReal.coe_zero, sub_zero] at profile_le_add_abs
+    · rwa [show uniformLimitDensity N ω' = 0 from e, NNReal.coe_zero, sub_zero] at distBound2
   · simp only [Finset.sum_const, nsmul_eq_mul] at e
     exact (le_add_of_nonneg_right (NNReal.coe_nonneg _)).trans e
 theorem pointCoeff_lipschitz : ZeroPreservingLipschitz N.card (importedHeightGapProof N s t) where
   zero := by simp [importedHeightGapProof, uniformLimitDensity_zero]
-  profile_le_add_abs ω ω' := by
+  distBound2 ω ω' := by
     unfold importedHeightGapProof
     split_ifs with h h' h'
     · exact uniformLimitDensity_lipschitz N ω ω'
@@ -151,7 +151,7 @@ theorem triple_six_coeffs_supported_six_two (ω : ℝ≥0) :
     exact ⟨by rw [g.1, g.2 _ (projective_six_ne_two hp).symm, add_zero], fun u hu _ => g.2 u hu⟩
   · have g := pointCoeff_eq_of_target _ _ _ fun _ => h
     exact ⟨by rw [g.1, g.2 _ (projective_six_ne_two hp), zero_add], fun u _ hu => g.2 u hu⟩
-theorem projectiveGauge {ω : ℝ≥0} (h₁ : 2 < 3 * (ω : ℝ)) (h₂ : 3 * (ω : ℝ) < 4) (s : OnePoint (ZMod p)) :
+theorem parameter_bounds {ω : ℝ≥0} (h₁ : 2 < 3 * (ω : ℝ)) (h₂ : 3 * (ω : ℝ) < 4) (s : OnePoint (ZMod p)) :
     (uniformLimitDensity (zeroTwoThreePoints p) ω : ℝ) = min (3 * ω - 2 : ℝ) (4 - 3 * ω) ∧ squareInterp (zeroTwoThreePoints p) ω s = s := by
   have card := card_zeroTwoThree hp
   rcases le_total ω 1 with h | h

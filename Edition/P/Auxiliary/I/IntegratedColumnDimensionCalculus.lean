@@ -73,7 +73,7 @@ theorem two_column_integral_eq_integral_max (hm : M.mass2 = 1) (y y' : M.F) (ϑ 
   have mapVector_one : ∀ U : M.Sub Unit, SubmoduleModel.Sub.mapVector (fun _ : Unit => ((1 : ℤ) : K)) U = U := fun U =>
     (congrArg U.map (by ext; simp)).trans (SubmoduleModel.Sub.map_one2 U)
   have hMeasMax : Measurable fun p : ℝ × ℝ => max p.1 (p.2 + ϑ) := by fun_prop
-  rw [firstMoment_eq_columnSpanFiltration hm hWitness, Filtration2.mean2, Filtration2.compatible_group_law_unique _ (μ := (Filtration2.jointMeasure y y').map fun p => max p.1 (p.2 + ϑ)) fun b => ?_,
+  rw [firstMoment_eq_columnSpanFiltration hm hWitness, Filtration2.mean2, Filtration2.extendedGroupLaw_eq_of_tail _ (μ := (Filtration2.jointMeasure y y').map fun p => max p.1 (p.2 + ϑ)) fun b => ?_,
     integral_map hMeasMax.aemeasurable (by fun_prop)]
   have step : (columnSpanFiltration hWitness (fun b => if b then y' else y) fun b => if b then ϑ else 0).step b =
       y'.step (b - ϑ) ⊔ y.step b := by

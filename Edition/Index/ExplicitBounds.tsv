@@ -2,217 +2,217 @@ projects	original	reading	layout	locals
 project-11	P.M33969	P.ExplicitBounds.A.AdjustedDegreeMetricAndBoxBounds	-	w001209:hCondAux w971534:hCond
 project-11	P.M80614	P.ExplicitBounds.A.AlgebraicStepDefinitions	-	-
 project-11	P.M96034	P.ExplicitBounds.A.AmplificationFactorSizeConditions	-	-
-project-11	P.M86499	P.ExplicitBounds.A.ApproxPointFromCertificate	-	w399631:hScaledSumEq w674330:hProductEqEightTPowJ w957859:hTPowMulInvFifth
-project-11	P.M54083	P.ExplicitBounds.A.ApproximateMoveCompositionAndShears	-	-
+project-11	P.M86499	P.ExplicitBounds.A.ApproxPointFromCertificate	-	v579514:upperWindow w143865:hNNonneg w303567:hPowTwoBAddFourteen w306891:hSixteenLeFourth w354342:hJPowLeExp w354834:low_digit_sum_nonneg w373821:hExcludedCardLe w387727:hEtaUpper w399631:hScaledSumEq w456038:hPowTwoBAddThree w458178:hEtaLower w463900:hPrimeLogNonneg w475049:hPowBAddTwo w501155:hErrBound w515110:spanningFamily w655835:hEBound w657095:hLargeErrCardLe w674330:hProductEqEightTPowJ w721472:hEtaParamBounds w957859:hTPowMulInvFifth w982678:hNotMemFilter
+project-11	P.M54083	P.ExplicitBounds.A.ApproximateMoveCompositionAndShears	-	w049095:hMulErrorNonneg w160042:hDistLeHeightError w247376:hSmulNu w320935:hDisagreementLePi w445181:hUpdateZero w479898:hDisagreementLeScaled w504035:hPowCastEqExp w513829:hBound w620640:hScaledErrorLe w694113:hDistEstimate w717789:levelLambdaDivPow w740289:hExpErrorLe w977455:hUpdateEstimate
 project-11	P.M05553	P.ExplicitBounds.A.ArchimedeanHeightNormalization	-	w186242:hTwoPowKLeTwoPowD w405475:hInductionBound w713276:hijNe w740289:hIterateNormLeHalf w830699:hHUpper
-project-11	P.M78569	P.ExplicitBounds.A.ArithmeticCodingReduction	-	-
+project-11	P.M78569	P.ExplicitBounds.A.ArithmeticCodingReduction	-	w057951:hPNotDvdDelta w143865:hSk w307406:hPSpec w354958:hMAux w513829:hBound w936500:hNfSpec w945698:hNfBound
 project-11	P.M93981	P.ExplicitBounds.A.ArithmeticEncodingAndHeightEstimates	-	-
 project-11	P.M92309	P.ExplicitBounds.A.ArithmeticRelationPolynomialBounds	-	-
-project-11	P.M86113	P.ExplicitBounds.A.AssignmentNormBoundsFromHeightGap	-	-
-project-11	P.M28260	P.ExplicitBounds.B.BalancingAlgebraicIntegerPowers	-	-
-project-11	P.M60317	P.ExplicitBounds.B.BlockGramDistanceEstimates	-	-
-project-11	P.M96521	P.ExplicitBounds.B.BoundedFiltrationOperations	-	-
-project-11	P.M90109	P.ExplicitBounds.B.BoundedIntegralBezoutIdentity	-	w196146:hHouseBound w727569:hLogDiscrNonneg
+project-11	P.M86113	P.ExplicitBounds.A.AssignmentNormBoundsFromHeightGap	-	w033558:hHeightNa w062432:hRelationSpec w075764:errBound w114116:hHeightNc w129223:hAReducedExponents w131807:hBEstimate w140021:hsc w153652:hCReducedExponents w255972:hMuHeightLe w276667:hAssignmentZeta w321774:hRMulHeightSb w340156:hHeightNb w381785:hRankMulBBound w473343:hErrLeThresholdMulLD w490593:hZetaCoeffHeightLe w511934:hRankTermLeMulLD w523663:hXiLogHouseBound w579870:hRankNeZero w607199:hHeightSaPow w609534:hRMulHeightSa w686054:hErrBoundEq w686387:hThresholdMulLDEq w702044:hXiCoeffHeightLe w718289:hRankLeRankMulLD w724914:hMuMulMNeZero w782478:hCEstimate w783857:hWSpec w807921:hRLeFourth w811387:hRankMulABound w878237:hRankLDProductLe w889255:hBReducedExponents w889340:hTwoMulInvLeOne w965372:hAssignmentXi w975141:hAEstimate w975158:hRMulLDLe w999239:hRankSuccLeCube
+project-11	P.M28260	P.ExplicitBounds.B.BalancingAlgebraicIntegerPowers	-	w007650:hAlphaPos w013895:hRhoDef w232765:hZetaPos w364670:hLogNormZetaEq w396909:hZetaNeZero w401770:hRhoNonpos w609077:hLogAlphaEq w731111:hNegGLe w744207:hLogZetaLe w840286:hrgEq w931515:hLogNormZetaLe w970660:hFProp
+project-11	P.M60317	P.ExplicitBounds.B.BlockGramDistanceEstimates	-	w094685:hPowThirteenAddOneLe w405886:hPowFortyOneMulSqNonneg w809874:hPowTwentyEightMulSqNonneg
+project-11	P.M96521	P.ExplicitBounds.B.BoundedFiltrationOperations	-	w211319:is_integer_step_bool_indicator w623600:IsBoundedFiniteIntegerStep w971534:compatibility_of_successive_data
+project-11	P.M90109	P.ExplicitBounds.B.BoundedIntegralBezoutIdentity	-	w110546:hOneLeD w143865:hnNeZero w196146:hHouseBound w221587:hNormCNe w221939:hSProp w295639:hMonic w463900:hLogDiscr w555781:hLogNBound w563615:hOneLeNormC w579870:hDNonneg w595136:hNormSpanNe w714531:hLogLe w727569:hLogDiscrNonneg w772847:hLogNormC w795580:hDegLt w831488:hOneLeLD
 project-11	P.M93626	P.ExplicitBounds.B.BoundedPowerCoordinateDenominator	-	w667311:hLogTwoLeOne
-project-11	P.M36048	P.ExplicitBounds.B.BoundedPowerFactorization	-	w313145:hAbsNormPos w459517:auxIdeals w463900:hLogAbsEq w477261:hSpanProdEq w771466:hLogNormSumLe
+project-11	P.M36048	P.ExplicitBounds.B.BoundedPowerFactorization	-	w313145:hAbsNormPos w459517:auxIdeals w463900:hLogAbsEq w477261:hSpanProdEq w533942:sum_ex_le_fourth_pow w771466:hLogNormSumLe
 project-11	P.M81879	P.ExplicitBounds.B.BoxLawAndCouplingLaws	-	-
-project-11	P.M68437	P.ExplicitBounds.B.BoxLawShearPerturbation	-	-
-project-11	P.M54835	P.ExplicitBounds.B.BoxNoiseSmoothing	-	-
-project-11	P.M10438	P.ExplicitBounds.B.BusemannBoxSumComparison	-	w022291:hCenteredEq w075877:hScaledBound w102636:hSubDivNonneg w132161:hMulBound w158765:hASqLe w254759:hNuEstimate w257789:hSecond w284907:hCompare w304552:hMulLe w383109:hScaledInput w404670:hNormNonneg w425033:hDistLe w459353:hNormDistLe w459418:hLowerBound w617739:hDistScale w665134:hGramSumLe w665339:hFirst w683678:hCoordDiffLeDistMul w750152:hSquareBound w785565:hSubDivLeD w846707:hInvNNonneg w854617:hGramBound2
-project-11	P.M20073	P.ExplicitBounds.C.CanonicalScaleNumericalBounds	-	w000344:hTSqAddLeCube w071252:hInvJSqMulPow w078144:hLamLeTPowSucc w094685:hOneLeQ w191841:hQPowLeT w275207:hPointsFormula w308795:hLamLeJ w352159:hTwiceQPowLeT w354342:hRemainingBound w404545:hTFourthLeJ w432456:hTPowLeJTenth w456038:boundExponent w475049:hKAddTwo w503834:hTPowLeWSq w573381:hQuarterPowEq w607588:hJTwentiethPowEq w654677:hPointsNonneg w733956:hLamLeWSq w755951:hP w768266:hQSixtyLeJ w808409:hExpLeInvPow w824431:hExponentBound w825814:hLamProductLeWSq w839714:hTFiftyLeWSq w842034:hQPowLeWPow w846707:hTNonneg w895711:hTwiceQPowLeTSq w895881:hTLeW w906024:hTwentyLeJ w907243:hAbsSumLeJQuarter
-project-11	P.M56624	P.ExplicitBounds.C.CenteredFiberNormEstimates	-	-
+project-11	P.M68437	P.ExplicitBounds.B.BoxLawShearPerturbation	-	w451795:hUpdateEq w573381:hv w595136:hNNonneg w713276:hAlphaGamma
+project-11	P.M54835	P.ExplicitBounds.B.BoxNoiseSmoothing	-	w053395:hPairLoc w220838:hTailMeasureLe w272961:hMapZEqFst w285140:hVDependsOn w373821:hInputAux w492105:hYDependsOn w512847:hZ w517678:hZDependsOn w573381:hVMem w578199:hBoxAux w657451:coordV w694113:hPiSumEq
+project-11	P.M10438	P.ExplicitBounds.B.BusemannBoxSumComparison	-	w022291:hCenteredEq w075877:hScaledBound w102636:hSubDivNonneg w132161:hMulBound w158765:hASqLe w254759:hNuEstimate w257789:hSecond w284907:hCompare w304552:hMulLe w383109:hScaledInput w404670:hNormNonneg w425033:hDistLe w459353:hNormDistLe w459418:hLowerBound w569390:abs_sub_b_le_norm_mul_dist w617739:hDistScale w665134:hGramSumLe w665339:hFirst w683678:hCoordDiffLeDistMul w750152:hSquareBound w785565:hSubDivLeD w846707:hInvNNonneg w854617:hGramBound2
+project-11	P.M20073	P.ExplicitBounds.C.CanonicalScaleNumericalBounds	-	w000344:hTSqAddLeCube w071252:hInvJSqMulPow w078144:hLamLeTPowSucc w094685:hOneLeQ w191841:hQPowLeT w275207:hPointsFormula w308795:hLamLeJ w352159:hTwiceQPowLeT w354342:hRemainingBound w404545:hTFourthLeJ w432456:hTPowLeJTenth w456038:boundExponent w475049:hKAddTwo w503834:hTPowLeWSq w573381:hQuarterPowEq w599225:parameter_bounds w607588:hJTwentiethPowEq w654677:hPointsNonneg w733956:hLamLeWSq w755951:hP w768266:hQSixtyLeJ w804391:scaled_linear_term_le_fourth_pow w808409:hExpLeInvPow w824431:hExponentBound w825814:hLamProductLeWSq w839714:hTFiftyLeWSq w842034:hQPowLeWPow w846707:hTNonneg w895711:hTwiceQPowLeTSq w895881:hTLeW w906024:hTwentyLeJ w907243:hAbsSumLeJQuarter
+project-11	P.M56624	P.ExplicitBounds.C.CenteredFiberNormEstimates	-	v732368:IsAdmissiblePair w021917:hKSpec w274414:hApproxE w473124:is_unit_zmod_prime_pow_of_not_dvd w495259:hBoundPi w515110:spanningFamily w527694:hTwoKPair w800715:hLower w845739:hApproxS w887369:hMLe w974735:hUpper
 project-11	P.M91024	P.ExplicitBounds.C.CenteringFiltrationBoxSums	-	-
 project-11	P.M35618	P.ExplicitBounds.C.CertificateParameterBounds	-	w147078:hC2 w369475:hGammaLe w453659:hCountLe w750152:hDTwo w810295:hKLePow
-project-11	P.M74046	P.ExplicitBounds.C.ChainIndexWeightsAndShears	-	-
-project-11	P.M17789	P.ExplicitBounds.C.ChainRealizationAndGoodPrime	-	w040040:hSmall w065034:hLeJ w075174:hQLePow w094007:hLevelSet w106164:hFirstSpec w144644:hMulChain w146002:hInlZero w181829:hypMem w214103:hPowMulNonneg w328243:hSumLe w372620:hNestedGrowth w496742:hInj w568057:hMulMu w569101:hqMem w590955:hLevelTrans w651147:hElimZero w686241:hQJLeMu w715732:hPowMulLe w780477:hMBound w802658:hiLe w805796:hSecondSpec w811480:hGrowth w837422:hLevelBound w878374:hLevelUniv w881253:hLogQPos
-project-11	P.M21730	P.ExplicitBounds.C.CombinationSystemSpecification	-	w018422:hLogBound w117811:hJGood w647818:hAdmissible
-project-11	P.M65297	P.ExplicitBounds.C.CoordinateHeightEstimates	-	-
+project-11	P.M74046	P.ExplicitBounds.C.ChainIndexWeightsAndShears	-	v582706:mul_three_mul_pow_le_pow w078492:chainPrefixTransform
+project-11	P.M17789	P.ExplicitBounds.C.ChainRealizationAndGoodPrime	-	w040040:hSmall w065034:hLeJ w075174:hQLePow w094007:hLevelSet w106164:hFirstSpec w144644:hMulChain w146002:hInlZero w181829:hypMem w214103:hPowMulNonneg w328243:hSumLe w372620:hNestedGrowth w496742:hInj w568057:hMulMu w569101:hqMem w590955:hLevelTrans w623600:IsBoundedFiniteIntegerStep w651147:hElimZero w686241:hQJLeMu w715732:hPowMulLe w717789:levelLambdaDivPow w780477:hMBound w802658:hiLe w805796:hSecondSpec w811480:hGrowth w837422:hLevelBound w878374:hLevelUniv w881253:hLogQPos
+project-11	P.M21730	P.ExplicitBounds.C.CombinationSystemSpecification	-	v579514:upperWindow w018422:hLogBound w117811:hJGood w647818:hAdmissible w757148:geometricGrid
+project-11	P.M65297	P.ExplicitBounds.C.CoordinateHeightEstimates	-	w004267:hHeightSubLogBound w062960:hQPrimeMulKSqLeM w094685:hOneLtQ w181692:hOneLeKPowEight w233655:hKSqLePowEight w255358:hQPos w307765:hQPrimeNonneg w376869:hQPrimeMulDivLeJ w417225:hEvalUPos w547309:hScaleMulJPos w552476:hAbsZBound w632629:hQAuxBound w635949:hDenomPos w710219:hScaledQPrimeLeM w812727:hMLeJ w890153:hScaleEqFourK w894566:support_card_le_of_total_degree_le w962639:hSqrtJMulSelf
 project-11	P.M36788	P.ExplicitBounds.C.CoordinateTranslationTheorems	-	-
-project-11	P.M39810	P.ExplicitBounds.C.CoordinateUpdateGramBounds	-	w749115:hbc
+project-11	P.M39810	P.ExplicitBounds.C.CoordinateUpdateGramBounds	-	v579514:upperWindow w018422:hJSpec w117811:hJSpec2 w364377:level w410963:hJBound w414771:bounds_of_mem w513829:hTwentyLeJ w515110:spanningFamily w749115:hbc w837667:log_nonneg2
 project-11	P.M16505	P.ExplicitBounds.C.CopyEmbeddingCompatibility	-	w795580:hSingleWeightOne
-project-11	P.M98938	P.ExplicitBounds.C.CoreHypothesisConstruction	-	-
+project-11	P.M98938	P.ExplicitBounds.C.CoreHypothesisConstruction	-	w374670:scaleCoordinates w717789:levelLambdaDivPow
 project-11	P.M86999	P.ExplicitBounds.C.CouplingLawsBundle	-	-
-project-11	P.M79145	P.ExplicitBounds.C.CutoffMomentComparison	-	-
-project-11	P.M56978	P.ExplicitBounds.D.DenominatorClearingAndLiftCongruence	-	-
-project-11	P.M40186	P.ExplicitBounds.D.DepthOneShiftCancellation	-	-
+project-11	P.M79145	P.ExplicitBounds.C.CutoffMomentComparison	-	w069379:hLLeLam w604525:hEtaPos w674931:hLamLtLAddOne w794970:hEtaMulLSqLe
+project-11	P.M56978	P.ExplicitBounds.D.DenominatorClearingAndLiftCongruence	-	w190203:hQNeZero w595136:hNZero
+project-11	P.M40186	P.ExplicitBounds.D.DepthOneShiftCancellation	-	w024330:hS0Le w038015:hQPowBound w163632:hCThird w168988:hSIndicator w181829:hSRep w187344:hTs w223115:hQPowBound2 w225177:hLogULe w234761:hLogMulRel w251242:hKWLe w253253:hSurvives w264636:hKMulLe w266882:hSmul w267843:hSurvivesZero w302935:hCastEq w308160:hNNe w326349:hDvd w389710:hRelZero w423081:hF0 w425870:hTails w436055:hZLe w459568:hKRel w500537:hSOrZero w561995:hRelNonnegZero w578897:hOneLeProdK w586426:hTwoLeQPow w596599:hStep w634409:hKWLeFifty w651147:hFrame w657051:hS0Pos w674005:hRelZ w717789:levelLambdaDivPow w783691:hCUpper w824459:hZeroBound w857813:hOneLeW4 w865293:hCLower w899510:hRelNonneg w916902:hCSpec w942730:hKPosReal w985744:hGMulLe w987972:hHundredLeQPow
 project-11	P.M07410	P.ExplicitBounds.D.DiscreteParameterTupleExistence	-	w000095:hKMulKcNonneg w036250:hCoeffAux2 w047994:hCoeffMulInvKLe w064955:hKSqLeCube w078812:hCardPhiLeK w143579:hSumDLeQuarter w148649:hGammaBound w172921:hKCubeMulWNonneg w176982:hEpsLeTwelfth w183926:hGammaUpper w205450:hKMulInvRNonneg w210908:hCoeffGaBound w239012:hRateScaleNonneg w247991:hScaledErrorBound w260135:hRateMulInvKLe w290353:hCoeffOnePos w354342:hWeightedSumEq w367924:hKCubeWMulFLe w371900:hg2 w405475:hPrevCoeffBounds w413376:hKRateBound w440749:hParamBound w459039:hKwMulFLe w532511:hEpsDivKNonneg w645496:hCoeffScaleNonneg w654583:hKwLeKCubeW w660186:hWeightedGLower w666257:hRMulInv w789554:hEpsDivKLeTwelfth w792323:hCoeffOneLe w800715:hSumLePositivePart w834004:hKwNonneg w881752:hRateGaBound w882884:hWLeKCubeW w921354:hRateLeKRate w926895:hKFourthWCancel w961853:hInvRNonneg w980654:hWeightedGBound
 project-11	P.M65210	P.ExplicitBounds.D.DiscreteRuleProofObligations	-	-
-project-11	P.M71072	P.ExplicitBounds.D.DiscreteRuleSystemConstruction	-	-
-project-11	P.M83790	P.ExplicitBounds.D.DiscreteRuleSystemValidity	-	-
-project-11	P.M40343	P.ExplicitBounds.D.DiscreteTupleDataAdmissibility	-	-
-project-11	P.M81368	P.ExplicitBounds.D.DoublingIterationBounds	-	-
-project-11	P.M87571	P.ExplicitBounds.D.DoublingStepProof	-	-
+project-11	P.M71072	P.ExplicitBounds.D.DiscreteRuleSystemConstruction	-	w629505:primeDefectWeight
+project-11	P.M83790	P.ExplicitBounds.D.DiscreteRuleSystemValidity	-	v022012:sum_atom_count_le_size w012822:hCoordLe w121831:atom_count_inf w304552:hTwoLeMax w461949:atom_count_join_expressions2 w599816:hSqLeSz w629505:primeDefectWeight w654377:hGLeK w670618:hMaxSuccLe w946990:hTwoLeMaxReal
+project-11	P.M40343	P.ExplicitBounds.D.DiscreteTupleDataAdmissibility	-	w000881:homogeneousEvaluation w157310:hSizePos w240261:hHeightDiffBound w266924:hInvSizeLe w314511:hProductLeCast w332728:hProductPos w333658:hZeroLogLe w441559:hSizeBound w555993:hSizeLeJ w618899:hELogLeQuarterJ w629505:primeDefectWeight w777156:hQNotDvdW w864800:hStep w915672:hConstThree w976717:hWHeightBound
+project-11	P.M81368	P.ExplicitBounds.D.DoublingIterationBounds	-	w046396:hApproxEstimate w065424:hDPlusErrorLe w152057:hSmulProp w229224:hPointsMulSqNonneg w275207:hStepHyp w303567:hDoubleTYEq w337119:hDoubleRhoBound w353047:hScaledErrorLe w447567:hSqrtTwoLe w475049:hScaledZLe w553964:hSmulIntegerStep w592256:hStepErrorNonneg w592570:hGApprox w623600:IsBoundedFiniteIntegerStep w652651:hPairIntegerStep w669565:hScaledALe w670006:hTotalErrorNonneg w791868:hDoubleTEq w824431:hScaledYLe w846707:hScaledANonneg w887066:hRhoLeAbsSum w971534:compatibility_of_successive_data w982678:hPExtra
+project-11	P.M87571	P.ExplicitBounds.D.DoublingStepProof	-	w028606:hThirdSetBound w080981:hAux w090448:hRenameFixed w169809:hGSpec w254702:hCenteredNormInvariant w290141:hQNotMemUnion w399197:hRenamedSpec w418967:hReduceSmul w592256:hStepErrorNonneg w623600:IsBoundedFiniteIntegerStep w674138:hSet w696842:hReductionBound2 w731111:hSmulFixed w749115:hMassOne w752278:hBSpec w755951:hPMem w791765:hSmulFiniteInf w829029:hDistSqCentered w850081:hSmulInvariant w964068:hSqrtTwoNormLeDist w965006:hMoveSpec w986404:hDependsOn
 project-11	P.M99057	P.ExplicitBounds.E.EmbeddedWittPolynomialWeightBounds	-	-
 project-11	P.M02868	P.ExplicitBounds.E.EncodingBudgetInequalities	-	w037486:hDeltaLe w367731:hRSqLe
-project-11	P.M89334	P.ExplicitBounds.E.ExceptionalPrimeSetLaws	-	-
-project-11	P.M33283	P.ExplicitBounds.E.ExceptionalPrimesForLatticeDefects	-	w017481:openWitness w067672:yWitness w349350:hyAux w393929:hMulLe w654880:zWitness w670538:hzAux w982678:hPProp
-project-11	P.M70656	P.ExplicitBounds.E.ExistenceOfStageRepresentatives	-	-
+project-11	P.M89334	P.ExplicitBounds.E.ExceptionalPrimeSetLaws	-	w070823:hTProp w985840:hDivides
+project-11	P.M33283	P.ExplicitBounds.E.ExceptionalPrimesForLatticeDefects	-	w017481:openWitness w067672:yWitness w091668:exists_of_every_atom w349350:hyAux w393929:hMulLe w654880:zWitness w670538:hzAux w982678:hPProp
+project-11	P.M70656	P.ExplicitBounds.E.ExistenceOfStageRepresentatives	-	v153612:exists_finite_basic_with_degree_bounds w009678:hcBound w109661:hKappaTenSpec w181829:hyFrame w252782:hxSpec w262360:hLPos w383774:hKappaFortySpec w445726:hLower w474264:hKappaSixtyLe w546358:hCompAux w564439:hKappaNineTen w649543:hMain w673434:hKappaNineMulLe w717789:levelLambdaDivPow w734877:hKappaFourProduct w748634:hKappaFortyNineMulLe w749115:hWeightSumLe w773800:hKappaNineThirtyNine w785064:hKappaNineForty w823203:hKappaFortyMulJLe w833458:hxAux w852873:hKappaFiftyLe w861758:hKappaSum w874698:hKappaFortyMulLe
 project-11	P.M81101	P.ExplicitBounds.E.ExplicitBoundStatementBundles	-	-
 project-11	P.M17207	P.ExplicitBounds.E.ExplicitCombinedErrorEstimate	-	-
-project-11	P.M69332	P.ExplicitBounds.E.ExplicitLargeScaleThreshold	-	-
-project-11	P.M23956	P.ExplicitBounds.E.ExplicitScaleAndFrameErrorData	-	-
+project-11	P.M69332	P.ExplicitBounds.E.ExplicitLargeScaleThreshold	-	w061976:hThreePowLe w462571:hPowLeJ
+project-11	P.M23956	P.ExplicitBounds.E.ExplicitScaleAndFrameErrorData	-	w515110:spanningFamily w757148:geometricGrid
 project-11	P.M20664	P.ExplicitBounds.E.ExplicitThresholdDenominatorBounds	-	w437185:hCastProductPos w532320:hCastKNeZero w942730:hOneLeCastK
-project-11	P.M87778	P.ExplicitBounds.E.ExplicitTowerApproximation	-	-
-project-11	P.M64022	P.ExplicitBounds.E.ExplicitTowerParameterBounds	-	-
+project-11	P.M87778	P.ExplicitBounds.E.ExplicitTowerApproximation	-	w000344:hCubeLower w004267:hTwicePowLeProduct w037866:hAbsSumSqLeJ w094685:hScaleSumUpper w117673:hsLeHalf w147913:hSuccNLeT w148603:htPowLeX w188411:hComparison w190203:hScaleSumNonneg w209487:hsPowLeHalf w216166:hProbabilityPowUpper w266498:scaled_error_sum_le w404545:hOneLeFourthPow w438255:hTraceTermUpper w462571:hPowScale w472331:hAuxBound w531709:hPowProductLeJ w579674:htGeTwenty w623600:IsBoundedFiniteIntegerStep w674138:hTowerSupport w729380:htPowLeJ w831488:htPowLeL w907243:hCardMulLeAbsSum w911673:hSixthPowEqInv w914423:hProbabilityPowLower
+project-11	P.M64022	P.ExplicitBounds.E.ExplicitTowerParameterBounds	-	w026888:uA w128421:hCAux w163472:hHeightSZeroLe w173738:nA w235821:hTransformC w264725:hBoundSpec w382967:hSplitC w527512:hApproxB w537118:hRatSa w582664:hRatSb w597550:nC w717726:hLogMLe w718680:hSb w779527:hSplitB w859674:hLogMZeroLe w910061:hQuarterMin w912682:hXSpec w916319:uC w925231:hAAux w986238:hSplitA
 project-11	P.M65090	P.ExplicitBounds.E.ExponentialPowerBounds	-	-
 project-11	P.M33973	P.ExplicitBounds.E.ExpressionSlopeAndPairBounds	-	-
-project-11	P.M90801	P.ExplicitBounds.E.ExtendedWeightGramComparison	-	-
-project-11	P.M94647	P.ExplicitBounds.F.FiberInvariantsAndInterlacingMass	-	-
-project-11	P.M70770	P.ExplicitBounds.F.FiberReductionAtSeparatedPrimes	-	-
-project-11	P.M14673	P.ExplicitBounds.F.FiltrationApproximationTransfer	-	w004449:hRenameInverseCancel w745764:hInverseRename
-project-11	P.M79075	P.ExplicitBounds.F.FiltrationDefectAndPairBounds	-	-
-project-11	P.M13328	P.ExplicitBounds.F.FiltrationReductionEstimates	-	w215061:hyDiff w362179:hNonneg w592256:hSqrtSq w627932:hSqrtNonneg w971534:hyMono w982678:hPNot
-project-11	P.M88351	P.ExplicitBounds.F.FiltrationStepTargetApproximation	-	-
+project-11	P.M90801	P.ExplicitBounds.E.ExtendedWeightGramComparison	-	w046760:hNonneg w156420:hNonneg2 w212397:hRScaled w220495:hJKappaLe w336326:hLevel w367731:hRLe w430772:hMulLe w513829:hLe w547309:hIterate w717789:levelLambdaDivPow w749115:hMulSum w940141:hGrowth w966046:hBase
+project-11	P.M94647	P.ExplicitBounds.F.FiberInvariantsAndInterlacingMass	-	v385319:intPairToRat v732368:IsAdmissiblePair w634693:H_eq_map_weight
+project-11	P.M70770	P.ExplicitBounds.F.FiberReductionAtSeparatedPrimes	-	v732368:IsAdmissiblePair w028606:hBThreeBound w181890:hFrameSpec w223094:hAbsDiffLeExp w269587:hPointSpec w305471:hSupportEstimate w418967:hEPrime w634693:H_eq_map_weight w647923:hPointBound w925635:hsSpec w938749:hHeightGap
+project-11	P.M14673	P.ExplicitBounds.F.FiltrationApproximationTransfer	-	w004449:hRenameInverseCancel w623600:IsBoundedFiniteIntegerStep w745764:hInverseRename
+project-11	P.M79075	P.ExplicitBounds.F.FiltrationDefectAndPairBounds	-	w046396:hLocalDegreeEstimate w074350:hActionInnerDist w117635:hDegreeBoundLambda w245098:hValMomentSumEq w345654:norm_from_zero_bool_indicator_le_one w417123:hDegreeBoundP w441559:hKSqESqLeKSq w459056:hCenteredGramEq w527969:hDeltaVLe w557086:hSupEstimate w570428:hInfInnerDist w573381:hVLeAAddKE w576080:hInfEstimate w583709:hInfIndicatorNormLeOne w672845:hScaledDistLe w747348:hIndicatorNormLeOne w759457:hKELeK w962639:hActionAux
+project-11	P.M13328	P.ExplicitBounds.F.FiltrationReductionEstimates	-	w215061:hyDiff w362179:hNonneg w592256:hSqrtSq w623600:IsBoundedFiniteIntegerStep w627932:hSqrtNonneg w971534:hyMono w982678:hPNot
+project-11	P.M88351	P.ExplicitBounds.F.FiltrationStepTargetApproximation	-	w062432:hNormalizedErrorBound w062544:hNondegFamily w110546:hDistReductionTower w156420:hNormWSq w227713:hHalfLambdaLeSqrt w264636:hHeightErrorComparison w424931:hScaledStep w469865:hDistReductionW w502249:hErrorRatioBound w506021:hyStep w515110:spanningFamily w573381:hLambdaSqLeV w595136:hNRealNeZero w598398:hVPos w605702:hLamPos w715732:hDZeroLower w717789:levelLambdaDivPow w740289:hQBound w745764:hFrameApprox w749115:hStepBound w752278:hDistWTower w795580:hWeight w853793:hLinearLeCube w886000:hErrorRatioSqBound w961853:hVRealPos w982678:hPExtra
 project-11	P.M17749	P.ExplicitBounds.F.FractionHeightByIdealNorms	-	w982931:hcNeZero
-project-11	P.M42109	P.ExplicitBounds.F.FrameActionRealization	-	-
-project-11	P.M67371	P.ExplicitBounds.F.FrobeniusLiftHomogenization	-	-
-project-11	P.M28573	P.ExplicitBounds.F.FrobeniusLiftPowerConstraints	-	-
-project-11	P.M72871	P.ExplicitBounds.G.GaussianFiltrationStepStability	-	-
+project-11	P.M42109	P.ExplicitBounds.F.FrameActionRealization	-	w078492:chainPrefixTransform w122445:hQuarterPiBound w158248:hPNeQ w264725:hOutsideB w266882:hInvActionCancel w292467:chain_length_bounds_and_exists_renaming w371426:hEOneMeasure w462571:hQPowLeExp w513829:hQPowMulEqJ w530396:hEOneAux w982678:hPNotMemInsert
+project-11	P.M67371	P.ExplicitBounds.F.FrobeniusLiftHomogenization	-	w009678:hKSqLeC w033666:hNMulKLeKSq w050923:hPhiAux w053627:hKLeSq w088162:hAMem w157548:hCastMulDivCancel w206054:hUBound w225198:hFrobeniusPowEq w227441:hYMem w367122:hGBound w489823:hBPowMem w509001:weight_map_domain w532320:hKNonneg w536209:hCastMulAux w573381:hXAtZero w573568:hAtU w574061:hGMulKLeKSq w629505:liftedWeight w694113:hKSqLeCMulCube w712491:hRightZeroEq w809222:hKSqLeCube w824519:weightedHomogenization
+project-11	P.M28573	P.ExplicitBounds.F.FrobeniusLiftPowerConstraints	-	w116464:hBase w155840:hPiMem w231127:hf w442854:hOmegaProp w517820:hyProp w602365:hModEq w618255:hjLeE w623496:hTermMemG w694113:hyPowEq w903384:hTermMem
+project-11	P.M72871	P.ExplicitBounds.G.GaussianFiltrationStepStability	-	w107972:hLawEstimate w181343:hMulPreimageIci w401429:hSqrtVPos w700477:hDivLeDiv w838497:hDistStepBound w938749:hStepRelLe
 project-11	P.M13860	P.ExplicitBounds.G.GoodSystemErrorEstimates	-	w011952:hJNegThird w038255:htOne w043364:hAbsSumSq w147913:htBound w190203:hqPos w225075:hJNeg78 w342257:htSqLe w423175:hqHalf w493113:hJQuarter w513829:hJ20 w562518:hW8 w651868:hOneSubPos w768266:hqInvLe w976717:hwPow
 project-11	P.M18003	P.ExplicitBounds.G.GridRestrictionForPolynomialConstraints	-	-
-project-11	P.M04019	P.ExplicitBounds.H.HeightAndExponentialParameterBounds	-	w009678:hcProp w012489:hAdaptedZero w041592:hAdaptedNeg w053627:hTwoLeKk w077346:hKkLeTNine w146387:hOneLeQ w181890:hTotalRadiusEq w215903:hOneLeK w262862:hQPowLeParam w264636:hInvQPowPos w306636:hKkPos w316004:hRatioGeOne w328243:hZGap w342257:hTSqLeW w379370:hTwoKXLeWPow w409520:hKkLeTTen w410163:hFiberEq w439717:hKJEq w463900:hLogTwoKXLeT w466624:hWCubeLeWPow w477819:hXSqLeWSq w479898:hAdapted w534835:hScaledRep w546358:hPackProp w560602:hWSqLeWPow w607588:hJEqWPow w632629:hJPos w660186:hRep w666504:hKkLeT w674138:hSupportProp w717004:hQPowLeT w747676:hParamBound w798810:hNineLeJ w802658:hJInvNonneg w823810:hLogTwoKXNonneg w942730:hKkEqQPow w946225:hLogJLeT w946861:hScaleRep
+project-11	P.M04019	P.ExplicitBounds.H.HeightAndExponentialParameterBounds	-	v385319:intPairToRat v732368:IsAdmissiblePair w009678:hcProp w012489:hAdaptedZero w041592:hAdaptedNeg w053627:hTwoLeKk w077346:hKkLeTNine w146387:hOneLeQ w181890:hTotalRadiusEq w215903:hOneLeK w262862:hQPowLeParam w264636:hInvQPowPos w306636:hKkPos w316004:hRatioGeOne w328243:hZGap w342257:hTSqLeW w379370:hTwoKXLeWPow w409520:hKkLeTTen w410163:hFiberEq w439717:hKJEq w463900:hLogTwoKXLeT w466624:hWCubeLeWPow w477819:hXSqLeWSq w479898:hAdapted w534835:hScaledRep w546358:hPackProp w560602:hWSqLeWPow w607588:hJEqWPow w632629:hJPos w634693:H_eq_map_weight w660186:hRep w666504:hKkLeT w674138:hSupportProp w717004:hQPowLeT w717789:levelLambdaDivPow w747676:hParamBound w798810:hNineLeJ w802658:hJInvNonneg w823810:hLogTwoKXNonneg w942730:hKkEqQPow w946225:hLogJLeT w946861:hScaleRep
 project-11	P.M62700	P.ExplicitBounds.H.HeightAndPrimeLawsBundle	-	-
-project-11	P.M79689	P.ExplicitBounds.H.HomogeneousIdealDecomposition	-	-
+project-11	P.M79689	P.ExplicitBounds.H.HomogeneousIdealDecomposition	-	w568829:hRenameEq w759487:hAevalComp w797783:hDTotalDegreeLe
 project-11	P.M34463	P.ExplicitBounds.H.HouseAndEmbeddingNormEstimates	-	-
-project-11	P.M82500	P.ExplicitBounds.I.IdealElementWithPrescribedPlaceBounds	-	-
-project-11	P.M46472	P.ExplicitBounds.I.IdealPowerDivisorBounds	-	-
-project-11	P.M85618	P.ExplicitBounds.I.IdealRadicalsOfFractionCoordinates	-	-
-project-11	P.M51449	P.ExplicitBounds.I.IndependentApproxLemmas	-	-
-project-11	P.M08841	P.ExplicitBounds.I.InitialProductNullMembership	-	w197401:hRDeltaNonneg w313712:hTauEstimate w367731:hScaleSpec w590955:hSpanProdLe w653367:hStageZeroEq w850544:hImageEq w942730:hScaledLeK w976842:hScaleAux
-project-11	P.M67521	P.ExplicitBounds.I.IntegerFiltrationIntervalRemoval	-	-
+project-11	P.M82500	P.ExplicitBounds.I.IdealElementWithPrescribedPlaceBounds	-	w595136:hAbsNormPos w977415:hDiscFactorLe
+project-11	P.M46472	P.ExplicitBounds.I.IdealPowerDivisorBounds	-	w621234:hLogNormSum w939158:hFactorization w977939:hGroupedLogSum
+project-11	P.M85618	P.ExplicitBounds.I.IdealRadicalsOfFractionCoordinates	-	w373821:hIdealImp w513829:hSpanNeBot
+project-11	P.M51449	P.ExplicitBounds.I.IndependentApproxLemmas	-	w326324:hKDisjointOther w441161:hRenamedEvent w485398:hInterDisjointUnion w513829:hBound w650012:hVAux2
+project-11	P.M08841	P.ExplicitBounds.I.InitialProductNullMembership	-	w197401:hRDeltaNonneg w282860:mem_weight_at_most_of_le w313712:hTauEstimate w367731:hScaleSpec w579604:weight_at_most_mono3 w590955:hSpanProdLe w653367:hStageZeroEq w850544:hImageEq w942730:hScaledLeK w976842:hScaleAux
+project-11	P.M67521	P.ExplicitBounds.I.IntegerFiltrationIntervalRemoval	-	w599225:hSumDegNonpos w785894:hDegStep w789970:hNegAbsLe w814347:hCMax w887598:hStepAux
 project-11	P.M35500	P.ExplicitBounds.I.IntegerPolynomialEvaluationHeight	-	w421561:hOneLe w513829:hJNonneg w573381:hAbsEval w795580:hBound
 project-11	P.M63113	P.ExplicitBounds.I.IntegerRandomFamilyApproximations	-	-
-project-11	P.M65245	P.ExplicitBounds.I.IntegerStepTowerConstruction	-	-
-project-11	P.M51803	P.ExplicitBounds.I.IntegerToNumberFieldNullTransfer	-	-
-project-11	P.M73086	P.ExplicitBounds.I.IntegralAssignmentHeightBounds	-	-
-project-11	P.M28071	P.ExplicitBounds.I.IntegralCoordinateDataExistence	-	-
-project-11	P.M82765	P.ExplicitBounds.I.IntegralCoordinateTransferDefinitions	-	-
+project-11	P.M65245	P.ExplicitBounds.I.IntegerStepTowerConstruction	-	w061016:hErrBound w239453:hSmulSingle w305471:hLift w354834:low_digit_sum_nonneg w371426:hOff w396909:hZero w444354:hLift2 w515110:spanningFamily w636585:hE2 w738747:hApprox w764905:hDistLe w926297:hBound w971534:compatibility_of_successive_data w982678:hP2
+project-11	P.M51803	P.ExplicitBounds.I.IntegerToNumberFieldNullTransfer	-	v089293:homogenizeAt w167635:hWittMapSum w428092:hResidueClosureAux w539898:weight_at_most_mono2 w573381:hMapMemAux w724196:hProdLinearForms
+project-11	P.M73086	P.ExplicitBounds.I.IntegralAssignmentHeightBounds	-	w058601:hScaleComparison w091241:hHeightDivLe w104413:hScaleEstimate w110546:hFinrankSubOneNonneg w115776:hFirstHeightBound w140021:hSizeC w157548:hHeightEstimate w367731:hTwoLeR w380324:hScaleBound w416294:hProdANeZero w462571:hIntLogBound w547309:hProdCNeZero w566256:hSecondHeightBound w702439:hHeightLeRankMul w718680:hSizeB w807921:hRLeFourthPow
+project-11	P.M28071	P.ExplicitBounds.I.IntegralCoordinateDataExistence	-	w081924:hcAdd w295639:hMonic w432456:hfRoot w795580:hThetaBound
+project-11	P.M82765	P.ExplicitBounds.I.IntegralCoordinateTransferDefinitions	-	v089293:homogenizeAt
 project-11	P.M22802	P.ExplicitBounds.I.IntegralRelationsFromFactorizations	-	-
-project-11	P.M21147	P.ExplicitBounds.I.InterpolatedProductStepMembership	-	w112245:hRenamingGroupLower w344235:hXPowMulEqProd w382075:hScaledRenamingGroupLe w504469:hAuxLeft w578897:hOneLeK w713276:hCastINeJ w738640:hAuxRight w911481:hMulDegreeBound w976842:hRenamingGroupLeHalf
-project-11	P.M64962	P.ExplicitBounds.I.InterpolatedProductWeightBounds	-	-
-project-11	P.M87996	P.ExplicitBounds.J.JoinDefectsAwayFromOnePrime	-	-
-project-11	P.M86149	P.ExplicitBounds.L.LatticeExpressionDefectBound	-	-
+project-11	P.M21147	P.ExplicitBounds.I.InterpolatedProductStepMembership	-	w112245:hRenamingGroupLower w282860:mem_weight_at_most_of_le w344235:hXPowMulEqProd w382075:hScaledRenamingGroupLe w504469:hAuxLeft w578897:hOneLeK w713276:hCastINeJ w738640:hAuxRight w911481:hMulDegreeBound w976842:hRenamingGroupLeHalf
+project-11	P.M64962	P.ExplicitBounds.I.InterpolatedProductWeightBounds	-	w282860:mem_weight_at_most_of_le w439582:hCardSum w553790:hSumConst
+project-11	P.M87996	P.ExplicitBounds.J.JoinDefectsAwayFromOnePrime	-	w534591:hMemOther w795580:hDegreeSpec w821279:hPairwiseDisjoint
+project-11	P.M86149	P.ExplicitBounds.L.LatticeExpressionDefectBound	-	w058188:hLambdaSevenLeSixty w108786:hBoxEstimate w114470:hLambdaSevenLeFortyNine w116069:hApprox w151701:eval_stage_generated_and_bounds w158248:approxData w252782:hRepBound w268302:hScaledErrorNonneg w319233:hScaledLambdaMulLe w333656:centered_add_centered2 w378092:hScaleSpec w460165:hAuxEstimate w463900:hLogTwoAbsSumLe w475674:hScaledLambdaTenNonneg w509120:hErrorLeScaled w592256:hSqrtEqStepError w600426:evalTerm w601594:hGenerated w615223:hkSpec w623600:IsBoundedFiniteIntegerStep w661166:hMonoScaledK w717789:levelLambdaDivPow w795580:hWeight w800715:hYFiniteInf w800729:hMonoScaledMu w892596:hApproxSpec w942730:hkLeAbsSum w961789:hIndicatorFiniteInf
 project-11	P.M66795	P.ExplicitBounds.L.LatticeRealizationCertificates	-	-
 project-11	P.M48787	P.ExplicitBounds.L.LatticeReductionEstimateAssembly	-	-
 project-11	P.M99433	P.ExplicitBounds.L.LatticeReductionEstimateStatements	-	-
-project-11	P.M01451	P.ExplicitBounds.L.LiftedConstraintAtomCounts	-	w465220:hExpansionCardLeSq w990265:hCompEqConstTwo
+project-11	P.M01451	P.ExplicitBounds.L.LiftedConstraintAtomCounts	-	w461949:atom_count_join_expressions w465220:hExpansionCardLeSq w990265:hCompEqConstTwo
 project-11	P.M58491	P.ExplicitBounds.L.LiftedPointValuesAndExponents	-	-
-project-11	P.M79862	P.ExplicitBounds.L.LiftedPointWeightCompatibility	-	w341140:hScaleProductEq w463900:hLogQPos w625572:hMLogQLeScale w931234:hHundredScaleLeTen
-project-11	P.M62161	P.ExplicitBounds.L.LiftedRuleLatticeInequalities	-	-
+project-11	P.M79862	P.ExplicitBounds.L.LiftedPointWeightCompatibility	-	v922057:scaledBasePoint w002935:hAuxBound w006042:hHeightErrorEleven w065034:hQPowMulEqJ w088604:hQPowMulHeightError w145892:hQPowSumLe w168253:hLogMulNormSqrtLe w180220:hErrorMulJLe w341140:hScaleProductEq w420811:hWeightEstimate w423507:hCenteredThetaNonneg w457809:hLogMulLe w463900:hLogQPos w469651:hOmegaEstimate w485201:hHeightErrorLe w500233:hNormJMulLe w513829:hParamBound w564439:hDoubleQPowLe w573381:hCenteredVNonneg w583857:hNormMulErrorJNonneg w605702:hParamAux w625572:hMLogQLeScale w687945:hInvQPowLeOne w700684:hWeightLeOne w717789:levelLambdaDivPow w786343:hNegNormMulErrorLe w931234:hHundredScaleLeTen
+project-11	P.M62161	P.ExplicitBounds.L.LiftedRuleLatticeInequalities	-	w265939:hEvalLeVal
 project-11	P.M02721	P.ExplicitBounds.L.LiftedStageAtomValidity	-	-
 project-11	P.M44023	P.ExplicitBounds.L.LocalDegreeEstimateAssembly	-	-
 project-11	P.M12104	P.ExplicitBounds.L.LocalDegreeEstimateStatements	-	-
-project-11	P.M71080	P.ExplicitBounds.L.LocalDegreeRenamingInvariance	-	-
-project-11	P.M75062	P.ExplicitBounds.L.LocalDistancesBetweenTranslatedFibers	-	-
+project-11	P.M71080	P.ExplicitBounds.L.LocalDegreeRenamingInvariance	-	w479518:frobenius_lift_mem_cone
+project-11	P.M75062	P.ExplicitBounds.L.LocalDistancesBetweenTranslatedFibers	-	v385319:intPairToRat v732368:IsAdmissiblePair w634693:H_eq_map_weight
 project-11	P.M14468	P.ExplicitBounds.L.LogHeightBudgetInequalities	-	w157310:hRPos w239411:hCastALeB w409268:hQPrimePos
 project-11	P.M64882	P.ExplicitBounds.L.LogHouseAndAbsoluteNormArithmetic	-	-
-project-11	P.M14996	P.ExplicitBounds.L.LoweredParameterBounds	-	w121855:hCastThousandKEighth w156710:hKLeKFourth w404670:threshold w528902:hFamilyCondition w560937:hThreeDivFortyKLe w683248:hAux w728137:hEvalProductBound w740289:hReciprocalBound w764905:hUniformLeSuccMulKSq w809874:hKSqLeKEighth w890153:hCastFourK w911673:hOneLeKSix w986159:hKLeKNinth
-project-11	P.M44798	P.ExplicitBounds.L.LoweredSystemConstruction	-	-
-project-11	P.M21381	P.ExplicitBounds.L.LoweredSystemValidity	-	w190203:hCastQNeZero w307765:hCastQNonneg w376869:hKLeEighth w463900:hLogTwoLeOne w665042:hAEqQPowMul w757490:hQLogTwoLeJ w772153:hThreeJLeProduct w795580:hKSumBound
-project-11	P.M69522	P.ExplicitBounds.M.ModularApproximationExistence	-	-
+project-11	P.M14996	P.ExplicitBounds.L.LoweredParameterBounds	-	w121855:hCastThousandKEighth w156710:hKLeKFourth w232990:weightedDegree_le w404670:threshold w528902:hFamilyCondition w540645:bound_le2 w560937:hThreeDivFortyKLe w683248:hAux w728137:hEvalProductBound w740289:hReciprocalBound w764905:hUniformLeSuccMulKSq w809874:hKSqLeKEighth w890153:hCastFourK w911673:hOneLeKSix w986159:hKLeKNinth
+project-11	P.M44798	P.ExplicitBounds.L.LoweredSystemConstruction	-	w770292:evalNatLog
+project-11	P.M21381	P.ExplicitBounds.L.LoweredSystemValidity	-	w190203:hCastQNeZero w232990:weightedDegree_le2 w307765:hCastQNonneg w376869:hKLeEighth w463900:hLogTwoLeOne w540645:bound_le3 w665042:hAEqQPowMul w757490:hQLogTwoLeJ w772153:hThreeJLeProduct w795580:hKSumBound
+project-11	P.M69522	P.ExplicitBounds.M.ModularApproximationExistence	-	w208019:hBoundA w220495:hExpBound w265442:hBoundC w597254:hBoundB w632629:hJPos w725063:hBoundD w886819:hC w946225:hLogJNonneg w982678:hPGood
 project-11	P.M48641	P.ExplicitBounds.M.ModularPrimePowerCongruence	-	-
-project-11	P.M66921	P.ExplicitBounds.M.ModularReductionApproximationLaws	-	-
-project-11	P.M15248	P.ExplicitBounds.M.ModularShearNondegeneracyAndInvariance	-	w090448:hOffEstimate w217514:hAuxCondition w755951:hP2 w982678:hPBound
+project-11	P.M66921	P.ExplicitBounds.M.ModularReductionApproximationLaws	-	w089572:hDependsOnUnion w105913:hBPrimeUnit w176568:hLocAtZero w427748:hBinEntropyLe w463900:hLogQNonneg w513829:hBound w573381:hRenameAux w636585:hUniformCopy w797567:hLocMod
+project-11	P.M15248	P.ExplicitBounds.M.ModularShearNondegeneracyAndInvariance	-	w065918:PointDifferenceCriterion w090448:hOffEstimate w217514:hAuxCondition w755951:hP2 w982678:hPBound
 project-11	P.M46515	P.ExplicitBounds.M.MultiShearRenamingAndInvariance	-	-
-project-11	P.M71624	P.ExplicitBounds.N.NearFixedClosureLaws	-	-
-project-11	P.M02979	P.ExplicitBounds.N.NormalizedFiberTransferBounds	-	w038255:hOneLeT w143865:hNNonneg w149917:hJEq w269587:hUBound w446516:hFBound w462571:hJPow2 w551070:hUMulLe w615223:hKRho w654578:hTPowLeU w666504:hkSpec w749115:hKappa w774246:hHLeU w802162:hTPowLe w814052:hTwentyLeU
-project-11	P.M72925	P.ExplicitBounds.N.NormalizedRulePieceHeight	-	-
-project-11	P.M06764	P.ExplicitBounds.N.NullChainInduction	-	w058584:hWeightAtMostLe w080892:hjBound w497355:hTotalDegLe w632393:hLocalSpec
-project-11	P.M43231	P.ExplicitBounds.N.NullStageNonvanishingAndWeightTransfer	-	-
-project-11	P.M86123	P.ExplicitBounds.N.NullVanishingFromLengthWitnesses	-	-
+project-11	P.M71624	P.ExplicitBounds.N.NearFixedClosureLaws	-	w279451:hConeMetricBound w418967:hReduceComp w745764:hPhiSpec w881442:hDistTriangle w994276:hReduceDistLe
+project-11	P.M02979	P.ExplicitBounds.N.NormalizedFiberTransferBounds	-	v732368:IsAdmissiblePair w038255:hOneLeT w143865:hNNonneg w149917:hJEq w266498:div_add_sqrt_le w269587:hUBound w446516:hFBound w462571:hJPow2 w551070:hUMulLe w615223:hKRho w654578:hTPowLeU w666504:hkSpec w749115:hKappa w774246:hHLeU w802162:hTPowLe w814052:hTwentyLeU
+project-11	P.M72925	P.ExplicitBounds.N.NormalizedRulePieceHeight	-	w159769:hLogValueNonneg w225198:hLocalBound
+project-11	P.M06764	P.ExplicitBounds.N.NullChainInduction	-	w058584:hWeightAtMostLe w080892:hjBound w282860:mem_weight_at_most_of_le w444601:mem_null_succ w497355:hTotalDegLe w579604:weight_at_most_mono3 w632393:hLocalSpec
+project-11	P.M43231	P.ExplicitBounds.N.NullStageNonvanishingAndWeightTransfer	-	w273044:stage_scale_nonneg w736210:hGSpec w993775:hThetaMulLe
+project-11	P.M86123	P.ExplicitBounds.N.NullVanishingFromLengthWitnesses	-	w000881:hEvalResidue w157548:hRepSpec w264725:hBoundSpec w294486:hRhoSpec w354958:hSystem w423175:hTwoLe w446436:hy2 w513829:hSuccQMulSizeLeJ w536135:hTPow w578897:hOneLeK w595136:hNPos w618899:hGamma w630199:hT w632629:hJZeroLe w736210:hGSpec w780477:hMBound w786317:hOneLeSize w865349:hSystemSpec w920414:hCombined
 project-11	P.M68960	P.ExplicitBounds.N.NumberFieldReductionParameters	-	-
-project-11	P.M96652	P.ExplicitBounds.O.OrthogonalRenamingExistence	-	-
-project-11	P.M99090	P.ExplicitBounds.P.PairDefectAndFinitePrimeApproximation	-	-
+project-11	P.M96652	P.ExplicitBounds.O.OrthogonalRenamingExistence	-	w215091:IsGenerated2 w482408:dependsOn_move w745794:first_moment_eq_zero2
+project-11	P.M99090	P.ExplicitBounds.P.PairDefectAndFinitePrimeApproximation	-	w151701:eval_stage_generated_and_bounds w717789:levelLambdaDivPow
 project-11	P.M09776	P.ExplicitBounds.P.PolynomialEvaluationHeightBound	-	w354342:hOneLeExp w463900:hLogSuccLe
-project-11	P.M68901	P.ExplicitBounds.P.PowerBasisCoordinateHeight	-	-
+project-11	P.M68901	P.ExplicitBounds.P.PowerBasisCoordinateHeight	-	w110546:hdOneLe w143865:hnNeZero w165435:hLogBound w245137:hMatrixEq w317217:hMulVecEq w463900:hLogEq w504199:hLogCLe w557112:hDetNormGe w579870:hdPos w714531:hLogDLe
 project-11	P.M61877	P.ExplicitBounds.P.PowerBasisDiscriminantAndDerivativeNorm	-	-
-project-11	P.M28220	P.ExplicitBounds.P.PowerBasisPolynomialCoding	-	-
+project-11	P.M28220	P.ExplicitBounds.P.PowerBasisPolynomialCoding	-	v089293:homogenizeAt w062960:hmDegLe w536135:hCoeffNeZero w694965:hRho
 project-11	P.M07420	P.ExplicitBounds.P.PowerCoordinateNormPolynomial	-	w074969:hOneLeOneAddE w220495:hPermTermBound w424931:hPowSuccModEq w647452:hThetaPowersIndependent w724196:hDegreePolyBound w740289:hLowPowCoeffBound w970660:hOneLeDiscFactor w997474:hAbsSignEqOne
-project-11	P.M53846	P.ExplicitBounds.P.PowerHeightArithmetic	-	-
-project-11	P.M18426	P.ExplicitBounds.P.PrimeBlockTowerApproximation	-	-
-project-11	P.M38777	P.ExplicitBounds.P.PrimeChainTransferBounds	-	w028350:hTranslatedInl w078760:hThreeMLogQLeJ w153027:hScaledJLe w264636:hZeroSixtyBound w360717:hZeroFortyFourBound w376242:hZeroTwoBound w424931:hLogQDistBound w463900:hLogTwoRLe w495259:hSmulOffset w651147:hInlAtZero w994600:hDisjointWitness
+project-11	P.M53846	P.ExplicitBounds.P.PowerHeightArithmetic	-	w376242:hTwoLeQ
+project-11	P.M18426	P.ExplicitBounds.P.PrimeBlockTowerApproximation	-	w515110:spanningFamily
+project-11	P.M38777	P.ExplicitBounds.P.PrimeChainTransferBounds	-	v922057:scaledBasePoint w028350:hTranslatedInl w078760:hThreeMLogQLeJ w153027:hScaledJLe w264636:hZeroSixtyBound w360717:hZeroFortyFourBound w376242:hZeroTwoBound w424931:hLogQDistBound w463900:hLogTwoRLe w495259:hSmulOffset w651147:hInlAtZero w717789:levelLambdaDivPow w994600:hDisjointWitness
 project-11	P.M87160	P.ExplicitBounds.P.PrimeDefectBoundStatements	-	-
 project-11	P.M09895	P.ExplicitBounds.P.PrimeDefectConstraintConstruction	-	-
-project-11	P.M97351	P.ExplicitBounds.P.PrimeFrameAndStageData	-	-
-project-11	P.M61457	P.ExplicitBounds.P.PrimeFrameAssembly	-	-
-project-11	P.M32193	P.ExplicitBounds.P.PrimeFrameEstimateParameters	-	-
+project-11	P.M97351	P.ExplicitBounds.P.PrimeFrameAndStageData	-	v922057:scaledBasePoint w078492:chainPrefixTransform w717789:levelLambdaDivPow w994276:distBound2
+project-11	P.M61457	P.ExplicitBounds.P.PrimeFrameAssembly	-	v922057:scaledBasePoint w040236:hActionDistBound w292467:chain_length_bounds_and_exists_renaming w354342:action w399197:hFrame w463900:hLogQNonneg w465981:hZCondition w474264:hScaleBound w597636:hActionEstimate w717789:levelLambdaDivPow w731111:hSmulEstimate w776187:hScaleComparison w887369:hCoordinateEstimate w938749:hHeightGap
+project-11	P.M32193	P.ExplicitBounds.P.PrimeFrameEstimateParameters	-	w515110:spanningFamily w623600:IsBoundedFiniteIntegerStep
 project-11	P.M34718	P.ExplicitBounds.P.PrimePowerCoordinateUpdateEstimates	-	w056248:updatedE w254702:hReduce w255646:hUpdate w459568:hClassWord w752278:hDistLe
-project-11	P.M13774	P.ExplicitBounds.P.PrimeSelectionForIntegerNullVanishing	-	w125194:hNonneg w186242:hDivides w225198:hEvalEq w252782:hLDLe w328243:hUFourth w333736:hUSecond w434634:hBxLe w452276:hBxNonneg w528902:hUThird w581550:hPrimeProp w595136:hNormNe w694113:hHalfEq w770638:hPrimeBound w795580:hSumLe w800715:hHeightMono w892758:hkJLe w953645:hHeightLe w974735:hHeightQuarter
+project-11	P.M13774	P.ExplicitBounds.P.PrimeSelectionForIntegerNullVanishing	-	v089293:homogenizeAt w125194:hNonneg w186242:hDivides w225198:hEvalEq w252782:hLDLe w275051:integer_log_height_pow_le w291279:integer_log_height_mul_le w328243:hUFourth w333736:hUSecond w434634:hBxLe w452276:hBxNonneg w528902:hUThird w581550:hPrimeProp w595136:hNormNe w694113:hHalfEq w770638:hPrimeBound w795580:hSumLe w800715:hHeightMono w892758:hkJLe w953645:hHeightLe w974735:hHeightQuarter
 project-11	P.M00169	P.ExplicitBounds.P.PrimeSelectionTransfer	-	w062196:hPAux w225853:hPBound w264725:hImportedBoundSpec w423175:hQAux w513829:hBound w618899:hTauAux w632629:hJZeroLeScaledJ w633556:hScaleAux w780477:hMBound2 w809874:hKMulKLePow w963968:hScaledCardLe
-project-11	P.M70215	P.ExplicitBounds.P.PrimeWindowCounting	-	-
-project-11	P.M70007	P.ExplicitBounds.Q.QuadraticTransformHeightComparison	-	-
-project-11	P.M68527	P.ExplicitBounds.Q.QuadraticTransformRadicalBound	-	-
-project-11	P.M11847	P.ExplicitBounds.R.RealizationCostEstimates	-	w028000:hMinLe w033666:hTriangle w036058:hwGe w079476:hDistY w142865:hValidY w240261:hCountLe w287946:hValidNone w290170:hCountNone w302924:hDistNone w348334:hfMem w574061:hSymmP w586233:hAux w595572:hAtomCount w680346:hTriangleY w694113:hBound w697829:hTriangle2 w727708:hSymmT w734877:hDistBound w793083:hEpsLe w862527:hCountY
+project-11	P.M70215	P.ExplicitBounds.P.PrimeWindowCounting	-	w365400:hJPowTenPos w414771:bounds_of_mem2
+project-11	P.M70007	P.ExplicitBounds.Q.QuadraticTransformHeightComparison	-	w061242:hEqNegSq w383021:hNegSqFirst w463900:hSevenLog w486047:hPosLast w731930:hWeightEq w844658:hNegFirst w851666:hSqLast
+project-11	P.M68527	P.ExplicitBounds.Q.QuadraticTransformRadicalBound	-	w057751:hTwoMulNe w107972:hValEmbed w368949:hSubOneEq w463900:hLogTwoLe w558977:hValTwoLe w635808:hValSuccLe w774704:hLogHeightLe
+project-11	P.M11847	P.ExplicitBounds.R.RealizationCostEstimates	-	v207317:one_le_m2 w028000:hMinLe w033666:hTriangle w036058:hwGe w079476:hDistY w142865:hValidY w240261:hCountLe w287946:hValidNone w290170:hCountNone w302924:hDistNone w348334:hfMem w574061:hSymmP w586233:hAux w595572:hAtomCount w680346:hTriangleY w694113:hBound w697829:hTriangle2 w727708:hSymmT w734877:hDistBound w793083:hEpsLe w862527:hCountY
 project-11	P.M20129	P.ExplicitBounds.R.RecursiveGridBoundGrowth	-	-
-project-11	P.M60654	P.ExplicitBounds.R.ReductionErrorsForLatticeExpressions	-	-
-project-11	P.M73078	P.ExplicitBounds.R.RelationMonomialConstraintSplitting	-	-
-project-11	P.M92240	P.ExplicitBounds.R.RenamedProductWeightBound	-	-
-project-11	P.M40564	P.ExplicitBounds.R.RenamingCouplingExistence	-	-
-project-11	P.M72146	P.ExplicitBounds.R.ResidueApproximationLatticeBounds	-	-
-project-11	P.M43649	P.ExplicitBounds.R.RuleExpressionListBounds	-	-
+project-11	P.M60654	P.ExplicitBounds.R.ReductionErrorsForLatticeExpressions	-	w232561:val_red_sup_sub_val_sup_red_le w570256:dist_inf_inf_le_add w665369:dist_sup_sup_le_add w982678:hP2
+project-11	P.M73078	P.ExplicitBounds.R.RelationMonomialConstraintSplitting	-	w093081:constantFamily w108030:weight_neg w158765:hWeightNotGt w231127:hIndex w245098:hLiftCongr w350689:hMemSupport w406083:indexWeight_add2 w494155:hFilteredSum w543727:monotone_filtration w592256:hTruncateMap w770969:hAevalRho w795580:hSupportWeightEq w891024:weight_nat_cast w903384:hPartialSumMem w924030:hLiftCast w942560:eval_monomial_mem_filtration
+project-11	P.M92240	P.ExplicitBounds.R.RenamedProductWeightBound	-	w109413:prime_defect_weight_le_one w366709:two_le_size w629505:primeDefectWeight w923681:prod_mem_weight_at_most
+project-11	P.M40564	P.ExplicitBounds.R.RenamingCouplingExistence	-	w073692:isProbabilityMeasure_jointLaw w702372:hXSpec
+project-11	P.M72146	P.ExplicitBounds.R.ResidueApproximationLatticeBounds	-	w001837:hCombinedBound w028606:hThirdSetBound w054873:hLevelSpec w373508:hSub w542968:hDefectEstimate w570256:dist_inf_inf_le_add2 w665369:dist_sup_sup_le_add2 w717789:levelLambdaDivPow w725415:hTotalBound w745764:hMonoEstimate w755951:hPrimeDivisor w799057:hDefectSumLe w839933:hSup w982678:hOutsideUnion
+project-11	P.M43649	P.ExplicitBounds.R.RuleExpressionListBounds	-	w001254:hAtomCountLeSum w201916:hPrelim w264725:hPrelimValid w446516:hAtomCountSumLe w455764:hSizeBound w528902:hAtomSpec w675033:hMemberBound w920747:hAtomBound w942730:hKCastLe w974735:hAtomCountMulLe
 project-11	P.M36813	P.ExplicitBounds.R.RuleRelationApproximation	-	w240261:hWeightMulLe w265939:hStageMap
-project-11	P.M92248	P.ExplicitBounds.R.RuleSystemPrimeShiftBounds	-	-
-project-11	P.M63142	P.ExplicitBounds.S.ScaleCombinationProperties	-	-
-project-11	P.M93290	P.ExplicitBounds.S.ScaleParameterInequalities	-	-
-project-11	P.M14276	P.ExplicitBounds.S.ScaleParametersAndRepresentationAxioms	-	-
-project-11	P.M93339	P.ExplicitBounds.S.ShearInverseMonomialMembership	-	-
-project-11	P.M42969	P.ExplicitBounds.S.ShearSubstitutionWeightBounds	-	-
-project-11	P.M06413	P.ExplicitBounds.S.ShearSupportAdmissibility	-	w779527:hEvalTensorOneMul w986238:hEvalTensorZeroMul
-project-11	P.M11911	P.ExplicitBounds.S.ShiftedDefectBounds	-	w264636:hPowLe w305054:hThird w313712:hMoveZero w399197:hAbsLe w404670:hTBound w463900:hLogNonneg w592256:hAux w601594:hFirst w637352:hMem w687945:hBound w721790:hMulLe w754179:hTenPos w800729:hNear w824459:hValidZero w985800:hLower
-project-11	P.M59922	P.ExplicitBounds.S.SizeAndRoundingMarginEstimates	-	-
-project-11	P.M58663	P.ExplicitBounds.S.SizeGridAndDimensionBounds	-	-
-project-11	P.M41860	P.ExplicitBounds.S.SmallIntegralFractionCoordinates	-	-
+project-11	P.M92248	P.ExplicitBounds.R.RuleSystemPrimeShiftBounds	-	w374670:scaleCoordinates
+project-11	P.M63142	P.ExplicitBounds.S.ScaleCombinationProperties	-	w117811:hIntervalSpec w515110:spanningFamily w730263:hIntervalRight
+project-11	P.M93290	P.ExplicitBounds.S.ScaleParameterInequalities	-	w717789:levelLambdaDivPow w804391:scaled_linear_term_le_fourth_pow
+project-11	P.M14276	P.ExplicitBounds.S.ScaleParametersAndRepresentationAxioms	-	w599225:parameter_bounds w717789:levelLambdaDivPow w804391:scaled_linear_term_le_fourth_pow
+project-11	P.M93339	P.ExplicitBounds.S.ShearInverseMonomialMembership	-	w282860:mem_weight_at_most_of_le
+project-11	P.M42969	P.ExplicitBounds.S.ShearSubstitutionWeightBounds	-	w184270:hRing w266792:has_witt_degree_bound_int_cast2 w724631:has_witt_degree_bound_aeval_int w753978:has_witt_degree_bound_variable_indicator w789970:hAtIndexEq w955926:rel_one_eq_sub_shift_poly_second
+project-11	P.M06413	P.ExplicitBounds.S.ShearSupportAdmissibility	-	w085426:selectedCoordinates w390454:witt_variables_coeff_zero w779527:hEvalTensorOneMul w986238:hEvalTensorZeroMul w986991:shiftedWittPair
+project-11	P.M11911	P.ExplicitBounds.S.ShiftedDefectBounds	-	w151701:eval_stage_generated_and_bounds w264636:hPowLe w305054:hThird w313712:hMoveZero w399197:hAbsLe w404670:hTBound w463900:hLogNonneg w592256:hAux w601594:hFirst w637352:hMem w687945:hBound w717789:levelLambdaDivPow w721790:hMulLe w754179:hTenPos w800729:hNear w824459:hValidZero w985800:hLower w994276:distBound2
+project-11	P.M59922	P.ExplicitBounds.S.SizeAndRoundingMarginEstimates	-	w777271:hCubeLeSize w809222:hOneLeKCube
+project-11	P.M58663	P.ExplicitBounds.S.SizeGridAndDimensionBounds	-	w078760:hmLeCube w347549:hDivPowThirteenLe w352185:hDivPowTwelveLe w717004:hQLeT
+project-11	P.M41860	P.ExplicitBounds.S.SmallIntegralFractionCoordinates	-	w016899:hFinrankDivCancel w064821:hCHeightLe w082541:hAHeightLe w217141:hXFrac w262360:hLNonneg w277847:hCMemJ w291209:hCBound w333736:hAbsNormJPos w351557:hCPlaceBound w513829:hIdealFactor w546845:hEllLeHeight w632629:hJNeBot w774704:hFracHeight w875541:hACHeight w970660:hLDNonneg w982629:hSpanLogNonneg
 project-11	P.M62845	P.ExplicitBounds.S.SmallIntegralGeneratorsAndDiscriminants	-	-
-project-11	P.M81874	P.ExplicitBounds.S.SmallIntegralPrimitiveElement	-	-
-project-11	P.M39741	P.ExplicitBounds.S.StageMembershipLifting	-	-
-project-11	P.M97954	P.ExplicitBounds.S.StagePolynomialEvaluationAndCongruence	-	-
+project-11	P.M81874	P.ExplicitBounds.S.SmallIntegralPrimitiveElement	-	w428092:hMinpolyMap w487855:hMinpolyDegree w977415:hSqrtALe
+project-11	P.M39741	P.ExplicitBounds.S.StageMembershipLifting	-	w094317:hFrobPow w209661:hGLeK w237790:hDegBound w313712:hDecomp w320304:hCSecond w376859:hDegLe w450000:hKNonneg w465394:hDegNonneg w512847:hZSpec w570199:hNullProd w581514:hTauMem w629505:liftedWeight w641148:hPMemZ w654594:hNullStep w671070:hEvenPairReal w694113:hPowMulEq w824519:weightedHomogenization w857491:hPowMono
+project-11	P.M97954	P.ExplicitBounds.S.StagePolynomialEvaluationAndCongruence	-	w267720:primeDefectEvaluation w641291:error_scale_pos
 project-11	P.M13230	P.ExplicitBounds.S.StageProductSatisfactionAssembly	-	w043364:hR2 w058584:hkLeSq w095620:hMulBoundLe w116464:hRhoFirst w175369:hRhoSecond w226452:hLe w233016:hMulOne w239167:hgLeK2 w257115:hgOne w277002:hbNonneg w450665:hMulBound w459459:hLeZ0Aux w465394:hENonneg w467238:hThreeLe w482765:hMulTwo w512847:hZSpec w513829:hJMem w550517:hLocalLe w583709:hbLe w595136:hNPos w618899:hPlMem w659517:hgEq w698313:hgLeKReal w728137:hInduct w745764:hSplitEq w747348:hbGt w880167:hLeZ0 w895170:hcLe w901225:hZ0 w903384:hProdMem w910328:hBaseLe w915672:hConstThree w979360:hgPos
 project-11	P.M33131	P.ExplicitBounds.S.StageScaleGrowthAndMarginBounds	-	w911673:hLeMul
-project-11	P.M67705	P.ExplicitBounds.S.StageWeightsAndCertificateEstimates	t:260:1	-
-project-11	P.M44105	P.ExplicitBounds.S.StepApproximationParameterBounds	-	w053627:hTwoLeKk w534835:hScaledRep w546358:hPackProp w660186:hRep w666504:hKkLeT w717004:hQPowLeT w942730:hKkEqQPow w946861:hScaleRep
+project-11	P.M67705	P.ExplicitBounds.S.StageWeightsAndCertificateEstimates	t:260:1	w000881:hEvalEq w150038:hGapFirst w221876:hSzPos w246507:hLenBaseLe w281695:hrSumBound w312873:hGapSecond w399353:hOmegaEq w424931:hrRecBound w456038:hkOne w561511:hSumNonneg w663229:hSizeBound w693142:hListBound w795580:hTotalDegLe w903318:hLenIndexLe w962639:hLenPairLe w963490:hScaleEq w966046:hNonneg
+project-11	P.M44105	P.ExplicitBounds.S.StepApproximationParameterBounds	-	v732368:IsAdmissiblePair w032394:hSumLeDouble w036682:hSqrtAddLe w053627:hTwoLeKk w112801:hPrelimValid w146387:hOneLeQ w306636:hKPos w306891:hOneLeTPow w328243:hDiffLeNegSq w376869:hEightMulQPowLeT w441409:hTauBound w446516:hFBound w534835:hScaledRep w546358:hPackProp w573381:hValPow w578897:hOneLeK w619423:hScaledSqLeLamSq w660186:hRep w666504:hKkLeT w717004:hQPowLeT w717789:levelLambdaDivPow w747676:hInitialBound w892596:hTauEstimate w942730:hKkEqQPow w946861:hScaleRep w951890:hHundredLeQ
 project-11	P.M65920	P.ExplicitBounds.S.SubmodulePowerMembership	-	-
-project-11	P.M98116	P.ExplicitBounds.S.SubstitutedFormAuxiliaryMembership	-	-
-project-11	P.M51915	P.ExplicitBounds.S.SubstitutionDegreeBounds	-	-
-project-11	P.M80180	P.ExplicitBounds.S.SupportStepByPrimeAveraging	-	-
-project-11	P.M94023	P.ExplicitBounds.S.SwapIndependenceLemmas	-	-
-project-11	P.M38825	P.ExplicitBounds.S.SymmetrizationLawStatements	-	-
+project-11	P.M98116	P.ExplicitBounds.S.SubstitutedFormAuxiliaryMembership	-	w282860:mem_weight_at_most_of_le w615156:has_witt_degree_bound_pair_entry w744804:frobenius_lift_X_eq_coeff_zero_pow w755583:aeval_sub_aeval_mem_mul_weight_at_most
+project-11	P.M51915	P.ExplicitBounds.S.SubstitutionDegreeBounds	-	w270133:hCAux w349106:hConstGAux w629505:liftedWeight w824519:weightedHomogenization w891024:weight_nat_cast
+project-11	P.M80180	P.ExplicitBounds.S.SupportStepByPrimeAveraging	-	w654377:hGkNonneg w660186:hShiftedTermLe
+project-11	P.M94023	P.ExplicitBounds.S.SwapIndependenceLemmas	-	w266787:sum_prob_eq_and_eq_prob
+project-11	P.M38825	P.ExplicitBounds.S.SymmetrizationLawStatements	-	w623600:IsBoundedFiniteIntegerStep
 project-11	P.M18100	P.ExplicitBounds.S.SymmetrizationLawsAssembly	-	-
-project-11	P.M17847	P.ExplicitBounds.S.SystemConstructionAssembly	-	w038255:hOneLeT w054873:hWitnessSpec w117508:hWitnessSet w238217:hWitness w376869:hEightLe w430291:hNCardLe w605702:hPowLeCeil w757149:coverSet w846707:htPos w911673:hSixLe w966046:hXNonneg w982678:hMem
-project-11	P.M70725	P.ExplicitBounds.T.TorusConjugateNormBounds	-	-
-project-11	P.M72277	P.ExplicitBounds.T.TorusDivisibilityAndWeightSplitting	-	-
-project-11	P.M69435	P.ExplicitBounds.T.TorusRescalingEvaluation	-	-
-project-11	P.M64786	P.ExplicitBounds.T.TowerApproximationMetricBounds	-	-
-project-11	P.M91861	P.ExplicitBounds.T.TowerApproximationTransformations	-	-
-project-11	P.M98738	P.ExplicitBounds.T.TowerCombinationGeometry	-	-
-project-11	P.M78515	P.ExplicitBounds.T.TransferStepDecomposition	-	-
-project-11	P.M66005	P.ExplicitBounds.T.TranslatedFiberEvaluationComparison	-	-
-project-11	P.M93939	P.ExplicitBounds.T.TranslatedIntegralSupportFamilies	-	-
-project-11	P.M81580	P.ExplicitBounds.T.TranslatedWeightGridExtension	-	w679712:hFloorNLeMulFloorSucc
-project-11	P.M76538	P.ExplicitBounds.T.TruncatedWittInverseAndSpecialization	-	-
-project-11	P.M65367	P.ExplicitBounds.T.TupleSystemWeightUpperBound	-	-
-project-11	P.M21430	P.ExplicitBounds.U.UnitSublatticeScaleAndSmallShifts	-	w023921:hScaledBaseLocal w026338:hBaseApprox w032394:hLevelEstimate w040182:hSmulDistBound w065034:hScaleLeJ w143018:hFalseSlotMap w153027:hScaleSeventyThreeLeEleven w206190:hHundredScaleLeTen w248003:hTranslatedCopiesEq w262874:hDoubleScaledLocal w264636:hScaleSixtyNonneg w277716:hPairs2 w325837:hScaleMulPNonneg w327204:digitMultiplier w341140:hScaleProductEq w355028:hPlaceAux w376242:hQAddTwoLePow w406841:hQPowScaleEq w418460:hMLogQLeScale w419093:hEval w463900:hLogQNonneg w502008:hScaleFiftyNonneg w513829:hParamLower w595136:hNNonneg w607907:hLocal2 w608183:hScaledTranslatedApprox w631855:hAUpper w656620:hDegBound w778375:multiplier w780938:hMulPLe w805789:hWeightedDigitsLocal w832956:hDigitMultiplier w868256:hASpec w887369:hCoordEstimate w926895:hTranslatedApprox w983509:hTranslatedLocal
-project-11	P.M19756	P.ExplicitBounds.U.UnitSublatticeTopCondition	-	w107816:hQPowLeTwoPow w305054:hPairCondition w399197:hLogMulDistBound w513829:hScaleProperty w707154:hSmulVolumeZero w742201:hTwoPowMulTwoLeQPow w745764:hScaleDecay w797374:hLevelProperty w866059:hScaledSumBound w907243:hScaledRhoLeLevel w977415:hSqrtTwoPowEq
+project-11	P.M17847	P.ExplicitBounds.S.SystemConstructionAssembly	-	w038255:hOneLeT w054873:hWitnessSpec w117508:hWitnessSet w238217:hWitness w376869:hEightLe w430291:hNCardLe w515110:spanningFamily w605702:hPowLeCeil w757149:coverSet w846707:htPos w911673:hSixLe w966046:hXNonneg w982678:hMem
+project-11	P.M70725	P.ExplicitBounds.T.TorusConjugateNormBounds	-	w093538:hEightLeG w227239:hoLeDMulO w382967:hCastProductEq w485201:hDegParamEq w529526:hoLeY w727708:hhMulDiffEq w766643:hhEqProduct w826431:hEightDMulKappaLeG w958299:hOneLeDMulT
+project-11	P.M72277	P.ExplicitBounds.T.TorusDivisibilityAndWeightSplitting	-	w085426:selectedCoordinates w085608:hScaledFirstBound w107372:hPolynomialEstimate w390454:witt_variables_coeff_zero w462405:hFamilyEq w768197:hSupportExponentLower w895881:hSupportBound w961853:hFirstBound
+project-11	P.M69435	P.ExplicitBounds.T.TorusRescalingEvaluation	-	w245098:hCongr w629505:liftedWeight w824519:weightedHomogenization
+project-11	P.M64786	P.ExplicitBounds.T.TowerApproximationMetricBounds	-	w156420:hDistBound w515110:spanningFamily w623600:IsBoundedFiniteIntegerStep w728137:hAbsLe w745958:hTowerEq w808304:hMoment w895458:hMomentBound w982678:hP2
+project-11	P.M91861	P.ExplicitBounds.T.TowerApproximationTransformations	-	w515110:spanningFamily
+project-11	P.M98738	P.ExplicitBounds.T.TowerCombinationGeometry	-	w515110:spanningFamily
+project-11	P.M78515	P.ExplicitBounds.T.TransferStepDecomposition	-	w007298:hReducedCountBound w078492:chainPrefixTransform w435530:hReducedSumEqN w500537:hSuccLeAddSingleIff w713276:hIndexNeCount
+project-11	P.M66005	P.ExplicitBounds.T.TranslatedFiberEvaluationComparison	-	v385319:intPairToRat w253153:hValULeValS w264436:productSub w532320:hKNonneg
+project-11	P.M93939	P.ExplicitBounds.T.TranslatedIntegralSupportFamilies	-	v385319:intPairToRat v732368:IsAdmissiblePair w634693:H_eq_map_weight
+project-11	P.M81580	P.ExplicitBounds.T.TranslatedWeightGridExtension	-	w076112:hDet w314142:hQN w362968:hReducedEigen w428503:hRadius w536646:hDet3 w611123:eq_zero_of_vanish w613539:exists_rel_prime_companion w654338:hSplitU w679712:hFloorNLeMulFloorSucc w837062:hReducedH w841145:hReducedDet w943557:hM2 w959747:hSplitP
+project-11	P.M76538	P.ExplicitBounds.T.TruncatedWittInverseAndSpecialization	-	w595136:hNilpotent w713276:hNeBase w824519:weightedHomogenization
+project-11	P.M65367	P.ExplicitBounds.T.TupleSystemWeightUpperBound	-	w629505:primeDefectWeight
+project-11	P.M21430	P.ExplicitBounds.U.UnitSublatticeScaleAndSmallShifts	-	v922057:scaledBasePoint w023921:hScaledBaseLocal w026338:hBaseApprox w032394:hLevelEstimate w040182:hSmulDistBound w065034:hScaleLeJ w078492:chainPrefixTransform w143018:hFalseSlotMap w153027:hScaleSeventyThreeLeEleven w206190:hHundredScaleLeTen w248003:hTranslatedCopiesEq w262874:hDoubleScaledLocal w264636:hScaleSixtyNonneg w277716:hPairs2 w325837:hScaleMulPNonneg w327204:digitMultiplier w341140:hScaleProductEq w355028:hPlaceAux w376242:hQAddTwoLePow w406841:hQPowScaleEq w418460:hMLogQLeScale w419093:hEval w463900:hLogQNonneg w502008:hScaleFiftyNonneg w513829:hParamLower w595136:hNNonneg w607907:hLocal2 w608183:hScaledTranslatedApprox w631855:hAUpper w656620:hDegBound w717789:levelLambdaDivPow w778375:multiplier w780938:hMulPLe w805789:hWeightedDigitsLocal w832956:hDigitMultiplier w868256:hASpec w887369:hCoordEstimate w926895:hTranslatedApprox w983509:hTranslatedLocal
+project-11	P.M19756	P.ExplicitBounds.U.UnitSublatticeTopCondition	-	v922057:scaledBasePoint w107816:hQPowLeTwoPow w305054:hPairCondition w399197:hLogMulDistBound w513829:hScaleProperty w707154:hSmulVolumeZero w717789:levelLambdaDivPow w742201:hTwoPowMulTwoLeQPow w745764:hScaleDecay w797374:hLevelProperty w866059:hScaledSumBound w907243:hScaledRhoLeLevel w977415:hSqrtTwoPowEq
 project-11	P.M20350	P.ExplicitBounds.V.VanishingFromLoweredSystem	-	w532567:hAuxBound
-project-11	P.M04268	P.ExplicitBounds.W.WeightedEvaluationDefectBound	-	w194281:hRBound w423081:hDFiberZero w501155:hFiberBound w609506:hSizeCostLe w868153:hEmptyBound
+project-11	P.M04268	P.ExplicitBounds.W.WeightedEvaluationDefectBound	-	v385319:intPairToRat w194281:hRBound w423081:hDFiberZero w501155:hFiberBound w609506:hSizeCostLe w868153:hEmptyBound
 project-11	P.M21395	P.ExplicitBounds.W.WeightedListInequalityTransfer	-	-
-project-11	P.M29632	P.ExplicitBounds.W.WeightedMassBounds	-	w032394:hErrorSumBound w033666:hErrorNonneg w034466:hSLeQPow w038255:hOneLeT w065034:hLLeJTenth w188411:hComparison w217079:hTPos w262360:hLNonneg w268380:hTwiceQPowLeTPow w321220:hDYComparison w446369:hInvSqrtJBound w450332:hDivQPowDecay w471809:hQPowMulDivEq w546358:hTransferAux w552476:hZBounds w621878:hCardMulNLeTPowSeven w694113:hScaledErrorDecay w711106:hKLeQPowMulX w717004:hQPowLeT w740289:hErrorLeQPowMulX w747676:hInitialBound w802162:hAuxBound w891960:hQPowPos w951890:hQPowGrowth w966046:hXNonneg w977415:hQPowLeSqrtT
-project-11	P.M40161	P.ExplicitBounds.W.WeightedRepresentationEstimates	-	-
+project-11	P.M29632	P.ExplicitBounds.W.WeightedMassBounds	-	w009076:mass_nonneg w032394:hErrorSumBound w033666:hErrorNonneg w034466:hSLeQPow w038255:hOneLeT w065034:hLLeJTenth w188411:hComparison w217079:hTPos w262360:hLNonneg w268380:hTwiceQPowLeTPow w321220:hDYComparison w446369:hInvSqrtJBound w450332:hDivQPowDecay w471809:hQPowMulDivEq w546358:hTransferAux w552476:hZBounds w621878:hCardMulNLeTPowSeven w694113:hScaledErrorDecay w711106:hKLeQPowMulX w717004:hQPowLeT w740289:hErrorLeQPowMulX w747676:hInitialBound w802162:hAuxBound w891960:hQPowPos w951890:hQPowGrowth w966046:hXNonneg w977415:hQPowLeSqrtT
+project-11	P.M40161	P.ExplicitBounds.W.WeightedRepresentationEstimates	-	w080981:hCardBound w194377:hSqrtNonneg w432224:hCPrimeCardLt w479898:hComponent w546358:hComponent2 w592256:hLevel w609235:hCCardLt w652731:hCSumReal w681963:hEPrimeNonneg w755268:hCSumLe w800715:affine_height_le_projection_add_const w975856:hComponent3
 project-11	P.M22911	P.ExplicitBounds.W.WeightedShiftedRelationInequalities	-	w070701:hU
 project-11	P.M42359	P.ExplicitBounds.W.WeightedSubmodulePowersAndConstraints	-	-
-project-11	P.M86572	P.ExplicitBounds.W.WeightedWittBezoutIdentities	-	-
-project-11	P.M69338	P.ExplicitBounds.W.WeightedWittHomogenizationData	-	-
-project-11	P.M97101	P.ExplicitBounds.W.WittCoordinateSubstitution	-	-
-project-11	P.M05615	P.ExplicitBounds.W.WittHomogenizationAlgebra	-	w181343:hWeightSetEq w573381:hvMemSupport w672845:hWeightEqInvPow
-project-11	P.M52148	P.ExplicitBounds.W.WittIntegerUnitsAndCharacteristic	-	-
-project-11	P.M88237	P.ExplicitBounds.W.WittMatrixSubstitution	-	-
+project-11	P.M86572	P.ExplicitBounds.W.WeightedWittBezoutIdentities	-	w634210:hCVMem w795580:hVSpec
+project-11	P.M69338	P.ExplicitBounds.W.WeightedWittHomogenizationData	-	w629505:liftedWeight w824519:weightedHomogenization
+project-11	P.M97101	P.ExplicitBounds.W.WittCoordinateSubstitution	-	v089293:homogenizeAt
+project-11	P.M05615	P.ExplicitBounds.W.WittHomogenizationAlgebra	-	w181343:hWeightSetEq w305600:homogenizeToWeight_sum w573381:hvMemSupport w629505:liftedWeight w672845:hWeightEqInvPow w762614:homogenizeToWeight_monomial
+project-11	P.M52148	P.ExplicitBounds.W.WittIntegerUnitsAndCharacteristic	-	w952903:hMUnit
+project-11	P.M88237	P.ExplicitBounds.W.WittMatrixSubstitution	-	w143506:X_mem_of_coordinate_weight w428092:hEvalIdentity w579418:hConstCoeffEq w795580:hScaledPowEq w908846:hUniformBound
 project-11	P.M93719	P.ExplicitBounds.W.WittMultiplicationMonomialWeights	-	-
-project-11	P.M82162	P.ExplicitBounds.W.WittNullSpaceTransferCriteria	-	-
-project-11	P.M91338	P.ExplicitBounds.W.WittPolynomialCoefficientFormula	-	-
-project-11	P.M50092	P.ExplicitBounds.W.WittPolynomialWeightFiltration	-	w223984:y1 w315725:hySum w442253:hx1Weight w615803:ihx w838305:x2
-project-11	P.M46574	P.ExplicitBounds.W.WittRelationProductWeightControl	-	-
+project-11	P.M82162	P.ExplicitBounds.W.WittNullSpaceTransferCriteria	-	w477261:hMapSpanLe w480998:ev_eq_of_coeff_eq w795580:hSupportBound
+project-11	P.M91338	P.ExplicitBounds.W.WittPolynomialCoefficientFormula	-	w892657:coeff_verschiebung_iterate
+project-11	P.M50092	P.ExplicitBounds.W.WittPolynomialWeightFiltration	-	w223984:y1 w282860:mem_weight_at_most_of_le w315725:hySum w442253:hx1Weight w579604:weight_at_most_mono3 w615803:ihx w615887:pow_sub_pow_mem_mul_weight_at_most w755583:aeval_sub_aeval_mem_mul_weight_at_most w786542:frobenius_lift_X_mem_weight_at_most_one w795580:hSupportSumEq w838305:x2 w860551:one_mem_weight_at_most_zero
+project-11	P.M46574	P.ExplicitBounds.W.WittRelationProductWeightControl	-	w074350:hScaledNEq w087246:hCubicTermNonneg w105579:hLinearTermNonneg w182488:hWitnessEq w187560:hBetaPhiWeight w207706:hNAux w247127:hPhiAux w312707:hdA w337210:haAux w350689:haBound w512847:hZ w570428:hScaledWeightLe w573381:hv w579604:weight_at_most_mono w629505:liftedWeight w641148:hkLeBound w654594:hDegreeSumLe w812146:hCastLe w816711:hBetaAux w824519:weightedHomogenization w840648:index_weight_const w857491:hPowLeFive w891024:weight_nat_cast w916862:hAWeight
 project-11	P.M27402	P.ExplicitBounds.W.WittSimpleRootLiftingAndSplitting	-	w047094:hThetaCongr w117508:hRootsCard w432456:hRootLift
-project-11	P.M53202	P.ExplicitBounds.W.WittTaylorRemainderConstraints	-	-
+project-11	P.M53202	P.ExplicitBounds.W.WittTaylorRemainderConstraints	-	w039775:mem_expressionSubmodule_fold w137697:hLeftMem w167635:hFilteredSumMulMem w231127:auxParam w313408:hPairMem w352566:hEqSumTerms w496032:eval_monomial_mem w578199:hIndexAux w671894:indexBound w795580:hTermMem
 project-11	P.M20639	P.ExplicitBounds.W.WittVectorNormFactorization	-	w334834:hPhiBijective w512847:hThetaPowersIndependent w795580:hMappedNatDegree
-project-11	P.M51259	P.ExplicitBounds.W.WittVerschiebungTruncation	-	-
-project-11	P.M35661	P.ExplicitBounds.W.WittWeightFiltrations	-	-
-project-11	P.M98575	P.ExplicitBounds.Z.ZeroStepPreservingFiltrationApprox	-	-
+project-11	P.M51259	P.ExplicitBounds.W.WittVerschiebungTruncation	-	w424931:hSuccSumIdentity
+project-11	P.M35661	P.ExplicitBounds.W.WittWeightFiltrations	-	w266792:has_witt_degree_bound_int_cast w753978:has_witt_degree_bound_lifted_variable
+project-11	P.M98575	P.ExplicitBounds.Z.ZeroStepPreservingFiltrationApprox	-	w717789:levelLambdaDivPow

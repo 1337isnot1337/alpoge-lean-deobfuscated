@@ -111,7 +111,7 @@ theorem artinHasse_pow_p_dvd (N : ℕ) : X ^ (N + 1) ∣ cut2 (artinHasseCoeff p
     simp only [ghostLogSeries, Finset.sum_range_succ', sum_comp, map_one, one_mul, pow_comp, X_comp, ← pow_mul, ← pow_succ',
       pow_zero, pow_one, mul_add]
   rw [e, map_one, one_mul, ← expand_eq_comp_X_pow] at h2
-  refine h1.unique2 h2 ?_ ?_
+  refine h1.X_pow_dvd_sub h2 ?_ ?_
   · rw [← constantCoeff_apply, map_pow, constantCoeff_apply]
     simp [coeff_expand hp.out.pos, coeff_truncSeries, artinHasseCoeff_zero]
   · rw [coeff_natCast_mul, ghostLogSeries_coeff_zero hp.out.ne_zero, mul_zero]
@@ -176,7 +176,7 @@ theorem exists_integral_artinHasse_coeffs : ∃ b : ℕ → ℤ_[p], b 0 = 1 ∧
     ∀ J : ℕ, IsLogDerivMod (p ^ J) (cut2 b (p ^ J)) (ghostLogSeries p (fun _ => 1) J) := by
   choose b hb using artinHasseCoeff_integral (p := p)
   refine ⟨b, Subtype.ext ((hb 0).trans artinHasseCoeff_zero), Subtype.ext ((hb 1).trans artinHasseCoeff_one), fun J => ?_⟩
-  refine IsLogDerivMod.of_coordinate_maps (algebraMap ℤ_[p] ℚ_[p]) Subtype.val_injective ?_
+  refine IsLogDerivMod.of_map_injective (algebraMap ℤ_[p] ℚ_[p]) Subtype.val_injective ?_
   simpa only [map_truncSeries, map_ghostLogSeries, map_one, PadicInt.algebraMap_apply, hb] using artinHasse_isLogDerivMod (le_refl (p ^ J))
 
 end AuxiliaryTheory.CoordinateModels.WittPolynomials.LogDerivSeries

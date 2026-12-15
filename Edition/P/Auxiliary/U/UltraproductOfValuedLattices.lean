@@ -110,7 +110,7 @@ theorem exists_majorant_with_pos_bounds {a : ℕ → ∀ i, L i} (ha : Monotone 
     · exact (val_mono (ha h i)).trans (hp i k hi).le
     · exact (hp i n n.2).le.trans (add_le_add_right (Nat.one_div_le_one_div h) M)
 
-theorem exists_minorant_with_neg_bounds {a : ℕ → ∀ i, L i} (ha : Antitone a) {w : ℕ → ℝ}
+theorem exists_eventual_lower_bound_with_val {a : ℕ → ∀ i, L i} (ha : Antitone a) {w : ℕ → ℝ}
     (hw : ∀ n, Tendsto (fun i => val (a n i)) 𝒰 (𝓝 (w n))) {M : ℝ} (hM : ∀ n, M ≤ w n) :
     ∃ b : ∀ i, L i, (∀ n, ∀ᶠ i in (𝒰 : Filter I), b i ≤ a n i) ∧
       ∀ k : ℕ, ∀ᶠ i in (𝒰 : Filter I), M - 1 / (k + 1) ≤ val (b i) := by
@@ -198,7 +198,7 @@ theorem Ultraproduct.dropUnit (A : ℕ → Ultraproduct 𝒰 L) (hA : Antitone A
     ∃ B, (∀ n, B ≤ A n) ∧ Tendsto (fun n => Ultraproduct.val hC (A n)) atTop (𝓝 (Ultraproduct.val hC B)) := by
   obtain ⟨a, ha, hr⟩ := Ultraproduct.exists_antitone_lift hA
   obtain rfl : A = fun n => Ultraproduct.mk 𝒰 (a n) := funext fun n => (hr n).symm
-  obtain ⟨b, hab, hWitness⟩ := exists_minorant_with_neg_bounds ha (fun n => Ultraproduct.tendsto_val_of_dist_tendsto_zero hC (a n)) (ciInf_le hb)
+  obtain ⟨b, hab, hWitness⟩ := exists_eventual_lower_bound_with_val ha (fun n => Ultraproduct.tendsto_val_of_dist_tendsto_zero hC (a n)) (ciInf_le hb)
   have hle : ∀ n, Ultraproduct.mk 𝒰 b ≤ Ultraproduct.mk 𝒰 (a n) := fun n => Ultraproduct.mk_le_mk_of_eventually (hab n)
   refine ⟨Ultraproduct.mk 𝒰 b, hle, ?_⟩
   suffices h : Ultraproduct.val hC (Ultraproduct.mk 𝒰 b) = ⨅ n, Ultraproduct.val hC (Ultraproduct.mk 𝒰 (a n)) from
@@ -207,7 +207,7 @@ theorem Ultraproduct.dropUnit (A : ℕ → Ultraproduct 𝒰 L) (hA : Antitone A
   obtain ⟨k, hk⟩ := exists_nat_one_div_lt hε
   exact (sub_le_sub_left hk.le _).trans (ge_of_tendsto (Ultraproduct.tendsto_val_of_dist_tendsto_zero hC b) (hWitness k))
 
-@[reducible] def Ultraproduct.submoduleValuedLattice : ValuedLattice (Ultraproduct 𝒰 L) where
+@[reducible] def Ultraproduct.completeValuedLattice2 : ValuedLattice (Ultraproduct 𝒰 L) where
   val := Ultraproduct.val hC
   val_sup_add_val_inf2 := Ultraproduct.val_sup_add_val_inf2 hC
   strict := Ultraproduct.strict hC
@@ -217,6 +217,6 @@ theorem Ultraproduct.dropUnit (A : ℕ → Ultraproduct 𝒰 L) (hA : Antitone A
 theorem Ultraproduct.val_bot4 : Ultraproduct.val hC ⊥ = 0 :=
   ultrafilterLimit_eq_of_tendsto (tendsto_const_nhds.congr fun _ => CompleteValuedLattice.val_bot.symm)
 
-@[reducible] def Ultraproduct.completeValuedLattice : CompleteValuedLattice (Ultraproduct 𝒰 L) := @CompleteValuedLattice.toCompleteValued _ _ _ (Ultraproduct.submoduleValuedLattice hC) (Ultraproduct.val_bot4 hC)
+@[reducible] def Ultraproduct.completeValuedLattice : CompleteValuedLattice (Ultraproduct 𝒰 L) := @CompleteValuedLattice.toCompleteValued _ _ _ (Ultraproduct.completeValuedLattice2 hC) (Ultraproduct.val_bot4 hC)
 
 end AuxiliaryTheory.UltraproductLattice

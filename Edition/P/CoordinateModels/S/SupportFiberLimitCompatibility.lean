@@ -30,7 +30,7 @@ theorem supportFiberLimit_even_weights {n n' : M.F} (hn : n ⊞₂ n' = 0) (hk :
     supportFiberLimit p N (fun v => z v ⊞₂ a v • n) s = supportFiberLimit p N z s ⊞₂ (∑ v ∈ N, a v) • n :=
   support_fiber_add_smul p N z s hn (fun v hWitness => (Filtration2.IsOpposite.compatible_iff_inner_add_eq_zero hn _).2 (hk v hWitness)) a
 
-theorem supportFiberLimit_add_represented {P : Set M.F} (hP : TangentRealization P) {x : OnePoint (PrimeFieldClosure p) → M.F}
+theorem supportFiberLimit_add_represented {P : Set M.F} (hP : IsBoxCone P) {x : OnePoint (PrimeFieldClosure p) → M.F}
     {φ : OnePoint (PrimeFieldClosure p) → M.F → ℝ} (hz : ∀ v ∈ N, z v ∈ P) (hx : ∀ v, RepresentsWithOpposite P (x v) (φ v)) {y : M.F}
     (hy : RepresentsWithOpposite P y fun u => ∑ v ∈ N, φ v u) (s) : supportFiberLimit p N (fun v => z v ⊞₂ x v) s = supportFiberLimit p N z s ⊞₂ y := by
   classical
@@ -42,14 +42,14 @@ theorem supportFiberLimit_add_represented {P : Set M.F} (hP : TangentRealization
     | insert a D ha ih =>
       intro hD
       obtain ⟨y, hy, e⟩ := ih ((Finset.subset_insert a D).trans hD)
-      obtain ⟨n', of_equiv2, par⟩ := (hx a).exists_opposite_orthogonal_on
+      obtain ⟨n', hnSpec, par⟩ := (hx a).exists_opposite_orthogonal_on
       have mem : ∀ v ∈ N, (if v ∈ D then z v ⊞₂ x v else z v) ∈ P := fun v hWitness => by
         split_ifs
         exacts [hP.box _ (hz v hWitness) _ (hx v).mem, hz v hWitness]
-      have one := supportFiberLimit_even_weights of_equiv2 (fun v hWitness => par _ (mem v hWitness)) (fun v => if v = a then 1 else 0) s
+      have one := supportFiberLimit_even_weights hnSpec (fun v hWitness => par _ (mem v hWitness)) (fun v => if v = a then 1 else 0) s
       rw [Finset.sum_ite_eq', ite_eq_left (hD (Finset.mem_insert_self a D)), one_smul] at one
       refine ⟨y ⊞₂ x a, (hy.box hP (hx a)).congr fun u _ => by rw [Finset.sum_insert ha, add_comm], ?_⟩
-      rw [← MetricCone.Orthogonal2.box_assoc2 of_equiv2 (supportFiberLimit_orthogonal of_equiv2 (fun v hWitness => par _ (hz v hWitness)) s) (par y hy.mem), ← e, ← one]
+      rw [← MetricCone.Orthogonal2.box_assoc2 hnSpec (supportFiberLimit_orthogonal hnSpec (fun v hWitness => par _ (hz v hWitness)) s) (par y hy.mem), ← e, ← one]
       refine supportFiberLimit_congr p _ _ _ _ fun v _ => ?_
       by_cases hWitness : v = a
       · simp [hWitness, ha]
@@ -104,7 +104,7 @@ theorem supportFiberLimit_matches_growth {N : Finset (OnePoint (PrimeFieldClosur
   have prec := supportFiberLimit_shear_compatible (fun v hWitness => (a v hWitness).1) s
   refine ⟨prec, le_antisymm (gram_le_gram_weightedSum h hG b.1 b.2 prec) ?_⟩
   rw [gram_weightedSum_sum h hG b.1, ← Finset.sum_congr rfl fun v hWitness => (a v hWitness).2, inner_comm]
-  simpa only [inner_comm (hasOppositePairs G d)] using sum_gram_le_supportFiberLimit p N z s (hasOppositePairs G d)
+  simpa only [inner_comm (truncatedSum G d)] using sum_gram_le_supportFiberLimit p N z s (truncatedSum G d)
 
 theorem graph_supportFiberLimit_primeField (O : GrowthActionCompatibility D η l G) {C : Finset (OnePoint (ZMod p))}
     (hz : ∀ v ∈ C.map (embed2 p), EventuallyMatchesGrowth G g (β v) (z v)) (s : OnePoint (ZMod p)) :

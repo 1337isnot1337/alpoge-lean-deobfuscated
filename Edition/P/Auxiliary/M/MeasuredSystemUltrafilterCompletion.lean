@@ -138,12 +138,12 @@ theorem complete_imageClosure_of_cauchy (h : ∀ ι [Fintype ι] (A : ℕ → M.
     ∃ Y, Tendsto (fun n => φ.app ι (A n)) atTop (𝓝 Y)) : (measuredImageClosure φ).Complete2 :=
   complete_of_cauchy_converges fun ι _ X hX => by
     choose A hA using fun n : ℕ => exists_approx_energy φ (X n) (ENNReal.inv_pos.2 (ENNReal.natCast_ne_top n))
-    have controlled_approx_of_same_point : Tendsto (fun n => (φ.app ι (A n), (imageClosureInclusion φ).app ι (X n))) atTop (uniformity _) :=
+    have hTendstoUnif : Tendsto (fun n => (φ.app ι (A n), (imageClosureInclusion φ).app ι (X n))) atTop (uniformity _) :=
       uniformity_basis_edist.tendsto_right_iff.2 fun ε hε =>
         (ENNReal.tendsto_inv_nat_nhds_zero.eventually_lt_const hε).mono fun n hn => (hA n).trans hn
     have hX' : CauchySeq fun n => (imageClosureInclusion φ).app ι (X n) := cauchySeq_iff_rel_le.2 (cauchySeq_iff_rel_le.1 hX :)
-    obtain ⟨Y, hY⟩ := h ι A (cauchySeq_of_asymptotic hX' controlled_approx_of_same_point)
-    exact ⟨⟨Y.1, mem_imageClosureFamily_iff.2 ⟨A, hY⟩⟩, tendsto_iff_rel_add_rel.2 (tendsto_iff_rel_add_rel.1 (hY.congr_uniformity controlled_approx_of_same_point) :)⟩
+    obtain ⟨Y, hY⟩ := h ι A (cauchySeq_of_asymptotic hX' hTendstoUnif)
+    exact ⟨⟨Y.1, mem_imageClosureFamily_iff.2 ⟨A, hY⟩⟩, tendsto_iff_rel_add_rel.2 (tendsto_iff_rel_add_rel.1 (hY.congr_uniformity hTendstoUnif) :)⟩
 end Closure
 
 def diagonal2 (𝒰 : Ultrafilter ℕ) (M : MeasuredSystem.{u} R) : M.toSubmoduleModel.Hom (ultraproduct 𝒰 fun _ => M).toSubmoduleModel :=

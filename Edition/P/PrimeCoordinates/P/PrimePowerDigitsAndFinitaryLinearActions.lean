@@ -29,10 +29,10 @@ variable {p} [Fact p.Prime]
 private theorem reduce_eq_castHom_aux {j n : ℕ} (h : j ≤ n) (x : ZMod (p ^ n)) :
     reduce2 p j x = ZMod.castHom (pow_dvd_pow p h) (ZMod (p ^ j)) x := by
   rw [reduce2, ZMod.natCast_val, ZMod.castHom_apply]
-private theorem scaled_adjoint_product_nonneg : 0 < p := (Fact.out : p.Prime).pos
+private theorem prime_pos : 0 < p := (Fact.out : p.Prime).pos
 private theorem reduce_natCast {j n : ℕ} (h : j ≤ n) (v : ℕ) : reduce2 p j (v : ZMod (p ^ n)) = v := by
   rw [reduce_eq_castHom_aux h, map_natCast]
-private theorem val_red (j : ℕ) {q : ℕ} (x : ZMod q) : (reduce2 p j x).val = x.val % p ^ j := ZMod.val_natCast _ _
+private theorem val_reduce (j : ℕ) {q : ℕ} (x : ZMod q) : (reduce2 p j x).val = x.val % p ^ j := ZMod.val_natCast _ _
 private theorem digit_val (i : ℕ) {q : ℕ} (x : ZMod q) : (slotCompression p i x).val = x.val / p ^ i % p := ZMod.val_natCast _ _
 private theorem down_val (j : ℕ) (x : ZMod (p ^ (j + 1))) : (down3 p j x).val = x.val / p :=
   ZMod.val_cast_of_lt (Nat.div_lt_of_lt_mul (by rw [← pow_succ']; exact x.val_lt))
@@ -119,7 +119,7 @@ theorem exists_down_add_carry (j : ℕ) : ∃ κ : ZMod p → ZMod p → ZMod (p
   have split : x.val + y.val = p * (x.val / p + y.val / p) + (x.val % p + y.val % p) := by
     rw [mul_add, add_add_add_comm, Nat.div_add_mod, Nat.div_add_mod]
   have cast : x + y = (x.val + y.val : ℕ) := by simp
-  rw [cast, down_natCast, split, Nat.mul_add_div scaled_adjoint_product_nonneg]
+  rw [cast, down_natCast, split, Nat.mul_add_div prime_pos]
   simp [down3, digit_val]
 theorem exists_down_mul_carry (j : ℕ) (β : ZMod (p ^ (j + 1))) : ∃ κ : ZMod p → ZMod (p ^ j), ∀ x,
     down3 p j (β * x) = reduce2 p j β * down3 p j x + κ (slotCompression p 0 x) := by
@@ -127,17 +127,17 @@ theorem exists_down_mul_carry (j : ℕ) (β : ZMod (p ^ (j + 1))) : ∃ κ : ZMo
   have split : β.val * x.val = p * (β.val * (x.val / p)) + β.val * (x.val % p) := by
     rw [mul_left_comm, ← mul_add, Nat.div_add_mod]
   have cast : β * x = (β.val * x.val : ℕ) := by simp
-  rw [cast, down_natCast, split, Nat.mul_add_div scaled_adjoint_product_nonneg, Nat.cast_add, Nat.cast_mul]
+  rw [cast, down_natCast, split, Nat.mul_add_div prime_pos, Nat.cast_add, Nat.cast_mul]
   simp only [reduce2, down3, digit_val, pow_zero, Nat.div_one]
 theorem down_and_digit_zero_add_up (j : ℕ) (x : ZMod (p ^ (j + 1))) (y : ZMod (p ^ j)) :
     down3 p j (x + up p j y) = down3 p j x + y ∧ slotCompression p 0 (x + up p j y) = slotCompression p 0 x := by
   have cast : x + up p j y = (x.val + p * y.val : ℕ) := by rw [up, Nat.cast_add, ZMod.natCast_zmod_val]
   constructor
-  · rw [cast, down_natCast, Nat.add_mul_div_left _ _ scaled_adjoint_product_nonneg, Nat.cast_add, ZMod.natCast_zmod_val, down3]
+  · rw [cast, down_natCast, Nat.add_mul_div_left _ _ prime_pos, Nat.cast_add, ZMod.natCast_zmod_val, down3]
   · rw [cast, digit_natCast j.succ_pos]
     simp [slotCompression]
 theorem up_reduce_eq_mul (j : ℕ) (x : ZMod (p ^ (j + 1))) : up p j (reduce2 p j x) = p * x := by
-  rw [up, val_red, ← Nat.mul_mod_mul_left, ← pow_succ', ZMod.natCast_mod, Nat.cast_mul, ZMod.natCast_zmod_val]
+  rw [up, val_reduce, ← Nat.mul_mod_mul_left, ← pow_succ', ZMod.natCast_mod, Nat.cast_mul, ZMod.natCast_zmod_val]
 theorem exists_digit_sum_mul_carry {σ : Type} [Fintype σ] {n i : ℕ} (hi : i < n + 1) (a : σ → ZMod (p ^ (n + 1))) :
     ∃ κ : (σ → ZMod (p ^ i)) → ZMod p, ∀ x : σ → ZMod (p ^ (n + 1)),
       slotCompression p i (∑ α, a α * x α) = ∑ α, slotCompression p 0 (a α) * slotCompression p i (x α) + κ fun α => reduce2 p i (x α) := by
@@ -147,8 +147,8 @@ theorem exists_digit_sum_mul_carry {σ : Type} [Fintype σ] {n i : ℕ} (hi : i 
     rw [Finset.mul_sum, ← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun α _ => by rw [mul_left_comm, ← mul_add, Nat.div_add_mod]
   have cast : ∑ α, a α * x α = (∑ α, (a α).val * (x α).val : ℕ) := by simp
-  rw [cast, digit_natCast hi, split, Nat.mul_add_div (pow_pos scaled_adjoint_product_nonneg i), Nat.cast_add, Nat.cast_sum]
-  simp only [val_red, slotCompression, Nat.cast_mul, pow_zero, Nat.div_one]
+  rw [cast, digit_natCast hi, split, Nat.mul_add_div (pow_pos prime_pos i), Nat.cast_add, Nat.cast_sum]
+  simp only [val_reduce, slotCompression, Nat.cast_mul, pow_zero, Nat.div_one]
 end Digits
 
 section Approximation3
@@ -229,7 +229,7 @@ private theorem reduceCoeffs_eq_map_residueHom (a : ℕ →₀ ZMod (p ^ (n + 1)
 private theorem dvd_of_digit_zero_eq_zero {x : ZMod (p ^ (n + 1))} (h : slotCompression p 0 x = 0) : (p : ZMod (p ^ (n + 1))) ∣ x := by
   rw [slotCompression, pow_zero, Nat.div_one, ZMod.natCast_eq_zero_iff] at h
   simpa using Nat.cast_dvd_cast (α := ZMod (p ^ (n + 1))) h
-private def squareThickening (p n : ℕ) [Fact p.Prime] : CoordinateLinearActions.HasUniformSpreadGain (residueHom p n) where
+private def valuationData (p n : ℕ) [Fact p.Prime] : CoordinateLinearActions.NilpotentSectionData (residueHom p n) where
   sec c := c.val
   sec_zero := by simp
   sec_one := by rw [ZMod.val_one, Nat.cast_one]
@@ -245,11 +245,11 @@ theorem exists_surjective_group_reduction : ∃ b : finitaryLinearGroup (ZMod (p
       map_one' := Subtype.ext (LinearEquiv.toLinearMap_injective (CoordinateLinearActions.reduceEnd_one _))
       map_mul' g h := Subtype.ext (LinearEquiv.toLinearMap_injective (CoordinateLinearActions.reduceEnd_mul _ g.1.toLinearMap h.1.toLinearMap)) }
   have lift : ∀ h, ∃ g, b g = h ∧ ∀ m, finitaryLinearGroup.Support2 h m → finitaryLinearGroup.Support2 g m := fun h => by
-    obtain ⟨g, hg, col⟩ := (squareThickening p n).exists_differential_equiv_rat h.1 _ fun l => (squareThickening p n).frobeniusLift_lift (h.1 (Finsupp.single l 1))
+    obtain ⟨g, hg, col⟩ := (valuationData p n).exists_differential_equiv_rat h.1 _ fun l => (valuationData p n).frobeniusLift_lift (h.1 (Finsupp.single l 1))
     have fixed : ∀ l, h.1 (Finsupp.single l 1) = Finsupp.single l 1 → g (Finsupp.single l 1) = Finsupp.single l 1 :=
-      fun l hl => by rw [col, hl, CoordinateLinearActions.HasUniformSpreadGain.lift_basis]
+      fun l hl => by rw [col, hl, CoordinateLinearActions.NilpotentSectionData.lift_basis]
     refine ⟨⟨g, h.2.mono fixed⟩, Subtype.ext hg, fun m hm => ⟨fun l hl => fixed l (hm.1 l hl), fun l hl => ?_⟩⟩
-    exact (col l).symm ▸ ((squareThickening p n).support_lift_subset _).trans (hm.2 l hl)
+    exact (col l).symm ▸ ((valuationData p n).support_lift_subset _).trans (hm.2 l hl)
   refine ⟨b, fun h => (lift h).imp fun _ => And.left, fun g a => ?_, fun h m hm => (lift h).imp fun _ hg =>
     ⟨hg.1, hg.2 m hm⟩⟩
   rw [reduceCoeffs_eq_map_residueHom, reduceCoeffs_eq_map_residueHom]
@@ -258,19 +258,19 @@ private theorem exists_basis_map_of_independent_mod_p {σ : Type} [Finite σ] (a
     (h : LinearIndependent (ZMod p) fun i => reduceCoeffs (a i)) (i : σ ↪ ℕ) :
     ∃ g : finitaryLinearGroup (ZMod (p ^ (n + 1))), ∀ l, g.1 (Finsupp.single (i l) 1) = a l := by
   obtain ⟨g₀, eventually_low_gap_top, controlled_approx_of_same_point⟩ := CoordinateLinearActions.exists_finitary_equiv_of_independent _ h i
-  let v : ℕ → ℕ →₀ ZMod (p ^ (n + 1)) := Function.extend i a fun l => (squareThickening p n).lift (g₀ (Finsupp.single l 1))
-  have off : ∀ l, (¬∃ k, i k = l) → v l = (squareThickening p n).lift (g₀ (Finsupp.single l 1)) :=
+  let v : ℕ → ℕ →₀ ZMod (p ^ (n + 1)) := Function.extend i a fun l => (valuationData p n).lift (g₀ (Finsupp.single l 1))
+  have off : ∀ l, (¬∃ k, i k = l) → v l = (valuationData p n).lift (g₀ (Finsupp.single l 1)) :=
     fun l hl => Function.extend_apply' _ _ l hl
   have hBasisImageEq : ∀ l, CoordinateLinearActions.transferMap (residueHom p n) (v l) = g₀ (Finsupp.single l 1) := fun l => by
     by_cases hl : ∃ k, i k = l
     · obtain ⟨k, rfl⟩ := hl
       rw [controlled_approx_of_same_point, reduceCoeffs_eq_map_residueHom, show v (i k) = a k from i.injective.extend_apply _ _ k]
-    · rw [off l hl, CoordinateLinearActions.HasUniformSpreadGain.frobeniusLift_lift]
-  obtain ⟨g, -, col⟩ := (squareThickening p n).exists_differential_equiv_rat g₀ v hBasisImageEq
+    · rw [off l hl, CoordinateLinearActions.NilpotentSectionData.frobeniusLift_lift]
+  obtain ⟨g, -, col⟩ := (valuationData p n).exists_differential_equiv_rat g₀ v hBasisImageEq
   refine ⟨⟨g, ?_⟩, fun l => (col _).trans (i.injective.extend_apply _ _ l)⟩
   filter_upwards [eventually_low_gap_top, (Set.finite_range i).eventually_cofinite_notMem.filter_mono Nat.cofinite_eq_atTop.ge]
     with l fixed hl
-  rw [col, off l hl, fixed, CoordinateLinearActions.HasUniformSpreadGain.lift_basis]
+  rw [col, off l hl, fixed, CoordinateLinearActions.NilpotentSectionData.lift_basis]
 private theorem nondegenerate_of_basis_images [NeZero q] (hq : 2 ≤ q) {σ : Type} [Fintype σ] [DecidableEq σ] {i : σ ↪ ℕ}
     {g : finitaryLinearGroup (ZMod q)} {a : σ → ℕ →₀ ZMod q} (h : ∀ l, g.1 (Finsupp.single (i l) 1) = a l) :
     Uniform2 fun ω α => tripleForm q ι (a α) ω := by

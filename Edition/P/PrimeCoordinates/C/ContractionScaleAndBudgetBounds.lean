@@ -29,7 +29,7 @@ theorem eventually_variance_and_scale_le : ∀ᶠ s : Sc in scaleFilter, dyadicS
           (inv_anti₀ (by norm_num) ht) 2
       _ = 1 / 100 := by norm_num
   refine ⟨(variance_le_two h₀ (by linarith)).trans h₁, ?_⟩
-  rw [upperScaleNN, Real.coe_toNNReal _ (by unfold hi2; positivity), hi2]
+  rw [upperScaleNN, Real.coe_toNNReal _ (by unfold upperWindow; positivity), upperWindow]
   nlinarith
 
 theorem sq_le_good_prime {C₀ : ℕ} (h₀ : 10 ≤ C₀) {J : ℝ} (hIndexJ : 1 ≤ J) (p : PowerOfTwoConstraints C₀ J) : J ^ 2 ≤ (p.1 : ℕ) :=
@@ -70,7 +70,7 @@ theorem eventually_log_budget_le (n : ℕ) {C₀ : ℕ} (h₀ : 10 ≤ C₀) (k 
   filter_upwards [eventually_size_and_log_bounds n (C₀ := C₀) (by omega), eventually_le_log (100 * (k * ((n + 4) * C₀ + 21) + 2)), eventually_le_log 1, eventually_le_J 1]
     with s ⟨_, hD, _⟩ ht h1 hIndexJ k' hk
   have base : (1 : ℝ) ≤ s.base_proof n C₀ := (one_le_pow₀ hIndexJ).trans (Nat.le_ceil _)
-  have hPowBound8 : (1 : ℝ) ≤ (s.base_proof n C₀ : ℝ) ^ k := one_le_pow₀ base
+  have house_pow_le2 : (1 : ℝ) ≤ (s.base_proof n C₀ : ℝ) ^ k := one_le_pow₀ base
   have hLogThreeLeTwo : Real.log 3 ≤ 2 := (Real.log_le_sub_one_of_pos (by norm_num)).trans (by norm_num)
   have : Real.log (s.budget n C₀ k') ≤ (k * ((n + 4) * C₀ + 21) + 2) * s.t :=
     calc Real.log (s.budget n C₀ k') ≤ Real.log (3 * (s.base_proof n C₀ : ℝ) ^ k) := by
@@ -103,7 +103,7 @@ theorem eventually_budget_ratio_le (n : ℕ) {C₀ : ℕ} (h₀ : 10 ≤ C₀) :
   filter_upwards [eventually_size_and_log_bounds n (C₀ := C₀) (by omega), eventually_le_J 1] with s ⟨_, _, hb⟩ hIndexJ k
   have one : 1 ≤ s.J ^ C₀ := one_le_pow₀ hIndexJ
   have base : (1 : ℝ) ≤ s.base_proof n C₀ := (one_le_pow₀ hIndexJ).trans (Nat.le_ceil _)
-  have hPowBound8 : (1 : ℝ) ≤ (s.base_proof n C₀ : ℝ) ^ k := one_le_pow₀ base
+  have house_pow_le2 : (1 : ℝ) ≤ (s.base_proof n C₀ : ℝ) ^ k := one_le_pow₀ base
   have nodes : ((s.floorJPower C₀ + 1 : ℕ) : ℝ) ≤ 2 * (s.J ^ C₀) ^ 3 := by
     have : (s.floorJPower C₀ : ℝ) ≤ s.J ^ (3 * C₀) := Nat.floor_le (by positivity)
     rw [pow_mul'] at this

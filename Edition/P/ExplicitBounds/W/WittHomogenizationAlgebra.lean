@@ -59,13 +59,13 @@ private def homogenizeLinear (N : ℕ) :
   map_smul' := homogenizeWitt_smul N
 
 omit [Fact p.Prime] in
-private theorem homogenizeWitt_sum {α : Type*} (N : ℕ) (S : Finset α)
+private theorem homogenizeToWeight_sum {α : Type*} (N : ℕ) (S : Finset α)
     (f : α → CoordPolynomial K (fun _ : LiftedVar ι φ s => n)) :
     homogenizeToWeight p K n k hn τ N (∑ i ∈ S, f i) = ∑ i ∈ S, homogenizeToWeight p K n k hn τ N (f i) :=
   map_sum (homogenizeLinear (p := p) (k := k) (hn := hn) (τ := τ) N) f S
 
 omit [Fact p.Prime] in
-private theorem homogenizeWitt_monomial (N : ℕ) (b : WittMultiIndex (fun _ : LiftedVar ι φ s => n)) (c : K) :
+private theorem homogenizeToWeight_monomial (N : ℕ) (b : WittMultiIndex (fun _ : LiftedVar ι φ s => n)) (c : K) :
     homogenizeToWeight p K n k hn τ N (monomial b c) =
       monomial (b + Finsupp.single (homogenizingCoord n hn) (N - tupleWeight p n k τ b)) c := by
   classical
@@ -99,11 +99,11 @@ theorem homogenizeWitt_mul {N N' : ℕ} {F G : CoordPolynomial K (fun _ : Lifted
     conv_lhs => rw [F.as_sum, G.as_sum]
     simp only [Finset.sum_mul_sum, monomial_mul_monomial]
   rw [hFG, homogenizeWitt_eq_sum_of_subset N F subset_rfl,
-    homogenizeWitt_eq_sum_of_subset N' G subset_rfl, Finset.sum_mul_sum, homogenizeWitt_sum]
+    homogenizeWitt_eq_sum_of_subset N' G subset_rfl, Finset.sum_mul_sum, homogenizeToWeight_sum]
   refine Finset.sum_congr rfl fun a ha => ?_
-  rw [homogenizeWitt_sum]
+  rw [homogenizeToWeight_sum]
   refine Finset.sum_congr rfl fun b hb => ?_
-  rw [homogenizeWitt_monomial]
+  rw [homogenizeToWeight_monomial]
   have := totalWeight_le_of_mem hF ha
   have := totalWeight_le_of_mem hG hb
   rw [monomial_mul_monomial, totalWeight_add,
@@ -114,7 +114,7 @@ theorem homogenizeWitt_mul {N N' : ℕ} {F G : CoordPolynomial K (fun _ : Lifted
 omit [Fact p.Prime] in
 theorem homogenizeWitt_one (N : ℕ) :
     homogenizeToWeight (ι := ι) (φ := φ) (s := s) p K n k hn τ N 1 = X (homogenizingCoord n hn) ^ N := by
-  rw [← C_1, C_apply, homogenizeWitt_monomial, X_pow_eq_monomial]
+  rw [← C_1, C_apply, homogenizeToWeight_monomial, X_pow_eq_monomial]
   simp [tupleWeight]
 
 omit [Fact p.Prime] in
@@ -158,11 +158,11 @@ theorem homogenizeWitt_aux_weight {N : ℕ} {F : CoordPolynomial K (fun _ : Lift
 
 omit [Fact p.Prime] in
 private theorem realWeight_eq_natWeight (l : LiftedVar ι φ s) :
-    tupleExpWeight n k τ l = tupleSlotWeight n k τ l := by
-  rcases l with l | _ | _ <;> simp [tupleExpWeight, tupleSlotWeight]
+    liftedWeight n k τ l = tupleSlotWeight n k τ l := by
+  rcases l with l | _ | _ <;> simp [liftedWeight, tupleSlotWeight]
 
 private theorem indexWeight_eq_div (a : WittMultiIndex (fun _ : LiftedVar ι φ s => n)) :
-    indexWeight p (tupleExpWeight n k τ) a = (tupleWeight p n k τ a : ℝ) / (p : ℝ) ^ (n - 1) := by
+    indexWeight p (liftedWeight n k τ) a = (tupleWeight p n k τ a : ℝ) / (p : ℝ) ^ (n - 1) := by
   have hp : (p : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Fact.out : p.Prime).ne_zero
   simp only [indexWeight, tupleWeight, Finsupp.weight_apply, Finsupp.sum, Nat.cast_sum, Finset.sum_div]
   refine Finset.sum_congr rfl fun v _ => ?_
@@ -175,11 +175,11 @@ private theorem indexWeight_eq_div (a : WittMultiIndex (fun _ : LiftedVar ι φ 
   ring
 
 theorem mem_weightAtMost_iff2 (E : ℕ) (F : CoordPolynomial K (fun _ : LiftedVar ι φ s => n)) :
-    F ∈ weightAtMost p _ K (tupleExpWeight n k τ) E ↔ F ∈ tupleWeightAtMost p K n k τ (p ^ (n - 1) * E) := by
+    F ∈ weightAtMost p _ K (liftedWeight n k τ) E ↔ F ∈ tupleWeightAtMost p K n k τ (p ^ (n - 1) * E) := by
   have hp : (0 : ℝ) < (p : ℝ) ^ (n - 1) := by
     have := (Fact.out : p.Prime).pos
     positivity
-  have hWeightSetEq : {a : WittMultiIndex (fun _ : LiftedVar ι φ s => n) | indexWeight p (tupleExpWeight n k τ) a ≤ E} =
+  have hWeightSetEq : {a : WittMultiIndex (fun _ : LiftedVar ι φ s => n) | indexWeight p (liftedWeight n k τ) a ≤ E} =
       {a | tupleWeight p n k τ a ≤ p ^ (n - 1) * E} := by
     ext a
     rw [Set.mem_ofPred_eq, Set.mem_ofPred_eq, indexWeight_eq_div, div_le_iff₀ hp, mul_comm]
@@ -205,14 +205,14 @@ theorem homogenize_dehomogenize {N : ℕ} {G : CoordPolynomial K (fun _ : Lifted
     homogenizeToWeight p K n k hn τ N (dehomogenize K n hn G) = G := by
   classical
   conv_rhs => rw [G.as_sum]
-  conv_lhs => rw [G.as_sum, map_sum, homogenizeWitt_sum]
+  conv_lhs => rw [G.as_sum, map_sum, homogenizeToWeight_sum]
   refine Finset.sum_congr rfl fun b hb => ?_
   have hw : tupleWeight p n k τ b = N :=
     (mem_restrictSupport_iff K).mp hG (Finset.mem_coe.mpr hb)
   have hsplit := Finsupp.erase_add_single (homogenizingCoord n hn) b
   rw [← hsplit, totalWeight_add, totalWeight_single_homog] at hw
   conv_lhs => rw [← hsplit]
-  rw [dehomogenize_monomial _ Finsupp.erase_same, homogenizeWitt_monomial,
+  rw [dehomogenize_monomial _ Finsupp.erase_same, homogenizeToWeight_monomial,
     show N - tupleWeight p n k τ (b.erase (homogenizingCoord n hn)) = b (homogenizingCoord n hn) by omega,
     hsplit]
 

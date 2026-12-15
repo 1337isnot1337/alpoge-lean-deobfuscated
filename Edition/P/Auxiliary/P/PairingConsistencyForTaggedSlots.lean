@@ -18,10 +18,10 @@ set_option linter.unusedSectionVars false
 noncomputable section
 variable [Val]
 
-abbrev degree2 (x : ℕ) := Bool ⊕ Fin (x + 1)
+abbrev MaskIndex (x : ℕ) := Bool ⊕ Fin (x + 1)
 abbrev squareCoords (x : ℕ) := Bool × Fin (x + 2)
-abbrev CombinedMaskIndex (x : ℕ) := degree2 x ⊕ squareCoords x
-abbrev MaskAssignmentIndex (x w : ℕ) := CombinedMaskIndex x ⊕ degree2 x × Fin w
+abbrev CombinedMaskIndex (x : ℕ) := MaskIndex x ⊕ squareCoords x
+abbrev MaskAssignmentIndex (x w : ℕ) := CombinedMaskIndex x ⊕ MaskIndex x × Fin w
 abbrev FourVertexGadgets (x w : ℕ) := Bool → (MaskAssignmentIndex x w ⊕ (BlockCoordinate x w ⊕ TaggedSlotIndex x w) ⊕ Bool × BlockCoordinate x w → F) → LaurentPoly
 abbrev MaskPayloadIndex (J T : Type) (x w : ℕ) := (J × TransferRowIndex (x + 1)) × ((Bool ⊕ T) ⊕ Fin w)
 abbrev SlotFactorFamily (J CodeBit T : Type) (x w : ℕ) :=
@@ -32,7 +32,7 @@ variable {x w : ℕ} {J CodeBit T L : Type} [Fintype J] [Fintype CodeBit] [Finty
 
 def equalHalvesIndicator (t : Bool × L → F) : LaurentPoly := indicator2 (∀ k, t (false, k) = t (true, k))
 def replaceActivityBit (b : J → F) (p : J × (Bool ⊕ CodeBit)) : F := p.2.elim (cond · (b p.1) (c p.1 (.inl false))) fun k => c p.1 (.inr k)
-def pairConsistencyInput (u : J → MaskAssignmentIndex x w → F) (o : Option (degree2 x)) (p : J × ((Bool ⊕ T) ⊕ Fin w)) : F :=
+def pairConsistencyInput (u : J → MaskAssignmentIndex x w → F) (o : Option (MaskIndex x)) (p : J × ((Bool ⊕ T) ⊕ Fin w)) : F :=
   p.2.elim (Sum.elim (cond · (o.elim (c p.1 (.inl true)) fun r => u p.1 (.inl (.inl r))) (c p.1 (.inl false)))
     (Function.extend intervalProjection2 (fun k => c p.1 (.inr k)) 0))
     (o.elim (Function.extend em (fun k => u p.1 (.inl k)) 0) fun r i => u p.1 (.inr (r, i)))
@@ -46,7 +46,7 @@ def translateWitt (m : J → CombinedMaskIndex x → F) (σ : J → TaggedSlotIn
 def partner2 : J → J := (inv2 c).choose
 def DegreeCompatible (j : J) : Prop := c j (.inl true) = 1 → c j (.inl false) = 1
 
-def PartitionPathRenaming : Prop := ∀ b a m θ y σ t, A b (Sum.elim (Sum.elim (Sum.elim a m) θ) (Sum.elim (Sum.elim y σ) t)) ≠ 0 →
+def HasSparseSupport : Prop := ∀ b a m θ y σ t, A b (Sum.elim (Sum.elim (Sum.elim a m) θ) (Sum.elim (Sum.elim y σ) t)) ≠ 0 →
   (∀ j k, a j = 0 → θ (j, k) = 0) ∧ (∀ h c k, m (h, c) = 0 → σ (h, ⟨c, k⟩) = 0) ∧
   (∀ h, wt (fun c => m (h, c)) ≤ 1) ∧ hWitness a ≤ 1 ∧ wt a ≤ 1 + (x + 1) * hWitness a
 def TrueBranchIndependent : Prop := ∀ u y t t', A true (Sum.elim u (Sum.elim y t)) = A true (Sum.elim u (Sum.elim y t'))
@@ -75,7 +75,7 @@ lemma same_key_eq_iff_paired_eq (h : isPairingInvolution c π) (y : J → L → 
     (∀ i j, sameActiveKey c i j → ∀ k, y i k = y j k) ↔ ∀ i, c i (.inl true) = 1 → ∀ k, y i k = y (π i) k :=
   (h.sub2 c (fun _ a => ⟨a, paired_index_active h a⟩) (fun _ => rfl) fun _ _ => .rfl).2 y
 
-lemma supportFunction (h1 : PartitionPathRenaming A) {c : Bool ⊕ CodeBit → F} {u σ y t} (h : squareInterp A c u σ y t ≠ 0) :
+lemma supportFunction (h1 : HasSparseSupport A) {c : Bool ⊕ CodeBit → F} {u σ y t} (h : squareInterp A c u σ y t ≠ 0) :
     AdmissibleMask (c (.inl true)) (fun k => u (.inl k)) ∧ (∀ j i, u (.inl (.inl j)) = 0 → u (.inr (j, i)) = 0) ∧
     ∀ h c i, u (.inl (.inr (h, c))) = 0 → σ (h, ⟨c, i⟩) = 0 := by
   have k := fun b => h1 b ((u ∘ .inl) ∘ .inl) ((u ∘ .inl) ∘ .inr) (u ∘ .inr) y σ t
@@ -92,7 +92,7 @@ lemma prod_pair_consistency_indicators {u : J → MaskAssignmentIndex x w → F}
     ∀ r i, u j (.inl (.inl r)) = 0 → u j (.inr (r, i)) = 0) :
     ∏ o, pairConsistencyIndicator (pairConsistencyInput intervalProjection2 em c u o) = indicator2 (hasOppositePairs c ∧ ∀ j, u j = u (partner2 c j)) := by
   simp only [pairConsistencyIndicator, prod_boolIndicator, Option.forall]
-  refine boolIndicator_congr (and_assoc.trans (and_congr (by simp only [hasOppositePairs, sameActiveKey, pairConsistencyInput, Sum.elim_inl, Sum.elim_inr, extend_zero_eq_iff]; rfl)
+  refine bool_indicator_congr (and_assoc.trans (and_congr (by simp only [hasOppositePairs, sameActiveKey, pairConsistencyInput, Sum.elim_inl, Sum.elim_inr, extend_zero_eq_iff]; rfl)
     .rfl) |>.trans (and_congr_right fun v => ?_))
   have h := chosen_pairing_is_involution c v
   generalize partner2 c = π at h

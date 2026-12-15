@@ -52,7 +52,7 @@ theorem exists_label_of_tensor_ne_zero {z : V → N.X} (h : N.toTensor2 z ≠ 0)
   exact ⟨u, of_ite_zero_ne_zero hu⟩
 
 variable {N} in
-theorem diagonal_product_ne_zero (h : ∃ u, N.c u ≠ 0) : N.toTensor2 ≠ 0 :=
+theorem to_tensor_ne_zero_of_coeff_ne_zero (h : ∃ u, N.c u ≠ 0) : N.toTensor2 ≠ 0 :=
   let ⟨u, hu⟩ := h
   Function.ne_iff.2 ⟨N.l u, N.tensor_at_label u ▸ hu⟩
 
@@ -65,7 +65,7 @@ private theorem sum_single_vertex_weight {A : Type} (w : A → ℝ) (x : V → A
 
 theorem val_le_add_of_weights (h0 : ∃ u, N.c u ≠ 0) {w w' : N.X → ℝ} {c : ℝ} (h : ∀ u, w (N.l u o) ≤ w' (N.l u o) + c) :
     N.val φ o w ≤ N.val φ o w' + c := by
-  refine φ.weighted_le_add_of_le (diagonal_product_ne_zero h0) fun x hx => ?_
+  refine φ.weighted_le_add_of_le (to_tensor_ne_zero_of_coeff_ne_zero h0) fun x hx => ?_
   obtain ⟨u, rfl⟩ := exists_label_of_tensor_ne_zero hx
   rw [sum_single_vertex_weight, sum_single_vertex_weight]
   exact h u
@@ -77,7 +77,7 @@ theorem val_le_of_label_map (e : N'.U → N.U) (hc : ∀ u, N.c (e u) = N'.c u)
   classical
   have he : Function.Injective e := fun u u' h => N'.inj (funext fun v => hl u u' v (by rw [h]))
   set A : V → N'.X → N.X → ℤ := fun v a b => if ∃ u, N'.l u v = a ∧ N.l (e u) v = b then 1 else 0 with hA
-  have hAux (x : V → N'.X) (u : N.U) : (∀ v, A v (x v) (N.l u v) ≠ 0) ↔ ∃ u', e u' = u ∧ x = N'.l u' := by
+  have hNeZeroIff (x : V → N'.X) (u : N.U) : (∀ v, A v (x v) (N.l u v) ≠ 0) ↔ ∃ u', e u' = u ∧ x = N'.l u' := by
     simp only [hA, ne_eq, ite_eq_right_iff, one_ne_zero, imp_false, not_not]
     refine ⟨fun h => ?_, ?_⟩
     · obtain ⟨u', rfl⟩ := hk u fun v => (h v).imp fun _ h' => h'.2
@@ -86,26 +86,26 @@ theorem val_le_of_label_map (e : N'.U → N.U) (hc : ∀ u, N.c (e u) = N'.c u)
       exact h1.symm.trans (hl _ _ v h2)
     · rintro ⟨u', rfl, rfl⟩ v
       exact ⟨u', rfl, rfl⟩
-  have hProdBound (x : V → N'.X) (u : N.U) :
+  have hProdEq (x : V → N'.X) (u : N.U) :
       ∏ v, (A v (x v) (N.l u v) : ℚ) = if ∃ u', e u' = u ∧ x = N'.l u' then 1 else 0 := by
     split_ifs with h
     · exact prod_eq_one fun v _ => by
-        have := (hAux x u).2 h v
+        have := (hNeZeroIff x u).2 h v
         simp only [hA] at this ⊢
         rw [ite_eq_left (ite_ne_right_iff.1 this).1, Int.cast_one]
-    · obtain ⟨v, hWitness⟩ := not_forall.1 (mt (hAux x u).1 h)
+    · obtain ⟨v, hWitness⟩ := not_forall.1 (mt (hNeZeroIff x u).1 h)
       exact prod_eq_zero (mem_univ v) (by rw [not_not.1 hWitness, Int.cast_zero])
-  refine φ.weighted_le_of_int_map A (fun x => ?_) (diagonal_product_ne_zero h0) fun x z hz hx => ?_
+  refine φ.weighted_le_of_int_map A (fun x => ?_) (to_tensor_ne_zero_of_coeff_ne_zero h0) fun x z hz hx => ?_
   · have h1 : localApply (fun v a b => (A v a b : ℚ)) N.toTensor2 x = ∑ u, (∏ v, (A v (x v) (N.l u v) : ℚ)) * N.c u := by
       simp only [localApply, toTensor2, mul_sum, mul_ite, mul_zero]
       rw [sum_comm]
       simp only [sum_ite_eq', mem_univ, ite_true]
     rw [h1, toTensor2]
     refine Fintype.sum_of_injective e he _ _ (fun u hu => ?_) fun u => ?_
-    · rw [hProdBound, ite_eq_right (fun ⟨u', h, _⟩ => hu ⟨u', h⟩), zero_mul]
-    · simp only [hProdBound, he.eq_iff, exists_eq_left, hc, ite_mul, one_mul, zero_mul]
+    · rw [hProdEq, ite_eq_right (fun ⟨u', h, _⟩ => hu ⟨u', h⟩), zero_mul]
+    · simp only [hProdEq, he.eq_iff, exists_eq_left, hc, ite_mul, one_mul, zero_mul]
   · obtain ⟨u, rfl⟩ := exists_label_of_tensor_ne_zero hz
-    obtain ⟨u', rfl, rfl⟩ := (hAux x u).1 hx
+    obtain ⟨u', rfl, rfl⟩ := (hNeZeroIff x u).1 hx
     rw [sum_single_vertex_weight, sum_single_vertex_weight]
     exact hw u'
 
@@ -124,10 +124,10 @@ theorem val_eq_of_zero_off_range (e : N'.U → N.U) (hs : ∀ u ∉ Set.range e,
     {w' : N'.X → ℝ} {w : N.X → ℝ} (hw : ∀ u, w' (N'.l u o) = w (N.l (e u) o)) : N'.val φ o w' = N.val φ o w := by
   have he : Function.Injective e := fun u u' h => N'.inj (funext fun v => (hl u u' v).1 (by rw [h]))
   let N₀ : LabeledTensor2 V := ⟨N'.U, N.X, N'.c, fun u => N.l (e u), N.inj.comp he⟩
-  have hScaleAux2 : N₀.toTensor2 = N.toTensor2 := funext fun z =>
+  have hTensorEq : N₀.toTensor2 = N.toTensor2 := funext fun z =>
     Fintype.sum_of_injective e he _ _ (fun u hu => by rw [hs u hu, ite_self]) fun u => by rw [hc]
   exact (val_eq_measure (N := N₀) (N' := N') φ o (fun u => u) Function.surjective_id (fun _ => rfl) hl h0 hw).trans
-    (congrArg (φ.weightedValue · _) hScaleAux2)
+    (congrArg (φ.weightedValue · _) hTensorEq)
 
 section cat
 variable {M : Type} [Fintype M] [DecidableEq M] (N) (b : N.X → Bool) {o} {S : Finset V} (ho : o ∈ S) (m₀ : M)
@@ -188,17 +188,17 @@ theorem val_cat (h0 : ∃ u, N.c u ≠ 0) (w : N.X → ℝ) :
   have hb' (x : V → N.X) (hx : N.toTensor2 x ≠ 0) (v : V) : b (x v) = b (x o) := by
     obtain ⟨u, rfl⟩ := exists_label_of_tensor_ne_zero hx
     exact hb u v
-  have h1 := tagged_value_eq_shifted (b := fun _ => b) (o := o) (S := S) (m₀ := m₀) φ (diagonal_product_ne_zero h0) hb'
+  have h1 := tagged_value_eq_shifted (b := fun _ => b) (o := o) (S := S) (m₀ := m₀) φ (to_tensor_ne_zero_of_coeff_ne_zero h0) hb'
     fun v a => if v = o then w a else 0
   refine Eq.trans (le_antisymm ?_ ?_) (h1.trans ?_)
   · obtain ⟨u, hu⟩ := h0
     refine weighted_value_le_of_pullback φ (fun _ a => a) (fun v (a : N.X × M) => v ∉ S → b a.1 → a.2 = m₀)
       (fun x hx => cat_tensor_eq_tagged_tensor ho m₀ hb x hx) (fun x hx => by_contra fun hNonzero => hx ?_)
-      (diagonal_product_ne_zero ⟨⟨(u, m₀), .inr rfl⟩, hu⟩) fun _ _ => le_rfl
+      (to_tensor_ne_zero_of_coeff_ne_zero ⟨⟨(u, m₀), .inr rfl⟩, hu⟩) fun _ _ => le_rfl
     obtain ⟨p, rfl⟩ := exists_label_of_tensor_ne_zero hNonzero
     exact fun v hWitness _ => ite_eq_right hWitness
   · refine φ.weighted_le_of_pullback (fun v a => (a.1, if v ∉ S ∧ b a.1 then m₀ else a.2)) (fun x => ?_)
-      (tagged_tensor_ne_zero (diagonal_product_ne_zero h0)) fun _ _ => le_rfl
+      (tagged_tensor_ne_zero (to_tensor_ne_zero_of_coeff_ne_zero h0)) fun _ _ => le_rfl
     rw [cat_tensor_eq_tagged_tensor ho m₀ hb _ fun v hWitness hm => ite_eq_left ⟨hWitness, hm⟩]
     refine mul_eq_mul_left_iff.2 (or_iff_not_imp_right.2 fun hNonzero => ?_)
     have h2 := hb' _ hNonzero

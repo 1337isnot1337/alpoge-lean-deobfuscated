@@ -37,7 +37,7 @@ variable {St EncodedState E squareCoords Y Index4 complementDigitSum ι : Type} 
 def term (i : ℕ) (st : St) (x : Fin 4 → Y → F) : LaurentPoly :=
   ∑ d : Fin 4 → E → F, indicator2 (maskedAgreement (S.mask st) d) * ∏ v, mono i (S.τ v st (x v) (d v))
 def flagWeightsSatisfy (Q : squareCoords → ℕ → Prop) (st : Index4 → St) : Prop := ∀ k, Q k (wt fun b => S.flag (st b) k)
-def generated_app [Fintype St] (i : ℕ) (Q : squareCoords → ℕ → Prop) (x : Index4 → Fin 4 → Y → F) : LaurentPoly :=
+def evaluate [Fintype St] (i : ℕ) (Q : squareCoords → ℕ → Prop) (x : Index4 → Fin 4 → Y → F) : LaurentPoly :=
   ∑ st : Index4 → St, indicator2 (S.flagWeightsSatisfy Q st) * ∏ b, S.term i (st b) (x b)
 def combinedMask (st : Index4 → St) (ch : Option Bool) (p : Index4 × E) : F := S.mask (st p.1) ch p.2
 def vertexProduct (i : ℕ) (v : Fin 4) (st : Index4 → St) (x : Index4 → Y → F) (d : Index4 × E → F) : LaurentPoly :=
@@ -53,7 +53,7 @@ lemma prod_terms_eq_sum_vertex_products (i : ℕ) (st : Index4 → St) (x : Inde
   refine Fintype.sum_equiv ⟨fun a v p => a p.1 v p.2, fun d b v e => d v (b, e), fun _ => rfl, fun _ => rfl⟩ _ _
     fun a => ?_
   rw [prod_mul_distrib, prod_boolIndicator, prod_comm]
-  refine congrArg₂ _ (boolIndicator_congr ?_) rfl
+  refine congrArg₂ _ (bool_indicator_congr ?_) rfl
   exact ⟨fun h ch p => h p.1 ch p.2, fun h b ch e => h ch (b, e)⟩
 
 def centeredMatrixOfCode (enc : St → EncodedState) (dec : EncodedState → St) : Scheme2 EncodedState E squareCoords Y where
@@ -62,7 +62,7 @@ def centeredMatrixOfCode (enc : St → EncodedState) (dec : EncodedState → St)
   τ v c x d := if enc (dec c) = c then S.τ v (dec c) x d else (0, 0)
 
 lemma generated_eq_of_state_encoding [Fintype St] [Fintype EncodedState] {enc : St → EncodedState} {dec : EncodedState → St} (h : ∀ st, dec (enc st) = st) (i Q)
-    (x : Index4 → Fin 4 → Y → F) : (S.centeredMatrixOfCode enc dec).generated_app i Q x = S.generated_app i Q x := by
+    (x : Index4 → Fin 4 → Y → F) : (S.centeredMatrixOfCode enc dec).evaluate i Q x = S.evaluate i Q x := by
   refine (Fintype.sum_of_injective (fun st b => enc (st b)) (fun a a' e => funext fun b => ?_) _ _
     (fun c hc => ?_) fun st => ?_).symm
   · rw [← h (a b), ← h (a' b)]; exact congrArg dec (congrFun e b)
@@ -119,11 +119,11 @@ lemma masked_agreement_size_bound (hS : S.LocallyRealizable V i) (hc : ∀ b k, 
     indicator_forall fun v : Fin 4 => indicator_forall fun v' : Fin 4 => atom_relation (DependsOnOneCoord.coord3 (.inr p)) ((hd v p).reindex2 Sum.inl)
       ((hd v' p).reindex2 Sum.inl) fun m a b => m = 1 → shareChannel ch v v' → a = b)
   refine congr_fun2 (of_size_le this (by simp only [Fintype.card_option, Fintype.card_bool, Fintype.card_fin]; omega))
-    fun x => boolIndicator_congr ⟨fun h ch p v v' hm => h ch p hm v v', fun h ch p hm v v' => h ch p v v' hm⟩
+    fun x => bool_indicator_congr ⟨fun h ch p v v' hm => h ch p hm v v', fun h ch p hm v v' => h ch p v v' hm⟩
 
 lemma generated_size_bound [Fintype complementDigitSum] (hS : S.LocallyRealizable V i) (Q : squareCoords → ℕ → Prop) {y : (ι → F) → Index4 → Fin 4 → Y → F}
     (hy : ∀ b v k, DependsOnOneCoord (y · b v k)) : hasSizeBound (card (Index4 × complementDigitSum) + 5000 * (card squareCoords + 2) * (card Index4 + 1) + 55 * card (Index4 × E))
-      fun x => S.generated_app i Q (y x) := by
+      fun x => S.evaluate i Q (y x) := by
   let A := (ι ⊕ Index4 × complementDigitSum) ⊕ Fin 4 × Index4 × E
   have h1 : hasSizeBound _ fun x : A → F => indicator2 (maskedAgreement (S.combinedMask fun b k => x (.inl (.inr (b, k)))) fun v p => x (.inr (v, p))) *
       ∏ v, S.vertexProduct i v (fun b k => x (.inl (.inr (b, k)))) (fun b => y (fun j => x (.inl (.inl j))) b v)
@@ -136,7 +136,7 @@ lemma generated_size_bound [Fintype complementDigitSum] (hS : S.LocallyRealizabl
   · rw [Fintype.card_prod (Fin 4)]
     simp only [Fintype.card_fin]
     nlinarith
-  · simp only [generated_app, prod_terms_eq_sum_vertex_products, Sum.elim_inl, Sum.elim_inr]
+  · simp only [evaluate, prod_terms_eq_sum_vertex_products, Sum.elim_inl, Sum.elim_inr]
     rw [← sum_uncurry]
     refine sum_congr rfl fun c _ => ?_
     rw [← sum_uncurry (A := Fin 4)]

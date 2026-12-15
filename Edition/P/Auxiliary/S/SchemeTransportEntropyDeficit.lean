@@ -38,7 +38,7 @@ theorem sliceBaseValue_le_entropy_penalty (hs : s.IsStandard (Local2 I E)) : ∃
   rw [sliceBaseValue, hπ.normalized_row_entropy, sub_le_iff_le_add, div_le_iff₀' hn', ofFlat_val]
   linarith [hK F j n L τ hj hL hn h0]
 
-theorem exists_disjoint_prime_factor_split [Nonempty ρ] (F : Flat) (hs : s.IsStandard (Local2 I E)) (Φ : ℕ × ℕ → WeightedValuationBounds (SchemeVertex E))
+theorem exists_transport_entropy_approximation [Nonempty ρ] (F : Flat) (hs : s.IsStandard (Local2 I E)) (Φ : ℕ × ℕ → WeightedValuationBounds (SchemeVertex E))
     (hΦ : ∀ p {X : SchemeVertex E → Type} [∀ v, Fintype (X v)] (T : (∀ v, X v) → ℚ), Integral T → T ≠ 0 →
       (Φ p).val T ≤ F.val (mkLabeled T (schemeLabels E p.2 p.1)))
     (J : Functional BinaryIndex)
@@ -53,7 +53,7 @@ theorem exists_disjoint_prime_factor_split [Nonempty ρ] (F : Flat) (hs : s.IsSt
   obtain ⟨w, hw, hcol, hBound⟩ := exists_transport_of_entropy_gap (v := s.v) ingredientsUltrafilter (π := fun p => normalizeTransport (π p) (n p))
     (tendsto_fst_atTop.mono_left scheme_ultrafilter_le) (K := K + (|1 - J s| + ∑ i, |s.β i| + 1)) (by
       filter_upwards [h, scheme_ultrafilter_le (eventually_scale_and_size_bounds (I := I)),
-        hJs.eventually (lt_mem_nhds (sub_one_lt (J s)))] with p ⟨ht, hπ⟩ ⟨hL, hj⟩ hLow4
+        hJs.eventually (lt_mem_nhds (sub_one_lt (J s)))] with p ⟨ht, hπ⟩ ⟨hL, hj⟩ affine_height_le_projection_add_const
       refine ⟨hπ.normalized_isProbabilityTransport ht.pos ht.ne, ?_⟩
       have h1 := ht.sliceBaseValue_lower_bound (K := 1 - J s) (by linarith) (by linarith)
       have h2 := hK F p.2 (n p) p.1 (τ p) (π p) hj (by linarith) ht.pos ht.ne hπ
@@ -88,11 +88,11 @@ theorem exists_slice_prime_loss_bound [Nonempty ρ] (C : MinimalFlatLiouvilleDat
   obtain ⟨K, hK⟩ := exists_coupling_prime_sum_bound C hs
   set D := |K₀| + ∑ i, |s.β i| + 1 with hD
   have hD0 : 0 ≤ D := by positivity
-  refine ⟨1 + K * (D + 1), fun j L hj hL hLow4 => ?_⟩
+  refine ⟨1 + K * (D + 1), fun j L hj hL affine_height_le_projection_add_const => ?_⟩
   have hLPos : 0 < L := by linarith
   obtain ⟨n, τ, ht, hSlice2⟩ := exists_nearOptimalSlice (ofFlat C.F.toTensorValuation (schemeLabels E j L)) hs hj hLPos K
   have hn : (0 : ℝ) < n := by exact_mod_cast ht.pos
-  have hSliceBound := ht.sliceBaseValue_lower_bound (by linarith) hLow4
+  have hSliceBound := ht.sliceBaseValue_lower_bound (by linarith) affine_height_le_projection_add_const
   rw [sliceBaseValue, le_sub_iff_add_le, le_div_iff₀' hn, ofFlat_val] at hSliceBound
   obtain ⟨π, h1, h2, h3, hPiProp⟩ := hK j n L (n * D) τ hj hL ht.pos (by positivity) ht.ne (by linarith)
   have hπ : IsSliceTransport s.v τ π := ⟨h1, h2, h3⟩

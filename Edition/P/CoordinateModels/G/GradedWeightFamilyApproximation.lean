@@ -38,19 +38,19 @@ theorem gram_partition_low (hp : 7 ≤ p) (hE : Uniform2 E) (h : isAdmissibleWei
   have one : partitionValue W E = low D n 1 n E := by
     rw [← weighted_digit_sum_one (D := D) hE]
     exact DigitCombination.weighted_digit_sum_congr (fun i hi => by simp [initialDigitWeights, hi]) E
-  rw [one, gram_image_translated_image hp hE DigitCombination.admissible_one h le_rfl, min_eq_right hj]
+  rw [one, gram_image_translated_image hp hE DigitCombination.is_admissible_weight_one h le_rfl, min_eq_right hj]
   simp [logInner, logIntegral]
 
 variable (D) in
 theorem exists_controlled_span_data (hp : 7 ≤ p) (hE : Uniform2 E) : ∃ stepLevel, ControlledSpanData (prefixPartitionSum W n E) stepLevel (DigitCombination.digitSumSet D E) (GeneralPosition2 D E) := by
-  obtain ⟨stepLevel, of_equiv2, eval_pairing_cancels⟩ := exists_opposite_orthogonal_on D hE
+  obtain ⟨stepLevel, hOppositeOn, hPairingCancels⟩ := exists_opposite_orthogonal_on D hE
   have mass : ∀ {η l : ℝ} (h : PrimeCoordinates.Orthogonal2 p η l) (L : OrderedLevels D η l) {j : ℕ} (hj : j ≤ n),
       pairing2 (partitionValue W E) (low D n (windowIndicator η l) j E) = pairing2 (partitionValue W E) ((L.G j).up n E) := fun h L j hj => by
     rw [gram_partition_low hp hE (window_indicator_admissible _ _) hj, ((L.good j).up_properties h hj).2.2.2.2.1 E hE, logIntegral, h.window_indicator_moments.1]
-  refine ⟨stepLevel, of_equiv2, DigitCombination.digitSumSet_flat hE, eval_pairing_cancels, fun x y hx => ?_, fun x y hx => ?_, fun x y x' y' hx hx' => ?_⟩
+  refine ⟨stepLevel, hOppositeOn, DigitCombination.digitSumSet_flat hE, hPairingCancels, fun x y hx => ?_, fun x y hx => ?_, fun x y x' y' hx hx' => ?_⟩
   · cases hx with
-    | jets h hI L hj => exact lower_left_block_mem_hom (window_indicator_admissible _ _) _
-    | top => exact ⟨_, fun _ => DigitCombination.admissible_one, (weighted_digit_sum_one hE).symm⟩
+    | jets h hI L hj => exact low_mem2 (window_indicator_admissible _ _) _
+    | top => exact ⟨_, fun _ => DigitCombination.is_admissible_weight_one, (weighted_digit_sum_one hE).symm⟩
   · cases hx with
     | jets h hI L hj => exact controlled_approx_window_low h L hj hE
     | top => exact ControlledApprox.refl2 _ _
@@ -98,7 +98,7 @@ theorem graded_family_window_indicator {η l : ℝ} (h : PrimeCoordinates.Orthog
   unit j := (L.good j).unit
   sh _ _ _ i := window_generator_shift h L i
 
-theorem level_top_eqv_identity : StructuralData D 0 fun _ _ => 0 where
+theorem zero_family : StructuralData D 0 fun _ _ => 0 where
   weight3 := DigitCombination.zero_weight_admissible
   span n j _ E hE := by
     have : low D n 0 j E = 0 := by
@@ -121,16 +121,16 @@ theorem StructuralData.smul (F : StructuralData D γ X) (c : ℝ≥0) : Structur
   unit j β E hE := by rw [F.unit j β E hE]
   sh n j j' i hj hj' hi := (F.sh n j j' i hj hj' hi).smul c
 
-theorem shiftedGlue_add_of_inf_le {κ : ZMod (p ^ n)} {x x' y y' : LevelFunction W n} (hx : EquivariantPolarFamily x) (hx' : EquivariantPolarFamily x')
+theorem tagged_slot_index_add {κ : ZMod (p ^ n)} {x x' y y' : LevelFunction W n} (hx : EquivariantPolarFamily x) (hx' : EquivariantPolarFamily x')
     (hxx : ∀ E, Uniform2 E → InFixedPolar (x E ⊞₂ x' E)) (hy : Eqv y) (hy' : Eqv y') (s : DigitCombination.TaggedSlotIndex κ x y) (s' : DigitCombination.TaggedSlotIndex κ x' y') :
     DigitCombination.TaggedSlotIndex κ (fun E => x E ⊞₂ x' E) fun E => y E ⊞₂ y' E := fun E E' hE => by
-  have splitPowerCoordinates : ∀ {L}, Uniform2 (pair2 L E') →
+  have hAddRearrange : ∀ {L}, Uniform2 (pair2 L E') →
       (x L ⊞₂ x' L) ⊞₂ (y E' ⊞₂ y' E') = (x L ⊞₂ y E') ⊞₂ (x' L ⊞₂ y' E') := fun hL => by
     obtain ⟨h₁, h₂, ind⟩ := nondegenerate_pair_iff.1 hL
     exact (indep_product_formulas ind (hx.outputNode _ h₁) (hx'.outputNode _ h₁) (hxx _ h₁) (hx.eqv.perm_apply_eq_of_fixes_torsion h₁) (hx'.eqv.perm_apply_eq_of_fixes_torsion h₁) (hy.perm_apply_eq_of_fixes_torsion h₂)
       (hy'.perm_apply_eq_of_fixes_torsion h₂)).2.2.symm
   beta_reduce
-  rw [splitPowerCoordinates hE, splitPowerCoordinates (DigitCombination.nondegenerate_shear2 hE κ), s E E' hE, s' E E' hE]
+  rw [hAddRearrange hE, hAddRearrange (DigitCombination.nondegenerate_shear2 hE κ), s E E' hE, s' E E' hE]
 
 theorem StructuralData.box (hp : 7 ≤ p) (F : StructuralData D γ X) (F' : StructuralData D γ' X') : StructuralData D (γ + γ') fun j E => X j E ⊞₂ X' j E := by
   have span : ∀ ⦃n j : ℕ⦄, j ≤ n → ∀ ⦃E : SampleDomain → ZMod (p ^ n)⦄, Uniform2 E →
@@ -144,7 +144,7 @@ theorem StructuralData.box (hp : 7 ≤ p) (F : StructuralData D γ X) (F' : Stru
     span := span
     eqv j g E hE := by rw [smul_box2, F.eqv j g E hE, F'.eqv j g E hE]
     unit j β E hE := by rw [F.unit j β E hE, F'.unit j β E hE]
-    sh n j j' i hj hj' hi := shiftedGlue_add_of_inf_le (F.symmetric2 hp hj) (F'.symmetric2 hp hj)
+    sh n j j' i hj hj' hi := tagged_slot_index_add (F.symmetric2 hp hj) (F'.symmetric2 hp hj)
       (fun E hE =>
         let ⟨_, G⟩ := exists_controlled_span_data D hp hE
         in_fixed_polar_of_controlled_digit_sum hp hE (initial_digit_weights_admissible (F.weight3.add F'.weight3) j) (G.controlledApprox (span hj hE)))
@@ -155,7 +155,7 @@ theorem exists_graded_family_approx (hp : 7 ≤ p) (h : isWindowWeight p γ) {ε
   obtain ⟨k, η, l, c, par, lt⟩ := exists_window_combination_approx hp h hε
   obtain ⟨X, F⟩ : ∃ X, StructuralData D (∑ i, c i • windowIndicator (η i) (l i)) X := by
     refine Finset.sum_induction _ (fun γ => ∃ X, StructuralData D γ X) (fun _ _ ⟨_, F⟩ ⟨_, F'⟩ => ⟨_, F.box hp F'⟩)
-      ⟨_, level_top_eqv_identity⟩ fun i _ => ?_
+      ⟨_, zero_family⟩ fun i _ => ?_
     obtain ⟨L⟩ := exists_lp_isometry_of_opposite_pairs (D := D) (par i).1
     exact ⟨_, (graded_family_window_indicator (par i).1 (par i).2 L).smul (c i)⟩
   exact ⟨_, X, F, lt⟩

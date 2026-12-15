@@ -43,7 +43,7 @@ theorem topPath (Φ : Flat L ν) : Φ.Rep (fun _ => 0) 0 := by
 theorem real_univ_eq_rank (Φ : Flat L ν) : ν.real univ = mass2 L := by
   rw [← distribution_univ 0, Φ.law Φ.topPath, map_measureReal_apply measurable_const .univ, preimage_univ]
 
-theorem val_insert_component_le (hx : Φ.Rep f x) (a : ℝ) : val (x.step a) = ν.real (f ⁻¹' Ici a) := by
+theorem val_step_eq_measureReal (hx : Φ.Rep f x) (a : ℝ) : val (x.step a) = ν.real (f ⁻¹' Ici a) := by
   rw [← distribution_Ici, Φ.law hx, map_measureReal_apply (Φ.measurable_coe_real hx) measurableSet_Ici]
 
 theorem integral_law_eq_integral_comp (hx : Φ.Rep f x) {F : ℝ → ℝ} (hF : Measurable F) : ∫ t, F t ∂x.extendedGroupLaw = ∫ ω, F (f ω) ∂ν := by
@@ -84,13 +84,13 @@ theorem exists_consistentBlockSum (Φ : Flat L ν) (hA : MeasurableSet A) : ∃ 
   rcases le_or_gt a 0 with h₀ | h₀
   · rw [step_indicator_of_nonpos _ h₀, eq_comm]
     refine CompleteValuedLattice.eq_top_of_total_le ?_
-    rw [val_insert_component_le hx, eq_univ_of_forall (s := _ ⁻¹' Ici a) fun ω => h₀.trans (range ω).1, Φ.real_univ_eq_rank]
+    rw [val_step_eq_measureReal hx, eq_univ_of_forall (s := _ ⁻¹' Ici a) fun ω => h₀.trans (range ω).1, Φ.real_univ_eq_rank]
   rcases le_or_gt a 1 with h₁ | h₁
   · rw [step_indicator_of_pos_le_one _ h₀ h₁]
-    exact ValuedLattice.eq_of_le_of_val_le (x.anti h₁) (by rw [val_insert_component_le hx, val_insert_component_le hx, one h₀ h₁, one one_pos le_rfl])
+    exact ValuedLattice.eq_of_le_of_val_le (x.anti h₁) (by rw [val_step_eq_measureReal hx, val_step_eq_measureReal hx, one h₀ h₁, one one_pos le_rfl])
   · rw [step_indicator_of_one_lt _ h₁, eq_comm]
     refine CompleteValuedLattice.eq_bot_of_val_nonpos ?_
-    rw [val_insert_component_le hx, eq_empty_of_forall_notMem (s := _ ⁻¹' Ici a) fun ω hω => ((range ω).2.trans_lt h₁).not_ge hω,
+    rw [val_step_eq_measureReal hx, eq_empty_of_forall_notMem (s := _ ⁻¹' Ici a) fun ω hω => ((range ω).2.trans_lt h₁).not_ge hω,
       measureReal_empty]
 
 theorem consistentBlockSum.inf2 (hS : Φ.consistentBlockSum A S) (hT : Φ.consistentBlockSum B T) : Φ.consistentBlockSum (A ∩ B) (S ⊓ T) := by
@@ -142,9 +142,9 @@ theorem consistentBlockSum_superlevel (hx : Φ.Rep f x) (a : ℝ) : Φ.consisten
   have below : S ≤ x.step a := inf_eq_left.1 (ValuedLattice.eq_of_le_of_val_le inf_le_left (by
     have := ENNReal.toReal_mono (measure_ne_top _ _) (measure_mono_ae sub)
     rwa [← Measure.real, ← Measure.real, jointMeasure_Ici_prod_Ici, jointMeasure_Ici_prod_univ, step_indicator_one] at this))
-  rwa [← ValuedLattice.eq_of_le_of_val_le below (by rw [val_insert_component_le hx, hS.val_eq_measure])]
+  rwa [← ValuedLattice.eq_of_le_of_val_le below (by rw [val_step_eq_measureReal hx, hS.val_eq_measure])]
 
-theorem exists_gaussian_joint (hx : Φ.Rep f x) (hy : Φ.Rep g y) : jointMeasure x y = ν.map fun ω => (f ω, g ω) :=
+theorem jointMeasure_eq_map (hx : Φ.Rep f x) (hy : Φ.Rep g y) : jointMeasure x y = ν.map fun ω => (f ω, g ω) :=
   jointMeasure_unique _ _ fun a b => by
     rw [map_measureReal_apply ((Φ.measurable_coe_real hx).prodMk (Φ.measurable_coe_real hy)) (measurableSet_Ici.prod measurableSet_Ici),
       (consistentBlockSum_superlevel hx a).val_inf_eq_measure_inter (consistentBlockSum_superlevel hy b)]
@@ -156,24 +156,24 @@ theorem integral_weighted_rep_mul_eq_zero (hx : Φ.Rep f x) (hy : Φ.Rep g y) (h
     (hF : Measurable F) (boundedBy_dual : Integrable (fun ω => f ω * F (g ω, h ω)) ν) : ∫ ω, f ω * F (g ω, h ω) ∂ν = 0 := by
   have int : Integrable f ν := (Φ.memLp hx).integrable one_le_two
   refine integral_mul_eq_zero_of_upper_rect (Φ.measurable_coe_real hx) int ((Φ.measurable_coe_real hy).prodMk (Φ.measurable_coe_real hz)) (fun a b => ?_) hF boundedBy_dual
-  have haStep := consistentBlockSum_superlevel hy a
-  have hbStep := consistentBlockSum_superlevel hz b
+  have hRatY := consistentBlockSum_superlevel hy a
+  have hRatZ := consistentBlockSum_superlevel hz b
   have h₁ := inf a b
   have h₂ := sup a b
   have h₃ := hy0 a
   have h₄ := hZero b
-  rw [(haStep.inf2 hbStep).inner_eq_integral_mul hx] at h₁
-  rw [(haStep.sup2 hbStep).inner_eq_integral_mul hx] at h₂
-  rw [haStep.inner_eq_integral_mul hx] at h₃
-  rw [hbStep.inner_eq_integral_mul hx] at h₄
-  have val_sup_add_val_inf2 := Measure.restrict_union_add_inter (μ := ν) (g ⁻¹' Ici a) hbStep.measurable_coe_real
+  rw [(hRatY.inf2 hRatZ).inner_eq_integral_mul hx] at h₁
+  rw [(hRatY.sup2 hRatZ).inner_eq_integral_mul hx] at h₂
+  rw [hRatY.inner_eq_integral_mul hx] at h₃
+  rw [hRatZ.inner_eq_integral_mul hx] at h₄
+  have val_sup_add_val_inf2 := Measure.restrict_union_add_inter (μ := ν) (g ⁻¹' Ici a) hRatZ.measurable_coe_real
   have := congrArg (fun m => ∫ ω, f ω ∂m) val_sup_add_val_inf2
   simp only [integral_add_measure int.integrableOn int.integrableOn] at this
   change ∫ ω in g ⁻¹' Ici a ∩ h ⁻¹' Ici b, f ω ∂ν = 0
   linarith
 
 theorem tailSecondMoment_eq_setIntegral (hx : Φ.Rep f x) (hy : Φ.Rep g y) (a : ℝ) : tailSecondMoment x y a = ∫ ω in g ⁻¹' Ici a, f ω ^ 2 ∂ν := by
-  rw [tailSecondMoment, exists_gaussian_joint hx hy, setIntegral_map (MeasurableSet.univ.prod measurableSet_Ici) (by fun_prop)
+  rw [tailSecondMoment, jointMeasure_eq_map hx hy, setIntegral_map (MeasurableSet.univ.prod measurableSet_Ici) (by fun_prop)
     ((Φ.measurable_coe_real hx).prodMk (Φ.measurable_coe_real hy)).aemeasurable]
   simp [mk_preimage_prod]
 
@@ -198,11 +198,11 @@ theorem abs_sqrt_tail_diff_le_dist (hx : Φ.Rep f x) (hy : Φ.Rep g y) (hz : Φ.
     refine ⟨u, hu, ?_⟩
     rw [← Real.sqrt_sq (normOf_nonneg u), norm_sq_eq_weighted_step_sum hu, tailSecondMoment_eq_setIntegral hx hz, ← integral_indicator hA]
     simp only [sq, ← indicator_mul_left, ← indicator_mul_right, indicator_indicator, inter_self]
-  obtain ⟨u, hu, hDecomp7⟩ := cut hx
-  obtain ⟨v, hWitness, ev⟩ := cut hy
-  rw [hDecomp7, ev]
+  obtain ⟨u, hu, hCut⟩ := cut hx
+  obtain ⟨v, hv, ev⟩ := cut hy
+  rw [hCut, ev]
   refine (abs_dist_sub_le u v 0).trans ((sq_le_sq₀ dist_nonneg dist_nonneg).1 ?_)
-  rw [dist_sq_eq_integral_shiftOverlap hu hWitness, dist_sq_eq_integral_shiftOverlap hx hy]
+  rw [dist_sq_eq_integral_shiftOverlap hu hv, dist_sq_eq_integral_shiftOverlap hx hy]
   refine integral_mono_of_nonneg (ae_of_all _ fun _ => sq_nonneg _) ((Φ.memLp hx).sub (Φ.memLp hy)).integrable_sq
     (ae_of_all _ fun ω => ?_)
   by_cases hω : ω ∈ h ⁻¹' Ici a
@@ -220,6 +220,6 @@ theorem integral_sq_mul_of_constant_tail_ratio (hx : Φ.Rep f x) (hy : Φ.Rep g 
     rwa [integral_sub i₁ (i₂.const_mul c), integral_const_mul, sub_eq_zero] at this
   · rw [mk_preimage_prod, ← preimage_inter, Ici_inter_Ici,
       integral_sub int.integrableOn (integrable_const c).integrableOn, ← tailSecondMoment_eq_setIntegral hx hy, hc, setIntegral_const,
-      val_insert_component_le hy, smul_eq_mul, sub_self]
+      val_step_eq_measureReal hy, smul_eq_mul, sub_self]
 
 end AuxiliaryTheory.Filtration2.Flat

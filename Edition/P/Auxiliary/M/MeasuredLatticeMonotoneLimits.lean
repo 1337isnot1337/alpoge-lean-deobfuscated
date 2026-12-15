@@ -47,17 +47,17 @@ theorem exists_glb_of_volume_tendsto {a : ℕ → T.Sub ι} (ha : ∀ n, a n ∈
 theorem exists_lub_directed {G : Set (T.Sub ι)} (hG : ∀ g ∈ G, g ∈ T.C ι) {φ : ℝ} (hφ : T.scale2 φ (T.o.pow ι) ∈ G)
     (hS : S ∈ T.L ι) (le : S ∈ upperBounds G) : ∃ N ∈ T.L ι, IsLUB G N := by
   let s : Set (T.L ι) := {J | J.1 ∈ lowerBounds (upperBounds G)}
-  have joinShiftedUnit : ∀ g (hg : g ∈ G), (⟨_, T.supShiftedOriginMem φ g (hG g hg)⟩ : T.L ι) ∈ s :=
+  have hGenMem : ∀ g (hg : g ∈ G), (⟨_, T.supShiftedOriginMem φ g (hG g hg)⟩ : T.L ι) ∈ s :=
     fun g hg U hU => sup_le (hU hg) (hU hφ)
-  obtain ⟨N, hN, hWitness⟩ := ValuedLattice.exists_lub_directed (s := s)
+  obtain ⟨N, hN, hNSpec⟩ := ValuedLattice.exists_lub_directed (s := s)
     (fun J hIndexJ J' hJ' => ⟨J ⊔ J', fun U hU => sup_le (hIndexJ hU) (hJ' hU), le_sup_left, le_sup_right⟩)
-    ⟨_, joinShiftedUnit _ hφ⟩ ⟨_, Set.forall_mem_image.2 fun J hIndexJ => volume_mono hS J.2 (hIndexJ le)⟩
-  refine ⟨N, N.2, fun g hg => le_sup_left.trans (show _ ≤ N.1 from hN.1 (joinShiftedUnit g hg)),
+    ⟨_, hGenMem _ hφ⟩ ⟨_, Set.forall_mem_image.2 fun J hIndexJ => volume_mono hS J.2 (hIndexJ le)⟩
+  refine ⟨N, N.2, fun g hg => le_sup_left.trans (show _ ≤ N.1 from hN.1 (hGenMem g hg)),
     fun U hU => T.le_of_rel_small fun ε hε => ?_⟩
-  obtain ⟨δ, hδ, hDeltaEps⟩ := ENNReal.lt_iff_exists_real_btwn.1 hε
-  have hδ₀ : 0 < δ := ENNReal.ofReal_pos.1 hDeltaEps.1
-  obtain ⟨_, ⟨J, hIndexJ, rfl⟩, lt, -⟩ := hWitness.exists_between (sub_lt_self _ hδ₀)
+  obtain ⟨δ, hδ, hDeltaLt⟩ := ENNReal.lt_iff_exists_real_btwn.1 hε
+  have hδ₀ : 0 < δ := ENNReal.ofReal_pos.1 hDeltaLt.1
+  obtain ⟨_, ⟨J, hIndexJ, rfl⟩, lt, -⟩ := hNSpec.exists_between (sub_lt_self _ hδ₀)
   refine (T.rel_anti_right _ (hIndexJ hU)).trans ((rel_eq_ofReal_volume_sub N.2 J.2 (hN.1 hIndexJ)).trans_le ?_)
-  exact (ENNReal.ofReal_le_ofReal (sub_le_comm.1 lt.le)).trans hDeltaEps.2.le
+  exact (ENNReal.ofReal_le_ofReal (sub_le_comm.1 lt.le)).trans hDeltaLt.2.le
 
 end AuxiliaryTheory.LatticeGrowth

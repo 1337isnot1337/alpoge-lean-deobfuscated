@@ -18,16 +18,16 @@ namespace AuxiliaryTheory.PrimeCoordinates
 open MetricCone CompleteCATZeroSpace DigitCombination
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {D : WeightedSupportSystem W} {n : ℕ} {η : ℝ} {Λ : Finset ℝ}
 
-variable [W.IsDense] (h : ∀ l ∈ Λ, Orthogonal2 p η l) (hd : ∀ l ∈ Λ, ∀ l' ∈ Λ, l < l' → hi2 η l ≤ lo η l')
+variable [W.IsDense] (h : ∀ l ∈ Λ, Orthogonal2 p η l) (hd : ∀ l ∈ Λ, ∀ l' ∈ Λ, l < l' → upperWindow η l ≤ lo η l')
   (T : ∀ l : Λ, IntervalDimensionModel D n η l)
 include h hd
 
 omit h hd in
-private def towerCombinationSystem [NeZero p] (h : DyadicPortRouting p η Λ) (hp : 3 ≤ p) : CombinationSystem W n η Λ where
+private def towerCombinationSystem [NeZero p] (h : SeparatedWindows p η Λ) (hp : 3 ≤ p) : CombinationSystem W n η Λ where
   comb := trivial_of_quartic_vanish T
   weightedGeneratorSum_add _ a b hE := combination_add2 T h hE a b
   weighted_sum_smul E t a _ := by
-    rw [trivial_of_quartic_vanish, trivial_of_quartic_vanish, smul_box_sum]
+    rw [trivial_of_quartic_vanish, trivial_of_quartic_vanish, smul_finset_box_sum2]
     exact finsetBoxSum_congr fun α _ => weighted_sum_smul T t _ _
   gram _ a b hE := gram_combination T h hE a b
   sub _ i _ hE ha := combination_restrict T h hE i ha
@@ -59,7 +59,7 @@ private def towerCombinationSystem [NeZero p] (h : DyadicPortRouting p η Λ) (h
   unit _ _ β hE := finsetBoxSum_congr fun α _ => weightedGeneratorSum_unit_mul T _ (β α) ((nondegenerate_family_iff.1 hE).1 α)
 
 omit h hd in
-private theorem squareInterp_dist_eq_of_long_diagonals [NeZero p] (h : DyadicPortRouting p η Λ) (hp : 3 ≤ p) (l : Λ) (j : Fin n) {E₁ E₂ : SampleDomain → ZMod (p ^ n)}
+private theorem connecting_eq [NeZero p] (h : SeparatedWindows p η Λ) (hp : 3 ≤ p) (l : Λ) (j : Fin n) {E₁ E₂ : SampleDomain → ZMod (p ^ n)}
     (hE : Uniform2 (pair2 E₁ E₂)) (s : OnePoint (ZMod p)) :
     (towerCombinationSystem T h hp).constrainedValue l j E₁ E₂ s = component2 ((T l).G (j + 1)) ((T l).G j) E₁ E₂ s := by
   classical
@@ -76,7 +76,7 @@ private theorem squareInterp_dist_eq_of_long_diagonals [NeZero p] (h : DyadicPor
   · rw [weightedGeneratorSum_single T h₁ h (l, j) fun q hq => ite_eq_right fun e => hq (Prod.ext e.1 (Fin.ext e.2))]
     simp
   · obtain ⟨_ | m, hm⟩ := j
-    · rw [(T l).generator_zero_level, ← comb_zero T]
+    · rw [(T l).generator_zero_level, ← digit_combination_zero T]
       simp only [Fin.val_one, Nat.succ_ne_zero, and_false, ite_false]
       rfl
     · rw [weightedGeneratorSum_single T h₂ h (l, ⟨m, by omega⟩) fun q hq => ite_eq_right fun e =>
@@ -84,7 +84,7 @@ private theorem squareInterp_dist_eq_of_long_diagonals [NeZero p] (h : DyadicPor
       simp
 
 omit h hd in
-private theorem tower_combination_satisfies_constraint [NeZero p] (h : DyadicPortRouting p η Λ) (hp : 3 ≤ p) : (towerCombinationSystem T h hp).SatisfiesFiberIdentity := by
+private theorem tower_combination_satisfies_constraint [NeZero p] (h : SeparatedWindows p η Λ) (hp : 3 ≤ p) : (towerCombinationSystem T h hp).SatisfiesFiberIdentity := by
   intro l j E₁ E₂ N s hE hN
   have par := h.par l l.2
   have hLoPos : 0 ≤ lo η l := mul_nonneg (by linarith [par.routing_lower_bound]) (by linarith [par.hEtaLt])
@@ -101,7 +101,7 @@ private theorem tower_combination_satisfies_constraint [NeZero p] (h : DyadicPor
     push_cast
     ring
   simp only [one, normOf_smul, mul_pow, norm, Real.coe_toNNReal _ hLoPos, NNReal.coe_one, mul_one, smul_smul] at hFlatT
-  simp only [squareInterp_dist_eq_of_long_diagonals T h hp l j hE]
+  simp only [connecting_eq T h hp l j hE]
   exact ⟨hFlatT.1.trans (by ring), hFlatT.2.1⟩
 
 set_option linter.unusedVariables false in

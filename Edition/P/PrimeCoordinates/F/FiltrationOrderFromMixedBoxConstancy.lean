@@ -107,21 +107,21 @@ theorem MixedBoxConstant.mixedVectorFiltration_basis_add_box : mixedVectorFiltra
   rwa [standard_line_zero, projectiveVector_one] at this
 end VectorFiltrationSystem
 
-theorem isOpposite_f_h (X : EquivariantFiltrationPair a) (i : ℕ) : Filtration2.IsOpposite (X.f i) (X.h i) := X.opposite_box_map_eq_zero (admissible_coordForm i) (by simp)
+theorem isOpposite_f_h (X : EquivariantFiltrationPair a) (i : ℕ) : Filtration2.IsOpposite (X.f i) (X.h i) := X.filtration_compatible (admissible_coordForm i) (by simp)
 theorem orthogonal_correction_full_lift (h : Compatible3 Z X) (i j : ℕ) : Orthogonal2 (X.f i) (X.h i) (Z.f j) :=
   (isOpposite_f_h X i).compatible_iff_params_ok.1 (h.cancelsOnSteps_F (admissible_coordForm i) (by simp) (e_ne_zero2 j)
     ((eq_or_ne i j).elim (fun e => .inr ⟨1, by simp [e]⟩) fun ne => .inl (by simp [ne])))
 theorem orthogonal_basis_pair_h (h : Compatible3 Z X) (i j : ℕ) : Orthogonal2 (X.f i) (X.h i) (Z.h j) :=
   (isOpposite_f_h X i).compatible_iff_params_ok.1 (h.cancelsOnSteps_H (admissible_coordForm i) (by simp) (admissible_coordForm j)
     ((eq_or_ne j i).elim (fun e => .inr ⟨1, by simp [e]⟩) fun ne => .inl (by simp [ne])))
-theorem inner_f_h_eq_neg_pairing (h : Compatible3 Z X) {i j : ℕ} (ne : j ≠ i) : pairing2 (Z.f i) (X.h j) = 0 := by
+theorem gram_f_h_eq_zero_of_ne2 (h : Compatible3 Z X) {i j : ℕ} (ne : j ≠ i) : pairing2 (Z.f i) (X.h j) = 0 := by
   rw [h.gram_F_H_of_ne_zero (admissible_coordForm j) (e_ne_zero2 i), ite_eq_left (by simp [ne])]
 theorem gram_f_zero_f_one_eq_zero (h : Compatible3 Z X) : pairing2 (Z.f 0) (X.f 1) = 0 := by
   have := orthogonal_correction_full_lift h 1 0
-  rwa [Orthogonal2, inner_f_h_eq_neg_pairing h one_ne_zero, add_zero] at this
+  rwa [Orthogonal2, gram_f_h_eq_zero_of_ne2 h one_ne_zero, add_zero] at this
 theorem gram_h_zero_h_one_eq_zero (h : Compatible3 Z X) : pairing2 (Z.h 0) (X.h 1) = 0 := by
   have := orthogonal_basis_pair_h h 1 0
-  rwa [Orthogonal2, inner_comm, inner_f_h_eq_neg_pairing h.symm zero_ne_one, zero_add] at this
+  rwa [Orthogonal2, inner_comm, gram_f_h_eq_zero_of_ne2 h.symm zero_ne_one, zero_add] at this
 
 def MixedBoxConstant.cellsFromWires (hf : MixedBoxConstant Z X) (h : Compatible3 Z X) : VectorFiltrationSystem a where
   F := mixedVectorFiltration Z X
@@ -129,9 +129,9 @@ def MixedBoxConstant.cellsFromWires (hf : MixedBoxConstant Z X) (h : Compatible3
   F_smul_weight := hf.mixedVectorFiltration_smul h
   mean := by rw [hf.mixedVectorFiltration_basis h, Filtration2.degree_box, Z.mean, X.firstMoment_H_eq_zero (admissible_coordForm 0), add_zero]
   hLineRel := by
-    rw [hf.mixedVectorFiltration_basis h, hf.mixedVectorFiltration_basis h, Orthogonal2.gram_sum_le_gram_box_box (isOpposite_f_h X 0).symm (isOpposite_f_h X 1).symm (orthogonal_correction_full_lift h 0 0).symm
+    rw [hf.mixedVectorFiltration_basis h, hf.mixedVectorFiltration_basis h, Orthogonal2.gram_add_add (isOpposite_f_h X 0).symm (isOpposite_f_h X 1).symm (orthogonal_correction_full_lift h 0 0).symm
       (orthogonal_correction_full_lift h 0 1).symm (orthogonal_basis_pair_h X.compatible_refl 0 1).symm (orthogonal_correction_full_lift h 1 0).symm (orthogonal_correction_full_lift h 1 1).symm
-      (orthogonal_basis_pair_h X.compatible_refl 1 0).symm, Z.hLineRel, X.hSecondInner, inner_comm, inner_f_h_eq_neg_pairing h zero_ne_one, inner_f_h_eq_neg_pairing h one_ne_zero]
+      (orthogonal_basis_pair_h X.compatible_refl 1 0).symm, Z.hLineRel, X.hSecondInner, inner_comm, gram_f_h_eq_zero_of_ne2 h zero_ne_one, gram_f_h_eq_zero_of_ne2 h one_ne_zero]
     ring
   F_add_box_eq := hf.mixedVectorFiltration_basis_add_box h
 
@@ -152,9 +152,9 @@ theorem MixedBoxConstant.le (hf : MixedBoxConstant Z X) (h : Compatible3 Z X) : 
     · rw [yh, box_comm, Orthogonal2.field_point_ext_of_base_change X.of_equiv2 (orthogonal_basis_pair_h h 0 0)]
   · rw [hFEq, hDualFEq]
     exact (box_opposite_pairs_compatible X.of_equiv2.symm Z.of_equiv2 (orthogonal_correction_full_lift h 0 0).symm (orthogonal_basis_pair_h h 0 0).symm).1
-  · rw [hFEq, hDualFEq, Orthogonal2.gram_sum_le_gram_box_box (isOpposite_f_h X 0).symm (isOpposite_f_h X 1) (orthogonal_correction_full_lift h 0 0).symm (orthogonal_basis_pair_h h 0 1).symm
+  · rw [hFEq, hDualFEq, Orthogonal2.gram_add_add (isOpposite_f_h X 0).symm (isOpposite_f_h X 1) (orthogonal_correction_full_lift h 0 0).symm (orthogonal_basis_pair_h h 0 1).symm
       (orthogonal_correction_full_lift X.compatible_refl 0 1).symm (orthogonal_correction_full_lift h 1 0) (orthogonal_basis_pair_h h 1 1) (orthogonal_basis_pair_h X.compatible_refl 1 0), Z.hFirstInner,
-      gram_h_zero_h_one_eq_zero h.symm, gram_f_zero_f_one_eq_zero h, inner_comm, inner_f_h_eq_neg_pairing X.compatible_refl zero_ne_one]
+      gram_h_zero_h_one_eq_zero h.symm, gram_f_zero_f_one_eq_zero h, inner_comm, gram_f_h_eq_zero_of_ne2 X.compatible_refl zero_ne_one]
     ring
 
 end AuxiliaryTheory.PrimeCoordinates.ProjectiveComparison

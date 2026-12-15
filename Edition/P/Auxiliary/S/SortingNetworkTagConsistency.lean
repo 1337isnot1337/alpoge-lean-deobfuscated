@@ -133,7 +133,7 @@ theorem shifted_tag_value_consistency : HasTranslatedTagConsistencyBound := fun 
   let q := (Fintype.equivFin CodeBit).symm
   obtain ⟨Θ, k1_2, k2⟩ := exists_shifted_layer_test ly ad (fun x p => Sum.elim (fun i => tag x (d p) (q i)) (val x (d p)))
     (by rintro p (k | k); exacts [ht _ _, hWitness _ _])
-  refine ⟨Θ, translated_representation_laws.mono k1_2 ?_, fun x hx => (k2 x hx).trans (boolIndicator_congr ?_)⟩
+  refine ⟨Θ, translated_representation_laws.mono k1_2 ?_, fun x hx => (k2 x hx).trans (bool_indicator_congr ?_)⟩
   · rw [mul_comm]
     refine Nat.mul_le_mul ?_ (hl.trans (Nat.pow_le_pow_left (by omega) 2))
     nlinarith [Nat.mul_le_mul_right (card CodeBit + card Kv + 1) h3,

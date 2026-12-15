@@ -67,22 +67,22 @@ private theorem val_sup_of_inf_eq_bot {S T : L} (h : S ⊓ T = ⊥) : val (S ⊔
   rw [← ValuedLattice.val_sup_add_val_inf2, h, CompleteValuedLattice.val_bot, add_zero]
 
 theorem isCompl_step_of_no_atom2 (h : IsOpposite x x') {a : ℝ} (ha : x.extendedGroupLaw {a} = 0) : IsCompl (x.step a) (x'.step (-a)) := by
-  have hInfBot := inf_steps_eq_bot_of_measure_zero h (a := a) (b := a) (by rwa [Icc_self])
-  exact .of_eq hInfBot (CompleteValuedLattice.eq_top_of_total_le (by rw [val_sup_of_inf_eq_bot hInfBot]; exact mass_le_add_val_opposite_steps h a))
+  have linear_relation_descent := inf_steps_eq_bot_of_measure_zero h (a := a) (b := a) (by rwa [Icc_self])
+  exact .of_eq linear_relation_descent (CompleteValuedLattice.eq_top_of_total_le (by rw [val_sup_of_inf_eq_bot linear_relation_descent]; exact mass_le_add_val_opposite_steps h a))
 
 theorem isCompl_step_iSup_gt_neg (h : IsOpposite x x') (a : ℝ) : IsCompl (x.step a) (⨆ b ∈ Ioi (-a), x'.step b) := by
-  have hInfBot : ∀ c < a, x.step a ⊓ x'.step (-c) = ⊥ := fun c hc =>
+  have linear_relation_descent : ∀ c < a, x.step a ⊓ x'.step (-c) = ⊥ := fun c hc =>
     inf_steps_eq_bot_of_measure_zero h (by rw [Icc_eq_empty hc.not_ge, measure_empty])
   refine .of_eq ?_ (CompleteValuedLattice.eq_top_of_total_le ?_)
   · have : Nonempty (Ioi (-a)) := ⟨⟨-a + 1, by simp⟩⟩
     have dir : Directed (· ≤ ·) fun b : Ioi (-a) => x'.step b :=
       (x'.anti.comp_monotone (Subtype.mono_coe _)).directed_le
     rw [iSup_subtype', CompleteValuedLattice.inf_iSup_directed dir]
-    exact iSup_eq_bot.2 fun b => by simpa using hInfBot (-b) (neg_lt.1 b.2)
+    exact iSup_eq_bot.2 fun b => by simpa using linear_relation_descent (-b) (neg_lt.1 b.2)
   · rw [← add_le_add_iff_right (val (x.step a))]
     refine le_of_ae_le_of_tendsto_left (f := fun _ => mass2 L + val (x.step a)) (.of_forall fun c hc => ?_) tendsto_const_nhds
       ((tendsto_val_step_left x a).const_add _)
-    have h₁ := val_sup_of_inf_eq_bot (hInfBot c hc)
+    have h₁ := val_sup_of_inf_eq_bot (linear_relation_descent c hc)
     have h₂ := val_mono (sup_le_sup_left
       (le_iSup₂ (f := fun b (_ : b ∈ Ioi (-a)) => x'.step b) (-c) (neg_lt_neg hc)) (x.step a))
     linarith [mass_le_add_val_opposite_steps h c]
@@ -114,9 +114,9 @@ theorem opposite_of_dense_isCompl {D : Set ℝ} (hD : Dense D) (h : ∀ a ∈ D,
 
 theorem isOpposite_comp_reflected (h : IsOpposite x x') (φ : ℝ → ℝ) (hφ : FrobeniusData φ) (hφ' : FrobeniusData fun a => -φ (-a)) :
     IsOpposite (comp φ hφ x) (comp _ hφ' x') := by
-  have measurable_coe_real : Measurable fun p : ℝ × ℝ => (φ p.1, -φ (-p.2)) :=
+  have hMeasMap : Measurable fun p : ℝ × ℝ => (φ p.1, -φ (-p.2)) :=
     (hφ.mono.measurable.comp measurable_fst).prodMk (hφ'.mono.measurable.comp measurable_snd)
-  rw [isOpposite_iff_ae_add_eq_zero, jointMeasure_comp, ae_map_iff measurable_coe_real.aemeasurable (measurableSet_eq_fun (by fun_prop) measurable_const)]
+  rw [isOpposite_iff_ae_add_eq_zero, jointMeasure_comp, ae_map_iff hMeasMap.aemeasurable (measurableSet_eq_fun (by fun_prop) measurable_const)]
   filter_upwards [isOpposite_iff_ae_add_eq_zero.1 h] with p hp
   rw [neg_eq_of_add_eq_zero_left hp, add_neg_cancel]
 

@@ -29,7 +29,7 @@ private theorem FullGeodesicSlope.dist_le_max_of_differentiable (h : FullGeodesi
   · have h1 := G.d_triangle a q (G.interp a b r)
     rw [(G.hSegDist a b r (Set.Ioo_subset_Icc_self hr)).1, G.d_comm a q] at h1
     exact le_max_of_le_left (by linarith)
-  obtain ⟨k, hk⟩ := exists_stieltjes_of_convex G hab hd
+  obtain ⟨k, hk⟩ := exists_has_deriv_at_neg_mul_dist G hab hd
   have ht := convex_tangent_le_endpoints (G.convexOn_d_geodesic a b q) hr hk
   simp only [d_geodesic_zero_left, d_geodesic_one_right] at ht
   rcases le_abs.1 (h a b q r k hr hab h0 hk) with h1 | h1
@@ -38,7 +38,7 @@ private theorem FullGeodesicSlope.dist_le_max_of_differentiable (h : FullGeodesi
   · have := mul_le_mul_of_nonneg_left h1 (mul_pos (sub_pos.2 hr.2) hab).le
     exact le_max_of_le_right (by linarith [ht.2])
 
-theorem FullGeodesicSlope.rank_bound_fin (h : FullGeodesicSlope G) (a b q : P) {s : ℝ} (hs : s ∈ Set.Icc (0 : ℝ) 1) :
+theorem FullGeodesicSlope.dist_interp_le_max (h : FullGeodesicSlope G) (a b q : P) {s : ℝ} (hs : s ∈ Set.Icc (0 : ℝ) 1) :
     G.d q (G.interp a b s) ≤ max (G.d q a - s * G.d a b) (G.d q b - (1 - s) * G.d a b) := by
   rcases (G.d_nonneg a b).eq_or_lt with hab | hab
   · have h1 := G.d_triangle q a (G.interp a b s)
@@ -62,7 +62,7 @@ theorem FullGeodesicSlope.rank_bound_fin (h : FullGeodesicSlope G) (a b q : P) {
   · linarith [le_max_left (G.d q a - s * G.d a b) (G.d q b - (1 - s) * G.d a b)]
   · linarith [le_max_right (G.d q a - s * G.d a b) (G.d q b - (1 - s) * G.d a b)]
 
-theorem FullGeodesicSlope.quadrilateral_inequality (h : FullGeodesicSlope G) (a p b q : P) :
+theorem FullGeodesicSlope.four_point_inequality (h : FullGeodesicSlope G) (a p b q : P) :
     G.d a b + G.d p q ≤ max (G.d a p + G.d b q) (G.d a q + G.d p b) := by
   have hap := G.d_triangle p a b
   have hTriangleViaB := G.d_triangle p b a
@@ -74,19 +74,19 @@ theorem FullGeodesicSlope.quadrilateral_inequality (h : FullGeodesicSlope G) (a 
         ⟨div_nonneg (by linarith) hab.le, (div_le_one hab).2 (by linarith)⟩, ?_⟩
       rw [sub_mul, div_mul_cancel₀ _ hab.ne']
       ring
-  have hp := h.rank_bound_fin a b p hs
+  have hp := h.dist_interp_le_max a b p hs
   rw [← hDistBalance, max_self] at hp
   have hpq := G.d_triangle p (G.interp a b s) q
   rw [G.d_comm (G.interp a b s) q] at hpq
   rw [G.d_comm a p, G.d_comm b q, G.d_comm a q]
-  rcases le_max_iff.1 (h.rank_bound_fin a b q hs) with hq | hq
+  rcases le_max_iff.1 (h.dist_interp_le_max a b q hs) with hq | hq
   · exact le_max_of_le_right (by linarith)
   · exact le_max_of_le_left (by linarith)
 
 theorem realizable_by_flat_of_not_full_slope (h : ¬FullGeodesicSlope G) {O : GrowthClass} (hG : G.AsympMonotone O) : RealizableByFlat O := by
   simp only [FullGeodesicSlope, not_forall, not_le] at h
   obtain ⟨a, b, q, r, k, hr, hab, hq, hd, hk⟩ := h
-  obtain ⟨θ, hθ, rfl⟩ := exists_scaled_projection hk
+  obtain ⟨θ, hθ, rfl⟩ := exists_cos_eq_of_abs_lt_one hk
   obtain ⟨F, -, hF, -⟩ := G.exists_flat_of_geodesic_deriv a b q r θ hr hθ hab hq hd _ _ _ !₂[0, 1] rfl rfl rfl (by simp)
   exact ⟨F, hF O hG⟩
 

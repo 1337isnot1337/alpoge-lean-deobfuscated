@@ -28,14 +28,14 @@ theorem exists_balancing_factors {F : Type} [Field F] [NumberField F] (r : ℕ) 
   classical
   have hd : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
   have hr' : (0 : ℝ) < r := by exact_mod_cast hr
-  have hLD := lD_nonneg F
+  have hFProp := lD_nonneg F
   have hN := (logAbsNorm_bounds y hy).1
   have hy' : (y : F) ≠ 0 := by exact_mod_cast hy
   have hm : ∑ w : InfinitePlace F, (w.mult : ℝ) = finrank ℚ F := by
     exact_mod_cast InfinitePlace.sum_mult_eq
   obtain ⟨g, hg⟩ : ∃ g : InfinitePlace F → ℝ,
       ∀ w, g w = (logNorm2 y / finrank ℚ F - Real.log (w (y : F))) / r := ⟨_, fun _ ↦ rfl⟩
-  have hLogEq : ∀ w, (r : ℝ) * g w = logNorm2 y / finrank ℚ F - Real.log (w (y : F)) := fun w ↦ by
+  have hrgEq : ∀ w, (r : ℝ) * g w = logNorm2 y / finrank ℚ F - Real.log (w (y : F)) := fun w ↦ by
     rw [hg, mul_div_assoc', mul_div_cancel_left₀ _ hr'.ne']
   have hWeightedSumZero : ∑ w, (w.mult : ℝ) * g w = 0 := by
     have : ∑ w, (w.mult : ℝ) * g w = ((∑ w : InfinitePlace F, (w.mult : ℝ)) *
@@ -44,70 +44,70 @@ theorem exists_balancing_factors {F : Type} [Field F] [NumberField F] (r : ℕ) 
       rw [Finset.sum_mul, ← Finset.sum_sub_distrib, Finset.sum_div]
       exact Finset.sum_congr rfl fun w _ ↦ by rw [hg]; ring
     rw [this, hm, sum_log_infinitePlace_eq_logAbsNorm y hy, mul_div_cancel₀ _ hd.ne', sub_self, zero_div]
-  obtain ⟨ζ, -, hZeta, hζ⟩ := exists_ideal_element_place_bounds (⊤ : Ideal (𝓞 F)) top_ne_bot
+  obtain ⟨ζ, -, hZetaNeZero, hζ⟩ := exists_ideal_element_place_bounds (⊤ : Ideal (𝓞 F)) top_ne_bot
     (fun w ↦ Real.exp (g w)) (fun _ ↦ Real.exp_pos _) <| le_of_eq <| by
       rw [Ideal.absNorm_top, Nat.cast_one]
       simp_rw [← Real.exp_nat_mul, ← Real.exp_sum, hWeightedSumZero, Real.exp_zero]
-  have hζ' : (ζ : F) ≠ 0 := by exact_mod_cast hZeta
-  have hZetaVal : ∀ w : InfinitePlace F, 0 < w (ζ : F) := fun w ↦ InfinitePlace.pos_iff.2 hζ'
-  have hLogZeta : ∀ w, Real.log (w (ζ : F)) ≤ ArithmeticCore.HeightElimination.lD2 F + g w := fun w ↦ by
-    rw [Real.log_le_iff_le_exp (hZetaVal w), Real.exp_add]
+  have hζ' : (ζ : F) ≠ 0 := by exact_mod_cast hZetaNeZero
+  have hZetaPos : ∀ w : InfinitePlace F, 0 < w (ζ : F) := fun w ↦ InfinitePlace.pos_iff.2 hζ'
+  have hLogZetaLe : ∀ w, Real.log (w (ζ : F)) ≤ ArithmeticCore.HeightElimination.lD2 F + g w := fun w ↦ by
+    rw [Real.log_le_iff_le_exp (hZetaPos w), Real.exp_add]
     exact hζ w
-  obtain ⟨ρ, hRho2⟩ : ∃ ρ : InfinitePlace F → ℝ,
+  obtain ⟨ρ, hRhoDef⟩ : ∃ ρ : InfinitePlace F → ℝ,
       ∀ w, ρ w = Real.log (w (ζ : F)) - (ArithmeticCore.HeightElimination.lD2 F + g w) := ⟨_, fun _ ↦ rfl⟩
-  have hRhoPos : ∀ w, ρ w ≤ 0 := fun w ↦ by
-    rw [hRho2]
-    exact sub_nonpos.2 (hLogZeta w)
+  have hRhoNonpos : ∀ w, ρ w ≤ 0 := fun w ↦ by
+    rw [hRhoDef]
+    exact sub_nonpos.2 (hLogZetaLe w)
   have hMNonneg : ∀ w, (w.mult : ℝ) * ρ w ≤ 0 := fun w ↦
-    mul_nonpos_of_nonneg_of_nonpos (Nat.cast_nonneg _) (hRhoPos w)
-  have hRootUnity : logNorm2 ζ = finrank ℚ F * ArithmeticCore.HeightElimination.lD2 F + ∑ w, (w.mult : ℝ) * ρ w := by
+    mul_nonpos_of_nonneg_of_nonpos (Nat.cast_nonneg _) (hRhoNonpos w)
+  have hLogNormZetaEq : logNorm2 ζ = finrank ℚ F * ArithmeticCore.HeightElimination.lD2 F + ∑ w, (w.mult : ℝ) * ρ w := by
     have e : ∀ w : InfinitePlace F, (w.mult : ℝ) * Real.log (w (ζ : F)) =
-        w.mult * ArithmeticCore.HeightElimination.lD2 F + w.mult * g w + w.mult * ρ w := fun w ↦ by rw [hRho2]; ring
-    rw [← sum_log_infinitePlace_eq_logAbsNorm ζ hZeta, Finset.sum_congr rfl fun w _ ↦ e w,
+        w.mult * ArithmeticCore.HeightElimination.lD2 F + w.mult * g w + w.mult * ρ w := fun w ↦ by rw [hRhoDef]; ring
+    rw [← sum_log_infinitePlace_eq_logAbsNorm ζ hZetaNeZero, Finset.sum_congr rfl fun w _ ↦ e w,
       Finset.sum_add_distrib, Finset.sum_add_distrib, hWeightedSumZero, ← Finset.sum_mul, hm, add_zero]
   have hWeightedSumLe : ∀ w, ∑ w', (w'.mult : ℝ) * ρ w' ≤ ρ w := fun w ↦ by
     rw [← Finset.add_sum_erase _ _ (Finset.mem_univ w)]
     refine add_le_of_le_of_nonpos ?_ (Finset.sum_nonpos fun w' _ ↦ hMNonneg w')
-    exact (mul_le_mul_of_nonpos_right InfinitePlace.one_le_mult (hRhoPos w)).trans_eq (one_mul _)
-  have hLogSumBound : logNorm2 ζ ≤ finrank ℚ F * ArithmeticCore.HeightElimination.lD2 F := by
-    rw [hRootUnity]
+    exact (mul_le_mul_of_nonpos_right InfinitePlace.one_le_mult (hRhoNonpos w)).trans_eq (one_mul _)
+  have hLogNormZetaLe : logNorm2 ζ ≤ finrank ℚ F * ArithmeticCore.HeightElimination.lD2 F := by
+    rw [hLogNormZetaEq]
     exact add_le_of_nonpos_right (Finset.sum_nonpos fun w _ ↦ hMNonneg w)
   obtain ⟨α, hα⟩ := Ideal.mem_span_singleton'.1 (Ideal.absNorm_mem (Ideal.span {ζ}))
   rw [Ideal.absNorm_span_singleton] at hα
   obtain ⟨s, hs⟩ : ∃ s : ℤ, s = |Algebra.norm ℤ ζ| := ⟨_, rfl⟩
   have hZetaMul : ζ * α = s := by rw [mul_comm, hα, hs, ← Int.natCast_natAbs, Int.cast_natCast]
-  have hs0 : s ≠ 0 := hs ▸ abs_ne_zero.2 (Algebra.norm_ne_zero_iff.2 hZeta)
+  have hs0 : s ≠ 0 := hs ▸ abs_ne_zero.2 (Algebra.norm_ne_zero_iff.2 hZetaNeZero)
   have hLogAbs : Real.log |(s : ℝ)| = logNorm2 ζ := by
     rw [hs, Int.cast_abs, abs_abs]
     rfl
-  refine ⟨ζ, α, s, hs0, hZetaMul, hLogAbs ▸ hLogSumBound, ?_, ?_⟩
+  refine ⟨ζ, α, s, hs0, hZetaMul, hLogAbs ▸ hLogNormZetaLe, ?_, ?_⟩
   · refine logHouse_le_of_infinitePlace_le _ (add_nonneg (div_nonneg hN hd.le)
-      (mul_nonneg hr'.le hLD)) fun w ↦ ?_
+      (mul_nonneg hr'.le hFProp)) fun w ↦ ?_
     have hwy : 0 < w (y : F) := InfinitePlace.pos_iff.2 hy'
     change w ((y : F) * (ζ : F) ^ r) ≤ _
-    rw [map_mul, map_pow, ← Real.log_le_iff_le_exp (mul_pos hwy (pow_pos (hZetaVal w) r)),
-      Real.log_mul hwy.ne' (pow_pos (hZetaVal w) r).ne', Real.log_pow]
-    have h := mul_le_mul_of_nonneg_left (hLogZeta w) hr'.le
-    rw [mul_add, hLogEq] at h
+    rw [map_mul, map_pow, ← Real.log_le_iff_le_exp (mul_pos hwy (pow_pos (hZetaPos w) r)),
+      Real.log_mul hwy.ne' (pow_pos (hZetaPos w) r).ne', Real.log_pow]
+    have h := mul_le_mul_of_nonneg_left (hLogZetaLe w) hr'.le
+    rw [mul_add, hrgEq] at h
     linear_combination h
   · refine logHouse_le_of_infinitePlace_le _ (add_nonneg
-      (div_nonneg (Real.log_nonneg (le_max_left _ _)) hr'.le) (mul_nonneg hd.le hLD)) fun w ↦ ?_
+      (div_nonneg (Real.log_nonneg (le_max_left _ _)) hr'.le) (mul_nonneg hd.le hFProp)) fun w ↦ ?_
     have hF : (ζ : F) * α = s := by
       rw [← map_intCast (algebraMap (𝓞 F) F), ← hZetaMul, map_mul]
     have hα' : (α : F) ≠ 0 := right_ne_zero_of_mul (hF ▸ Int.cast_ne_zero.2 hs0)
-    have hwAlpha : 0 < w (α : F) := InfinitePlace.pos_iff.2 hα'
+    have hAlphaPos : 0 < w (α : F) := InfinitePlace.pos_iff.2 hα'
     have hw : w (ζ : F) * w (α : F) = |(s : ℝ)| := by
       rw [← map_mul, hF, InfinitePlace.map_intCast, Int.norm_eq_abs]
-    have hLogEq3 : Real.log (w (α : F)) = logNorm2 ζ - Real.log (w (ζ : F)) := by
-      rw [← hLogAbs, ← hw, Real.log_mul (hZetaVal w).ne' hwAlpha.ne']
+    have hLogAlphaEq : Real.log (w (α : F)) = logNorm2 ζ - Real.log (w (ζ : F)) := by
+      rw [← hLogAbs, ← hw, Real.log_mul (hZetaPos w).ne' hAlphaPos.ne']
       ring
-    have hMain : -g w ≤ ArithmeticCore.HeightElimination.logHouse y / r := by
+    have hNegGLe : -g w ≤ ArithmeticCore.HeightElimination.logHouse y / r := by
       have h3 : -g w = (Real.log (w (y : F)) - logNorm2 y / finrank ℚ F) / r := by
         rw [hg]
         ring
       rw [h3, div_le_div_iff_of_pos_right hr']
       linear_combination log_infinitePlace_le_logHouse y hy w + div_nonneg hN hd.le
-    rw [← Real.log_le_iff_le_exp hwAlpha, hLogEq3, hRootUnity]
-    linear_combination hWeightedSumLe w + hMain + hLD + hRho2 w
+    rw [← Real.log_le_iff_le_exp hAlphaPos, hLogAlphaEq, hLogNormZetaEq]
+    linear_combination hWeightedSumLe w + hNegGLe + hFProp + hRhoDef w
 
 end ArithBounds.NumberFieldReduction2

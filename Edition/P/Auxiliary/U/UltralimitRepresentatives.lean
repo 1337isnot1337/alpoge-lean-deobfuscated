@@ -32,7 +32,7 @@ theorem represents_of_close (h : S.DegreeCompatible y x) (fin : ∀ i, S.A.isFin
     simpa using h.1.mean.sub (diff.trans_isLittleO (isLittleO_lambda_of_div_tendsto S controlled_approx_of_same_point))
   have bound : (fun i => S.d.D (y' i)) =O[(R.U : Filter ℕ)] fun i => (S.lam i : ℝ) ^ 2 * R.J i := by
     refine .of_bound (c + 1) ?_
-    filter_upwards [height 1 one_pos, eventually_lam_mul_J_pos S] with i hi pos
+    filter_upwards [height 1 one_pos, eventually_pos_lam_sq_mul_J S] with i hi pos
     rwa [Real.norm_of_nonneg (S.d.D_nonneg (fin i)), Real.norm_of_nonneg pos.le, ← div_le_iff₀ pos]
   have adm : S.IsAdmissibleExtension y' := ⟨fin, ⟨ρ, component2, hρ⟩, mean, bound⟩
   exact ⟨h.of_uniform_approx adm controlled_approx_of_same_point,
@@ -63,7 +63,7 @@ theorem exists_truncated_rep (h : S.DegreeCompatible y x) {n : ℕ → ℕ}
   have hStepAtN := fun i => integer_step_truncate_nat (component2 i) (n i)
   have main := represents_of_close h (fun i => (h.1.fin i).truncate2 (n i)) hStepAtN hn (tendsto_dist_truncate2 h approx) (c := S.ht y)
     fun ε hε => by
-      filter_upwards [(FinitePlace2.IsAdmissibleExtension.tendsto_height_and_nonneg h.1).1.eventually_le_const (lt_add_of_pos_right _ hε), eventually_lam_mul_J_pos S]
+      filter_upwards [(FinitePlace2.IsAdmissibleExtension.tendsto_height_and_nonneg h.1).1.eventually_le_const (lt_add_of_pos_right _ hε), eventually_pos_lam_sq_mul_J S]
         with i hi pos
       exact (div_le_div_of_nonneg_right (S.d.D_truncate_le (h.1.fin i) _) pos.le).trans hi
   exact ⟨_, main.1, main.2, hStepAtN⟩

@@ -20,7 +20,7 @@ theorem combination_eq_box_of_tail_zero {k : ℕ} {c : Fin (k + 2) → ℤ} (hc 
     (z : Fin (k + 2) → M.F) (hz : ∀ v : Fin (k + 2), 2 ≤ (v : ℕ) → z v = 0) (s : ℤ) :
     hDataZ p c z s = z 0 ⊞₂ z 1 := by
   classical
-  have component2 : ∀ i, (if h : ∃ j, ((c j : K) : OnePoint K) = ((c i : K) : OnePoint K) then z h.choose else 0) =
+  have hChooseValueEq : ∀ i, (if h : ∃ j, ((c j : K) : OnePoint K) = ((c i : K) : OnePoint K) then z h.choose else 0) =
       z i := fun i => by
     have h : ∃ j, ((c j : K) : OnePoint K) = ((c i : K) : OnePoint K) := ⟨i, rfl⟩
     simp only [dite_eq_left h]
@@ -30,7 +30,7 @@ theorem combination_eq_box_of_tail_zero {k : ℕ} {c : Fin (k + 2) → ℤ} (hc 
     simp at this
   unfold hDataZ
   rw [supportFiberLimit_subset_zero (N := {((c 0 : K) : OnePoint K), ((c 1 : K) : OnePoint K)}) p]
-  · refine Eq.trans ?_ (congrArg₂ (· ⊞₂ ·) (component2 0) (component2 1))
+  · refine Eq.trans ?_ (congrArg₂ (· ⊞₂ ·) (hChooseValueEq 0) (hChooseValueEq 1))
     convert supportFiberLimit_pair p _ _ ne
   · intro v hWitness
     rcases Finset.mem_insert.1 hWitness with rfl | hWitness
@@ -39,7 +39,7 @@ theorem combination_eq_box_of_tail_zero {k : ℕ} {c : Fin (k + 2) → ℤ} (hc 
       exact Finset.mem_image.2 ⟨1, Finset.mem_univ _, rfl⟩
   · intro v hWitness hn
     obtain ⟨i, -, rfl⟩ := Finset.mem_image.1 hWitness
-    rw [component2]
+    rw [hChooseValueEq]
     refine hz i ?_
     by_contra hi
     have : i = 0 ∨ i = 1 := by
@@ -61,10 +61,10 @@ theorem tail_distance : twoNodeEstimate := by
   rw [← two]
   refine (dist_eval_int_le_sum p hc z z' σ).trans ?_
   rw [Fin.sum_univ_succ, Fin.sum_univ_succ]
-  have eventually_low_gap_top : ∀ i : Fin k, dist (z i.succ.succ) (z' i.succ.succ) ≤ r := fun i => by
+  have hTailDistLe : ∀ i : Fin k, dist (z i.succ.succ) (z' i.succ.succ) ≤ r := fun i => by
     simp only [z', Fin.val_succ, le_add_iff_nonneg_left, zero_le, ite_true]
     exact hz _ (by simp)
-  have sum := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) => eventually_low_gap_top i
+  have sum := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) => hTailDistLe i
   simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at sum
   simp only [z', Fin.val_zero, Fin.val_succ]
   simp only [show ¬ 2 ≤ 0 from by omega, show ¬ 2 ≤ 0 + 1 from by omega, ite_false, dist_self, zero_add]

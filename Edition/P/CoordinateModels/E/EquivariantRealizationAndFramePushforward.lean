@@ -90,7 +90,7 @@ theorem frame_laws_pushforward {ζ : EffectiveMixedShimuraModelForm.PrimePowerCo
       c.isometry_pushforward.dist_eq, h.prod E Z a b x x' hE hDataZ hx hx']
   mean E a hE := by rw [pushforward_frame_apply, (c.measure_first_moment_pushforward _).2, h.mean E a hE]
   tail E a A hE := by
-    rw [pushforward_frame_apply, ← c.pushforward_truncate, c.isometry_pushforward.dist_eq, (c.gram_norm_pushforward _ 0).2]
+    rw [pushforward_frame_apply, ← c.shift_commute, c.isometry_pushforward.dist_eq, (c.gram_norm_pushforward _ 0).2]
     exact h.tail E a A hE
 
 private def pushforwardSpreadWitness {ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination c.W' n} {κ : ℝ} {σ : Type} {j : σ → ℕ} {E : σ × Bool → SampleDomain → ZMod (p ^ n)}

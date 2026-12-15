@@ -91,17 +91,17 @@ theorem halfPerimeter_le_of_near (hK' : Bornology.IsBounded K') {δ : ℝ} (hδ 
 
 theorem exists_finite_approx2 (hK : Bornology.IsBounded K) (hNonzero : K.Nonempty) {ε : ℝ} (hε : 0 < ε) :
     ∃ S : Finset EuclideanPlane, S.Nonempty ∧ (S : Set EuclideanPlane) ⊆ K ∧ halfSupportIntegral2 K - ε ≤ halfSupportIntegral2 S := by
-  have htBound5 : TotallyBounded K := hK.isCompact_closure.totallyBounded.subset subset_closure
+  have hTotallyBounded : TotallyBounded K := hK.isCompact_closure.totallyBounded.subset subset_closure
   have hδ : 0 < ε / Real.pi := div_pos hε Real.pi_pos
-  obtain ⟨S, hSK, hfin, hcover⟩ := Metric.finite_approx_of_totallyBounded htBound5 _ hδ
-  have hApproxDist : ∀ p ∈ K, ∃ q ∈ S, dist p q ≤ ε / Real.pi := fun p hp => by
+  obtain ⟨S, hSK, hfin, hcover⟩ := Metric.finite_approx_of_totallyBounded hTotallyBounded _ hδ
+  have hNetCover : ∀ p ∈ K, ∃ q ∈ S, dist p q ≤ ε / Real.pi := fun p hp => by
     obtain ⟨q, hq, hpq⟩ := Set.mem_iUnion₂.1 (hcover hp)
     exact ⟨q, hq, (Metric.mem_ball.1 hpq).le⟩
   lift S to Finset EuclideanPlane using hfin
   obtain ⟨p, hp⟩ := hNonzero
-  obtain ⟨q, hq, -⟩ := hApproxDist p hp
+  obtain ⟨q, hq, -⟩ := hNetCover p hp
   refine ⟨S, ⟨q, hq⟩, hSK, ?_⟩
-  have h := halfPerimeter_le_of_near S.finite_toSet.isBounded hδ.le hApproxDist
+  have h := halfPerimeter_le_of_near S.finite_toSet.isBounded hδ.le hNetCover
   rw [mul_div_cancel₀ _ Real.pi_ne_zero] at h
   linarith
 
@@ -152,7 +152,7 @@ theorem halfSupport_triple (p q r : EuclideanPlane) : halfSupportIntegral ![p, q
   rw [halfSupport_eq_halfPerimeter, dist_eq_norm, dist_eq_norm, dist_eq_norm]
   linarith
 
-private theorem dist_mk_mk (a b c d : ℝ) : dist (!₂[a, b] : EuclideanPlane) !₂[c, d] = √((d - b) ^ 2 + (a - c) ^ 2) := by
+private theorem dist_plane_eq_sqrt (a b c d : ℝ) : dist (!₂[a, b] : EuclideanPlane) !₂[c, d] = √((d - b) ^ 2 + (a - c) ^ 2) := by
   rw [dist_eq_norm, PlanarSupport.plane_norm_eq_sqrt]
   congr 1
   simp; ring
@@ -167,7 +167,7 @@ theorem halfSupport_trapezoid {a a' c c' L : ℝ} (ha : a ≤ a') (hc : c ≤ c'
       (Real.cos_nonneg_of_mem_Icc ⟨hθ.1, by linarith [hθ.2]⟩),
     PlanarSupport.interval_integral_congr_on_Icc (by linarith) fun θ hθ => PlanarSupport.support_two_levels_cos_nonpos (L := L) ha hc
       (Real.cos_nonpos_of_pi_div_two_le_of_le (by linarith [hθ.1]) (by linarith [hθ.2])),
-    PlanarSupport.integral_max_projection_half_period, PlanarSupport.integral_max_projection_half_period, dist_mk_mk, dist_mk_mk, Real.sin_add_pi, Real.cos_add_pi] at h
+    PlanarSupport.integral_max_projection_half_period, PlanarSupport.integral_max_projection_half_period, dist_plane_eq_sqrt, dist_plane_eq_sqrt, Real.sin_add_pi, Real.cos_add_pi] at h
   simp only [Real.sin_neg, Real.cos_neg, Real.sin_pi_div_two, Real.cos_pi_div_two, sub_zero,
     Matrix.cons_val_zero] at h
   rw [halfSupport_eq_halfPerimeter]
@@ -183,13 +183,13 @@ theorem sqrt_sq_add_bounds {L x : ℝ} (hL : 0 < L) :
     have := Real.sq_sqrt (by positivity : 0 ≤ L ^ 2 + x ^ 2)
     rw [hs] at this
     linarith
-  have hDivEq2 : x ^ 2 / (2 * L) = s + s ^ 2 / (2 * L) := by rw [hx]; field_simp
-  have hRest : 0 ≤ s ^ 2 / (2 * L) := by positivity
-  have hExpNeg : x ^ 4 / (8 * L ^ 3) = (x ^ 2 / (2 * L)) ^ 2 / (2 * L) := by field_simp; ring
+  have hSquareDivEq : x ^ 2 / (2 * L) = s + s ^ 2 / (2 * L) := by rw [hx]; field_simp
+  have hSquareDivNonneg : 0 ≤ s ^ 2 / (2 * L) := by positivity
+  have hFourthDivEq : x ^ 4 / (8 * L ^ 3) = (x ^ 2 / (2 * L)) ^ 2 / (2 * L) := by field_simp; ring
   have hsq : s ^ 2 / (2 * L) ≤ (x ^ 2 / (2 * L)) ^ 2 / (2 * L) := by
     gcongr
     linarith
-  rw [hs, hExpNeg]
+  rw [hs, hFourthDivEq]
   constructor <;> linarith
 
 theorem coord_le_upper (k : V → EuclideanPlane) (i : V) : k i 1 ≤ upperHalfSupportIntegral k := by
@@ -217,18 +217,18 @@ theorem halfSupport_add_base (k : V → EuclideanPlane) {a a' d : ℝ} (h : ∀ 
     halfSupportIntegral (Sum.elim k ![!₂[a, -d], !₂[a', -d]]) = upperHalfSupportIntegral k + d + (a' - a) / 2 := by
   have hπ := Real.pi_pos
   have haLe : a ≤ a' := (h ha.choose).1.trans (h ha.choose).2.1
-  have hInd2 : upperHalfSupportIntegral (Sum.elim k ![!₂[a, -d], !₂[a', -d]]) = upperHalfSupportIntegral k := by
+  have hUpperIntegralEq : upperHalfSupportIntegral (Sum.elim k ![!₂[a, -d], !₂[a', -d]]) = upperHalfSupportIntegral k := by
     rw [upperHalfSupportIntegral, upperHalfSupportIntegral, PlanarSupport.interval_integral_congr_on_Icc hπ.le fun θ hθ => PlanarSupport.support_add_base_sin_nonneg k (fun i => (h i).2.2) ha ha'
       (Real.sin_nonneg_of_mem_Icc hθ)]
-  have hLow4 : lowerHalfSupportIntegral (Sum.elim k ![!₂[a, -d], !₂[a', -d]]) = d + (a' - a) / 2 := by
-    have hsAux5 : ∀ θ ∈ Set.Icc Real.pi (Real.pi + Real.pi), Real.sin θ ≤ 0 := fun θ hθ => by
+  have affine_height_le_projection_add_const : lowerHalfSupportIntegral (Sum.elim k ![!₂[a, -d], !₂[a', -d]]) = d + (a' - a) / 2 := by
+    have hSinNonpos : ∀ θ ∈ Set.Icc Real.pi (Real.pi + Real.pi), Real.sin θ ≤ 0 := fun θ hθ => by
       have := Real.sin_nonneg_of_nonneg_of_le_pi (x := θ - Real.pi) (by linarith [hθ.1]) (by linarith [hθ.2])
       rwa [Real.sin_sub_pi, neg_nonneg] at this
-    rw [lowerHalfSupportIntegral, two_mul Real.pi, PlanarSupport.interval_integral_congr_on_Icc (by linarith) fun θ hθ => PlanarSupport.support_add_base_sin_nonpos k h (hsAux5 θ hθ),
-      PlanarSupport.integral_max_projection_half_period, dist_mk_mk, sub_self, zero_pow two_ne_zero, zero_add, Real.sqrt_sq_eq_abs,
+    rw [lowerHalfSupportIntegral, two_mul Real.pi, PlanarSupport.interval_integral_congr_on_Icc (by linarith) fun θ hθ => PlanarSupport.support_add_base_sin_nonpos k h (hSinNonpos θ hθ),
+      PlanarSupport.integral_max_projection_half_period, dist_plane_eq_sqrt, sub_self, zero_pow two_ne_zero, zero_add, Real.sqrt_sq_eq_abs,
       abs_of_nonpos (sub_nonpos.2 haLe)]
     simp; ring
-  rw [← upper_add_lower_eq, hInd2, hLow4, add_assoc]
+  rw [← upper_add_lower_eq, hUpperIntegralEq, affine_height_le_projection_add_const, add_assoc]
 
 theorem halfSupport_lift_lower_bound (base : V → EuclideanPlane) (k : V' → EuclideanPlane) {ϖ Y H δ : ℝ} (hH : 0 < H) (hϖ : 0 ≤ ϖ) (hY : 0 ≤ Y)
     (hb : ∀ v, base v 1 = 0 ∧ -ϖ ≤ base v 0 ∧ base v 0 ≤ Y) (h0 : ∃ i, k i = 0)
@@ -242,18 +242,18 @@ theorem halfSupport_lift_lower_bound (base : V → EuclideanPlane) (k : V' → E
   set A : Option V → EuclideanPlane := fun o => o.elim !₂[0, H] base with hA
   set B : V ⊕ V' → EuclideanPlane := Sum.elim base fun i => !₂[0, H] + k i with hB
   set f : ℝ → ℝ := fun θ => supportFunction (Set.range B) θ - supportFunction (Set.range A) θ - supportFunction (Set.range k) θ with hf
-  have hMemA := PlanarSupport.continuous_range_support A
-  have hB3 := PlanarSupport.continuous_range_support B
-  have hHeightBound := PlanarSupport.continuous_range_support k
-  have hcf : Continuous f := (hB3.fun_sub hMemA).fun_sub hHeightBound
+  have hSupportACont := PlanarSupport.continuous_range_support A
+  have hSupportBCont := PlanarSupport.continuous_range_support B
+  have hSupportKCont := PlanarSupport.continuous_range_support k
+  have hcf : Continuous f := (hSupportBCont.fun_sub hSupportACont).fun_sub hSupportKCont
   set φ := min (Y / H) (Real.pi / 2) with hφ
   set ψ := min (ϖ / H) (Real.pi / 2) with hψ
   have hPhiNonneg : 0 ≤ φ := le_min (div_nonneg hY hH.le) hπ.le
   have hPsiNonneg : 0 ≤ ψ := le_min (div_nonneg hϖ hH.le) hπ.le
   have hφ1 : φ ≤ Y / H := min_le_left _ _
-  have hRegular2 : ψ ≤ ϖ / H := min_le_left _ _
+  have hPsiLeRatio : ψ ≤ ϖ / H := min_le_left _ _
   have hφ2 : φ ≤ Real.pi / 2 := min_le_right _ _
-  have hPsiContDiff : ψ ≤ Real.pi / 2 := min_le_right _ _
+  have hPsiLeHalfPi : ψ ≤ Real.pi / 2 := min_le_right _ _
   have hNegScaled := PlanarSupport.const_mul_length_le_integral (c := -(δ * (Y / H))) hPhiNonneg hcf fun θ hθ => by
     linarith [hmono θ, PlanarSupport.range_support_le_small_angle hk hθ.1 (hθ.2.trans hφ1) (hθ.2.trans hφ2)]
   have hAngle := PlanarSupport.const_mul_length_le_integral (a := φ) (b := Real.pi - ψ) (c := 0) (by linarith) hcf fun θ hθ => by
@@ -261,30 +261,30 @@ theorem halfSupport_lift_lower_bound (base : V → EuclideanPlane) (k : V' → E
   have hNegDelta := PlanarSupport.const_mul_length_le_integral (a := Real.pi - ψ) (b := Real.pi) (c := -δ) (by linarith) hcf fun θ _ => by
     linarith [hmono θ, PlanarSupport.range_support_le_norm_bound (fun i => (hk i).2) θ]
   have hsum : ∫ θ in (0 : ℝ)..Real.pi, f θ = 2 * (upperHalfSupportIntegral B - upperHalfSupportIntegral A - upperHalfSupportIntegral k) := by
-    rw [intervalIntegral.integral_sub ((hB3.fun_sub hMemA).intervalIntegrable _ _) (hHeightBound.intervalIntegrable _ _),
-      intervalIntegral.integral_sub (hB3.intervalIntegrable _ _) (hMemA.intervalIntegrable _ _), upperHalfSupportIntegral, upperHalfSupportIntegral, upperHalfSupportIntegral]
+    rw [intervalIntegral.integral_sub ((hSupportBCont.fun_sub hSupportACont).intervalIntegrable _ _) (hSupportKCont.intervalIntegrable _ _),
+      intervalIntegral.integral_sub (hSupportBCont.intervalIntegrable _ _) (hSupportACont.intervalIntegrable _ _), upperHalfSupportIntegral, upperHalfSupportIntegral, upperHalfSupportIntegral]
     ring
   rw [← intervalIntegral.integral_add_adjacent_intervals (hcf.intervalIntegrable 0 φ) (hcf.intervalIntegrable _ _),
     ← intervalIntegral.integral_add_adjacent_intervals (hcf.intervalIntegrable φ (Real.pi - ψ))
       (hcf.intervalIntegrable _ _)] at hsum
-  have hLow4 : lowerHalfSupportIntegral A ≤ lowerHalfSupportIntegral B :=
-    div_le_div_of_nonneg_right (PlanarSupport.interval_integral_mono_of_continuous (by linarith) hMemA hB3 fun θ _ => hmono θ) zero_le_two
+  have affine_height_le_projection_add_const : lowerHalfSupportIntegral A ≤ lowerHalfSupportIntegral B :=
+    div_le_div_of_nonneg_right (PlanarSupport.interval_integral_mono_of_continuous (by linarith) hSupportACont hSupportBCont fun θ _ => hmono θ) zero_le_two
   have e1 : φ * (δ * (Y / H)) ≤ Y / H * (δ * (Y / H)) :=
     mul_le_mul_of_nonneg_right hφ1 (mul_nonneg hδ (hPhiNonneg.trans hφ1))
-  have e2 : ψ * δ ≤ ϖ / H * δ := mul_le_mul_of_nonneg_right hRegular2 hδ
-  have e3 : 0 ≤ φ * (δ * (Y / H)) := mul_nonneg hPhiNonneg (mul_nonneg hδ (hPhiNonneg.trans hφ1))
-  have hEstimate12 : 0 ≤ ψ * δ := mul_nonneg hPsiNonneg hδ
+  have e2 : ψ * δ ≤ ϖ / H * δ := mul_le_mul_of_nonneg_right hPsiLeRatio hδ
+  have hPhiMulNonneg : 0 ≤ φ * (δ * (Y / H)) := mul_nonneg hPhiNonneg (mul_nonneg hδ (hPhiNonneg.trans hφ1))
+  have hPsiMulNonneg : 0 ≤ ψ * δ := mul_nonneg hPsiNonneg hδ
   rw [← upper_add_lower_eq, ← upper_add_lower_eq]
   linarith
 
 theorem halfSupport_option_sub (y : V → EuclideanPlane) {u v : V} {H : ℝ} (hu : y u = 0) (hWitness : y v = !₂[0, H])
     (hy : ∀ w, 0 ≤ y w 0 ∧ 0 ≤ y w 1 ∧ y w 1 ≤ H) (b : EuclideanPlane) (hb : b 0 ≤ 0 ∧ 0 ≤ b 1 ∧ b 1 ≤ H) :
     halfSupportIntegral (fun o : Option V => o.elim b y) - halfSupportIntegral y = halfSupportIntegral ![0, !₂[0, H], b] - H := by
-  have hHouse : halfSupportIntegral ![0, !₂[0, H]] = H := by
+  have hVerticalLength : halfSupportIntegral ![0, !₂[0, H]] = H := by
     rw [halfSupport_pair, dist_zero_left, PlanarSupport.plane_norm_eq_sqrt]
     simpa using Real.sqrt_sq (hb.2.1.trans hb.2.2)
   have h := PlanarSupport.support_gain_eq_triangle_gain y hu hWitness hy b hb
-  conv_rhs => enter [2]; rw [← hHouse]
+  conv_rhs => enter [2]; rw [← hVerticalLength]
   simp only [halfSupport_eq_halfPerimeter]
   exact le_antisymm
     (PlanarSupport.half_support_sub_le_of_support_sub_le (PlanarSupport.bounded_finite_range _) (PlanarSupport.bounded_finite_range _) (PlanarSupport.bounded_finite_range _)
@@ -296,15 +296,15 @@ theorem exists_flat_restriction (F : Flat) (h : F.PositivelyHomogeneous) : ∃ G
     ∀ x : LabeledTensor EuclideanPlane, G.val x = F.val { x with y := fun v => !₂[x.y v 0, -x.y v 1] } := by
   let σ : EuclideanPlane → EuclideanPlane := fun p => !₂[p 0, -p 1]
   have hdist : ∀ p q, dist (σ p) (σ q) = dist p q := fun p q => by
-    rw [dist_mk_mk, dist_eq_norm, PlanarSupport.plane_norm_eq_sqrt, PiLp.sub_apply, PiLp.sub_apply]
+    rw [dist_plane_eq_sqrt, dist_eq_norm, PlanarSupport.plane_norm_eq_sqrt, PiLp.sub_apply, PiLp.sub_apply]
     congr 1
     ring
-  have hSmulCompat : ∀ (t : ℝ) p, σ (t • p) = t • σ p := fun t p => by
+  have hSigmaSmul : ∀ (t : ℝ) p, σ (t • p) = t • σ p := fun t p => by
     ext i
     fin_cases i <;> simp [σ]
   refine ⟨⟨F.toTensorValuation.comap2 σ, fun p q => by rw [TensorValuation.comap_d, F.distEq, hdist]⟩, fun x t ht => ?_, fun _ => rfl⟩
   have hx := h { x with y := fun v => σ (x.y v) } t ht
-  simp only [← hSmulCompat] at hx
+  simp only [← hSigmaSmul] at hx
   exact hx
 
 end AuxiliaryTheory.PlanarValuation

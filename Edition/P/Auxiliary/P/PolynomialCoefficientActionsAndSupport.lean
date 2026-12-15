@@ -26,8 +26,8 @@ theorem degree_lt_of_nonzero_natDegree_lt {f : K[X]} {e : ℕ} (h : f ≠ 0 → 
   · exact degree_lt_of_natDegree_lt (h hf)
 
 theorem degree_mul_lt_of_natDegree_le {u f : K[X]} {e m e' : ℕ} (hu : u.natDegree ≤ m) (hf : f.degree < e) (h : e + m ≤ e') :
-    (u * f).degree < e' := degree_lt_of_nonzero_natDegree_lt fun hNonzero => by
-  have := (natDegree_lt_iff_degree_lt (right_ne_zero_of_mul hNonzero)).2 hf
+    (u * f).degree < e' := degree_lt_of_nonzero_natDegree_lt fun hMulNeZero => by
+  have := (natDegree_lt_iff_degree_lt (right_ne_zero_of_mul hMulNeZero)).2 hf
   have := natDegree_mul_le (p := u) (q := f)
   omega
 
@@ -121,9 +121,9 @@ theorem transformed_action_eq_sum (g : Matrix (Fin 2) (Fin 2) K) (e : ℕ) (x : 
   rfl
 
 def transformedFamily (g : Matrix (Fin 2) (Fin 2) K) (A : ℕ → M.Sub Unit) (e : ℕ) : M.Sub (Fin e) :=
-  (sigmaTensor fun j : Fin e => A j).map (symPowMatrix g e)
+  (productSub fun j : Fin e => A j).map (symPowMatrix g e)
 
-theorem transformed_family_one (A : ℕ → M.Sub Unit) (e : ℕ) : transformedFamily 1 A e = sigmaTensor fun j : Fin e => A j := by
+theorem transformed_family_one (A : ℕ → M.Sub Unit) (e : ℕ) : transformedFamily 1 A e = productSub fun j : Fin e => A j := by
   rw [transformedFamily, symPowMatrix_one, SubmoduleModel.Sub.map_one2]
 
 theorem transformed_monomial_mem (g : Matrix (Fin 2) (Fin 2) K) (A : ℕ → M.Sub Unit) {e j : ℕ} (hj : j < e) {w : M.W}

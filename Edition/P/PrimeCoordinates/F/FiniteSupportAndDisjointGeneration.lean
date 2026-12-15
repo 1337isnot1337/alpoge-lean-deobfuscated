@@ -82,7 +82,7 @@ theorem approx_closure_step_properties (𝒰 : Set (W.M.Sub Unit)) : IsClosedBou
   ⟨FiniteRankModel.generated_mem_closure (.top _), FiniteRankModel.generated_mem_closure (.bot _), (FiniteRankModel.closed_generatedFamily 𝒰).sup, (FiniteRankModel.closed_generatedFamily 𝒰).inf,
     fun _ => FiniteRankModel.mem_closure_of_approx⟩
 
-theorem steps_disjoint_generated_closed_cone (I : Finset CoordSlot) : TangentRealization {y | StepsDisjointGenerated W I y} ∧ IsClosed {y | StepsDisjointGenerated W I y} :=
+theorem steps_disjoint_generated_closed_cone (I : Finset CoordSlot) : IsBoxCone {y | StepsDisjointGenerated W I y} ∧ IsClosed {y | StepsDisjointGenerated W I y} :=
   have h := approx_closure_step_properties (disjointGenerators W I)
   ⟨⟨h.zero_step, fun c _ => h.smul_step_of_ne_zero c, fun _ hx _ hy => h.box_step_eq_iSup_int hx hy⟩, h.exceptionalSet_isClosed⟩
 theorem StepsDisjointGenerated.mono {I J : Finset CoordSlot} {y : W.M.F} (h : StepsDisjointGenerated W I y) (hIndexJ : J ⊆ I) : StepsDisjointGenerated W J y :=
@@ -122,11 +122,11 @@ theorem exists_generated_close {ι : Type} [Fintype ι] (S : W.M.Sub ι) {ε : �
   (EquivariantModel.IsDense.dense (W := W) ι).ge (Set.mem_univ S) ε hε
 theorem exists_finite_generated_step_approx (y : W.M.F) {ε : ℝ} (hε : 0 < ε) : ∃ (I : Finset CoordSlot) (y' : W.M.F), dist y y' ≤ ε ∧
     (Set.range y'.step).Finite ∧ ∀ t, SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 W.F I) Unit (y'.step t) := by
-  obtain ⟨z, hd, fin, cmFieldPropertiesProof⟩ := Metric.dense_iff.1 (Filtration2.dense_finite_valued (𝒟 := {S | SubmoduleModel.Generated W.basicSubs Unit S})
+  obtain ⟨z, hd, fin, hDenseWitness⟩ := Metric.dense_iff.1 (Filtration2.dense_finite_valued (𝒟 := {S | SubmoduleModel.Generated W.basicSubs Unit S})
     (.top _) (.bot _) (fun _ a _ b => a.sup b) fun S _ => exists_generated_close S) y ε hε
   have on : ∀ S ∈ fin.toFinset, ∃ I, SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 W.F I) Unit S := fun S hS => by
     obtain ⟨t, rfl⟩ := fin.mem_toFinset.1 hS
-    exact exists_finite_support_generated (cmFieldPropertiesProof t)
+    exact exists_finite_support_generated (hDenseWitness t)
   choose! I hI using on
   refine ⟨fin.toFinset.biUnion I, z, (Metric.mem_ball'.1 hd).le, fin, fun t => ?_⟩
   have mem : z.step t ∈ fin.toFinset := fin.mem_toFinset.2 ⟨t, rfl⟩
@@ -134,20 +134,20 @@ theorem exists_finite_generated_step_approx (y : W.M.F) {ε : ℝ} (hε : 0 < ε
 theorem SupportedOn.agreeOff {I I' : Finset CoordSlot} {y : W.M.F} (h : SupportedOn I y) (hd : Disjoint I' I) :
     StepsDisjointGenerated W I' y := by
   intro t ε hε
-  obtain ⟨T, hT, controlled_approx_of_same_point⟩ := exists_generated_close (y.step t) hε
+  obtain ⟨T, hT, hStepApprox⟩ := exists_generated_close (y.step t) hε
   obtain ⟨J, hIndexJ⟩ := exists_finite_support_generated hT
-  obtain ⟨σ, size, pairing_involutive, remove_basic_tensor, fix⟩ := exists_disjoint_copy_involution I' (I ∪ J)
+  obtain ⟨σ, size, hDisjoint, hInvolution, fix⟩ := exists_disjoint_copy_involution I' (I ∪ J)
   obtain ⟨g, hg, -, move⟩ := exists_renaming_of_index_perm σ (fun n => congrArg (· + 2) (size n)) _ fix
   let γ : RenamingGroup := ⟨g, _, hg⟩
-  have hy : γ • y = y := h γ _ hg (Finset.disjoint_union_right.2 ⟨hd.symm, remove_basic_tensor.symm.mono_left (by grind)⟩)
+  have hy : γ • y = y := h γ _ hg (Finset.disjoint_union_right.2 ⟨hd.symm, hInvolution.symm.mono_left (by grind)⟩)
   have hJ' : Disjoint I' (J.image σ) := Finset.disjoint_left.2 fun n hn hn' => by
     obtain ⟨m, hm, rfl⟩ := Finset.mem_image.1 hn'
-    refine Finset.disjoint_left.1 remove_basic_tensor (Finset.mem_image_of_mem σ hn) ?_
-    rw [← Equiv.Perm.mul_apply, pairing_involutive, Equiv.Perm.one_apply]
+    refine Finset.disjoint_left.1 hInvolution (Finset.mem_image_of_mem σ hn) ?_
+    rw [← Equiv.Perm.mul_apply, hDisjoint, Equiv.Perm.one_apply]
     grind
   refine ⟨(W.act.hom γ).app Unit T, (W.act.hom γ).generated_app (fun U hU => .gen ?_) hIndexJ, ?_⟩
   · exact ⟨_, hJ', move_mem_supported_steps (move J).1 (move J).2 hU⟩
   · rw [← hy, smul_step]
-    exact (FiniteRankModel.dist_app_le (W.hActDim γ Unit) _ _).trans_lt controlled_approx_of_same_point
+    exact (FiniteRankModel.dist_app_le (W.hActDim γ Unit) _ _).trans_lt hStepApprox
 
 end AuxiliaryTheory.PrimeCoordinates

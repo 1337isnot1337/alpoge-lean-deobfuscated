@@ -46,15 +46,15 @@ lemma eq_last_of_sorted_block {n β : ℕ} {f : Fin n ×ₗ Fin (β + 1) → ℕ
 
 variable {G B β L h : ℕ} {Kv : Type}
 
-abbrev SourceCodeIndex (L h : ℕ) (Kv : Type) := Fin L × Fin h ⊕ Option Kv
+abbrev KeyPayloadIndex (L h : ℕ) (Kv : Type) := Fin L × Fin h ⊕ Option Kv
 abbrev Place2 (B β : ℕ) := Fin (B + 1) ×ₗ Fin (β + 1)
 abbrev Control (G B : ℕ) := Fin (G + 1) ×ₗ Fin (B + 1)
 abbrev LayeredIndex (G B β : ℕ) := Control G B ×ₗ Fin (β + 1)
 
-def binaryDigit (r : Fin L) (v : SourceCodeIndex L h Kv → F) : ℕ := binaryEncode fun b => v (.inl (r, b))
+def decodeEntry (r : Fin L) (v : KeyPayloadIndex L h Kv → F) : ℕ := binaryEncode fun b => v (.inl (r, b))
 
 section
-variable {I I' : Type} {X : I → SourceCodeIndex L h Kv → F} {Y : I' → SourceCodeIndex L h Kv → F} {src : I' → I}
+variable {I I' : Type} {X : I → KeyPayloadIndex L h Kv → F} {Y : I' → KeyPayloadIndex L h Kv → F} {src : I' → I}
 
 lemma consistency_iff_of_cover (h1 : ∀ p, Y p (.inr none) = 1 → Y p = X (src p)) (h2 : ∀ p, ∃ q, X p = Y q) : IsKeyConsistent Y ↔ IsKeyConsistent X := by
   refine ⟨fun H p q => ?_, fun H p q a b => ?_⟩
@@ -68,12 +68,12 @@ lemma consistency_iff_of_cover (h1 : ∀ p, Y p (.inr none) = 1 → Y p = X (src
 
 lemma interval_property_of_sorted [LT I] [LT I'] (r : Fin L) (h1 : ∀ p, Y p (.inr none) = 1 → Y p = X (src p))
     (h2 : ∀ p q, p < q → Y p (.inr none) = 1 → Y q (.inr none) = 1 →
-      binaryDigit r (Y p) ≤ binaryDigit r (Y q) ∧ (binaryDigit r (Y p) = binaryDigit r (Y q) → src p < src q))
-    (c : IntegralAdjoints (r.1 + 1 ≤ ·.1.1) X) : IntegralAdjoints (r.1 ≤ ·.1.1) Y := by
+      decodeEntry r (Y p) ≤ decodeEntry r (Y q) ∧ (decodeEntry r (Y p) = decodeEntry r (Y q) → src p < src q))
+    (c : IncidenceData (r.1 + 1 ≤ ·.1.1) X) : IncidenceData (r.1 ≤ ·.1.1) Y := by
   intro p q u l1 hRoutingLowerBound a1 a2 a3 hDigitsAgree ⟨t, j⟩ ht
   obtain ⟨hScaledNOneLeKZeroMulTwoPowT, hAMulNOneLeTagCapacity⟩ := h2 p q l1 a1 a2
   obtain ⟨hFirstIndexCardLeTwoPowT, hFirstCostLeSize⟩ := h2 q u hRoutingLowerBound a2 a3
-  have e : binaryDigit r (Y p) = binaryDigit r (Y u) := congrArg binaryEncode (funext fun b => hDigitsAgree (r, b) le_rfl)
+  have e : decodeEntry r (Y p) = decodeEntry r (Y u) := congrArg binaryEncode (funext fun b => hDigitsAgree (r, b) le_rfl)
   obtain e' | ht := ht.eq_or_lt
   · obtain rfl : r = t := Fin.ext e'
     exact congrFun (binaryEncode_injective (hScaledNOneLeKZeroMulTwoPowT.antisymm (e ▸ hFirstIndexCardLeTwoPowT))) j
@@ -84,28 +84,28 @@ end
 
 lemma succ_le_pow_add_succ : B + 1 ≤ 2 ^ h + B + 1 := by simp
 
-def ext (x : LayeredIndex G B β × SourceCodeIndex L h Kv → F) (g : Fin (G + 1)) (y : Place2 (2 ^ h + B) β × SourceCodeIndex L h Kv) : F :=
+def ext (x : LayeredIndex G B β × KeyPayloadIndex L h Kv → F) (g : Fin (G + 1)) (y : Place2 (2 ^ h + B) β × KeyPayloadIndex L h Kv) : F :=
   if o : (ofLex y.1).1.1 < B + 1 then x (toLex (toLex (g, ⟨_, o⟩), (ofLex y.1).2), y.2)
   else y.2.elim (fun t => binaryDecode h ((ofLex y.1).1.1 - (B + 1)) t.2) 0
 
-lemma dependsOnOneCoord_extended (g : Fin (G + 1)) (y : Place2 (2 ^ h + B) β × SourceCodeIndex L h Kv) : DependsOnOneCoord (ext · g y) :=
+lemma dependsOnOneCoord_extended (g : Fin (G + 1)) (y : Place2 (2 ^ h + B) β × KeyPayloadIndex L h Kv) : DependsOnOneCoord (ext · g y) :=
   DependsOnOneCoord.dite2 (fun _ => .coord3 _) fun _ => .const _
 
-lemma extended_apply_low (x : LayeredIndex G B β × SourceCodeIndex L h Kv → F) (g) (b : Fin (B + 1)) (i t) :
+lemma extended_apply_low (x : LayeredIndex G B β × KeyPayloadIndex L h Kv → F) (g) (b : Fin (B + 1)) (i t) :
     ext x g (toLex (Fin.castLE succ_le_pow_add_succ b, i), t) = x (toLex (toLex (g, b), i), t) := dite_eq_left b.2
 
-lemma extended_apply_high (x : LayeredIndex G B β × SourceCodeIndex L h Kv → F) (g b i t) (o : B < b.1) :
+lemma extended_apply_high (x : LayeredIndex G B β × KeyPayloadIndex L h Kv → F) (g b i t) (o : B < b.1) :
     ext x g (toLex (b, i), t) = t.elim (fun t => binaryDecode h (b.1 - (B + 1)) t.2) 0 := dite_eq_right (not_lt.2 o)
 
-structure SlotIndex2 (r : Fin L) (x : LayeredIndex G B β × SourceCodeIndex L h Kv → F) (σ : Fin (G + 1) → Equiv.Perm (Place2 (2 ^ h + B) β))
-    (a : Control G (2 ^ h + B) → Fin (β + 1) → SourceCodeIndex L h Kv → F) (ρ : Equiv.Perm (Control G (2 ^ h + B))) : Prop where
-  hσ : ∀ g, HasLocalProductExpansion (fun p => binaryDigit r ((ext x g).curry p)) (σ g)
+structure SlotIndex2 (r : Fin L) (x : LayeredIndex G B β × KeyPayloadIndex L h Kv → F) (σ : Fin (G + 1) → Equiv.Perm (Place2 (2 ^ h + B) β))
+    (a : Control G (2 ^ h + B) → Fin (β + 1) → KeyPayloadIndex L h Kv → F) (ρ : Equiv.Perm (Control G (2 ^ h + B))) : Prop where
+  hσ : ∀ g, HasLocalProductExpansion (fun p => decodeEntry r ((ext x g).curry p)) (σ g)
   ha : ∀ g b i, a (toLex (g, b)) i = (ext x g).curry (σ g (toLex (b, i)))
-  hρ : HasLocalProductExpansion (fun u => binaryDigit r (a u (.last β))) ρ
+  hρ : HasLocalProductExpansion (fun u => decodeEntry r (a u (.last β))) ρ
 
 namespace SlotIndex2
-variable {r : Fin L} {x : LayeredIndex G B β × SourceCodeIndex L h Kv → F} {σ : Fin (G + 1) → Equiv.Perm (Place2 (2 ^ h + B) β)}
-  {a : Control G (2 ^ h + B) → Fin (β + 1) → SourceCodeIndex L h Kv → F} {ρ : Equiv.Perm (Control G (2 ^ h + B))}
+variable {r : Fin L} {x : LayeredIndex G B β × KeyPayloadIndex L h Kv → F} {σ : Fin (G + 1) → Equiv.Perm (Place2 (2 ^ h + B) β)}
+  {a : Control G (2 ^ h + B) → Fin (β + 1) → KeyPayloadIndex L h Kv → F} {ρ : Equiv.Perm (Control G (2 ^ h + B))}
   (P : SlotIndex2 r x σ a ρ)
 include P
 
@@ -115,20 +115,20 @@ lemma to_combined_input {g b i} (o : a (toLex (g, b)) i (.inr none) = 1) :
   generalize σ _ _ = y at o ⊢
   exact ⟨⟨y.1, not_le.1 fun q => zero_ne_one ((extended_apply_high _ _ _ _ _ q).symm.trans o)⟩, y.2, rfl⟩
 
-lemma rank_eq_last_of_active {u i} (o : a u i (.inr none) = 1) : binaryDigit r (a u i) = binaryDigit r (a u (.last β)) := by
+lemma rank_eq_last_of_active {u i} (o : a u i (.inr none) = 1) : decodeEntry r (a u i) = decodeEntry r (a u (.last β)) := by
   obtain ⟨⟨g, b⟩, rfl⟩ := toLex.surjective u
   obtain ⟨c, j, e⟩ := P.to_combined_input o
-  have lt : binaryDigit r (a (toLex (g, b)) i) < 2 ^ h := binaryEncode_lt_two_pow _
+  have lt : decodeEntry r (a (toLex (g, b)) i) < 2 ^ h := binaryEncode_lt_two_pow _
   rw [P.ha, P.ha]
-  refine eq_last_of_sorted_block (P.hσ g) b i ⟨binaryDigit r (a (toLex (g, b)) i) + (B + 1), by omega⟩
+  refine eq_last_of_sorted_block (P.hσ g) b i ⟨decodeEntry r (a (toLex (g, b)) i) + (B + 1), by omega⟩
     (fun k => e.trans_lt ((toLex_lt_toLex_iff ..).2 (.inl (Nat.lt_add_left _ c.2)))) fun k => ?_
   rw [← P.ha]
   refine (congrArg binaryEncode (funext fun t => (extended_apply_high _ _ _ _ _ (by simp; omega)).trans ?_)).trans (binaryEncode_binaryDecode lt)
   simp only [Sum.elim_inl, Nat.add_sub_cancel]
 
 lemma order {p q : LayeredIndex G (2 ^ h + B) β} (l : p < q) (a1 : a (ρ p.1) p.2 (.inr none) = 1)
-    (a2 : a (ρ q.1) q.2 (.inr none) = 1) : binaryDigit r (a (ρ p.1) p.2) < binaryDigit r (a (ρ q.1) q.2) ∨
-      binaryDigit r (a (ρ p.1) p.2) = binaryDigit r (a (ρ q.1) q.2) ∧ toLex (ρ p.1, p.2) < toLex (ρ q.1, q.2) := by
+    (a2 : a (ρ q.1) q.2 (.inr none) = 1) : decodeEntry r (a (ρ p.1) p.2) < decodeEntry r (a (ρ q.1) q.2) ∨
+      decodeEntry r (a (ρ p.1) p.2) = decodeEntry r (a (ρ q.1) q.2) ∧ toLex (ρ p.1, p.2) < toLex (ρ q.1, q.2) := by
   rw [P.rank_eq_last_of_active a1, P.rank_eq_last_of_active a2, toLex_lt_toLex_iff]
   rcases (toLex_lt_toLex_iff p.1 q.1 p.2 q.2).1 l with o | o
   · exact (P.hρ _ _ o).imp id (.imp id .inl)
@@ -136,7 +136,7 @@ lemma order {p q : LayeredIndex G (2 ^ h + B) β} (l : p < q) (a1 : a (ρ p.1) p
 
 lemma lineDiagonalTensor : ∃ src : Control G (2 ^ h + B) → Fin (β + 1) → LayeredIndex G B β,
     (∀ u i, a u i (.inr none) = 1 → a u i = x.curry (src u i)) ∧
-    ∀ u i v j, a u i (.inr none) = 1 → a v j (.inr none) = 1 → binaryDigit r (a u i) = binaryDigit r (a v j) →
+    ∀ u i v j, a u i (.inr none) = 1 → a v j (.inr none) = 1 → decodeEntry r (a u i) = decodeEntry r (a v j) →
       toLex (u, i) < toLex (v, j) → src u i < src v j := by
   choose! hbStep stateLabels k using fun g b i => P.to_combined_input (g := g) (b := b) (i := i)
   refine ⟨fun u i => toLex (toLex (u.1, hbStep u.1 u.2 i), stateLabels u.1 u.2 i), fun u i o => ?_, fun u i v j a1 a2 e l => ?_⟩
@@ -158,7 +158,7 @@ lemma jet_block_map_eq_top (p : LayeredIndex G B β) : ∃ u : LayeredIndex G (2
   exact ⟨(g, y.2), (e' ▸ (P.ha ..).trans ((congrArg _ e).trans (funext fun t => extended_apply_low ..))).symm⟩
 
 theorem spec : (IsKeyConsistent (fun p : LayeredIndex G (2 ^ h + B) β => a (ρ p.1) p.2) ↔ IsKeyConsistent x.curry) ∧
-    (IntegralAdjoints (r.1 + 1 ≤ ·.1.1) x.curry → IntegralAdjoints (r.1 ≤ ·.1.1) fun p : LayeredIndex G (2 ^ h + B) β => a (ρ p.1) p.2) := by
+    (IncidenceData (r.1 + 1 ≤ ·.1.1) x.curry → IncidenceData (r.1 ≤ ·.1.1) fun p : LayeredIndex G (2 ^ h + B) β => a (ρ p.1) p.2) := by
   obtain ⟨src, s1, s2⟩ := P.lineDiagonalTensor
   refine ⟨consistency_iff_of_cover (fun p => s1 _ _) P.jet_block_map_eq_top, interval_property_of_sorted r (fun p => s1 _ _) fun p q l a1 a2 => ?_⟩
   have o := P.order l a1 a2

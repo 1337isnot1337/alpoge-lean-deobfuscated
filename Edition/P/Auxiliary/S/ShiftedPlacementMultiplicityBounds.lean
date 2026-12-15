@@ -43,7 +43,7 @@ def shift (e : J ≃ Fin n) (m : ℕ) (ι : ℕ → BinaryVector T) : J ⊕ J' �
 
 lemma shifted_label_count_le (e : J ≃ Fin n) {m : ℕ} (hm : 0 < m) (ι : ℕ → BinaryVector T) (c : BinaryVector T × J → Option (Fin b) → F)
     (k : BinaryVector T → J → Option (Fin b) → F) (φ : BinaryVector T → J → Option (J ⊕ J'))
-    (hφ : ∀ g, HasLabelSymmetry (k g) (fun a => c (g, a)) (φ g)) (hk : ∀ g, HasContiguousFibers e (k g)) (γ : Fin b → F) (g : BinaryVector T) :
+    (hφ : ∀ g, IsKeyedRouting (k g) (fun a => c (g, a)) (φ g)) (hk : ∀ g, HasContiguousFibers e (k g)) (γ : Fin b → F) (g : BinaryVector T) :
     m * dist_sq_le_of_segment (fun s => leftOutputKeys (shiftPlacement (shift e m ι) φ) c (g, s) = act2 γ) ≤
       ∑ j ∈ range m, dist_sq_le_of_segment (k (g - ι j) · = act2 γ) + m * m := by
   have h1 : dist_sq_le_of_segment (fun s => leftOutputKeys (shiftPlacement (shift e m ι) φ) c (g, s) = act2 γ) ≤

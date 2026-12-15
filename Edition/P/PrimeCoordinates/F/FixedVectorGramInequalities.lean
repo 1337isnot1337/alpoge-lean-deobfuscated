@@ -65,14 +65,14 @@ theorem swapGen_apply_basis (i j : ℕ) : (swapCoords p i j).1 (e p i) = e p j :
 theorem swapGen_apply_dual (i j : ℕ) : dualAction (swapCoords p i j) (coordForm2 p i) = coordForm2 p j := by
   rw [swapCoords, dualAction_ofFinitaryPerm_coordForm, Equiv.swap_apply_left]
 
-theorem EquivariantFiltrationPair.swap_action_f (X : EquivariantFiltrationPair a) (n : ℕ) : a.toFiltration3 (swapCoords p 0 n) (X.f 0) = X.f n := by
+theorem EquivariantFiltrationPair.toFiltration_f (X : EquivariantFiltrationPair a) (n : ℕ) : a.toFiltration3 (swapCoords p 0 n) (X.f 0) = X.f n := by
   rw [X.actionEqLeft _ _ (e_ne_zero2 0), swapGen_apply_basis]
 
-theorem EquivariantFiltrationPair.swap_action_h (X : EquivariantFiltrationPair a) (n : ℕ) : a.toFiltration3 (swapCoords p 0 n) (X.h 0) = X.h n := by
+theorem EquivariantFiltrationPair.toFiltration_h (X : EquivariantFiltrationPair a) (n : ℕ) : a.toFiltration3 (swapCoords p 0 n) (X.h 0) = X.h n := by
   rw [X.actionEq _ _ (admissible_coordForm 0)]
   exact congrArg X.H (swapGen_apply_dual 0 n)
 
-theorem finitaryGL.exists_map_basis_zero_of_coord_one {v : CoordSpace p} (hWitness : v ≠ 0) : ∃ g : finitaryGL p, g.1 (e p 0) = v := by
+theorem finitaryGL.exists_map_basis {v : CoordSpace p} (hWitness : v ≠ 0) : ∃ g : finitaryGL p, g.1 (e p 0) = v := by
   obtain ⟨φ, hφ, h⟩ := exists_admissible_dual_forms (fun _ : Fin 1 => v) (linearIndependent_unique_iff.2 hWitness)
   obtain ⟨g, hg⟩ := finitaryGL.exists_partition_chain_coordinates _ φ hφ h
   exact ⟨g, (hg 0).1⟩
@@ -81,11 +81,11 @@ theorem EquivariantFiltrationPair.gram_fixed_nonpos (X : EquivariantFiltrationPa
     (∀ v ≠ 0, pairing2 (X.F v) u ≤ 0) ∧ pairing2 (X.h 0) u ≤ 0 := by
   have norm := fun n => X.partialBoxSum_norm_sq (Function.Embedding.refl ℕ) n
   refine ⟨fun v hWitness => ?_, inner_lower_bound_nonpos_of_growth (x := X.h) (ξ := u) (fun n => (norm n).2.le) fun n => ?_⟩
-  · obtain ⟨g, rfl⟩ := finitaryGL.exists_map_basis_zero_of_coord_one hWitness
+  · obtain ⟨g, rfl⟩ := finitaryGL.exists_map_basis hWitness
     rw [← X.actionEqLeft g _ (e_ne_zero2 0), GroupAction2.gram_toFiltration_fixed hu]
     refine inner_lower_bound_nonpos_of_growth (x := X.f) (ξ := u) (fun n => (norm n).1.le) fun n => ?_
-    rw [← X.swap_action_f n, GroupAction2.gram_toFiltration_fixed hu]
-  · rw [← X.swap_action_h n, GroupAction2.gram_toFiltration_fixed hu]
+    rw [← X.toFiltration_f n, GroupAction2.gram_toFiltration_fixed hu]
+  · rw [← X.toFiltration_h n, GroupAction2.gram_toFiltration_fixed hu]
 
 variable {w : M.F} (hw : ∀ g, a.toFiltration3 (reindexHom p succEmbedding g) w = w)
 include hw
@@ -125,9 +125,9 @@ theorem gram_le_vertexProduct_of_fixed {z : M.F} (hz : ∀ g, a.toFiltration3 (r
 end PointedCurveExistence
 
 variable {K : Type} [Field K] {p : ℕ} [Fact p.Prime] [Infinite K] [CharP K p] [PerfectRing K p] [Algebra (ZMod p) K]
-variable {M : FiniteRankModel.{0} K} {a : GroupAction2 (finitaryGL p) M} {X : EquivariantFiltrationPair a} {ε : ℝ} (Φ : StepFiber X ε)
+variable {M : FiniteRankModel.{0} K} {a : GroupAction2 (finitaryGL p) M} {X : EquivariantFiltrationPair a} {ε : ℝ} (Φ : EquivariantFamilyData X ε)
 
-theorem StepFiber.gram_shiftedVertexProduct_fixed_le (hc : HasUniversalOppositesForFixedPoints a) (hΦ : Φ.BoundedTensorSublattice ε) {u : M.F} (hu : ∀ g, a.toFiltration3 g u = u) :
+theorem EquivariantFamilyData.gram_shiftedVertexProduct_fixed_le (hc : HasUniversalOppositesForFixedPoints a) (hΦ : Φ.BoundedTensorSublattice ε) {u : M.F} (hu : ∀ g, a.toFiltration3 g u = u) :
     pairing2 Φ.shiftedVertexProduct u ≤ ε * norm2 u := by
   obtain ⟨hF, hH⟩ := X.gram_fixed_nonpos hu
   have h₀ : pairing2 Φ.H₀ u ≤ ε * norm2 u := by
@@ -137,7 +137,7 @@ theorem StepFiber.gram_shiftedVertexProduct_fixed_le (hc : HasUniversalOpposites
     have : 0 ≤ ∑ s, -pairing2 (X.F (projectiveVector s)) u := Finset.sum_nonneg fun s _ => neg_nonneg.2 (hF _ (projectiveVector_ne_zero s))
     linarith
   have hb : pairing2 Φ.b u ≤ ε * norm2 u := by
-    refine Φ.swapSupport.limit_mem_of_eventually_mem (hc.sublevel_gram_fixed hu (mul_nonneg ((abs_nonneg _).trans Φ.norm) (normOf_nonneg u)))
+    refine Φ.pairwise_H_basis.limit_mem_of_eventually_mem (hc.sublevel_gram_fixed hu (mul_nonneg ((abs_nonneg _).trans Φ.norm) (normOf_nonneg u)))
       (.of_forall fun n => ?_)
     have e : a.toFiltration3 (reindexHom p succEmbedding (swapCoords p 0 n)) Φ.H₀ = Φ.H (e p n) := by
       rw [Φ.actionEq _ _ (e_ne_zero2 0), swapGen_apply_basis]
@@ -147,7 +147,7 @@ theorem StepFiber.gram_shiftedVertexProduct_fixed_le (hc : HasUniversalOpposites
   have h₁ := mul_nonpos_of_nonneg_of_nonpos (NNReal.coe_nonneg (((p : ℝ≥0) + 1) / 2)) hH
   exact this.trans (by linarith)
 
-theorem StepFiber.shiftedVertexProduct_invariant {ε' : ℝ} (Ψ : StepFiber X.dualValuation ε') (g : finitaryGL p) : a.toFiltration3 (reindexHom p succEmbedding g) Ψ.shiftedVertexProduct = Ψ.shiftedVertexProduct := by
+theorem EquivariantFamilyData.shiftedVertexProduct_invariant {ε' : ℝ} (Ψ : EquivariantFamilyData X.dualValuation ε') (g : finitaryGL p) : a.toFiltration3 (reindexHom p succEmbedding g) Ψ.shiftedVertexProduct = Ψ.shiftedVertexProduct := by
   have := Ψ.action_shiftedVertexProduct_eq (tau2 p g)
   rwa [GroupAction2.induced_comp, tau_reindexHom, tau_tau] at this
 

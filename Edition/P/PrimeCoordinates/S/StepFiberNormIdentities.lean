@@ -22,8 +22,8 @@ open MetricCone CompleteCATZeroSpace
 variable {K : Type} [Field K] {p : ℕ} [Fact p.Prime] [Infinite K] [CharP K p] [PerfectRing K p] [Algebra (ZMod p) K]
 variable {M N : FiniteRankModel.{0} K} {a : GroupAction2 (finitaryGL p) M} {a₂ : GroupAction2 (finitaryGL p) N}
 open EquivariantFiltrationPair ResidualDecomposition
-namespace StepFiber
-variable {X G : EquivariantFiltrationPair a} (Φ : StepFiber X 0)
+namespace EquivariantFamilyData
+variable {X G : EquivariantFiltrationPair a} (Φ : EquivariantFamilyData X 0)
 theorem norm_H0_sq_eq_doubleLowerThreshold : norm2 Φ.H₀ ^ 2 = X.doubleLowerThreshold := by
   rw [doubleLowerThreshold, sub_eq_zero.1 (abs_nonpos_iff.1 Φ.norm)]
 private theorem HasDefectBound.level_H0 (h : Φ.HasDefectBound G 0) {i : ℕ} (hi : i ≤ 2) : G.cancelsAt i Φ.H₀ :=
@@ -37,7 +37,7 @@ theorem HasDefectBound.hasDefectBound_b_cancels (h : Φ.HasDefectBound G 0) :
 theorem H0_cancels_of_defect_nonpos (h : sectionMassDefect (G.f 2) (G.h 2) Φ.H₀ ≤ 0) {v ψ} (hψ : IsAdmissibleForm p ψ) (h0 : ψ (e p 0) = 0)
     (hWitness : ψ v ≠ 0) : Filtration2.CancelsOnSteps (G.F (embedVector succEmbedding v)) (G.H (embedForm succEmbedding ψ)) Φ.H₀ ∧ pairing2 Φ.H₀ (G.H (embedForm succEmbedding ψ)) = 0 :=
   cancelsOnSteps_and_gram_H_eq_zero Φ (cancelsAt_of_defect_nonpos h) (e_ne_zero2 0) hψ h0 hWitness
-theorem levels_succ_of_defect_nonpos {ε : ℝ} (Φ : StepFiber X ε) (hc : Compatible3 X G) (h : sectionMassDefect (G.f 2) (G.h 2) Φ.H₀ ≤ 0) (i : ℕ) :
+theorem levels_succ_of_defect_nonpos {ε : ℝ} (Φ : EquivariantFamilyData X ε) (hc : Compatible3 X G) (h : sectionMassDefect (G.f 2) (G.h 2) Φ.H₀ ≤ 0) (i : ℕ) :
     G.cancelsAt (i + 1) Φ.b ∧ G.cancelsAt (i + 1) Φ.shiftedVertexProduct := by
   have hb := cancelsAt_succ_base Φ (cancelsAt_of_defect_nonpos h) i
   have ho := isOpposite_f_h G (i + 1)
@@ -52,7 +52,7 @@ private theorem gram_H0_f_sum : pairing2 Φ.H₀ (X.f 0) + pairing2 Φ.H₀ (X.f
   sub_eq_zero.1 (abs_nonpos_iff.1 Φ.leftEstimate)
 theorem eventually_cancels_coordinate_steps : Filtration2.CancelsOnSteps X.V X.V' Φ.H₀ ∧ pairing2 Φ.H₀ X.V = (p + 1) * norm2 (X.f 0) ^ 2 :=
   (cancels_and_gram_split_of_levels (Φ.level_H0 zero_le_two) (Φ.level_H0 one_le_two)).imp_right fun h => h.trans Φ.gram_H0_f_sum
-theorem vectorJet_gram_f_one : pairing2 Φ.H₀ (X.f 1) = (p + 1) * norm2 (X.f 0) ^ 2 / 2 - Φ.g := by
+theorem gram_H_zero_f_one : pairing2 Φ.H₀ (X.f 1) = (p + 1) * norm2 (X.f 0) ^ 2 / 2 - Φ.g := by
   rw [g]
   linarith [Φ.gram_H0_f_sum]
 theorem gram_b_f0 : pairing2 Φ.b (X.f 0) = (p + 1) * norm2 (X.f 0) ^ 2 / 2 + Φ.g := by
@@ -111,7 +111,7 @@ include hc
 private theorem pencil_norm_lower_bound : (p ^ 2 + 1) * norm2 (Place2 Φ c b' (e p 0)) ^ 2 + p * (X.S ^ 2 - 2 * norm2 Φ.shiftedVertexProduct ^ 2) ≤
     projectiveStarNorm (fun s => Place2 Φ c b' (projectiveVector s)) ^ 2 := by
   have h₁ := Φ.importedPlaneHeightTheorem.trans_eq (add_zero _)
-  have h₂ := shifted_jet_line_norm_le Φ hc hM (Φ.level_H0 zero_le_two) ((p : ℝ≥0) / (p + 1))
+  have h₂ := sq_projective_bound_le_residual_add Φ hc hM (Φ.level_H0 zero_le_two) ((p : ℝ≥0) / (p + 1))
   have hk : (p : ℝ) + 1 ≠ 0 := by positivity
   have h₃ : ((p : ℝ) + 1) ^ 2 * (norm2 Φ.b ^ 2 + (((p : ℝ≥0) / (p + 1) : ℝ≥0) : ℝ) ^ 2 * norm2 (X.f 0) ^ 2 -
       2 * (((p : ℝ≥0) / (p + 1) : ℝ≥0) : ℝ) * pairing2 Φ.b (X.f 0)) =
@@ -137,7 +137,7 @@ theorem half_S_sq_le_norm_shifted_sq : X.S ^ 2 / 2 ≤ norm2 Φ.shiftedVertexPro
   linarith [Φ.half_S_sq_le_shifted_add_gram hM hc hb', gram_residual_e_zero_e_one_nonpos Φ hc hb']
 theorem exists_rounded_family (hb : norm2 Φ.shiftedVertexProduct ^ 2 ≤ X.S ^ 2 / 2) {a' : GroupAction2 (finitaryGL p) N} (c : EquivariantDimensionMap (a.comp (reindexHom p succEmbedding)) a')
     {b' : N.F} (hc : FiniteRankModel.AsymptoticCompatibility c.toDimensionPreservingMap Φ.b b') (hb' : ∀ g, a'.toFiltration3 g b' = b') :
-    ∃ Q : VectorFiltrationSystem a', (∀ v, Q.F v = c.toFiltration3 (Φ.H v) ⊞₂ b') ∧ Q.IsSupportPoint ∧
+    ∃ Q : VectorFiltrationSystem a', (∀ v, Q.F v = c.toFiltration3 (Φ.H v) ⊞₂ b') ∧ Q.AvoidsZeroDirection ∧
       (p ^ 2 + 1) * norm2 (Q.F (e p 0)) ^ 2 ≤ projectiveStarNorm (fun s => Q.F (projectiveVector s)) ^ 2 ∧
       dist (Q.F (e p 0)) ((((p : ℝ≥0) + 1) / 2) • c.toFiltration3 (X.f 1)) ^ 2 = X.S ^ 2 / 2 ∧
       ∀ G : EquivariantFiltrationPair a, Φ.HasDefectBound G 0 → ∃ G' : EquivariantFiltrationPair a', c.AffineCompatible (G.upper_companion succEmbedding) G' ∧ Q.HasDefectBound G' := by
@@ -160,7 +160,7 @@ theorem exists_rounded_family (hb : norm2 Φ.shiftedVertexProduct ^ 2 ≤ X.S ^ 
   ·
     have eventually_low_gap_top : X.cancelsAt 2 Φ.H₀ := Φ.level_H0 le_rfl
     have h₁ := (cancelsOnSteps_and_gram_residual Φ hc (isOpposite_f_h X 1) (cancelsAt_succ_base Φ eventually_low_gap_top 0) (Φ.level_H0 one_le_two)).2
-    rw [(gram_base_f_h_succ_eq_zero Φ eventually_low_gap_top 0).1, vectorJet_gram_f_one] at h₁
+    rw [(gram_base_f_h_succ_eq_zero Φ eventually_low_gap_top 0).1, gram_H_zero_f_one] at h₁
     change dist (Place2 Φ c b' (e p 0)) _ ^ 2 = _
     rw [EquivariantDimensionMap.toFiltration3, dist_sq_eq_norm_sq_sub_inner, normOf_smul, inner_smul_right2, h₁, normFromZero_sq_residual Φ hc (e_ne_zero2 0), norm_H0_sq_eq_doubleLowerThreshold, vectorStarNorm_sq_eq hM,
       norm_b_sq_expansion, hbl, norm_toFiltration, X.norm_F_eq (e_ne_zero2 1)]
@@ -178,7 +178,7 @@ theorem exists_rounded_family (hb : norm2 Φ.shiftedVertexProduct ^ 2 ≤ X.S ^ 
     refine ⟨_, isActiveSlot, ?_⟩
     rw [VectorFiltrationSystem.HasDefectBound, cancelsAt, cancelsAt, isActiveSlot.1, isActiveSlot.2, reindex_f, reindex_h]
     exact ⟨(cancelsOnSteps_and_gram_residual Φ hc (isOpposite_f_h G 1) hFirstCoord2 (hG.level_H0 Φ one_le_two)).1, (cancelsOnSteps_and_gram_residual Φ hc (isOpposite_f_h G 1) hFirstCoord2 hSecondCoord).1⟩
-end StepFiber
+end EquivariantFamilyData
 theorem refines_of_close_f0 [IsAlgClosed K] (hM : M.mass2 = 1) {X P : EquivariantFiltrationPair a} (hc : Compatible3 X P) {x : ℝ}
     (hx : x ≤ X.S ^ 2) (hs : (p ^ 2 + 1) * norm2 (P.f 0) ^ 2 ≤ P.doubleLowerThreshold)
     (hd : dist (P.f 0) ((((p : ℝ≥0) + 1) / 2) • X.f 0) ^ 2 ≤ x / 2) : IsExtremalWitness X P := by

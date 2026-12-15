@@ -26,14 +26,14 @@ structure CountablyValued {β : Type} (f : X → β) : Prop where
   left_independent_input_proof : (Set.range f).Countable
 namespace CountablyValued
 variable {β γ δ : Type} {f : X → β} {g : X → γ}
-private theorem preimage_cut_out (hf : CountablyValued f) (T : Set β) : MeasurableSet (f ⁻¹' T) :=
+private theorem measurable_set_preimage (hf : CountablyValued f) (T : Set β) : MeasurableSet (f ⁻¹' T) :=
   MeasureLatticeStability.measurableSet_preimage_of_fibers hf.measurable_coe_real hf.left_independent_input_proof T
 theorem const (k : β) : CountablyValued fun _ : X => k :=
   ⟨fun j => MeasurableSet.const (k ∈ ({j} : Set β)), (Set.countable_singleton k).mono Set.range_const_subset⟩
 theorem comp (hf : CountablyValued f) {h : Y → X} (hh : Measurable h) : CountablyValued (f ∘ h) :=
   ⟨fun k => hh (hf.measurable_coe_real k), hf.left_independent_input_proof.mono (Set.range_comp_subset_range h f)⟩
 theorem map (hf : CountablyValued f) (φ : β → γ) : CountablyValued fun x => φ (f x) :=
-  ⟨fun k => hf.preimage_cut_out (φ ⁻¹' {k}), (hf.left_independent_input_proof.image φ).mono (Set.range_comp φ f).le⟩
+  ⟨fun k => hf.measurable_set_preimage (φ ⁻¹' {k}), (hf.left_independent_input_proof.image φ).mono (Set.range_comp φ f).le⟩
 private theorem pair2 (hf : CountablyValued f) (hg : CountablyValued g) : CountablyValued fun x => (f x, g x) :=
   ⟨fun k => (Set.mk_preimage_prod f g ▸ (hf.measurable_coe_real k.1).inter (hg.measurable_coe_real k.2) :
       MeasurableSet ((fun x => (f x, g x)) ⁻¹' {k.1} ×ˢ {k.2})).congr (by rw [Set.singleton_prod_singleton]),
@@ -52,7 +52,7 @@ end CountablyValued
 
 section Cell
 variable (C : MeasureLattice X (M.Sub Unit))
-private theorem of_tensor_diagonal {e : Set X → Compatibility M}
+private theorem exists_operator_of_countably_valued {e : Set X → Compatibility M}
     (inter : ∀ E F, MeasurableSet E → MeasurableSet F → e (E ∩ F) = e E * e F)
     (image : ∀ E, MeasurableSet E → endoRange (e E) = C.cell E) {f : X → K} (hf : CountablyValued f) :
     ∃ u : Compatibility M, ∀ k E, MeasurableSet E → (∀ x ∈ E, f x = k) → u * e E = k • e E := by
@@ -77,7 +77,7 @@ theorem exists_functional_calculus : ∃ F : (X → K) → Compatibility M, F 1 
     (∀ f, CountablyValued f → endoRange (F f) = C.cell {x | f x ≠ 0}) ∧ ∀ f, ¬ CountablyValued f → F f = 0 := by
   classical
   obtain ⟨e, univ, inter, -, image, -⟩ := FiniteRankModel.exists_cell_projections C
-  choose u hu using fun f (hf : CountablyValued f) => of_tensor_diagonal C inter image hf
+  choose u hu using fun f (hf : CountablyValued f) => exists_operator_of_countably_valued C inter image hf
   let F : (X → K) → Compatibility M := fun f => if hf : CountablyValued f then u f hf else 0
   have spec : ∀ {f}, CountablyValued f → ∀ k E, MeasurableSet E → (∀ x ∈ E, f x = k) → F f * e E = k • e E :=
     fun {f} hf => by simpa only [F, dite_eq_left hf] using hu f hf
@@ -116,7 +116,7 @@ private theorem funCalc_of_not_countablyValued (hf : ¬ CountablyValued f) : fun
 theorem growthRate_funCalc_sub (hf : CountablyValued f) (hg : CountablyValued g) : FiniteRankModel.growthRate (funCalc C f - funCalc C g) = C.ν.real {x | f x ≠ g x} := by
   have simp : CountablyValued (f - g) := hf.map₂ hg (· - ·)
   have sub : funCalc C f - funCalc C g = funCalc C (f - g) := by rw [sub_eq_iff_eq_add, ← funCalc_add simp hg, sub_add_cancel]
-  rw [sub, ← dim_endoRange, endoRange_funCalc simp, ← FiniteRankModel.val_eq_dim, C.valCell {x | (f - g) x ≠ 0} (simp.preimage_cut_out {0}ᶜ)]
+  rw [sub, ← dim_endoRange, endoRange_funCalc simp, ← FiniteRankModel.val_eq_dim, C.valCell {x | (f - g) x ≠ 0} (simp.measurable_set_preimage {0}ᶜ)]
   exact congrArg _ (Set.ext fun x => sub_ne_zero)
 
 section Fibers
@@ -148,7 +148,7 @@ end Fibers
 private theorem tendsto_fiber_sum (hf : CountablyValued f) : Tendsto (fun s : Finset K =>
     FiniteRankModel.growthRate (funCalc C f - ∑ k ∈ s, k • funCalc C ((f ⁻¹' {k}).indicator 1))) atTop (𝓝 0) := by
   refine squeeze_zero (fun _ => FiniteRankModel.rank_nonneg _) (fun s => ?_) (MeasureLatticeStability.tendsto_val_compl_cell_preimage C hf.measurable_coe_real hf.left_independent_input_proof)
-  have measurable_coe_real := (hf.preimage_cut_out (s : Set K)).compl
+  have measurable_coe_real := (hf.measurable_set_preimage (s : Set K)).compl
   have hFunCalcSubSum : funCalc C f - ∑ k ∈ s, k • funCalc C ((f ⁻¹' {k}).indicator 1) =
       funCalc C f * funCalc C ((f ⁻¹' (s : Set K))ᶜ.indicator 1) := ext_of_mul_fibers hf fun j => by
     have zero : funCalc C ((∅ : Set X).indicator (1 : X → K)) = 0 := endoRange_eq_bot_iff.1 ((endoRange_funCalc_indicator .empty).trans C.cell_empty)
@@ -242,7 +242,7 @@ theorem exists_cellDecomposition : ∃ C : MeasureLattice ℝ (M.Sub Unit), C.ν
   have up : ∀ a, C.cell (Set.Ici a) = n.up.step a := fun a => (coord () a).1
   have down2 : ∀ a, C.cell (Set.Iic (-a)) = n.down2.step a := fun a =>
     (congrArg C₀.cell (Set.ext fun q => le_neg)).trans (coord () a).2
-  refine ⟨C, (Filtration2.compatible_group_law_unique _ fun a => ?_).symm, fun a => ⟨up a, down2 a⟩, fun S => ⟨fun h => ?_, fun h E hE => ?_⟩⟩
+  refine ⟨C, (Filtration2.extendedGroupLaw_eq_of_tail _ fun a => ?_).symm, fun a => ⟨up a, down2 a⟩, fun S => ⟨fun h => ?_, fun h E hE => ?_⟩⟩
   · rw [← up, C.valCell _ measurableSet_Ici]
   · refine (n.of_equiv2.isCellSplit_iff S).2 fun a _ => le_antisymm ?_ (sup_le inf_le_left inf_le_left)
     rw [← up, ← down2, neg_neg]
@@ -295,12 +295,12 @@ theorem commutesWithCalc_of_cancels (h : n.CancelsOnSteps m.up) (h' : n.CancelsO
   exact commutesWithCalc_iff.2 ⟨fun a => stab_diagonal (up a) f, fun a => stab_diagonal (down2 a) f⟩
 theorem commutesWithCalc.mul {φ ψ : Compatibility M} (h : n.commutesWithCalc φ) (h' : n.commutesWithCalc ψ) : n.commutesWithCalc (φ * ψ) := fun f => (h f).mul_right (h' f)
 theorem commutesWithCalc.inv2 {u : (Compatibility M)ˣ} (h : n.commutesWithCalc u.1) : n.commutesWithCalc u⁻¹.1 := fun f => (h f).units_inv_right
-theorem commutesWithCalc.cellSplit_transport {φ : Compatibility M} (h : n.commutesWithCalc φ) {S : M.Sub Unit} (hS : n.IsCellSplit S) : n.IsCellSplit (S.mapEnd φ) := by
+theorem commutesWithCalc.is_cell_split_map {φ : Compatibility M} (h : n.commutesWithCalc φ) {S : M.Sub Unit} (hS : n.IsCellSplit S) : n.IsCellSplit (S.mapEnd φ) := by
   refine n.gradedFamily_cellSplit_iff.1 (cellSplit_of_stab fun E _ => ?_)
   rw [Stab, ← SubmoduleModel.Sub.mapEnd_mul, ← subst_computed_inputs, (h _).eq, SubmoduleModel.Sub.mapEnd_mul]
   exact SubmoduleModel.Sub.map_end_mono φ (stab_diagonal hS _)
 theorem commutesWithCalc.eval_pairing_cancels {u : (Compatibility M)ˣ} (h : n.commutesWithCalc u.1) {x : M.F} (hx : n.CancelsOnSteps x) : n.CancelsOnSteps (unitAction2 u • x) :=
-  fun a => h.cellSplit_transport (hx a)
+  fun a => h.is_cell_split_map (hx a)
 theorem _root_.AuxiliaryTheory.CoordinateModels.smul_eq_self_of_stab {u : (Compatibility M)ˣ} {x : M.F} (h : ∀ a, Stab u.1 (x.step a)) : unitAction2 u • x = x :=
   Filtration2.ext (funext fun a => FiniteRankModel.eq_of_le_of_dim_le (h a) (dim_endoMap_unit u _).ge)
 
@@ -322,7 +322,7 @@ def prob (p D : ℕ) (i : ℤ) : Compatibility M := n.subst_computed_inputs ({a 
 private theorem scaledFloor_preimage_Ici {p : ℕ} (hp : p ≠ 0) (D : ℕ) (i : ℤ) :
     scaledFloor p D ⁻¹' Set.Ici i = Set.Ici (i / (p : ℝ) ^ D) := Set.ext fun a => by
   rw [Set.mem_preimage, Set.mem_Ici, Set.mem_Ici, scaledFloor, Int.le_floor, div_le_iff₀ (by positivity)]
-private theorem endoRange_setProj (p D : ℕ) (i : ℤ) : endoRange (n.prob p D i) = n.gradedFamily.cell (scaledFloor p D ⁻¹' {i}) :=
+private theorem projection_range_eq_cell (p D : ℕ) (i : ℤ) : endoRange (n.prob p D i) = n.gradedFamily.cell (scaledFloor p D ⁻¹' {i}) :=
   endoRange_funCalc_indicator ((scaledFloor_countablyValued p D).measurable_coe_real i)
 private theorem summable_sq_dim {p : ℕ} (hp : p ≠ 0) (D : ℕ) :
     Summable fun i : ℤ => (i : ℝ) ^ 2 * FiniteRankModel.size2 (endoRange (n.prob p D i)) := by
@@ -330,8 +330,8 @@ private theorem summable_sq_dim {p : ℕ} (hp : p ≠ 0) (D : ℕ) :
   have cell : scaledFloor p D ⁻¹' {i} = scaledFloor p D ⁻¹' Set.Ici i \ scaledFloor p D ⁻¹' Set.Ici (i + 1) := Set.ext fun a => by
     simp only [Set.mem_preimage, Set.mem_singleton_iff, Set.mem_sdiff, Set.mem_Ici]
     omega
-  have measurable_coe_real := (scaledFloor_countablyValued p D).preimage_cut_out
-  rw [endoRange_setProj, ← FiniteRankModel.val_eq_dim, n.gradedFamily.valCell _ (measurable_coe_real _), cell,
+  have measurable_coe_real := (scaledFloor_countablyValued p D).measurable_set_preimage
+  rw [projection_range_eq_cell, ← FiniteRankModel.val_eq_dim, n.gradedFamily.valCell _ (measurable_coe_real _), cell,
     measureReal_sdiff (Set.preimage_mono (Set.Ici_subset_Ici.2 (by omega))) (measurable_coe_real _),
     ← n.gradedFamily.valCell _ (measurable_coe_real _), ← n.gradedFamily.valCell _ (measurable_coe_real _), scaledFloor_preimage_Ici hp, scaledFloor_preimage_Ici hp,
     gradedFamily_Ici, gradedFamily_Ici, div_eq_mul_inv, div_eq_mul_inv]
@@ -340,7 +340,7 @@ theorem exists_grading_of_opposite {p : ℕ} (hp : p ≠ 0) (D : ℕ) : ∃ G : 
     ∀ i : ℤ, G.lowerTail i = ⨆ b > -(i / (p : ℝ) ^ D), n.down2.step b := by
   have simp := scaledFloor_countablyValued p D
   have join : ∀ T : Set ℤ, ⨆ l ∈ T, endoRange (n.prob p D l) = n.gradedFamily.cell (scaledFloor p D ⁻¹' T) := fun T => by
-    simp only [endoRange_setProj]
+    simp only [projection_range_eq_cell]
     exact (MeasureLatticeStability.cell_preimage_eq_iSup_fibers n.gradedFamily simp.measurable_coe_real simp.left_independent_input_proof T).symm
   let G : IntegerGrading M :=
     { π := n.prob p D
@@ -348,7 +348,7 @@ theorem exists_grading_of_opposite {p : ℕ} (hp : p ≠ 0) (D : ℕ) : ∃ G : 
       trace_zero_on_real_span i j hij := endoRange_eq_bot_iff.1 <| (congrArg endoRange (funCalc_indicator_mul (simp.measurable_coe_real i) (simp.measurable_coe_real j))).trans <| by
         rw [endoRange_funCalc_indicator ((simp.measurable_coe_real i).inter (simp.measurable_coe_real j)),
           ((Set.disjoint_singleton.2 hij).preimage _).inter_eq, n.gradedFamily.cell_empty]
-      total := (iSup_congr (n.endoRange_setProj p D)).trans (MeasureLatticeStability.iSup_cell_fibers_eq_top n.gradedFamily simp.measurable_coe_real simp.left_independent_input_proof)
+      total := (iSup_congr (n.projection_range_eq_cell p D)).trans (MeasureLatticeStability.iSup_cell_fibers_eq_top n.gradedFamily simp.measurable_coe_real simp.left_independent_input_proof)
       sq := n.summable_sq_dim hp D }
   refine ⟨G, fun _ => rfl, fun φ => G.ext_mul_proj fun i => ?_, fun i => ?_, fun i => ?_⟩
   · rw [G.diagonal_mul_proj]

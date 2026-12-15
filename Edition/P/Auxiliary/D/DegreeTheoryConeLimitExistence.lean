@@ -64,7 +64,7 @@ theorem coneLimitData_nonempty (𝒰 : Ultrafilter ℕ) (h𝒰 : (𝒰 : Filter 
             scaled_ultralimit_add := fun c y z => StageRepresentative.scaled_ultralimit_add 𝔘 hl
             tendsto_scaled_dist_smul := fun c y z ξ hy hz => StageRepresentative.tendsto_scaled_dist_smul 𝔘 hl hy hz ξ
             nu_action := fun c y g hy => (hUniformBound c y g hy ImportedChain.o).1.trans (hMvSpec g _).symm
-            pairing_smul_smul := fun c y g n hy => (hMvSpec g n).symm ▸ (hUniformBound c y g hy n).2
+            pairing_action_invariant := fun c y g n hy => (hMvSpec g n).symm ▸ (hUniformBound c y g hy n).2
             logLimit := fun c y z r' r x ξ h hx => ?_
             kappaBound := fun c y z κ hy hz h => StageRepresentative.stageFactor_add_lower_bound_of_mem R 𝔘 hl hy hz (by simpa only [e] using h) }⟩
   simp only [e]

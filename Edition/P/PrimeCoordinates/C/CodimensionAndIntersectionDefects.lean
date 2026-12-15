@@ -17,27 +17,27 @@ namespace ProjectivePlane
 open MetricCone CompleteCATZeroSpace LocalModels SubmoduleModel.Sub FiniteRankModel
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K} {ι κ ι' κ' : Type} [Fintype ι] [Fintype κ] [Fintype ι'] [Fintype κ']
 
-def codimProfile (A : M.Sub ι) : ℝ := size2 (⊤ : M.Sub ι) - size2 A
+def codim2 (A : M.Sub ι) : ℝ := size2 (⊤ : M.Sub ι) - size2 A
 
-theorem codim_antitone {A B : M.Sub ι} (h : A ≤ B) : codimProfile B ≤ codimProfile A := sub_le_sub_left (dim_strictMono.monotone h) _
+theorem codim_antitone {A B : M.Sub ι} (h : A ≤ B) : codim2 B ≤ codim2 A := sub_le_sub_left (dim_strictMono.monotone h) _
 
 theorem codim_comap (t : Matrix κ ι K) (B : M.Sub κ) :
-    codimProfile (M := M) (B.comap2 t) = codimProfile B - codimProfile (M := M) (map t ⊤ ⊔ B) := by
+    codim2 (M := M) (B.comap2 t) = codim2 B - codim2 (M := M) (map t ⊤ ⊔ B) := by
   have h₁ := dim_eq_map_add_ker t (⊤ : M.Sub ι)
   have h₂ := dim_eq_map_add_ker (M := M) t (B.comap2 t)
   have h₃ := dim_sup_add_dim_inf (M := M) (map t ⊤) B
   rw [top_inf_eq] at h₁
   rw [map_comap_eq2, inf_eq_right.2 (comap_mono2 t bot_le)] at h₂
-  simp only [codimProfile]
+  simp only [codim2]
   linarith
 
 theorem codim_difference_le_of_surjective {t : Matrix κ ι K} {t' : Matrix κ' ι' K} {J : Matrix κ' κ K} {B : M.Sub κ} {B' : M.Sub κ'}
     (jet_block_map_eq_top : map J (⊤ : M.Sub κ) = ⊤) (ht : map J (map t (⊤ : M.Sub ι)) ≤ map t' ⊤) (hB : B.map J ≤ B') :
-    codimProfile B' - codimProfile (M := M) (B'.comap2 t') ≤ codimProfile B - codimProfile (M := M) (B.comap2 t) := by
+    codim2 B' - codim2 (M := M) (B'.comap2 t') ≤ codim2 B - codim2 (M := M) (B.comap2 t) := by
   have h₁ := codim_comap (M := M) J (map t' ⊤ ⊔ B')
-  have h₂ : codimProfile (M := M) (comap2 J (map t' ⊤ ⊔ B')) ≤ codimProfile (M := M) (map t ⊤ ⊔ B) :=
+  have h₂ : codim2 (M := M) (comap2 J (map t' ⊤ ⊔ B')) ≤ codim2 (M := M) (map t ⊤ ⊔ B) :=
     codim_antitone (map_le_iff_le_comap2.1 (by rw [SubmoduleModel.Sub.map_sup2]; exact sup_le_sup ht hB))
-  rw [jet_block_map_eq_top, top_sup_eq, codimProfile.eq_1 ⊤, sub_self, sub_zero] at h₁
+  rw [jet_block_map_eq_top, top_sup_eq, codim2.eq_1 ⊤, sub_self, sub_zero] at h₁
   rw [codim_comap, codim_comap t]
   linarith
 
@@ -45,13 +45,13 @@ section Blocks
 variable {J : Type} [Fintype J] {τ : J → Type} [∀ j, Fintype (τ j)] {f : ∀ j, τ j → ι}
 
 theorem codim_block_product (hf : Function.Bijective fun p : Σ j, τ j => f p.1 p.2) (A : ∀ j, M.Sub (τ j)) :
-    codimProfile (PolynomialTruncation.blockProduct f A) = ∑ j, codimProfile (A j) := by
+    codim2 (PolynomialTruncation.blockProduct f A) = ∑ j, codim2 (A j) := by
   have top : PolynomialTruncation.blockProduct f (fun j => (⊤ : M.Sub (τ j))) = ⊤ :=
     top_unique fun _ _ => (PolynomialTruncation.mem_blockProduct f).2 fun _ => mem_top2 _
-  simp only [codimProfile, Finset.sum_sub_distrib]
+  simp only [codim2, Finset.sum_sub_distrib]
   rw [← top, PolynomialTruncation.dim_blockProduct_eq_sum hf, PolynomialTruncation.dim_blockProduct_eq_sum hf]
 
-theorem codim_stack (A : J → M.Sub ι) : codimProfile (M := M) (SubmoduleModel.Sub.stack A) = ∑ j, codimProfile (A j) := by
+theorem codim_stack (A : J → M.Sub ι) : codim2 (M := M) (SubmoduleModel.Sub.stack A) = ∑ j, codim2 (A j) := by
   have e : SubmoduleModel.Sub.stack A = PolynomialTruncation.blockProduct (fun j i => (i, j)) A :=
     ext2 fun _ => mem_pi2.trans (PolynomialTruncation.mem_blockProduct _).symm
   rw [e]
@@ -62,7 +62,7 @@ theorem sum_intersection_defects_le {L X V τ : Type} [Fintype L] [Fintype X] [F
     (E : L → M.Sub ι) (ℓ : X → V → L) (hℓ : ∀ x, Function.Injective (ℓ x)) (J : X → Matrix τ ι K)
     (S : X → Matrix ι τ K) (hS : ∀ x y, J x * S y = if x = y then 1 else 0) (B : X → V → M.Sub τ)
     (hB : ∀ x v, (E (ℓ x v)).map (J x) ≤ B x v) :
-    ∑ x, (∑ v, codimProfile (B x v) - codimProfile (⨅ v, B x v)) ≤ ∑ l, codimProfile (E l) - codimProfile (⨅ l, E l) := by
+    ∑ x, (∑ v, codim2 (B x v) - codim2 (⨅ v, B x v)) ≤ ∑ l, codim2 (E l) - codim2 (⨅ l, E l) := by
   classical
   let 𝒥 : Matrix (τ × X × V) (ι × L) K := .of fun k m => if m.2 = ℓ k.2.1 k.2.2 then J k.2.1 k.1 m.1 else 0
   have hActionFiber (F : ι × L → M.W) (φ : X × V) :

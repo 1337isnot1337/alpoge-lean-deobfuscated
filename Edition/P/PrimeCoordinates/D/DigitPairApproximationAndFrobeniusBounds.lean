@@ -17,18 +17,18 @@ namespace AuxiliaryTheory.PrimeCoordinates.DigitPartitions
 open MetricCone CompleteCATZeroSpace
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {j : ℕ}
 
-abbrev inputVar (p j a b : ℕ) : SampleDomain → ZMod (p ^ (j + 1)) × ZMod (p ^ (j + 1)) := pair2 (inputCoord p j a) (inputCoord p j b)
+abbrev digitCoordPair (p j a b : ℕ) : SampleDomain → ZMod (p ^ (j + 1)) × ZMod (p ^ (j + 1)) := pair2 (inputCoord p j a) (inputCoord p j b)
 def digitInputVar (p j a b : ℕ) [Fact p.Prime] : SampleDomain → (Fin (j + 1) → ZMod p) × (Fin (j + 1) → ZMod p) :=
-  Prod.map (digitsEquiv p (j + 1)) (digitsEquiv p (j + 1)) ∘ inputVar p j a b
+  Prod.map (digitsEquiv p (j + 1)) (digitsEquiv p (j + 1)) ∘ digitCoordPair p j a b
 def coordinatePairCorrection (W : ResidueClosureModel p) (j m m' : ℕ) : W.M.F :=
-  jointPartition W (pairIndexSet p j 0 1 ∪ pairIndexSet p j m m') (inputVar p j 0 1) (inputVar p j m m')
+  jointPartition W (pairIndexSet p j 0 1 ∪ pairIndexSet p j m m') (digitCoordPair p j 0 1) (digitCoordPair p j m m')
 def digitPairCorrection (W : ResidueClosureModel p) (j m m' : ℕ) : W.M.F :=
   jointPartition W (pairIndexSet p j 0 1 ∪ pairIndexSet p j m m') (digitInputVar p j 0 1) (digitInputVar p j m m')
 def shiftedPairModel (j : ℕ) (θ : ℝ≥0) (u : W.M.F) (i : ℕ) : W.M.F := u ⊞₂ θ • coordinatePairCorrection W j (2 * i + 2) (2 * i + 3)
 def basePairPrefixSum (W : ResidueClosureModel p) (j : ℕ) : W.M.F := prefixPartitionSum W (j + 1) (inputCoord p j 0) ⊞₂ prefixPartitionSum W (j + 1) (inputCoord p j 1)
 
 theorem digit_input_general_position {a b : ℕ} (h : a ≠ b) : GeneralPosition2 (pairIndexSet p j a b) (digitInputVar p j a b) :=
-  (generalPosition_pair h).unimodular_mul_vec_bijective ((digitsEquiv p (j + 1)).prodCongr (digitsEquiv p (j + 1))).bijective
+  (generalPosition_pair h).comp_bijective2 ((digitsEquiv p (j + 1)).prodCongr (digitsEquiv p (j + 1))).bijective
 theorem digit_input_row_eq_weighted_sums (D : WeightedSupportSystem W) (γ γ' : ℕ → ℝ → ℝ≥0) (a b : ℕ) : vectorTimesRow (digitVectorSum D γ) (digitVectorSum D γ') (digitInputVar p j a b) =
     weighted_digit_sum_mem D (j + 1) γ (inputCoord p j a) ⊞₂ weighted_digit_sum_mem D (j + 1) γ' (inputCoord p j b) := by
   rw [vectorTimesRow, digitVectorSum, digitVectorSum]
@@ -61,14 +61,14 @@ theorem PairingBoxLowerBound.cancels_weighted_digit_sum (R : PairingBoxLowerBoun
 theorem PairingBoxLowerBound.controlledApprox_add_digitwise (R : PairingBoxLowerBound W j d Ξ stepLevel) (hp : 3 ≤ p) {a b : ℕ} (ha : a < d) (hb : b < d) (hab : a ≠ b) :
     ControlledApprox Ξ (partitionValue W fun ω => inputCoord p j a ω + inputCoord p j b ω) (partitionValue W (bracket2 1 1 (inputCoord p j a) (inputCoord p j b))) := by
   have g := generalPosition_pair (p := p) (j := j) hab
-  have on : ∀ {Z : SampleDomain → ZMod (p ^ (j + 1))}, determinedBy Z (inputVar p j a b) → SupportedOn (pairIndexSet p j a b) (partitionValue W Z) := fun f =>
+  have on : ∀ {Z : SampleDomain → ZMod (p ^ (j + 1))}, determinedBy Z (digitCoordPair p j a b) → SupportedOn (pairIndexSet p j a b) (partitionValue W Z) := fun f =>
     g.supported_on_of_depends_on ((partitionElement_fixedByStabilizer (g.exists_uniform_multiplier_of_lifts.1.of_determined f)).mono f)
-  exact (R.two a ha b hb hab _ _ (on (determined_comp (inputVar p j a b) fun x => x.1 + x.2))
-    (on (determined_comp (inputVar p j a b) fun x => (digitsEquiv p _).symm (1 • digitsEquiv p _ x.1 + 1 • digitsEquiv p _ x.2)))).trans
+  exact (R.two a ha b hb hab _ _ (on (determined_comp (digitCoordPair p j a b) fun x => x.1 + x.2))
+    (on (determined_comp (digitCoordPair p j a b) fun x => (digitsEquiv p _).symm (1 • digitsEquiv p _ x.1 + 1 • digitsEquiv p _ x.2)))).trans
     (controlled_sum_partition hp g.exists_uniform_multiplier_of_lifts)
 
 theorem PairingBoxLowerBound.controlledApprox_pair_and_cancels (R : PairingBoxLowerBound W j d Ξ stepLevel) (hp : 3 ≤ p) {m m' : ℕ} (hm : 2 ≤ m ∧ 2 ≤ m' ∧ m ≠ m') (hd : m < d ∧ m' < d)
-    {u b : W.M.F} (hu : Invariant2 (inputVar p j 0 1) u) (hb : Invariant2 (inputVar p j 0 1) b) (hFirstCoord2 : Filtration2.CancelsOnSteps Ξ stepLevel b)
+    {u b : W.M.F} (hu : Invariant2 (digitCoordPair p j 0 1) u) (hb : Invariant2 (digitCoordPair p j 0 1) b) (hFirstCoord2 : Filtration2.CancelsOnSteps Ξ stepLevel b)
     (controlled_approx_of_same_point : ControlledApprox (basePairPrefixSum W j) u b) (θ : ℝ≥0) :
     ControlledApprox Ξ (u ⊞₂ θ • coordinatePairCorrection W j m m') (b ⊞₂ θ • digitPairCorrection W j m m') ∧ Filtration2.CancelsOnSteps Ξ stepLevel (b ⊞₂ θ • digitPairCorrection W j m m') := by
   have g₀ := generalPosition_pair (p := p) (j := j) zero_ne_one
@@ -76,13 +76,13 @@ theorem PairingBoxLowerBound.controlledApprox_pair_and_cancels (R : PairingBoxLo
   have hPairIndicesDisjoint : Disjoint (pairIndexSet p j 0 1) (pairIndexSet p j m m') := disjoint_pairIndexSet (by omega)
   have g := g₀.pair2 g₁ hPairIndicesDisjoint
   have cone := flat_cancels_on_steps R.of_equiv2
-  let A : SampleDomain → _ := fun ω => inputVar p j 0 1 ω + inputVar p j m m' ω
+  let A : SampleDomain → _ := fun ω => digitCoordPair p j 0 1 ω + digitCoordPair p j m m' ω
   let A' : SampleDomain → _ := fun ω => digitInputVar p j 0 1 ω + digitInputVar p j m m' ω
   obtain ⟨hLeftNondegenerate2, -, iA⟩ := nondegenerate_pair_iff.1 (nondegenerate_pair_add_left (nondegenerate_pair_swap g.exists_uniform_multiplier_of_lifts))
   obtain ⟨hLeftNondegenerate, -, hPairIndependence⟩ := nondegenerate_pair_iff.1 (nondegenerate_pair_add_left (nondegenerate_pair_swap ((digit_input_general_position zero_ne_one).pair2 (digit_input_general_position hm.2.2) hPairIndicesDisjoint).exists_uniform_multiplier_of_lifts))
-  simp only [add_comm (inputVar p j m m' _)] at hLeftNondegenerate2 iA
+  simp only [add_comm (digitCoordPair p j m m' _)] at hLeftNondegenerate2 iA
   simp only [add_comm (digitInputVar p j m m' _)] at hLeftNondegenerate hPairIndependence
-  replace hPairIndependence : Indep A' (inputVar p j 0 1) := hPairIndependence.mono (fun _ _ e => e) fun _ _ e =>
+  replace hPairIndependence : Indep A' (digitCoordPair p j 0 1) := hPairIndependence.mono (fun _ _ e => e) fun _ _ e =>
     ((digitsEquiv p (j + 1)).prodCongr (digitsEquiv p (j + 1))).injective e
   have eA := partitionElement_pair_of_indep (W := W) (nondegenerate_prod_components hLeftNondegenerate2).2.2
   have hComboPairProperty : Uniform2 (pair2 (bracket2 1 1 (inputCoord p j 0) (inputCoord p j m)) (bracket2 1 1 (inputCoord p j 1) (inputCoord p j m'))) := by
@@ -107,8 +107,8 @@ theorem PairingBoxLowerBound.controlledApprox_pair_and_cancels (R : PairingBoxLo
     rw [inner_smul_right2, inner_smul_right2, inner_comm, inner_comm u, gram_eq_zero_of_indep iA (polar_partitionElement hLeftNondegenerate2.1) (partitionElement_fixedByStabilizer hLeftNondegenerate2.1) hu,
       gram_eq_zero_of_indep hPairIndependence (polar_partitionElement hLeftNondegenerate.1) (partitionElement_fixedByStabilizer hLeftNondegenerate.1) hb])
   set B := SignedDigitExpansion.copySupport (pairIndexSet p j 0 1 ∪ pairIndexSet p j m m')
-  have hADetermined : determinedBy A (pair2 (inputVar p j 0 1) (inputVar p j m m')) := determined_comp (pair2 _ _) fun x => x.1 + x.2
-  have hAPrimeDetermined : determinedBy A' (pair2 (inputVar p j 0 1) (inputVar p j m m')) :=
+  have hADetermined : determinedBy A (pair2 (digitCoordPair p j 0 1) (digitCoordPair p j m m')) := determined_comp (pair2 _ _) fun x => x.1 + x.2
+  have hAPrimeDetermined : determinedBy A' (pair2 (digitCoordPair p j 0 1) (digitCoordPair p j m m')) :=
     determined_comp (pair2 _ _) fun x => Prod.map (digitsEquiv p _) (digitsEquiv p _) x.1 + Prod.map (digitsEquiv p _) (digitsEquiv p _) x.2
   have ou : B.On2 u := on_of_fixed g.is (hu.mono (fst_factors_through_pair _ _))
   have hOnB : B.On2 b := on_of_fixed g.is (hb.mono (fst_factors_through_pair _ _))
@@ -135,14 +135,14 @@ theorem PairingBoxLowerBound.controlledApprox_pair_and_cancels (R : PairingBoxLo
   exact mul_le_mul_of_nonneg_left (by linarith) θ.2
 
 omit [W.IsDense] in
-theorem shifted_pair_model_supported {u : W.M.F} (hu : Invariant2 (inputVar p j 0 1) u) (θ : ℝ≥0) (i : ℕ) :
+theorem shifted_pair_model_supported {u : W.M.F} (hu : Invariant2 (digitCoordPair p j 0 1) u) (θ : ℝ≥0) (i : ℕ) :
     SupportedOn (pairIndexSet p j 0 1 ∪ pairIndexSet p j (2 * i + 2) (2 * i + 3)) (shiftedPairModel j θ u i) :=
   (supported_on_closed_subcone _).1.box _ (((generalPosition_pair zero_ne_one).supported_on_of_depends_on hu).mono Finset.subset_union_left) _
     ((supported_on_closed_subcone _).1.smul θ _
       (supported_on_joint (generalPosition_pair zero_ne_one) (generalPosition_pair (by omega)) (disjoint_pairIndexSet (by omega))))
 
 theorem model_integral_le_pow (D : WeightedSupportSystem W) (hp : 3 ≤ p) {γ γ' : ℕ → ℝ → ℝ≥0} (hγ : ∀ i, isAdmissibleWeight p (γ i)) (hγ' : ∀ i, isAdmissibleWeight p (γ' i))
-    (θ : ℝ≥0) {u ξ : W.M.F} (hu : Invariant2 (inputVar p j 0 1) u)
+    (θ : ℝ≥0) {u ξ : W.M.F} (hu : Invariant2 (digitCoordPair p j 0 1) u)
     (controlled_approx_of_same_point : ControlledApprox (basePairPrefixSum W j) u (weighted_digit_sum_mem D (j + 1) γ (inputCoord p j 0) ⊞₂ weighted_digit_sum_mem D (j + 1) γ' (inputCoord p j 1)))
     (hξ : ξ = weighted_digit_sum_mem D (j + 1) (γ - fun _ _ => θ) (inputCoord p j 0) ⊞₂ weighted_digit_sum_mem D (j + 1) (γ' - fun _ _ => θ) (inputCoord p j 1)) :
     ∃ C : ℝ, ∀ m N : ℕ, ∃ r, 0 ≤ r ∧ norm2 (transferMap (fun i => shiftedPairModel j θ u (m + i)) N) ^ 2 + r ^ 2 ≤ norm2 ξ ^ 2 + C / (N + 1) ∧
@@ -158,7 +158,7 @@ theorem model_integral_le_pow (D : WeightedSupportSystem W) (hp : 3 ≤ p) {γ �
   have split : ∀ γ : ℕ → ℝ → ℝ≥0, (γ - fun _ _ => θ) + (γ ⊓ fun _ _ => θ) = γ := fun γ => by
     funext i μ
     exact tsub_add_min
-  have hInputVarXi : Invariant2 (inputVar p j 0 1) ξ := hξ ▸ fixed_box_of_eqv (weighted_digit_sum_symmetric (pos hγ)).eqv (weighted_digit_sum_symmetric (pos hγ')).eqv g₀.exists_uniform_multiplier_of_lifts
+  have hInputVarXi : Invariant2 (digitCoordPair p j 0 1) ξ := hξ ▸ fixed_box_of_eqv (weighted_digit_sum_symmetric (pos hγ)).eqv (weighted_digit_sum_symmetric (pos hγ')).eqv g₀.exists_uniform_multiplier_of_lifts
   have hDigitEstimate := (weighted_digit_sum_add_split D (pos hγ) (pos hγ') (low hγ) (low hγ') g₀.exists_uniform_multiplier_of_lifts).1
   rw [split, split, ← hξ, ← digit_input_row_eq_weighted_sums D (γ ⊓ _)] at hDigitEstimate
   have hip : θ * pairing2 ξ (partitionValue W (digitInputVar p j 0 1)) ≤
@@ -169,7 +169,7 @@ theorem model_integral_le_pow (D : WeightedSupportSystem W) (hp : 3 ≤ p) {γ �
       rw [(weighted_digit_sum_linear_and_gram (pos hγ) (fun _ => isAdmissibleWeight.const θ) 1 hL).2.2, (weighted_digit_sum_linear_and_gram (pos hγ) (low hγ) 1 hL).2.2]
       refine Finset.sum_congr rfl fun i _ => congrArg _ (funext fun μ => ?_)
       rcases le_total (γ i μ) θ with h | h <;> simp [h, tsub_eq_zero_of_le]
-    rw [← inner_smul_right2, partitionElement_eq_of_refines (Z := digitInputVar p j 0 1) (Z' := inputVar p j 0 1) (determined_comp _ _) fun _ _ e =>
+    rw [← inner_smul_right2, partitionElement_eq_of_refines (Z := digitInputVar p j 0 1) (Z' := digitCoordPair p j 0 1) (determined_comp _ _) fun _ _ e =>
         ((digitsEquiv p (j + 1)).prodCongr (digitsEquiv p (j + 1))).injective e,
       (partitionElement_pair_of_indep (nondegenerate_pair_iff.1 g₀.exists_uniform_multiplier_of_lifts).2.2).1, smul_box, ← weighted_digit_sum_const D θ u₀, ← weighted_digit_sum_const D θ u₁, digit_input_row_eq_weighted_sums, hξ,
       (weighted_digit_sum_add_split D (pos hγ) (pos hγ') (low hγ) (low hγ') g₀.exists_uniform_multiplier_of_lifts).2,
@@ -186,8 +186,8 @@ theorem model_integral_le_pow (D : WeightedSupportSystem W) (hp : 3 ≤ p) {γ �
     (by omega) hu (fixed_box_of_eqv (weighted_digit_sum_symmetric hγ).eqv (weighted_digit_sum_symmetric hγ').eqv g₀.exists_uniform_multiplier_of_lifts)
     (cone.box _ (R.cancels_weighted_digit_sum D hγ (by omega)) _ (R.cancels_weighted_digit_sum D hγ' (by omega))) controlled_approx_of_same_point θ
   have d3 := norm_sq_add_asymptotic_dist_sq_le R.of_equiv2 (fun i => (step i).2) (fun i => (step i).1) N
-  rw [uniformBarycenter_congr (v := fun i => shiftedPairModel j θ u (m + i)) fun i hi => by rw [min_eq_left hi, shiftedPairModel],
-    uniformBarycenter_congr (u := fun i => _ ⊞₂ θ • digitPairCorrection W j _ _) fun i hi => by rw [min_eq_left hi]] at d3
+  rw [prefix_congr (v := fun i => shiftedPairModel j θ u (m + i)) fun i hi => by rw [min_eq_left hi, shiftedPairModel],
+    prefix_congr (u := fun i => _ ⊞₂ θ • digitPairCorrection W j _ _) fun i hi => by rw [min_eq_left hi]] at d3
   refine ⟨_, asymptotic_dist_nonneg _ _ _, d3.trans b₁, fun x hx => ?_⟩
   rw [basePairPrefixSum, ← R.two 0 (by omega) 1 (by omega) zero_ne_one _ _ hx (g₀.supported_on_of_depends_on hInputVarXi), add_assoc]
   exact (asymptotic_dist_triangle _ _ _ _).trans (add_le_add (asymptotic_dist_le_dist _ _ _) ((asymptotic_dist_triangle _ _ _ _).trans

@@ -130,9 +130,9 @@ theorem ex_block_tensor_le_shifted [Nonempty M] (t : Compatibility B) (k : B →
   · refine ((StackedPowers.weight_addVertexWeight ..).trans ((congrArg (· + _) (kernel_pair_upper_stack ..)).trans ((add_assoc ..).trans ?_))).le
     exact Eq.symm ((kernel_pair_upper_stack ..).trans (congrArg _ (matrix_block_upper_stack_up a (fun i => (Y (c i)).eval3 F) _)))
 
-private def one2 : WeightedTensor := { WeightedTensor.scaleParameter Unit (Empty.elim : Empty → EuclideanPlane) with T := fun _ => 1 }
+private def unitTensor : WeightedTensor := { WeightedTensor.scaleParameter Unit (Empty.elim : Empty → EuclideanPlane) with T := fun _ => 1 }
 
-private theorem le_tensor_unit (e : Compatibility A) : e.Reaches (extendByTensor e one2) := by
+private theorem le_tensor_unit (e : Compatibility A) : e.Reaches (extendByTensor e unitTensor) := by
   refine Reaches.of_local_factorization (Sum.elim id Empty.elim) (Sum.rec (fun _ => rfl) fun v => v.elim)
     (fun l => Or.inr ⟨.inl l, rfl⟩) (fun _ _ => 1) (Sum.rec (fun _ => id) fun v => v.elim) (fun ω z => ?_)
     fun ω z _ => ?_
@@ -148,10 +148,10 @@ theorem ex_matrix_pair_replace_row_le {r r' : Compatibility A} {Y : WeightedTens
     (hq : ∀ v, ‖Y.y v‖ ≤ R) (hG : 0 < G) (w : ℝ) (b : κ → Compatibility A) (a : ι → Compatibility A) (m : Matrix (Option κ) ι ℚ) :
     (matrixPair s (fun o => o.elim (r'.up w) b) a m).ex F G ≤
       (matrixPair s (fun o => o.elim (r.up (w + Y.eval3 F)) b) a m).ex F G * Real.exp (Real.pi * R * Real.log 2 / G) := by
-  have h1 : one2.T ≠ 0 := Function.ne_iff.2 ⟨fun _ => (), one_ne_zero⟩
-  have h2 : one2.eval3 F = 0 := StackedPowers.value_of_isEmpty F ⟨Empty.elim⟩ h1
+  have h1 : unitTensor.T ≠ 0 := Function.ne_iff.2 ⟨fun _ => (), one_ne_zero⟩
+  have h2 : unitTensor.eval3 F = 0 := StackedPowers.value_of_isEmpty F ⟨Empty.elim⟩ h1
   have key := ex_block_tensor_le_shifted F (s := -s) (fun o : Option κ => o.elim (r.up w) b) Option.isSome
-    (fun μ => cond μ one2 Y) (matrixBlock a) (fun α β => ratIndicator (β.2 = α.2) * m β.1 α.1) ?_ ?_ hR ?_ hG
+    (fun μ => cond μ unitTensor Y) (matrixBlock a) (fun α β => ratIndicator (β.2 = α.2) * m β.1 α.1) ?_ ?_ hR ?_ hG
   · rw [← kernel_pair_ex_swap, ← kernel_pair_ex_swap, Fintype.card_bool, Nat.cast_ofNat] at key
     rw [matrixPair_eq_pairing_up, matrixPair_eq_pairing_up, WeightedTensor.ex_up, WeightedTensor.ex_up, mul_assoc]
     refine mul_le_mul_of_nonneg_left (((kernel_pair_mono (matrix_block_mono2 ?_) (Reaches.refl2 _) _).ex_le F hG).trans (key.trans

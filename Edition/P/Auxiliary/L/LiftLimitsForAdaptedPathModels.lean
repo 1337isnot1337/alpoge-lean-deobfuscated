@@ -76,7 +76,7 @@ variable {J J' : Functional N} {Δ : ℕ → Functional N} (lim : IsLiftLimit at
 include lim h
 
 theorem scale_transfer_props {ξ : ℝ} (hξ : 0 < ξ) (hs : s.IsStandard IsAdapted2) : J' (s.scale_transfer_props ξ) = ξ * J' s := by
-  obtain ⟨I, on⟩ := exists_generating_set hs
+  obtain ⟨I, on⟩ := exists_on hs
   have hScaledTendsto := (lim.tendsto (s := s.scale_transfer_props ξ) ⟨fun i => finite_support_chain_closure.scale (hs.1 i) hξ, hs.2⟩
     fun i => (on i).scale_transfer_props hξ).comp (tendsto_id.const_mul_atTop hξ)
   refine tendsto_nhds_unique (hScaledTendsto.congr' ((eventually_standard_up hs on).mono fun ϱ valid => ?_))
@@ -85,7 +85,7 @@ theorem scale_transfer_props {ξ : ℝ} (hξ : 0 < ξ) (hs : s.IsStandard IsAdap
   simp only [Function.comp_apply, id, Scheme2.scale_transfer_props, Scheme2.mapPaths, scale_lift hξ]
 
 theorem convexOn_weights (hs : s.IsStandard IsAdapted2) : ConvexOn ℝ Set.univ fun β => J' (s.withShifts β) := by
-  obtain ⟨I, on⟩ := exists_generating_set hs
+  obtain ⟨I, on⟩ := exists_on hs
   have hTendstoByBeta := fun β => lim.tendsto (s := s.withShifts β) hs on
   refine ⟨convex_univ, fun β _ β' _ a b ha hb hab => ?_⟩
   exact le_of_tendsto_of_tendsto (hTendstoByBeta _) (((hTendstoByBeta β).const_smul a).add ((hTendstoByBeta β').const_smul b))
@@ -93,7 +93,7 @@ theorem convexOn_weights (hs : s.IsStandard IsAdapted2) : ConvexOn ℝ Set.univ 
 
 theorem pair2 {x x' : PartitionPath N} (hc : Comparable3 I x x') (ϑ : ℝ) :
     J' (Scheme2.pair2 x x' ϑ) = ϑ + gaussianHinge (quantileDist I x x') ϑ := by
-  refine tendsto_nhds_unique ((lim.tendsto (tower_isStandard ⟨I, hc.1⟩ ⟨I, hc.2.1⟩ ϑ) (on_pair hc.1 hc.2.1 ϑ)).congr' ?_)
+  refine tendsto_nhds_unique ((lim.tendsto (isStandard_pair ⟨I, hc.1⟩ ⟨I, hc.2.1⟩ ϑ) (on_pair hc.1 hc.2.1 ϑ)).congr' ?_)
     tendsto_const_nhds
   filter_upwards [hc.1.eventually_admissible_lift, hc.2.1.eventually_admissible_lift, eventually_ge_atTop 0] with ϱ ch ch' hRhoBound
   rw [up_pair, h.pair I _ _ ϑ ch ch' (hc.lift hRhoBound).1, (hc.lift hRhoBound).2]

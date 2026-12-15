@@ -30,7 +30,7 @@ theorem ne_zero_of_ne_zero (h : IsDiagonalEquiv T) : T ≠ 0 := let ⟨w, hw⟩ 
 
 theorem curve_coordinates_integral_over_x (h : IsDiagonalEquiv T) : Integral T := let ⟨w, hw⟩ := h; hw.2.curve_coordinates_integral_over_x w.curve_coordinates_integral_over_x
 
-private theorem energy_bound_with_five_level_tower {ι : Type} [Fintype ι] [DecidableEq ι] (S : ι → Finset V) (n : ι → ℕ) :
+private theorem big_tensor_diagonal_equiv {ι : Type} [Fintype ι] [DecidableEq ι] (S : ι → Finset V) (n : ι → ℕ) :
     IsDiagonalEquiv (bigTensor (X := fun i _ => Fin (n i + 1)) fun i => diagonalIndicator (S i)) := by
   let e := (Fintype.equivFin ι).symm
   refine ⟨⟨_, fun k => S (e k), fun k => n (e k)⟩,
@@ -43,7 +43,7 @@ protected theorem bigTensor {ι : Type} [Fintype ι] [DecidableEq ι] {X : ι �
     {T : ∀ i, (∀ v, X i v) → ℚ} (h : ∀ i, IsDiagonalEquiv (T i)) : IsDiagonalEquiv (bigTensor T) := by
   choose z hz using h
   refine IsDiagonalEquiv.congr ?_ ⟨IntRestricts.bigTensor fun i => (hz i).1, IntRestricts.bigTensor fun i => (hz i).2⟩
-  refine (energy_bound_with_five_level_tower (fun p : Σ i, Fin (z i).m => (z p.1).S p.2) fun p => (z p.1).n p.2).congr
+  refine (big_tensor_diagonal_equiv (fun p : Σ i, Fin (z i).m => (z p.1).S p.2) fun p => (z p.1).n p.2).congr
     (Equivalent.of_equiv3 (fun _ => Equiv.piCurry fun i j => Fin ((z i).n j + 1)) fun x => ?_)
   rw [bigTensor, Fintype.prod_sigma]
   rfl

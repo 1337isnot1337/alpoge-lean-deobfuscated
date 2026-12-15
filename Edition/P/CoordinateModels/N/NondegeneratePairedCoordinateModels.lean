@@ -44,8 +44,8 @@ theorem exists_injective_variable_code {j : σ → ℕ} (hj : ∀ β, j β < n) 
     exact Prod.ext (c.injective e₁) (by revert e₂; cases α.2 <;> cases α'.2 <;> simp)⟩
   have names := EffectiveMixedShimuraModelForm.BoxDistributions.nondegenerate_coords_of_embedding (fun α : σ × Bool => p ^ (j α.1 + 1))
     (fun _ => Nat.one_lt_pow (Nat.succ_ne_zero _) (Fact.out : p.Prime).one_lt) idx
-  have hLocalNames := nondegenerate_coord_reduction hE (k := fun α => j α.1 + 1) fun α => hj α.1
-  obtain ⟨g, hg⟩ := conj' names.1 hLocalNames.1 (Locality.same_law_of_nondegenerate names hLocalNames)
+  have hEstimate := nondegenerate_coord_reduction hE (k := fun α => j α.1 + 1) fun α => hj α.1
+  obtain ⟨g, hg⟩ := conj' names.1 hEstimate.1 (Locality.same_law_of_nondegenerate names hEstimate)
   exact ⟨ι, g, sep, fun β b => funext fun ω => congrFun (congrFun hg ω) (β, b)⟩
 
 omit [Fact p.Prime] in

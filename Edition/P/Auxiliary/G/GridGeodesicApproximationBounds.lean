@@ -53,7 +53,7 @@ private theorem dist_geodesic_le_linear {P : Type} (G : GeodesicValuation P) (z 
   exact (abs_le_of_sq_le_sq' (by linarith) (by positivity)).2
 
 private theorem sum_cell_geodesic_error_le {P : Type} (G : GeodesicValuation P) {m h : ℕ} {ι : ExtendedGridPoint m → P} {Φ : EuclideanPlane → P} {κ η : ℝ}
-    (hm : 2 ≤ m) (hh : 0 < h) (hκ : κ ≤ 1) (hη : 0 < η) (hΦ : GridDistortion.IsShortOffDiagonal G.toTensorValuation Φ)
+    (hm : 2 ≤ m) (hh : 0 < h) (hκ : κ ≤ 1) (hη : 0 < η) (hΦ : GridDistortion.IsLipschitzOnSquare G.toTensorValuation Φ)
     (hι : GridDistortion.ControlledApprox G.toTensorValuation ι Φ κ) :
     ∑ s : ImportedHeightTransferSite (2 * m * h), ∑ l, G.d (G.interp (Φ (cellCenter s)) (ι (target (leadingCoefficientSpace s) l)) (1 / (2 * m * h : ℕ)))
         (Φ (edgeMidpoint (cellEdge s l))) ≤

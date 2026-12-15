@@ -66,11 +66,11 @@ private def quotientMonomialEquiv [DecidableEq φ] (hG : UniqueBoundedRemainder 
     (Fintype.linearCombination B fun i => Ideal.Quotient.mk _ (monomial (boundedExponent a i) (1 : B))) <| by
     refine ⟨(injective_iff_map_eq_zero _).mpr fun c hc => ?_, fun y => ?_⟩
     · rw [quotient_linear_combination_eq, Ideal.Quotient.eq_zero_iff_mem] at hc
-      have hProduct3 : ∀ β ∈ (∑ i, monomial (boundedExponent a i) (c i)).support, ∀ v, β v < a v := fun β hβ => by
+      have hSupportLt : ∀ β ∈ (∑ i, monomial (boundedExponent a i) (c i)).support, ∀ v, β v < a v := fun β hβ => by
         by_contra h
         exact (MvPolynomial.mem_support_iff.mp hβ) (coeff_bounded_sum_outside a c h)
       have hP : ∑ i, monomial (boundedExponent a i) (c i) = 0 :=
-        (hG _).unique ⟨hProduct3, by rw [sub_self]; exact zero_mem _⟩ ⟨fun β hβ => by simp at hβ, by rwa [sub_zero]⟩
+        (hG _).unique ⟨hSupportLt, by rw [sub_self]; exact zero_mem _⟩ ⟨fun β hβ => by simp at hβ, by rwa [sub_zero]⟩
       funext i
       rw [← coeff_bounded_monomial_sum a c i, hP, Pi.zero_apply]
       rfl
@@ -112,7 +112,7 @@ variable {σ K : Type} [Field K] (w : σ → ℕ)
 private def CoeffWeightBound (c y : ℕ) (P : Polynomial (MvPolynomial σ K)) : Prop :=
   ∀ i, ∀ m ∈ (P.coeff i).support, weight w m + c ≤ y
 
-private lemma CoeffWeightBound.topPath (c y : ℕ) : CoeffWeightBound w c y (0 : Polynomial (MvPolynomial σ K)) := by
+private lemma CoeffWeightBound.zero4 (c y : ℕ) : CoeffWeightBound w c y (0 : Polynomial (MvPolynomial σ K)) := by
   intro i m hm
   simp at hm
 
@@ -153,12 +153,12 @@ private lemma CoeffWeightBound.sum2 {ι : Type} (s : Finset ι) {c y : ℕ} {P :
     (h : ∀ j ∈ s, CoeffWeightBound w c y (P j)) : CoeffWeightBound w c y (∑ j ∈ s, P j) := by
   classical
   induction s using Finset.induction_on with
-  | empty => rw [Finset.sum_empty]; exact CoeffWeightBound.topPath w c y
+  | empty => rw [Finset.sum_empty]; exact CoeffWeightBound.zero4 w c y
   | insert j s hj ih =>
     rw [Finset.sum_insert hj]
     exact (h j (Finset.mem_insert_self j s)).add (ih fun k hk => h k (Finset.mem_insert_of_mem hk))
 
-private lemma CoeffWeightBound.abelianProd {ι : Type} (s : Finset ι) {c y : ι → ℕ} {P : ι → Polynomial (MvPolynomial σ K)}
+private lemma CoeffWeightBound.prod3 {ι : Type} (s : Finset ι) {c y : ι → ℕ} {P : ι → Polynomial (MvPolynomial σ K)}
     (h : ∀ j ∈ s, CoeffWeightBound w (c j) (y j) (P j)) :
     CoeffWeightBound w (∑ j ∈ s, c j) (∑ j ∈ s, y j) (∏ j ∈ s, P j) := by
   classical
@@ -189,14 +189,14 @@ private lemma linear_term_coeff_support_subset {τ : MvPolynomial σ K →ₐ[K]
 end Shift
 
 theorem determinantIdealPowerBound : RemaindersToWeightedElimination := by
-  intro hU hW hD hM σ φ K _ _ _ _ w f τ U a γ g δ J hF hδ hIndexJ
+  intro hU hW hD hM σ φ K _ _ _ _ w f τ U a γ g δ J hF hδ hJ
   classical
-  obtain ⟨f₀, hf₀, h, M, hh, hlc, hLeadCoeffMem, hMemM⟩ := hM σ φ K w f τ U a γ g hF
+  obtain ⟨f₀, hf₀, h, M, hh, hlc, hMSpec, hMSpan⟩ := hM σ φ K w f τ U a γ g hF
   let G : φ → MvPolynomial φ (Polynomial (MvPolynomial σ K)) := fun v => X v ^ a v + parameterTimesShear τ (h v)
   have hwt : ∀ Q ∈ U, ∀ β i, ∀ m ∈ (((parameterTimesShear τ Q).coeff β).coeff i).support,
       weight w m + weight (w ∘ f) β ≤ γ :=
     fun Q hQ β i m hm => hF.shift.total Q γ (hF.admissible2 Q hQ) β m (linear_term_coeff_support_subset hm)
-  have hComponents : HasWeightedPurePowerLeads (w ∘ f) a g G := by
+  have hGBox : HasWeightedPurePowerLeads (w ∘ f) a g G := by
     refine ⟨(Nat.zero_le γ).trans_lt hF.lt, fun v => ⟨hF.box v, fun β hβ => ?_⟩⟩
     have hNonzero : (parameterTimesShear τ (h v)).coeff β ≠ 0 := by
       simpa only [G, add_sub_cancel_left, MvPolynomial.mem_support_iff] using hβ
@@ -206,7 +206,7 @@ theorem determinantIdealPowerBound : RemaindersToWeightedElimination := by
     obtain ⟨m, hm⟩ := MvPolynomial.ne_zero_iff.mp hi
     have := hwt _ (hh v) β i m (MvPolynomial.mem_support_iff.mpr hm)
     exact (le_add_self.trans this).trans_lt hF.lt
-  have hEvalZero2 : ∀ v, HasCombinedWeightBound w (w ∘ f) (G v) g := by
+  have hGWeight : ∀ v, HasCombinedWeightBound w (w ∘ f) (G v) g := by
     intro v β i m hm
     rw [AddMonoidAlgebra.coeff_add, Finsupp.add_apply, Polynomial.coeff_add] at hm
     rcases Finset.mem_union.mp (MvPolynomial.support_add hm) with hX | hX
@@ -220,9 +220,9 @@ theorem determinantIdealPowerBound : RemaindersToWeightedElimination := by
         · simp at hX
       · simp at hX
     · exact (hwt _ (hh v) β i m hX).trans hF.lt.le
-  have hG : UniqueBoundedRemainder a G := hU φ _ (w ∘ f) a g G hComponents
+  have hG : UniqueBoundedRemainder a G := hU φ _ (w ∘ f) a g G hGBox
   let g₀ := parameterTimesShear τ f₀
-  have hComm : ∀ i : (v : φ) → Fin (a v), HasCombinedWeightBound w (w ∘ f) (g₀ * monomial (boundedExponent a i) 1)
+  have hMonomialWeight : ∀ i : (v : φ) → Fin (a v), HasCombinedWeightBound w (w ∘ f) (g₀ * monomial (boundedExponent a i) 1)
       (γ + weight (w ∘ f) (boundedExponent a i)) := by
     intro i β j m hm
     rw [coeff_mul_monomial'] at hm
@@ -234,31 +234,31 @@ theorem determinantIdealPowerBound : RemaindersToWeightedElimination := by
       omega
     · simp at hm
   choose R basisEntry hMemR2 hRAux5 using fun i : (v : φ) → Fin (a v) =>
-    hW σ φ K w (w ∘ f) a g _ G (g₀ * monomial (boundedExponent a i) 1) hComponents hEvalZero2 (hComm i)
+    hW σ φ K w (w ∘ f) a g _ G (g₀ * monomial (boundedExponent a i) 1) hGBox hGWeight (hMonomialWeight i)
   let N := Algebra.norm (Polynomial (MvPolynomial σ K)) (Ideal.Quotient.mk (Ideal.span (Set.range G)) g₀)
   have hentry : ∀ i' i, Algebra.leftMulMatrix (quotientMonomialBasis a G hG) (Ideal.Quotient.mk _ g₀) i' i =
       (R i).coeff (boundedExponent a i') := by
     intro i' i
     rw [Algebra.leftMulMatrix_eq_repr_mul, quotient_monomial_basis_apply, ← map_mul, quotient_repr_eq_remainder_coeff a G hG (basisEntry i) (hMemR2 i)]
-  have hDetAux4 : N = ∑ π : Equiv.Perm ((v : φ) → Fin (a v)),
+  have hNPermSum : N = ∑ π : Equiv.Perm ((v : φ) → Fin (a v)),
       Equiv.Perm.sign π • ∏ i, (R i).coeff (boundedExponent a (π i)) := by
     simp only [N, Algebra.norm_eq_matrix_det (quotientMonomialBasis a G hG), Matrix.det_apply, hentry]
-  obtain ⟨q, z, hz, hcSpec2⟩ := Ideal.mem_span_insert.mp hMemM
-  have hPowBound8 : M ^ Fintype.card ((v : φ) → Fin (a v)) =
+  obtain ⟨q, z, hz, hSpanDecomp⟩ := Ideal.mem_span_insert.mp hMSpan
+  have hMPowEqNormMulN : M ^ Fintype.card ((v : φ) → Fin (a v)) =
       Algebra.norm (Polynomial (MvPolynomial σ K)) (Ideal.Quotient.mk (Ideal.span (Set.range G)) q) * N := by
     rw [← Algebra.norm_algebraMap_of_basis (quotientMonomialBasis a G hG), ← map_mul]
     congr 1
     rw [IsScalarTower.algebraMap_apply _ (MvPolynomial φ (Polynomial (MvPolynomial σ K))) _,
-      Ideal.Quotient.algebraMap_eq, MvPolynomial.algebraMap_eq, hcSpec2, map_add, map_mul,
+      Ideal.Quotient.algebraMap_eq, MvPolynomial.algebraMap_eq, hSpanDecomp, map_add, map_mul,
       Ideal.Quotient.eq_zero_iff_mem.mpr hz, add_zero]
-  have hLeadingCoeffPow : M.leadingCoeff ^ Fintype.card ((v : φ) → Fin (a v)) =
+  have hLeadingCoeffPowEq : M.leadingCoeff ^ Fintype.card ((v : φ) → Fin (a v)) =
       (Algebra.norm (Polynomial (MvPolynomial σ K)) (Ideal.Quotient.mk (Ideal.span (Set.range G)) q)).leadingCoeff *
         N.leadingCoeff := by
-    rw [← Polynomial.leadingCoeff_pow, hPowBound8, Polynomial.leadingCoeff_mul]
+    rw [← Polynomial.leadingCoeff_pow, hMPowEqNormMulN, Polynomial.leadingCoeff_mul]
   have hNonzero : M.leadingCoeff ^ Fintype.card ((v : φ) → Fin (a v)) ≠ 0 := pow_ne_zero _ hlc
-  have hRBound : N.leadingCoeff ≠ 0 := fun h0 => hNonzero (by rw [hLeadingCoeffPow, h0, mul_zero])
+  have hNLeadingCoeffNeZero : N.leadingCoeff ≠ 0 := fun h0 => hNonzero (by rw [hLeadingCoeffPowEq, h0, mul_zero])
   have hRS : N.leadingCoeff ∈ supported K (Set.range f)ᶜ :=
-    hD σ K _ _ _ hNonzero (Subalgebra.pow_mem _ hLeadCoeffMem _) (Dvd.intro_left _ hLeadingCoeffPow.symm)
+    hD σ K _ _ _ hNonzero (Subalgebra.pow_mem _ hMSpec _) (Dvd.intro_left _ hLeadingCoeffPowEq.symm)
   let J' : Ideal (Polynomial (MvPolynomial σ K)) := J.map Polynomial.C
   let I : Ideal (MvPolynomial φ (Polynomial (MvPolynomial σ K))) :=
     { carrier := {F | ∀ β, weight (w ∘ f) β ≤ δ → F.coeff β ∈ J'}
@@ -271,27 +271,27 @@ theorem determinantIdealPowerBound : RemaindersToWeightedElimination := by
         calc weight (w ∘ f) x.2 ≤ weight (w ∘ f) x.1 + weight (w ∘ f) x.2 := Nat.le_add_left _ _
           _ = weight (w ∘ f) β := by rw [← map_add, hx]
           _ ≤ δ := hβ }
-  have hImageMem2 : ∀ Q ∈ U, parameterTimesShear τ Q ∈ I := fun Q hQ β hβ => by
+  have hImageMemI : ∀ Q ∈ U, parameterTimesShear τ Q ∈ I := fun Q hQ β hβ => by
     rw [coeff_linear_parameter_term]
-    exact J'.mul_mem_right _ (Ideal.mem_map_of_mem _ (hIndexJ Q hQ β hβ))
-  have hIdealMem : ∀ v, G v ∈ I := fun v β hβ => by
+    exact J'.mul_mem_right _ (Ideal.mem_map_of_mem _ (hJ Q hQ β hβ))
+  have hGMemI : ∀ v, G v ∈ I := fun v β hβ => by
     have hNonzero : Finsupp.single v (a v) ≠ β := by
       rintro rfl
       rw [weight_single, smul_eq_mul, Function.comp_apply, hF.box v] at hβ
       omega
     rw [AddMonoidAlgebra.coeff_add, Finsupp.add_apply, coeff_X_pow]
     simp only [hNonzero, ite_false, zero_add]
-    exact hImageMem2 _ (hh v) β hβ
-  have hSpan : Ideal.span (Set.range G) ≤ I := Ideal.span_le.mpr (by rintro _ ⟨v, rfl⟩; exact hIdealMem v)
-  have hLow4 : ∀ i' i, weight (w ∘ f) (boundedExponent a i') ≤ δ → (R i).coeff (boundedExponent a i') ∈ J' := by
+    exact hImageMemI _ (hh v) β hβ
+  have hSpanLeI : Ideal.span (Set.range G) ≤ I := Ideal.span_le.mpr (by rintro _ ⟨v, rfl⟩; exact hGMemI v)
+  have hCoeffMemJPrime : ∀ i' i, weight (w ∘ f) (boundedExponent a i') ≤ δ → (R i).coeff (boundedExponent a i') ∈ J' := by
     intro i' i hi'
-    have h₁ : g₀ * monomial (boundedExponent a i) 1 ∈ I := I.mul_mem_right _ (hImageMem2 f₀ hf₀)
-    have h₂ := I.sub_mem h₁ (hSpan (hMemR2 i))
+    have h₁ : g₀ * monomial (boundedExponent a i) 1 ∈ I := I.mul_mem_right _ (hImageMemI f₀ hf₀)
+    have h₂ := I.sub_mem h₁ (hSpanLeI (hMemR2 i))
     rw [sub_sub_cancel] at h₂
     exact h₂ _ hi'
   let L := Finset.univ.filter fun i : (v : φ) → Fin (a v) => weight (w ∘ f) (boundedExponent a i) ≤ δ
-  have hAbsNormNeZero : N ∈ J' ^ L.card := by
-    rw [hDetAux4]
+  have hNMemJPrimePow : N ∈ J' ^ L.card := by
+    rw [hNPermSum]
     refine Ideal.sum_mem _ fun π _ => ?_
     rw [Units.smul_def, zsmul_eq_mul]
     refine Ideal.mul_mem_left _ _ ?_
@@ -301,9 +301,9 @@ theorem determinantIdealPowerBound : RemaindersToWeightedElimination := by
       Finset.card_bij (fun i _ => π i) (by simp [L]) (fun _ _ _ _ h => π.injective h)
         (fun j hj => ⟨π.symm j, by simpa [L] using hj, by simp⟩)
     rw [← hc, ← Finset.prod_const]
-    exact Ideal.prod_mem_prod fun i hi => hLow4 _ _ (Finset.mem_filter.mp hi).2
-  have hR4 : N.leadingCoeff ∈ J ^ L.card := by
-    have : N ∈ (J ^ L.card).map Polynomial.C := by rw [Ideal.map_pow]; exact hAbsNormNeZero
+    exact Ideal.prod_mem_prod fun i hi => hCoeffMemJPrime _ _ (Finset.mem_filter.mp hi).2
+  have hLeadingCoeffMemJPow : N.leadingCoeff ∈ J ^ L.card := by
+    have : N ∈ (J ^ L.card).map Polynomial.C := by rw [Ideal.map_pow]; exact hNMemJPrimePow
     exact Ideal.mem_map_C_iff.mp this _
   have hρ : {β : φ →₀ ℕ | weight (w ∘ f) β ≤ δ}.ncard = L.card := by
     rw [← Set.ncard_coe_finset, ← Set.ncard_image_of_injective _ (bounded_exponent_injective a)]
@@ -327,17 +327,17 @@ theorem determinantIdealPowerBound : RemaindersToWeightedElimination := by
       · ext v; rw [bounded_exponent_apply]
     · rintro ⟨i, hi, rfl⟩
       exact hi
-  have hwAux : CoeffWeightBound w (∑ i, weight (w ∘ f) (boundedExponent a i))
+  have hWeightSumBound : CoeffWeightBound w (∑ i, weight (w ∘ f) (boundedExponent a i))
       (Fintype.card ((v : φ) → Fin (a v)) * γ + ∑ i, weight (w ∘ f) (boundedExponent a i)) N := by
-    rw [hDetAux4]
+    rw [hNPermSum]
     refine CoeffWeightBound.sum2 _ fun π _ => CoeffWeightBound.units_smul2 _ ?_
-    have := CoeffWeightBound.abelianProd Finset.univ (c := fun i => weight (w ∘ f) (boundedExponent a (π i)))
+    have := CoeffWeightBound.prod3 Finset.univ (c := fun i => weight (w ∘ f) (boundedExponent a (π i)))
       (y := fun i => γ + weight (w ∘ f) (boundedExponent a i)) fun i _ => fun j m hm => hRAux5 i _ j m hm
     rwa [Equiv.sum_comp π (fun i => weight (w ∘ f) (boundedExponent a i)), Finset.sum_add_distrib, Finset.sum_const,
       Finset.card_univ, smul_eq_mul] at this
   have hcard : Fintype.card ((v : φ) → Fin (a v)) = ∏ v, a v := by simp [Fintype.card_pi]
-  refine ⟨N.leadingCoeff, hRBound, hRS, by rw [hρ]; exact hR4, fun m hm => ?_⟩
-  have := Nat.le_of_add_le_add_right (hwAux N.natDegree m hm)
+  refine ⟨N.leadingCoeff, hNLeadingCoeffNeZero, hRS, by rw [hρ]; exact hLeadingCoeffMemJPow, fun m hm => ?_⟩
+  have := Nat.le_of_add_le_add_right (hWeightSumBound N.natDegree m hm)
   rwa [hcard, mul_comm] at this
 
 end ArithmeticCore.PolynomialElimination

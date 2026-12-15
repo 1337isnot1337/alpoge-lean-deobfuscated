@@ -28,9 +28,9 @@ theorem lifted_point_mem_C (z : Filtration2 𝔏) : (v.lubMap z).pt.1 ∈ v.T.C 
 
 theorem lift_step_le_shift_point (hz : (range z.step).Finite) (c : ℝ) : v.transferMap (z.step c) ≤ v.T.scale2 c (v.lubMap z).pt.1 := by
   have le := (shift_le_shift_iff c (v.T.tensorPow_mem _ _ (lift_mem_C v _)) (lifted_point_mem_C v z)).2 ((v.lubMapSpec z hz).1 (mem_range_self c))
-  rwa [← tensorPow_add _ _ (lift_mem_C v _), add_neg_cancel, shift_zero (lift_mem_C v _)] at le
+  rwa [← shift_add5 _ _ (lift_mem_C v _), add_neg_cancel, shift_zero (lift_mem_C v _)] at le
 
-theorem lift_point_le (hz : (range z.step).Finite) (c M₀ : ℝ) :
+theorem exists_bound_lubMap (hz : (range z.step).Finite) (c M₀ : ℝ) :
     ∃ M ≥ M₀, (v.lubMap z).pt.1 ≤ v.T.scale2 (-M) (v.transferMap (z.step c)) ⊔ v.T.scale2 (-c) v.T.o := by
   have hs := Filtration2.boundedStep_of_finite_range hz
   obtain ⟨R, -, -, top⟩ := hs.exists_radius
@@ -46,17 +46,17 @@ theorem lift_point_le (hz : (range z.step).Finite) (c M₀ : ℝ) :
 
 theorem inf_shift_point_le_join_shifted_unit (hz : (range z.step).Finite) (c : ℝ) {φ : ℝ} (hφ : 0 ≤ φ) :
     v.T.o ⊓ v.T.scale2 c (v.lubMap z).pt.1 ≤ v.T.joinShiftedUnit φ (v.transferMap (z.step (c - φ))) := by
-  obtain ⟨M, hM, le⟩ := lift_point_le v hz (c - φ) c
+  obtain ⟨M, hM, le⟩ := exists_bound_lubMap v hz (c - φ) c
   set S := v.transferMap (z.step (c - φ))
   have hS : S ∈ v.T.C Unit := lift_mem_C v _
   have ho : v.T.o ∈ v.T.C Unit := origin_mem_C
-  have maskedPushforward := (shift_le_shift_iff c (lifted_point_mem_C v z) ((v.T.C Unit).sup_mem (v.T.tensorPow_mem _ _ hS) (v.T.tensorPow_mem _ _ ho))).2 le
-  rw [shift_sup _ (v.T.tensorPow_mem _ _ hS) (v.T.tensorPow_mem _ _ ho), ← tensorPow_add _ _ hS, ← tensorPow_add _ _ ho,
-    show c + -M = -(M - c) by ring, show c + -(c - φ) = φ by ring] at maskedPushforward
+  have hSupBound := (shift_le_shift_iff c (lifted_point_mem_C v z) ((v.T.C Unit).sup_mem (v.T.tensorPow_mem _ _ hS) (v.T.tensorPow_mem _ _ ho))).2 le
+  rw [shift_sup _ (v.T.tensorPow_mem _ _ hS) (v.T.tensorPow_mem _ _ ho), ← shift_add5 _ _ hS, ← shift_add5 _ _ ho,
+    show c + -M = -(M - c) by ring, show c + -(c - φ) = φ by ring] at hSupBound
   have pure := shift_inf_shift_origin (v.pure (z.step (c - φ))) (sub_nonneg.2 hM)
   rw [neg_zero, shift_zero ho, shift_zero hS] at pure
-  refine (inf_le_inf_left _ maskedPushforward).trans_eq ?_
-  rw [← inf_sup_assoc_of_le _ (v.T.tensorPow_le φ hφ _ ho), inf_comm, pure, joinShiftedUnit, pow_unit]
+  refine (inf_le_inf_left _ hSupBound).trans_eq ?_
+  rw [← inf_sup_assoc_of_le _ (v.T.pow_le_pow_of_le φ hφ _ ho), inf_comm, pure, joinShiftedUnit, pow_unit]
 
 theorem lift_rel_le_dist_smul (hz : (range z.step).Finite) (hz' : (range z'.step).Finite) (c : ℝ) {φ : ℝ} (hφ : 0 ≤ φ) :
     (v.T.rel (v.transferMap (z.step c)) (v.T.joinShiftedUnit φ (v.transferMap (z'.step (c - φ))))).toReal ≤ dist (v.lubMap z) (v.lubMap z') := by

@@ -92,7 +92,7 @@ theorem isUltraproductFiltration.smul {x : ∀ i, (M i).F} {y : M'.F} (h : isUlt
 theorem is_ultraproduct_of_step_eq {x : ∀ i, (M i).F} {y : M'.F} (h : ∀ a, (U.weightLevelSet fun i => (x i).step a) = y.step a) :
     isUltraproductFiltration U x y := is_ultraproduct_filtration_iff.2 fun a => by simpa only [h] using y.left a
 
-theorem isUltraproductFiltration.scaled_ultralimit_step {x : ∀ i, (M i).F} {y : M'.F} (h : isUltraproductFiltration U x y) {R : ℕ} (hx : ∀ i, IsIntegerStep (x i) R) (a : ℝ) :
+theorem isUltraproductFiltration.step_eq3 {x : ∀ i, (M i).F} {y : M'.F} (h : isUltraproductFiltration U x y) {R : ℕ} (hx : ∀ i, IsIntegerStep (x i) R) (a : ℝ) :
     (U.weightLevelSet fun i => (x i).step a) = y.step a := by
   rw [is_ultraproduct_filtration_iff.1 h]
   refine le_antisymm (le_iInf₂ fun b hb => U.class_monotone fun i => (x i).anti (le_of_lt hb)) ?_
@@ -107,11 +107,11 @@ theorem isUltraproductFiltration.scaled_ultralimit_step {x : ∀ i, (M i).F} {y 
 theorem isUltraproductFiltration.isIntegerStep_even_smul {x : ∀ i, (M i).F} {y : M'.F} (h : isUltraproductFiltration U x y) {R : ℕ} (hx : ∀ i, IsIntegerStep (x i) R) :
     IsIntegerStep y R := by
   refine ⟨fun a => ?_, ?_, ?_⟩
-  · rw [← h.scaled_ultralimit_step hx, ← h.scaled_ultralimit_step hx]
+  · rw [← h.step_eq3 hx, ← h.step_eq3 hx]
     exact congrArg U.weightLevelSet (funext fun i => (hx i).1 a)
-  · rw [← h.scaled_ultralimit_step hx, ← U.class_top]
+  · rw [← h.step_eq3 hx, ← U.class_top]
     exact congrArg U.weightLevelSet (funext fun i => (hx i).2.1)
-  · rw [← h.scaled_ultralimit_step hx, ← U.class_bot]
+  · rw [← h.step_eq3 hx, ← U.class_bot]
     exact congrArg U.weightLevelSet (funext fun i => (hx i).2.2)
 
 section CMFieldProperties2
@@ -119,8 +119,8 @@ variable {k : ℕ} {D : ∀ i, Data2 (M i) k} {D' : Data2 M' k} (hg : ∀ i, (D 
   (hz : ∀ v a, (U.weightLevelSet fun i => ((D i).z v).step a) = (D'.z v).step a)
 
 theorem level_set_sigma_tensor {J : Type} [Fintype J] (A : J → ∀ i, (M i).Sub Unit) :
-    (U.weightLevelSet fun i => sigmaTensor fun j => A j i) = sigmaTensor fun j => U.weightLevelSet (A j) := by
-  simp only [sigmaTensor, U.levelSet_iInf]
+    (U.weightLevelSet fun i => productSub fun j => A j i) = productSub fun j => U.weightLevelSet (A j) := by
+  simp only [productSub, U.levelSet_iInf]
   exact iInf_congr fun j => U.class_comap _ (A j)
 
 include hg hR hz

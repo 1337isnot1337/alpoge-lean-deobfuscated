@@ -39,7 +39,7 @@ lemma CoordPolynomial.sum_of_bounded (h : CoordPolynomial M S ν) (r : ι → B 
     (circuit_substitute_encoded (G := ι) (v := fun x j => f j (d fun i => x (.inr i)) fun b => x (.inl (.inl (r j b))))
       (p := fun x v => binaryEncode (fun i => x (.inl (.inr i))) = ∑ j, v j) (fun _ _ => hf _ _ _) hSumIndexAux
       (circuit_sum_encodings (fun _ _ => DependsOnOneCoord.coord3 _) fun _ => DependsOnOneCoord.coord3 _))
-  refine congr_fun2 (of_size_le k ?_) fun x => boolIndicator_congr ?_
+  refine congr_fun2 (of_size_le k ?_) fun x => bool_indicator_congr ?_
   · have h1 : card I < 2 ^ card I := Nat.lt_two_pow_self
     have h2 : w + 1 < 2 ^ (w + 1) := Nat.lt_two_pow_self
     have h0 : 0 < 2 ^ card B := by positivity
@@ -73,7 +73,7 @@ lemma IsCheapDecodable.card_filter2 (h : IsCheapDecodable Γ c ν) (r : ι → B
   · exact (add_le_budget le_rfl ((mul_le_pow_add (mul_le_pow_add (mul_le_pow_add (self_le_pow_self 400) (add_le_pow_add_succ hι (pow_mono_exponent (c := 0) le_rfl))) (mul_le_pow_add hB le_rfl)) k').trans
       pow_le_budget)).trans (budget_mono (by omega))
 
-lemma IsCheapDecodable.coords2 (r : B → R) : IsCheapDecodable Γ (card B * 414 + 412) fun ω b => ω (r b) := IsCheapDecodable.stack fun b => IsCheapDecodable.joinAt (r b)
+lemma IsCheapDecodable.coords2 (r : B → R) : IsCheapDecodable Γ (card B * 414 + 412) fun ω b => ω (r b) := IsCheapDecodable.pi_family fun b => IsCheapDecodable.eval_coord (r b)
 
 end
 end AuxiliaryTheory.SignedSumProduct.DecodeBudget

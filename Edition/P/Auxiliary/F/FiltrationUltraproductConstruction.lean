@@ -27,7 +27,7 @@ theorem prod_norm_sq_le_sum_sq (p : ℝ × ℝ) : ‖p‖ ^ 2 ≤ p.1 ^ 2 + p.2 
   · rw [max_eq_right h, sq_abs]; linarith [sq_nonneg p.1]
   · rw [max_eq_left h, sq_abs]; linarith [sq_nonneg p.2]
 
-theorem norm_sq_add_le_of_obtuse (p : ℝ × ℝ) : p.1 ^ 2 + p.2 ^ 2 ≤ 2 * ‖p‖ ^ 2 := by
+theorem sq_add_sq_le_two_norm_sq (p : ℝ × ℝ) : p.1 ^ 2 + p.2 ^ 2 ≤ 2 * ‖p‖ ^ 2 := by
   have h₁ := pow_le_pow_left₀ (norm_nonneg _) (norm_fst_le p) 2
   have h₂ := pow_le_pow_left₀ (norm_nonneg _) (norm_snd_le p) 2
   rw [Real.norm_eq_abs, sq_abs] at h₁ h₂
@@ -146,7 +146,7 @@ theorem isFiltration_leftLimitStep (hx : uniformlyApproximableAlong 𝒰 x) : Is
   · refine (integrable_map_measure (by fun_prop) hm.aemeasurable).2 (integrable_of_quadratic_growth int (K := 0) (K' := 2)
       (by fun_prop) fun p => ?_)
     rw [Function.comp_apply, abs_of_nonneg (sq_nonneg _), zero_add]
-    refine le_trans ?_ (norm_sq_add_le_of_obtuse p)
+    refine le_trans ?_ (sq_add_sq_le_two_norm_sq p)
     rcases min_choice p.1 p.2 with h | h <;> rw [h] <;> linarith [sq_nonneg p.1, sq_nonneg p.2]
 
 structure isUltraproductFiltration (x : ∀ i, Filtration2 (L i)) (z : Filtration2 N) : Prop where
@@ -168,6 +168,6 @@ theorem isUltraproductFiltration.tendsto_integral_jointMeasure (hx : isUltraprod
   rw [jointMeasure_unique z w fun a b => by rw [limit_measure_Ici_prod_eq U hγ, hx.step, hy.step]]
   refine hγ.tendsto_integral_of_quadratic_growth (fun i => integrable_norm_sq_jointMeasure _ _) int (hx.uniformly_approximable_translates.exists_joint_tail_bound hy.uniformly_approximable_translates) hf (K := 2 * C)
     fun p => (hC p).trans ?_
-  nlinarith [mul_le_mul_of_nonneg_left (norm_sq_add_le_of_obtuse p) hCNonneg]
+  nlinarith [mul_le_mul_of_nonneg_left (sq_add_sq_le_two_norm_sq p) hCNonneg]
 
 end AuxiliaryTheory.FiltrationUltraproduct

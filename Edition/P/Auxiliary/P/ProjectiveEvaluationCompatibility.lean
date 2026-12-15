@@ -50,14 +50,14 @@ theorem eval_pairing_cancels (x : ApproximableFamily Λ M) : Filtration2.IsCellS
   refine c.of_equiv2.compatible_elements_closed.2.2.2.2 fun ε hε => ?_
   obtain ⟨_, ⟨i, 𝔟, h, rfl⟩, controlled_approx_of_same_point⟩ := mem_closure_tail j x ε hε
   refine ⟨_, ?_, (hF.dist_map_le _ _).trans_lt controlled_approx_of_same_point⟩
-  have admissibleMultiplicityFamilies := 𝔟.gradedJetSpace_cancels (chart_matrix_det_ne_zero (Λ.exists_root_of_pow_eq (j + i) s)) (c.smul (Λ.q ^ i))
-  rw [Filtration2.IsCellSplit, smul_fst_filtration, smul_snd_filtration, inner_smul_right2, inner_smul_right2, ← mul_add, mul_eq_zero] at admissibleMultiplicityFamilies
+  have hSmulRel := 𝔟.gradedJetSpace_cancels (det_ne_zero2 (Λ.exists_root_of_pow_eq (j + i) s)) (c.smul (Λ.q ^ i))
+  rw [Filtration2.IsCellSplit, smul_fst_filtration, smul_snd_filtration, inner_smul_right2, inner_smul_right2, ← mul_add, mul_eq_zero] at hSmulRel
   rw [hF.gen]
-  exact admissibleMultiplicityFamilies.resolve_left (by exact_mod_cast q_pow_ne_zero i)
+  exact hSmulRel.resolve_left (by exact_mod_cast q_pow_ne_zero i)
 
 theorem topPath (hz : c.z = 0) (x : ApproximableFamily Λ M) : F x = x.1 s := by
   refine eq_of_monotone_agree_on_gen j F.mono (ApproximableFamily.ev s).mono hF.val (ApproximableFamily.val_apply2 s) (fun i 𝔟 h => ?_) x
-  rw [hF.gen, levelSub, 𝔟.gradedJetSpace_of_zero (chart_matrix_det_ne_zero _) _ (by rw [smul_fst_filtration, hz, MetricCone.smul_zero2])]
+  rw [hF.gen, levelSub, 𝔟.gradedJetSpace_of_zero (det_ne_zero2 _) _ (by rw [smul_fst_filtration, hz, MetricCone.smul_zero2])]
   change _ = 𝔟.eval2 (point2 (Λ.exists_root_of_pow_eq (j + i) s))
   rcases kernelVector_chartMatrix_eq_or_neg (Λ.exists_root_of_pow_eq (j + i) s) with e | e
   · rw [e]
@@ -71,7 +71,7 @@ theorem succ_of_scale_by_q : IsLevelExtension (j + 1) s (c.smul Λ.q) F := by
 theorem congr (m : ℤ) (hz : c'.z = c.z.translate2 m) (hz' : c'.z' = c.z'.translate2 (-m)) : IsLevelExtension j s c' F := by
   refine ⟨hF.val, fun i 𝔟 h => ?_⟩
   rw [hF.gen]
-  refine (𝔟.gradedJetSpace_translate (chart_matrix_det_ne_zero _) _ (chart_matrix_det_ne_zero _) (one_smul K _).symm _ ((Λ.q ^ i : ℕ) * m) ?_ ?_).symm
+  refine (𝔟.gradedJetSpace_translate (det_ne_zero2 _) _ (det_ne_zero2 _) (one_smul K _).symm _ ((Λ.q ^ i : ℕ) * m) ?_ ?_).symm
   · rw [smul_fst_filtration, smul_fst_filtration, hz, nat_smul_translate (q_pow_ne_zero i), Int.cast_mul, Int.cast_natCast]
   · rw [smul_snd_filtration, smul_snd_filtration, hz', nat_smul_translate (q_pow_ne_zero i), Int.cast_mul, Int.cast_natCast, mul_neg]
 
@@ -93,7 +93,7 @@ theorem hom {N : FiniteRankModel.{0} K} (φ : M.toSubmoduleModel.Hom N.toSubmodu
     (G.mono.comp (ApproximableFamily.hom φ hφ).mono) (fun _ _ h => φ.mono (F.mono h))
     (fun x => (hG.val _).trans (ApproximableFamily.val_hom φ hφ x)) (fun x => (hφ _).trans (hF.val x)) (fun i 𝔟 h => ?_) x
   rw [hom_compatibility, hG.gen, hF.gen]
-  refine 𝔟.gradedJetSpace_map (chart_matrix_det_ne_zero _) _ φ hφ _ ?_ ?_
+  refine 𝔟.gradedJetSpace_map (det_ne_zero2 _) _ φ hφ _ ?_ ?_
   · rw [smul_fst_filtration, smul_fst_filtration, hz, FiniteRankModel.mapFiltration, FiniteRankModel.mapFiltration, Filtration2.map_smul2]
   · rw [smul_snd_filtration, smul_snd_filtration, hz', FiniteRankModel.mapFiltration, FiniteRankModel.mapFiltration, Filtration2.map_smul2]
 
@@ -109,7 +109,7 @@ theorem eval_discrepancy_le_compl_rank (hF' : IsLevelExtension j s c' F') {A B :
   · rintro _ ⟨i, 𝔟, h, rfl⟩
     have hq : ((Λ.q ^ i : ℕ) : ℝ≥0) ≠ 0 := Nat.cast_ne_zero.2 (q_pow_ne_zero i)
     rw [hF.gen, hF'.gen]
-    refine 𝔟.gradedJetSpace_dist_le_four_dim (chart_matrix_det_ne_zero _) _ _ hAB (fun a => ?_) fun a => ?_
+    refine 𝔟.gradedJetSpace_dist_le_four_dim (det_ne_zero2 _) _ _ hAB (fun a => ?_) fun a => ?_
     all_goals simp only [smul_fst_filtration, smul_snd_filtration, Filtration2.smul_step_of_ne_zero hq]
     exacts [hs _, he _]
 

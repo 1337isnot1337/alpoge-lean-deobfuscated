@@ -22,24 +22,24 @@ theorem GrowthActionCompatibility.exists_energy_lift_of_indicator_lift (O : Grow
     ∃ q, O.Lift (upperThreshold η l) (energy η l) q ∧ ∀ E₁ E₂, Uniform2 (pair2 E₁ E₂) →
       cut2 W (doubleLowerThreshold η l) (fibreInterp p (zeroTwoThreePoints p) (component2 x (fun E => l.toNNReal • G.up (j + 1) E) E₁ E₂) (6 : ZMod p)) =
         component2 q (fun E => upperThreshold η l • G.up (j + 1) E) E₁ E₂ (6 : ZMod p) := by
-  obtain ⟨wtTop, wtBot, hb⟩ := DigitPartitions.exists_branchWeights h
+  obtain ⟨branchWeights, hBranchWeights, hb⟩ := DigitPartitions.exists_branchWeights h
   obtain ⟨g, hg⟩ := DigitPartitions.exists_base (j := j) h
   have hu := DigitPartitions.saturated_of_lift_base h hG hb hS hx hg
   obtain ⟨Φ, hΦ⟩ := DigitPartitions.exists_limit_of_cauchy h hG hb hS hA hu
   have hq := hΦ.lift h hG hu
   refine ⟨_, hq, fun E₁ E₂ hE => ?_⟩
-  have hEZero := DigitPartitions.nondegenerate_basis_pair g zero_ne_one
-  have base := hq.shifted_step_eq_smul_partition h hG hEZero _ (DigitPartitions.isUnit_pencilMatrix h) (6 : ZMod p)
+  have hBaseNe := DigitPartitions.nondegenerate_basis_pair g zero_ne_one
+  have base := hq.box_add_rows_eq_of_projective_direction h hG hBaseNe _ (DigitPartitions.isUnit_pencilMatrix h) (6 : ZMod p)
     ((DigitPartitions.digit_zero_cast_val 6).trans ((mul_one _).symm.trans (congrArg _ DigitPartitions.slotCompression_zero_one.symm)))
   have fix : Invariant2 (DigitPartitions.inputCoord p j 0) (stabilizerProj (DigitPartitions.inputCoord p j 0) Φ) := (subcone_projection_estimates (stabilizer_fixed_closed_subcone _).1 (stabilizer_fixed_closed_subcone _).2 Φ).1
   rw [hg.stepIntegral_eq_zero, hg.ratio_pencilMatrix_one, (orbit_extension_eqv_and_base (DigitPartitions.generalPosition_inputCoord 0).exists_uniform_multiplier_of_lifts fix).2, box_comm, ← hΦ.split h hG] at base
-  obtain ⟨σ, hσ⟩ := DigitPartitions.exists_renaming_of_fiberCount_eq hEZero hE
+  obtain ⟨σ, hσ⟩ := DigitPartitions.exists_renaming_of_fiberCount_eq hBaseNe hE
   obtain rfl : rename2 σ (evenLinearForm (survives g 0)) = E₁ := funext fun ω => congrArg Prod.fst (congrFun hσ ω)
   obtain rfl : rename2 σ (evenLinearForm (survives g 1)) = E₂ := funext fun ω => congrArg Prod.snd (congrFun hσ ω)
   have move : ∀ {x : LevelFunction W (j + 1)} (c : ℝ≥0), Eqv x → ∀ s : OnePoint (ZMod p),
       σ • component2 x (fun E => c • G.up (j + 1) E) (evenLinearForm (survives g 0)) (evenLinearForm (survives g 1)) s =
         component2 x (fun E => c • G.up (j + 1) E) (rename2 σ (evenLinearForm (survives g 0))) (rename2 σ (evenLinearForm (survives g 1))) s := fun c hx s => by
-    obtain ⟨u, u', -⟩ := nondegenerate_pair_iff.1 (nondegenerate_shear hEZero s).1
+    obtain ⟨u, u', -⟩ := nondegenerate_pair_iff.1 (nondegenerate_shear hBaseNe s).1
     rw [component2, smul_box2, hx σ _ u, (DigitPartitions.symmetric_smul (DigitPartitions.symmetric_up h hG) c).eqv σ _ u']
     cases s <;> rfl
   rw [← move _ hq.symmetric2.eqv, ← (hΦ.cut (hΦ.perm_apply_eq_of_fixes_torsion h hG)).trans base,

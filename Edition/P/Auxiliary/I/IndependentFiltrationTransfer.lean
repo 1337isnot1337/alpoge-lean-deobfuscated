@@ -70,7 +70,7 @@ variable {C : M.DescendingFlag} (hC : ∀ j, C.c j ∈ 𝒲 Unit)
 include hC
 theorem DescendingFlag.transform_box_of_indep (l : Fin C.n → ℝ) {y z : M.F} (hy : StepsIn 𝒲 y) (hz : StepsIn secondSubmoduleFamily z) :
     C.shift2 l (y ⊞₂ z) = C.shift2 l y ⊞₂ C.gradedFiltration z := by
-  rw [← C.shift_zero_le, C.shiftedGlue_add_of_inf_le l 0 fun j a b => DescendingFlag.inf_leading_le_leading_inf h c c' hC j (hy a) (hz b), add_zero]
+  rw [← C.zero_eq_flag_filtration, C.shiftedGlue_add_of_inf_le l 0 fun j a b => DescendingFlag.inf_leading_le_leading_inf h c c' hC j (hy a) (hz b), add_zero]
 theorem DescendingFlag.induced_map_box_of_indep {y z : M.F} (hy : StepsIn secondSubmoduleFamily y) (hz : StepsIn secondSubmoduleFamily z) :
     C.gradedFiltration (y ⊞₂ z) = C.gradedFiltration y ⊞₂ C.gradedFiltration z := by
   refine (Filtration2.box_eq_of_step_and_firstMoment_le (fun a b => ?_) (by simp only [C.degree_embed, Filtration2.degree_box, le_refl])).symm
@@ -93,8 +93,8 @@ theorem DescendingFlag.matrix_value_transform_eq_sub (y : κ → M.F) (β : κ �
   have h₁ := profileIntegral_add_left_le (C.graded_mass_eq.trans hm) hWitness (C.shift2 l 0) (fun i => C.shift2 0 (y i)) β
   have h₂ := profileIntegral_add_left_le (C.graded_mass_eq.trans hm) hWitness (C.shift2 (-l) 0) (fun i => C.shift2 l (y i)) β
   have e : C.importedProjectiveLevelBound (-l) = -C.importedProjectiveLevelBound l := by simp [DescendingFlag.importedProjectiveLevelBound]
-  simp only [C.shiftedGlue_zero_add, add_zero, neg_add_cancel, C.degree_shiftedGlue, Filtration2.degree_eq_zero, e] at h₁ h₂
-  simp only [C.shift_zero_le] at h₁ h₂
+  simp only [C.shiftedGlue_zero_add, add_zero, neg_add_cancel, C.degree_shiftedGlue, Filtration2.first_moment_eq_zero2, e] at h₁ h₂
+  simp only [C.zero_eq_flag_filtration] at h₁ h₂
   linarith
 
 variable {η : ℝ} (hη : |C.importedProjectiveLevelBound l| ≤ η)
@@ -131,7 +131,7 @@ structure IndependentTransfer (𝒲 secondSubmoduleFamily : ∀ (ι : Type) [Fin
   steps : ∀ y, StepsIn 𝒲 y → StepsIn 𝒱 (G y)
   steps' : ∀ y, StepsIn secondSubmoduleFamily y → StepsIn hMem3 (G' y)
   small : norm2 (G (ϱ • T)) ≤ η
-  hNormBound8 : norm2 (G' (ϱ • T')) ≤ η
+  exists_uniform_valuation_bound : norm2 (G' (ϱ • T')) ≤ η
   upper : ∀ {ρ κ : Type} [Fintype ρ] [Fintype κ] [DecidableEq ρ] {v : Matrix ρ κ ℤ}, HasStandardBasisColumns v →
     ∀ (y y' : κ → M.F) (β : κ → ℝ), (∀ i, StepsIn 𝒲 (y i)) → (∀ i, StepsIn secondSubmoduleFamily (y' i)) →
       integratedStepDimension v (fun i => G (y i) ⊞₂ G' (y' i)) β ≤ integratedStepDimension v (fun i => y i ⊞₂ y' i) β + 2 * (Fintype.card ρ * η)
@@ -172,7 +172,7 @@ theorem nonempty_independentTransfer (hm : M.mass2 = 1) (h : M.Indep 𝒲 second
     steps y hy := (hy.shift2 C l).gradedFiltration C'
     steps' y hy := (hy.gradedFiltration C).shift2 C' l'
     small := (C'.norm_embed _).trans_le hl
-    hNormBound8 := by rwa [C.embed_smul]
+    exists_uniform_valuation_bound := by rwa [C.embed_smul]
     upper := fun hWitness y y' β hy hy' => ?_
     lower := fun hWitness y y' β hy hy' hs L hL => ?_ }⟩
   · simp only [fun i => split (hy i) (hy' i)]

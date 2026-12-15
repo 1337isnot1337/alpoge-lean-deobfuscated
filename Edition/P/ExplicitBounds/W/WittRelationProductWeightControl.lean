@@ -20,7 +20,7 @@ variable {ι κ φ : Type} {n s k : ℕ}
 section
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {m : ℕ} {τ : ι → ℝ}
 
-private theorem mem_weight_le_of_le {L : Type} {dep : L → ℕ} {ω : L → ℝ} {x y : ℝ} (h : x ≤ y) :
+private theorem weight_at_most_mono {L : Type} {dep : L → ℕ} {ω : L → ℝ} {x y : ℝ} (h : x ≤ y) :
     weightAtMost p dep K ω x ≤ weightAtMost p dep K ω y :=
   fun _ hQ => mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 hQ a ha).trans h
 
@@ -45,27 +45,27 @@ private theorem coordWeight_eq_pow_div {L : Type} (v : CoordIndex fun _ : L => m
   eq_div_of_mul_eq (pow_pos (Nat.cast_pos.2 (Fact.out : p.Prime).pos) m).ne' (coordWeight_mul_pow v)
 
 omit [Fact p.Prime] in
-private theorem constant_indexWeight {L : Type} {dep : L → ℕ} (c : ℝ) (a : WittMultiIndex dep) :
+private theorem index_weight_const {L : Type} {dep : L → ℕ} (c : ℝ) (a : WittMultiIndex dep) :
     indexWeight p (fun _ => c) a = c * indexWeight p 1 a := by
   simp only [indexWeight, Finsupp.weight_apply, Finsupp.sum, Finset.mul_sum, Pi.one_apply, nsmul_eq_mul]
   exact Finset.sum_congr rfl fun _ _ => by ring
 
 private theorem indexWeight_mul_pow_eq_tupleWeight (a : WittMultiIndex fun _ : LiftedVar ι φ s => m + 1) :
-    indexWeight p (tupleExpWeight (m + 1) k τ) a * (p : ℝ) ^ m = tupleWeight p (m + 1) k τ a := by
+    indexWeight p (liftedWeight (m + 1) k τ) a * (p : ℝ) ^ m = tupleWeight p (m + 1) k τ a := by
   induction a using Finsupp.induction_linear with
   | zero => simp [indexWeight, tupleWeight]
   | add a b ha hb => rw [multiIndexWeight_add, add_mul, ha, hb, tupleWeight, tupleWeight,
       tupleWeight, map_add, Nat.cast_add]
   | single v c =>
-    have e : tupleExpWeight (m + 1) k τ v.1.1 = tupleSlotWeight (m + 1) k τ v.1.1 := by
-      rcases v.1.1 with l | l | l <;> simp [tupleExpWeight, tupleSlotWeight]
+    have e : liftedWeight (m + 1) k τ v.1.1 = tupleSlotWeight (m + 1) k τ v.1.1 := by
+      rcases v.1.1 with l | l | l <;> simp [liftedWeight, tupleSlotWeight]
     rw [SevenSlotEmbedding.multiIndexWeight_single, tupleWeight, Finsupp.weight_single, mul_assoc, mul_assoc,
       coordWeight_mul_pow, e, smul_eq_mul]
     push_cast
     rfl
 
 private theorem mem_tupleWeightAtMost_iff {N : ℕ} {F : CoordPolynomial K fun _ : LiftedVar ι φ s => m + 1} :
-    F ∈ tupleWeightAtMost p K (m + 1) k τ N ↔ F ∈ weightAtMost p _ K (tupleExpWeight (m + 1) k τ) (N / (p : ℝ) ^ m) := by
+    F ∈ tupleWeightAtMost p K (m + 1) k τ N ↔ F ∈ weightAtMost p _ K (liftedWeight (m + 1) k τ) (N / (p : ℝ) ^ m) := by
   have hp : (0 : ℝ) < (p : ℝ) ^ m := pow_pos (Nat.cast_pos.2 (Fact.out : p.Prime).pos) m
   refine forall₂_congr fun a _ => ?_
   change tupleWeight p (m + 1) k τ a ≤ N ↔ indexWeight p _ a ≤ _
@@ -84,13 +84,13 @@ private theorem dehomogenize_mem_tupleWeightAtMost {N : ℕ} {T : CoordPolynomia
       split_ifs
       · exact WittAuxiliary.weightFiltration_monotone _ (Int.natCast_nonneg _) (WittAuxiliary.Filtration2.one _)
       · exact WittAuxiliary.X_mem_weightFiltration _ v)
-    fun a ha => by rw [WittAuxiliary.weight_natCast]; exact congrArg _ (h ha)
+    fun a ha => by rw [WittAuxiliary.weight_nat_cast]; exact congrArg _ (h ha)
   intro a ha
   have e : aeval (fun v => dehomogenize K (m + 1) m.succ_pos (X v)) T =
       dehomogenize K (m + 1) m.succ_pos T :=
     DFunLike.congr_fun (algHom_ext fun v => aeval_X _ v) T
   have := WittAuxiliary.mem_weightFiltration_iff.1 (e ▸ key) a ha
-  rw [WittAuxiliary.weight_natCast] at this
+  rw [WittAuxiliary.weight_nat_cast] at this
   exact Int.ofNat_le.1 this
 
 private theorem roundedWeight_le_of_le_quarter (n k : ℕ) (τ : ι → ℝ) (l : ι) (h : τ l ≤ 1 / 4) :
@@ -193,7 +193,7 @@ private theorem exists_weighted_monomial_factors {b : CoordinateFamily p κ (Coo
         dehomogenize K (m + 1) m.succ_pos (ev K _ r (monomial a' 1)) * β ∧
       ev K _ r (monomial a' 1) ∈ tupleWeightExact p K (m + 1) k τ N ∧
       indexWeight p 1 a' = indexWeight p (rightWeight κ) a ∧ (N : ℝ) ≤ c * indexWeight p 1 a * (p : ℝ) ^ m ∧
-      β ∈ weightAtMost p _ K (tupleExpWeight (m + 1) k τ) (m * indexWeight p 1 a) ∧
+      β ∈ weightAtMost p _ K (liftedWeight (m + 1) k τ) (m * indexWeight p 1 a) ∧
       β ∈ weightAtMost p _ K 1 (m * indexWeight p 1 a) := by
   have hp : (0 : ℝ) < (p : ℝ) ^ m := pow_pos (Nat.cast_pos.2 (Fact.out : p.Prime).pos) m
   have one : ∀ (ω : LiftedVar ι φ s → ℝ) {x : ℝ}, 0 ≤ x →
@@ -201,7 +201,7 @@ private theorem exists_weighted_monomial_factors {b : CoordinateFamily p κ (Coo
     have h := pow_mem_weight_le (Q := (0 : CoordPolynomial K fun _ : LiftedVar ι φ s => m + 1)) (γ := x) (p := p)
       (ω := ω) (Submodule.zero_mem _) 0
     rw [pow_zero, Nat.cast_zero, zero_mul] at h
-    exact mem_weight_le_of_le hx h
+    exact weight_at_most_mono hx h
   have one' : ev K (fun _ : LiftedEqIdx κ φ s => m + 1) r (monomial 0 1) ∈
       tupleWeightExact p K (m + 1) k τ 0 := fun x hx => by
     classical
@@ -221,7 +221,7 @@ private theorem exists_weighted_monomial_factors {b : CoordinateFamily p κ (Coo
       one _ (by simp [indexWeight])⟩
   | add x y _ _ hx hy =>
     obtain ⟨N, β, a', e1, e2, e3, hEstimate12, hRelBound, hSix2⟩ := hx
-    obtain ⟨N', β', a'', f1, f2, hCombined3, hConstraint, hSpec12, hWeight4⟩ := hy
+    obtain ⟨N', β', a'', f1, f2, hNAux, hBetaAux, haAux, hWitnessEq⟩ := hy
     have sp : ∀ {σ : Type} (u v : σ →₀ ℕ),
         (monomial (u + v) 1 : MvPolynomial σ K) = monomial u 1 * monomial v 1 :=
       fun u v => by rw [monomial_mul_monomial, one_mul]
@@ -230,22 +230,22 @@ private theorem exists_weighted_monomial_factors {b : CoordinateFamily p κ (Coo
       ring
     · rw [sp, map_mul]
       intro z hz
-      obtain ⟨u, hu, v, hWitness, rfl⟩ := exists_add_of_mem_mul_support hz
-      exact (map_add _ u v).trans (congrArg₂ (· + ·) (e2 hu) (f2 hWitness))
-    · rw [multiIndexWeight_add, multiIndexWeight_add, e3, hCombined3]
+      obtain ⟨u, hu, v, hv, rfl⟩ := exists_add_of_mem_mul_support hz
+      exact (map_add _ u v).trans (congrArg₂ (· + ·) (e2 hu) (f2 hv))
+    · rw [multiIndexWeight_add, multiIndexWeight_add, e3, hNAux]
     · rw [multiIndexWeight_add, Nat.cast_add]
       linarith
     · rw [multiIndexWeight_add, mul_add]
-      exact mul_mem_weightAtMost hRelBound hSpec12
+      exact mul_mem_weightAtMost hRelBound haAux
     · rw [multiIndexWeight_add, mul_add]
-      exact mul_mem_weightAtMost hSix2 hWeight4
+      exact mul_mem_weightAtMost hSix2 hWitnessEq
   | mem x hx =>
     obtain ⟨v, rfl⟩ := hx
     have hd := coordWeight_mul_pow (p := p) v
     have h0 := (coord_weight_pos (p := p) v).le
     simp only [SevenSlotEmbedding.multiIndexWeight_single v, Nat.cast_one, one_mul, Pi.one_apply]
     rw [show (monomial (Finsupp.single v 1) 1 : CoordPolynomial K fun _ : κ ⊕ κ => m + 1) = X v from rfl, ev_X]
-    generalize hWitness : coordWeight p v = d at hd h0
+    generalize hv : coordWeight p v = d at hd h0
     obtain ⟨⟨i | i, j⟩, hj⟩ := v
     · have h1 := mem_tupleWeightAtMost_iff.1 (hb i j hj).1
       rw [Nat.cast_mul, Nat.cast_pow, ← hd, ← mul_assoc, mul_div_cancel_right₀ _ hp.ne'] at h1
@@ -264,7 +264,7 @@ private theorem exists_weighted_monomial_factors {b : CoordinateFamily p κ (Coo
           X w from rfl, ev_X, hw]
       refine ⟨e i * p ^ j, 1, Finsupp.single w 1, by rw [hEvalSingle, mul_one]; rfl, hEvalSingle ▸ hr i j hj, ?_, ?_,
         one _ (by positivity), one _ (by positivity)⟩
-      · rw [SevenSlotEmbedding.multiIndexWeight_single, ← hWitness]
+      · rw [SevenSlotEmbedding.multiIndexWeight_single, ← hv]
         simp [rightWeight, coordWeight, hw]
       · rw [mul_assoc, hd, Nat.cast_mul, Nat.cast_pow]
         exact mul_le_mul_of_nonneg_right (Nat.cast_le.2 (he i)) (by positivity)
@@ -277,10 +277,10 @@ theorem transformed_relation_mul_bound (hn : 0 < n) (hnk : n ≤ k) {τ : ι →
     (hc : c ∈ ArithmeticCore.relationSpace p (PrimeCoordinates.PrimeFieldClosure p) n k (relationFamily p n ρ)) {A : CoordPolynomial
       (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => n}
     (hA : A ∈ weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) 1 k) :
-    witt_filtration_criterion (s := s) (φ := φ) p (PrimeCoordinates.PrimeFieldClosure p) n k τ (c * A) ∈
-        weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) (tupleExpWeight n k τ) (extendedDegreeBound n k) ∧
+    weightedHomogenization (s := s) (φ := φ) p (PrimeCoordinates.PrimeFieldClosure p) n k τ (c * A) ∈
+        weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) (liftedWeight n k τ) (extendedDegreeBound n k) ∧
       homogenizeToDegree p (PrimeCoordinates.PrimeFieldClosure p) n k hn τ (extendedDegreeBound n k)
-          (witt_filtration_criterion (s := s) p (PrimeCoordinates.PrimeFieldClosure p) n k τ (c * A)) ∈
+          (weightedHomogenization (s := s) p (PrimeCoordinates.PrimeFieldClosure p) n k τ (c * A)) ∈
         ArithmeticCore.relationSpace p (PrimeCoordinates.PrimeFieldClosure p) n (sizeBound k) (extendedRelationFamily (s := s) p n k τ ρ u) *
           weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) 1 (2 * (extendedDegreeBound n k : ℝ)) := by
   classical
@@ -289,28 +289,28 @@ theorem transformed_relation_mul_bound (hn : 0 < n) (hnk : n ≤ k) {τ : ι →
   have hk : 1 ≤ k := by omega
   have hp : (0 : ℝ) < (p : ℝ) ^ m := pow_pos (Nat.cast_pos.2 (Fact.out : p.Prime).pos) m
   have hκ := fun l => roundedWeight_le_of_le_quarter (m + 1) k τ l (hτ l).2
-  have hMemFG : A ∈ weightAtMost p _ _ (fun l => (scaledWeight (m + 1) k τ l : ℝ))
+  have hAWeight : A ∈ weightAtMost p _ _ (fun l => (scaledWeight (m + 1) k τ l : ℝ))
       (((m + 1 + 1) * k ^ 2 : ℕ) * k) := mem_weightAtMost_iff.2 fun a ha =>
     (indexWeight_mono (fun l => Nat.cast_le.2 (hκ l)) a).trans <| by
-      rw [constant_indexWeight]
+      rw [index_weight_const]
       exact mul_le_mul_of_nonneg_left (mem_weightAtMost_iff.1 hA a ha) (Nat.cast_nonneg _)
-  obtain ⟨dA, derivA⟩ := substitution_degree_bound (s := s) (φ := φ) k τ (hn := hn) (hd := hA) (he := hMemFG)
+  obtain ⟨dA, hdA⟩ := substitution_degree_bound (s := s) (φ := φ) k τ (hn := hn) (hd := hA) (he := hAWeight)
   have fac := exists_weighted_monomial_factors (r := extendedRelationFamily (s := s) p (m + 1) k τ ρ u)
     (b := fun i => truncatedInversePower p _ (m + 1) (weightedDegree (scaledWeight (m + 1) k τ) (ρ i)))
     (c := k * ((m + 1 + 1) * k ^ 2))
     (fun i => (weightedDegree_le_totalDegree_mul _ (ρ i) _ hκ).trans (Nat.mul_le_mul_right _ (hρ i)))
     (fun i j hj => inverseSeries_coeff_mem _ (m + 1) k τ _ hj)
     (fun i j hj => liftedRelation_coeff_mem (m + 1) k τ ρ u i hj)
-  have width_params_exist : k * ((m + 1 + 1) * k ^ 2) * (2 * k) + (m + 1 + 1) * k ^ 2 * k + 3 * ((m + 1) * k) ≤
+  have hDegreeSumLe : k * ((m + 1 + 1) * k ^ 2) * (2 * k) + (m + 1 + 1) * k ^ 2 * k + 3 * ((m + 1) * k) ≤
       extendedDegreeBound (m + 1) k := by
-    have scale2 : ∀ a ≤ 5, (m + 2) * k ^ a ≤ (m + 2) * k ^ 5 := fun a ha =>
+    have hPowLeFive : ∀ a ≤ 5, (m + 2) * k ^ a ≤ (m + 2) * k ^ 5 := fun a ha =>
       Nat.mul_le_mul_left _ (Nat.pow_le_pow_right hk ha)
-    have h2 := scale2 4 (by norm_num)
-    have h3 := scale2 3 (by norm_num)
-    have h4 := scale2 1 (by norm_num)
+    have h2 := hPowLeFive 4 (by norm_num)
+    have h3 := hPowLeFive 3 (by norm_num)
+    have h4 := hPowLeFive 1 (by norm_num)
     rw [extendedDegreeBound, scaleFactor2]
     nlinarith
-  have hundred_le_lam : k ≤ sizeBound k := by
+  have hkLeBound : k ≤ sizeBound k := by
     have := Nat.le_self_pow (show 8 ≠ 0 by norm_num) k
     rw [sizeBound]
     omega
@@ -318,7 +318,7 @@ theorem transformed_relation_mul_bound (hn : 0 < n) (hnk : n ≤ k) {τ : ι →
     transformed_relation_coeff (s := s) (φ := φ) (p := p) k τ ρ i hj
   have hRight3 := fun i j (hj : j < m + 1) =>
     dehomogenize_extended_relation_coeff (s := s) (p := p) k τ ρ hn u i hj
-  generalize witt_filtration_criterion (s := s) (φ := φ) p (PrimeCoordinates.PrimeFieldClosure p) (m + 1) k τ = Φ at dA derivA hLeft2 ⊢
+  generalize weightedHomogenization (s := s) (φ := φ) p (PrimeCoordinates.PrimeFieldClosure p) (m + 1) k τ = Φ at dA hdA hLeft2 ⊢
   generalize hz : (Sum.elim (fun i => truncatedInversePower (ι := ι) (φ := φ) (s := s) p
     (PrimeCoordinates.PrimeFieldClosure p) (m + 1) (weightedDegree (scaledWeight (m + 1) k τ) (ρ i))) fun i =>
       WittVector.map (dehomogenize (PrimeCoordinates.PrimeFieldClosure p) (m + 1) m.succ_pos).toRingHom
@@ -338,13 +338,13 @@ theorem transformed_relation_mul_bound (hn : 0 < n) (hnk : n ≤ k) {τ : ι →
     simp only [CoordinateFamily.map, pairedProduct] at t ⊢
     rw [map_mul, map_mul, map_mul, t, t, t2, ← hz]
     rfl
-  obtain ⟨Z, hDataZ⟩ : ∃ Z : Submodule (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p)
+  obtain ⟨Z, hZ⟩ : ∃ Z : Submodule (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p)
       fun _ : LiftedVar ι φ s => m + 1), ∀ X, X ∈ Z ↔
-      X * Φ A ∈ weightAtMost p _ _ (tupleExpWeight (m + 1) k τ) (extendedDegreeBound (m + 1) k) ∧
+      X * Φ A ∈ weightAtMost p _ _ (liftedWeight (m + 1) k τ) (extendedDegreeBound (m + 1) k) ∧
         homogenizeToDegree p _ (m + 1) k hn τ (extendedDegreeBound (m + 1) k) (X * Φ A) ∈
           ArithmeticCore.relationSpace p _ (m + 1) (sizeBound k) (extendedRelationFamily (s := s) p (m + 1) k τ ρ u) *
             weightAtMost p _ _ 1 (2 * (extendedDegreeBound (m + 1) k : ℝ)) :=
-    ⟨(weightAtMost p _ _ (tupleExpWeight (m + 1) k τ) (extendedDegreeBound (m + 1) k) ⊓
+    ⟨(weightAtMost p _ _ (liftedWeight (m + 1) k τ) (extendedDegreeBound (m + 1) k) ⊓
       (ArithmeticCore.relationSpace p _ (m + 1) (sizeBound k) (extendedRelationFamily (s := s) p (m + 1) k τ ρ u) *
         weightAtMost p _ _ 1 (2 * (extendedDegreeBound (m + 1) k : ℝ))).comap
       ({ toFun := homogenizeToDegree p _ (m + 1) k hn τ (extendedDegreeBound (m + 1) k)
@@ -352,17 +352,17 @@ theorem transformed_relation_mul_bound (hn : 0 < n) (hnk : n ≤ k) {τ : ι →
          map_smul' := homogenizeWitt_smul _ } : _ →ₗ[PrimeCoordinates.PrimeFieldClosure p] _)).comap
         (LinearMap.mulRight _ (Φ A)),
       fun _ => Iff.rfl⟩
-  rw [AlgHom.toLinearMap_apply, map_mul, ← hDataZ, ← AlgHom.comp_apply, e]
+  rw [AlgHom.toLinearMap_apply, map_mul, ← hZ, ← AlgHom.comp_apply, e]
   refine map_mem_of_monomials_mem _ fun a ha => ?_
   rw [AlgHom.comp_apply]
   refine map_mem_of_monomials_mem _ fun b hb => ?_
   have lo : indexWeight p (rightWeight κ) b = indexWeight p 1 a :=
     (pairedProduct_monomial_homogeneous _ a (mem_support_iff.1 hb)).trans
-      (by simp [rightWeight, constant_indexWeight])
+      (by simp [rightWeight, index_weight_const])
   have hi : indexWeight p 1 b = 2 * indexWeight p 1 a :=
     (pairedProduct_monomial_homogeneous 1 a (mem_support_iff.1 hb)).trans
-      (by rw [← constant_indexWeight]; norm_num)
-  have hA7 := mem_weightedDegGeOne.1 hB.1 a ha
+      (by rw [← index_weight_const]; norm_num)
+  have haBound := mem_weightedDegGeOne.1 hB.1 a ha
   have hak := mem_weightAtMost_iff.1 hB.2 a ha
   obtain ⟨N, β, a', e1, e2, e3, hEstimate12, hRelBound, hSix2⟩ := fac b
   have m0 : (0 : ℝ) ≤ m := Nat.cast_nonneg _
@@ -372,31 +372,31 @@ theorem transformed_relation_mul_bound (hn : 0 < n) (hnk : n ≤ k) {τ : ι →
       hp.le)
     linarith
   have n0 : 0 ≤ (N : ℝ) / (p : ℝ) ^ m := by positivity
-  have hFirstBound4 : (m : ℝ) * indexWeight p 1 b ≤ m * (2 * k) := mul_le_mul_of_nonneg_left (by linarith) m0
-  have hEstimate6 := (Nat.cast_le (α := ℝ)).2 width_params_exist
-  have hFirstProduct : (0 : ℝ) ≤ (m + 1 + 1) * k ^ 2 * k := by positivity
-  have hSecondProduct : (0 : ℝ) ≤ (m + 1) * k := by positivity
-  push_cast at n1 hEstimate6 dA derivA
+  have hScaledWeightLe : (m : ℝ) * indexWeight p 1 b ≤ m * (2 * k) := mul_le_mul_of_nonneg_left (by linarith) m0
+  have hCastLe := (Nat.cast_le (α := ℝ)).2 hDegreeSumLe
+  have hCubicTermNonneg : (0 : ℝ) ≤ (m + 1 + 1) * k ^ 2 * k := by positivity
+  have hLinearTermNonneg : (0 : ℝ) ≤ (m + 1) * k := by positivity
+  push_cast at n1 hCastLe dA hdA
   obtain ⟨N', hN'⟩ : ∃ N', p ^ m * extendedDegreeBound (m + 1) k = N + N' :=
     Nat.exists_eq_add_of_le (by
       have : (N : ℝ) ≤ extendedDegreeBound (m + 1) k * (p : ℝ) ^ m := (div_le_iff₀ hp).1 (by linarith)
       rw [mul_comm]
       exact_mod_cast this)
-  have sampleDegrees : (N' : ℝ) / (p : ℝ) ^ m = extendedDegreeBound (m + 1) k - N / (p : ℝ) ^ m := by
+  have hScaledNEq : (N' : ℝ) / (p : ℝ) ^ m = extendedDegreeBound (m + 1) k - N / (p : ℝ) ^ m := by
     rw [eq_sub_iff_add_eq, ← add_div, div_eq_iff hp.ne', add_comm, mul_comm]
     exact_mod_cast hN'.symm
-  have hWidthBound := dehomogenize_mem_tupleWeightAtMost e2
-  have two_mul_dist_le_of_geodesics : β * Φ A ∈ weightAtMost p _ _ (tupleExpWeight (m + 1) k τ) (N' / (p : ℝ) ^ m) :=
-    mem_weight_le_of_le (by linarith) (mul_mem_weightAtMost hRelBound dA)
-  rw [hDataZ, e1, mul_assoc]
-  refine ⟨mem_weight_le_of_le (by linarith) (mul_mem_weightAtMost (mem_tupleWeightAtMost_iff.1 hWidthBound) two_mul_dist_le_of_geodesics), ?_⟩
-  rw [homogenizeToDegree, Nat.add_sub_cancel, hN', homogenizeWitt_mul hWidthBound (mem_tupleWeightAtMost_iff.2 two_mul_dist_le_of_geodesics),
+  have hPhiAux := dehomogenize_mem_tupleWeightAtMost e2
+  have hBetaPhiWeight : β * Φ A ∈ weightAtMost p _ _ (liftedWeight (m + 1) k τ) (N' / (p : ℝ) ^ m) :=
+    weight_at_most_mono (by linarith) (mul_mem_weightAtMost hRelBound dA)
+  rw [hZ, e1, mul_assoc]
+  refine ⟨weight_at_most_mono (by linarith) (mul_mem_weightAtMost (mem_tupleWeightAtMost_iff.1 hPhiAux) hBetaPhiWeight), ?_⟩
+  rw [homogenizeToDegree, Nat.add_sub_cancel, hN', homogenizeWitt_mul hPhiAux (mem_tupleWeightAtMost_iff.2 hBetaPhiWeight),
     homogenize_dehomogenize e2]
   refine Submodule.mul_mem_mul ⟨monomial a' 1, ⟨mem_weightedDegGeOne.2 fun x hx => ?_, mem_weightAtMost_iff.2 fun x hx => ?_⟩,
-    rfl⟩ (mem_weight_le_of_le ?_ (homogenizeWitt_degree_bound (mul_mem_weightAtMost hSix2 derivA)))
+    rfl⟩ (weight_at_most_mono ?_ (homogenizeWitt_degree_bound (mul_mem_weightAtMost hSix2 hdA)))
   · rwa [Finset.mem_singleton.1 (support_monomial_subset hx), e3, lo]
   · rw [Finset.mem_singleton.1 (support_monomial_subset hx), e3, lo]
-    exact hak.trans (by exact_mod_cast hundred_le_lam)
+    exact hak.trans (by exact_mod_cast hkLeBound)
   · rw [Nat.add_sub_cancel]
     linarith
 

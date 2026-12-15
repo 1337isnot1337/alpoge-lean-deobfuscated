@@ -39,7 +39,7 @@ theorem rel_pow_equiv (e : ι ≃ κ) (U V : M.toSubmoduleModel.Sub Unit) :
   classical
   have h₁ : coordinateMatrix R e.symm * (coordinateMatrix R e.symm).transpose = 1 := coordinateMatrix_mul_transpose e.symm.injective
   have h₂ : (coordinateMatrix R e.symm).transpose * coordinateMatrix R e.symm = 1 := (Matrix.mul_eq_one_comm_of_equiv e.symm).1 h₁
-  rw [← monoidal_map_id_pow h₁ U, ← monoidal_map_id_pow h₁ V, M.rel_map_map_of_left_inverse h₂]
+  rw [← map_pow2 h₁ U, ← map_pow2 h₁ V, M.rel_map_map_of_left_inverse h₂]
 
 theorem rel_pow_eq_card_mul (ι : Type) [Fintype ι] (U V : M.toSubmoduleModel.Sub Unit) :
     M.rel (pow ι U) (pow ι V) = Fintype.card ι * M.rel U V := by

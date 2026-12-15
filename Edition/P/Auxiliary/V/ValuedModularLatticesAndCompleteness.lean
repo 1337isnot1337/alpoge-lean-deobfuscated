@@ -109,21 +109,21 @@ private theorem exists_lub_directed_aux {s : Set L} (hs : DirectedOn (· ≤ ·)
     | zero => exact ⟨a 0, has_transfer 0, (partialSups_zero a).le⟩
     | succ n ih =>
       obtain ⟨e, he, hle⟩ := ih
-      obtain ⟨e', heBound2, h₁, h₂⟩ := hs e he _ (has_transfer (n + 1))
-      exact ⟨e', heBound2, (partialSups_add_one a n).le.trans (sup_le (hle.trans h₁) h₂)⟩
+      obtain ⟨e', hNextWitness, h₁, h₂⟩ := hs e he _ (has_transfer (n + 1))
+      exact ⟨e', hNextWitness, (partialSups_add_one a n).le.trans (sup_le (hle.trans h₁) h₂)⟩
   have hcM : ∀ n, val (partialSups a n) ≤ M := fun n => by
     obtain ⟨e, he, hle⟩ := hc n
     exact (val_mono hle).trans (hM.1 ⟨e, he, rfl⟩)
   obtain ⟨b, hcb, hlim⟩ := up (partialSups a) (partialSups a).monotone ⟨M, Set.forall_mem_range.2 hcM⟩
   have hab : ∀ n, a n ≤ b := fun n => (le_partialSups a n).trans (hcb n)
-  have hb3 : val b = M := le_antisymm (le_of_tendsto' hlim hcM) (le_of_tendsto' hu fun n => val_mono (hab n))
+  have hValEqMax : val b = M := le_antisymm (le_of_tendsto' hlim hcM) (le_of_tendsto' hu fun n => val_mono (hab n))
   have h0 : Tendsto (fun n => M - val (a n)) atTop (𝓝 0) := by simpa using hu.const_sub M
   refine ⟨b, ⟨fun x hx => le_of_rel_nonpos (ge_of_tendsto' h0 fun n => ?_),
-    fun y hy => le_of_rel_nonpos (ge_of_tendsto' h0 fun n => ?_)⟩, hb3 ▸ hM⟩
+    fun y hy => le_of_rel_nonpos (ge_of_tendsto' h0 fun n => ?_)⟩, hValEqMax ▸ hM⟩
   · obtain ⟨e, he, h₁, h₂⟩ := hs x hx _ (has_transfer n)
     calc rel x b ≤ rel e (a n) := (rel_anti_right x (hab n)).trans (rel_mono_left h₁ _)
       _ ≤ M - val (a n) := (rel_of_ge h₂).le.trans (sub_le_sub_right (hM.1 ⟨e, he, rfl⟩) _)
-  · exact (rel_anti_right b (hy (has_transfer n))).trans (by rw [rel_of_ge (hab n), hb3])
+  · exact (rel_anti_right b (hy (has_transfer n))).trans (by rw [rel_of_ge (hab n), hValEqMax])
 private theorem exists_lub_of_geometric (u : ℕ → L) {ε : ℝ} (hε : 0 ≤ ε)
     (h : ∀ k, rel (u (k + 1)) (u k) ≤ ε * (1 / 2) ^ k) :
     ∃ b, IsLUB (Set.range u) b ∧ val b ≤ val (u 0) + 2 * ε := by

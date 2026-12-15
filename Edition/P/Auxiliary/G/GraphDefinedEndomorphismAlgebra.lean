@@ -101,7 +101,7 @@ theorem exists_projector_of_isCompl {A B : M.Sub Unit} (h : IsCompl A B) :
     exact ((he (x ()) _).1 rfl).1
   · rintro ⟨x, -, rfl⟩
     exact ((he (x ()) _).1 rfl).2
-private theorem gradedProjector_apply {e : M.endomorphismAlgebra} (he : e * e = e) (w : M.W) : e.1 (e.1 w) = e.1 w :=
+private theorem apply_apply_of_idempotent {e : M.endomorphismAlgebra} (he : e * e = e) (w : M.W) : e.1 (e.1 w) = e.1 w :=
   LinearMap.congr_fun (congrArg Subtype.val he) w
 theorem projector_eq_of_ranges_eq {e e' : M.endomorphismAlgebra} (he : e * e = e) (heBound2 : e' * e' = e')
     (h₁ : Sub.mapEnd e (⊤ : M.Sub Unit) = Sub.mapEnd e' ⊤)
@@ -111,8 +111,8 @@ theorem projector_eq_of_ranges_eq {e e' : M.endomorphismAlgebra} (he : e * e = e
   obtain ⟨b, -, hb⟩ := h₂.le (Sub.mem_mapEnd.2 ⟨fun _ => w, trivial, rfl⟩)
   have ha : e'.1 (a ()) = e.1 w := congrFun ha ()
   have hb : b () - e'.1 (b ()) = w - e.1 w := congrFun hb ()
-  have fix : e'.1 (e.1 w) = e.1 w := by rw [← ha, gradedProjector_apply heBound2]
-  have kill : e'.1 (w - e.1 w) = 0 := by rw [← hb, map_sub, gradedProjector_apply heBound2, sub_self]
+  have fix : e'.1 (e.1 w) = e.1 w := by rw [← ha, apply_apply_of_idempotent heBound2]
+  have kill : e'.1 (w - e.1 w) = 0 := by rw [← hb, map_sub, apply_apply_of_idempotent heBound2, sub_self]
   rw [map_sub, fix, sub_eq_zero] at kill
   exact kill.symm
 theorem mapEnd_le_iff_split {e : M.endomorphismAlgebra} (he : e * e = e) (S : M.Sub ι) :
@@ -125,7 +125,7 @@ theorem mapEnd_le_iff_split {e : M.endomorphismAlgebra} (he : e * e = e) (S : M.
       add_sub_cancel _ x⟩
   · rintro h _ ⟨x, hx, rfl⟩
     obtain ⟨_, ⟨hy, y, -, rfl⟩, _, ⟨-, z, -, rfl⟩, rfl⟩ := Submodule.mem_sup.1 (h.le hx)
-    exact Set.mem_of_eq_of_mem (funext fun i => by simp [gradedProjector_apply he]) hy
+    exact Set.mem_of_eq_of_mem (funext fun i => by simp [apply_apply_of_idempotent he]) hy
 private theorem Sub.mapEnd_unit_eq_comapEnd_inv (f : M.endomorphismAlgebraˣ) (A : M.Sub ι) : A.mapEnd f.1 = A.comapEnd f⁻¹.1 := by
   refine le_antisymm ((Sub.gc_mapEnd_comapEnd _ _ _).1 ?_) fun x hx => ⟨_, hx, funext fun i => ?_⟩
   · rw [← Sub.mapEnd_mul, Units.inv_mul, Sub.mapEnd_one]

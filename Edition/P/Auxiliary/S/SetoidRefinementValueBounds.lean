@@ -38,17 +38,17 @@ private theorem copy_quotient_tensor_eq_sum {S : Finset P} (hS : S.Nonempty) (h 
     rw [← hz.1 o ho, hz.2 o, quotient_mk_out_of_le (h o ho)]
 
 omit [Fintype P] in
-theorem g_eq_volume {S : Finset P} (hS : S.Nonempty) : (G.g fun v : S => y v) = volume3 y S := by
+theorem g_eq_volume {S : Finset P} (hS : S.Nonempty) : (G.g fun v : S => y v) = imageHalfSupportIntegral y S := by
   have := hS.coe_sort
   rw [G.g_eq_half_support_integral, half_support_restrict_eq_volume]
 
 private theorem refine_singleton_value_le {S : Finset P} (hS : S.Nonempty) (h : ∀ u ∈ S, κ u ≤ σ) (q : P) :
-    quotientValue G w y (refineOn κ {q} σ) ≤ quotientValue G w y κ + (volume3 y (insert q S) - volume3 y S) * bitIndices σ := by
+    quotientValue G w y (refineOn κ {q} σ) ≤ quotientValue G w y κ + (imageHalfSupportIntegral y (insert q S) - imageHalfSupportIntegral y S) * logQuotientCard σ := by
   classical
   have tell := G.val_colorConstraint_le (fiberSumTensor w fun p => Quotient.mk (κ p)) y S hS (fun _ a => Quotient.mk σ a.out)
-    (fun z hz u hu v hWitness => by
+    (fun z hz u hu v hVMem => by
       obtain ⟨x, hx⟩ := exists_preimage_of_fiber_sum_ne_zero hz
-      rw [hx u, hx v, quotient_mk_out_of_le (h u hu), quotient_mk_out_of_le (h v hWitness)]) q
+      rw [hx u, hx v, quotient_mk_out_of_le (h u hu), quotient_mk_out_of_le (h v hVMem)]) q
   rw [g_eq_volume G y hS, g_eq_volume G y (insert_nonempty q S), ← Nat.card_eq_fintype_card] at tell
   refine le_trans (G.upper_companion (RatRestricts.sub' (fun p (a : Quotient (refineOn κ {q} σ p)) =>
     (Quotient.mk (κ p) a.out, Quotient.mk σ a.out)) fun z => Eq.symm ?_) y) tell
@@ -64,7 +64,7 @@ private theorem refine_singleton_value_le {S : Finset P} (hS : S.Nonempty) (h : 
     simp [hp]
 
 theorem refine_value_le {S : Finset P} (hS : S.Nonempty) (h : ∀ u ∈ S, κ u ≤ σ) (N : Finset P) :
-    quotientValue G w y (refineOn κ N σ) ≤ quotientValue G w y κ + (volume3 y (N ∪ S) - volume3 y S) * bitIndices σ := by
+    quotientValue G w y (refineOn κ N σ) ≤ quotientValue G w y κ + (imageHalfSupportIntegral y (N ∪ S) - imageHalfSupportIntegral y S) * logQuotientCard σ := by
   induction N using Finset.induction_on with
   | empty => simp [refine_on_empty]
   | insert q N _ ih =>
@@ -114,7 +114,7 @@ variable {w}
 private theorem le_refine_singleton_value (hw : ∀ (g : Γ) x, w (g • x) = w x) (h0 : w ≠ 0) (hκ : ∀ p, IsInvariant2 Γ (κ p))
     (hsep : ∀ x x', (∀ p, κ p x x') → x = x') (hσ : IsInvariant2 Γ σ) (hσ' : IsTransitiveMod Γ σ) {S : Finset P}
     (hS : ∀ p ∉ S, κ p = ⊤) {u : P} (hu : u ∈ S) (h : κ u ≤ σ) (q : P) :
-    quotientValue G w y κ + (volume3 y (insert q S) - volume3 y S) * bitIndices σ ≤ quotientValue G w y (refineOn κ {q} σ) := by
+    quotientValue G w y κ + (imageHalfSupportIntegral y (insert q S) - imageHalfSupportIntegral y S) * logQuotientCard σ ≤ quotientValue G w y (refineOn κ {q} σ) := by
   classical
   let := hσ.quotientAction
   have : MulAction.IsPretransitive Γ (Quotient σ) := ⟨fun a b => Quotient.inductionOn₂ a b fun x x' =>
@@ -146,7 +146,7 @@ private theorem le_refine_singleton_value (hw : ∀ (g : Γ) x, w (g • x) = w 
 theorem le_refine_value (hw : ∀ (g : Γ) x, w (g • x) = w x) (h0 : w ≠ 0) (hκ : ∀ p, IsInvariant2 Γ (κ p))
     (hsep : ∀ x x', (∀ p, κ p x x') → x = x') (hσ : IsInvariant2 Γ σ) (hσ' : IsTransitiveMod Γ σ) {S : Finset P}
     (hS : ∀ p ∉ S, κ p = ⊤) {u : P} (hu : u ∈ S) (h : κ u ≤ σ) (N : Finset P) :
-    quotientValue G w y κ + (volume3 y (N ∪ S) - volume3 y S) * bitIndices σ ≤ quotientValue G w y (refineOn κ N σ) := by
+    quotientValue G w y κ + (imageHalfSupportIntegral y (N ∪ S) - imageHalfSupportIntegral y S) * logQuotientCard σ ≤ quotientValue G w y (refineOn κ N σ) := by
   induction N using Finset.induction_on with
   | empty => simp [refine_on_empty]
   | insert q N _ ih =>

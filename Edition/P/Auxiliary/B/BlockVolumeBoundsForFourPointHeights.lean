@@ -76,10 +76,10 @@ theorem rationalVolume_le_sum_row_volumes {Γ : A.M.Sub ι'} (hΓ : A.Generated 
     {U : J → A.M.Sub Unit} (hU : ∀ j, A.Generated (U j)) {r : Matrix J ι' ℚ} {g : J → Matrix ι ι' ℚ} {c : J → ℚ} {q : ℚ}
     (hc : ∀ j, c j ≠ 0) (hg : ∀ j, entriesBoundedBy (g j) 1) (hMapEq12 : ∀ j, (Γ.map (g j) : A.M.Sub ι) ≤ S₀)
     (hr : ∀ j i, r j i = c j * (t * g j) () i)
-    (top : ((blockSum2 Γ (LocalModels.sigmaTensor U)).map (fromCols r (q • 1)) : A.M.Sub J) = ⊤) :
-    d.rationalVolume (blockSum2 Γ (LocalModels.sigmaTensor U)) (fromCols r (q • 1)) ≤ ∑ j, d.rationalVolume (blockSum2 S₀ (U j)) (fromCols (c j • t) (q • 1)) +
+    (top : ((blockSum2 Γ (LocalModels.productSub U)).map (fromCols r (q • 1)) : A.M.Sub J) = ⊤) :
+    d.rationalVolume (blockSum2 Γ (LocalModels.productSub U)) (fromCols r (q • 1)) ≤ ∑ j, d.rationalVolume (blockSum2 S₀ (U j)) (fromCols (c j • t) (q • 1)) +
       3 * sizeLogCost ((Fintype.card ι + 1) * Fintype.card J + (Fintype.card ι' + Fintype.card J)) := by
-  have hS := generated_direct_sum hΓ (word_of_coordinate_words hU)
+  have hS := generated_direct_sum hΓ (generated_sigma_tensor hU)
   let B : J → Matrix (ι ⊕ Unit) (ι' ⊕ J) ℚ := fun j => fromBlocks (g j) 0 0 (coordinateMatrix ℚ fun _ => j)
   let G : Matrix ((ι ⊕ Unit) × J) (ι' ⊕ J) ℚ := of fun p => B p.2 p.1
   let T : J → Matrix Unit (ι ⊕ Unit) ℚ := fun j => fromCols (c j • t) (q • 1)
@@ -91,7 +91,7 @@ theorem rationalVolume_le_sum_row_volumes {Γ : A.M.Sub ι'} (hΓ : A.Generated 
     cases i <;> simp [hr, coordinateMatrix, one_apply, eq_comm]
   have norm : entriesBoundedBy G 1 := fun p => DegreeEstimates2.entriesBoundedBy_fromBlocks (hg p.2) DegreeEstimates2.entriesBoundedBy_zero DegreeEstimates2.entriesBoundedBy_zero
     (fun k i => by rw [coordinateMatrix]; split_ifs <;> simp) p.1
-  have le : (blockSum2 Γ (LocalModels.sigmaTensor U)).map G ≤ SubmoduleModel.Sub.stack fun j => blockSum2 S₀ (U j) := by
+  have le : (blockSum2 Γ (LocalModels.productSub U)).map G ≤ SubmoduleModel.Sub.stack fun j => blockSum2 S₀ (U j) := by
     rintro _ ⟨x, hx, rfl⟩
     refine mem_pi2.2 fun j => ?_
     change act2 A.M.W (B j) x ∈ _

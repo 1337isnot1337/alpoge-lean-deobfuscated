@@ -164,7 +164,7 @@ theorem prob_pos_of_mem {A : SampleDomain → Prop} (h : Loc A) {ω : SampleDoma
   refine div_pos (Nat.cast_pos.2 (Finset.card_pos.2 ⟨restrictTo I ω, ?_⟩)) (Nat.cast_pos.2 Fintype.card_pos)
   simpa [apply_extend_restrict hI] using hω
 
-theorem sum_fiber_inter_prob {Z : SampleDomain → Γ} {A : SampleDomain → Prop} (hDataZ : Loc Z) (hA : Loc A) {s : Finset Γ}
+theorem sum_prob_eq_and_eq_prob {Z : SampleDomain → Γ} {A : SampleDomain → Prop} (hDataZ : Loc Z) (hA : Loc A) {s : Finset Γ}
     (hs : ∀ ω, A ω → Z ω ∈ s) : ∑ c ∈ s, prob (fun ω => Z ω = c ∧ A ω) = prob A := by
   have e : {ω | A ω} = ⋃ c ∈ s, {ω | Z ω = c ∧ A ω} := by
     ext ω
@@ -177,7 +177,7 @@ theorem sum_fiber_inter_prob {Z : SampleDomain → Γ} {A : SampleDomain → Pro
 open Classical in
 theorem prob_pred_eq_sum {Z : SampleDomain → Γ} (hDataZ : Loc Z) (P : Γ → Prop) {s : Finset Γ} (hs : ∀ ω, Z ω ∈ s) :
     prob (fun ω => P (Z ω)) = ∑ c ∈ s.filter P, prob fun ω => Z ω = c := by
-  rw [← sum_fiber_inter_prob (A := fun ω => P (Z ω)) hDataZ (hDataZ.comp P) (s := s.filter P) fun ω h => Finset.mem_filter.2 ⟨hs ω, h⟩]
+  rw [← sum_prob_eq_and_eq_prob (A := fun ω => P (Z ω)) hDataZ (hDataZ.comp P) (s := s.filter P) fun ω h => Finset.mem_filter.2 ⟨hs ω, h⟩]
   refine Finset.sum_congr rfl fun c hc => prob_congr fun ω => ⟨And.left, fun e => ⟨e, ?_⟩⟩
   exact (e ▸ (Finset.mem_filter.1 hc).2 : P (Z ω))
 
@@ -186,7 +186,7 @@ theorem exists_finset_range {Z : SampleDomain → Γ} (h : Loc Z) : ∃ s : Fins
 
 theorem sum_projections_eq_self {Z : SampleDomain → Γ} (hDataZ : Loc Z) {s : Finset Γ} (hs : ∀ ω, Z ω ∈ s) :
     ∑ c ∈ s, prob (fun ω => Z ω = c) = 1 := by
-  have h := sum_fiber_inter_prob (A := fun _ => True) hDataZ (hDataZ.comp fun _ => True) (s := s) fun ω _ => hs ω
+  have h := sum_prob_eq_and_eq_prob (A := fun _ => True) hDataZ (hDataZ.comp fun _ => True) (s := s) fun ω _ => hs ω
   rw [prob_eq_one fun _ => trivial] at h
   simpa using h
 

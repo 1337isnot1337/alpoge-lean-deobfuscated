@@ -63,25 +63,25 @@ theorem exists_mapFiltration_of_steps_in_range {y : N.F} (hy : ∀ a, y.step a �
     refine inj ?_
     rw [φ.app_inf, hs, hs]
     exact inf_eq_left.2 (y.anti hab)
-  have profile_le_add_abs : ∀ A B : M.Sub Unit, B ≤ A →
+  have hLipschitz : ∀ A B : M.Sub Unit, B ≤ A →
       val (L := N.Sub Unit) (φ.app Unit A) - val (L := N.Sub Unit) (φ.app Unit B) ≤ 1 * (val A - val B) :=
     fun A B _ => by simp only [val_eq_dim, h, one_mul, le_refl]
   have hValStep : ∀ a, val (s a) = val (y.step a) := fun a => by rw [← hs, val_eq_dim, val_eq_dim, h]
-  have lattice_unitDim_eq : AuxiliaryTheory.mass2 (M.Sub Unit) = AuxiliaryTheory.mass2 (N.Sub Unit) := by
+  have hMassEq : AuxiliaryTheory.mass2 (M.Sub Unit) = AuxiliaryTheory.mass2 (N.Sub Unit) := by
     rw [AuxiliaryTheory.mass2, AuxiliaryTheory.mass2, val_eq_dim, val_eq_dim, ← h, φ.app_top]
   refine ⟨⟨s, anti, fun a => inj ?_, inj ?_, inj ?_, ?_, ?_⟩, Filtration2.ext (funext hs)⟩
   · have : Nonempty (Set.Iio a) := ⟨⟨a - 1, by simp⟩⟩
     have dir : Directed (· ≥ ·) fun b : Set.Iio a => s b := (anti.comp_monotone (Subtype.mono_coe _)).directed_ge
-    rw [hs, y.left, iInf_subtype', iInf_subtype', CompleteValuedLattice.map_iInf_directed (L' := N.Sub Unit) mono profile_le_add_abs dir]
+    rw [hs, y.left, iInf_subtype', iInf_subtype', CompleteValuedLattice.map_iInf_directed (L' := N.Sub Unit) mono hLipschitz dir]
     simp only [hs]
-  · rw [CompleteValuedLattice.map_iSup_directed (L' := N.Sub Unit) mono profile_le_add_abs anti.directed_le, φ.app_top]
+  · rw [CompleteValuedLattice.map_iSup_directed (L' := N.Sub Unit) mono hLipschitz anti.directed_le, φ.app_top]
     simp only [hs]
     exact y.top
-  · rw [CompleteValuedLattice.map_iInf_directed (L' := N.Sub Unit) mono profile_le_add_abs anti.directed_ge, φ.app_bot]
+  · rw [CompleteValuedLattice.map_iInf_directed (L' := N.Sub Unit) mono hLipschitz anti.directed_ge, φ.app_bot]
     simp only [hs]
     exact y.bot
   · simpa only [hValStep] using y.valid3
-  · simpa only [hValStep, lattice_unitDim_eq] using y.massEq
+  · simpa only [hValStep, hMassEq] using y.massEq
 end Isometric
 
 section Gen

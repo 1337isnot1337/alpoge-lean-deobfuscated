@@ -88,7 +88,7 @@ theorem dyadic_balance : DyadicBalance := by
     norm_num
   have hTi : T / ((5 * t : ℕ) : ℝ) = 4 / L := by
     push_cast; rw [hT]; field_simp; ring
-  unfold AuxiliaryPolynomials.HarmonicBalance AuxiliaryPolynomials.exponentialTail
+  unfold AuxiliaryPolynomials.HarmonicDegreeBound AuxiliaryPolynomials.exponentialTail
   rw [← mul_assoc, hD, hi, hTi]
   set X := -Real.log (1 - y)
   set harmonicVal := (harmonic (2 ^ h) : ℝ)

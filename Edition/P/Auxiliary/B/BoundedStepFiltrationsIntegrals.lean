@@ -112,7 +112,7 @@ theorem IsBoundedStep.state_comparison_of_same_subset (h : IsBoundedStep x.step)
   rw [h.integral_rel_inf h₀] at pos
   have diff : ∫ p, (max (p.1 - p.2) 0 - max (-(p.1 - p.2)) 0) ∂jointMeasure x 0 = x.mean2 := by
     simp only [max_zero_sub_max_neg_zero_eq_self]
-    rw [integral_sub (integrable_fst x 0) (integrable_snd x 0), ← degree_eq_integral_fst, ← degree_eq_integral_snd, degree_eq_zero, sub_zero]
+    rw [integral_sub (integrable_fst x 0) (integrable_snd x 0), ← degree_eq_integral_fst, ← degree_eq_integral_snd, first_moment_eq_zero2, sub_zero]
   have hNegDiffPosIntegrable : Integrable (fun p : ℝ × ℝ => max (-(p.1 - p.2)) 0) (jointMeasure x 0) := int.neg.pos_part
   rw [integral_sub int.pos_part hNegDiffPosIntegrable, pos] at diff
   simp only [Prod.fst_swap, Prod.snd_swap, inf_comm ((0 : Filtration2 L).step _)] at neg
@@ -172,7 +172,7 @@ theorem continuous_degree : Continuous (mean2 : Filtration2 L → ℝ) := by
   rw [e]
   exact continuous_inner2.comp (Continuous.prodMk_right _)
 
-theorem truncation_zero : (0 : Filtration2 L).center2 = 0 := by rw [center2, degree_eq_zero, neg_zero, translate_zero]
+theorem truncation_zero : (0 : Filtration2 L).center2 = 0 := by rw [center2, first_moment_eq_zero2, neg_zero, translate_zero]
 
 theorem truncation_smul (t : ℝ≥0) (x : Filtration2 L) : (t • x).center2 = t • x.center2 := by
   rcases eq_or_ne t 0 with rfl | ht

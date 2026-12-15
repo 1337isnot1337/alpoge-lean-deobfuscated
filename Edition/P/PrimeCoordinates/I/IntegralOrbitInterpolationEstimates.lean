@@ -76,21 +76,21 @@ theorem interpolation_zero_finite_degree (hA : DegreeEstimates d C) (hComparison
   obtain ⟨h₁, h₂⟩ := shifted_steps_finite_and_degree g (σ := σ) hA hComparisonStep fin clippedFloor
   obtain ⟨E, hE, hH, -⟩ := exists_integral_successor_data h h₁
   have off : ∀ v, (0 : ℚ) ≠ castSuccIndex ℚ (σ v) := fun v => (Nat.cast_ne_zero.2 (Nat.succ_ne_zero _)).symm
-  have point : discriminantSecondFactor (0, 1) = (0, 1) := by simp [discriminantSecondFactor]
+  have point : intPairToRat (0, 1) = (0, 1) := by simp [intPairToRat]
   have degree2 : E.degree2 = 2 * r := by simp [hE, LocalModels.Data2.degree2, chartData3]
-  have hAtZero3 := hA.evaluationDegree E (0, 1) isCoprime_one_right (by rw [point, hE]; exact indicator_data_adapted_off_nodes h _ off)
+  have hPointSpec := hA.evaluationDegree E (0, 1) isCoprime_one_right (by rw [point, hE]; exact indicator_data_adapted_off_nodes h _ off)
   rw [interpolation_eq_genericFiber A.mass h off, d.D_smul_translate]
   refine ⟨((ArithmeticModel.finite_basic_data_fiber _ h₁ _).smul _).translate2 _, ?_⟩
-  rw [point, degree2, hH, hE] at hAtZero3
+  rw [point, degree2, hH, hE] at hPointSpec
   rw [← h₂, ← mul_add]
-  refine mul_le_mul_of_nonneg_left (hAtZero3.trans_eq ?_) ϑ.2
+  refine mul_le_mul_of_nonneg_left (hPointSpec.trans_eq ?_) ϑ.2
   simp [ht, chartData3]
 
 theorem dist_reduce_interpolation_le (P : Nat.Primes) (h : Function.Injective (castSuccIndex ℚ ∘ σ))
     (h' : Function.Injective (castSuccIndex (algClosureZMod P) ∘ σ)) {E : ArithmeticModel.IntegralSupportData A (2 * r)}
     (hE : E.toData2 = chartData3 _ h (component2 ϑ r (fun i => g i • z₀) σ)) (hg : ∀ v, E.mappedLift v = successorChartMatrix (σ v)) {δ : ℝ}
     (hδ : ∀ E' : LocalModels.Data2 (A.res P).M (2 * r), E.IsReduction P E' → ∀ x : ℤ × ℤ, E'.IsAdapted (x.1, x.2) →
-      dist (A.restrictValue P (E.eval2 (discriminantSecondFactor x))) (E'.eval2 (x.1, x.2)) ≤ δ) (x : ℕ) (hx : ∀ v, (x : algClosureZMod P) ≠ castSuccIndex _ (σ v)) :
+      dist (A.restrictValue P (E.eval2 (intPairToRat x))) (E'.eval2 (x.1, x.2)) ≤ δ) (x : ℕ) (hx : ∀ v, (x : algClosureZMod P) ≠ castSuccIndex _ (σ v)) :
     dist (A.restrictValue P (genericFiberPoint A.mass (castSuccIndex ℚ) ϑ r (fun i => g i • z₀) σ x))
       (genericFiberPoint (A.res P).mass (castSuccIndex _) ϑ r (fun i => g i • A.restrictValue P z₀) σ x) ≤ ϑ * δ := by
   have off : ∀ v, (x : ℚ) ≠ castSuccIndex ℚ (σ v) := fun v e => hx v (congrArg _ (Nat.cast_injective e))
@@ -102,6 +102,6 @@ theorem dist_reduce_interpolation_le (P : Nat.Primes) (h : Function.Injective (c
   rw [interpolation_eq_genericFiber _ h off, interpolation_eq_genericFiber _ h' hx, ArithmeticModel.reduce_translate, ArithmeticModel.reduce_smul, Filtration2.dist_translate_translate,
     MetricCone.dist_smul_smul]
   refine mul_le_mul_of_nonneg_left ?_ ϑ.2
-  simpa [discriminantSecondFactor, hE] using key
+  simpa [intPairToRat, hE] using key
 
 end AuxiliaryTheory.PrimeCoordinates.ForwardStep

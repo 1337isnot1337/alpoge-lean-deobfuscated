@@ -20,7 +20,7 @@ theorem sum_eq_subtype_of_support {ι M : Type} [Fintype ι] [AddCommMonoid M] (
     (h : ∀ j, f j ≠ 0 → p j) : ∑ j, f j = ∑ j : {j // p j}, f j := by
   rw [← sum_subtype (univ.filter p) (by simp) f, sum_filter_of_ne fun j _ => h j]
 
-structure FinitePlace2 (P Z Ω : Type) [Fintype Ω] where
+structure ComparisonData (P Z Ω : Type) [Fintype Ω] where
   O : GrowthClass
   F : TensorValuation P
   w : Ω → ℝ
@@ -29,8 +29,8 @@ structure FinitePlace2 (P Z Ω : Type) [Fintype Ω] where
   nonneg : ∀ ω, 0 ≤ w ω
   total : ∑ ω, w ω = 1
 
-namespace FinitePlace2
-variable {P Z Ω : Type} [Fintype P] [DecidableEq P] [Fintype Z] [DecidableEq Z] [Fintype Ω] (D : FinitePlace2 P Z Ω)
+namespace ComparisonData
+variable {P Z Ω : Type} [Fintype P] [DecidableEq P] [Fintype Z] [DecidableEq Z] [Fintype Ω] (D : ComparisonData P Z Ω)
   {X X' : P → Type} {Y Y' Y'' : P ⊕ Z → Type} [∀ p, Fintype (X p)] [∀ p, Fintype (X' p)] [∀ v, Fintype (Y v)]
   [∀ v, Fintype (Y' v)] [∀ v, Fintype (Y'' v)]
 
@@ -53,7 +53,7 @@ theorem phi_tensor {B : (∀ p, X p) → ℚ} {B' : (∀ p, X' p) → ℚ} (h : 
   rw [φ, D.F.mul B B' id h h', add_div, Real.exp_add]
   rfl
 
-theorem eval_zero_eq_one : D.u (0 : (∀ v, Y v) → ℚ) = 0 := by simp [u]
+theorem u_zero : D.u (0 : (∀ v, Y v) → ℚ) = 0 := by simp [u]
 
 theorem u_of_ne_zero {T : (∀ v, Y v) → ℚ} (h : T ≠ 0) : D.u T = Real.exp (mean2 D.F D.w D.σ (mkLabeled T id) / D.G) := by
   simp [u, h]
@@ -65,16 +65,16 @@ theorem u_nonneg (T : (∀ v, Y v) → ℚ) : 0 ≤ D.u T := by
 
 theorem u_mono_of_ratRestricts {S : (∀ v, Y v) → ℚ} {T : (∀ v, Y' v) → ℚ} (h : RatRestricts S T) : D.u S ≤ D.u T := by
   rcases eq_or_ne S 0 with rfl | hS
-  · exact D.eval_zero_eq_one.trans_le (D.u_nonneg T)
+  · exact D.u_zero.trans_le (D.u_nonneg T)
   rw [D.u_of_ne_zero hS, D.u_of_ne_zero (h.ne_zero_of_ne_zero hS), Real.exp_le_exp]
   exact div_le_div_of_nonneg_right
     (sum_le_sum fun ω _ => mul_le_mul_of_nonneg_left (TensorValuation.upper_companion _ h id) (D.nonneg ω)) D.G_pos.le
 
 theorem u_tensor (S : (∀ v, Y v) → ℚ) (T : (∀ v, Y' v) → ℚ) : D.u (tensor2 S T) = D.u S * D.u T := by
   rcases eq_or_ne S 0 with rfl | hS
-  · rw [show tensor2 (0 : (∀ v, Y v) → ℚ) T = 0 from funext fun _ => zero_mul _, eval_zero_eq_one, eval_zero_eq_one, zero_mul]
+  · rw [show tensor2 (0 : (∀ v, Y v) → ℚ) T = 0 from funext fun _ => zero_mul _, u_zero, u_zero, zero_mul]
   rcases eq_or_ne T 0 with rfl | hT
-  · rw [show tensor2 S (0 : (∀ v, Y' v) → ℚ) = 0 from funext fun _ => mul_zero _, eval_zero_eq_one, eval_zero_eq_one, mul_zero]
+  · rw [show tensor2 S (0 : (∀ v, Y' v) → ℚ) = 0 from funext fun _ => mul_zero _, u_zero, u_zero, mul_zero]
   rw [D.u_of_ne_zero (tensor_ne_zero hS hT), D.u_of_ne_zero hS, D.u_of_ne_zero hT, firstMoment_tensor _ _ hS hT, add_div, Real.exp_add]
 
 omit [Fintype P] [DecidableEq P] [Fintype Z] [DecidableEq Z] in
@@ -134,7 +134,7 @@ theorem HasIntegralDecomposition.le {B : (∀ p, X p) → ℚ} (h : D.HasIntegra
   classical
   obtain ⟨ι, _, S, rfl, hS, hu⟩ := h
   rw [sum_eq_subtype_of_support (fun j => S j ≠ 0) fun _ h => h] at hle
-  rw [sum_eq_subtype_of_support (fun j => S j ≠ 0) fun _ h h0 => h (by rw [h0, eval_zero_eq_one])] at hu
+  rw [sum_eq_subtype_of_support (fun j => S j ≠ 0) fun _ h h0 => h (by rw [h0, u_zero])] at hu
   have hsum := exp_val_le_sum_exp_weighted_val D.mod D.nonneg D.total (σ := D.σ) hB (S := fun j : {j // S j ≠ 0} => S j)
     (fun j => ⟨hS j.1, j.2⟩) hle (G := D.G) (le_add_of_nonneg_right zero_le_one) D.G_pos
   refine hsum.trans (le_trans (sum_le_sum fun j _ => ?_) hu)
@@ -158,6 +158,6 @@ theorem HasIntegralDecomposition.asymp_restricts_add {S S' : (∀ v, Y'' v) → 
   rw [Fintype.sum_bool] at hsum hR'
   exact ⟨_, hsum, hR' ▸ (h₁.of_intRestricts (hres true)).add (h₂.of_intRestricts (hres false))⟩
 
-end FinitePlace2
+end ComparisonData
 
 end AuxiliaryTheory.TensorValuationBounds

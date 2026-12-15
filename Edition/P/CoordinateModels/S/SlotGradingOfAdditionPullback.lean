@@ -103,7 +103,7 @@ theorem additionPullback_monomial_mem (l : ι) (b : WittMultiIndex dep) (c : K) 
   refine Filtration2.aeval_mem_of_homogeneous _ hC (fun v => ((if v.1.1 = l then p ^ v.1.2 else 0 : ℕ) : ℤ)) _ _ _
     (fun v _ => additionPullback_X_mem l v) fun a ha => ?_
   rw [Finset.mem_singleton.1 (support_monomial_subset ha)]
-  exact weight_natCast b
+  exact weight_nat_cast b
 
 theorem exists_support_slotDegree_split {I a : WittMultiIndex dep} {Q : CoordPolynomial K dep} (ha : a ∈ ((wittAdditionPullback p dep K Q).coeff I).support) :
     ∃ b ∈ Q.support, slotDegree p b = slotDegree p a + slotDegree p I := by

@@ -18,14 +18,14 @@ namespace AuxiliaryTheory.PrimeCoordinates.FibreLimits
 open MetricCone CompleteCATZeroSpace LocalModels
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K} {k k' : ℕ}
 
-theorem chartMatrix_rows_independent {v w : OnePoint K} (h : v ≠ w) :
+theorem chart_first_row_cross_products_ne {v w : OnePoint K} (h : v ≠ w) :
     chartMatrix v 0 0 * chartMatrix w 0 1 ≠ chartMatrix v 0 1 * chartMatrix w 0 0 := by
   cases v <;> cases w <;> simp_all [chartMatrix, eq_comm]
 
 def chartData2 (nd : Fin k ↪ OnePoint K) (y : Fin k → TriBits M) (R : ℕ) : Data2 M k where
   g v := chartMatrix (nd v)
   det v := by rw [det_chartMatrix]; exact one_ne_zero
-  pairwise_first_rows_independent _ _ h := chartMatrix_rows_independent (nd.injective.ne h)
+  pairwise_first_rows_independent _ _ h := chart_first_row_cross_products_ne (nd.injective.ne h)
   z v := normalizeTrunc R (y v)
   R _ := R
   int _ := boundedBy_rounded_truncation R _
@@ -56,7 +56,7 @@ theorem exists_row_scalar_of_common_kernel {g g' : Matrix (Fin 2) (Fin 2) K} (hg
       linear_combination -cross
     · simp [h₁]
 
-theorem nodes_injective_of_vanishing (D : Data2 M k) {nd : Fin k → OnePoint K} (hg : ∀ v, D.ratio_scalar_descends v (point2 (nd v)) = 0) :
+theorem injective_nodes_of_vanishing (D : Data2 M k) {nd : Fin k → OnePoint K} (hg : ∀ v, D.ratio_scalar_descends v (point2 (nd v)) = 0) :
     Function.Injective nd := fun v w e => by
   by_contra hNonzero
   obtain ⟨c, hc⟩ := exists_row_scalar_of_common_kernel (g' := D.g w) (D.det v) (pointToModel_ne_zero (nd v)) (hg v) (e ▸ hg w)
@@ -172,11 +172,11 @@ theorem chartInterp_frobenius_scale (e : ℕ) {newNodes : Fin k ↪ OnePoint K} 
     (hz : ∀ v, normalizeTrunc R' (y' v) = (p : ℝ≥0) ^ e • normalizeTrunc R (y v)) :
     chartInterp newNodes y' R' s = (p : ℝ≥0) ^ e • chartInterp nd y R ((FrobeniusData.iterateFrobenius2 K p).up e s) := by
   have ne : (0 : K) ^ p ^ e = 0 := zero_pow (pow_ne_zero _ (Fact.out : p.Prime).ne_zero)
-  have hPoint4 : point2 ((FrobeniusData.iterateFrobenius2 K p).up e s) = ((point2 s).1 ^ p ^ e, (point2 s).2 ^ p ^ e) := by
+  have hPointFrobenius : point2 ((FrobeniusData.iterateFrobenius2 K p).up e s) = ((point2 s).1 ^ p ^ e, (point2 s).2 ^ p ^ e) := by
     cases s with
     | infty => simp [point2, FrobeniusData.up, ne]
     | coe a => simp [up_frobenius_coe, point2]
-  rw [chartInterp, chartInterp, hPoint4]
+  rw [chartInterp, chartInterp, hPointFrobenius]
   refine iterateFrobenius2 p e (chartData2 nd y R) (chartData2 newNodes y' R') _ (pointToModel_ne_zero s) (fun v a => ?_) hz
   simp only [chartData2, h]
   cases newNodes v with

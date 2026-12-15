@@ -74,7 +74,7 @@ theorem diagonal_indicator_growth_bound (G : Flat) {M : Type} [Fintype M] [Decid
     rintro (_ | u) v <;> by_cases hWitness : v ∈ S <;> simp [D, idx, hWitness, Subtype.ext_iff]
     exact fun h => mem_compl.1 u.2 (h ▸ hWitness)
   have block : ∀ i, G.val (mkLabeled (diagonalIndicator (A := M) (D i ×ˢ univ)) fun p : V × A => y p.1 + k p.2) =
-      (SupportQuotientGeometry.volume3 y (D i) + halfSupportIntegral k) * Real.log (Fintype.card M) := fun i => by
+      (SupportQuotientGeometry.imageHalfSupportIntegral y (D i) + halfSupportIntegral k) * Real.log (Fintype.card M) := fun i => by
     rw [G.val_uniform, SupportQuotientGeometry.g_eq_volume G (fun p : V × A => y p.1 + k p.2) ((hD i).product univ_nonempty),
       SupportQuotientGeometry.volume_product_add y k (hD i) univ_nonempty, halfSupport_eq_halfPerimeter, ← Set.image_univ, ← coe_univ]
     rfl
@@ -97,9 +97,9 @@ theorem diagonal_indicator_growth_bound (G : Flat) {M : Type} [Fintype M] [Decid
       · simpa only [hi, hi'] using h.2 _ (mem_product.1 hp).1 _ (mem_product.1 hp').1
       · rw [mem_singleton.1 (mem_product.1 hp).1, mem_singleton.1 (mem_product.1 hp').1]
   refine le_trans (le_of_eq ?_) (G.upper_companion res _)
-  have hScale4 : ∀ v, SupportQuotientGeometry.volume3 y {v} = 0 := fun v => by rw [SupportQuotientGeometry.volume3, coe_singleton, Set.image_singleton, halfPerimeter_singleton]
+  have hSingletonVolumeZero : ∀ v, SupportQuotientGeometry.imageHalfSupportIntegral y {v} = 0 := fun v => by rw [SupportQuotientGeometry.imageHalfSupportIntegral, coe_singleton, Set.image_singleton, halfPerimeter_singleton]
   rw [G.bigTensor _ fun i => diagonal_ne_zero _, G.val_uniform, SupportQuotientGeometry.g_eq_volume G y hS, sum_congr rfl fun i _ => block i]
-  simp only [Fintype.sum_option, D, Option.elim, hScale4, sum_const, card_univ, Fintype.card_coe, nsmul_eq_mul]
+  simp only [Fintype.sum_option, D, Option.elim, hSingletonVolumeZero, sum_const, card_univ, Fintype.card_coe, nsmul_eq_mul]
   ring
 
 theorem HasSpreadGain.extend2 {G : Flat} {S : (∀ v, X v) → ℚ} {T : (∀ v, Y v) → ℚ} {y : V → EuclideanPlane} {c : ℝ}
@@ -112,10 +112,10 @@ theorem HasSpreadGain.extend2 {G : Flat} {S : (∀ v, X v) → ℚ} {T : (∀ v,
   have h' : ∀ z : ∀ p : V × A, Y p.1, replicate3 S A (fun p => e p.1 (z p)) = replicate3 T A z := fun z => by
     simp only [replicate_eq_of_basepoint _ a₀, h]
     exact SupportQuotientGeometry.ite_eq_of_iff (forall₂_congr fun v _ => (he v).eq_iff)
-  have hAtZero : ∀ z, replicate3 S A z ≠ 0 → ∀ p, z p ∈ Set.range (e p.1) := fun z hz p => by
+  have hCoordMemRange : ∀ z, replicate3 S A z ≠ 0 → ∀ p, z p ∈ Set.range (e p.1) := fun z hz p => by
     rw [replicate_eq_of_basepoint _ a₀, ne_eq, ite_eq_right_iff, Classical.not_imp] at hz
     exact (hz.1 p.1 p.2).symm ▸ h0 _ hz.2 p.1
-  have squareThickening : Equivalent (replicate3 S A) (replicate3 T A) := ⟨IntRestricts.extend2 (fun p : V × A => e p.1) (fun p => he p.1) h' hAtZero,
+  have squareThickening : Equivalent (replicate3 S A) (replicate3 T A) := ⟨IntRestricts.extend2 (fun p : V × A => e p.1) (fun p => he p.1) h' hCoordMemRange,
     IntRestricts.sub' (fun p : V × A => e p.1) fun z => (h' z).symm⟩
   rw [base, G.congr squareThickening]
 

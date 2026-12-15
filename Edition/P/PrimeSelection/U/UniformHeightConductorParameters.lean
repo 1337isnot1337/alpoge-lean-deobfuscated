@@ -24,7 +24,7 @@ def explicitTowerComparison : Prop := ∀ d t : ℕ, heightConductorParameter (e
 theorem height_conductor_of_uniform_bound (hc : CertificateFamily 4 certificateDepth certificateDegreeBound2) {B : ℕ → ℕ → ℕ → ℕ → ℕ} (hB : AbcCriteria.UniformBound PrimeSelectionBound B)
     (d t : ℕ) : StatementData.FieldInequalityAt d (1 / (t + 1)) (heightConductorParameter B d t) := by
   rcases Nat.eq_zero_or_pos d with rfl | hd
-  · exact homogeneous_vanish_degenerate _ _
+  · exact bound_of_zero _ _
   refine HeightElimination.exists_pow_eval_lower_bound ArithBounds.NumberFieldReduction2.heightThreshold3 ArithBounds.NumberFieldReduction2.tower_param_bounds ArithBounds.AlgebraicStep.algebraic_step_of_aux_and_split 4 _ _ d t _ _ hd (hc (HeightElimination.lambdaNNReal 4 d t)) ?_
   obtain ⟨h1, h2, h3, h4⟩ := encode_lower_bounds2 4 (HeightElimination.lambdaNNReal 4 d t) (certificateDepth (HeightElimination.lambdaNNReal 4 d t)) (certificateDegreeBound2 (HeightElimination.lambdaNNReal 4 d t)) hd (two_le_deg_param d t)
   have hcard : Fintype.card (HeightElimination.AuxVar2 (HeightElimination.exponentR d t)) = 17 + 3 * HeightElimination.exponentR d t ^ 2 := by simp; ring

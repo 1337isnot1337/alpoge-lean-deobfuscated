@@ -35,23 +35,23 @@ theorem box_neg_of_box_eq_top {B : SignedDigitExpansion} {x x' : W.M.F} (hx : B.
 variable (h : Orthogonal2 p η l) (hG : Good D η l j G) (g : LinearGroup p j) (i : ℕ)
 include h hG
 
-theorem eventually_cancels_coordinate_steps : ∀ᶠ n in atTop, Filtration2.CancelsOnSteps ((coordinateExpansion evenEmbedding g i).top W) ((coordinateExpansion evenEmbedding g i).neg2 W) (hasOppositePairs G n) := by
+theorem eventually_cancels_coordinate_steps : ∀ᶠ n in atTop, Filtration2.CancelsOnSteps ((coordinateExpansion evenEmbedding g i).top W) ((coordinateExpansion evenEmbedding g i).neg2 W) (truncatedSum G n) := by
   filter_upwards [hasOppositePairs_eventually_split h hG g i] with n hn
   have of_equiv2 := (coordinateExpansion evenEmbedding g i).of_equiv2 (W := W)
   rw [hn, of_equiv2.compatible_iff_inner_add_eq_zero]
   exact Orthogonal2.box of_equiv2 (orthogonal_neg_top_of_on (adapted_of_fixed_coord (up_polar_fixed h hG (reduce_basis_image_ne_zero g i)).2)).symm
     ((of_equiv2.compatible_iff_inner_add_eq_zero _).1 (SignedDigitExpansion.cancelsOnSteps_of_adapted (isAdapted_erase_sum h hG g i _)))
 
-theorem eventually_gram_neg_and_box_neg : ∀ᶠ n in atTop, pairing2 (hasOppositePairs G n) ((coordinateExpansion evenEmbedding g i).neg2 W) = -(j * dyadicScale η) ∧
-    ∀ x, (coordinateExpansion evenEmbedding g i).On2 x → pairing2 (hasOppositePairs G n) (x ⊞₂ (coordinateExpansion evenEmbedding g i).neg2 W) = pairing2 (hasOppositePairs G n) x - j * dyadicScale η := by
+theorem eventually_gram_neg_and_box_neg : ∀ᶠ n in atTop, pairing2 (truncatedSum G n) ((coordinateExpansion evenEmbedding g i).neg2 W) = -(j * dyadicScale η) ∧
+    ∀ x, (coordinateExpansion evenEmbedding g i).On2 x → pairing2 (truncatedSum G n) (x ⊞₂ (coordinateExpansion evenEmbedding g i).neg2 W) = pairing2 (truncatedSum G n) x - j * dyadicScale η := by
   filter_upwards [eventually_cancels_coordinate_steps h hG g i, gram_partitionElement_eventually h hG (reduce_basis_image_ne_zero g i)] with n hn e
   have par := ((coordinateExpansion evenEmbedding g i).of_equiv2.compatible_iff_inner_add_eq_zero _).1 hn
-  have e' : pairing2 (hasOppositePairs G n) ((coordinateExpansion evenEmbedding g i).neg2 W) = -(j * dyadicScale η) := by
+  have e' : pairing2 (truncatedSum G n) ((coordinateExpansion evenEmbedding g i).neg2 W) = -(j * dyadicScale η) := by
     rw [(expansion_is_generator g i).top, e] at par
     linarith
   exact ⟨e', fun x hx => by rw [Orthogonal2.inner_box_left_of_compatible (neg_box_top _) (orthogonal_neg_top_of_on hx) (MetricCone.Orthogonal2.symm par), e', sub_eq_add_neg]⟩
 
-theorem eventually_gram_remainder_zero : ∀ᶠ n in atTop, pairing2 (hasOppositePairs G n) (tailComplementSum D η l j (evenLinearForm (survives g i))) = 0 :=
+theorem eventually_gram_remainder_zero : ∀ᶠ n in atTop, pairing2 (truncatedSum G n) (tailComplementSum D η l j (evenLinearForm (survives g i))) = 0 :=
   (tail_opposite_eventually_orthogonal h hG g i).2.mono fun _ hn => by rw [← submoduleValue_bot h hG, (hn _ bot_le).1]
 
 theorem successor_box_remainder_eq_top : prependDigit G (evenLinearForm (survives g i)) ⊞₂ tailComplementSum D η l j (evenLinearForm (survives g i)) = (coordinateExpansion evenEmbedding g i).top W := by
@@ -98,7 +98,7 @@ theorem map_remainder_box_neg_one (i : ℕ) : O.inducedMap (tailComplementSum D 
   have hC := correction_polar_fixed h hG ha
   obtain ⟨-, hN, hon, -⟩ := composeLeft ⟨hf.1, adapted_of_fixed_coord hf.2⟩ ⟨hC.1, adapted_of_fixed_coord hC.2⟩ (successor_box_remainder_eq_top h hG 1 i)
   have hGEq := gram_up_remainder_box_neg h hG 1 i
-  have hEq9 : ∀ᶠ n in atTop, pairing2 (hasOppositePairs G n) (tailComplementSum D η l j (evenLinearForm (survives 1 i)) ⊞₂ (coordinateExpansion evenEmbedding (1 : LinearGroup p j) i).neg2 W) =
+  have hEvEq : ∀ᶠ n in atTop, pairing2 (truncatedSum G n) (tailComplementSum D η l j (evenLinearForm (survives 1 i)) ⊞₂ (coordinateExpansion evenEmbedding (1 : LinearGroup p j) i).neg2 W) =
       -(j * dyadicScale η) := by
     filter_upwards [eventually_gram_neg_and_box_neg h hG 1 i, eventually_gram_remainder_zero h hG 1 i] with n e₁ e₂
     rw [e₁.2 _ (adapted_of_fixed_coord hC.2), e₂, zero_sub]
@@ -106,13 +106,13 @@ theorem map_remainder_box_neg_one (i : ℕ) : O.inducedMap (tailComplementSum D 
       G.up (j + 1) (evenLinearForm (survives 1 i)) ⊞₂ (tailComplementSum D η l j (evenLinearForm (survives 1 i)) ⊞₂ (coordinateExpansion evenEmbedding (1 : LinearGroup p j) i).neg2 W) := liftFunctional_lapply h hG i
   generalize tailComplementSum D η l j (evenLinearForm (survives 1 i)) ⊞₂ (coordinateExpansion evenEmbedding (1 : LinearGroup p j) i).neg2 W = v at *
   obtain ⟨iso, add⟩ := O.T.transfer_dist_box_of_additivity (u := G.up (j + 1) (evenLinearForm (survives 1 i))) (u' := v) (by
-    filter_upwards [eventually_gram_liftFunctional_zero h hG (coordinate_form_admissible i), gram_up_eventually h hG ha, hEq9] with n e₁ e₂ e₃
+    filter_upwards [eventually_gram_liftFunctional_zero h hG (coordinate_form_admissible i), gram_up_eventually h hG ha, hEvEq] with n e₁ e₂ e₃
     rw [← hMapEq13, e₁, e₂, e₃, add_neg_cancel])
   have of_equiv2 := O.opposite_growth_lower_sum_except h hG 1 i
   have h₁ : pairing2 (O.inducedMap v) (O.G' (survives 1 i)) = -(j * dyadicScale η) := by
     rw [inner_comm, pairing2, O.norm_graph_map, O.norm_graph_map, iso]
     exact hGEq
-  have h₂ : j * dyadicScale η ≤ pairing2 (O.inducedMap v) (O.lowerSumExcept 1 i) := O.le_gram_lower_sum_except h hG 1 i (hEq9.mono fun n hn => by
+  have h₂ : j * dyadicScale η ≤ pairing2 (O.inducedMap v) (O.lowerSumExcept 1 i) := O.le_gram_lower_sum_except h hG 1 i (hEvEq.mono fun n hn => by
     rw [hn, inner_comm, gram_eq_zero_of_on_adapted hN hon (isAdapted_erase_sum h hG 1 i _), zero_sub, neg_neg])
   have par : MetricCone.Orthogonal2 (O.G' (survives 1 i)) (O.lowerSumExcept 1 i) (O.inducedMap v) := le_antisymm (of_equiv2.inner_add_inner_nonpos _) (by linarith)
   rw [O.hGraphFiltration _ (coordinate_form_admissible i), hMapEq13, add, box_comm _ (O.T.inducedMap.toFiltration3 v)]
@@ -127,8 +127,8 @@ theorem mass_eq_one (i i' : ℕ) :
   have ha := reduce_basis_image_ne_zero (1 : LinearGroup p j) i
   have hd : (Finsupp.single i' 1 : CoordSpace p) ≠ 0 := by simp
   have one : isAdmissibleWeight p 1 := isAdmissibleWeight.const 1
-  have trace_zero_on_real_span := (tail_opposite_eventually_orthogonal h hG 1 i).2
-  have hDecomp8 : pairing2 (O.Z.F γ (Finsupp.single i' 1)) (O.Z.F 1 (reduceCoeffs (survives (1 : LinearGroup p j) i))) =
+  have hSurv := (tail_opposite_eventually_orthogonal h hG 1 i).2
+  have hGramEq : pairing2 (O.Z.F γ (Finsupp.single i' 1)) (O.Z.F 1 (reduceCoeffs (survives (1 : LinearGroup p j) i))) =
       if i = i' then ∫ μ, (γ μ : ℝ) ∂O.Z.m else 0 := by
     rw [basis_image_one, reduce_coeffs_basis]
     split_ifs with e
@@ -142,9 +142,9 @@ theorem mass_eq_one (i i' : ℕ) :
     · rw [O.Z.gram_F_H_of_eq_zero hγ one (coordinate_form_admissible i) hd (by simp [e]), neg_zero]
   have hGEq := ((O.cancelled_growth_of_reduce_ne_zero h hG ha).weight3 hγ).1 _ hd
   have hSliceSecond := (O.lowElement_cancels_and_orthogonal h hG hγ 1 i hd).2
-  have hOrthBox := O.gram_F_graph_nonneg_of_vanishing h hG hγ (adapted_of_fixed_coord (correction_polar_fixed h hG ha).2) (trace_zero_on_real_span.mono fun _ hn ExpansionTermIndex hB => (hn ExpansionTermIndex hB).1) hd
+  have hMain := O.gram_F_graph_nonneg_of_vanishing h hG hγ (adapted_of_fixed_coord (correction_polar_fixed h hG ha).2) (hSurv.mono fun _ hn ExpansionTermIndex hB => (hn ExpansionTermIndex hB).1) hd
   have pf := O.gram_F_graph_nonneg_of_vanishing h hG hγ ((on_closed_subcone _).1.box _ (adapted_of_fixed_coord (lift_polar_fixed h hG ha).2) _ (SignedDigitExpansion.on_top _).2)
-    (trace_zero_on_real_span.mono fun _ hn ExpansionTermIndex hB => (hn ExpansionTermIndex hB).2) hd
+    (hSurv.mono fun _ hn ExpansionTermIndex hB => (hn ExpansionTermIndex hB).2) hd
   have le := (O.T.transfer_opposite_and_cancellation (coordinateExpansion evenEmbedding (1 : LinearGroup p j) i).of_equiv2 (eventually_cancels_coordinate_steps h hG 1 i)).1.inner_add_inner_nonpos (O.Z.F γ (Finsupp.single i' 1))
   have top := O.split_top h hG 1 i
   have neg := O.split_neg h hG 1 i
@@ -161,11 +161,11 @@ theorem mass_eq_one (i i' : ℕ) :
 theorem mass2 (g : LinearGroup p j) (i i' : ℕ) :
     pairing2 (O.inducedMap ((coordinateExpansion evenEmbedding g i).top W)) (O.Z.F γ (reduceCoeffs (survives g i'))) = (if i = i' then ∫ μ, (γ μ : ℝ) ∂O.Z.m else 0) ∧
     pairing2 (O.inducedMap ((coordinateExpansion evenEmbedding g i).neg2 W)) (O.Z.F γ (reduceCoeffs (survives g i'))) = -(if i = i' then ∫ μ, (γ μ : ℝ) ∂O.Z.m else 0) := by
-  have matrixBlock : coordinateExpansion evenEmbedding g i = (coordinateExpansion evenEmbedding (1 : LinearGroup p j) i).move (rho2 _ evenEmbedding g) := by simp [coordinateExpansion, SignedDigitExpansion.move]
+  have hExpandEq : coordinateExpansion evenEmbedding g i = (coordinateExpansion evenEmbedding (1 : LinearGroup p j) i).move (rho2 _ evenEmbedding g) := by simp [coordinateExpansion, SignedDigitExpansion.move]
   obtain ⟨top, neg⟩ := SignedDigitExpansion.move_top_neg (W := W) (rho2 _ evenEmbedding g) (coordinateExpansion evenEmbedding (1 : LinearGroup p j) i)
   have act := O.act_filtration_step h hG hγ g (reduce_basis_image_ne_zero 1 i')
   rw [basis_image_one, reduce_coeffs_basis] at act
-  rw [matrixBlock, top, neg, ← even_coordinate_action_apply, ← even_coordinate_action_apply, inducedMap, inducedMap, ← O.T.transfer_equivariant, ← O.T.transfer_equivariant, ← act, gram_toFiltration, gram_toFiltration]
+  rw [hExpandEq, top, neg, ← even_coordinate_action_apply, ← even_coordinate_action_apply, inducedMap, inducedMap, ← O.T.transfer_equivariant, ← O.T.transfer_equivariant, ← act, gram_toFiltration, gram_toFiltration]
   exact O.mass_eq_one h hG hγ i i'
 end GrowthActionCompatibility
 

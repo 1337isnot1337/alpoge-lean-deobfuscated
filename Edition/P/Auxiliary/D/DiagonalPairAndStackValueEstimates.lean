@@ -67,7 +67,7 @@ theorem smul_vertical (s t : ℝ) : s • (!₂[0, t] : EuclideanPlane) = !₂[0
   ext i
   fin_cases i <;> simp
 
-theorem horizontal_eq_zero_of_eq_zero : (!₂[0, 0] : EuclideanPlane) = 0 := by
+theorem plane_zero_eq_zero : (!₂[0, 0] : EuclideanPlane) = 0 := by
   ext i
   fin_cases i <;> simp
 
@@ -92,18 +92,18 @@ theorem exists_identity_tensor_ne_zero [Nonempty A] : ∃ ω, (Compatibility.bas
   ⟨Classical.arbitrary A, Function.ne_iff.2
     ⟨fun _ => Classical.arbitrary A, (identity_tensor_eq_indicator ..).trans_ne (rat_indicator_ne_zero_iff.2 rfl)⟩⟩
 
-def canonicalLift (s : ℝ) (u : Compatibility A) (ω : A) (x : ∀ v, u.X v) : ∀ v, (diagonalPair s (Compatibility.basis2 A) u).X v := Sum.rec (fun _ => ω) x
+def prependBasisAssignment (s : ℝ) (u : Compatibility A) (ω : A) (x : ∀ v, u.X v) : ∀ v, (diagonalPair s (Compatibility.basis2 A) u).X v := Sum.rec (fun _ => ω) x
 
-theorem diagonal_tensor_canonical_lift (s : ℝ) (u : Compatibility A) (ω x) : (diagonalPair s (Compatibility.basis2 A) u).T (canonicalLift s u ω x) = u.T ω x :=
+theorem diagonal_tensor_canonical_lift (s : ℝ) (u : Compatibility A) (ω x) : (diagonalPair s (Compatibility.basis2 A) u).T (prependBasisAssignment s u ω x) = u.T ω x :=
   (diagonal_pair_tensor_eq_sum ..).trans ((sum_congr rfl fun _ _ => congrArg (· * _) (identity_tensor_eq_indicator ..)).trans (sum_indicator_eq_mul_rev _ _))
 
-theorem diagonal_weight_canonical_lift (s : ℝ) (u : Compatibility A) (ω x) : (diagonalPair s (Compatibility.basis2 A) u).UpperStack (canonicalLift s u ω x) = u.UpperStack x :=
+theorem diagonal_weight_canonical_lift (s : ℝ) (u : Compatibility A) (ω x) : (diagonalPair s (Compatibility.basis2 A) u).UpperStack (prependBasisAssignment s u ω x) = u.UpperStack x :=
   (kernel_pair_upper_stack ..).trans ((congrArg (· + _) (identity_weight_eq_zero _)).trans (zero_add _))
 
 theorem identity_diagonal_tensor_ne_zero (s : ℝ) {u : Compatibility A} (hu : ∃ ω, u.T ω ≠ 0) : (diagonalPair s (Compatibility.basis2 A) u).T ≠ 0 := by
   obtain ⟨ω, hω⟩ := hu
   obtain ⟨x, hx⟩ := Function.ne_iff.1 hω
-  exact Function.ne_iff.2 ⟨canonicalLift s u ω x, (diagonal_tensor_canonical_lift ..).trans_ne hx⟩
+  exact Function.ne_iff.2 ⟨prependBasisAssignment s u ω x, (diagonal_tensor_canonical_lift ..).trans_ne hx⟩
 
 section oppositeSideDelta
 variable (s : ℝ) (u : Compatibility A) (m : ℕ)
@@ -112,10 +112,10 @@ def oppositeSideDelta : WeightedTensor := StackedPowers.stack fun _ : Fin m => d
 
 variable {m} in
 def stackLift (ω : Fin m → A) (x : Fin m → ∀ v, u.X v) : ∀ v, (oppositeSideDelta s u m).X v :=
-  fun p => canonicalLift s u (ω p.1) (x p.1) p.2
+  fun p => prependBasisAssignment s u (ω p.1) (x p.1) p.2
 
 theorem stack_tensor_lift_eq_prod (ω x) : (oppositeSideDelta s u m).T (stackLift s u ω x) = ∏ p, u.T (ω p) (x p) :=
-  Fintype.prod_congr (fun p => (diagonalPair s (Compatibility.basis2 A) u).T (canonicalLift s u (ω p) (x p))) _ fun p => diagonal_tensor_canonical_lift s u (ω p) (x p)
+  Fintype.prod_congr (fun p => (diagonalPair s (Compatibility.basis2 A) u).T (prependBasisAssignment s u (ω p) (x p))) _ fun p => diagonal_tensor_canonical_lift s u (ω p) (x p)
 
 theorem stack_weight_lift_eq_sum (ω x) : (oppositeSideDelta s u m).UpperStack (stackLift s u ω x) = ∑ p, u.UpperStack (x p) :=
   (StackedPowers.upper_stack_stack ..).trans (sum_congr rfl fun p _ => diagonal_weight_canonical_lift s u (ω p) (x p))

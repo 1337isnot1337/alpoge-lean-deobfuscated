@@ -20,9 +20,9 @@ def growthRate {J : Type} [Fintype J] (S : J → Prop) (j : J) : ℕ :=
   #{i | S i ∧ Fintype.equivFin J i < Fintype.equivFin J j}
 section
 variable {J V : Type} [Fintype J] [Zero V] {S : J → Prop} {v : J → V} {i j : J}
-lemma rank_lt_card (h : S j) : growthRate S j < #{j | S j} :=
+lemma growth_rate_lt_card (h : S j) : growthRate S j < #{j | S j} :=
   card_lt_card ⟨fun i hi => by simp at hi ⊢; exact hi.1, fun hh => by simpa [h] using @hh j⟩
-lemma rank_injective (h : S i) (h' : S j) (e : growthRate S i = growthRate S j) : i = j := by
+lemma eq_of_growth_rate_eq (h : S i) (h' : S j) (e : growthRate S i = growthRate S j) : i = j := by
   have k : ∀ i j, S i → Fintype.equivFin J i < Fintype.equivFin J j → growthRate S i < growthRate S j := fun i j h l =>
     card_lt_card ⟨fun a ha => by simp at ha ⊢; exact ⟨ha.1, ha.2.trans l⟩,
       fun hh => by simpa [h, l] using @hh i⟩

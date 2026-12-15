@@ -79,8 +79,8 @@ theorem inner_smul_right2 (a : ℝ≥0) (x y : X) : pairing2 x (a • y) = a * p
   simpa using inner_smul_smul 1 a x y
 theorem geodesic_concave_inner (z : X) : CompleteCATZeroSpace.isGeodesicConcave (pairing2 z) := MetricCone2.geodesic_concave_inner z
 theorem continuous_box : Continuous fun p : X × X => p.1 ⊞₂ p.2 := MetricCone2.continuous_box
-theorem box_of_box {w x y : X} (h : norm2 w ≤ norm2 (x ⊞₂ y)) (h' : norm2 (x ⊞₂ y) ^ 2 ≤ pairing2 w x + pairing2 w y) :
-    w = x ⊞₂ y := MetricCone2.box_of_box h h'
+theorem eq_add_of_norm_le {w x y : X} (h : norm2 w ≤ norm2 (x ⊞₂ y)) (h' : norm2 (x ⊞₂ y) ^ 2 ≤ pairing2 w x + pairing2 w y) :
+    w = x ⊞₂ y := MetricCone2.eq_add_of_norm_le h h'
 theorem map_box_of_dist_eq {Y : Type*} [MetricSpace Y] [MetricCone Y] [CompleteCATZeroSpace Y] {f : X → Y} (hf : LipschitzWith 1 f)
     (hs : ∀ (a : ℝ≥0) x, f (a • x) = a • f x) {x y : X} (h : dist (f x) (f y) = dist x y) :
     f (x ⊞₂ y) = f x ⊞₂ f y := by

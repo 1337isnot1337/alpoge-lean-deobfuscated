@@ -18,7 +18,7 @@ open Flat (halfSupportIntegral)
 variable {V P A B : Type} {X : V → Type} [Fintype V] [DecidableEq V] [∀ v, Fintype (X v)]
 
 open Classical in
-theorem replicate_eq_of_basepoint (T : (∀ v, X v) → ℚ) (a₀ : A) (z : ∀ p : V × A, X p.1) :
+theorem replicated_tensor_apply (T : (∀ v, X v) → ℚ) (a₀ : A) (z : ∀ p : V × A, X p.1) :
     replicate3 T A z = if ∀ v a, z (v, a) = z (v, a₀) then T fun v => z (v, a₀) else 0 := by
   rw [replicate3, sum_eq_single fun v => z (v, a₀)]
   · exact if_congr Prod.forall rfl rfl
@@ -30,7 +30,7 @@ def scheme_base_of_smooth_curve_inputs (h : V × A → P) (T : (∀ v, X v) → 
 theorem regrouped_tensor_ne_zero [Nonempty A] (h : V × A → P) {T : (∀ v, X v) → ℚ} (hT : T ≠ 0) : scheme_base_of_smooth_curve_inputs h T ≠ 0 := by
   obtain ⟨x, hx⟩ := Function.ne_iff.1 hT
   refine Function.ne_iff.2 ⟨fun _ => x, ?_⟩
-  simpa [scheme_base_of_smooth_curve_inputs, replicate_eq_of_basepoint T (Classical.arbitrary A)] using hx
+  simpa [scheme_base_of_smooth_curve_inputs, replicated_tensor_apply T (Classical.arbitrary A)] using hx
 
 theorem copied_val_le_regrouped_val {Q : Type} (F : TensorValuation Q) [Fintype A] [DecidableEq A] [Nonempty A] [Fintype P] [DecidableEq P]
     (h : V × A → P) (T : (∀ v, X v) → ℚ) (y : P → Q) :
@@ -49,7 +49,7 @@ theorem copied_val_le_regrouped_val {Q : Type} (F : TensorValuation Q) [Fintype 
   by_cases hz : ∀ p v a, h (v, a) = p → z p (v, a) = z p (v, σ p v)
   · rw [ite_eq_left hz, one_mul]
     exact congrArg (replicate3 T A) (funext fun p => hz _ p.1 p.2 rfl)
-  · rw [ite_eq_right hz, zero_mul, push, replicate_eq_of_basepoint T a₀]
+  · rw [ite_eq_right hz, zero_mul, push, replicated_tensor_apply T a₀]
     refine ite_eq_right fun imported_bound_spec => hz fun p v a ha => ?_
     have h1 := imported_bound_spec v a
     have h2 := imported_bound_spec v (σ p v)

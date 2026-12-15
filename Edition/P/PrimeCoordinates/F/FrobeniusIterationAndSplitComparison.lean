@@ -25,13 +25,13 @@ theorem ProjectionDecomposition.dist_successive_splits_le (F : ProjectionDecompo
       2 * (intersectionValSum (fun n => F.E {k | n ≤ (-x) k}) s (F.inducedMap (-x) (F.inducedMap w' Y)) -
         intersectionValSum (fun n => F.E {k | n ≤ (-x) k}) s (F.inducedMap (-x) (F.inducedMap w₀ Y)) +
         s.card * (4 * val (F.E B)) + s.card * (4 * val (F.E B₀))) := by
-  have controlled_approx_of_same_point := ProjectionDecomposition.dist_split_split_le_of_refinement_off hY H
-  have dist_le_of_le := ProjectionDecomposition.dist_split_split_le_of_refinement_off hY H₀
+  have hSplitDistLe := ProjectionDecomposition.dist_split_split_le_of_refinement_off hY H
+  have hBaseSplitDistLe := ProjectionDecomposition.dist_split_split_le_of_refinement_off hY H₀
   have card : (0 : ℝ) ≤ s.card := s.card.cast_nonneg
-  have h₁ := (F.dist_graphSubgroup_le (-x) _ _).trans controlled_approx_of_same_point
+  have h₁ := (F.dist_graphSubgroup_le (-x) _ _).trans hSplitDistLe
   have h₂ := F.dist_commuted_splits_le (-x) w' (F.inducedMap w Y) s hs
-  have h₃ := (intersection_val_sum_sub_le_card_dist (fun n => F.E {k | n ≤ (-x) k}) s _ _).trans (mul_le_mul_of_nonneg_left controlled_approx_of_same_point card)
-  have h₄ := (intersection_val_sum_sub_le_card_dist (fun n => F.E {k | n ≤ (-x) k}) s _ _).trans (mul_le_mul_of_nonneg_left dist_le_of_le card)
+  have h₃ := (intersection_val_sum_sub_le_card_dist (fun n => F.E {k | n ≤ (-x) k}) s _ _).trans (mul_le_mul_of_nonneg_left hSplitDistLe card)
+  have h₄ := (intersection_val_sum_sub_le_card_dist (fun n => F.E {k | n ≤ (-x) k}) s _ _).trans (mul_le_mul_of_nonneg_left hBaseSplitDistLe card)
   have h₅ := F.intersection_val_sum_le_split w (F.inducedMap w₀ Y) s fun n => {k | n ≤ (-x) k}
   rw [ProjectionDecomposition.split_eq_of_fiber_order_iff (F.fiber_stable_split_neg x _) hc', F.intersection_val_sum_split_eq, F.intersection_val_sum_split_eq]
   rw [ValuedLattice.valDist_comm] at h₁

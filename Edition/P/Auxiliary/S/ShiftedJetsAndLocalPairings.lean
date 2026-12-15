@@ -29,7 +29,7 @@ theorem shiftedJetFiltration_geodesic (z z' : M.F) (q : ℕ) {t : ℝ} (ht : t �
     shiftedJetFiltration (interp z z' t) q = interp (shiftedJetFiltration z q) (shiftedJetFiltration z' q) t := by
   simp only [shiftedJetFiltration, coordinateFiltration_interpolate _ _ ht, isometry_map_geodesic (Filtration2.isometry_shift _) z z' ht]
 theorem SaturatedFiltration.genericFiber_measure_eq {p p' : K × K} (hp : p ≠ 0) (hp' : p' ≠ 0) : (c.eval2 p).extendedGroupLaw = (c.eval2 p').extendedGroupLaw :=
-  Filtration2.compatible_group_law_unique _ fun a => (Filtration2.distribution_Ici _ a).trans (((c.step a).dim_eval_eq_growthRate hp').trans ((c.step a).dim_eval_eq_growthRate hp).symm)
+  Filtration2.extendedGroupLaw_eq_of_tail _ fun a => (Filtration2.distribution_Ici _ a).trans (((c.step a).dim_eval_eq_growthRate hp').trans ((c.step a).dim_eval_eq_growthRate hp).symm)
 theorem SaturatedFiltration.degree_nonneg : 0 ≤ c.degree4 := integral_nonneg fun a => (c.step a).degree_nonneg
 include hg
 theorem SaturatedFamily.tendsto_localPairing (z : M.F) : Tendsto (fun q : ℕ => (pairing2 (shiftedJetFiltration z q) (Filtration2.indicator2 (𝔟.jets g q)) -
@@ -66,10 +66,10 @@ theorem SaturatedFamily.extension_of_step_window {z : M.F} {a : ℝ} (h₀ : z.s
   have rk : FiniteRankModel.size2 (𝔟.eval2 (kernelVector g)) = 𝔟.growthRate := 𝔟.dim_eval_eq_growthRate fun h => hg (by
     rw [kernelVector, Prod.mk_eq_zero, neg_eq_zero] at h
     rw [Matrix.det_fin_two, h.1, h.2, zero_mul, zero_mul, sub_zero])
-  have parameterTimesShear := 𝔟.localPairing_eq_genericFiber_gram hg (z := z.translate2 (-a))
+  have hResult := 𝔟.localPairing_eq_genericFiber_gram hg (z := z.translate2 (-a))
     (fun b hb => top_le_iff.1 (h₀ ▸ z.anti (by linarith))) fun b hb => h₁ _ (by linarith)
-  rw [𝔟.extension_shift hg, Filtration2.inner_translate_right, Filtration2.degree_indicator, FiniteRankModel.val_eq_dim, rk] at parameterTimesShear
-  exact add_right_cancel parameterTimesShear
+  rw [𝔟.extension_shift hg, Filtration2.inner_translate_right, Filtration2.degree_indicator, FiniteRankModel.val_eq_dim, rk] at hResult
+  exact add_right_cancel hResult
 set_option linter.unusedSectionVars false in
 theorem SaturatedFamily.local_pairing_change_coordinates (γ : GL (Fin 2) K) (z : M.F) : (𝔟.changeCoordinates γ).localPairing (g * γ) z = 𝔟.localPairing g z := by
   simp only [SaturatedFamily.localPairing, SaturatedFamily.jets_change_coordinates]

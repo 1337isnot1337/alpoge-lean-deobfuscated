@@ -23,12 +23,12 @@ theorem WeightedTensor.ex_attach_copies_le (a : WeightedTensor) (v₀ : a.V) (c 
   · rw [WeightedTensor.ex_eq_zero_of_tensor_eq_zero F G (funext fun z => hM.elim (c (z (Sum.inl v₀))))]
     exact mul_nonneg (WeightedTensor.ex_nonneg F G a) (Real.exp_pos _).le
   have h := WeightedTensor.ex_copy_label_le F a {v₀} (Function.update (β := fun v => a.X v → M) (fun _ _ => m₀) v₀ c)
-    (fun x _ u hu v hWitness => by rw [mem_singleton.1 hu, mem_singleton.1 hWitness]) (mem_singleton_self v₀) q hG
+    (fun x _ u hu v hVMem => by rw [mem_singleton.1 hu, mem_singleton.1 hVMem]) (mem_singleton_self v₀) q hG
   rw [Function.update_self] at h
   have h₁ : halfSupportIntegral (Sum.elim (fun v : ({v₀} : Finset a.V) => a.y v) q) ≤ Real.pi * R := by
     refine (halfSupport_le_of_close _ (fun _ => a.y v₀) hR ?_).trans_eq (by rw [halfSupport_const, zero_add])
-    rintro (⟨v, hWitness⟩ | p)
-    · simpa [mem_singleton.1 hWitness] using hR
+    rintro (⟨v, hVMem⟩ | p)
+    · simpa [mem_singleton.1 hVMem] using hR
     · exact hq p
   have h₂ := halfSupport_nonneg fun v : ({v₀} : Finset a.V) => a.y v
   have h₃ := WeightedTensor.ex_nonneg F G a

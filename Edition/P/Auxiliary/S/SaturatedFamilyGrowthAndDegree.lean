@@ -35,13 +35,13 @@ private theorem tendsto_dim_diff_dim_eval {p : K × K} (hp : p ≠ 0) :
   simp only [← 𝔟.dim_eval_image_succ_eq_sub hp]
   exact (CompleteValuedLattice.tendsto_val_iSup (L := M.Sub Unit) (𝔟.monotone_eval_image hp)).comp (tendsto_add_atTop_nat 1)
 
-private theorem sub_le_sub_of_step_le : Monotone fun e => FiniteRankModel.size2 (𝔟.b (e + 1)) - FiniteRankModel.size2 (𝔟.b e) := fun e e' h => by
+private theorem monotone_dim_diff : Monotone fun e => FiniteRankModel.size2 (𝔟.b (e + 1)) - FiniteRankModel.size2 (𝔟.b e) := fun e e' h => by
   simp only [← 𝔟.dim_eval_image_succ_eq_sub (pointToModel_ne_zero OnePoint.infty)]
   exact FiniteRankModel.dim_mono (𝔟.monotone_eval_image (pointToModel_ne_zero _) (Nat.succ_le_succ h))
 
 theorem tendsto_dim_diff_growthRate : Tendsto (fun e => FiniteRankModel.size2 (𝔟.b (e + 1)) - FiniteRankModel.size2 (𝔟.b e)) atTop (𝓝 𝔟.growthRate) :=
-  tendsto_atTop_ciSup 𝔟.sub_le_sub_of_step_le
-    ⟨_, Set.forall_mem_range.2 (𝔟.sub_le_sub_of_step_le.ge_of_tendsto (𝔟.tendsto_dim_diff_dim_eval (pointToModel_ne_zero OnePoint.infty)))⟩
+  tendsto_atTop_ciSup 𝔟.monotone_dim_diff
+    ⟨_, Set.forall_mem_range.2 (𝔟.monotone_dim_diff.ge_of_tendsto (𝔟.tendsto_dim_diff_dim_eval (pointToModel_ne_zero OnePoint.infty)))⟩
 
 theorem dim_eval_eq_growthRate {p : K × K} (hp : p ≠ 0) : FiniteRankModel.size2 (𝔟.eval2 p) = 𝔟.growthRate :=
   tendsto_nhds_unique (𝔟.tendsto_dim_diff_dim_eval hp) 𝔟.tendsto_dim_diff_growthRate
@@ -54,7 +54,7 @@ theorem eval_mono {𝔟 other2 : SaturatedFamily M} (h : 𝔟 ≤ other2) (p : K
 
 theorem monotone_growth_deficit : Monotone fun e : ℕ => e * 𝔟.growthRate - FiniteRankModel.size2 (𝔟.b e) :=
   monotone_nat_of_le_succ fun e => by
-    have := 𝔟.sub_le_sub_of_step_le.ge_of_tendsto 𝔟.tendsto_dim_diff_growthRate e
+    have := 𝔟.monotone_dim_diff.ge_of_tendsto 𝔟.tendsto_dim_diff_growthRate e
     push_cast
     linarith
 
@@ -79,17 +79,17 @@ private theorem growthRate_eq_of_linear_bounds {𝔟 : SaturatedFamily M} {ρ C 
     simpa using (tendsto_inv_atTop_nhds_zero_nat.mul_const C).const_sub ρ
   refine tendsto_nhds_unique h₁ (tendsto_of_tendsto_of_tendsto_of_le_of_le' h₂ tendsto_const_nhds ?_ ?_)
   all_goals filter_upwards [eventually_gt_atTop 0] with e he
-  all_goals have heBound2 : (0 : ℝ) < e := Nat.cast_pos.2 he
-  · rw [le_inv_mul_iff₀ heBound2, mul_sub, mul_inv_cancel_left₀ heBound2.ne']
+  all_goals have hePos : (0 : ℝ) < e := Nat.cast_pos.2 he
+  · rw [le_inv_mul_iff₀ hePos, mul_sub, mul_inv_cancel_left₀ hePos.ne']
     exact low e
-  · exact (inv_mul_le_iff₀ heBound2).2 (high e)
+  · exact (inv_mul_le_iff₀ hePos).2 (high e)
 
 theorem eval_const2 (S : M.Sub Unit) (p : K × K) : (const S).eval2 p = S := by
-  have hb : ∀ e, (const S).b e = S.pow (Fin e) := fun e => GradedSaturation.directSum_const_restrictsOver S
+  have hb : ∀ e, (const S).b e = S.pow (Fin e) := fun e => GradedSaturation.productSub_const S
   refine le_antisymm (iSup_le fun e => ?_) (((const S).eval_image_le_eval p 1).trans_eq' ?_)
   · rw [hb]
     exact (SubmoduleModel.Sub.map_pow_le _ S).trans_eq (SubmoduleModel.Sub.pow_unit S)
-  · rw [hb, SubmoduleModel.Sub.monoidal_map_id_pow (s := Matrix.of fun _ _ => 1), SubmoduleModel.Sub.pow_unit]
+  · rw [hb, SubmoduleModel.Sub.map_pow2 (s := Matrix.of fun _ _ => 1), SubmoduleModel.Sub.pow_unit]
     ext
     simp [Matrix.mul_apply, evalRow]
 
@@ -98,7 +98,7 @@ theorem growthRate_const (S : M.Sub Unit) : (const S).growthRate = FiniteRankMod
 
 theorem const_finiteDegree_and_degree_zero (S : M.Sub Unit) : (const S).HasFiniteDegree ∧ (const S).degree4 = 0 := by
   have h := finiteDegree_and_le_of_deficit_le (𝔟 := const S) (C := 0) fun e => by
-    rw [growthRate_const, show (const S).b e = sigmaTensor fun _ => S from rfl, rank_sigmaTensor]
+    rw [growthRate_const, show (const S).b e = productSub fun _ => S from rfl, rank_sigmaTensor]
     simp
   exact ⟨h.1, h.2.antisymm (degree_nonneg _)⟩
 
@@ -134,14 +134,14 @@ theorem HasFiniteDegree.inf2 (h : 𝔟.HasFiniteDegree) (h' : other2.HasFiniteDe
     rw [dim_sup_eq_add_sub_dim_inf] at this
     linarith [h.growth_deficit_le_degree e, h'.growth_deficit_le_degree e]).1
 
-theorem gen_finiteDegree_of_linear_bounds {a : StructuralData M} (h : a.IsShiftStable) (ρ C : ℝ) (hRealization : ∀ s e, FiniteRankModel.size2 (M := M) ((a e).map (evalRow (point2 s) e)) ≤ ρ)
+theorem gen_finiteDegree_of_linear_bounds {a : StructuralData M} (h : a.IsShiftStable) (ρ C : ℝ) (homogeneousEvaluation : ∀ s e, FiniteRankModel.size2 (M := M) ((a e).map (evalRow (point2 s) e)) ≤ ρ)
     (hlg : ∀ e : ℕ, e * ρ - C ≤ FiniteRankModel.size2 (a e)) :
     (gen a h).HasFiniteDegree ∧ (gen a h).growthRate = ρ ∧ (gen a h).degree4 ≤ C ∧ (∀ e, a e ≤ (gen a h).b e) ∧
       Tendsto (fun s => FiniteRankModel.size2 (M := M) (⨆ e, (a e).map (evalRow (point2 s) e))) cofinite (𝓝 ρ) := by
   have low : ∀ e : ℕ, e * ρ - C ≤ FiniteRankModel.size2 ((gen a h).b e) := fun e => (hlg e).trans (FiniteRankModel.dim_mono (GradedSaturation.le_saturation a e))
-  have hrk : (gen a h).growthRate = ρ := growthRate_eq_of_linear_bounds low (GradedSaturation.dim_saturation_le_mul h hRealization)
+  have hrk : (gen a h).growthRate = ρ := growthRate_eq_of_linear_bounds low (GradedSaturation.dim_saturation_le_mul h homogeneousEvaluation)
   have third_joint_of_generation_and_bounds := finiteDegree_and_le_of_deficit_le (𝔟 := gen a h) (C := C) fun e => by rw [hrk]; linarith [low e]
-  exact ⟨third_joint_of_generation_and_bounds.1, hrk, third_joint_of_generation_and_bounds.2, GradedSaturation.le_saturation a, GradedSaturation.tendsto_dim_genericFiber_of_growth h hRealization hlg⟩
+  exact ⟨third_joint_of_generation_and_bounds.1, hrk, third_joint_of_generation_and_bounds.2, GradedSaturation.le_saturation a, GradedSaturation.tendsto_dim_genericFiber_of_growth h homogeneousEvaluation hlg⟩
 
 private theorem join_finiteDegree_and_growthRate (h : 𝔟.HasFiniteDegree) (h' : other2.HasFiniteDegree) :
     (𝔟.join2 other2).HasFiniteDegree ∧ (𝔟.join2 other2).growthRate = 𝔟.growthRate + other2.growthRate - (𝔟.inf2 other2).growthRate :=
@@ -184,17 +184,17 @@ end
 theorem pushforward_degree_and_eval_limit [Infinite K] {N : FiniteRankModel.{0} K} (d : FiniteRankModel.DimensionPreservingMap M N) (h : 𝔟.HasFiniteDegree) :
     (𝔟.pushforward2 d).HasFiniteDegree ∧ (𝔟.pushforward2 d).growthRate = 𝔟.growthRate ∧ (𝔟.pushforward2 d).degree4 ≤ 𝔟.degree4 ∧
       Tendsto (fun s => ValuedLattice.dist2 ((𝔟.pushforward2 d).eval2 (point2 s)) (d.inducedMap Unit (𝔟.eval2 (point2 s)))) cofinite (𝓝 0) := by
-  have hRealization : ∀ s e, (d.inducedMap (Fin e) (𝔟.b e)).map (evalRow (point2 s) e) ≤ d.inducedMap Unit (𝔟.eval2 (point2 s)) := fun s e =>
+  have homogeneousEvaluation : ∀ s e, (d.inducedMap (Fin e) (𝔟.b e)).map (evalRow (point2 s) e) ≤ d.inducedMap Unit (𝔟.eval2 (point2 s)) := fun s e =>
     (d.map_le _ _).trans ((d.inducedMap Unit).monotone (𝔟.eval_image_le_eval _ e))
   have hgr : ∀ s, FiniteRankModel.size2 (d.inducedMap Unit (𝔟.eval2 (point2 s))) = 𝔟.growthRate := fun s => by rw [d.rank_split_eq, 𝔟.dim_eval_eq_growthRate (pointToModel_ne_zero s)]
   obtain ⟨fin, hrk, third_joint_of_generation_and_bounds, le, lim⟩ := gen_finiteDegree_of_linear_bounds (𝔟.sat.mul.pushforward2 d) 𝔟.growthRate 𝔟.degree4
-    (fun s e => (FiniteRankModel.dim_mono (hRealization s e)).trans_eq (hgr s)) fun e => by rw [d.rank_split_eq]; linarith [h.growth_deficit_le_degree e]
+    (fun s e => (FiniteRankModel.dim_mono (homogeneousEvaluation s e)).trans_eq (hgr s)) fun e => by rw [d.rank_split_eq]; linarith [h.growth_deficit_le_degree e]
   refine ⟨fin, hrk, third_joint_of_generation_and_bounds, squeeze_zero (fun s => ValuedLattice.valDist_nonneg _ _) (fun s => ?_)
     (by simpa using (lim.const_sub 𝔟.growthRate).const_mul 2)⟩
   have h₁ := FiniteRankModel.dim_sup_add_dim_inf ((𝔟.pushforward2 d).eval2 (point2 s)) (d.inducedMap Unit (𝔟.eval2 (point2 s)))
   have h₂ : FiniteRankModel.size2 (M := N) (⨆ e, (d.inducedMap (Fin e) (𝔟.b e)).map (evalRow (point2 s) e)) ≤
       FiniteRankModel.size2 (M := N) ((𝔟.pushforward2 d).eval2 (point2 s) ⊓ d.inducedMap Unit (𝔟.eval2 (point2 s))) :=
-    FiniteRankModel.dim_mono (le_inf (iSup_mono fun e => SubmoduleModel.Sub.map_mono2 _ (le e)) (iSup_le (hRealization s)))
+    FiniteRankModel.dim_mono (le_inf (iSup_mono fun e => SubmoduleModel.Sub.map_mono2 _ (le e)) (iSup_le (homogeneousEvaluation s)))
   rw [hgr, dim_eval_eq_growthRate _ (pointToModel_ne_zero s), show (𝔟.pushforward2 d).growthRate = 𝔟.growthRate from hrk] at h₁
   simp only [ValuedLattice.dist2, FiniteRankModel.val_eq_dim]
   linarith

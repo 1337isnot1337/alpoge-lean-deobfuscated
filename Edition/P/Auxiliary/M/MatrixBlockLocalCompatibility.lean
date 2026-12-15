@@ -149,7 +149,7 @@ theorem matrix_block_comap_loc_reindexed (a : ι → Compatibility A) (g : P →
       · exact Or.inl (copy_index_ne y hj l)
 
 open Classical in
-private def representativeOrZero {Y Y' : Type} (B : Y → Y' → ℚ) (Q : Y × Y' → Prop) : ℚ :=
+private def choosePairValue {Y Y' : Type} (B : Y → Y' → ℚ) (Q : Y × Y' → Prop) : ℚ :=
   if h : ∃ p, Q p then B h.choose.1 h.choose.2 else 0
 
 private def blockActiveAt (a : ι → Compatibility A) (i : ι) (z : EuclideanPlane) (x : ∀ o, (matrixBlock a).X o) : Prop :=
@@ -163,7 +163,7 @@ private def blockEmptyAt (a : ι → Compatibility A) (i : ι) (z : EuclideanPla
 
 private def liftBlockKernel (a a' : ι → Compatibility A) (i : ι) (B : (∀ l, (a i).X l) → (∀ l, (a' i).X l) → ℚ) (z : EuclideanPlane)
     (x : ∀ o, (matrixBlock a).X o) (x' : ∀ o, (matrixBlock a').X o) : ℚ :=
-  ratIndicator (blockActiveAt a' i z x') * representativeOrZero B (fun p => blockMatchesAt a i z x p.1 ∧ blockMatchesAt a' i z x' p.2) +
+  ratIndicator (blockActiveAt a' i z x') * choosePairValue B (fun p => blockMatchesAt a i z x p.1 ∧ blockMatchesAt a' i z x' p.2) +
     ratIndicator (¬blockActiveAt a' i z x') * ratIndicator (blockEmptyAt a i z x)
 
 section factor
@@ -188,7 +188,7 @@ private theorem lift_block_kernel_other_copy {j : ι} (hj : i ≠ j) (hz : z = 0
   rw [liftBlockKernel, rat_indicator_of_false h, rat_indicator_of_true h, zero_mul, zero_add, one_mul]
 
 private theorem lift_block_kernel_same_copy (x) (y' : ∀ l, (a' i).X l) : liftBlockKernel a a' i B z x (copyIndex a' i y') =
-    representativeOrZero B fun p => blockMatchesAt a i z x p.1 ∧ blockMatchesAt a' i z (copyIndex a' i y') p.2 := by
+    choosePairValue B fun p => blockMatchesAt a i z x p.1 ∧ blockMatchesAt a' i z (copyIndex a' i y') p.2 := by
   have h : blockActiveAt a' i z (copyIndex a' i y') := ⟨fun _ => rfl, fun l _ e => by cases (copy_index_same y' l).symm.trans e⟩
   rw [liftBlockKernel, rat_indicator_of_true h, rat_indicator_of_false (not_not.2 h), zero_mul, add_zero, one_mul]
 

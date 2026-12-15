@@ -81,75 +81,75 @@ lemma exists_cycle_labels_and_involutions (τ : Equiv.Perm J) (e : J → ℕ) (h
     (∀ b : J → Fin 3 → ℕ, (∀ y, CycleLabelStep (e (τ y)) (b y) (b (τ y))) ↔ b = a) ∧
     (∀ y z, a y 0 = a z 0 → a y 1 = a z 1 → y = z) ∧ (∀ s y, σ s (σ s y) = y ∧ a (σ s y) 0 = a y 0 ∧
       a (σ s y) 1 = a (cond s (τ⁻¹ y) y) 2 ∧ (τ y = y → σ s y = y)) ∧ ∀ y, σ true (σ false y) = τ y := by
-  have huSpec3 : ∀ a b : J → Fin 3 → ℕ, (∀ y, CycleLabelStep (e (τ y)) (a y) (a (τ y))) → (∀ y, CycleLabelStep (e (τ y)) (b y) (b (τ y))) →
+  have hCycleLabelCompare : ∀ a b : J → Fin 3 → ℕ, (∀ y, CycleLabelStep (e (τ y)) (a y) (a (τ y))) → (∀ y, CycleLabelStep (e (τ y)) (b y) (b (τ y))) →
       a = b := fun a b ha hb => by
     have k : ∀ a b : J → Fin 3 → ℕ, (∀ y, CycleLabelStep (e (τ y)) (a y) (a (τ y))) → (∀ y, CycleLabelStep (e (τ y)) (b y) (b (τ y))) →
         ∀ n y, a y 2 = n → b y 0 ≤ a y 0 := fun a b ha hb n => by
       induction n with
       | zero => intro y q; have := ha y; have := hb y; unfold CycleLabelStep at *; omega
       | succ n i => intro y q; have := ha y; have := hb y; have := i (τ y); unfold CycleLabelStep at *; omega
-    have hK6 : ∀ y, a y 0 = b y 0 := fun y => le_antisymm (k b a hb ha _ y rfl) (k a b ha hb _ y rfl)
-    have k1_2 : ∀ n y, a y 1 = n → b y 1 = n := fun n => by
+    have hFirstLabelEq : ∀ y, a y 0 = b y 0 := fun y => le_antisymm (k b a hb ha _ y rfl) (k a b ha hb _ y rfl)
+    have hSecondLabelTransfer : ∀ n y, a y 1 = n → b y 1 = n := fun n => by
       induction n with
       | zero => exact τ.surjective.forall.2 fun y q => by
-                  have := ha y; have := hb y; have := hK6 y; unfold CycleLabelStep at *; omega
+                  have := ha y; have := hb y; have := hFirstLabelEq y; unfold CycleLabelStep at *; omega
       | succ n i => exact τ.surjective.forall.2 fun y q => by
-                      have := ha y; have := hb y; have := hK6 y; have := i y; unfold CycleLabelStep at *; omega
-    have k2 : ∀ n y, a y 2 = n → b y 2 = n := fun n => by
+                      have := ha y; have := hb y; have := hFirstLabelEq y; have := i y; unfold CycleLabelStep at *; omega
+    have hThirdLabelTransfer : ∀ n y, a y 2 = n → b y 2 = n := fun n => by
       induction n with
-      | zero => intro y q; have := ha y; have := hb y; have := hK6 y; unfold CycleLabelStep at *; omega
-      | succ n i => intro y q; have := ha y; have := hb y; have := hK6 y; have := i (τ y); unfold CycleLabelStep at *; omega
+      | zero => intro y q; have := ha y; have := hb y; have := hFirstLabelEq y; unfold CycleLabelStep at *; omega
+      | succ n i => intro y q; have := ha y; have := hb y; have := hFirstLabelEq y; have := i (τ y); unfold CycleLabelStep at *; omega
     ext y i; fin_cases i
-    exacts [hK6 y, (k1_2 _ y rfl).symm, (k2 _ y rfl).symm]
+    exacts [hFirstLabelEq y, (hSecondLabelTransfer _ y rfl).symm, (hThirdLabelTransfer _ y rfl).symm]
   choose l l1 routing_lower_bound using fun y => exists_min_image {z | τ.SameCycle z y} e ⟨y, by simp; rfl⟩
   simp only [mem_filter, mem_univ, true_and] at l1 routing_lower_bound
-  have routing_index_count_le_two_pow_T : ∀ y z, τ.SameCycle y z → l y = l z := fun y z h =>
+  have hLeaderSameCycle : ∀ y z, τ.SameCycle y z → l y = l z := fun y z h =>
     he (le_antisymm (routing_lower_bound _ _ ((l1 z).trans h.symm)) (routing_lower_bound _ _ ((l1 y).trans h)))
   let n := fun y => Function.minimalPeriod τ (l y)
   have n0 : ∀ y, 0 < n y := fun y => Function.minimalPeriod_pos_of_mem_periodicPts (τ.injective.mem_periodicPts _)
   choose p p1 p2 using fun y => show ∃ i < n y, τ^[i] (l y) = y from by
     obtain ⟨i, -, h⟩ := (l1 y).exists_pow_eq'
     exact ⟨_, Nat.mod_lt i (n0 y), Function.iterate_mod_minimalPeriod_eq.trans h⟩
-  have routing_cost_le_q_mul_overflow : ∀ y i, l (τ^[i] (l y)) = l y := fun y i => routing_index_count_le_two_pow_T _ _ (Equiv.Perm.sameCycle_pow_left.2 (l1 y))
-  have hStep16 : ∀ y i, i ≤ n y → p (τ^[i] (l y)) = if i = n y then 0 else i := fun y i h => by
+  have hLeaderIterate : ∀ y i, l (τ^[i] (l y)) = l y := fun y i => hLeaderSameCycle _ _ (Equiv.Perm.sameCycle_pow_left.2 (l1 y))
+  have hPositionIterate : ∀ y i, i ≤ n y → p (τ^[i] (l y)) = if i = n y then 0 else i := fun y i h => by
     have a := p1 (τ^[i] (l y)); have b := p2 (τ^[i] (l y))
-    simp only [n, routing_cost_le_q_mul_overflow] at a b
+    simp only [n, hLeaderIterate] at a b
     split_ifs with q
     · exact (Function.iterate_eq_iterate_iff_of_lt_minimalPeriod a (n0 y)).1 (b.trans (q ▸ Function.iterate_minimalPeriod))
     · exact (Function.iterate_eq_iterate_iff_of_lt_minimalPeriod a (h.lt_of_ne q)).1 b
   have inj : ∀ y z, l y = l z → p y = p z → y = z := fun y z a b => by rw [← p2 y, a, b, p2]
-  have overflow_le_bucket_capacity : ∀ y, l (τ y) = l y := fun y => routing_index_count_le_two_pow_T _ _ (by simp; rfl)
-  have hPeriod3 : ∀ y, n (τ y) = n y := fun y => congrArg (Function.minimalPeriod τ) (overflow_le_bucket_capacity y)
-  have hPeriod2 : ∀ y i, n (τ^[i] (l y)) = n y := fun y i => congrArg (Function.minimalPeriod τ) (routing_cost_le_q_mul_overflow y i)
-  have hSucc : ∀ y, p (τ y) = if p y + 1 = n y then 0 else p y + 1 := fun y => by
-    rw [← hStep16 y _ (p1 y), Function.iterate_succ_apply', p2]
-  have hAux12 : ∀ y, l y = y ↔ p y = 0 := fun y => ⟨fun h => by simpa [h] using hStep16 y 0 zero_le, fun h => by
+  have hLeaderTau : ∀ y, l (τ y) = l y := fun y => hLeaderSameCycle _ _ (by simp; rfl)
+  have hPeriodTau : ∀ y, n (τ y) = n y := fun y => congrArg (Function.minimalPeriod τ) (hLeaderTau y)
+  have hPeriodIterate : ∀ y i, n (τ^[i] (l y)) = n y := fun y i => congrArg (Function.minimalPeriod τ) (hLeaderIterate y i)
+  have hPositionTau : ∀ y, p (τ y) = if p y + 1 = n y then 0 else p y + 1 := fun y => by
+    rw [← hPositionIterate y _ (p1 y), Function.iterate_succ_apply', p2]
+  have hLeaderIffPositionZero : ∀ y, l y = y ↔ p y = 0 := fun y => ⟨fun h => by simpa [h] using hPositionIterate y 0 zero_le, fun h => by
     simpa [h] using p2 y⟩
   have ok : ∀ y, CycleLabelStep (e (τ y)) ![e (l y), p y, n y - 1 - p y] ![e (l (τ y)), p (τ y), n (τ y) - 1 - p (τ y)] := fun y => by
-    have := p1 y; have := hSucc y
-    simp only [CycleLabelStep, Matrix.cons_val, Ne, he.eq_iff, hAux12, hPeriod3]
-    exact ⟨overflow_le_bucket_capacity y, routing_lower_bound _ _ (.refl ..), by split_ifs at this <;> omega⟩
-  refine ⟨_, fun s y => τ^[n y - p y - cond s 0 1] (l y), fun y i => ?_, fun b => ⟨fun h => huSpec3 _ _ h ok, by
+    have := p1 y; have := hPositionTau y
+    simp only [CycleLabelStep, Matrix.cons_val, Ne, he.eq_iff, hLeaderIffPositionZero, hPeriodTau]
+    exact ⟨hLeaderTau y, routing_lower_bound _ _ (.refl ..), by split_ifs at this <;> omega⟩
+  refine ⟨_, fun s y => τ^[n y - p y - cond s 0 1] (l y), fun y i => ?_, fun b => ⟨fun h => hCycleLabelCompare _ _ h ok, by
     rintro rfl; exact ok⟩, fun y z a b => inj y z (he a) b, fun s y => ?_, fun y => ?_⟩
   · have : n y ≤ card J := Function.minimalPeriod_le_card
     have := p1 y; fin_cases i <;> simp [h1] <;> omega
   · have a := p1 y
-    have b := hStep16 y (n y - p y - cond s 0 1) (by omega)
-    have c := hSucc (τ⁻¹ y); have c' := hPeriod3 (τ⁻¹ y); have := p1 (τ⁻¹ y)
+    have b := hPositionIterate y (n y - p y - cond s 0 1) (by omega)
+    have c := hPositionTau (τ⁻¹ y); have c' := hPeriodTau (τ⁻¹ y); have := p1 (τ⁻¹ y)
     simp only [Equiv.Perm.coe_inv, Equiv.apply_symm_apply] at c c' this ⊢
-    refine ⟨inj _ _ (by simp only [routing_cost_le_q_mul_overflow]) ?_, congrArg e (routing_cost_le_q_mul_overflow ..), ?_, fun q => ?_⟩
-    · rw [hStep16 _ _ (by omega), hPeriod2, b]; cases s <;> simp only [cond] <;> split_ifs <;> omega
+    refine ⟨inj _ _ (by simp only [hLeaderIterate]) ?_, congrArg e (hLeaderIterate ..), ?_, fun q => ?_⟩
+    · rw [hPositionIterate _ _ (by omega), hPeriodIterate, b]; cases s <;> simp only [cond] <;> split_ifs <;> omega
     · cases s <;> simp only [cond, Matrix.cons_val] at b ⊢ <;> rw [b] <;> split_ifs at c ⊢ <;> omega
     · rw [(l1 y).eq_of_right q]; exact Function.iterate_fixed q _
   · have a := p1 y
-    refine inj _ _ (by simp only [routing_cost_le_q_mul_overflow, overflow_le_bucket_capacity]) ?_
-    rw [hStep16 _ _ (by omega), hPeriod2, hStep16 _ _ (by omega), hSucc]; simp only [cond]; split_ifs <;> omega
+    refine inj _ _ (by simp only [hLeaderIterate, hLeaderTau]) ?_
+    rw [hPositionIterate _ _ (by omega), hPeriodIterate, hPositionIterate _ _ (by omega), hPositionTau]; simp only [cond]; split_ifs <;> omega
 
 def TaggedPairing {J T V : Type} (ac : J → Prop) (isAscending : J → F) (tg : J → T) (evalCoeffs : J → V) : Prop := ∀ i, ac i →
   ∃ j, ac j ∧ tg i = tg j ∧ isAscending i ≠ isAscending j ∧ evalCoeffs i = evalCoeffs j ∧ ∀ k, ac k → tg i = tg k → k = i ∨ k = j
 lemma pairing_indicator_eq {J CodeBit Kv : Type} (y : J × ((Bool ⊕ CodeBit) ⊕ Kv) → F) : pairConsistencyIndicator y = indicator2 (TaggedPairing (fun j => y (j, .inl (.inl true)) = 1)
     (fun j => y (j, .inl (.inl false))) (fun j k => y (j, .inl (.inr k))) fun j k => y (j, .inr k)) := by
-  refine boolIndicator_congr ⟨fun h i a => ?_, fun h => ⟨fun i a => ?_, fun i j m => ?_⟩⟩
+  refine bool_indicator_congr ⟨fun h i a => ?_, fun h => ⟨fun i a => ?_, fun i j m => ?_⟩⟩
   · obtain ⟨j, m, r, u⟩ := h.1 i a
     exact ⟨j, m.2.1, funext m.2.2, r, funext (h.2 i j m), fun k b e => u k ⟨a, b, congrFun e⟩⟩
   · obtain ⟨j, b, e, r, -, u⟩ := h i a

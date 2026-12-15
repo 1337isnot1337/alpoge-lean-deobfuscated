@@ -44,9 +44,9 @@ lemma HasGraphOn.ext (h : HasGraphOn TaggedIndex s a) {Ψ : (κ ⊕ μ → F) �
     funext i; cases i <;> rfl
   rw [e1, e2, h2 x hx]
   by_cases q : (fun k => b (.inl k)) = a x
-  · rw [q, e x hx, boolIndicator_of_true rfl, one_mul]
-    exact boolIndicator_congr (by simp [funext_iff, ← q])
-  · rw [boolIndicator_of_false q, zero_mul, boolIndicator_of_false fun o => q (by rw [o]; rfl)]
+  · rw [q, e x hx, bool_indicator_of_true rfl, one_mul]
+    exact bool_indicator_congr (by simp [funext_iff, ← q])
+  · rw [bool_indicator_of_false q, zero_mul, bool_indicator_of_false fun o => q (by rw [o]; rfl)]
 
 lemma HasGraphOn.extend_by_composition (h : HasGraphOn TaggedIndex s a) {f : (κ → F) → μ → F} (h' : hasGraphSizeBound s' f) (e : ∀ x, TaggedIndex x → g x = f (a x)) :
     HasGraphOn TaggedIndex (s + s') fun x => Sum.elim (a x) (g x) :=
@@ -74,7 +74,7 @@ lemma HasGraphOn.extend_by_keyed_lookup {Q D K V Z : Type} [Fintype Q] [Fintype 
     (fun y => Sum.elim (queryMap fun i => y (.inl i)) (proj2 fun i => y (.inl i)))
     (fun y => Sum.elim (fun j k => y (.inr (j, k))) (hOpp3 fun i => y (.inl i))) (by simpa using h1.trans h2)
     (by rintro (j | j) k; exacts [(lq j k).reindex2 _, (ld j k).reindex2 _])
-    (by rintro (j | j) k; exacts [.coord3 _, (lv j k).reindex2 _])) ?_) fun x hx b => boolIndicator_congr ?_
+    (by rintro (j | j) k; exacts [.coord3 _, (lv j k).reindex2 _])) ?_) fun x hx b => bool_indicator_congr ?_
   · calc _ ≤ q * N * q * q ^ 2 := by rw [Fintype.card_sum]; gcongr
       _ = _ := by ring
   simp only [Sum.elim_inl, Sum.elim_inr, Sum.forall, e1 x hx, (e2 x hx _).1, (e2 x hx _).2, hAux.eq_iff]
@@ -118,49 +118,49 @@ lemma hasGraphSizeBound.weight_le_indicator {J : Type} [Fintype J] {w : ℕ} (n 
   rintro ⟨rfl, h⟩
   exact ⟨fun t => hc _ t, by rw [h]; exact iff_of_eq (congrArg (· ≤ _) (hc _ _).symm)⟩
 
-lemma hasGraphSizeBound.curve_point_gives_solution [Fintype ι] {R : Type} [Fintype R] (e : R ↪ ι) {component2 : R → Option (ℕ × Bool)} {i₀ k w : ℕ} (σ : ℕ)
+lemma hasGraphSizeBound.embedded_growth_indicator [Fintype ι] {R : Type} [Fintype R] (e : R ↪ ι) {component2 : R → Option (ℕ × Bool)} {i₀ k w : ℕ} (σ : ℕ)
     (hl : ∀ r j, component2 r = some j → i₀ ≤ j.1 ∧ j.1 < i₀ + k) (hw : card ι + 2 * k < 2 ^ w) :
     hasGraphSizeBound (50 * (card ι + 2 * k + 1) * (w + 1)) fun x (_ : Unit) =>
       indicator2 ((∀ p, (¬ ∃ r, e r = p) → x p = 0) ∧ DecodeBudget.Good σ component2 fun r => x (e r)) := by
   have hR := Fintype.card_le_of_embedding e
-  let stepFiber := fun j : Fin k × Bool => {r // component2 r = some (i₀ + j.1, j.2)}
-  have hF : ∑ j, card (stepFiber j) ≤ card R := by
+  let indexFibre := fun j : Fin k × Bool => {r // component2 r = some (i₀ + j.1, j.2)}
+  have hF : ∑ j, card (indexFibre j) ≤ card R := by
     rw [← Fintype.card_sigma]
     refine Fintype.card_le_of_injective (fun p => p.2.1) ?_
     rintro ⟨⟨j, b⟩, r, h⟩ ⟨⟨j', b'⟩, r', h'⟩ (rfl : r = r')
     obtain ⟨h1, rfl⟩ := Prod.mk.inj (Option.some.inj (h.symm.trans h'))
     obtain rfl : j = j' := Fin.ext (Nat.add_left_cancel h1)
     rfl
-  have h1 : hasGraphSizeBound (∑ j, 20 * (card (stepFiber j) + 1) * (w + 1)) fun (x : ι → F) (j : Fin k × Bool) =>
-      indicator2 (wt (fun r : stepFiber j => x (e r)) ≤ σ) :=
-    congr_fun2 (hasSizeBound.prod_sum_size fun j => reindex_vars (hasGraphSizeBound.weight_le_indicator (w := w) σ (act := fun x (r : stepFiber j) => x (e r)) (fun _ => .coord3 _)
-      (by have := Fintype.card_subtype_le fun r => component2 r = some (i₀ + j.1, j.2); simp only [stepFiber]; omega))
+  have h1 : hasGraphSizeBound (∑ j, 20 * (card (indexFibre j) + 1) * (w + 1)) fun (x : ι → F) (j : Fin k × Bool) =>
+      indicator2 (wt (fun r : indexFibre j => x (e r)) ≤ σ) :=
+    congr_fun2 (hasSizeBound.prod_sum_size fun j => reindex_vars (hasGraphSizeBound.weight_le_indicator (w := w) σ (act := fun x (r : indexFibre j) => x (e r)) (fun _ => .coord3 _)
+      (by have := Fintype.card_subtype_le fun r => component2 r = some (i₀ + j.1, j.2); simp only [indexFibre]; omega))
       (Sum.map id fun _ => j)) fun x => by simp [prod_boolIndicator, funext_iff]
   have h2 := hasGraphSizeBound.weight_le_indicator (ι := ι ⊕ Fin k × Bool) (w := w) 0 (J := ι ⊕ Fin k × Bool)
     (act := fun y => Sum.elim (fun p => if ∃ r, e r = p then 0 else y (.inl p)) fun j => y (.inr j) + 1)
     (by rintro (p | j); exacts [(DependsOnOneCoord.coord3 _).map fun a => if ∃ r, e r = p then 0 else a, (DependsOnOneCoord.coord3 _).map (· + 1)])
     (by simp; omega)
   refine congr_fun2 (of_size_le (hasGraphSizeBound.use (h1.reindex2 (R := ι ⊕ Unit) .inl)
-    (reindex_vars h2 (Sum.elim (Sum.map .inl id) fun u => .inl (.inr u)))) ?_) fun y => boolIndicator_congr ?_
+    (reindex_vars h2 (Sum.elim (Sum.map .inl id) fun u => .inl (.inr u)))) ?_) fun y => bool_indicator_congr ?_
   · rw [← sum_mul, ← mul_sum, sum_add_distrib]
     have := Nat.mul_le_mul_right (w + 1) (hF.trans hR)
     simp only [sum_const, card_univ, Fintype.card_sum, Fintype.card_prod, Fintype.card_fin, Fintype.card_bool,
       smul_eq_mul]
     nlinarith [Nat.zero_le (k * w), Nat.zero_le (card ι * w)]
   simp only [Sum.elim_inl, Sum.elim_inr, Sum.map_inl, Sum.map_inr, id]
-  refine iff_of_eq (congrArg _ (funext fun _ => boolIndicator_congr ?_))
+  refine iff_of_eq (congrArg _ (funext fun _ => bool_indicator_congr ?_))
   obtain ⟨x, hx⟩ : ∃ x : ι → F, ∀ i, y (.inl i) = x i := ⟨_, fun _ => rfl⟩
   simp only [hx]
-  have c : ∀ j : Fin k × Bool, wt (fun r : stepFiber j => x (e r)) = left_independent_input_proof component2 (fun r => x (e r)) (i₀ + j.1, j.2) := fun j => by
+  have c : ∀ j : Fin k × Bool, wt (fun r : indexFibre j => x (e r)) = left_independent_input_proof component2 (fun r => x (e r)) (i₀ + j.1, j.2) := fun j => by
     unfold wt left_independent_input_proof
     refine card_bij (fun r _ => r.1) (fun r h => by simpa [r.2] using h) (fun _ _ _ _ => Subtype.ext) fun r h => ?_
     have h := (mem_filter.1 h).2
     exact ⟨⟨r, h.1⟩, by simpa using h.2, rfl⟩
-  have b1 : ∀ a : F, ¬ a = 1 ↔ a = 0 := by decide
-  have b2 : ∀ p : Prop, (indicator2 p : F) + 1 = 0 ↔ p := fun p => by by_cases p <;> simp [*]; decide
+  have hNeOneIffEqZero : ∀ a : F, ¬ a = 1 ↔ a = 0 := by decide
+  have hIndicatorAddOneEqZero : ∀ p : Prop, (indicator2 p : F) + 1 = 0 ↔ p := fun p => by by_cases p <;> simp [*]; decide
   simp only [c]
   simp only [wt, Nat.le_zero, card_eq_zero, filter_eq_empty_iff, mem_univ, true_imp_iff, Sum.forall,
-    Sum.elim_inl, Sum.elim_inr, b1, b2, ite_eq_left_iff]
+    Sum.elim_inl, Sum.elim_inr, hNeOneIffEqZero, hIndicatorAddOneEqZero, ite_eq_left_iff]
   refine and_congr Iff.rfl ⟨fun h j => h _, fun h j => ?_⟩
   by_cases q : i₀ ≤ j.1 ∧ j.1 < i₀ + k
   · simpa [Nat.add_sub_cancel' q.1] using h (⟨j.1 - i₀, by omega⟩, j.2)

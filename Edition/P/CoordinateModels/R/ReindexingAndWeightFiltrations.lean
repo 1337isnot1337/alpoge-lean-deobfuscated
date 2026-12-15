@@ -23,8 +23,8 @@ variable {φ : κ → ι} (h : ∀ k, depPrime k = dep (φ k))
 omit [Fact p.Prime] in
 theorem ev_genericWitt_eq_rename : ev K depPrime (fun k => wittVariables p dep K (φ k)) = rename (mapCoordIndex φ h) := by
   refine MvPolynomial.algHom_ext fun v => ?_
-  have hWitness : v.1.2 < dep (φ v.1.1) := h v.1.1 ▸ v.2
-  rw [ev_X, rename_X, wittVariables, WittVector.coeff_mk, dite_eq_left hWitness]
+  have hIndexLtDep : v.1.2 < dep (φ v.1.1) := h v.1.1 ▸ v.2
+  rw [ev_X, rename_X, wittVariables, WittVector.coeff_mk, dite_eq_left hIndexLtDep]
   rfl
 
 theorem wittMap_rename_genericWitt (k : κ) :
@@ -126,7 +126,7 @@ theorem mem_weightAtMost_of_filtration (hn : ∀ l, dep l ≤ n) {x : ℤ} (hQ :
   have hp : (0 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
   refine mem_weightAtMost_iff.2 fun a ha => ?_
   have h1 := WittAuxiliary.mem_weightFiltration_iff.1 hQ a ha
-  rw [WittAuxiliary.weight_natCast] at h1
+  rw [WittAuxiliary.weight_nat_cast] at h1
   have h2 : ((Finsupp.weight (scaledCoordWeight p n T) a : ℕ) : ℝ) ≤ x := by exact_mod_cast h1
   rw [le_div_iff₀ (by positivity), ← scaled_weight_eq_index_weight_mul hn]
   gcongr

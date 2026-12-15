@@ -58,7 +58,7 @@ theorem ev_witt_variables (Q : CoordPolynomial K dep) : ev K dep (wittVariables 
     rfl
   exact DFunLike.congr_fun this Q
 
-theorem eval_zero_length_eq_bot (Q : CoordPolynomial K dep) : ev K dep (0 : CoordinateFamily p ι K) Q = constantCoeff Q := by
+theorem ev_zero_eq_constant_coeff (Q : CoordPolynomial K dep) : ev K dep (0 : CoordinateFamily p ι K) Q = constantCoeff Q := by
   have : ev K dep (0 : CoordinateFamily p ι K) = aeval (0 : CoordIndex dep → K) := by
     refine algHom_ext fun v => ?_
     rw [ev_X, aeval_X]
@@ -172,7 +172,7 @@ theorem D_zero : D p K (0 : WittMultiIndex dep) = 1 := by
   exact h'
 
 theorem constant_coeff_diff (I : WittMultiIndex dep) (Q : CoordPolynomial K dep) : constantCoeff (D p K I Q) = Q.coeff I := by
-  rw [← eval_zero_length_eq_bot (p := p), ← coeff_ev_add_variables_eq_ev_diff, CoordinateFamily.map_zero5, zero_add, ev_witt_variables]
+  rw [← ev_zero_eq_constant_coeff (p := p), ← coeff_ev_add_variables_eq_ev_diff, CoordinateFamily.map_zero5, zero_add, ev_witt_variables]
 
 theorem diff_mul [DecidableEq ι] (I : WittMultiIndex dep) (Q R : CoordPolynomial K dep) :
     D p K I (Q * R) = ∑ q ∈ Finset.HasAntidiagonal.antidiagonal I, D p K q.1 Q * D p K q.2 R := by
@@ -289,12 +289,12 @@ theorem slot_degree_of_mem_translate_support [DecidableEq ι] {y : CoordinateFam
   have h0 : slotDegree p c l = 0 := by
     rw [slotDegree, Finsupp.weight_apply]
     refine Finset.sum_eq_zero fun v hWitness => ?_
-    have hEvalEq : v.1.1 ≠ l := by
+    have hFstNe : v.1.1 ≠ l := by
       rintro rfl
       refine hNonzero ?_
       rw [ev, aeval_monomial, Finsupp.prod, Finset.prod_eq_zero hWitness, mul_zero]
       rw [hl, WittVector.zero_coeff, zero_pow (Finsupp.mem_support_iff.1 hWitness)]
-    simp [hEvalEq]
+    simp [hFstNe]
   rw [e, Pi.add_apply, h0, zero_add]
 
 theorem diff_single_X_triangular [DecidableEq ι] (v u : CoordIndex dep) :
@@ -356,7 +356,7 @@ theorem pderiv_eq_zero_of_slot_diff_eq_zero [Finite ι] [DecidableEq ι] {l : ι
       · rw [(diff_single_X_triangular v u).2.1 hlt, zero_mul]
       · push Not at hlt
         have hul : u.1.1 = l := hlt.1.trans hWitness
-        have hComp2 : v.1.2 < u.1.2 := lt_of_le_of_ne hlt.2 fun e' => hu (AdditionPullback.coord_ext hlt.1 e'.symm)
+        have hSndLt : v.1.2 < u.1.2 := lt_of_le_of_ne hlt.2 fun e' => hu (AdditionPullback.coord_ext hlt.1 e'.symm)
         have hu2 : u.1.2 < dep l := hul ▸ u.2
         rw [ih (dep l - u.1.2) (by omega) u hul rfl, mul_zero]
     · simp

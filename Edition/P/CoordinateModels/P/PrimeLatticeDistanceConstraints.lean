@@ -32,7 +32,7 @@ def exists_bounded_coeffs_det_ne_zero (d B : ℕ) : List (Fin d → ℤ) :=
 def up (A : Type) [IntCast A] (x : LatticeExpression (Constraint (CoordinateFamily ℤ))) : LatticeExpression (Constraint (CoordinateFamily A)) :=
   x.map (Constraint.map fun z l => (z l : A))
 
-structure ConstParams where
+structure EstimateParameters where
   n : ℕ
   r₀ : ℕ
   B : ℕ
@@ -45,8 +45,8 @@ structure ConstParams where
   γ₂ : ℝ
   twistedBlock : ℝ
 
-namespace ConstParams
-variable (c : ConstParams)
+namespace EstimateParameters
+variable (c : EstimateParameters)
 def tailWeights : Fin 7 → ℝ≥0 := ![0, 0, 0, 0, 1, 1, 1]
 def w₁ : Fin 7 → ℝ≥0 := ![c.alpha, c.packedVertexRule, 0, 0, 0, 0, 0]
 def w₂ : Fin 7 → ℝ≥0 := ![c.alpha, c.packedVertexRule, c.alpha, c.packedVertexRule, 0, 0, 0]
@@ -73,11 +73,11 @@ structure DistanceBounds (D : ExpressionDistance) (p : ℕ) [Fact p.Prime] (N : 
   hVertZero : ∀ v z, D p c.n N (.atom (.t (pairSignature v z) Finset.univ (2 * c.θ))) (up _ (c.d v)) = 0
   hUnitAdd : ∀ x y : ZMod (p ^ c.n), IsUnit y → IsUnit (x + y) →
     c.twistedBlock ≤ D p c.n N (.atom (.t ![x, y, x, y, 0, 0, 0] Finset.univ c.θ)) (up _ c.k₂)
-end ConstParams
+end EstimateParameters
 
 def HasUniformConstants (D : ExpressionDistance) : Prop :=
   ∃ C : ℝ, ∀ (r₀ : ℕ) (L : ℝ) (alpha packedVertexRule : ℝ≥0), 1 ≤ r₀ → alpha ≤ 3 / 5 → 1 / 2 ≤ packedVertexRule → packedVertexRule ≤ 3 / 5 →
-    ∃ (c : ConstParams) (T Λ N₀ P₀ : ℝ), c.r₀ = r₀ ∧ c.alpha = alpha ∧ c.packedVertexRule = packedVertexRule ∧ 0 < c.n ∧ 0 < T ∧ L ≤ Λ ∧ 0 < c.θ ∧ 0 < c.twistedBlock ∧
+    ∃ (c : EstimateParameters) (T Λ N₀ P₀ : ℝ), c.r₀ = r₀ ∧ c.alpha = alpha ∧ c.packedVertexRule = packedVertexRule ∧ 0 < c.n ∧ 0 < T ∧ L ≤ Λ ∧ 0 < c.θ ∧ 0 < c.twistedBlock ∧
       (∀ e : ℕ, 1 ≤ e → e ≤ r₀ ^ 2 → T * ((e - 1) * Λ - C * e) ≤ c.g e) ∧
       0 ≤ c.γ₁ ∧ c.γ₁ ≤ T * ((alpha + packedVertexRule) * Λ + C) ∧ 0 ≤ c.γ₂ ∧ c.γ₂ < c.g₂ ∧
       ∀ (p : ℕ) [Fact p.Prime] (N : ℝ), P₀ ≤ p → N₀ ≤ N → N ^ 3 ≤ p → c.DistanceBounds D p N
@@ -89,13 +89,13 @@ def ApproximatesDistance (X : ExponentVector) (D : ExpressionDistance) : Prop :=
       (E : IsPlaneNorm n → SampleDomain → ZMod (p ^ n)) (y : V → CoordinateFamily (ZMod (p ^ n))),
       X p W n ζ (σ ^ 2) → Uniform2 (fun ω α => E α ω) → σ₀ ≤ σ → σ ^ 3 ≤ p →
       let val := fun x : LatticeExpression (StageDatum (CoordinateFamily (ZMod (p ^ n))) n) => x.eval (stageSubspace ζ E σ)
-      let ell := ValuedLattice.rel (val (s.M n)) (val (s.CoordPolynomial n))
-      v₀ ≤ ell ∧ ∀ q ∈ 𝒲,
+      let relationValue := ValuedLattice.rel (val (s.M n)) (val (s.CoordPolynomial n))
+      v₀ ≤ relationValue ∧ ∀ q ∈ 𝒲,
         |ValuedLattice.rel (val ((q.1.map (Constraint.map y)).compose_sum (s.S n))) (val ((q.2.map (Constraint.map y)).compose_sum (s.S n))) -
-          ell * D p n (s.N * σ) (q.1.map (Constraint.map y)) (q.2.map (Constraint.map y))| ≤ η * ell
+          relationValue * D p n (s.N * σ) (q.1.map (Constraint.map y)) (q.2.map (Constraint.map y))| ≤ η * relationValue
 
 def IsAdmissibleExtension (R : GrowthScale) (τ : Fin 7 → ℝ≥0) (x : CoordinateFamily IntegerSequence) : Prop :=
-  ∀ l, R.batchedBoxRep (x l) ∧ R.budget (fun i => Real.log (max 1 |(x l i : ℝ)|)) < τ l
+  ∀ l, R.ExpBounded (x l) ∧ R.budget (fun i => Real.log (max 1 |(x l i : ℝ)|)) < τ l
 
 def upper_companion (i m : ℕ) (x : CoordinateFamily IntegerSequence) : CoordinateFamily (ZMod m) := fun l => (x l i : ZMod m)
 

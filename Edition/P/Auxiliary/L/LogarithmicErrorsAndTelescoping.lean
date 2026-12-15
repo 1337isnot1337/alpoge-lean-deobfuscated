@@ -35,7 +35,7 @@ theorem telescope {𝔲 h : ℝ → ℝ} {η : ℝ} {n : ℕ}
     rw [e, Nat.cast_succ]
     linarith
 
-theorem of_step_range_subset {𝔲 h : ℝ → ℝ} (hContinuous : Continuous 𝔲) (hh : Continuous h)
+theorem sub_le_sub_of_adjacent_increments {𝔲 h : ℝ → ℝ} (hContinuous : Continuous 𝔲) (hh : Continuous h)
     (step : ∀ η r, 0 < η → η ≤ r → r + η ≤ 1 → h r - h (r - η) ≤ 𝔲 (r + η) - 𝔲 r) :
     h 1 - h 0 ≤ 𝔲 1 - 𝔲 0 := by
   have hIncrementLe : ∀ n : ℕ, h (1 - 1 / (n + 1)) - h 0 ≤ 𝔲 1 - 𝔲 (1 / (n + 1)) := by

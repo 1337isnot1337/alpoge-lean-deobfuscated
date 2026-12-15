@@ -28,7 +28,7 @@ theorem modularAction_eq_of_mem_iff {N N' : Condition p m} (h : ∀ v, g.1 v ∈
 theorem modularAction_span_singleton (g : LinearGroup p m) (v : LevelVector p m) : modularAction g (toFamily2 v) = toFamily2 (g.1 v) := by
   rw [modularAction, Submodule.map_span, Set.image_singleton, LinearEquiv.coe_coe]
 
-theorem basis_image_one (l : ℕ) : PrimeCoordinates.survives (1 : LinearGroup p m) l = basisVector l := rfl
+theorem survives_one (l : ℕ) : PrimeCoordinates.survives (1 : LinearGroup p m) l = basisVector l := rfl
 theorem LinearGroup.mul_apply2 (g g' : LinearGroup p m) (v : LevelVector p m) : (g * g').1 v = g.1 (g'.1 v) := rfl
 
 theorem mapsLevels.mul {g' : LinearGroup p m} {k'' : ℕ →₀ ℤ} (h : mapsLevels g k' k'') (h' : mapsLevels g' k k') : mapsLevels (g * g') k k'' :=
@@ -71,13 +71,13 @@ theorem scaleCoordinate_eq_zero_iff (v : LevelVector p m) (l : ℕ) : (scaleCoor
 theorem scaleCoordinate_preserves_grading (b : ℕ) (k : ℕ →₀ ℤ) : mapsLevels (scaleCoordinate b u) k k := fun _ =>
   modularAction_eq_of_mem_iff fun v => by simp only [mem_grade_iff, scaleCoordinate_eq_zero_iff]
 
-def swapNodeAssignments (p m a b : ℕ) : LinearGroup p m :=
+def swapBasis (p m a b : ℕ) : LinearGroup p m :=
   ⟨Finsupp.domLCongr (Equiv.swap a b), ((eventually_ne_atTop a).and (eventually_ne_atTop b)).mono fun l hl => by
     rw [Finsupp.domLCongr_single, Equiv.swap_apply_of_ne_of_ne hl.1 hl.2]⟩
-theorem swapNodes_basis (a b l : ℕ) : (swapNodeAssignments p m a b).1 (basisVector l) = basisVector (Equiv.swap a b l) := Finsupp.domLCongr_single ..
+theorem swapNodes_basis (a b l : ℕ) : (swapBasis p m a b).1 (basisVector l) = basisVector (Equiv.swap a b l) := Finsupp.domLCongr_single ..
 
 theorem exists_basis_images_zero_one (h : a ≠ b) : ∃ g : LinearGroup p m, PrimeCoordinates.survives g 0 = basisVector a ∧ PrimeCoordinates.survives g 1 = basisVector b := by
-  refine ⟨swapNodeAssignments p m 0 a * swapNodeAssignments p m 1 (Equiv.swap 0 a b), ?_, ?_⟩
+  refine ⟨swapBasis p m 0 a * swapBasis p m 1 (Equiv.swap 0 a b), ?_, ?_⟩
   · have : Equiv.swap 0 a b ≠ 0 := fun e => h (by simpa using (Equiv.swap_apply_eq_iff.1 e).symm)
     rw [PrimeCoordinates.survives, LinearGroup.mul_apply2, swapNodes_basis, Equiv.swap_apply_of_ne_of_ne zero_ne_one this.symm, swapNodes_basis,
       Equiv.swap_apply_left]

@@ -85,7 +85,7 @@ theorem top_neg_of_maximal {M : AddSubmonoid (V × ℝ)} (hM : Maximal NoPositiv
     · linarith [le_top_of_mem hM.prop imported_bound_spec (v := -v) (t := -t) h]
   linarith
 
-theorem NoPositiveVertical.exists_additive_prime_functionals {S : AddSubmonoid (V × ℝ)} (hS : NoPositiveVertical S) (imported_bound_spec : ∀ v, ∃ t, (v, t) ∈ S) :
+theorem NoPositiveVertical.exists_bound_addHom {S : AddSubmonoid (V × ℝ)} (hS : NoPositiveVertical S) (imported_bound_spec : ∀ v, ∃ t, (v, t) ∈ S) :
     ∃ f : V →+ ℝ, ∀ v t, (v, t) ∈ S → t ≤ f v := by
   obtain ⟨M, hSM, hM⟩ := hS.exists_maximal_extension
   have hExists2 : ∀ v, ∃ t, (v, t) ∈ M := fun v => (imported_bound_spec v).imp fun t ht => hSM ht

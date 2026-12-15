@@ -17,24 +17,24 @@ open scoped Polynomial
 
 variable {σ k : Type*} [CommRing k] [DecidableEq σ]
 
-def secondStandardForm (y : σ) : MvPolynomial σ k ≃ₐ[k] (MvPolynomial {u // u ≠ y} k)[X] :=
+def splitVariableEquiv (y : σ) : MvPolynomial σ k ≃ₐ[k] (MvPolynomial {u // u ≠ y} k)[X] :=
   (renameEquiv k (Equiv.optionSubtypeNe y).symm).trans (optionEquivLeft k {u // u ≠ y})
 
 def exceptionRateNNReal (y : σ) : MvPolynomial σ k →+* (MvPolynomial σ k)[X] :=
   (Polynomial.mapRingHom (rename (Subtype.val : {u // u ≠ y} → σ)).toRingHom).comp
-    (secondStandardForm y).toRingEquiv.toRingHom
+    (splitVariableEquiv y).toRingEquiv.toRingHom
 
 theorem polyInVar_eq_map (y : σ) (P : MvPolynomial σ k) :
-    exceptionRateNNReal y P = (secondStandardForm y P).map (rename (Subtype.val : {u // u ≠ y} → σ)).toRingHom := rfl
+    exceptionRateNNReal y P = (splitVariableEquiv y P).map (rename (Subtype.val : {u // u ≠ y} → σ)).toRingHom := rfl
 
 theorem polyInVar_X_self (y : σ) : exceptionRateNNReal y (X y : MvPolynomial σ k) = Polynomial.X := by
-  simp [polyInVar_eq_map, secondStandardForm]
+  simp [polyInVar_eq_map, splitVariableEquiv]
 
 theorem polyInVar_X_of_ne {y u : σ} (h : u ≠ y) : exceptionRateNNReal y (X u : MvPolynomial σ k) = Polynomial.C (X u) := by
-  simp [polyInVar_eq_map, secondStandardForm, Equiv.optionSubtypeNe_symm_of_ne h]
+  simp [polyInVar_eq_map, splitVariableEquiv, Equiv.optionSubtypeNe_symm_of_ne h]
 
 theorem polyInVar_C (y : σ) (a : k) : exceptionRateNNReal y (C a : MvPolynomial σ k) = Polynomial.C (C a) := by
-  simp [polyInVar_eq_map, secondStandardForm]
+  simp [polyInVar_eq_map, splitVariableEquiv]
 
 theorem polyInVar_coeff_coeff (y : σ) (P : MvPolynomial σ k) (i : ℕ) (b : σ →₀ ℕ) :
     ((exceptionRateNNReal y P).coeff i).coeff b = if b y = 0 then P.coeff (b + Finsupp.single y i) else 0 := by
@@ -51,7 +51,7 @@ theorem polyInVar_coeff_coeff (y : σ) (P : MvPolynomial σ k) (i : ℕ) (b : σ
       Finsupp.mapDomain_comapDomain _ Subtype.val_injective _ hsub
     simp only [AlgHom.toRingHom_eq_coe, RingHom.coe_coe]
     rw [← hd, coeff_rename_mapDomain _ Subtype.val_injective, hd]
-    simp only [secondStandardForm, AlgEquiv.trans_apply, renameEquiv_apply]
+    simp only [splitVariableEquiv, AlgEquiv.trans_apply, renameEquiv_apply]
     rw [optionEquivLeft_coeff_coeff]
     have : d.optionElim i =
         Finsupp.mapDomain (Equiv.optionSubtypeNe y).symm (b + Finsupp.single y i) := by
@@ -140,7 +140,7 @@ theorem polyInVar_of_supported {s : Set σ} {y : σ} (hy : y ∉ s) {c : MvPolyn
   exact congrArg (fun f => f c') this
 
 theorem natDegree_polyInVar (y : σ) (P : MvPolynomial σ k) :
-    (exceptionRateNNReal y P).natDegree = (secondStandardForm y P).natDegree := by
+    (exceptionRateNNReal y P).natDegree = (splitVariableEquiv y P).natDegree := by
   rw [polyInVar_eq_map]
   exact Polynomial.natDegree_map_eq_of_injective (rename_injective _ Subtype.val_injective) _
 

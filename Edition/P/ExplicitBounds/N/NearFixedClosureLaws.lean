@@ -48,9 +48,9 @@ theorem near_fixed_pullback (hV : CouplingLaws) : NearFixedPullback := by
       _ ≤ m + m' := add_le_add hB hB'
   rw [Finset.mem_union, not_or] at hBControl
   obtain ⟨hs, hc⟩ := hM P hP hBControl.2
-  have hEPrime := hH _ F E p Z (Φ P) hE hs hc
-  refine ⟨w P fun β ω => Φ P (fun α => E α ω) β, fun g hg => ?_, hT P hP hBControl.1 _ hEPrime⟩
-  rw [hw P hP _ g hEPrime.1]
+  have hPhiSpec := hH _ F E p Z (Φ P) hE hs hc
+  refine ⟨w P fun β ω => Φ P (fun α => E α ω) β, fun g hg => ?_, hT P hP hBControl.1 _ hPhiSpec⟩
+  rw [hw P hP _ g hPhiSpec.1]
   congr 1
   funext β ω
   exact congrArg (fun v => Φ P v β) (funext fun α => congrFun (hg α) ω)
@@ -75,8 +75,8 @@ theorem near_fixed_add (hR : TowerApproximation2.generalApproximationStatements)
     rw [EquivariantModel.actOn_add]
     exact congrArg₂ (· ⊞₂ ·) (hu g hg) (hu' g hg)
   · have t := (hc P hP hP₃).2.1
-    have boxFinset := AuxiliaryTheory.MetricCone.dist_box_eq_of_compatible (A.restrictValue P y) (A.restrictValue P y') u u'
-    have degree_blockSum_ge := dist_triangle (A.restrictValue P (y ⊞₂ y')) (A.restrictValue P y ⊞₂ A.restrictValue P y') (u ⊞₂ u')
+    have hConeMetricBound := AuxiliaryTheory.MetricCone.dist_box_eq_of_compatible (A.restrictValue P y) (A.restrictValue P y') u u'
+    have hDistTriangle := dist_triangle (A.restrictValue P (y ⊞₂ y')) (A.restrictValue P y ⊞₂ A.restrictValue P y') (u ⊞₂ u')
     linarith
 
 theorem near_fixed_smul : NearFixedSmul := by
@@ -95,7 +95,7 @@ theorem near_fixed_of_dist : NearFixedOfDist := by
   refine ⟨B, hB, fun P hP hBControl E hE => ?_⟩
   obtain ⟨u, hu, hu'⟩ := hw P hP hBControl E hE
   refine ⟨u, hu, ?_⟩
-  have profile_le_add_abs : dist (A.restrictValue P y') (A.restrictValue P y) ≤ dist y' y := by
+  have hReduceDistLe : dist (A.restrictValue P y') (A.restrictValue P y) ≤ dist y' y := by
     simpa using (AuxiliaryTheory.ArithmeticModel.lipschitz_reduce (A := A) P).dist_le_mul y' y
   linarith [dist_triangle (A.restrictValue P y') (A.restrictValue P y) u]
 
@@ -107,9 +107,9 @@ theorem near_fixed_comp : NearFixedComp := by
   · exact (map_comp_comm ⟨((A.res P).act.hom g).app Unit, OrderHomClass.mono _⟩
       ((A.res P).hActDim g Unit) (((A.res P).act.hom g).app Unit).map_top' hφ hL.continuous
       u).trans (congrArg (Filtration2.comp φ hφ) (hu g hg))
-  · have hReductionBound : A.restrictValue P (Filtration2.comp φ hφ y) = Filtration2.comp φ hφ (A.restrictValue P y) :=
+  · have hReduceComp : A.restrictValue P (Filtration2.comp φ hφ y) = Filtration2.comp φ hφ (A.restrictValue P y) :=
       map_comp_comm (A.red P (ι := Unit)) (A.dim_red P) (A.reduction_top P) hφ hL.continuous y
-    rw [hReductionBound]
+    rw [hReduceComp]
     simpa using ((Filtration2.lipschitz_comp hφ hL).dist_le_mul _ _).trans (by simpa using hd)
 
 end ArithBounds.Symmetrization

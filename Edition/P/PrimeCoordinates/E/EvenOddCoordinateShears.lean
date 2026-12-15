@@ -113,7 +113,7 @@ theorem rename_rho_coord (hq : 2 ≤ q) (ι : ℕ ↪ ℕ) (g : finitaryLinearGr
     rename2 (rho2 q ι g) (coord2 q (ι l)) = tripleForm q ι (g.1 (Finsupp.single l 1)) := by
   rw [← linear_form_single_one, rho_apply_linear_form ι hq]
 
-theorem IsPairShear.mul_eq_smul_one_of_reverse (hq : 2 ≤ q) {d : ℕ} {σ : RenamingGroup} (h : IsPairShear q (Finset.range d) σ) {g : finitaryLinearGroup (ZMod q)}
+theorem IsPairShear.commute_even_odd_rho_prod (hq : 2 ≤ q) {d : ℕ} {σ : RenamingGroup} (h : IsPairShear q (Finset.range d) σ) {g : finitaryLinearGroup (ZMod q)}
     (hg : finitaryLinearGroup.Support2 g d) : σ * (rho2 q evenEmbedding g * rho2 q oddEmbedding g) = rho2 q evenEmbedding g * rho2 q oddEmbedding g * σ := by
   have hEvenRename := rho_renaming_of_supportedOn evenEmbedding hq hg
   have hOAux2 := rho_renaming_of_supportedOn oddEmbedding hq hg
@@ -131,25 +131,25 @@ theorem IsPairShear.mul_eq_smul_one_of_reverse (hq : 2 ≤ q) {d : ℕ} {σ : Re
     rfl
   · rw [rename_mul, hRightCoord l hl', h.pairShear_rename_odd_form (hg.2 l hl'), rename_mul _ σ, (h.2 l hl).2, hRightCoord l hl']
 
-def reflect2 (q d : ℕ) (n : CoordSlot) : CoordSlot :=
+def coordinateTransform (q d : ℕ) (n : CoordSlot) : CoordSlot :=
   if n.1 = q - 2 ∧ n.2 < 2 * d then (n.1, if n.2 % 2 = 0 then n.2 + 1 else n.2 - 1) else n
-theorem reflect_even_digit {d l : ℕ} (h : l < d) : reflect2 q d (digitIndex q (evenEmbedding l)) = digitIndex q (oddEmbedding l) := by
+theorem reflect_even_digit {d l : ℕ} (h : l < d) : coordinateTransform q d (digitIndex q (evenEmbedding l)) = digitIndex q (oddEmbedding l) := by
   refine (ite_eq_left ⟨rfl, show 2 * l < 2 * d by omega⟩).trans (Prod.ext rfl (ite_eq_left ?_))
   exact Nat.mul_mod_right 2 l
-theorem reflect_odd_digit {d l : ℕ} (h : l < d) : reflect2 q d (digitIndex q (oddEmbedding l)) = digitIndex q (evenEmbedding l) := by
+theorem reflect_odd_digit {d l : ℕ} (h : l < d) : coordinateTransform q d (digitIndex q (oddEmbedding l)) = digitIndex q (evenEmbedding l) := by
   refine (ite_eq_left ⟨rfl, show 2 * l + 1 < 2 * d by omega⟩).trans (Prod.ext rfl (ite_eq_right ?_))
   change ¬(2 * l + 1) % 2 = 0
   omega
-theorem reflect_fst (d : ℕ) (n : CoordSlot) : (reflect2 q d n).1 = n.1 := by
+theorem reflect_fst (d : ℕ) (n : CoordSlot) : (coordinateTransform q d n).1 = n.1 := by
   by_cases h : n.1 = q - 2 ∧ n.2 < 2 * d
-  · rw [show reflect2 q d n = _ from ite_eq_left h]
-  · rw [show reflect2 q d n = _ from ite_eq_right h]
-theorem reflect_of_not_mem_both {d : ℕ} {n : CoordSlot} (h : n ∉ both q (Finset.range d)) : reflect2 q d n = n := by
+  · rw [show coordinateTransform q d n = _ from ite_eq_left h]
+  · rw [show coordinateTransform q d n = _ from ite_eq_right h]
+theorem reflect_of_not_mem_both {d : ℕ} {n : CoordSlot} (h : n ∉ both q (Finset.range d)) : coordinateTransform q d n = n := by
   refine ite_eq_right fun hn => h (mem_both_iff.2 ⟨n.2 / 2, Finset.mem_range.2 (by omega), ?_⟩)
   rcases Nat.mod_two_eq_zero_or_one n.2 with e | e
   · exact .inl (Prod.ext hn.1.symm (by change 2 * (n.2 / 2) = n.2; omega))
   · exact .inr (Prod.ext hn.1.symm (by change 2 * (n.2 / 2) + 1 = n.2; omega))
-theorem reflect_involutive (q d : ℕ) : Function.Involutive (reflect2 q d) := fun n => by
+theorem reflect_involutive (q d : ℕ) : Function.Involutive (coordinateTransform q d) := fun n => by
   by_cases hn : n ∈ both q (Finset.range d)
   · obtain ⟨l, hl, rfl | rfl⟩ := mem_both_iff.1 hn <;> rw [Finset.mem_range] at hl
     · rw [reflect_even_digit hl, reflect_odd_digit hl]
@@ -162,7 +162,7 @@ theorem exists_renaming_swapping_even_odd (hq : 2 ≤ q) (d : ℕ) : ∃ τ : Re
   obtain ⟨t, ht, hTSpec, move⟩ := exists_renaming_of_index_perm (reflect_involutive q d).toPerm
     (fun n => congrArg (· + 2) (reflect_fst d n)) _ fun _ => reflect_of_not_mem_both
   let τ : RenamingGroup := ⟨t, _, ht⟩
-  have co : ∀ {a b}, reflect2 q d (digitIndex q a) = digitIndex q b → rename2 τ (coord2 q a) = coord2 q b := fun {a b} e => funext fun ω => by
+  have co : ∀ {a b}, coordinateTransform q d (digitIndex q a) = digitIndex q b → rename2 τ (coord2 q a) = coord2 q b := fun {a b} e => funext fun ω => by
     have := hTSpec (t.symm ω) (digitIndex q a)
     rw [t.apply_symm_apply] at this
     exact congrArg Nat.cast (this.symm.trans (congrArg (fun n => (ω n : ℕ)) e))

@@ -15,11 +15,11 @@ open MeasureTheory Filter Topology ProbabilityTheory Set
 noncomputable section
 namespace AuxiliaryTheory
 
-private theorem integrable_mul_comp (d : ℝ) : Integrable (fun z => d * z) (gaussianReal 0 1) :=
+private theorem integrable_const_mul_gaussian (d : ℝ) : Integrable (fun z => d * z) (gaussianReal 0 1) :=
   (memLp_id_gaussianReal 1).integrable le_rfl |>.const_mul d
 
 private theorem integrable_gaussian_hinge_integrand (d ϑ : ℝ) : Integrable (fun z => max (d * z - ϑ) 0) (gaussianReal 0 1) :=
-  ((integrable_mul_comp d).sub (integrable_const ϑ)).sup (integrable_const 0)
+  ((integrable_const_mul_gaussian d).sub (integrable_const ϑ)).sup (integrable_const 0)
 
 theorem gaussianHinge_scale {d : ℝ} (hd : 0 ≤ d) (ϑ : ℝ) : gaussianHinge d (d * ϑ) = d * gaussianHinge 1 ϑ := by
   simp only [gaussianHinge, ← integral_const_mul, mul_max_of_nonneg _ _ hd, one_mul, mul_sub, mul_zero]
@@ -59,10 +59,10 @@ theorem gaussianTail_zero (β : ℝ) : scaledGaussianTail 0 β = if β ≤ 0 the
   split_ifs with h <;> simp [scaledGaussianTail, h]
 
 theorem integrable_centered_gaussianTail (d : ℝ) : Integrable fun b => scaledGaussianTail d b - if b < 0 then (1 : ℝ) else 0 :=
-  integrable_centered_tail (by fun_prop) (integrable_mul_comp d)
+  integrable_centered_tail (by fun_prop) (integrable_const_mul_gaussian d)
 
 theorem integral_centered_gaussianTail_eq_zero (d : ℝ) : ∫ b, (scaledGaussianTail d b - if b < 0 then (1 : ℝ) else 0) = 0 := by
-  refine (integral_centered_tail_eq_expectation (by fun_prop) (integrable_mul_comp d)).trans ?_
+  refine (integral_centered_tail_eq_expectation (by fun_prop) (integrable_const_mul_gaussian d)).trans ?_
   rw [integral_const_mul, integral_id_gaussianReal, mul_zero]
 
 end AuxiliaryTheory

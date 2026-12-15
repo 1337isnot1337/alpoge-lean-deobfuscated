@@ -31,7 +31,7 @@ private theorem logHeight_prod_le {α : Type} (t : Finset α) (x : α → ℤ) :
     rw [Finset.prod_insert ha, Finset.sum_insert ha]
     exact (logHeight_mul_le2 _ _).trans (by linarith)
 
-private theorem weightedDegree_le_totalDegree_mul {ι : Type} {w : ι → ℕ} {B : ℕ} (U : MvPolynomial ι ℤ)
+private theorem weightedDegree_le {ι : Type} {w : ι → ℕ} {B : ℕ} (U : MvPolynomial ι ℤ)
     (hw : ∀ i, w i ≤ B) :
     weightedDegree w U ≤ U.totalDegree * B := by
   refine Finset.sup_le fun a ha => ?_
@@ -44,7 +44,7 @@ private theorem scaleFactor_cast {n k : ℕ} :
     (scaleFactor2 n k : ℝ) = 4 * ((n : ℝ) + 1) * (k : ℝ) ^ 2 := by
   simp [scaleFactor2]
 
-private theorem roundedWeight_le_of_le_quarter {ι : Type} {n k : ℕ} {τ : ι → ℝ} {l : ι} (h : τ l ≤ 1 / 4) :
+private theorem bound_le2 {ι : Type} {n k : ℕ} {τ : ι → ℝ} {l : ι} (h : τ l ≤ 1 / 4) :
     scaledWeight n k τ l ≤ (n + 1) * k ^ 2 := by
   rw [scaledWeight, Nat.ceil_le, scaleFactor_cast]
   push_cast
@@ -132,7 +132,7 @@ theorem target_exponents_valid (hι : Fintype.card ι ≤ k) (hκ : Fintype.card
     have : (1 : ℝ) ≤ (k : ℝ) ^ 2 := one_le_pow₀ hK
     nlinarith [(n.cast_nonneg : (0 : ℝ) ≤ n)]
   have hUniformLeSuccMulKSq : ∀ l, (scaledWeight n k τ l : ℝ) ≤ ((n : ℝ) + 1) * (k : ℝ) ^ 2 := fun l => by
-    exact_mod_cast roundedWeight_le_of_le_quarter (hz l).2
+    exact_mod_cast bound_le2 (hz l).2
   refine ⟨fun l => ?_, fun j hj => ?_, ?_, ?_⟩
   · rcases l with l | _ | ⟨⟨j, f⟩, a⟩
     · change 0 ≤ (scaledWeight n k τ l : ℝ) * baseExponent n k ∧
@@ -148,7 +148,7 @@ theorem target_exponents_valid (hι : Fintype.card ι ≤ k) (hκ : Fintype.card
           (weightedDegree (scaledWeight n k τ) (u j f) : ℝ) * baseExponent n k ≤ 1 / 4
         have hE : (weightedDegree (scaledWeight n k τ) (u j f) : ℝ) ≤
             k * (((n : ℝ) + 1) * (k : ℝ) ^ 2) := by
-          have := (weightedDegree_le_totalDegree_mul (u j f) fun l => roundedWeight_le_of_le_quarter (hz l).2).trans
+          have := (weightedDegree_le (u j f) fun l => bound_le2 (hz l).2).trans
             (Nat.mul_le_mul_right ((n + 1) * k ^ 2) ((hu j j.isLt).1 f).1.1)
           exact_mod_cast this
         have : (k : ℝ) * (3 / (40 * k)) = 3 / 40 := by field_simp

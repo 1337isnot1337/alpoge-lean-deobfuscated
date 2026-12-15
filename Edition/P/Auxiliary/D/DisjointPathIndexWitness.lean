@@ -19,6 +19,6 @@ namespace AuxiliaryTheory.PlanarValuation
 theorem nonempty_disjoint_index_witness {F : Flat} (hF : F.PositivelyHomogeneous) {r : TaggedMatrixRank (PartitionPath BinaryIndex) (PartitionPath BinaryIndex)} (h : IsLimitRelation F r) (h0 : PartitionFiltrationModel r)
     {I I' : Finset BinaryIndex} (hd : Disjoint I I') : Nonempty (ProductExtension r I I') := by
   obtain ⟨F', hF', hm⟩ := exists_homogeneous_reflection F hF
-  exact PartitionPathLevels.FinitePlace2.nonempty_disjoint_index_witness ⟨hm, hF, hF', h, h0⟩ hd
+  exact PartitionPathLevels.ComparisonData.nonempty_disjoint_index_witness ⟨hm, hF, hF', h, h0⟩ hd
 
 end AuxiliaryTheory.PlanarValuation

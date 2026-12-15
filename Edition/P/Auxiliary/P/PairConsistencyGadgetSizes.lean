@@ -22,7 +22,7 @@ set_option linter.unusedVariables false
 noncomputable section
 attribute [local instance] Val.empty2
 
-variable {ι I J S N T V R Label2 CodeBit LeadIndex : Type}
+variable {ι I J S N T V R Label2 CodeBit leftConstraintExpr : Type}
 
 def packPairData (fa isAscending : N → F) (tg : N → T → F) (evalCoeffs : N → V → F) (p : N × ((Bool ⊕ T) ⊕ V)) : F :=
   p.2.elim (Sum.elim (fun b => cond b (fa p.1) (isAscending p.1)) (tg p.1)) (evalCoeffs p.1)
@@ -35,7 +35,7 @@ lemma dependsOnOneCoord_packPairData {fa isAscending : (ι → F) → N → F} {
   exacts [h2 n, h1 n, h3 n k, h4 n k]
 
 variable [Fintype I] [Fintype J] [Fintype S] [Fintype N] [Fintype T] [Fintype V] [Fintype R] [Fintype Label2] [Fintype CodeBit]
-  [Fintype LeadIndex] {M k b : ℕ}
+  [Fintype leftConstraintExpr] {M k b : ℕ}
 
 lemma auxSpace_pairConsistency_bound {fa isAscending : (ι → F) → N → F} {tg : (ι → F) → N → T → F} {evalCoeffs : (ι → F) → N → V → F}
     (h1 : ∀ n, DependsOnOneCoord (fa · n)) (h2 : ∀ n, DependsOnOneCoord (isAscending · n)) (h3 : ∀ n k, DependsOnOneCoord (tg · n k)) (h4 : ∀ n k, DependsOnOneCoord (evalCoeffs · n k))
@@ -58,8 +58,8 @@ def IsScatteredOutput (act : I → F) (ν : I → S) (val : I → R → F) (nm :
 
 lemma isScatteredOutput_iff {act : I → F} {ν : I → S} {val : I → R → F} {nm : S → Label2 → F} {out : S → Option R → F}
     (hn : nm.Injective) (hν : ∀ i j, act i = 1 → act j = 1 → ν i = ν j → i = j) :
-    IsScatteredOutput act ν val nm out ↔ out = modularAction (act · = 1) ν fun i => optionValOrOne (val i) := by
-  have hab2 := fun hb : ∀ s, out s none = 1 ↔ ∃ i, act i = 1 ∧ ν i = s =>
+    IsScatteredOutput act ν val nm out ↔ out = activeFiberValue (act · = 1) ν fun i => optionValOrOne (val i) := by
+  have hOfOutNone := fun hb : ∀ s, out s none = 1 ↔ ∃ i, act i = 1 ∧ ν i = s =>
     two_sided_pairing_iff (G := Unit) (ac := (act · = 1)) (fun _ => ()) id ν (fa := fun _ => act) (fb := fun _ s => out s none)
       (ta := fun _ i => nm (ν i)) (tb := fun _ => nm) (va := fun _ => val) (vb := fun _ s r => out s (some r))
       (by simp) (by simpa using hb) (fun _ _ => rfl) fun i j a b _ e => hν i j a b (hn e)
@@ -75,13 +75,13 @@ lemma isScatteredOutput_iff {act : I → F} {ν : I → S} {val : I → R → F}
         exacts [absurd rfl r, hn e ▸ b]
     refine (eq_scatter_iff hν).2 ⟨fun i a => funext ?_, fun s a => funext ?_⟩
     · rintro (_ | r)
-      exacts [(hb _).2 ⟨i, a, rfl⟩, (congrFun ((hab2 hb).1 (fun _ => H) i a) r).symm]
+      exacts [(hb _).2 ⟨i, a, rfl⟩, (congrFun ((hOfOutNone hb).1 (fun _ => H) i a) r).symm]
     · rintro (_ | r)
       exacts [(zmod2_eq_zero_or_one _).resolve_right (a ∘ (hb s).1), Z s r (a ∘ (hb s).1)]
   · intro e
     have hb : ∀ s, out s none = 1 ↔ ∃ i, act i = 1 ∧ ν i = s := fun s => e ▸ scatter_flag_eq_one_iff (r := none) (fun _ => rfl) s
     obtain ⟨e1, e2⟩ := (eq_scatter_iff hν).1 e
-    exact ⟨(hab2 hb).2 (fun i a => funext fun r => (congrFun (e1 i a) (some r)).symm) (),
+    exact ⟨(hOfOutNone hb).2 (fun i a => funext fun r => (congrFun (e1 i a) (some r)).symm) (),
       fun s r a => congrFun (e2 s (a ∘ (hb s).2)) _⟩
 
 lemma auxSpace_isScatteredOutput_bound [Nonempty ι] {act : (ι → F) → I → F} {ν : (ι → F) → I → S} {val : (ι → F) → I → R → F}
@@ -101,11 +101,11 @@ lemma auxSpace_isScatteredOutput_bound [Nonempty ι] {act : (ι → F) → I →
   · have := card_mul_le_mul_pow_three (N := S) (M := M) (b := b) (a := card R * 1) (by omega) (by omega)
     omega
 
-def IsLeadOutput (c : J → Bool ⊕ CodeBit → F) (component2 w : J → LeadIndex → F) : Prop :=
+def IsLeadOutput (c : J → Bool ⊕ CodeBit → F) (component2 w : J → leftConstraintExpr → F) : Prop :=
   TaggedPairing (GroupAction2 c) (pairLabel c) (fun j k => c j (.inr k)) w ∧
     ∀ j t, (¬ GroupAction2 c j → w j t = 0) ∧ (GroupAction2 c j → (pairLabel c j = 0 → w j t = component2 j t))
 
-lemma isLeadOutput_iff {c : J → Bool ⊕ CodeBit → F} {component2 w : J → LeadIndex → F} : IsLeadOutput c component2 w ↔ w = lead c component2 ∧ hasOppositePairs c := by
+lemma isLeadOutput_iff {c : J → Bool ⊕ CodeBit → F} {component2 w : J → leftConstraintExpr → F} : IsLeadOutput c component2 w ↔ w = lead c component2 ∧ hasOppositePairs c := by
   rw [IsLeadOutput, pairing_iff_opposite_pairs]
   constructor
   · rintro ⟨⟨h, H⟩, Z⟩
@@ -122,15 +122,15 @@ lemma isLeadOutput_iff {c : J → Bool ⊕ CodeBit → F} {component2 w : J → 
     · simp only [lead, ite_eq_right a, Pi.zero_apply]
     · simp only [lead, ite_eq_left a, routedValue, ite_eq_left r]
 
-lemma auxSpace_isLeadOutput_bound {c : (ι → F) → J → Bool ⊕ CodeBit → F} {component2 w : (ι → F) → J → LeadIndex → F} (h1 : ∀ j t, DependsOnOneCoord (c · j t))
+lemma auxSpace_isLeadOutput_bound {c : (ι → F) → J → Bool ⊕ CodeBit → F} {component2 w : (ι → F) → J → leftConstraintExpr → F} (h1 : ∀ j t, DependsOnOneCoord (c · j t))
     (h2 : ∀ j t, DependsOnOneCoord (component2 · j t)) (h3 : ∀ j t, DependsOnOneCoord (w · j t)) (hN : card J ≤ M) (hM : M ≤ 2 ^ k)
-    (hb : card CodeBit + card LeadIndex + 2 * k + 4 ≤ b) :
+    (hb : card CodeBit + card leftConstraintExpr + 2 * k + 4 ≤ b) :
     hasSizeBound (1131 * (M * b ^ 3)) fun x => indicator2 (IsLeadOutput (c x) (component2 x) (w x)) := by
   refine of_size_le (indicator_and (auxSpace_pairConsistency_bound (fun j => h1 j _) (fun j => h1 j _) (fun j t => h1 j _) h3 hN hM hb)
     (indicator_forall fun j => indicator_forall fun t => indicator_and
       (atom_relation (h1 j (.inl true)) (h3 j t) (h3 j t) fun a b _ => ¬ a = 1 → b = 0)
       (circuit_four_input_pred (h1 j (.inl true)) (h1 j (.inl false)) (h3 j t) (h2 j t) fun a r p q => a = 1 → (r = 0 → p = q)))) ?_
-  have := card_mul_le_mul_pow_three (N := J) (M := M) (b := b) (a := card LeadIndex) hN (by omega)
+  have := card_mul_le_mul_pow_three (N := J) (M := M) (b := b) (a := card leftConstraintExpr) hN (by omega)
   rw [← mul_assoc (card J)]
   omega
 
@@ -160,20 +160,20 @@ lemma exists_coloring_of_claim (hc : BucketColoringClaim) (J CodeBit Kg : Type) 
       ∀ c γ, hasOppositePairs c → (∀ i, GroupAction2 c i → col c γ (partner c i) = col c γ i) ∧
         ∀ nm : J → BinaryVector η, EncodesPermutation c γ nm → EncodesPermutation c γ (col c γ) := by
   obtain ⟨col, h1, h2⟩ := hc J CodeBit Kg σ η hIndexJ hη
-  refine ⟨fun c γ j t => col (fun p => p.2.elim (c p.1) (γ p.1)) (j, t), fun ι c γ o l1 routing_lower_bound routing_index_count_le_two_pow_T => ?_, fun c γ h => ?_⟩
+  refine ⟨fun c γ j t => col (fun p => p.2.elim (c p.1) (γ p.1)) (j, t), fun ι c γ o l1 hLine hLineAux => ?_, fun c γ h => ?_⟩
   · refine (hasSizeBound.comp h1 (g := fun x => Sum.elim (fun p => p.2.elim (c x p.1) (γ x p.1)) fun p => o x p.1 p.2) ?_).mono
-      le_rfl fun x => boolIndicator_congr ?_
+      le_rfl fun x => bool_indicator_congr ?_
     · rintro (⟨j, t | t⟩ | ⟨j, t⟩)
-      exacts [l1 j t, routing_lower_bound j t, routing_index_count_le_two_pow_T j t]
+      exacts [l1 j t, hLine j t, hLineAux j t]
     · simp only [Sum.elim_inl, Sum.elim_inr, funext_iff, Prod.forall]
-  · obtain ⟨k1_2, k2⟩ := h2 (fun p => p.2.elim (c p.1) (γ p.1)) h
-    refine ⟨fun i a => funext fun t => (k1_2 i _ (same_key_partner h a) t).symm, fun nm hn i j a b e r m => ?_⟩
-    refine eq_of_mul_card_lt_add nm (k2 (γ i) (fun t => col (fun p => p.2.elim (c p.1) (γ p.1)) (i, t)) (pairLabel c i))
+  · obtain ⟨colorWitness, hColorWitness⟩ := h2 (fun p => p.2.elim (c p.1) (γ p.1)) h
+    refine ⟨fun i a => funext fun t => (colorWitness i _ (same_key_partner h a) t).symm, fun nm hn i j a b e r m => ?_⟩
+    refine eq_of_mul_card_lt_add nm (hColorWitness (γ i) (fun t => col (fun p => p.2.elim (c p.1) (γ p.1)) (i, t)) (pairLabel c i))
       (fun p hp q hq e => ?_) (mem_filter.2 ⟨mem_univ _, ⟨a, rfl, fun _ => rfl⟩, fun _ => rfl⟩)
       (mem_filter.2 ⟨mem_univ _, ⟨b, r.symm, fun t => (congrFun e t).symm⟩, fun t => (congrFun m t).symm⟩)
-    obtain ⟨-, p1, p2, hStep16⟩ := mem_filter.1 hp
-    obtain ⟨-, hFirstProduct, hSecondProduct, hDeltaLe4⟩ := mem_filter.1 hq
-    exact hn p q p1 hFirstProduct (funext fun t => (hStep16 t).trans (hDeltaLe4 t).symm) (p2.trans hSecondProduct.symm) e
+    obtain ⟨-, p1, p2, hPPointwiseEq⟩ := mem_filter.1 hp
+    obtain ⟨-, hQGap, hQValueEq, hQPointwiseEq⟩ := mem_filter.1 hq
+    exact hn p q p1 hQGap (funext fun t => (hPPointwiseEq t).trans (hQPointwiseEq t).symm) (p2.trans hQValueEq.symm) e
 
 def packNameTriple {a η : ℕ} (s : BinaryVector a × F × BinaryVector η) : Fin a ⊕ Unit ⊕ Fin η → F :=
   Sum.elim s.1 (Sum.elim (fun _ => s.2.1) s.2.2)

@@ -102,7 +102,7 @@ private theorem coeff_functional_mem_elimination (ℓ : L →ₗ[K] K) {c : ℝ}
   | smul a y _ ih => intro G; rw [smul_eq_mul, ← mul_assoc]; exact ih _
 
 theorem descendEliminationToBaseField : EliminationOfClosedFields := by
-  intro hc p _ K _ _ r m N Q γ hN hb hQ hγ hGammaAux2
+  intro hc p _ K _ _ r m N Q γ hN hb hQ hγ hAux
   let L := AlgebraicClosure K
   have : CharP L p := charP_of_injective_algebraMap (algebraMap K L).injective p
   have hQ' : map (algebraMap K L) Q ≠ 0 := by
@@ -111,7 +111,7 @@ theorem descendEliminationToBaseField : EliminationOfClosedFields := by
   have hγ' : map (algebraMap K L) Q ∈ exactWeight p _ L 1 γ := by
     rw [exactWeight, mem_restrictSupport_iff, support_map_of_injective _ (algebraMap K L).injective]
     exact (mem_restrictSupport_iff K).1 hγ
-  obtain ⟨h, δ, h0, hh, hδ, hmem⟩ := hc p L r m N _ γ hN hb hQ' hγ' hGammaAux2
+  obtain ⟨h, δ, h0, hh, hδ, hmem⟩ := hc p L r m N _ γ hN hb hQ' hγ' hAux
   obtain ⟨a, ha⟩ := ne_zero_iff.1 h0
   obtain ⟨ℓ, hℓ⟩ : ∃ ℓ : Module.Dual K L, ℓ (h.coeff a) ≠ 0 := by
     by_contra hn

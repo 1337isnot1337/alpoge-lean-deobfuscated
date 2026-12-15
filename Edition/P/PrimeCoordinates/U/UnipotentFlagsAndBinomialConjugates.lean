@@ -97,7 +97,7 @@ theorem exists_edge_slope_lower_bound (α : K) : ∃ f : M.toSubmoduleModel.endo
     · rw [h.up a b hb, smul_zero, smul_zero]
     · rw [← zpow_add₀ hα, ← zpow_natCast, Int.toNat_of_nonneg (sub_nonneg.2 hb), neg_add_eq_sub]
 
-theorem scale_add {f : K → M.toSubmoduleModel.endomorphismAlgebra}
+theorem map_add_eq_mul_of_graded_blocks {f : K → M.toSubmoduleModel.endomorphismAlgebra}
     (hf : ∀ α a b, G.π a * f α * G.π b = α ^ (b - a).toNat • (G.π a * u * G.π b)) (α β : K) :
     f (α + β) = f α * f β := by
   refine ext_blocks G fun a b => ?_
@@ -141,15 +141,15 @@ structure VectorFiltrationSystem (G : IntegerGrading M) (P : ℤ → M.Sub Unit)
 theorem exists_rounded_family (G : IntegerGrading M) {P : ℤ → M.Sub Unit} (anti : Antitone P) (c : ∀ i, IsCompl (P i) (G.lowerTail i))
     (k : ∀ (n : ℕ) j, (P j).mapEnd (G.subst_computed_inputs (binomialSequence K (-1) 0 n)) ≤ P (j - n)) : ∃ U u, VectorFiltrationSystem G P U u := by
   obtain ⟨G', ge, lt⟩ := exists_grading_with_upperTails G anti c
-  obtain ⟨u, hu⟩ := G.of_tensor_diagonal G'.π
-  obtain ⟨w, hw⟩ := G'.of_tensor_diagonal G.π
+  obtain ⟨u, hu⟩ := G.exists_compatible_realization G'.π
+  obtain ⟨w, hw⟩ := G'.exists_compatible_realization G.π
   have h : UnipotentFlag G P u w := ⟨anti, k, fun i => (upperTail_map_eq lt hu i).trans (ge i),
     mul_eq_one_of_proj (fun i => (lt i).symm) hw hu, mul_eq_one_of_proj lt hu hw, fun _ _ => block_u_eq_zero_of_lt lt hu,
     fun _ _ => block_w_eq_zero_of_lt lt hw, block_u_diag lt hu⟩
   choose f hf using h.exists_edge_slope_lower_bound
-  choose U hU using fun l : ℕ => G.of_tensor_diagonal fun j => G.π (j - l) * u
+  choose U hU using fun l : ℕ => G.exists_compatible_realization fun j => G.π (j - l) * u
   refine ⟨U, f, G.ext_mul_proj fun j => ?_, fun i l => G.ext_mul_proj fun j => ?_, fun α i l => ?_, fun α i j hij => ?_,
-    h.scale_add hf, fun i => ?_, fun T hT hP l => G.stab_of_stab_blocks fun i j => ?_⟩
+    h.map_add_eq_mul_of_graded_blocks hf, fun i => ?_, fun T hT hP l => G.stab_of_stab_blocks fun i j => ?_⟩
   · rw [hU, Nat.cast_zero, sub_zero, h.diag, one_mul]
   · rw [mul_assoc, mul_assoc, hU, ← mul_assoc, ← mul_assoc]
     rcases eq_or_ne (i + l) j with rfl | hj

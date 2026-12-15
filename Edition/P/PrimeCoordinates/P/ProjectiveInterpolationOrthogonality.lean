@@ -28,7 +28,7 @@ theorem projective_op_congr (h : ∀ v ∈ C, z v = z' v) : fibreInterp p C z s 
 theorem dist_projective_op_le_sum : dist (fibreInterp p C z s) (fibreInterp p C z' s) ≤ ∑ v ∈ C, dist (z v) (z' v) := by
   refine (dist_supportFiberLimit_le p _ _ _ _).trans_eq ?_
   simp only [Finset.sum_map, inv_projective_embedding_apply]
-theorem sum_gram_le_projective_op_gram (u : M.F) : ∑ v ∈ C, pairing2 (z v) u ≤ pairing2 (fibreInterp p C z s) u := by
+theorem sum_gram_le_gram_fibre_interp (u : M.F) : ∑ v ∈ C, pairing2 (z v) u ≤ pairing2 (fibreInterp p C z s) u := by
   refine (sum_gram_le_supportFiberLimit p _ _ _ u).trans_eq' ?_
   simp only [Finset.sum_map, inv_projective_embedding_apply]
 private theorem cancels_on_embedded_points {n n' : M.F} (hn : n ⊞₂ n' = 0) (hk : ∀ v ∈ C, MetricCone.Orthogonal2 n n' (z v)) :
@@ -90,8 +90,8 @@ end ExplicitAbc
 
 theorem gram_projective_op_eq_zero {n n' : M.F} (hn : n ⊞₂ n' = 0) {C : Finset (OnePoint (ZMod p))}
     {z : OnePoint (ZMod p) → M.F} (h : ∀ v ∈ C, pairing2 (z v) n = 0 ∧ pairing2 (z v) n' = 0) (s) : pairing2 (fibreInterp p C z s) n = 0 := by
-  have a := sum_gram_le_projective_op_gram (z := z) C s n
-  have b := sum_gram_le_projective_op_gram (z := z) C s n'
+  have a := sum_gram_le_gram_fibre_interp (z := z) C s n
+  have b := sum_gram_le_gram_fibre_interp (z := z) C s n'
   rw [Finset.sum_eq_zero fun v hWitness => (h v hWitness).1] at a
   rw [Finset.sum_eq_zero fun v hWitness => (h v hWitness).2] at b
   linarith [inner_add_nonpos_of_box_eq_zero hn (fibreInterp p C z s)]
@@ -109,21 +109,21 @@ section TransportedFamily
 variable (B : TransportedFamily p M) {d d' : CoordSpace p} {a b a' b' : ℝ → ℝ≥0}
 theorem embed_base_eq_zero (hd : d ≠ 0) : B.F 0 d = 0 := by
   simpa using B.F_smul_weight zero_weight_admissible 0 hd
-theorem dist_filtration_eq (ha : isAdmissibleWeight p a) (ha' : isAdmissibleWeight p a') (hd : d ≠ 0) :
+theorem dist_F_sq_eq_integral_sq_sub (ha : isAdmissibleWeight p a) (ha' : isAdmissibleWeight p a') (hd : d ≠ 0) :
     dist (B.F a d) (B.F a' d) ^ 2 = ∫ μ, ((a μ : ℝ) - a' μ) ^ 2 ∂B.m := by
   have i := fun {a b} (ha : isAdmissibleWeight p a) (hb : isAdmissibleWeight p b) => integrable_mul_comp B.measure_compl_support_eq_zero ha hb
   rw [dist_sq_eq_norm_sq_sub_inner, ← inner_self, ← inner_self, B.gram_F_F_same ha ha hd, B.gram_F_F_same ha' ha' hd, B.gram_F_F_same ha ha' hd,
     ← integral_add (i ha ha) (i ha' ha'), ← integral_const_mul]
   exact (integral_sub ((i ha ha).add (i ha' ha')) ((i ha ha').const_mul 2)).symm.trans
     (integral_congr_ae (.of_forall fun μ => by simp only [Pi.add_apply]; ring))
-private theorem weighted_support_range_subcone (hd : d ≠ 0) : TangentRealization {x | ∃ a, isAdmissibleWeight p a ∧ B.F a d = x} where
+private theorem admissible_F_range_closed_under_operations (hd : d ≠ 0) : IsBoxCone {x | ∃ a, isAdmissibleWeight p a ∧ B.F a d = x} where
   zero := ⟨0, zero_weight_admissible, embed_base_eq_zero B hd⟩
   smul := by rintro c _ ⟨a, ha, rfl⟩; exact ⟨_, ha.smul c, B.F_smul_weight ha c hd⟩
   box := by rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩; exact ⟨_, ha.add hb, B.F_add_weight ha hb hd⟩
 theorem dist_sq_box_independent_weights (hd : LinearIndependent (ZMod p) ![d, d']) (ha : isAdmissibleWeight p a) (hb : isAdmissibleWeight p b)
     (ha' : isAdmissibleWeight p a') (hb' : isAdmissibleWeight p b') : dist (B.F a d ⊞₂ B.F b d') (B.F a' d ⊞₂ B.F b' d') ^ 2 =
       dist (B.F a d) (B.F a' d) ^ 2 + dist (B.F b d') (B.F b' d') ^ 2 :=
-  (orthogonal_subcones_box_identities (weighted_support_range_subcone B (hd.ne_zero 0)) (weighted_support_range_subcone B (hd.ne_zero 1))
+  (orthogonal_subcones_box_identities (admissible_F_range_closed_under_operations B (hd.ne_zero 0)) (admissible_F_range_closed_under_operations B (hd.ne_zero 1))
     (by rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩; exact B.gram_F_F_indep ha hb hd)
     ⟨a, ha, rfl⟩ ⟨a', ha', rfl⟩ ⟨b, hb, rfl⟩ ⟨b', hb', rfl⟩).1
 end TransportedFamily

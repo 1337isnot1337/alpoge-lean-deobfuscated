@@ -50,11 +50,11 @@ theorem shifted_partner_le_slice {t C₀} (h : S.GeneralPosition2 t C₀) (z : �
 theorem weighted_partner_le_slice {t C₀} (h : S.GeneralPosition2 t C₀) (ω : ι → ℝ≥0) (γ : ℝ) : S.partner t (S.lowerWeightAnnihilator ω γ) ≤ S.blockRelationSpace t (S.weightedThresholdSub ω γ) := by
   rw [lowerWeightAnnihilator, ← S.h.dist.eventually_low_gap_top _ S.size_le_prime _ fun l => (ω l).coe_nonneg]
   exact S.partner_map_le_slice h (S.weight_constraint_bounds ω γ).1 (WeightedRegionComparison.high_weight_le_maps_into h ω γ)
-theorem shift_dim_gain_le_measure (z : ι → ℤ) (T : Finset ι) (θ : ℝ) : size2 (S.translatedThresholdSub z T θ) - size2 (S.X.CoordPolynomial S.P) ≤ (exists_gl_conj_of_reindex (coordLevel dep) S.κ).real
+theorem shift_dim_gain_le_measure (z : ι → ℤ) (T : Finset ι) (θ : ℝ) : size2 (S.translatedThresholdSub z T θ) - size2 (S.X.CoordPolynomial S.P) ≤ (coordinateFamily (coordLevel dep) S.κ).real
     (S.P.secondCoordSlice (weightedSimplex (fun β => ratIndicator (four_point_height_bound dep T) β) (θ + Fintype.card (WittPolynomials.CoordIndex dep) * S.P.Δ) S.P.N)) :=
   WeightedRegionComparison.dim_indicator_level_gap_le S.X S.P (by linarith [S.eight_le_delta]) _ _ θ
 theorem weight_dim_gain_le_sub_measure (ω : ι → ℝ≥0) (γ : ℝ) : size2 (S.weightedThresholdSub ω γ) - size2 (S.X.CoordPolynomial S.P) ≤
-    S.X.relativeMass S.P - (exists_gl_conj_of_reindex (coordLevel dep) S.κ).real (S.P.secondCoordSlice (weightedSimplex (fun β => ω β.1.1) (γ - 1) S.P.N)) :=
+    S.X.relativeMass S.P - (coordinateFamily (coordLevel dep) S.κ).real (S.P.secondCoordSlice (weightedSimplex (fun β => ω β.1.1) (γ - 1) S.P.N)) :=
   WeightedRegionComparison.dim_second_level_gap_le S.X S.P _ γ
 end AffineWeightedSystem
 theorem uniform_shift_partner_dist (dep : ι → ℕ) (C₀ : ℝ) : UniformForSmallEpsilon dep fun S C => ∀ t, S.GeneralPosition2 t C₀ → ∀ z T θ, (four_point_height_bound dep T).Nonempty →
@@ -73,7 +73,7 @@ theorem uniform_shift_partner_dist (dep : ι → ℕ) (C₀ : ℝ) : UniformForS
   have hThetaComparison := WeightedRegionComparison.partner_mono S t (WeightedRegionComparison.weighted_dual_mono S z T (show θ' ≤ θ by linarith))
   have hPartnerComparison := ValuedLattice.valDist_triangle (S.blockRelationSpace t (S.translatedThresholdSub z T θ)) (S.partner t (S.translatedWeightAnnihilator z T θ')) (S.partner t (S.translatedWeightAnnihilator z T θ))
   rw [ValuedLattice.valDist_comm _ (S.partner t (S.translatedWeightAnnihilator z T θ')), ValuedLattice.valDist_of_le below, ValuedLattice.valDist_of_le hThetaComparison] at hPartnerComparison
-  simp only [val_eq_dim, WeightedRegionComparison.dim_partner, WeightedRegionComparison.finrank_weighted_dual_eq_count] at hPartnerComparison
+  simp only [val_eq_dim, WeightedRegionComparison.dim_tensor_eq_finrank_mul, WeightedRegionComparison.finrank_weighted_dual_eq_count] at hPartnerComparison
   have len := (abs_le.1 (blockRelationSpace S hε t h _ (S.shift_constraint_bounds z T θ).1 (S.shift_constraint_bounds z T θ).2)).2
   have initialNodeLabel := S.shift_dim_gain_le_measure z T θ
   have flat := (abs_le.1 (WeightedRegionComparison.measure_real_near_const_density S (fun β => ratIndicator (four_point_height_bound dep T) β) (θ + Fintype.card (WittPolynomials.CoordIndex dep) * S.P.Δ))).2
@@ -95,7 +95,7 @@ theorem uniform_weight_partner_dist (dep : ι → ℕ) (C₀ : ℝ) : UniformFor
   have wide : (Fintype.card (WittPolynomials.CoordIndex dep) : ℝ) * 1 ≤ Fintype.card (WittPolynomials.CoordIndex dep) * S.P.Δ :=
     mul_le_mul_of_nonneg_left (by linarith [S.eight_le_delta]) (Nat.cast_nonneg _)
   have one : (1 : ℝ) ≤ Fintype.card (WittPolynomials.CoordIndex dep) := Nat.one_le_cast.2 (Fintype.card_pos_iff.2 ⟨hGamma.choose⟩)
-  rw [ValuedLattice.valDist_comm, ValuedLattice.valDist_of_le (S.weighted_partner_le_slice h ω γ), val_eq_dim, val_eq_dim, WeightedRegionComparison.dim_partner]
+  rw [ValuedLattice.valDist_comm, ValuedLattice.valDist_of_le (S.weighted_partner_le_slice h ω γ), val_eq_dim, val_eq_dim, WeightedRegionComparison.dim_tensor_eq_finrank_mul]
   have len := (abs_le.1 (blockRelationSpace S (hε.trans (min_le_left _ _)) t h _ (S.weight_constraint_bounds ω γ).1 (S.weight_constraint_bounds ω γ).2)).2
   have initialNodeLabel := S.weight_dim_gain_le_sub_measure ω γ
   have flat := (abs_le.1 (WeightedRegionComparison.measure_real_near_const_density S (fun β => ω β.1.1) (γ - 1))).1

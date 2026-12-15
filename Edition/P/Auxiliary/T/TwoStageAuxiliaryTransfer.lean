@@ -52,33 +52,33 @@ open TaggedPairConsistency in
 theorem two_stage_transfer_of_next_level (x C₁ : ℕ) : ∃ C, ∀ (V : Val) (D i : ℕ) (p : GadgetParams) (w s : ℕ), HasTaggedGadget D i p x w s →
     (∀ x' ≤ x + 1, HasPairedFlagTransfer D (i + 1) p (x + 1) x' w s (2 * (x + 2)) C₁) → HasTwoStageTransfer D i p x w s C := by
   refine ⟨2000 * (x + 2) ^ 2 * (C₁ + 1),
-    fun V D i p w s ⟨A, r1, r2, hImageEq2, evalFour, hRAux2, hGrowth4⟩ tr J CodeBit _ _ N k τ hIndexJ hN hT hk hw => ?_⟩
+    fun V D i p w s ⟨A, r1, r2, hImageEq, evalFour, hRAux, hGrowth⟩ tr J CodeBit _ _ N k τ hBound hN hT hk hw => ?_⟩
   have q := add_two_le_square (x := x)
   have c1 : 3 * x + 8 + C₁ ≤ 2000 * (x + 2) ^ 2 * (C₁ + 1) := by nlinarith [Nat.mul_le_mul_right C₁ q]
   have c2 : 100 * (x + 2) ^ 2 ≤ 2000 * (x + 2) ^ 2 * (C₁ + 1) := by nlinarith [Nat.zero_le ((x + 2) ^ 2 * C₁)]
-  have n1 := quadratic_base_le_power (C₁ := C₁) (s := s) (x := x) (w := w) hIndexJ
-  have hFirstBound4 := combined_box_parameters_le (C₁ := C₁) (s := s) (x := x) (w := w) hIndexJ
+  have n1 := quadratic_base_le_power (C₁ := C₁) (s := s) (x := x) (w := w) hBound
+  have hBoundAux := combined_box_parameters_le (C₁ := C₁) (s := s) (x := x) (w := w) hBound
   generalize 2000 * (x + 2) ^ 2 * (C₁ + 1) = C at *
-  have hWidthBound : C + τ ≤ w := by nlinarith [Nat.mul_le_mul_right τ (show 1 ≤ C by omega)]
-  choose paddedTensor t1 t2 hEstimate13 using fun c : Fin (x + 2) => tr c (Nat.le_of_lt_succ c.2) J CodeBit N k τ hIndexJ hN hT hk
+  have hCAddTauLeW : C + τ ≤ w := by nlinarith [Nat.mul_le_mul_right τ (show 1 ≤ C by omega)]
+  choose paddedTensor t1 t2 hEstimate13 using fun c : Fin (x + 2) => tr c (Nat.le_of_lt_succ c.2) J CodeBit N k τ hBound hN hT hk
     ((Nat.mul_le_mul_right _ (by omega)).trans hw)
-  obtain ⟨intervalProjection2⟩ := Function.Embedding.nonempty_of_card_le (α := CodeBit) (β := Fin (τ + C₁)) (by simp; omega)
+  obtain ⟨codeEmbedding⟩ := Function.Embedding.nonempty_of_card_le (α := CodeBit) (β := Fin (τ + C₁)) (by simp; omega)
   obtain ⟨em⟩ := Function.Embedding.nonempty_of_card_le (α := CombinedMaskIndex x) (β := Fin w) (by simp; omega)
-  obtain ⟨e⟩ := Function.Embedding.nonempty_of_card_le (α := (Option (degree2 x) ⊕ squareCoords x) ⊕ Fin (τ + C₁))
+  obtain ⟨e⟩ := Function.Embedding.nonempty_of_card_le (α := (Option (MaskIndex x) ⊕ squareCoords x) ⊕ Fin (τ + C₁))
     (β := Fin (τ + C)) (by simp; omega)
-  have hScaledBound : HasTranslatedWeightBound paddedTensor (N * w / (2 * (x + 2))) := fun κ c v α => ((hEstimate13 κ c v).2.2.2 α).mono (le_of_eq (by
+  have hQuotientBound : HasTranslatedWeightBound paddedTensor (N * w / (2 * (x + 2))) := fun κ c v α => ((hEstimate13 κ c v).2.2.2 α).mono (le_of_eq (by
     simp only [auxiliary_structure_of_components]; push_cast; ring))
   refine ⟨FirstAuxIndex J x w, SecondAuxIndex J (Fin (τ + C₁)) x w, ConsistencyRowIndex J x, TriBits J x, IsPlaneNorm J CodeBit x, inferInstance, inferInstance, inferInstance,
-    inferInstance, inferInstance, firstStageValue A, combinedStageValue A paddedTensor, taggedConsistencyRows intervalProjection2 em e, fun c j => .inr (c, j), fun c j => .inr (c, j),
-    fun z q => z (selectedCoordinate q), (card_aux_indices_add_le hIndexJ (by omega) (by omega)).trans (by gcongr), card_consistency_row_index_le hIndexJ,
-    (card_weight_flag_index_le hIndexJ).trans (Nat.mul_le_mul_right _ (by omega)), (card_selected_index_le hIndexJ hT).trans (by gcongr),
+    inferInstance, inferInstance, firstStageValue A, combinedStageValue A paddedTensor, taggedConsistencyRows codeEmbedding em e, fun c j => .inr (c, j), fun c j => .inr (c, j),
+    fun z q => z (selectedCoordinate q), (card_aux_indices_add_le hBound (by omega) (by omega)).trans (by gcongr), card_consistency_row_index_le hBound,
+    (card_weight_flag_index_le hBound).trans (Nat.mul_le_mul_right _ (by omega)), (card_selected_index_le hBound hT).trans (by gcongr),
     of_size_le (auxiliary_space_combined_stage r1 t1) (n1 (by omega)), fun z => (combined_stage_range_and_norm r2 t2 z).imp_right fun h =>
-      h.trans (pow_le_pow_right₀ one_le_two hFirstBound4.1), tagged_rows_depend_on_one_coord intervalProjection2 em e, (first_stage_batched_box_rep hImageEq2 evalFour hRAux2).mono hIndexJ (Nat.zero_le _),
-    (second_stage_batched_box_rep paddedTensor intervalProjection2 em e evalFour r2 fun κ c v => (hEstimate13 κ c v).1).mono ?_ hFirstBound4.2, selected_eq_implies_rows_and_flags_eq intervalProjection2 em e, fun ν =>
-    ⟨_, cut_out_coordinate_fiber_sum paddedTensor intervalProjection2 em e hImageEq2 evalFour hGrowth4 hScaledBound (fun κ c v => (hEstimate13 κ c v).2.2.1) ν, fun z hz h => ?_⟩⟩
+      h.trans (pow_le_pow_right₀ one_le_two hBoundAux.1), tagged_rows_depend_on_one_coord codeEmbedding em e, (first_stage_batched_box_rep hImageEq evalFour hRAux).mono hBound (Nat.zero_le _),
+    (second_stage_batched_box_rep paddedTensor codeEmbedding em e evalFour r2 fun κ c v => (hEstimate13 κ c v).1).mono ?_ hBoundAux.2, selected_eq_implies_rows_and_flags_eq codeEmbedding em e, fun ν =>
+    ⟨_, cut_out_coordinate_fiber_sum paddedTensor codeEmbedding em e hImageEq evalFour hGrowth hQuotientBound (fun κ c v => (hEstimate13 κ c v).2.2.1) ν, fun z hz h => ?_⟩⟩
   · rw [card_direction_slot, ← mul_assoc]; exact Nat.mul_le_mul_right _ (by omega)
   · subst hz
-    have := sum_directional_allowances_le intervalProjection2 em e evalFour (fun κ c v => (hEstimate13 κ c v).2.1) hIndexJ h
+    have := sum_directional_allowances_le codeEmbedding em e evalFour (fun κ c v => (hEstimate13 κ c v).2.1) hBound h
     rw [Fintype.sum_bool, add_comm] at this
     exact this
 

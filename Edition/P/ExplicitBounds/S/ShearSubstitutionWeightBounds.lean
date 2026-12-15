@@ -23,7 +23,7 @@ section Witt2
 
 variable {p : ℕ} [Fact p.Prime] {S : Type} [CommRing S] {Φ : WittAuxiliary.Filtration2 S} {m : ℕ}
 
-private theorem degreeBound_intCast (c : ℤ) : WittAuxiliary.HasWittDegreeBound Φ 0 m (c : WittVector p S) := by
+private theorem has_witt_degree_bound_int_cast2 (c : ℤ) : WittAuxiliary.HasWittDegreeBound Φ 0 m (c : WittVector p S) := by
   induction c using Int.induction_on with
   | zero => simpa using WittAuxiliary.HasWittDegreeBound.topPath
   | succ i ih => push_cast; exact ih.add WittAuxiliary.HasWittDegreeBound.one2
@@ -38,7 +38,7 @@ private theorem hasWittDegreeBound_prod {ι : Type} (t : Finset ι) {c : ι → 
     rw [Finset.prod_insert hi, Finset.sum_insert hi]
     exact (h i (Finset.mem_insert_self _ _)).mul (ih fun l hl => h l (Finset.mem_insert_of_mem hl))
 
-private theorem hasWittDegreeBound_aeval (hm : Monotone Φ.F) {σ : Type} {U : σ → WittVector p S} {e : ℤ}
+private theorem has_witt_degree_bound_aeval_int (hm : Monotone Φ.F) {σ : Type} {U : σ → WittVector p S} {e : ℤ}
     (he : 0 ≤ e) (hU : ∀ s, WittAuxiliary.HasWittDegreeBound Φ e m (U s)) (f : MvPolynomial σ ℤ) :
     WittAuxiliary.HasWittDegreeBound Φ (f.totalDegree * e) m (aeval U f) := by
   classical
@@ -49,7 +49,7 @@ private theorem hasWittDegreeBound_aeval (hm : Monotone Φ.F) {σ : Type} {U : �
   rw [aeval_monomial]
   have h1 : WittAuxiliary.HasWittDegreeBound Φ (∑ n ∈ a.support, ((a n : ℕ) : ℤ) * e) m (∏ n ∈ a.support, U n ^ a n) :=
     hasWittDegreeBound_prod _ fun n _ => (hU n).pow (a n)
-  have h2 := (degreeBound_intCast (Φ := Φ) (p := p) (m := m) (f.coeff a)).mul h1
+  have h2 := (has_witt_degree_bound_int_cast2 (Φ := Φ) (p := p) (m := m) (f.coeff a)).mul h1
   rw [zero_add] at h2
   have h3 : ∑ n ∈ a.support, ((a n : ℕ) : ℤ) * e ≤ f.totalDegree * e := by
     rw [← Finset.sum_mul]
@@ -97,7 +97,7 @@ end Points
 
 private theorem rel_zero_eq_X_sub_shiftFirst (r : ℕ) : ArithmeticCore.HeightElimination.rel r 0 = X ArithmeticCore.HeightElimination.AuxVar2.prodA - shiftPolyFirst r := rfl
 
-private theorem rel_U_K_eq_one (r : ℕ) : ArithmeticCore.HeightElimination.rel r 1 = X ArithmeticCore.HeightElimination.AuxVar2.prodB - shiftPolySecond r := rfl
+private theorem rel_one_eq_sub_shift_poly_second (r : ℕ) : ArithmeticCore.HeightElimination.rel r 1 = X ArithmeticCore.HeightElimination.AuxVar2.prodB - shiftPolySecond r := rfl
 
 private theorem aeval_shift_polys_congr {r : ℕ} {A : Type} [CommRing A] {f f' : ArithmeticCore.HeightElimination.AuxVar2 r → A}
     (h : ∀ y, y ≠ ArithmeticCore.HeightElimination.AuxVar2.prodA → y ≠ ArithmeticCore.HeightElimination.AuxVar2.prodB → f y = f' y) :
@@ -107,9 +107,9 @@ private theorem aeval_shift_polys_congr {r : ℕ} {A : Type} [CommRing A] {f f' 
       fun v j => h _ (by simp) (by simp)
   have hq : ∀ i, f (ArithmeticCore.HeightElimination.AuxVar2.q i) = f' (ArithmeticCore.HeightElimination.AuxVar2.q i) :=
       fun i => h _ (by simp) (by simp)
-  have haLe4 : f ArithmeticCore.HeightElimination.AuxVar2.unitA = f' ArithmeticCore.HeightElimination.AuxVar2.unitA := h _ (by simp) (by simp)
+  have hAtIndexEq : f ArithmeticCore.HeightElimination.AuxVar2.unitA = f' ArithmeticCore.HeightElimination.AuxVar2.unitA := h _ (by simp) (by simp)
   have hbe : f ArithmeticCore.HeightElimination.AuxVar2.unitB = f' ArithmeticCore.HeightElimination.AuxVar2.unitB := h _ (by simp) (by simp)
-  constructor <;> simp [shiftPolyFirst, shiftPolySecond, ArithmeticCore.HeightElimination.scale2, map_prod, hu, hq, haLe4, hbe]
+  constructor <;> simp [shiftPolyFirst, shiftPolySecond, ArithmeticCore.HeightElimination.scale2, map_prod, hu, hq, hAtIndexEq, hbe]
 
 section Points
 
@@ -127,7 +127,7 @@ private theorem shearInverseFamily_first_eq_rel :
 
 private theorem shearInverseFamily_second_eq_rel :
     shearInverseFamily p K r m ArithmeticCore.HeightElimination.AuxVar2.prodB = relationWittTuple p K r m 1 := by
-  simp [shearInverseFamily, relationWittTuple, rel_U_K_eq_one, map_sub]
+  simp [shearInverseFamily, relationWittTuple, rel_one_eq_sub_shift_poly_second, map_sub]
 
 end Points
 
@@ -142,10 +142,10 @@ theorem shearInverse_shearForward (p : ℕ) [Fact p.Prime] (r m : ℕ) (Q : Coor
   have hR : ∀ R : MvPolynomial (ArithmeticCore.HeightElimination.AuxVar2 r) ℤ, aeval z R = aeval U R →
       WittVector.truncate (m + 1) (WittVector.map φ (aeval U R)) =
         WittVector.truncate (m + 1) (aeval U R) := by
-    intro R hFiltration
+    intro R hRing
     rw [map_aeval_int, map_aeval_int (WittVector.truncate (m + 1))]
     simp only [hT]
-    rw [← map_aeval_int (WittVector.truncate (m + 1)) z R, hFiltration]
+    rw [← map_aeval_int (WittVector.truncate (m + 1)) z R, hRing]
   have hc := aeval_shift_polys_congr (f := z) (f' := U) fun y ha hb =>
     (shear_families_apply_of_ne ha hb).2
   have h : ∀ l, WittVector.truncate (uniformDepth r m l) (CoordinateFamily.map φ (shearForwardFamily p K r m) l) =
@@ -232,7 +232,7 @@ private theorem ev_mem_weightAtMost_of_degree_bounds {T : Finset (ArithmeticCore
   rw [div_le_iff₀ (by positivity), ← le_div_iff₀ hp]
   exact Int.floor_le _
 
-private theorem witt_variable_degree_bound (T : Finset (ArithmeticCore.HeightElimination.AuxVar2 r)) (l : ArithmeticCore.HeightElimination.AuxVar2 r) :
+private theorem has_witt_degree_bound_variable_indicator (T : Finset (ArithmeticCore.HeightElimination.AuxVar2 r)) (l : ArithmeticCore.HeightElimination.AuxVar2 r) :
     WittAuxiliary.HasWittDegreeBound (weightFiltration p (uniformDepth r m) K (m + 1) T) (if l ∈ T then 1 else 0) m
       (wittVariables p (uniformDepth r m) K l) :=
   (genericWitt_degreeBound (p := p) (K := K) T l m).of_eq2 (by split_ifs <;> simp)
@@ -240,13 +240,13 @@ private theorem witt_variable_degree_bound (T : Finset (ArithmeticCore.HeightEli
 private theorem witt_variable_degree_bound_univ (l : ArithmeticCore.HeightElimination.AuxVar2 r) :
     WittAuxiliary.HasWittDegreeBound (weightFiltration p (uniformDepth r m) K (m + 1) Finset.univ) 1 m
       (wittVariables p (uniformDepth r m) K l) := by
-  simpa using witt_variable_degree_bound (p := p) (K := K) (m := m) Finset.univ l
+  simpa using has_witt_degree_bound_variable_indicator (p := p) (K := K) (m := m) Finset.univ l
 
 private theorem aeval_degree_bound_of_totalDegree (f : MvPolynomial (ArithmeticCore.HeightElimination.AuxVar2 r) ℤ) {c : ℕ} (hf : f.totalDegree ≤ c)
     :
     WittAuxiliary.HasWittDegreeBound (weightFiltration p (uniformDepth r m) K (m + 1) Finset.univ) c m
       (aeval (wittVariables p (uniformDepth r m) K) f) :=
-  (hasWittDegreeBound_aeval SevenSlotEmbedding.filtration_mono zero_le_one witt_variable_degree_bound_univ f).mono
+  (has_witt_degree_bound_aeval_int SevenSlotEmbedding.filtration_mono zero_le_one witt_variable_degree_bound_univ f).mono
     SevenSlotEmbedding.filtration_mono (by rw [mul_one]; exact_mod_cast hf)
 
 private theorem shift_polys_totalDegree_le (hr : 2 ≤ r) :
@@ -256,7 +256,7 @@ private theorem shift_polys_totalDegree_le (hr : 2 ≤ r) :
   constructor
   · rw [show shiftPolyFirst r = X ArithmeticCore.HeightElimination.AuxVar2.prodA - ArithmeticCore.HeightElimination.rel r 0 by rw [rel_zero_eq_X_sub_shiftFirst]; ring]
     exact (totalDegree_sub _ _).trans (max_le (hX _) (relation_polynomial_bounds hr 0).1)
-  · rw [show shiftPolySecond r = X ArithmeticCore.HeightElimination.AuxVar2.prodB - ArithmeticCore.HeightElimination.rel r 1 by rw [rel_U_K_eq_one]; ring]
+  · rw [show shiftPolySecond r = X ArithmeticCore.HeightElimination.AuxVar2.prodB - ArithmeticCore.HeightElimination.rel r 1 by rw [rel_one_eq_sub_shift_poly_second]; ring]
     exact (totalDegree_sub _ _).trans (max_le (hX _) (relation_polynomial_bounds hr 1).1)
 
 end Degrees
@@ -333,25 +333,25 @@ theorem shearForward_mem_weightAtMost (p : ℕ) [Fact p.Prime] (r m : ℕ) (hr :
       intro s
       by_cases hs : s ∈ T
       · simpa [U', hs] using WittAuxiliary.HasWittDegreeBound.topPath
-      · simpa [U', hs] using witt_variable_degree_bound (p := p) (K := K) (m := m) T s
+      · simpa [U', hs] using has_witt_degree_bound_variable_indicator (p := p) (K := K) (m := m) T s
     have hc := aeval_shift_polys_congr (f := U) (f' := U') fun s ha hb => by simp [U', T, ha, hb]
     have h0 : ∀ R : MvPolynomial (ArithmeticCore.HeightElimination.AuxVar2 r) ℤ, aeval U R = aeval U' R →
         WittAuxiliary.HasWittDegreeBound (weightFiltration p (uniformDepth r m) K (m + 1) T) 1 m (aeval U R) := by
       intro R hR
       rw [hR]
-      exact (hasWittDegreeBound_aeval SevenSlotEmbedding.filtration_mono le_rfl hU' R).mono SevenSlotEmbedding.filtration_mono (by simp)
+      exact (has_witt_degree_bound_aeval_int SevenSlotEmbedding.filtration_mono le_rfl hU' R).mono SevenSlotEmbedding.filtration_mono (by simp)
     set w : ArithmeticCore.HeightElimination.AuxVar2 r → ℕ := fun l => if l ∈ T then 1 else 0
     have hz : ∀ l, WittAuxiliary.HasWittDegreeBound (weightFiltration p (uniformDepth r m) K (m + 1) T) (w l) m (z l) := by
       intro l
       by_cases ha : l = ArithmeticCore.HeightElimination.AuxVar2.prodA
       · subst ha
         simpa [w, z, shearForwardFamily, T] using
-          (witt_variable_degree_bound (p := p) (K := K) (m := m) T ArithmeticCore.HeightElimination.AuxVar2.prodA).add (h0 _ hc.1)
+          (has_witt_degree_bound_variable_indicator (p := p) (K := K) (m := m) T ArithmeticCore.HeightElimination.AuxVar2.prodA).add (h0 _ hc.1)
       by_cases hb : l = ArithmeticCore.HeightElimination.AuxVar2.prodB
       · subst hb
         simpa [w, z, shearForwardFamily, T, ha] using
-          (witt_variable_degree_bound (p := p) (K := K) (m := m) T ArithmeticCore.HeightElimination.AuxVar2.prodB).add (h0 _ hc.2)
-      simpa [w, z, (shear_families_apply_of_ne ha hb).1] using witt_variable_degree_bound (p := p) (K := K) (m := m) T l
+          (has_witt_degree_bound_variable_indicator (p := p) (K := K) (m := m) T ArithmeticCore.HeightElimination.AuxVar2.prodB).add (h0 _ hc.2)
+      simpa [w, z, (shear_families_apply_of_ne ha hb).1] using has_witt_degree_bound_variable_indicator (p := p) (K := K) (m := m) T l
     refine ev_mem_weightAtMost_of_degree_bounds (g := w) hz ?_
     convert hQ using 2
     funext l

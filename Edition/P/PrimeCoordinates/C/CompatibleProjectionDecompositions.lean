@@ -25,8 +25,8 @@ theorem mem_complement_iff_proj_eq_zero {P N : M.Sub Unit} {q : Module.End K M.W
     (hq : ∀ w, q w ∈ toSubmodule2 P) (h : IsCompl P N) (hN : N.BoundedTensorSublattice q) (w : M.W) : w ∈ toSubmodule2 N ↔ q w = 0 := by
   have zero : ∀ w ∈ toSubmodule2 N, q w = 0 := fun w hw => mem_bot_toSubmodule_iff.1 (h.inf_eq_bot ▸ ⟨hq w, invariant_iff_maps_mem.1 hN w hw⟩)
   refine ⟨zero w, fun h0 => ?_⟩
-  obtain ⟨u, hu, v, hWitness, rfl⟩ := mem_sup_toSubmodule.1 (h.sup_eq_top ▸ mem_top_toSubmodule w)
-  rw [map_add, zero v hWitness, (hP u).1 hu, add_zero] at h0
+  obtain ⟨u, hu, v, hvMem, rfl⟩ := mem_sup_toSubmodule.1 (h.sup_eq_top ▸ mem_top_toSubmodule w)
+  rw [map_add, zero v hvMem, (hP u).1 hu, add_zero] at h0
   rwa [h0, zero_add]
 theorem commute_of_invariant_range_kernel {P N : M.Sub Unit} {q u : M.toSubmoduleModel.endomorphismAlgebra} (hq : q * q = q)
     (hP : ∀ w, w ∈ toSubmodule2 P ↔ q.1 w = w) (hN : ∀ w, w ∈ toSubmodule2 N ↔ q.1 w = 0) (h : P.BoundedTensorSublattice u.1) (h' : N.BoundedTensorSublattice u.1) :
@@ -60,10 +60,10 @@ theorem represents_of_steps_and_invariance (F : ProjectionDecomposition M I) {c 
   · rw [c.boundedBy_dual.1]
     have h := isCompl_step_one_sub_ceil c (-⌈a⌉)
     rw [hz, neg_neg] at h
-    have e := mem_complement_iff_proj_eq_zero (fun _ => F.mem_E_iff) (F.p_mem_E _) h (hz' _ _)
+    have e := mem_complement_iff_proj_eq_zero (fun _ => F.mem_to_submodule_iff_proj_eq_self) (F.p_mem_E _) h (hz' _ _)
     have le : ∀ k, a ≤ -f k ↔ ⌈a⌉ ≤ -f k := fun k => by rw [Int.ceil_le, Int.cast_neg]
     simp only [le]
-    exact le_antisymm (le_of_toSubmodule_le fun w hw => mem_E_of_p_eq_zero (F.mem_E_iff.2 (F.p_univ_apply w)) ((e w).1 hw) (by tiles))
+    exact le_antisymm (le_of_toSubmodule_le fun w hw => mem_E_of_p_eq_zero (F.mem_to_submodule_iff_proj_eq_self.2 (F.p_univ_apply w)) ((e w).1 hw) (by tiles))
       (le_of_toSubmodule_le fun w hw => (e w).2 (p_eq_zero_of_disjoint_support hw (by tiles)))
 theorem eq_E_of_fiber_intersections (F : ProjectionDecomposition M I) {S : M.Sub Unit} {m : I → ℤ} (hS : F.IsFiberStable m S) {A : ℤ → Set I}
     (h : ∀ k, S ⊓ F.E {l | m l = m k} = F.E (A (m k)) ⊓ F.E {l | m l = m k}) : S = F.E {k | k ∈ A (m k)} := by
@@ -183,8 +183,8 @@ theorem exists_truncated_step_projections (p : ℕ) [Fact p.Prime] {α α' : M.F
     simp only [q']
     split_ifs <;> first | (exfalso; linarith) | simp [mul s t hst, (comm t s).eq]
   refine ⟨q', fun t => ?_, fun t ht => ite_eq_left ht, fun s t => ?_, fun x hx t b => ?_, fun e u h₁ h₂ hu t => ?_⟩
-  · have one_sub_projector_idempotent := (mul' t t le_rfl).1
-    refine SubmoduleModel.Sub.ext fun x => (mem_idempotent_range_iff one_sub_projector_idempotent (w := x ())).trans ?_
+  · have hMulSelf := (mul' t t le_rfl).1
+    refine SubmoduleModel.Sub.ext fun x => (mem_idempotent_range_iff hMulSelf (w := x ())).trans ?_
     simp only [q', Filtration2.step_truncate, NNReal.coe_natCast]
     split_ifs
     · exact iff_of_true rfl trivial
@@ -216,22 +216,22 @@ theorem exists_finite_chain_decomposition {q : ℝ → M.toSubmoduleModel.endomo
     show s ∈ Set.range t from ht ▸ Finset.mem_coe.2 (hT ▸ hs)
   obtain ⟨i₀, hi₀⟩ := surj _ (Finset.mem_insert_self _ _)
   let Q : ℕ → M.toSubmoduleModel.endomorphismAlgebra := fun i => if h : i < T.card then q (t ⟨i, h⟩) else 0
-  have hQValues : ∀ i : Fin T.card, Q i = q (t i) := fun i => dite_eq_left i.2
+  have hQEq : ∀ i : Fin T.card, Q i = q (t i) := fun i => dite_eq_left i.2
   have hQZero : ∀ i, ¬i < T.card → Q i = 0 := fun i hi => dite_eq_right hi
-  have hQZero2 : Q 0 = 1 := (hQValues ⟨0, i₀.pos⟩).trans (one _ (hi₀ ▸ t.monotone (Nat.zero_le _)))
+  have hQZero3 : Q 0 = 1 := (hQEq ⟨0, i₀.pos⟩).trans (one _ (hi₀ ▸ t.monotone (Nat.zero_le _)))
   have hQMul : ∀ i j, Q i * Q j = Q (max i j) := fun i j => by
     by_cases hi : i < T.card
     · by_cases hj : j < T.card
-      · rw [hQValues ⟨i, hi⟩, hQValues ⟨j, hj⟩, mul, ← t.monotone.map_max]; exact (hQValues _).symm
+      · rw [hQEq ⟨i, hi⟩, hQEq ⟨j, hj⟩, mul, ← t.monotone.map_max]; exact (hQEq _).symm
       · rw [hQZero j hj, hQZero (max i j) (by omega), mul_zero]
     · rw [hQZero i hi, hQZero (max i j) (by omega), zero_mul]
-  refine ⟨_, ProjectionDecomposition.ofProjectionChain Q T.card hQZero2 (hQZero _ (lt_irrefl _)) hQMul, t, mem,
+  refine ⟨_, ProjectionDecomposition.ofProjectionChain Q T.card hQZero3 (hQZero _ (lt_irrefl _)) hQMul, t, mem,
     fun s hs => surj s (Finset.mem_insert_of_mem (hΓ.mem_toFinset.2 hs)), fun i => ?_, fun i => ?_⟩
   · simp only [t.le_iff_le]
-    rw [ProjectionDecomposition.projection_chain_P_tail, hQValues]
+    rw [ProjectionDecomposition.projection_chain_P_tail, hQEq]
   · by_cases hi : (i : ℕ) + 1 < T.card
-    · exact ⟨_, _, .inl (congrArg₂ (· - ·) (hQValues i) (hQValues ⟨_, hi⟩))⟩
-    · exact ⟨_, 0, .inr ((congrArg₂ (· - ·) (hQValues i) (hQZero _ hi)).trans (sub_zero _))⟩
+    · exact ⟨_, _, .inl (congrArg₂ (· - ·) (hQEq i) (hQEq ⟨_, hi⟩))⟩
+    · exact ⟨_, 0, .inr ((congrArg₂ (· - ·) (hQEq i) (hQZero _ hi)).trans (sub_zero _))⟩
 
 theorem local_model_log_estimate (p : ℕ) [Fact p.Prime] {α α' : M.F} (h : Filtration2.IsOpposite α α') (ϱ : ℕ) (e : LocalModels.CellDecomposition M)
     (h₁ : Filtration2.CancelsOnSteps e.z e.z' α) (h₂ : Filtration2.CancelsOnSteps e.z e.z' α') {Γ : Set ℝ} (hΓ : (Γ ∩ Set.Icc (-ϱ : ℝ) ϱ).Finite) :

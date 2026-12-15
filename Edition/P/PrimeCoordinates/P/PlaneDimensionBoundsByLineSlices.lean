@@ -41,7 +41,7 @@ theorem restrict_up_zero_mem {g : Matrix (Fin 3) (Fin 3) K} (hg : g.det ≠ 0) (
   rw [inverse_polynomial_action_cancel hg] at e
   refine ⟨y ∘ up 1, (mem_sigmaTensor_iff _ _).2 fun m => ?_, ?_⟩
   · simpa [up_apply] using (mem_sigmaTensor_iff _ _).1 hy (up 1 m)
-  · rw [e, arithmeticAction_comp_apply, ← symPow_mul_rev, Matrix.nonsing_inv_mul g hg.isUnit, symPow_one, arithmeticAction_one_apply]
+  · rw [e, arithmeticAction_comp_apply, ← homogeneous_substitution_matrix_mul, Matrix.nonsing_inv_mul g hg.isUnit, homogeneous_substitution_matrix_one, arithmeticAction_one_apply]
 
 theorem terminal_dim_le_prev_plane_dim : size2 (chain_of_normal P (n + 1) (n + 2)) ≤ size2 (P.E n) := by
   have ker : chain_of_normal P (n + 1) (n + 2) ⊓ comap2 (selectionMatrix K (up 0)) (⊥ : M.Sub (WittMultiIndex n)) = ⊥ :=
@@ -58,7 +58,7 @@ theorem terminal_dim_le_prev_plane_dim : size2 (chain_of_normal P (n + 1) (n + 2
   have hm : m.1 0 < n + 1 := by have := sum_permuted_exponents 1 m; simp only [Equiv.Perm.one_apply] at this; omega
   simpa [up_apply, hm, ← sub_sub] using (mem_sigmaTensor_iff _ _).1 hx.2 (up 0 m)
 
-def reflect2 {k : ℕ} (D : Data2 M k) : Data2 M k where
+def coordinateTransform {k : ℕ} (D : Data2 M k) : Data2 M k where
   g v := D.g v * !![1, 0; 0, -1]
   det v := by simpa using D.det v
   pairwise_first_rows_independent v w h := by simpa [Matrix.mul_apply, Fin.sum_univ_two] using D.pairwise_first_rows_independent h
@@ -68,7 +68,7 @@ def reflect2 {k : ℕ} (D : Data2 M k) : Data2 M k where
 
 variable [Infinite K]
 
-def joinedRays : Data2 M (primeFieldProjectivePoints p K).card := reflect2 (chartSupportData (primeFieldProjectivePoints p K) (extendProjectiveFamily p P.H) ((p + 1) * P.c.R))
+def joinedRays : Data2 M (primeFieldProjectivePoints p K).card := coordinateTransform (chartSupportData (primeFieldProjectivePoints p K) (extendProjectiveFamily p P.H) ((p + 1) * P.c.R))
 
 theorem line_family_fiber_eq_infty : (joinedRays P).supportFiltration.eval2 (1, 0) = truncatedSupportFiber (primeFieldProjectivePoints p K) (extendProjectiveFamily p P.H) ((p + 1) * P.c.R) OnePoint.infty := by
   simpa [truncatedSupportFiber, point2] using support_genericFiber_changeCoordinates _ (joinedRays P) !![1, 0; 0, -1] (by simp) (fun _ => rfl) rfl (1, 0)
@@ -79,7 +79,7 @@ theorem line_family_chart_and_value (v : Fin (primeFieldProjectivePoints p K).ca
     ∃ j, ∃ c : K, directionMatrix K j 0 = c • (joinedRays P).g v 0 ∧ (joinedRays P).z v = P.H j := by
   obtain ⟨j, hg, hz⟩ := exists_chart_and_value (integerStep_H P) v
   refine ⟨j, j.elim (-1) fun _ => 1, funext fun i => ?_, hz⟩
-  rw [joinedRays, reflect2]
+  rw [joinedRays, coordinateTransform]
   simp only [hg]
   cases j <;> fin_cases i <;> simp [directionMatrix, chartMatrix, embed2, Algebra.algebraMap_eq_smul_one]
 
@@ -107,7 +107,7 @@ theorem stage_dim_le_next_add_slot_dim {i : ℕ} (hi : i ≤ n) : size2 (chain_o
     (slice_two (finRotate 3) _ r).trans (by omega)
   refine (dim_le_of_map_le_sup (selectionMatrix K (slice (finRotate 3) (Nat.sub_le n i)))
     (B := slotDegree (joinedRays P) (oppositeCell P.c (P.c.R - i)) i (n - i + 1))
-    (Z := sigmaTensor fun _ => P.c.z.step ((P.c.R - i : ℤ) + 1)) fun _ hy => ?_).trans
+    (Z := productSub fun _ => P.c.z.step ((P.c.R - i : ℤ) + 1)) fun _ hy => ?_).trans
     (add_le_add (dim_mono fun x hx => ⟨hx.1.1, (mem_sigmaTensor_iff _ _).2 fun m => ?_⟩) le_rfl)
   · obtain ⟨x, hx, rfl⟩ := mem_map_reindex.1 hy
     refine mem_sup2.2 ⟨_, projected_slice_mem_slot_degree P hi hx hπ, fun r => _ - π _, (mem_sigmaTensor_iff _ _).2 fun r => hπ.sub _ ?_,

@@ -107,7 +107,7 @@ theorem inner_smul_right2 (a : ℝ≥0) (x y : X) : pairing2 x (a • y) = a * p
 theorem inner_smul_smul (a b : ℝ≥0) (x y : X) : pairing2 (a • x) (b • y) = a * b * pairing2 x y := by
   rw [inner_smul_left2, inner_smul_right2, mul_assoc]
 
-theorem nonpos_of_nat_mul_bddAbove {d C : ℝ} (h : ∀ T : ℝ≥0, T * d ≤ C) : d ≤ 0 := by
+theorem nonpos_of_smul_le {d C : ℝ} (h : ∀ T : ℝ≥0, T * d ≤ C) : d ≤ 0 := by
   by_contra hd
   have hd : 0 < d := not_le.1 hd
   have h0 : 0 ≤ C := by simpa using h 0
@@ -116,7 +116,7 @@ theorem nonpos_of_nat_mul_bddAbove {d C : ℝ} (h : ∀ T : ℝ≥0, T * d ≤ C
   linarith
 
 theorem geodesic_concave_inner (z : X) : isGeodesicConcave (pairing2 z) := fun x y t ht => by
-  refine sub_nonpos.1 (nonpos_of_nat_mul_bddAbove (C := ((1 - t) * norm2 x ^ 2 + t * norm2 y ^ 2 - t * (1 - t) * dist x y ^ 2
+  refine sub_nonpos.1 (nonpos_of_smul_le (C := ((1 - t) * norm2 x ^ 2 + t * norm2 y ^ 2 - t * (1 - t) * dist x y ^ 2
     - norm2 (interp x y t) ^ 2) / 2) fun T => ?_)
   have h := dist_sq_interp_le x y (T • z) ht
   simp only [dist_sq_eq_norm_sq_sub_inner (T • z), inner_smul_left2] at h

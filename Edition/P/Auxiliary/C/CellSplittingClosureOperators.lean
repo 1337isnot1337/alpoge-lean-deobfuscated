@@ -32,7 +32,7 @@ theorem boundedBy_dual : IsIntegerStep c.z' c.R := OppositeSplitting.boundedBy_o
 theorem smul_box_eq_zero (n : ℕ) : Filtration2.IsOpposite ((n : ℝ≥0) • c.z) ((n : ℝ≥0) • c.z') := c.of_equiv2.smul n
 def smul (n : ℕ) : CellDecomposition M := ⟨(n : ℝ≥0) • c.z, (n : ℝ≥0) • c.z', n * c.R, c.smul_box_eq_zero n, c.int.smul n⟩
 def cellClosure (ι : Type) [Fintype ι] (S : M.Sub ι) : M.Sub ι :=
-  ⨆ m : ℤ, ((S ⊓ sigmaTensor fun _ => c.z.step m) ⊔ sigmaTensor fun _ => c.z.step (m + 1)) ⊓ sigmaTensor fun _ => c.z'.step (-m)
+  ⨆ m : ℤ, ((S ⊓ productSub fun _ => c.z.step m) ⊔ productSub fun _ => c.z.step (m + 1)) ⊓ productSub fun _ => c.z'.step (-m)
 private theorem cellProjector_spec : OppositeSplitting.SplitData c.z c.z' c.R (OppositeSplitting.exists_stepProjectors c.of_equiv2 c.int).choose :=
   (OppositeSplitting.exists_stepProjectors c.of_equiv2 c.int).choose_spec
 theorem cellClosure_mono (ι : Type) [Fintype ι] : Monotone (c.cellClosure ι) := OppositeSplitting.split_monotone

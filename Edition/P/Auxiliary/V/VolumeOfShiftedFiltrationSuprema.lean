@@ -58,7 +58,7 @@ theorem rel_le_mul_growthRate_left (hA : ∀ b, T.isIntegralSaturated (A b)) (an
     · exact le_sup_of_le_right
         (((shift_le_shift_iff _ (hA b).1 (hA x).1).2 (anti hbx)).trans (shift_antitone (neg_le_neg hb) (hA x).1))
   rw [← rel_self_shift_eq_mul_growthRate (hA x) (sub_nonneg.2 h), ← rel_tensor_self (-y) (hA x).1 (T.tensorPow_mem _ _ (hA x).1),
-    ← tensorPow_add _ _ (hA x).1, show -y + (y - x) = -x by ring]
+    ← shift_add5 _ _ (hA x).1, show -y + (y - x) = -x by ring]
   exact (T.rel_mono_left le _).trans ((T.rel_sup_left_comm _ _).trans_le (T.rel_anti_right _ (h₂ x le_rfl)))
 
 theorem antitone_growthRate (hA : ∀ b, T.isIntegralSaturated (A b)) (anti : Antitone A) : Antitone fun b => T.growthRate (A b) :=
@@ -123,14 +123,14 @@ theorem exists_lub_volume_eq_integral (hA : ∀ b, T.isIntegralSaturated (A b)) 
   choose M hL hM volume3 using fun k : ℕ => exists_lub_volume_eq_tail_integral hA anti int (neg_nonpos.2 k.cast_nonneg)
   simp only [neg_neg] at hM
   have up : ∀ k b, T.scale2 (-b) (A b) ≤ M k := fun k b => (hM k).1 (Set.mem_insert_of_mem _ ⟨b, rfl⟩)
-  have hStep5 : Antitone M := fun k k' h => (hM k').2 <| by
+  have hMAntitone : Antitone M := fun k k' h => (hM k').2 <| by
     rintro _ (rfl | ⟨b, rfl⟩)
     exacts [(shift_antitone (Nat.cast_le.2 h) base_pow_mem_closed).trans ((hM k).1 (Set.mem_insert _ _)), up k b]
   have lim := (aecover_Ioi (μ := volume) (tendsto_neg_atTop_atBot.comp
     (tendsto_natCast_atTop_atTop (R := ℝ)))).integral_tendsto_of_countably_generated int
-  obtain ⟨n, hn, hGlb, hLimit2⟩ := exists_glb_of_volume_tendsto hL hStep5 (lim.congr fun k => (volume3 k).symm)
-  refine ⟨n, hn, ⟨T.baseLe ι hn, Set.forall_mem_range.2 fun b => hGlb.2 (Set.forall_mem_range.2 fun k => up k b),
-    fun B hB le => le_of_le_joinShiftedUnit (T.baseLe ι hn) hB fun k => (hGlb.1 ⟨k, rfl⟩).trans ((hM k).2 ?_)⟩, hLimit2⟩
+  obtain ⟨n, hn, hGlbLe, hGlbTendsto⟩ := exists_glb_of_volume_tendsto hL hMAntitone (lim.congr fun k => (volume3 k).symm)
+  refine ⟨n, hn, ⟨T.baseLe ι hn, Set.forall_mem_range.2 fun b => hGlbLe.2 (Set.forall_mem_range.2 fun k => up k b),
+    fun B hB le => le_of_le_joinShiftedUnit (T.baseLe ι hn) hB fun k => (hGlbLe.1 ⟨k, rfl⟩).trans ((hM k).2 ?_)⟩, hGlbTendsto⟩
   rintro _ (rfl | hb)
   exacts [le_sup_right, le_sup_of_le_left (le _ hb)]
 

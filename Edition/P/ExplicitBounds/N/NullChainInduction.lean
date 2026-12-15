@@ -16,7 +16,7 @@ namespace ArithBounds.AlgebraicStep
 open AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithBounds.WittPolynomials
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure)
 
-private theorem mem_null_succ_of_bounds {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {ι κ φ : Type}
+private theorem mem_null_succ {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {ι κ φ : Type}
     {n k j : ℕ} {rel : CoordinateFamily p κ (CoordPolynomial K fun _ : ι => n)} {τ : ι → ℝ} {γ : ℕ → ℝ}
     {U : ℕ → φ → CoordPolynomial K fun _ : ι => n} {x : CoordPolynomial K fun _ : ι => n}
     (h₁ : x ∈ weightAtMost p (fun _ : ι => n) K 1 k) (h₂ : x ∈ weightAtMost p (fun _ : ι => n) K τ (γ j))
@@ -39,7 +39,7 @@ private theorem null_chain_induction {p : ℕ} [Fact p.Prime] {K : Type} [Field 
       F j ∈ weightAtMost p (fun _ : ι => n) K τ (γ j)) :
     F d ∈ ArithmeticCore.null p K n k rel τ γ U (d + 1) := by
   have hWeightAtMostLe : weightAtMost p (fun _ : ι => n) K 1 (levelStepCount : ℝ) ≤ weightAtMost p _ K 1 (k : ℝ) :=
-    mem_weight_le_of_le (by exact_mod_cast (by omega : levelStepCount ≤ k))
+    weight_at_most_mono3 (by exact_mod_cast (by omega : levelStepCount ≤ k))
   suffices ∀ j, 1 ≤ j → j ≤ d → F j ∈ ArithmeticCore.null p K n k rel τ γ U (j + 1) from this d hd le_rfl
   intro j
   induction j with
@@ -47,7 +47,7 @@ private theorem null_chain_induction {p : ℕ} [Fact p.Prime] {K : Type} [Field 
   | succ j ih =>
     intro _ hjBound
     obtain ⟨hDegreeAux, hTotalDegLe⟩ := hdeg (j + 1) (by omega) hjBound
-    refine mem_null_succ_of_bounds hDegreeAux hTotalDegLe fun f => ?_
+    refine mem_null_succ hDegreeAux hTotalDegLe fun f => ?_
     set S := Submodule.span K {U (j + 1) f} ⊔ ArithmeticCore.relationSpace p K n k rel ⊔
       ArithmeticCore.null p K n k rel τ γ U (j + 1)
     have hF : Submodule.span K {F j} * weightAtMost p _ K 1 (levelStepCount : ℝ) ≤ S * weightAtMost p _ K 1 (k : ℝ) := by
@@ -60,7 +60,7 @@ private theorem null_chain_induction {p : ℕ} [Fact p.Prime] {K : Type} [Field 
                 (weightAtMost p _ K 1 (levelStepCount : ℝ) * weightAtMost p _ K 1 (levelStepCount : ℝ)) := mul_assoc _ _ _
           _ ≤ S * weightAtMost p _ K 1 (k : ℝ) :=
               mul_le_mul' (sup_le le_sup_right (le_sup_right.trans le_sup_left))
-                ((weightAtMost_mul_le _ _).trans (mem_weight_le_of_le (by exact_mod_cast (by omega : levelStepCount + levelStepCount ≤ k))))
+                ((weightAtMost_mul_le _ _).trans (weight_at_most_mono3 (by exact_mod_cast (by omega : levelStepCount + levelStepCount ≤ k))))
       · exact mul_le_mul'
           ((Submodule.span_singleton_le_iff_mem _ _).2 (ih hj (by omega)) |>.trans le_sup_right) hWeightAtMostLe
     have hle : (Submodule.span K {U (j + 1) f} ⊔ ArithmeticCore.relationSpace p K n k rel ⊔ Submodule.span K {F
@@ -99,6 +99,6 @@ theorem algebraic_step_of_aux_and_split : ArithmeticCore.HeightElimination.nullM
     (fun j hj => interpolatedProduct_succ_mem s l m κ d r k hd hr hl hk p hp h δ h0 hh hδ j hj)
     fun j hj₁ hj₂ =>
       have hF := interpolatedProduct_weight_bounds s l m κ d r hd hr p h δ hh hδ τ hτ j hj₁ hj₂
-      ⟨mem_weightAtMost_of_le hF.1 (by exact_mod_cast hk), hF.2⟩
+      ⟨mem_weight_at_most_of_le hF.1 (by exact_mod_cast hk), hF.2⟩
 
 end ArithBounds.AlgebraicStep

@@ -26,7 +26,7 @@ theorem gaussianReal_Ici_le_exp {v : ℝ≥0} {c s : ℝ} (hc : 0 < c) (hWitness
 
 variable {J : Type} [Fintype J]
 
-private theorem exists_homogeneous_chart_numerator (φ : StrongDual ℝ ((J → ℝ) × ℝ)) : ∃ (c : J → ℝ) (b : ℝ),
+private theorem exists_strong_dual_coordinates (φ : StrongDual ℝ ((J → ℝ) × ℝ)) : ∃ (c : J → ℝ) (b : ℝ),
     ⇑φ = fun q => ∑ i, c i * q.1 i + b * q.2 := by
   classical
   refine ⟨fun i => φ (Pi.single i 1, 0), φ (0, 1), funext fun q => ?_⟩
@@ -42,7 +42,7 @@ theorem gaussian_residual_map_eq_prod (μ : Measure ((J → ℝ) × ℝ)) [IsPro
     μ.map (fun q => (q.1, q.2 - ∑ i, r i * q.1 i)) =
       (μ.map Prod.fst).prod (gaussianReal 0 (N - ∑ i, r i ^ 2 * v i).toNNReal) := by
   refine Measure.ext_of_charFunDual (funext fun φ => ?_)
-  obtain ⟨c, b, form⟩ := exists_homogeneous_chart_numerator φ
+  obtain ⟨c, b, form⟩ := exists_strong_dual_coordinates φ
   have left : ⇑(φ.comp (.inl ℝ (J → ℝ) ℝ)) ∘ Prod.fst = fun q : (J → ℝ) × ℝ => ∑ i, c i * q.1 i + 0 * q.2 :=
     funext fun q => by simp [form]
   have right : ⇑(φ.comp (.inr ℝ (J → ℝ) ℝ)) = (b * ·) := funext fun t => by simp [form]
@@ -93,12 +93,12 @@ theorem flat_apply_false {B : Type} (ω : logT B) (β : B) : flat B ω (β, fals
 theorem flat_apply_true {B : Type} (ω : logT B) (β : B) : flat B ω (β, true) = (ω β).2 := rfl
 
 theorem map_flat_eq_pi_gaussianReal {B : Type} [Fintype B] (j : B → ℕ) (κ : ℝ) :
-    (exists_gl_conj_of_reindex j κ).map (flat B) = Measure.pi fun q => gaussianReal 0 ((j q.1 + 1) * κ).toNNReal := by
+    (coordinateFamily j κ).map (flat B) = Measure.pi fun q => gaussianReal 0 ((j q.1 + 1) * κ).toNNReal := by
   refine (Measure.pi_eq fun s hs => ?_).symm
   have pre : flat B ⁻¹' Set.univ.pi s = Set.univ.pi fun β => s (β, false) ×ˢ s (β, true) := by
     ext ω
     simp [flat_apply_false, flat_apply_true, forall_and]
-  rw [MeasurableEquiv.map_apply, pre, exists_gl_conj_of_reindex, Measure.pi_pi, Fintype.prod_prod_type]
+  rw [MeasurableEquiv.map_apply, pre, coordinateFamily, Measure.pi_pi, Fintype.prod_prod_type]
   simp only [Measure.prod_prod, Fintype.prod_bool, mul_comm]
 
 end AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate.FrameEstimates

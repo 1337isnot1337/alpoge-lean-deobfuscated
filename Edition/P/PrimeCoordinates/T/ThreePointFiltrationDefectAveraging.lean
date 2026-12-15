@@ -48,7 +48,7 @@ theorem exists_restriction {c : ℕ → ℕ → ℝ} (hc : ∀ s d, 0 ≤ c s d)
   simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul, ← Finset.mul_sum] at h₁
   nlinarith [sq_nonneg (W : ℝ)]
 
-structure CycleLabelStep (M : FiniteRankModel.{0} K) where
+structure FiltrationConfiguration (M : FiniteRankModel.{0} K) where
   x₀ : M.F
   x' : M.F
   x₁ : M.F
@@ -58,12 +58,12 @@ structure CycleLabelStep (M : FiniteRankModel.{0} K) where
   hIntFirst : IsIntegerStep x₁ R
   compl : ∀ m : ℤ, IsCompl (x₀.step m) (x'.step (1 - m))
 
-namespace CycleLabelStep
-variable (T : CycleLabelStep M)
+namespace FiltrationConfiguration
+variable (T : FiltrationConfiguration M)
 
 def threeBranchMatrices (K : Type) [Field K] : Fin 3 → Matrix (Fin 2) (Fin 2) K := ![1, !![0, 1; 1, 0], !![1, -1; 0, 1]]
 
-theorem threeBranchMatrices_det (v : Fin 3) : (threeBranchMatrices K v).det ≠ 0 := by fin_cases v <;> simp [threeBranchMatrices, Matrix.det_fin_two]
+theorem det_cycle_matrix_ne_zero (v : Fin 3) : (threeBranchMatrices K v).det ≠ 0 := by fin_cases v <;> simp [threeBranchMatrices, Matrix.det_fin_two]
 
 theorem chart_first_rows_pairwise_distinct : Pairwise fun v w => threeBranchMatrices K v 0 0 * threeBranchMatrices K w 0 1 ≠ threeBranchMatrices K v 0 1 * threeBranchMatrices K w 0 0 := by
   intro v w h
@@ -73,7 +73,7 @@ theorem isIntegerStep_three_point (v : Fin 3) : IsIntegerStep (![T.x₀, T.x', T
   fin_cases v
   exacts [T.hIntegerStep, T.boundedBy_dual, T.hIntFirst]
 
-def exists_geometric_base_change : Data2 M 3 := ⟨threeBranchMatrices K, threeBranchMatrices_det, chart_first_rows_pairwise_distinct, ![T.x₀, T.x', T.x₁], fun _ => T.R, T.isIntegerStep_three_point⟩
+def exists_geometric_base_change : Data2 M 3 := ⟨threeBranchMatrices K, det_cycle_matrix_ne_zero, chart_first_rows_pairwise_distinct, ![T.x₀, T.x', T.x₁], fun _ => T.R, T.isIntegerStep_three_point⟩
 def A (i : ℕ) : M.Sub Unit := T.x₀.step (T.R - i)
 def A' (i : ℕ) : M.Sub Unit := T.x'.step (T.R - i)
 def P (l : ℤ) : M.Sub Unit := T.x₁.step l
@@ -124,11 +124,11 @@ theorem binomialMatrix_mul_symPow_sub_one (e : ℕ) : binomialMatrix K e * symPo
   refine h.trans ?_
   simp [coeff_X_pow, Matrix.one_apply, Fin.val_inj]
 
-theorem threeBranch_sections_le_branch (e : ℕ) : T.exists_geometric_base_change.product_le_sections e ≤ coefficientSpace T.A T.A' T.P e T.R := by
+theorem step_fiber_le_interpolation_bound (e : ℕ) : T.exists_geometric_base_change.product_le_sections e ≤ coefficientSpace T.A T.A' T.P e T.R := by
   intro f hf
   have mem : ∀ v, ∃ y : Fin e → M.W, (∀ j : Fin e, y j ∈ toSubmodule2 ((T.exists_geometric_base_change.z v).step (T.R - j))) ∧
       act2 M.W (symPowMatrix (threeBranchMatrices K v) e) y = f := fun v => by
-    obtain ⟨y, hy, h⟩ := iInf_le (fun v => (sigmaTensor fun j : Fin e =>
+    obtain ⟨y, hy, h⟩ := iInf_le (fun v => (productSub fun j : Fin e =>
       (T.exists_geometric_base_change.z v).step (T.exists_geometric_base_change.R v - j)).map (symPowMatrix (T.exists_geometric_base_change.g v) e)) v hf
     exact ⟨y, (mem_sigmaTensor_iff _ _).1 hy, h⟩
   refine ⟨(mem_sigmaTensor_iff _ _).2 fun i => ⟨?_, ?_⟩, ?_⟩
@@ -151,12 +151,12 @@ theorem map_vector_nonneg (s d : ℕ) : 0 ≤ T.mapVector s d := sub_nonneg.2 (d
 def sectionDefect (e : ℕ) : ℝ := ∑ j ∈ Finset.range e, size2 (T.x₁.step ((3 * T.R : ℕ) - j)) - size2 (T.exists_geometric_base_change.product_le_sections e)
 
 theorem sectionDefect_nonneg_of_le_twice_radius {e : ℕ} (he : e ≤ 2 * T.R) : 0 ≤ T.sectionDefect e := by
-  have := dim_mono (T.threeBranch_sections_le_branch e)
+  have := dim_mono (T.step_fiber_le_interpolation_bound e)
   rw [coefficientSpace_eq_bot_of_inf_eq_bot fun i hi => T.inf_eq_bot_of_le_twice_radius he hi, dim_bot] at this
   exact sub_nonneg.2 (this.trans (Finset.sum_nonneg fun _ _ => dim_nonneg _))
 
-theorem sum_reduction_defect_log_le (t : ℕ) : ∑ s ∈ Finset.range t, T.mapVector s (t - s) ≤ T.sectionDefect (2 * T.R + t) := by
-  have h := (dim_mono (T.threeBranch_sections_le_branch (2 * T.R + t))).trans
+theorem sum_antidiagonal_le (t : ℕ) : ∑ s ∈ Finset.range t, T.mapVector s (t - s) ≤ T.sectionDefect (2 * T.R + t) := by
+  have h := (dim_mono (T.step_fiber_le_interpolation_bound (2 * T.R + t))).trans
     (dim_coefficientSpace_le_sum_val T.monotone_A T.monotone_A_complement (fun i hi => T.inf_eq_bot_of_le_twice_radius le_rfl hi) t T.R)
   simp only [mapVector, Finset.sum_sub_distrib, sectionDefect, Finset.sum_range_add]
   refine sub_le_sub (le_add_of_nonneg_of_le (Finset.sum_nonneg fun _ _ => dim_nonneg _) (le_of_eq ?_)) h
@@ -189,12 +189,12 @@ theorem sum_sectionDefect_eq_norm_sq_sub_half {q : K × K} (hq : q ≠ 0) :
   rw [h, sum_step_dims_eq_moments (T.hIntFirst.mono (by omega : T.R ≤ 3 * T.R))]
   ring
 
-theorem map_pathRayCut_eq_map_column_sup {q : K × K} (hq : q ≠ 0) {s₀ W : ℕ} (hW : 0 < W) (hT : s₀ + 2 * W ≤ 4 * T.R) :
+theorem exists_window_entry_le_norm_gap {q : K × K} (hq : q ≠ 0) {s₀ W : ℕ} (hW : 0 < W) (hT : s₀ + 2 * W ≤ 4 * T.R) :
     ∃ a < W, ∃ u < W, (W : ℝ) ^ 2 * T.mapVector (s₀ + a) (u + 1) ≤ (norm2 T.x₁ ^ 2 - norm2 (T.exists_geometric_base_change.supportFiltration.eval2 q) ^ 2) / 2 := by
   refine exists_restriction T.map_vector_nonneg hW hT ?_
   rw [← T.sum_sectionDefect_eq_norm_sq_sub_half hq, show 2 * (3 * T.R) = 2 * T.R + 4 * T.R by ring, Finset.sum_range_add]
   refine le_add_of_nonneg_of_le (Finset.sum_nonneg fun e he => T.sectionDefect_nonneg_of_le_twice_radius (Finset.mem_range.1 he)) ?_
-  exact Finset.sum_le_sum fun t _ => T.sum_reduction_defect_log_le (t + 1)
+  exact Finset.sum_le_sum fun t _ => T.sum_antidiagonal_le (t + 1)
 
-end CycleLabelStep
+end FiltrationConfiguration
 end AuxiliaryTheory.PrimeCoordinates.BinomialFiltrationBounds

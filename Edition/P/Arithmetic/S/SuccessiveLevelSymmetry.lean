@@ -32,9 +32,9 @@ theorem adjacent_level_order : successiveLevelComparison := by
   obtain ⟨le, symmetric2, flat⟩ := successiveLevelComparison.exists_power_series_correction h L j
   have key : (L.G j).up n = ((L.G j).up (j + 1)).up n := (up_up j.le_succ hj' (L.G j)).symm
   rw [hL j, hL (j + 1), key]
-  refine ⟨raise_exponent hj' le, ?_, ?_⟩
+  refine ⟨le_up_of_le hj' le, ?_, ?_⟩
   · exact symmetric_up2 (x := fun E => L.G (j + 1) E ⊞₂ (L.G j).up (j + 1) E) hj' symmetric2
-  · exact raise_exponent (x := fun E => L.G (j + 1) E ⊞₂ (L.G j).up (j + 1) E)
+  · exact le_up_of_le (x := fun E => L.G (j + 1) E ⊞₂ (L.G j).up (j + 1) E)
       (y := fun E => L.G (j + 1) E ⊞₂ (L.G j).up (j + 1) E) hj' flat
 
 end ArithmeticCore.E.PrimeLifting

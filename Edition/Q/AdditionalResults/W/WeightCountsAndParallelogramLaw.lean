@@ -159,7 +159,7 @@ lemma quadrilateralBound_of_point (h : SubFamily φ) (x y : ℕ) {θ : ℝ} (hPo
     (mem_of_superset (Ioo_mem_nhdsLT hKappa) fun κ' k => ?_)) hKappa
   obtain ⟨m, m0, hComp10⟩ := hComp10 κ' k.2 k.1
   have s0 : 0 < √m := by positivity
-  refine le_of_mul_le_mul_left (le_left_of_product_le (le_of_pow_le_poly_mul_pow (C := (4 * ((x * x + y * y) * m) + 1) ^ 12) 24 (by positivity)
+  refine le_of_mul_le_mul_left (le_of_two_rpow_le_two_rpow (le_of_pow_le_poly_mul_pow (C := (4 * ((x * x + y * y) * m) + 1) ^ 12) 24 (by positivity)
     fun t => ?_)) (by positivity : 0 < 2 * √m / θ)
   obtain ⟨n, l, a1⟩ := hComp10 (t * x); obtain ⟨n', l', a2⟩ := hComp10 (t * y)
   obtain ⟨Ψ, h1, h2⟩ := exists_low_rank_identity_split K n (t * x * (t * x) * m) l n' (t * y * (t * y) * m) l'
@@ -174,7 +174,7 @@ lemma quadrilateralBound_of_point (h : SubFamily φ) (x y : ℕ) {θ : ℝ} (hPo
     push_cast; ring
   generalize 4 * (_ + _) = D at *
   obtain ⟨L, hL⟩ : ∃ L : ℝ, (D + 1 : ℝ) = 2 ^ L := ⟨_, (Real.rpow_logb two_pos (by norm_num) (by positivity)).symm⟩
-  have hNonneg2 : 0 ≤ L := le_left_of_product_le (by rw [← hL]; simp)
+  have hNonneg2 : 0 ≤ L := le_of_two_rpow_le_two_rpow (by rw [← hL]; simp)
   have cr : ∀ n, ∀ j ≤ D, (Fintype.card (weightPairs n j × Fin (j + 1)) : ℝ) ≤ 2 ^ (L * (5:ℕ) + κ * √(2 * j)) := fun n j hj => by
     rw [Real.rpow_add two_pos, Real.rpow_mul_natCast two_pos.le, ← hL, Fintype.card_prod, Fintype.card_coe,
       Fintype.card_fin, pow_succ, mul_right_comm]
@@ -194,7 +194,7 @@ lemma quadrilateralBound_of_point (h : SubFamily φ) (x y : ℕ) {θ : ℝ} (hPo
   have u1 := lo.trans (mul_le_mul_of_nonneg_left u1 (by positivity))
   have hLeMul3 := lo.trans (mul_le_mul_of_nonneg_left hLeMul3 (by positivity))
   rw [← Real.rpow_add two_pos] at u1 hLeMul3
-  have u := add_le_add (le_left_of_product_le u1) (le_left_of_product_le hLeMul3)
+  have u := add_le_add (le_of_two_rpow_le_two_rpow u1) (le_of_two_rpow_le_two_rpow hLeMul3)
   refine le_trans ?_ (mul_le_mul_of_nonneg_right (?_ : (2:ℝ) ^ (L * (12:ℕ)) ≤ _) (by positivity))
   swap
   · rw [Real.rpow_mul_natCast two_pos.le, ← hL, hD, pow_mul _ 2 12, ← mul_pow]; gcongr

@@ -33,23 +33,23 @@ theorem rel_le_add_add_rel_sup (B S S' X : T.Sub ι) : T.rel B X ≤ T.rel S X +
   exact (T.rel_triangle B (S ⊔ S') X).trans
     (add_le_add le_rfl (le_self_add.trans (T.rel_submodular S S' X)))
 
-private theorem rel_inf_right_le2 (X Y Y' : T.Sub ι) : T.rel X (Y ⊓ Y') ≤ T.rel X Y + T.rel X Y' := by
+private theorem rel_inf_le_add3 (X Y Y' : T.Sub ι) : T.rel X (Y ⊓ Y') ≤ T.rel X Y + T.rel X Y' := by
   refine (T.rel_triangle X (X ⊓ Y') _).trans ?_
   rw [T.rel_refl, add_comm]
   exact add_le_add (T.rel_inf_le X Y Y') le_rfl
 
-private theorem rel_tensor_origin_eq_mul_growth_rate (h : T.isIntegralSaturated S) (hφ : 0 ≤ φ) :
+private theorem rel_tensorPow (h : T.isIntegralSaturated S) (hφ : 0 ≤ φ) :
     T.rel S (T.scale2 φ (T.o.pow ι)) = ENNReal.ofReal (φ * T.growthRate S) := by
   rw [← ofReal_shiftOverlap h.2.1 hφ, (saturated_iff_growth_eq_mul h.1 h.2.1).1 h φ hφ]
 
-private theorem rank_nonneg (S : T.Sub ι) : 0 ≤ T.growthRate S := ENNReal.toReal_nonneg
+private theorem growthRate_nonneg (S : T.Sub ι) : 0 ≤ T.growthRate S := ENNReal.toReal_nonneg
 
 private theorem rel_scaled_unit_add_eq_of_rank_eq (h : T.isIntegralSaturated S) (h' : T.isIntegralSaturated S') (hB : T.isIntegralSaturated B)
     (rk : T.growthRate B + T.growthRate (S ⊓ S') = T.growthRate S + T.growthRate S') (hφ : 0 ≤ φ) :
     T.rel B (T.scale2 φ (T.o.pow ι)) + T.rel (S ⊓ S') (T.scale2 φ (T.o.pow ι)) =
       T.rel S (T.scale2 φ (T.o.pow ι)) + T.rel S' (T.scale2 φ (T.o.pow ι)) := by
-  have nonneg := fun X : T.Sub ι => mul_nonneg hφ (rank_nonneg X)
-  rw [rel_tensor_origin_eq_mul_growth_rate h hφ, rel_tensor_origin_eq_mul_growth_rate h' hφ, rel_tensor_origin_eq_mul_growth_rate hB hφ, rel_tensor_origin_eq_mul_growth_rate (h.inf2 h') hφ,
+  have nonneg := fun X : T.Sub ι => mul_nonneg hφ (growthRate_nonneg X)
+  rw [rel_tensorPow h hφ, rel_tensorPow h' hφ, rel_tensorPow hB hφ, rel_tensorPow (h.inf2 h') hφ,
     ← ENNReal.ofReal_add (nonneg _) (nonneg _), ← ENNReal.ofReal_add (nonneg _) (nonneg _), ← mul_add, rk, mul_add]
 
 private theorem rel_inf_shifted_le_rel_sup (h : T.isIntegralSaturated S) (h' : T.isIntegralSaturated S') (hB : T.isIntegralSaturated B)
@@ -68,13 +68,13 @@ theorem rel_shifted_inf_le_add_add (h : T.isIntegralSaturated S) (h' : T.isInteg
     (rk : T.growthRate B + T.growthRate (S ⊓ S') = T.growthRate S + T.growthRate S') (hφ : 0 ≤ φ) (X : T.Sub ι) :
     T.rel X (T.joinShiftedUnit φ (S ⊓ S')) ≤ T.rel X (T.joinShiftedUnit φ S) + T.rel X (T.joinShiftedUnit φ S') + T.rel B (S ⊔ S') :=
   (T.rel_triangle X (T.joinShiftedUnit φ S ⊓ T.joinShiftedUnit φ S') _).trans
-    (add_le_add (rel_inf_right_le2 X _ _) (rel_inf_shifted_le_rel_sup h h' hB rk hφ))
+    (add_le_add (rel_inf_le_add3 X _ _) (rel_inf_shifted_le_rel_sup h h' hB rk hφ))
 
 theorem mul_rank_sub_le_rel_add_rel_sup (h' : T.isIntegralSaturated S') (hB : T.isIntegralSaturated B) (le : S' ≤ B) (hφ : 0 ≤ φ) (S : T.Sub ι) :
     ENNReal.ofReal (φ * (T.growthRate B - T.growthRate S')) ≤ T.rel S (T.joinShiftedUnit φ S') + T.rel B (S ⊔ S') := by
   have split := rel_shift_unit_split le φ
-  rw [rel_tensor_origin_eq_mul_growth_rate hB hφ, rel_tensor_origin_eq_mul_growth_rate h' hφ] at split
-  rw [mul_sub, ENNReal.ofReal_sub _ (mul_nonneg hφ (rank_nonneg S')), split,
+  rw [rel_tensorPow hB hφ, rel_tensorPow h' hφ] at split
+  rw [mul_sub, ENNReal.ofReal_sub _ (mul_nonneg hφ (growthRate_nonneg S')), split,
     ENNReal.add_sub_cancel_right ENNReal.ofReal_ne_top]
   have zero : T.rel S' (T.joinShiftedUnit φ S') = 0 := T.rel_eq_zero_of_le le_sup_left
   simpa only [zero, add_zero] using rel_le_add_add_rel_sup B S S' (T.joinShiftedUnit φ S')

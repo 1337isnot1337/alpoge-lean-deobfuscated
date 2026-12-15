@@ -69,7 +69,7 @@ variable {I : Type} {𝒰 : Ultrafilter I} {M : I → FiniteRankModel.{u} R} {N 
 def weightLevelSet (S : ∀ i, (M i).Sub ι) : N.Sub ι := U.hom.app ι (SubmoduleModel.piSub S)
 theorem measure_class_eq_ultralimit (S : ∀ i, (M i).Sub ι) : size2 (U.weightLevelSet S) = exists_ultrafilter_limit 𝒰 fun i => size2 (S i) :=
   U.hDimPreserved ι S _ fun _ => SubmoduleModel.mem_piSub
-theorem mkQ_compLeft_surjective : Function.Surjective (U.weightLevelSet : (∀ i, (M i).Sub ι) → N.Sub ι) :=
+theorem quotient_map_surjective : Function.Surjective (U.weightLevelSet : (∀ i, (M i).Sub ι) → N.Sub ι) :=
   (U.surj ι).comp SubmoduleModel.piSub_bijective.2
 theorem class_inf (S T : ∀ i, (M i).Sub ι) : U.weightLevelSet (S ⊓ T) = U.weightLevelSet S ⊓ U.weightLevelSet T :=
   (congrArg _ (SubmoduleModel.piSub_inf S T)).trans (U.hom.app_inf _ _)
@@ -85,7 +85,7 @@ theorem class_comap (t : Matrix κ ι R) (S : ∀ i, (M i).Sub κ) :
 theorem class_block_sum (S : ∀ i, (M i).Sub ι) (T : ∀ i, (M i).Sub κ) :
     U.weightLevelSet (fun i => (S i).blockSum (T i)) = (U.weightLevelSet S).blockSum (U.weightLevelSet T) := by
   simp only [SubmoduleModel.Sub.prod_eq_inf_comap, ← class_comap, ← class_inf]; rfl
-theorem card_pow_le_card_scaled (S : ∀ i, (M i).Sub Unit) : U.weightLevelSet (fun i => (S i).pow ι) = (U.weightLevelSet S).pow ι :=
+theorem quotient_map_pow (S : ∀ i, (M i).Sub Unit) : U.weightLevelSet (fun i => (S i).pow ι) = (U.weightLevelSet S).pow ι :=
   (congrArg _ (SystemUltralimits.piSub_pow S)).trans (U.hom.app_pow _)
 include U in
 theorem eventually_sub_mass_bounded (ι : Type) [Fintype ι] : ∃ C, ∀ᶠ i in (𝒰 : Filter I), AuxiliaryTheory.mass2 ((M i).Sub ι) ≤ C := by
@@ -93,7 +93,7 @@ theorem eventually_sub_mass_bounded (ι : Type) [Fintype ι] : ∃ C, ∀ᶠ i i
   exact ⟨Fintype.card ι * C, h.mono fun i hi => by rw [lattice_unitDim_pi]; gcongr⟩
 def latticeUltraproduct (ι : Type) [Fintype ι] : CompleteValuedLattice.UltraLimit 𝒰 (fun i => (M i).Sub ι) (N.Sub ι) where
   cls := { toFun := U.weightLevelSet, map_sup' := U.class_sup, map_inf' := U.class_inf }
-  surj := U.mkQ_compLeft_surjective
+  surj := U.quotient_map_surjective
   valEqUltralimit := U.measure_class_eq_ultralimit
   bdd := U.eventually_sub_mass_bounded ι
 @[simp] theorem lattice_ultraproduct_class (S : ∀ i, (M i).Sub ι) : (U.latticeUltraproduct ι).cls S = U.weightLevelSet S := rfl

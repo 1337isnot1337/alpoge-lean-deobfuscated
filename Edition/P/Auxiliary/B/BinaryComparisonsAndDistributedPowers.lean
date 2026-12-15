@@ -24,7 +24,7 @@ lemma auxiliary_space_binary_lt [Nonempty ι] {a : (ι → F) → Fin w → F} (
   by_cases hc : c < 2 ^ w
   · refine congr_fun2 (SignedSumProduct.Carry2.binary_lt_with_carry w ha (fun i => DependsOnOneCoord.const (binaryDecode w c i)) (DependsOnOneCoord.const 0) (DependsOnOneCoord.const 1)) fun x => ?_
     simp [binaryEncode_binaryDecode hc]
-  · exact congr_fun2 representable_one fun x => boolIndicator_of_true ((binaryEncode_lt_two_pow _).trans_le (not_lt.1 hc))
+  · exact congr_fun2 representable_one fun x => bool_indicator_of_true ((binaryEncode_lt_two_pow _).trans_le (not_lt.1 hc))
 
 lemma auxiliary_space_le_binary [Nonempty ι] {a : (ι → F) → Fin w → F} (ha : ∀ i, DependsOnOneCoord (a · i)) (c : ℕ) :
     hasSizeBound (5 * w + 1) fun x => indicator2 (c ≤ binaryEncode (a x)) := by
@@ -32,12 +32,12 @@ lemma auxiliary_space_le_binary [Nonempty ι] {a : (ι → F) → Fin w → F} (
   · refine congr_fun2 (SignedSumProduct.Carry2.binary_lt_with_carry w ha (fun i => DependsOnOneCoord.const (binaryDecode w c i)) (DependsOnOneCoord.const 0) (DependsOnOneCoord.const 0)) fun x => ?_
     simp [binaryEncode_binaryDecode hc]
   · refine congr_fun2 (of_size_le (atom_relation (DependsOnOneCoord.const 0) (DependsOnOneCoord.const 0) (DependsOnOneCoord.const 0) fun _ _ _ => False) (by omega))
-      fun x => boolIndicator_congr (iff_false_intro fun h => hc (h.trans_lt (binaryEncode_lt_two_pow _)))
+      fun x => bool_indicator_congr (iff_false_intro fun h => hc (h.trans_lt (binaryEncode_lt_two_pow _)))
 
 lemma auxiliary_space_binary_interval [Nonempty ι] {a : (ι → F) → Fin w → F} (ha : ∀ i, DependsOnOneCoord (a · i)) (h off H : ℕ) :
     hasSizeBound (10 * w + 2) fun x => indicator2 (off < h + binaryEncode (a x) ∧ h + binaryEncode (a x) ≤ H + off) :=
   (indicator_and (auxiliary_space_le_binary ha (off + 1 - h)) (auxiliary_space_binary_lt ha (H + off + 1 - h))).mono (by omega)
-    fun x => boolIndicator_congr (by omega)
+    fun x => bool_indicator_congr (by omega)
 
 omit [Val] in
 lemma sum_supported_bits_eq_pow_min (m : ℕ) : ∑ z : Fin n → F, ∏ k : Fin n, (indicator2 (indicator2 (k.1 < m) = (0 : F) → z k = 0) : LaurentPoly) =
@@ -63,7 +63,7 @@ lemma auxiliary_space_pow_min_binary [Nonempty ι] {a : (ι → F) → Fin w →
   refine (sum_aux_vars (auxiliary_binary_prefix.mul free)).mono (by simp; omega) fun x => ?_
   rw [← sum_supported_bits_eq_pow_min, ← sum_indicator_eq_mul_right (fun k : Fin n => (indicator2 (k.1 < binaryEncode (a x)) : F))
     fun o => ∑ z : Fin n → F, ∏ k, (indicator2 (o k = 0 → z k = 0) : LaurentPoly)]
-  exact sum_congr rfl fun o _ => congrArg (· * _) (boolIndicator_congr funext_iff.symm)
+  exact sum_congr rfl fun o _ => congrArg (· * _) (bool_indicator_congr funext_iff.symm)
 
 omit [Val] in
 lemma binary_encode_high_bits (z : Fin (T + w) → F) : binaryEncode (fun k => z (Fin.natAdd T k)) = binaryEncode z / 2 ^ T := by
@@ -98,7 +98,7 @@ lemma exists_shifted_quotient_power [Nonempty ι] {a : (ι → F) → Fin w → 
   simp only [Sum.elim_inl, Sum.elim_inr, binaryEncode_padTo (Nat.le_add_right T w), binaryEncode_padTo (Nat.le_add_left w T),
     binaryEncode_binaryDecode (show off < 2 ^ (T + w) by omega), ZMod.val_zero, add_zero]
   rw [← h1, ← binary_encode_high_bits, ← sum_indicator_eq_mul_right b₀ fun b => (2 : LaurentPoly) ^ min n (binaryEncode fun k => b (true, Fin.natAdd T k))]
-  refine sum_congr rfl fun b _ => congrArg (· * _) (boolIndicator_congr ?_)
+  refine sum_congr rfl fun b _ => congrArg (· * _) (bool_indicator_congr ?_)
   change binaryEncode (fun k => b (false, k)) = off + binaryEncode (ad x) ∧
     binaryEncode (fun k => b (false, k)) = binaryEncode (fun k => b (true, k)) + binaryEncode (a x) ↔ _
   refine ⟨fun h => funext ?_, ?_⟩

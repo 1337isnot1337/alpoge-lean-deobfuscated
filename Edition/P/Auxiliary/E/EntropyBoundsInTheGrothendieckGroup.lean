@@ -18,7 +18,7 @@ variable {A : ArithmeticModel}
 
 def HasEntropyCost (u : EquivariantBasisChanges A) (h : ℝ) : Prop :=
   ∃ (μ : Type) (_ : Fintype μ) (U : μ → A.M.Sub Unit) (hU : ∀ j, U j ∈ A.basicSubs),
-    weightLevelSet (LocalModels.sigmaTensor U) (word_of_coordinate_words fun j => generated_of_mem (hU j)) = u ∧ ∑ j, Real.binEntropy (FiniteRankModel.size2 (U j)) = h
+    weightLevelSet (LocalModels.productSub U) (generated_sigma_tensor fun j => generated_of_mem (hU j)) = u ∧ ∑ j, Real.binEntropy (FiniteRankModel.size2 (U j)) = h
 
 theorem HasEntropyCost.topPath : HasEntropyCost (0 : EquivariantBasisChanges A) 0 :=
   ⟨Empty, inferInstance, Empty.elim, fun j => j.elim, empty_class_eq_zero _, by simp⟩
@@ -42,7 +42,7 @@ theorem PolynomialAction.le_entropy_of_balance {a b u t : EquivariantBasisChange
   obtain ⟨p, rfl, rfl, hPAux⟩ := hab2
   obtain ⟨μ, _, U, hU, rfl, rfl⟩ := hu
   induction t using EquivariantBasisChanges.indicator2 with | _ θ T hT
-  obtain ⟨f, hf⟩ := quotient_eq_iff_block_sub_mem_low.1 e
+  obtain ⟨f, hf⟩ := weightLevelSet_eq_iff.1 e
   have hb (k i) (h : p.g k i ≠ 0) : Real.log |(p.g k i : ℝ)| ≤ Real.log p.R := by
     refine Real.log_le_log (abs_pos.2 (by exact_mod_cast h)) ?_
     rw [← Int.cast_abs, ← Nat.cast_natAbs]
@@ -57,7 +57,7 @@ theorem nsmul_add_eq_of_add_eq {M : Type*} [AddCommMonoid M] {x y c : M} (e : x 
   | zero => simp
   | succ n ih => rw [succ_nsmul, succ_nsmul, add_assoc, e, add_left_comm, ih, add_left_comm, add_assoc]
 
-theorem PolynomialAction.le_of_shifted_translation_bound {a b u t c : EquivariantBasisChanges A} {v h : ℝ} (hab2 : PolynomialAction a b v) (hu : HasEntropyCost u h)
+theorem PolynomialAction.le_of_polynomialAction {a b u t c : EquivariantBasisChanges A} {v h : ℝ} (hab2 : PolynomialAction a b v) (hu : HasEntropyCost u h)
     (e : b + u + c = a + t + c) : v ≤ h := by
   obtain ⟨w, hw⟩ := PolynomialAction.refl2 c
   have key (n : ℕ) : n * v + w ≤ n * h := by
@@ -96,7 +96,7 @@ theorem HasExcessBound.shift_nsmul {x : GroundRelation A} {γ : ℝ} (hx : HasEx
   | zero => simpa using HasExcessBound.topPath
   | succ n ih => simpa [succ_nsmul, add_mul] using ih.add hx
 
-theorem HasExcessBound.constraintOp {a b : EquivariantBasisChanges A} {v : ℝ} (h : PolynomialAction a b v) : HasExcessBound (inducedMap b - inducedMap a) v :=
+theorem HasExcessBound.of_polynomialAction {a b : EquivariantBasisChanges A} {v : ℝ} (h : PolynomialAction a b v) : HasExcessBound (inducedMap b - inducedMap a) v :=
   ⟨a, b, 0, 0, v, 0, h, .topPath, by simp, by simp⟩
 
 theorem HasExcessBound.remove_basic_tensor {u : EquivariantBasisChanges A} {h : ℝ} (hu : HasEntropyCost u h) : HasExcessBound (inducedMap u) (-h) :=
@@ -104,10 +104,10 @@ theorem HasExcessBound.remove_basic_tensor {u : EquivariantBasisChanges A} {h : 
 
 theorem HasExcessBound.neg2 (t : EquivariantBasisChanges A) : HasExcessBound (-inducedMap t) 0 := ⟨0, 0, 0, t, 0, 0, .topPath, .topPath, by simp, by simp⟩
 
-theorem HasExcessBound.excess_nonpos {γ : ℝ} (h : HasExcessBound (0 : GroundRelation A) γ) : γ ≤ 0 := by
+theorem HasExcessBound.nonpos_of_zero {γ : ℝ} (h : HasExcessBound (0 : GroundRelation A) γ) : γ ≤ 0 := by
   obtain ⟨a, b, u, t, v, h, h₁, h₂, e, h₃⟩ := h
   rw [eq_comm, sub_eq_zero, ← map_add, ← map_add, of_eq_iff_exists_add_eq] at e
   obtain ⟨c, e⟩ := e
-  linarith [h₁.le_of_shifted_translation_bound h₂ e]
+  linarith [h₁.le_of_polynomialAction h₂ e]
 
 end AuxiliaryTheory.GeneratedSubmoduleCone

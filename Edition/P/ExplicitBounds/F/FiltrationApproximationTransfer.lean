@@ -151,7 +151,7 @@ def approxBoxSum : Prop :=
       (Z : σ → IntRandomVariable) (w : ResidueFamily A n σ) (y : A.M.F) (e p m : ℝ) (w' : ResidueFamily A n σ) (y' :
           A.M.F)
       (e' m' : ℝ),
-    approximatesResidues S Z w y e p m → approximatesResidues S Z w' y' e' p m' → S.IsFiniteInf y → S.IsFiniteInf y' →
+    approximatesResidues S Z w y e p m → approximatesResidues S Z w' y' e' p m' → S.IsBoundedFiniteIntegerStep y → S.IsBoundedFiniteIntegerStep y' →
     approximatesResidues S Z
         (fun P E => w P E ⊞₂ w' P E) (y ⊞₂ y') (e + e' + S.stepApproximationError) p (m + m' + S.degreeErrorBudget)
 
@@ -167,7 +167,7 @@ def approxDistanceWitness : Prop :=
       (Z : σ → IntRandomVariable) (w : ResidueFamily A n σ) (y : A.M.F) (e p m : ℝ) (w' : ResidueFamily A n σ) (y' :
           A.M.F)
       (e' m' m'' : ℝ),
-    approximatesResidues S Z w y e p m → approximatesResidues S Z w' y' e' p m' → S.IsFiniteInf y → S.IsFiniteInf y' → primeBlockLiftExistence S Z p m'' →
+    approximatesResidues S Z w y e p m → approximatesResidues S Z w' y' e' p m' → S.IsBoundedFiniteIntegerStep y → S.IsBoundedFiniteIntegerStep y' → primeBlockLiftExistence S Z p m'' →
     m + m' + m'' + S.degreeErrorBudget < S.primeDivisors.card →
     ∃ P ∈ S.primeDivisors, ∃ E, Uniform2
         (fun ω α => E α ω) ∧ |dist y y' - dist (w P E) (w' P E)| ≤ e + e' + S.stepApproximationError

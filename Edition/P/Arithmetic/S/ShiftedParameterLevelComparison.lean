@@ -19,8 +19,8 @@ theorem le_scaled_energy_of_eta_shift {η η' l ρ μ : ℝ} (hl : 0 ≤ l) (hρ
     l ≤ ρ * (energy η l μ : ℝ) := by
   obtain ⟨h₁, h₂⟩ := hμ
   have ρ₀ : 0 < ρ := by linarith
-  have key : l / ρ ≤ min (hi2 η l - μ) (2 * μ - 2 * lo η l) := by
-    simp only [lo, hi2] at h₁ h₂ ⊢
+  have key : l / ρ ≤ min (upperWindow η l - μ) (2 * μ - 2 * lo η l) := by
+    simp only [lo, upperWindow] at h₁ h₂ ⊢
     subst hη
     have e₁ : l * (1 + (η' + 2 / ρ) / 2) = l * (1 + η' / 2) + l / ρ := by ring
     have e₂ : l * (1 - (η' + 2 / ρ) / 4) = l * (1 - η' / 4) - l / ρ / 2 := by ring
@@ -65,9 +65,9 @@ theorem choose_intermediate_model : ShiftedParameterComparison := by
   have mono : Le (fun E => l • L.G (j + 1) E) fun E => ρ • q E := by
     refine hx.mono hEtaAux hG (hq.smul hEtaAux hG ρ) ?_ fun μ _ => ?_
     · have e0 := hη.hEtaPos
-      have hi₀ : 0 ≤ hi2 η l := by rw [hi2]; nlinarith [l.2]
+      have hi₀ : 0 ≤ upperWindow η l := by rw [upperWindow]; nlinarith [l.2]
       rw [← NNReal.coe_le_coe, NNReal.coe_mul, upperThreshold, Real.coe_toNNReal _ hi₀]
-      have a : (l : ℝ) ≤ hi2 η l := by rw [hi2]; nlinarith [l.2]
+      have a : (l : ℝ) ≤ upperWindow η l := by rw [upperWindow]; nlinarith [l.2]
       nlinarith
     · by_cases hμ : μ ∈ joinShiftedUnit η' l
       · simp only [Set.indicator_of_mem hμ, Pi.smul_apply, smul_eq_mul]
@@ -80,23 +80,23 @@ theorem choose_intermediate_model : ShiftedParameterComparison := by
   refine ⟨q, ⟨⟨hG'.symmetric2, hG.symmetric2, hq.symmetric2⟩, ⟨by simpa using hG'.le, hG.le_partition hEtaAux, hq.le⟩, ?_⟩, mono⟩
   intro Δ A₁ A₂ Z c hA hi hc
   obtain ⟨-, hRightNondegenerate, -⟩ := nondegenerate_pair_iff.1 hA
-  have shift : SharedIntervalData.PrimeShiftInvariant (fun E => l • L.G (j + 1) E) (fun E => l • (L.G j).up (j + 1) E) :=
+  have shift : WeightedStepFiberCompatibility.PrimeShiftInvariant (fun E => l • L.G (j + 1) E) (fun E => l • (L.G j).up (j + 1) E) :=
     fun _ _ hL => hx.shift hEtaAux hG le_rfl hL
-  have hQShiftInvariant : SharedIntervalData.PrimeShiftInvariant q (fun E => upperScaleNN η l • (L.G j).up (j + 1) E) :=
+  have hQShiftInvariant : WeightedStepFiberCompatibility.PrimeShiftInvariant q (fun E => upperScaleNN η l • (L.G j).up (j + 1) E) :=
     fun _ _ hL => hq.shift hEtaAux hG le_rfl hL
   have label : ∀ v, component2 (fun E => l • L.G (j + 1) E) (fun E => l • (L.G j).up (j + 1) E) A₁ A₂
-      (SharedIntervalData.branchSpace p (sampleDegrees v)) = l • L.G (j + 1) (linearCombo A₁ A₂ (sampleDegrees v)) ⊞₂ l • (L.G j).up (j + 1) A₂ :=
+      (WeightedStepFiberCompatibility.branchSpace p (sampleDegrees v)) = l • L.G (j + 1) (linearCombo A₁ A₂ (sampleDegrees v)) ⊞₂ l • (L.G j).up (j + 1) A₂ :=
     fun v => shift.shiftedStep_at_integer_node hA _
-  have hBranchSix : SharedIntervalData.branchSpace p 6 = ((6 : ZMod p) : OnePoint (ZMod p)) := by simp [SharedIntervalData.branchSpace]
-  have hu := SharedIntervalData.integer_interp_eq_fibre_interp label 6
-  have ext := (SharedIntervalData.nodeIndex_cast_injective (SharedIntervalData.sample_degrees_injective_mod_prime hp)).extend_apply c fun _ => 0
+  have hBranchSix : WeightedStepFiberCompatibility.branchSpace p 6 = ((6 : ZMod p) : OnePoint (ZMod p)) := by simp [WeightedStepFiberCompatibility.branchSpace]
+  have hu := WeightedStepFiberCompatibility.integer_interp_eq_fibre_interp label 6
+  have ext := (WeightedStepFiberCompatibility.nodeIndex_cast_injective (WeightedStepFiberCompatibility.sample_degrees_injective_mod_prime hp)).extend_apply c fun _ => 0
   have add : hDataZ p (fun v => (sampleDegrees v : ℤ))
       (fun v => (l • L.G (j + 1) (linearCombo A₁ A₂ (sampleDegrees v)) ⊞₂ l • (L.G j).up (j + 1) A₂) ⊞₂ c v) 6 =
       hDataZ p (fun v => (sampleDegrees v : ℤ)) (fun v => l • L.G (j + 1) (linearCombo A₁ A₂ (sampleDegrees v)) ⊞₂ l • (L.G j).up (j + 1) A₂) 6 ⊞₂
         hDataZ p (fun v => (sampleDegrees v : ℤ)) c 6 := by
-    rw [SharedIntervalData.integer_interp_eq_fibre_interp (w := fun v => _ ⊞₂ _) fun v => congrArg₂ (· ⊞₂ ·) (label v) (ext v), SharedIntervalData.integer_interp_eq_fibre_interp ext]
+    rw [WeightedStepFiberCompatibility.integer_interp_eq_fibre_interp (w := fun v => _ ⊞₂ _) fun v => congrArg₂ (· ⊞₂ ·) (label v) (ext v), WeightedStepFiberCompatibility.integer_interp_eq_fibre_interp ext]
     refine (hx.fibreInterp_add_fixed hEtaAux hG hA _ hi _ (fun v hV => ?_) _).trans (congrArg (· ⊞₂ _) hu.symm)
-    obtain ⟨i, rfl⟩ : ∃ i, SharedIntervalData.branchSpace p (sampleDegrees i) = v := by simpa [SharedIntervalData.threeBranchMatrices] using hV
+    obtain ⟨i, rfl⟩ : ∃ i, WeightedStepFiberCompatibility.branchSpace p (sampleDegrees i) = v := by simpa [WeightedStepFiberCompatibility.threeBranchMatrices] using hV
     exact (ext i).symm ▸ hc i
   set U := hDataZ p (fun v => (sampleDegrees v : ℤ))
     (fun v => l • L.G (j + 1) (linearCombo A₁ A₂ (sampleDegrees v)) ⊞₂ l • (L.G j).up (j + 1) A₂) 6
@@ -104,14 +104,14 @@ theorem choose_intermediate_model : ShiftedParameterComparison := by
     have hCutThreePoints : cut2 W (upperLevel η l) (fibreInterp p (zeroTwoThreePoints p) (component2 (fun E => l • L.G (j + 1) E)
         (fun E => l • (L.G j).up (j + 1) E) A₁ A₂) ((6 : ZMod p) : OnePoint (ZMod p))) =
         component2 q (fun E => upperScaleNN η l • (L.G j).up (j + 1) E) A₁ A₂ ((6 : ZMod p) : OnePoint (ZMod p)) := hQAux A₁ A₂ hA
-    rw [← hBranchSix, ← SharedIntervalData.sample_nodes_eq_zero_two_three, ← hu, hQShiftInvariant.shiftedStep_at_integer_node hA] at hCutThreePoints
+    rw [← hBranchSix, ← WeightedStepFiberCompatibility.sample_nodes_eq_zero_two_three, ← hu, hQShiftInvariant.shiftedStep_at_integer_node hA] at hCutThreePoints
     exact hCutThreePoints
   obtain ⟨hComboNondegenerate, -, iL⟩ := nondegenerate_pair_iff.1 (nondegenerate_line_point_pair hA 6)
   have hCutInFixedPolar : InFixedPolar (cut2 W (upperLevel η l) U) := hCutEq ▸
     (invariantPart_and_polar_box_of_indep iL (hq.symmetric2.outputNode _ hComboNondegenerate) (hq.symmetric2.eqv.perm_apply_eq_of_fixes_torsion hComboNondegenerate) (hy.symmetric2.eqv.perm_apply_eq_of_fixes_torsion hRightNondegenerate)).2 (hy.symmetric2.outputNode _ hRightNondegenerate)
   have hUInFixedPolar : InFixedPolar U := by
     have := (hx.controlledApprox_fibreInterp hEtaAux hG hA (zeroTwoThreePoints p) (DigitPartitions.card_zeroTwoThree hEtaAux).ge (DigitPartitions.six_not_mem_zeroTwoThree hEtaAux)).2 0
-    rw [hu, SharedIntervalData.sample_nodes_eq_zero_two_three, hBranchSix]
+    rw [hu, WeightedStepFiberCompatibility.sample_nodes_eq_zero_two_three, hBranchSix]
     simpa using this
   have hThreePointsFixed : ∀ v : Fin 3, Invariant2 (pair2 A₁ A₂) (l • L.G (j + 1) (linearCombo A₁ A₂ (sampleDegrees v)) ⊞₂ l • (L.G j).up (j + 1) A₂) :=
     fun v => fixed_box ((hx.symmetric2.eqv.perm_apply_eq_of_fixes_torsion (nondegenerate_pair_iff.1 (nondegenerate_line_point_pair hA _)).1).mono

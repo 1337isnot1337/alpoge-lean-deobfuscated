@@ -24,8 +24,8 @@ variable {D D' D'' : Type} [Fintype D] [Fintype D'] [Fintype D''] {hyp : GradedF
 lemma HasPermutationExpansion.mono {𝒜 c nR N K hSymm s hXBound Φ c' nRPrime N' K' hNormSq3 hXPrime Φ'} (h : HasPermutationExpansion 𝒜 c D nR N K hSymm s hXBound Φ) (hc : c ≤ c')
     (hR : nR ≤ nRPrime) (hN : N ≤ N') (hK : K ≤ K') (hY : hSymm ≤ hNormSq3) (hX : hXBound ≤ hXPrime) (hΦ : Φ ≤ Φ') :
     HasPermutationExpansion 𝒜 c' D nRPrime N' K' hNormSq3 s hXPrime Φ' := by
-  obtain ⟨X, _, _, π, Ψ, hSym, ⟨Y, _, e, hSymCompat, comm⟩, state, distancePotential⟩ := h
-  exact ⟨X, _, ‹_›, π, Ψ, hSym.trans hX, ⟨Y, _, e, hSymCompat.trans hY, comm⟩, state.mono hc hR hN hK le_rfl,
+  obtain ⟨X, _, _, π, Ψ, hSym, ⟨Y, _, e, hECondition, comm⟩, state, distancePotential⟩ := h
+  exact ⟨X, _, ‹_›, π, Ψ, hSym.trans hX, ⟨Y, _, e, hECondition.trans hY, comm⟩, state.mono hc hR hN hK le_rfl,
     distancePotential.trans hΦ⟩
 
 lemma HasPermutationExpansion.state_weight_nonneg {𝒜 c nR N K hSymm s hXBound Φ} (h : HasPermutationExpansion 𝒜 c D nR N K hSymm s hXBound Φ) : 0 ≤ hXBound := by
@@ -58,8 +58,8 @@ lemma transfer_iff_forall_step {e l w} : SingleStepContraction hyp D D' e l w �
   refine forall_congr' fun c => exists_congr fun c' => exists_congr fun f => ⟨fun h => ?_, fun h => ?_⟩
   · intro 𝒜 nR N K hSymm s B hXBound Φ ok hy hk sd hΦ
     exact h 𝒜 nR N K hSymm s B hXBound Φ ok hy hk sd.load sd.first_effective_companion sd.nodes hΦ sd.index sd.size sd.activeBoolBitCount
-  · intro 𝒜 nR N K hSymm s B hXBound Φ ok hy hk h1 h2 h3 hΦ h4 h5 h6
-    exact h 𝒜 nR N K hSymm s B hXBound Φ ok hy hk ⟨h1, h2, h3, h4, h5, h6⟩ hΦ
+  · intro 𝒜 nR N K hSymm s B hXBound Φ ok hy hk h1 h2 h3 hΦ h4 h5 hFinalCondition
+    exact h 𝒜 nR N K hSymm s B hXBound Φ ok hy hk ⟨h1, h2, h3, h4, h5, hFinalCondition⟩ hΦ
 
 namespace StepBudget
 variable {𝒜 : ExpansionContext} {t c nR K hSymm s s' B : ℕ} {hXBound : ℝ}
@@ -116,7 +116,7 @@ namespace CompositionConstants
 variable {l l' w : ℝ} {a b m t : ℕ} (h : CompositionConstants l l' w a b m t)
 include h
 
-lemma sum_load_le_of_active_bit_count (K : ℕ) : b * (a * (K + 1) + 1) ≤ t * (K + 1) :=
+lemma load_bound (K : ℕ) : b * (a * (K + 1) + 1) ≤ t * (K + 1) :=
   le_trans (by nlinarith) (Nat.mul_le_mul_right _ h.load)
 
 lemma level_mul_le (hSymm : ℕ) : b * (a * hSymm) ≤ t * hSymm := by
@@ -134,7 +134,7 @@ lemma index_le (nR B z : ℕ) : nR + a * B * z + b * (m * B) * z ≤ nR + t * B 
 lemma homogeneous_vanish_of_generic {𝒜 : ExpansionContext} {nR K hSymm s B : ℕ} {hXBound : ℝ} (sd : StepBudget 𝒜 t nR K hSymm s B hXBound) (e : ℕ) (hw0 : 0 ≤ w)
     (hw : w ≤ 1) (hX : 0 ≤ hXBound) :
     StepBudget (𝒜.next e) b (nR + a * B * 𝒜.z) (a * (K + 1)) (a * hSymm) s (m * B) (w * hXBound) where
-  load := (h.sum_load_le_of_active_bit_count K).trans_lt sd.load
+  load := (h.load_bound K).trans_lt sd.load
   first_effective_companion := (h.level_mul_le hSymm).trans_lt sd.first_effective_companion
   nodes := ((mul_le_of_le_one_left hX hw).trans sd.nodes).trans
     (Nat.cast_le.2 (Nat.le_mul_of_pos_left _ h.one_le))
@@ -157,7 +157,7 @@ lemma quadratic_cost_le {B : ℕ} {hXBound Φ : ℝ} (hl : 0 ≤ l) (hXZero : 0 
 
 lemma potential_compose_le {hXBound Φ : ℝ} (hw0 : 0 ≤ w) (hw : w ≤ 1) (hX : 0 ≤ hXBound) :
     l' * (l * Φ + a * hXBound ^ 2) + b * (w * hXBound) ^ 2 ≤ l' * l * Φ + t * hXBound ^ 2 := by
-  have hwAux2 : w * hXBound ≤ hXBound := mul_le_of_le_one_left hX hw
+  have hWeightMulXLeX : w * hXBound ≤ hXBound := mul_le_of_le_one_left hX hw
   have ht : (a * m + b : ℝ) ≤ t := by exact_mod_cast h.distancePotential
   calc l' * (l * Φ + a * hXBound ^ 2) + b * (w * hXBound) ^ 2 = l' * l * Φ + (a * l' * hXBound ^ 2 + b * (w * hXBound) ^ 2) := by ring
     _ ≤ l' * l * Φ + (a * m * hXBound ^ 2 + b * hXBound ^ 2) := by gcongr; exact h.auxiliary_structure_of_components
@@ -185,7 +185,7 @@ lemma transferStep.trans {e e' c a b m t f g : ℕ} {l l' w w' : ℝ} (h : trans
     (hc.homogeneous_vanish_of_generic sd e hw0 hw hX) (hc.quadratic_cost_le hl hX sd.nodes hΦ) first
   rw [ExpansionContext.next_next] at second
   exact second.mono ((Nat.le_add_left _ _).trans hc.load) (hc.index_le ..)
-    ((add_assoc ..).trans_le (Nat.add_le_add_left (hc.extended_state_factor_count_le B) _)) (hc.sum_load_le_of_active_bit_count K) (hc.level_mul_le hSymm)
+    ((add_assoc ..).trans_le (Nat.add_le_add_left (hc.extended_state_factor_count_le B) _)) (hc.load_bound K) (hc.level_mul_le hSymm)
     (mul_assoc ..).ge (hc.potential_compose_le hw0 hw hX)
 
 end
