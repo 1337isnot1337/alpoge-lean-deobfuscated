@@ -11,7 +11,7 @@ The following links follow the calls in that argument. They open the renamed Lea
 | [`combine_abc_estimates`](Edition/P/PrimeSelection/P/PrimeSelectionAndExplicitAbcBounds.lean#L30-L37) | Both conclusions use the same threshold. |
 | [`uniform_prime_selection_bound`](Edition/P/PrimeSelection/P/PrimeSelectionAndExplicitAbcBounds.lean#L22-L28) | The [local estimate](Edition/P/PrimeSelection/A/AuxiliaryHeightEstimateAssembly.lean#L33) and [family of lifts](Edition/P/Arithmetic/P/PrimeParameterLiftFamily.lean#L70) give uniform selection. The proof supplies both, so selection adds no hypothesis to abc. |
 | [`large_case_of_prime_selection`](Edition/P/Abc/R/RadicalBoundChainAssembly.lean#L11) | Above the cutoff, [dyadic balance](Edition/P/Abc/D/DyadicBalanceNumericalEstimates.lean#L64) and [admissibility](Edition/P/Abc/C/CertificateParameterAdmissibility.lean#L24) let the proof construct and use a certificate. |
-| [`certificate_of_elimination`](Edition/P/Abc/A/AuxiliaryPolynomialDerivativeCertificates.lean#L46) | Turns an auxiliary polynomial and elimination into the certificate used by the two stages. |
+| [`certificate_of_elimination`](Edition/P/Abc/A/AuxiliaryPolynomialDerivativeCertificates.lean#L46) | The auxiliary polynomial and elimination give a [certificate](Edition/P/PolynomialCriteria/P/PrimeSelectionRelationsAndCriteria.lean#L54-L57) for each prime $p>\max(r,\kappa)$. The form may depend on $p$. |
 | [`log_radical_bound_of_second_stage`](Edition/P/Abc/R/RadicalContradictionViaWittEvaluation.lean#L91) | If the radical were too small, a nonzero field element would vanish. |
 | [`abc_of_log_radical_bound`](Edition/P/Abc/R/RadicalThresholdTowerReduction.lean#L26) and [`logGap_of_bounded_cutoffs`](Edition/P/Abc/T/TripleLogarithmGapReduction.lean#L46) | Convert the cutoff into the two final estimates. |
 
@@ -49,7 +49,7 @@ This is the second estimate in the pair. Only the first is needed for the stated
 
 ## 2. Which data determine the cutoff?
 
-[The parameter definitions](Edition/P/PolynomialCriteria/P/PrimeSelectionGrowthAndGapParameters.lean#L69-L78) fix the following values. [Admissibility](Edition/P/Abc/C/CertificateParameterAdmissibility.lean#L24) checks the inequalities needed for these choices.
+[The parameter definitions](Edition/P/PolynomialCriteria/E/ExplicitPrimeSelectionAndRadicalBounds.lean#L30-L38) fix the following values. [Admissibility](Edition/P/Abc/C/CertificateParameterAdmissibility.lean#L24) checks the inequalities needed for these choices.
 
 | Quantity | Value |
 | --- | --- |
@@ -62,6 +62,11 @@ This is the second estimate in the pair. Only the first is needed for the stated
 Let $H$ denote `enlargeGrowth explicitGrowth`. The formula is $B_j=H(3r+5,2,m+1,k)+2$.
 There are $3r+5$ variables, three relations and $3r+2$ factor indices. Their common cardinality bound is $3r+5$.
 The second argument counts two stages. The third counts Witt coordinates from level zero through $m$.
+
+The same value of $H$ controls the minimum height and the bound on the coefficients.
+[Monotonicity](Edition/P/Abc/R/RadicalBoundChainAssembly.lean#L22-L31) allows the proof to increase both to $B_j$.
+Adding two ensures that $\log c\ge B_j$ implies $\log c\ge2$.
+In particular $c\ge4$, which the [point construction](Edition/P/Abc/R/RadicalContradictionViaWittEvaluation.lean#L34-L47) requires.
 
 To see the linear dependence on $j$, [the height estimate](Edition/P/PrimeSelection/E/ExplicitPowerOfTwoBounds.lean#L69) and the
 [explicit growth calculation](Edition/P/PrimeSelection/I/IntermediateScaleAndCutoffBounds.lean#L86) give
@@ -76,12 +81,26 @@ The [size bound](Edition/P/Abc/C/CertificateSizeExponentialBound.lean#L59) suppl
 
 ## 3. Where the contradiction occurs
 
-The nested calls in [lines 37–47](Edition/P/Arithmetic/E/ExplicitAbcAndPrimeSelection.lean#L37-L47) are easiest to follow from the inside out.
+Suppose $\log c\ge B_j$ but $\log R\le(1-1/j)\log c$. [Swap $a$ and $b$ if needed](Edition/P/Abc/R/RadicalContradictionViaWittEvaluation.lean#L91-L100) so that $a\le b$.
+The aim is to find one polynomial whose value must be both zero and nonzero.
+The [nested calls](Edition/P/Arithmetic/E/ExplicitAbcAndPrimeSelection.lean#L37-L47) supply the following steps.
 
 1. [Factor the integers by valuations](Edition/P/Abc/C/CoprimePowerDecompositionByValuations.lean#L53) and [form the point and its weights](Edition/P/Abc/R/RadicalAndLogarithmicPointWeights.lean#L48). The [bounds on the relations and factors](Edition/P/Abc/T/TripleAndRelationPolynomialBounds.lean#L83) control their sizes.
 2. [Substitute the Witt coordinates](Edition/P/Abc/W/WittCoordinateSubstitutionConstruction.lean#L44) and [track their weights](Edition/P/Abc/L/LocalJetAndRelationSubstitutionWeights.lean#L82). These two results establish [membership for each factor](Edition/P/Abc/S/SingleCoordinateWittFactorMembership.lean#L67).
-3. The [first stage](Edition/P/Abc/F/FirstStageCertificateWeightBounds.lean#L38) and [second stage](Edition/P/Abc/S/SecondStageWeightProductReduction.lean#L37) use the same [weight transfer](Edition/P/Abc/T/TwoVariableWittEmbeddingTransfer.lean#L48). This is why `weight_transfer` occurs twice in the final call.
-4. [Evaluate in characteristic $p$](Edition/P/Abc/R/RadicalContradictionViaWittEvaluation.lean#L80-L89). The choice $p\nmid bc$ keeps both $b$ and $c$ nonzero in the field. Frobenius turns the sum of the two powers into a power of $a+b=c$. The product that had to vanish is therefore nonzero.
+3. [Select a prime](Edition/P/Abc/R/RadicalContradictionViaWittEvaluation.lean#L68-L77) at height $4\log c$. It satisfies $p>k$ and $p\nmid bc$. Every polynomial in the second-stage space vanishes at the chosen Witt point.
+4. [Take the certificate for this prime](Edition/P/Abc/S/SecondStageWeightProductReduction.lean#L37-L47). It gives a nonzero homogeneous binary form of degree $\delta\le\kappa$. Its Frobenius lift belongs to the product of the certificate space and a space of weight at most $\delta$. The [first stage](Edition/P/PolynomialCriteria/P/PrimeSelectionRelationsAndCriteria.lean#L91-L93) puts the embedded certificate space into the first-stage space.
+5. [Decompose with $Y$ and with $X+Y$](Edition/P/Abc/S/SecondStageWeightProductReduction.lean#L109-L118). These two decompositions put the Frobenius lift of $(Y(X+Y))^{2\kappa+1}$ in the [second-stage space](Edition/P/PolynomialCriteria/P/PrimeSelectionRelationsAndCriteria.lean#L95-L98). Both the [first](Edition/P/Abc/F/FirstStageCertificateWeightBounds.lean#L38) and [second](Edition/P/Abc/S/SecondStageWeightProductReduction.lean#L37) stages use the same [weight transfer](Edition/P/Abc/T/TwoVariableWittEmbeddingTransfer.lean#L48).
+
+It remains to [evaluate this lift](Edition/P/Abc/R/RadicalContradictionViaWittEvaluation.lean#L15-L26).
+The two coordinates become $a^{p^m}$ and $b^{p^m}$. In characteristic $p$ we obtain
+
+$$
+\bigl(b^{p^m}(a^{p^m}+b^{p^m})\bigr)^{2\kappa+1}
+=\bigl(b^{p^m}c^{p^m}\bigr)^{2\kappa+1}\ne0.
+$$
+
+Frobenius gives the equality because $a+b=c$. The [nonvanishing](Edition/P/Abc/R/RadicalContradictionViaWittEvaluation.lean#L78-L89) uses exactly $p\nmid bc$.
+This contradicts step 3 and proves the strict lower bound on $\log R$.
 
 ## Source commentary
 

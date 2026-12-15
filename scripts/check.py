@@ -80,6 +80,20 @@ def check_entries(sources, library, graph):
     return len(entries)
 
 
+def check_abc_guide(library, graph, text):
+    """Every edition link in the guide must belong to this proof, including shared files."""
+    keys = routes.walk(graph, ("project-11", "Statements.AbcInequalityRationalsProved"))
+    check({m for _, m in keys} == {r["module"] for r in rows("rational-abc-imports.tsv")},
+          "The rational abc import list differs from the published proof")
+    files = {library.lookup(*key).path for key in keys}
+    for target, start, end in re.findall(r"\]\((Edition/[^)#]+\.lean)(?:#L(\d+)(?:-L(\d+))?)?\)", text):
+        path = edition.ROOT / target
+        check(path in files, f"RATIONAL_ABC.md links outside the rational abc proof: {target}")
+        if start:
+            check(1 <= int(start) <= int(end or start) <= len(path.read_text().splitlines()),
+                  f"RATIONAL_ABC.md has an invalid line range in {target}")
+
+
 def check_imports(sources):
     graph = {}
     for row in rows("rational-abc-imports.tsv"):
@@ -275,6 +289,7 @@ def main():
     graph, sizes = routes.inputs()
     library.verify(graph)
     check_reading_bindings(library)
+    check_abc_guide(library, graph, Path("RATIONAL_ABC.md").read_text())
 
     def source(module):
         return library.recover(library.lookup("project-11", module)).decode()
