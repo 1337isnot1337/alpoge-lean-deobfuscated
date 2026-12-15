@@ -1,7 +1,38 @@
 /- Reading edition
-Uses positive characteristic roots and polynomial congruences to express a computably
-bounded factorial squared times the identity as a sum of polynomial multiples of an
-integral matrix.
+P.M15167 · How is a square written as a sum of terms q(h) h q(h) with a bounded number of terms?
+
+h is an integer matrix of size at most t with trace at most t, and P is a real positive definite
+matrix such that P h is positive definite too. The theorem (source lines 88–147) gives a
+computable H and r ≤ H(t)! integer polynomials q i with
+  Σ q i(h) · h · q i(h) = (H(t)!)² · 1,        H(t) = B^(t + 2),   B = (2t + 1)^t.
+
+For the 1 × 1 matrix h = (2) the idea is this. Its characteristic polynomial is X − 2. Change the
+sign to get X + 2, whose coefficients are positive. The even part 2 and the odd part X agree at
+X = 2, so their product 2X has the value 2² there. Since 2X = X + X, this gives h + h = 2² · 1,
+a sum of two terms q(h) h q(h) with q = 1.
+
+1. Positive eigenvalues (lines 10–22 and 95–96). Write P⁻¹ = UᵀU. Then h = Uᵀ (U P h) has the same
+   characteristic polynomial χ as the positive definite matrix U (P h) Uᵀ. So χ = Π (X − l i) with
+   l i > 0. The sum of the l i is the trace, hence l i ≤ t.
+2. Even and odd parts (lines 24–67). The polynomial p(X) = ± χ(−X) = Π (X + l i) has integer
+   coefficients c n, and they are nonnegative. Let p = E + O be the sum of its even part and its
+   odd part. Then E − O = p(−X) = ± χ, so E and O agree modulo χ. At each l i both
+   have the value p(l i) / 2, which is positive and at most B (lines 101–111).
+3. Division by E up to an integer (lines 69–86 and 101–113). The resultant of χ and E is
+   D = Π E(l i). It is a positive integer and at most B^t, so D divides H(t)!. The resultant also
+   gives an integer polynomial u with E u ≡ D modulo χ. Let m = H(t)!/D.
+4. The terms (lines 114–127). E O is the sum of c n c n' X^(n + n') with n even and n' odd. The
+   exponent is odd, so X^(n + n') = Xⁱ · X · Xⁱ. Take the polynomial q = m u Xⁱ, repeated c n c n'
+   times, for each such pair. Then Σ q X q = (m u)² E O.
+5. The number of terms (lines 129–136) is at most (Σ c n)² = p(1)². Since p(1) = Π (1 + l i) ≤ B,
+   this is at most B² ≤ H(t).
+6. Putting h in (lines 137–147). Modulo χ the sum is (m u)² E² = (m D)² = (H(t)!)². As χ(h) = 0 by
+   the Cayley–Hamilton theorem, the identity holds for h.
+
+The bound B for p(l i) and p(1) uses that each factor is at most 2t + 1 (lines 97–100).
+
+In P.M41256 h is a sum Σ (a i)* (a i), and q(h) is its own adjoint. The identity then rewrites a
+multiple of 1 as a sum of terms (a i q(h))* (a i q(h)).
 -/
 
 import P.AdditionalResults.C.ComputableFunctionClosureRules

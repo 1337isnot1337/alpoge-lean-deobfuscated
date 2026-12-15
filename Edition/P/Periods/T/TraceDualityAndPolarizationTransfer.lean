@@ -1,6 +1,40 @@
 /- Reading edition
-Transfers trace duality across split period lattices and constructs a polarization of
-exponent k² from a period realization with lattice inclusions controlled by k.
+P.M29564 · How do trace duality and a polarization pass to a summand of a period lattice?
+
+A real matrix j has trace duality with factor d when every additive φ : End(j) → ℤ has some b in
+End(j) with trace(a b) = d φ(a) for all a in End(j). A polarization form for j of exponent d is an
+integer matrix E with Eᵀ = −E, jᵀE positive definite, and E' E = d · 1 for some integer matrix E'.
+The last theorem (source lines 142–167) concerns abelian varieties A over number fields K of
+degree at most β(n), where dim A ≤ β(n), the degree and the absolute value of the discriminant of
+K are at most n, and A has good reduction at the places above primes larger than n. It assumes
+EffectiveEightfoldThetaHeight β with β computable, which is not proved here. This gives a
+computable S and, for each A, a matrix Ω of size 8 dim A. The period lattice of A is a summand of
+L(Ω) as in P.M27224, and the endomorphisms of L(Ω) satisfy GeneratedBySmallTrace with S(n)
+(P.M85154). The result is one computable H such that the period lattice of every such A has trace
+duality with factor H(n)! and a polarization form of exponent H(n)!.
+
+1. Duality upstairs (lines 44–70). Let j' have size at most t, a principal polarization and
+   GeneratedBySmallTrace for t. P.M63514 and step 1 of P.M71550 give χ with
+   ⟨a, χ⟩ = N φ(a), where N = factorialPowerFactorial(t²) is a factorial. Expanding ‖a + χ‖² and
+   trace(a χ*) = trace(χ a*) give ⟨a, χ⟩ = trace(a χ*). So b = χ* has the required property.
+2. Duality on a summand (lines 72–92). Let A and B be integer matrices with A B = 1, A j' = j A
+   and B j = j' B. For φ on End(j) apply duality on End(j') to x ↦ φ(A x B), which gives b'. Then
+   b = A b' B works with the same factor: trace(a A b' B) = trace((B a A) b') = d φ(A B a A B),
+   and A B = 1 makes the last term d φ(a).
+3. Where A and B come from (lines 21–32 and 111–120). The linear maps Q and M of the embedding
+   take one lattice into the other. On period coordinates they are integer matrices A and B that
+   respect multiplication by i, and Q M = 1 gives A B = 1.
+4. The polarization (lines 94–109 and 122–138). P.M85154 and P.M27224 give Ω' and N with
+   N⁻¹Λ ⊆ L(Ω') and k N L(Ω') ⊆ Λ. The maps N⁻¹ and k N are integer matrices C and D on period
+   coordinates, with C D = D C = k · 1. With E₀ = −J, the pullback E = Cᵀ E₀ C is positive
+   definite after multiplication by jᵀ because C is injective, and
+   (D E₀⁻¹ Dᵀ) E = D E₀⁻¹ (C D)ᵀ E₀ C = k D C = k² · 1. So E has exponent k².
+5. The bound (lines 145–167). The matrix j' for Ω has size 16 dim A. Take t = S(n) + 16 β(n), so
+   the size and S(n) are both at most t. H(n) is a sum of two terms, u with N = u! and k². Hence
+   both N and k² divide H(n)!, and both properties hold with the larger number.
+
+P.M41256 uses steps 1 and 3 directly. P.M92148 uses the theorem, under the same hypothesis, to
+get polarizations compatible with the Galois action.
 -/
 
 import P.Periods.P.PolarizedEndomorphismTraceLemmas
@@ -114,26 +148,26 @@ private theorem IsPrincipalPolarization.isPolarizationForm_pullback {j' : Matrix
       mul_smul_comm, mul_assoc, nonsing_inv_mul_cancel_left _ _ hE.detIsUnit, hDC2, smul_smul]
 
 private theorem IsSiegelLatticeEmbedding.hasTraceDuality_transfer {Λ : AddSubgroup (Fin g → ℂ)} {Ω : Matrix (Fin h) (Fin h) ℂ} (f : IsSiegelLatticeEmbedding Λ Ω)
-    (p : IsComplexStructure P j) (localShiftPoint : ∀ z, z ∈ Λ ↔ ∃ m : κ → ℤ, z = P *ᵥ fun i => (m i : ℂ)) {j'}
+    (p : IsComplexStructure P j) (hLattice : ∀ z, z ∈ Λ ↔ ∃ m : κ → ℤ, z = P *ᵥ fun i => (m i : ℂ)) {j'}
     (p' : IsComplexStructure (periodMatrix Ω) j') (H : HasTraceDuality j' d) : HasTraceDuality j d := by
   obtain ⟨-, N, Q, hQRel, hQ, hN⟩ := f
   obtain ⟨A, hA, hAEq⟩ := p'.exists_int_matrix_intertwining p (T := Q) fun m =>
-    ((localShiftPoint _).1 (hQ _ (mem_periodLattice_iff5.2 ⟨m, rfl⟩))).imp fun _ => Eq.symm
-  obtain ⟨B, hB, hBEq⟩ := p.exists_int_matrix_intertwining p' (T := N) fun m => mem_periodLattice_iff5.1 ((hN _).1 ((localShiftPoint _).2 ⟨m, rfl⟩))
+    ((hLattice _).1 (hQ _ (mem_periodLattice_iff5.2 ⟨m, rfl⟩))).imp fun _ => Eq.symm
+  obtain ⟨B, hB, hBEq⟩ := p.exists_int_matrix_intertwining p' (T := N) fun m => mem_periodLattice_iff5.1 ((hN _).1 ((hLattice _).2 ⟨m, rfl⟩))
   refine H.trace_duality_of_retract (p.cancel_period_mul_intCast ?_) hAEq hBEq
   rw [map_intCast_mul5, ← Matrix.mul_assoc, hA, Matrix.mul_assoc, hB, ← Matrix.mul_assoc, hQRel,
     Matrix.map_one _ Int.cast_zero Int.cast_one, Matrix.one_mul, Matrix.mul_one]
 
 private theorem IsogenousToSiegelLattice.exists_polarization_sq_exponent {Λ : AddSubgroup (Fin g → ℂ)} (c : IsogenousToSiegelLattice Λ k) (k₀ : k ≠ 0)
     {P : Matrix (Fin g) (symplecticIndex g) ℂ} {j} (p : IsComplexStructure P j)
-    (localShiftPoint : ∀ z, z ∈ Λ ↔ ∃ m : symplecticIndex g → ℤ, z = P *ᵥ fun i => (m i : ℂ)) : ∃ E, IsPolarizationForm j E (k * k) := by
+    (hLattice : ∀ z, z ∈ Λ ↔ ∃ m : symplecticIndex g → ℤ, z = P *ᵥ fun i => (m i : ℂ)) : ∃ E, IsPolarizationForm j E (k * k) := by
   obtain ⟨Ω, N, hW, N₀, h₁, h₂⟩ := c
   obtain ⟨j', p', pr⟩ := exists_polarized_complex_structure hW
   have u : IsUnit N.det := isUnit_iff_ne_zero.2 N₀
-  obtain ⟨C, hC, hCEq⟩ := p.exists_int_matrix_intertwining p' (T := N⁻¹) fun m => mem_periodLattice_iff5.1 (h₁ _ ((localShiftPoint _).2
+  obtain ⟨C, hC, hCEq⟩ := p.exists_int_matrix_intertwining p' (T := N⁻¹) fun m => mem_periodLattice_iff5.1 (h₁ _ ((hLattice _).2
     ⟨m, by rw [mulVec_mulVec, mul_nonsing_inv _ u, one_mulVec]⟩))
   obtain ⟨D, hD, -⟩ := p'.exists_int_matrix_intertwining p (T := k • N) fun m =>
-    ((localShiftPoint _).1 (h₂ _ (mem_periodLattice_iff5.2 ⟨m, rfl⟩))).imp fun _ e => e.symm.trans (smul_mulVec _ _ _).symm
+    ((hLattice _).1 (h₂ _ (mem_periodLattice_iff5.2 ⟨m, rfl⟩))).imp fun _ e => e.symm.trans (smul_mulVec _ _ _).symm
   have c : (k • (1 : Matrix (symplecticIndex g) (symplecticIndex g) ℤ)).map ((↑) : ℤ → ℂ) = k • 1 :=
     (map_nsmul (Int.castRingHom ℂ).mapMatrix k 1).trans (by rw [map_one])
   refine ⟨_, pr.isPolarizationForm_pullback (D := D) k₀ (p.cancel_period_mul_intCast ?_) (p'.cancel_period_mul_intCast ?_) hCEq⟩
