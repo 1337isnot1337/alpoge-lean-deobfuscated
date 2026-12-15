@@ -1,6 +1,42 @@
 /- Reading edition
-Establishes nonvanishing at nonzero even levels and transfers bounded theta height through
-polarized period comparisons using a computable logarithmic height estimate.
+P.M86088 · Why do maps between polarized periods change theta heights by a bounded amount?
+
+Ω and W are symmetric with positive definite imaginary part, of sizes g and h. Let k ≠ 0.
+HasPolarizedPeriodMaps Ω W k means: there are r ≤ k complex matrices A_i and integer matrices Φ_i
+with
+  A_i (Ω 1) = (W 1) Φ_i   and   Σ Φ_iᵀ J Φ_i = k² J,
+where J is the standard alternating matrix of the size needed, as in P.M40100.
+The theta constants of Ω of level M ≠ 0 are given, up to one common nonzero factor, by numbers y
+in a number field L that contains exp(πi/M²). HasBoundedThetaHeight n W says that those of W of
+level 8 are given, up to one common factor, by numbers w of multiplicative height at most n in a
+number field L' of degree at most n. Suppose also g + h + k + M ≤ n and [L : ℚ] ≤ n. The main
+theorem (source lines 12–51) says
+  logHeight y ≤ n ((2n)^(2n) + n (2^(2n) + n)).
+
+1. From Ω to W (line 17). By P.M27091 there is one factor c ≠ 0 such that c times each theta
+   constant of Ω of level M is a sum of (2k)^(2g) terms. Each term is a root of unity times a
+   product of r theta constants of W of level 2Mk².
+2. From level 2Mk² to level 8 (lines 28–33). For each theta constant θ_b of W of level 2Mk²,
+   P.M75857 writes 2^h θ_b⁴ as a sum of 2^(2h) terms: a root of unity times some θ_s of the same
+   level times the cube of a theta constant of level 8. For each absolute value of a number field
+   with all these numbers let T be the largest |θ_b|, and w₀ the largest absolute value of a
+   theta constant of level 8. Then |2^h| T⁴ is at most a constant times T w₀³. One factor T
+   cancels, so T is bounded by w₀, and the constant does not depend on M or k.
+3. The sum of both steps (lines 25–39, with P.M44586) is
+     logHeight y / [L : ℚ] ≤ (2k)^(2g) + r (2^(2h) + logHeight w / [L' : ℚ]).
+   Every number on the right is now bounded in terms of n (lines 40–51).
+
+The comparison of heights needs vectors that are not 0. Lines 8–10 supply this: for even M ≠ 0
+the theta constants of level M of a symmetric matrix with positive definite imaginary part do not
+all vanish. They are used for the levels 8 and 2Mk² of W.
+
+The last theorem (lines 53–59) is the case M = 8, with g + h + k ≤ n and the other hypotheses as
+above. With H n for the bound above, it says that Ω then has bounded theta height with the bound
+3^(H(n + 8) + n). The power of 3 changes a bound for logHeight into one for the multiplicative
+height, since e < 3. This is IsogenyHeightTransfer.
+
+P.M11919 uses the last theorem to pass from a matrix of size 8g to one of size g. P.M14342 uses
+the main theorem with W = Ω and k = 1, to pass from level 8 to another level.
 -/
 
 import P.Periods.S.SymplecticCorrespondenceLinearMaps

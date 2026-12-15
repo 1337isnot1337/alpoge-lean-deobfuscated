@@ -1,6 +1,40 @@
 /- Reading edition
-Combines divisible theta levels with period realization and height transfer to derive
-effective period lattice data and finiteness from either height hypothesis.
+P.M82562 · Which height inequalities give computable finiteness of period lattices?
+
+The last theorem (source lines 26–29) proves EffectivePeriodLatticeData and
+EffectivePeriodLatticeFiniteness from either one of two hypotheses. Neither is proved here.
+  (a) CenteredGaussianCombinations. In spite of its name this says that EliminationBound e C
+      (P.M78463) holds for some functions e and C. It concerns a point over a number field where
+      certain integer polynomials vanish. They are homogeneous in blocks of variables, with
+      bounded degree and coefficients, and a Jacobian determinant is not 0 at the point. Either
+      some of the coordinates satisfy a further relation bounded by e, or the minors of the
+      tangent vectors at the point satisfy a height inequality with the constants C.
+  (b) thetaHeightDiscriminantBound (P.M63948). For every g and every ε > 0 there is M₀ > 0 such
+      that for every positive multiple M of M₀ and every degree d there is a real number c with
+        2 logHeight y ≤ (g + ε) log |disc L| + c
+      whenever y gives the theta constants of level M of a symmetric g × g matrix with positive
+      definite imaginary part, up to one common factor, in a number field L of degree d.
+
+1. Both lead to one statement (lines 11–24): there are functions M and C with
+   UniformThetaHeightBound M C (P.M11919) such that twiceFactorialPeriodBound g divides M g for
+   all g. For (a) this is P.M38581.
+   For (b) take ε = 1 and the M₀ for g. The level is 8 · twiceFactorialPeriodBound g · M₀.
+   The two ways to write theta constants in (b) and in P.M11919 differ by roots of unity, so the
+   heights agree (line 20). Since logHeight y ≥ 0 and log |disc L| ≥ 0, the inequality gives
+     logHeight y ≤ (g + 1 + ⌈c⌉₊) (1 + log |disc L|),
+   where ⌈c⌉₊ is the least natural number that is at least c.
+2. P.M11919, with P.M80776 and P.M86088 for its two other hypotheses, gives the lattice data
+   (line 28). P.M14342 turns them into finiteness (line 29).
+
+In (a) the functions e and C are not assumed to be computable, and in (b) the numbers M₀ and c
+are only chosen. So nothing says that the functions M and C of step 1 are computable. The
+conclusions still have functions of n that are computable, for each fixed b that bounds the
+dimension and the degree of the field. The reason is step 4 of P.M11919: for fixed b only
+finitely many values of M and C occur. P.M39229 is uniform in the dimension and the degree, and
+there computable M and C are needed.
+
+P.M92148 uses the first theorem for the finiteness of isomorphism classes of abelian varieties of
+fixed dimension and bounded data.
 -/
 
 import P.Periods.P.PeriodDataImpliesEffectiveFiniteness

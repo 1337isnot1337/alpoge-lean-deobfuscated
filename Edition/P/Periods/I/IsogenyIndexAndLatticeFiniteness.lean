@@ -1,6 +1,39 @@
 /- Reading edition
-Combines polarization finiteness, bounded interpolation, and a third bound into a uniform
-isogeny index bound, then counts charts to prove finiteness of period lattices.
+P.M85304 · How do three bounds give period matrices with a uniform index?
+
+For a number n consider the period lattices Λ of all abelian varieties A over number fields K
+with [K : ℚ] ≤ n, |disc K| ≤ n, dim A ≤ n and good reduction at the places above primes p > n.
+This is HoldsForBoundedPeriodLattices n. L(Ω) is the lattice of all Ω m + m' with m, m' integral.
+
+The first theorem (source lines 21–34) gives a computable function H. For every such Λ in ℂ^g
+there are Ω, symmetric with positive definite imaginary part, and an invertible complex matrix N,
+both of size g = dim A, such that
+  N z ∈ Λ implies z ∈ L(Ω),    and z ∈ L(Ω) implies (H n)! N z ∈ Λ.
+It assumes three statements, each with its own computable function:
+  C  UniformPolarizationFiniteness (P.M42683),
+  S  SmallTraceGenerationBound (P.M98207),
+  F  IdempotentSplittingBound (P.M85154).
+
+1. C gives a matrix W of size 8g such that Λ is a direct summand of L(W), in the sense of
+   IsSiegelLatticeEmbedding. P.M40100 gives the matrix j for multiplication by i, with the
+   principal polarization −J, where J is as in P.M40100 (lines 26–27). C also says that four
+   copies of j satisfy FinitelyManyPolarizations with the number C n.
+2. The size of j is 16g ≤ 16n. Put t = C n + 16n, which is at least this size and at least C n.
+   By S, some nonzero multiple of each element of End(j) is a sum of elements ±T of End(j) with
+   trace(T E⁻¹ Tᵀ E) ≤ S t, where E = −J (lines 31–32).
+3. F bounds the denominators for every idempotent of End(j) by k = (F (S t + 16n))!. P.M27224
+   applies this to the idempotent that belongs to the summand Λ, and finds Ω and N (lines 33–34).
+So H n = F (S (C n + 16n) + 16n), as in line 25. Lines 10–19 say that the conditions in steps 2
+and 3 stay true when the bound grows.
+
+The second theorem (lines 36–55) assumes the conclusion of the first and, from P.M60084,
+HasComputableLatticeCount. That counts, up to invertible complex linear maps, the lattices Λ with
+data bounded by n for which Ω and N with n! in place of (H n)! are already known. Put n' = n + H
+n. The conditions on K and A become weaker when n is replaced by n', and (H n)! divides n'!. So
+every Λ above is counted at n', and B n' classes in each dimension are enough, for a computable
+function B. For g > n the set is empty.
+
+P.M39229 combines both theorems. P.M11919 uses lines 15–19.
 -/
 
 import P.Periods.P.PolarizationsOnPeriodLatticeRetracts

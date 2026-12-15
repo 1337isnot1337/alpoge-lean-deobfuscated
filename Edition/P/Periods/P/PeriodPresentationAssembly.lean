@@ -1,7 +1,31 @@
 /- Reading edition
-Combines a uniform isogeny index bound with computable theta bounds to give computable
-period presentations, and derives the tangent-to-presentations implication from effective
-height transfer.
+P.M39229 · What follows when the height inequality has computable constants?
+
+HeightFunctions.IsEffective says that EliminationBound e C (P.M78463, described in P.M82562)
+holds for some computable functions e and C. It is a hypothesis here. The last theorem (source
+lines 32–37) derives two statements about all period lattices Λ of abelian varieties A over
+number fields K with [K : ℚ] ≤ n, |disc K| ≤ n, dim A ≤ n and good reduction at the places above
+primes p > n:
+  ComputablePeriodPresentations. There is a computable H such that each Λ has Ω and an invertible
+  N as in P.M11919: N z ∈ Λ implies z ∈ L(Ω), and z ∈ L(Ω) implies (H n)! N z ∈ Λ. The theta
+    constants of Ω of level 8 have degree and height at most H n, and their quotients are roots
+    of nonzero polynomials from a computable list R n.
+  FinitelyManyPeriodLattices. Up to invertible complex linear maps there are at most B n lattices
+    Λ in each dimension, for a computable B.
+
+1. P.M38581 turns the hypothesis into computable M and C with UniformThetaHeightBound M C (line
+   33).
+2. The index (lines 34–35). P.M29779 and P.M69945 give the fields, and P.M42683 then bounds the
+   number of principal polarizations. P.M98207 and P.M85154 give the other two hypotheses of the
+   first theorem of P.M85304. The result is Ω and N with the index (P n)!, for a computable P.
+3. The heights (lines 16–30 and 36). P.M48846 bounds the theta heights of every Ω whose index is
+   known. Here it is applied with n + P n instead of n, because the index has to divide the
+   factorial of the same number that bounds K and A. The sum H (n + P n) + P n is then a common
+   bound.
+4. The number of lattices (line 37) comes from the second theorem of P.M85304 and from P.M60084.
+
+P.M82562 needs no computable constants, but there the dimension and the degree of K are bounded
+by a fixed b. Here they may grow with n.
 -/
 
 import P.Periods.C.ComputablePeriodLatticePresentations
